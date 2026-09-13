@@ -1,11 +1,26 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Home, BookOpen, GraduationCap, PenTool, BookMarked, Library, Bot, Video,
   Medal, Download, FileText, Settings, Heart, ChevronLeft, ChevronRight,
-  Trophy, BarChart3, Brain, Book
+  Trophy, BarChart3, Brain, Book, Mic, Flame, Target, Calendar, Users,
+  MessageCircle, CreditCard, User, HelpCircle, Headphones, Layers,
+  Gamepad2, Lightbulb, RotateCcw, Search, Award, LineChart, Quote,
+  Map, Globe, Sparkles, Info, Play, Film, Image, Gift, Database, Activity, Wrench
 } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
+
+interface NavItem {
+  path: string;
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  badge?: number;
+}
+
+interface NavSection {
+  title: string;
+  items: NavItem[];
+}
 
 const DesktopSidebar: React.FC = () => {
   const location = useLocation();
@@ -17,23 +32,108 @@ const DesktopSidebar: React.FC = () => {
     return location.pathname.startsWith(path);
   };
 
-  const navItems = [
-    { path: '/', icon: Home, label: '首页' },
-    { path: '/articles', icon: BookOpen, label: '阅读' },
-    { path: '/ai-assistant', icon: Bot, label: 'AI助手' },
-    { path: '/video-learning', icon: Video, label: '视频' },
-    { path: '/courses', icon: Library, label: '课程' },
-    { path: '/grammar', icon: GraduationCap, label: '语法' },
-    { path: '/quiz', icon: PenTool, label: '测试' },
-    { path: '/vocabulary', icon: Heart, label: '词汇', badge: favorites.length },
-    { path: '/new-words', icon: BookMarked, label: '生词本' },
-    { path: '/leaderboard', icon: Medal, label: '排行' },
-    { path: '/achievements', icon: Trophy, label: '成就' },
-    { path: '/stats', icon: BarChart3, label: '统计' },
-    { path: '/exam-papers', icon: FileText, label: '试卷' },
-    { path: '/wrong-answers', icon: Brain, label: '错题本' },
-    { path: '/download', icon: Download, label: '下载' },
-    { path: '/books', icon: Book, label: '书籍' },
+  const navSections: NavSection[] = [
+    {
+      title: '学习',
+      items: [
+        { path: '/', icon: Home, label: '首页' },
+        { path: '/articles', icon: BookOpen, label: '阅读' },
+        { path: '/courses', icon: Library, label: '课程' },
+        { path: '/grammar', icon: GraduationCap, label: '语法' },
+        { path: '/quiz', icon: PenTool, label: '测试' },
+        { path: '/vocabulary', icon: Heart, label: '词汇', badge: favorites.length },
+        { path: '/listening', icon: Headphones, label: '听力' },
+        { path: '/reading-comp', icon: BookOpen, label: '阅读理解' },
+        { path: '/speaking', icon: Mic, label: '口语练习' },
+        { path: '/writing', icon: PenTool, label: '写作助手' },
+        { path: '/pronunciation', icon: Mic, label: '发音实验室' },
+        { path: '/daily-quote', icon: Quote, label: '每日谚语' },
+        { path: '/idioms', icon: Sparkles, label: '习语专题' },
+        { path: '/learning-methods', icon: Lightbulb, label: '学习方法' },
+        { path: '/reading-tools', icon: Wrench, label: '阅读工具' },
+      ],
+    },
+    {
+      title: 'AI 智能',
+      items: [
+        { path: '/ai-assistant', icon: Bot, label: 'AI助手' },
+        { path: '/ai-tutor', icon: GraduationCap, label: 'AI导师' },
+        { path: '/conversation', icon: MessageCircle, label: 'AI对话' },
+        { path: '/chat', icon: MessageCircle, label: '聊天' },
+        { path: '/live-tutor', icon: Video, label: '直播导师' },
+        { path: '/live-lesson', icon: Play, label: '直播课' },
+      ],
+    },
+    {
+      title: '练习与复习',
+      items: [
+        { path: '/daily-quests', icon: Target, label: '每日任务' },
+        { path: '/daily-challenge', icon: Flame, label: '每日挑战' },
+        { path: '/challenges', icon: Flame, label: '挑战' },
+        { path: '/flashcards', icon: Layers, label: '闪卡复习' },
+        { path: '/goals', icon: Target, label: '学习目标' },
+        { path: '/test-prep', icon: FileText, label: '考试准备' },
+        { path: '/exam-papers', icon: FileText, label: '试卷' },
+        { path: '/exams', icon: FileText, label: '在线考试' },
+        { path: '/word-game', icon: Gamepad2, label: '单词游戏' },
+      ],
+    },
+    {
+      title: '学习进度',
+      items: [
+        { path: '/stats', icon: BarChart3, label: '统计' },
+        { path: '/analytics', icon: LineChart, label: '学习分析' },
+        { path: '/leaderboard', icon: Medal, label: '排行榜' },
+        { path: '/league', icon: Trophy, label: '联赛' },
+        { path: '/achievements', icon: Award, label: '成就' },
+        { path: '/calendar', icon: Calendar, label: '学习日历' },
+        { path: '/report', icon: FileText, label: '学习报告' },
+      ],
+    },
+    {
+      title: '内容库',
+      items: [
+        { path: '/stories', icon: BookOpen, label: '故事图书馆' },
+        { path: '/library', icon: Library, label: '资源库' },
+        { path: '/books', icon: Book, label: '书籍' },
+        { path: '/video-learning', icon: Video, label: '视频学习' },
+        { path: '/video-library', icon: Film, label: '视频库' },
+        { path: '/podcasts', icon: Headphones, label: '播客' },
+        { path: '/picture-dictionary', icon: Image, label: '图片词典' },
+        { path: '/word-family', icon: Sparkles, label: '词族学习' },
+        { path: '/blog', icon: FileText, label: '博客' },
+        { path: '/tutors', icon: Users, label: '导师列表' },
+      ],
+    },
+    {
+      title: '我的收藏',
+      items: [
+        { path: '/new-words', icon: BookMarked, label: '生词本' },
+        { path: '/wrong-answers', icon: Brain, label: '错题本' },
+        { path: '/review', icon: RotateCcw, label: '复习中心' },
+        { path: '/download', icon: Download, label: '下载' },
+      ],
+    },
+    {
+      title: '社区与其他',
+      items: [
+        { path: '/guestbook', icon: MessageCircle, label: '留言板' },
+        { path: '/search', icon: Search, label: '搜索' },
+        { path: '/clubs', icon: Users, label: '学习俱乐部' },
+        { path: '/study-groups', icon: Users, label: '学习小组' },
+        { path: '/tournament', icon: Trophy, label: '锦标赛' },
+        { path: '/shop', icon: Gift, label: '积分商城' },
+        { path: '/referrals', icon: Gift, label: '邀请好友' },
+        { path: '/profile', icon: User, label: '个人资料' },
+        { path: '/pricing', icon: CreditCard, label: '价格方案' },
+        { path: '/help', icon: HelpCircle, label: '帮助中心' },
+        { path: '/about', icon: Info, label: '关于我们' },
+        { path: '/culture', icon: Globe, label: '文化探索' },
+        { path: '/learning-path', icon: Map, label: '学习路径' },
+        { path: '/data-management', icon: Database, label: '数据管理' },
+        { path: '/system-status', icon: Activity, label: '系统状态' },
+      ],
+    },
   ];
 
   return (
@@ -76,44 +176,58 @@ const DesktopSidebar: React.FC = () => {
 
         {/* Nav Items */}
         <nav className="flex-1 overflow-y-auto py-3 px-2">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(item.path);
+          {navSections.map((section) => (
+            <div key={section.title} className="mb-2">
+              {!collapsed && (
+                <p className={`px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider ${
+                  darkMode ? 'text-gray-500' : 'text-gray-400'
+                }`}>
+                  {section.title}
+                </p>
+              )}
+              {collapsed && (
+                <div className={`mx-2 my-2 border-t ${darkMode ? 'border-gray-700' : 'border-gray-100'}`} />
+              )}
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item.path);
 
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`flex items-center h-10 mb-1 rounded-lg transition-colors relative group ${
-                  collapsed ? 'justify-center px-2' : 'px-3'
-                } ${
-                  active
-                    ? darkMode
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-indigo-50 text-indigo-600'
-                    : darkMode
-                      ? 'text-gray-400 hover:bg-gray-800 hover:text-white'
-                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                }`}
-              >
-                <Icon className={`w-5 h-5 flex-shrink-0 ${active ? '' : ''}`} />
-                {!collapsed && (
-                  <span className="ml-3 text-sm font-medium truncate">{item.label}</span>
-                )}
-                {item.badge && item.badge > 0 && (
-                  <span className={`absolute top-1 ${collapsed ? 'right-1' : 'right-3'} w-2 h-2 bg-green-500 rounded-full`} />
-                )}
-                {/* Tooltip for collapsed state */}
-                {collapsed && (
-                  <div className={`absolute left-full ml-2 px-2 py-1 rounded text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none z-50 ${
-                    darkMode ? 'bg-gray-700 text-white' : 'bg-gray-800 text-white'
-                  }`}>
-                    {item.label}
-                  </div>
-                )}
-              </Link>
-            );
-          })}
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    className={`flex items-center h-9 mb-0.5 rounded-lg transition-colors relative group ${
+                      collapsed ? 'justify-center px-2' : 'px-3'
+                    } ${
+                      active
+                        ? darkMode
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-indigo-50 text-indigo-600'
+                        : darkMode
+                          ? 'text-gray-400 hover:bg-gray-800 hover:text-white'
+                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 flex-shrink-0" />
+                    {!collapsed && (
+                      <span className="ml-3 text-sm font-medium truncate">{item.label}</span>
+                    )}
+                    {item.badge !== undefined && item.badge > 0 && (
+                      <span className={`absolute top-1 ${collapsed ? 'right-1' : 'right-3'} w-2 h-2 bg-green-500 rounded-full`} />
+                    )}
+                    {/* Tooltip for collapsed state */}
+                    {collapsed && (
+                      <div className={`absolute left-full ml-2 px-2 py-1 rounded text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none z-50 ${
+                        darkMode ? 'bg-gray-700 text-white' : 'bg-gray-800 text-white'
+                      }`}>
+                        {item.label}
+                      </div>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         {/* Footer: Settings + Dark Mode */}
@@ -165,10 +279,6 @@ const DesktopSidebar: React.FC = () => {
           </Link>
         </div>
       </aside>
-
-      {/* Spacer for content when sidebar is visible */}
-      <div className="hidden lg:block w-56 flex-shrink-0" />
-      <div className="hidden lg:block absolute left-56 w-56 flex-shrink-0" />
     </>
   );
 };

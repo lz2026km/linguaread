@@ -1,4 +1,7 @@
 // 考试试卷数据
+import { examsExpansion1 } from './exams-expansion-1';
+import { examsExpansion2 } from './exams-expansion-2';
+
 export interface ExamQuestion {
   id: string;
   question: string;
@@ -14,6 +17,7 @@ export interface ExamPaper {
   titleZh: string;
   level: 'elementary' | 'junior' | 'senior' | 'university';
   levelName: string;
+  duration?: number;
   questions: ExamQuestion[];
 }
 
@@ -466,19 +470,8 @@ export const exams: ExamPaper[] = [
   },
 ];
 
-// 按级别获取试卷
-export const getExamsByLevel = (level: string): ExamPaper[] => {
-  return exams.filter(exam => exam.level === level);
-};
-
-// 获取所有级别
-export const getExamLevels = () => {
-  return [
-    { id: 'elementary', name: '小学', nameEn: 'Elementary', color: 'bg-green-500' },
-    { id: 'junior', name: '初中', nameEn: 'Junior High', color: 'bg-blue-500' },
-    { id: 'senior', name: '高中', nameEn: 'Senior High', color: 'bg-purple-500' },
-    { id: 'university', name: '大学', nameEn: 'University', color: 'bg-amber-500' },
-    // ========== 新增试卷 ==========
+// 新增试卷（从 getExamLevels 移出）
+exams.push(
   {
     id: 'elementary-4',
     title: 'Elementary English Test 4',
@@ -495,7 +488,7 @@ export const getExamLevels = () => {
       { id: 'e4-7', question: 'What is the opposite of "白天"?', questionZh: '白天的反义词是什么？', options: ['Morning', 'Night', 'Evening', 'Afternoon'], correctAnswer: 1, explanation: 'Night is the opposite of day' },
       { id: 'e4-8', question: 'Which is a transport?', questionZh: '哪个是交通工具？', options: ['Train', 'Apple', 'Chair', 'Table'], correctAnswer: 0, explanation: 'Train is a transport' },
       { id: 'e4-9', question: 'What is "足球" in English?', questionZh: '足球用英语怎么说？', options: ['Basketball', 'Football', 'Tennis', 'Swimming'], correctAnswer: 1, explanation: 'Football means 足球' },
-      { id: 'e4-10', question: 'What time is it? (10:00)', questionZh: '现在几点？（10点）', options: ["Ten o\'clock", "Nine o\'clock", "Eleven o\'clock", "Twelve o\'clock"], correctAnswer: 0, explanation: '10:00 is ten o\'clock' },
+      { id: 'e4-10', question: 'What time is it? (10:00)', questionZh: '现在几点？（10点）', options: ['Ten o\'clock', 'Nine o\'clock', 'Eleven o\'clock', 'Twelve o\'clock'], correctAnswer: 0, explanation: '10:00 is ten o\'clock' },
       { id: 'e4-11', question: 'Which is a kitchen item?', questionZh: '哪个是厨房用品？', options: ['Cup', 'Chair', 'Book', 'Pencil'], correctAnswer: 0, explanation: 'Cup is a kitchen item' },
       { id: 'e4-12', question: 'What is "唱歌" in English?', questionZh: '唱歌用英语怎么说？', options: ['Sing', 'Dance', 'Run', 'Swim'], correctAnswer: 0, explanation: 'Sing means 唱歌' },
       { id: 'e4-13', question: 'How many wings does a bird have?', questionZh: '鸟有几只翅膀？', options: ['One', 'Two', 'Three', 'Four'], correctAnswer: 1, explanation: 'A bird has two wings' },
@@ -959,5 +952,17 @@ export const getExamLevels = () => {
       { id: 'u8-15', question: 'I am not accustomed ____ such treatment.', questionZh: '我不习惯____这种待遇。', options: ['to receive', 'to receiving', 'receiving', 'receive'], correctAnswer: 1, explanation: 'Accustomed to + gerund' },
     ],
   },
-];
+);
+
+exams.push(...examsExpansion1);
+exams.push(...examsExpansion2);
+
+// 获取所有级别
+export const getExamLevels = () => {
+  return [
+    { id: 'elementary', name: '小学', nameEn: 'Elementary', color: 'bg-green-500' },
+    { id: 'junior', name: '初中', nameEn: 'Junior High', color: 'bg-blue-500' },
+    { id: 'senior', name: '高中', nameEn: 'Senior High', color: 'bg-purple-500' },
+    { id: 'university', name: '大学', nameEn: 'University', color: 'bg-amber-500' },
+  ];
 };

@@ -1,0 +1,163 @@
+import React, { useState, useCallback } from 'react';
+import { motion } from 'framer-motion';
+import { Camera, Save, X } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+
+interface ProfileData {
+  name: string;
+  bio: string;
+  location: string;
+  website: string;
+  avatar: string;
+}
+
+interface ProfileEditorProps {
+  initialData: ProfileData;
+  onSave: (data: ProfileData) => void;
+  onCancel: () => void;
+}
+
+const ProfileEditor: React.FC<ProfileEditorProps> = ({ initialData, onSave, onCancel }) => {
+  const { darkMode } = useApp();
+  const [formData, setFormData] = useState(initialData);
+  const [saving, setSaving] = useState(false);
+
+  const handleChange = useCallback((field: keyof ProfileData, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  }, []);
+
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await new Promise(r => setTimeout(r, 500));
+      onSave(formData);
+    } finally {
+      setSaving(false);
+    }
+  }, [formData, onSave]);
+
+  const inputClass = `w-full px-4 py-3 rounded-xl border text-sm transition-colors focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none ${
+    darkMode
+      ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
+      : 'bg-gray-50 border-gray-200 text-gray-800 placeholder-gray-400'
+  }`;
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+          编辑资料
+        </h3>
+        <button
+          type="button"
+          onClick={onCancel}
+          className={`p-1.5 rounded-lg transition-colors ${
+            darkMode ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-100 text-gray-500'
+          }`}
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      <div className="flex justify-center">
+        <div className="relative group">
+          <img
+            src={formData.avatar}
+            alt="头像"
+            className="w-20 h-20 rounded-full object-cover"
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = `data:image/svg+xml,${encodeURIComponent(
+                `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="%236366f1"/><text x="40" y="52" text-anchor="middle" fill="white" font-size="32">${formData.name[0] || '?'}</text></svg>`
+              )}`;
+            }}
+          />
+          <button
+            type="button"
+            className="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+          >
+            <Camera className="w-6 h-6 text-white" />
+          </button>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div>
+          <label className={`block text-sm font-medium mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+            昵称
+          </label>
+          <input
+            type="text"
+            value={formData.name}
+            onChange={e => handleChange('name', e.target.value)}
+            className={inputClass}
+            placeholder="输入昵称"
+          />
+        </div>
+
+        <div>
+          <label className={`block text-sm font-medium mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+            个人简介          </label>
+          <textarea
+            value={formData.bio}
+            onChange={e => handleChange('bio', e.target.value)}
+            className={`${inputClass} min-h-[80px] resize-none`}
+            placeholder="介绍一下自己吧"
+            rows={3}
+          />
+        </div>
+
+        <div>
+          <label className={`block text-sm font-medium mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+            所在地
+          </label>
+          <input
+            type="text"
+            value={formData.location}
+            onChange={e => handleChange('location', e.target.value)}
+            className={inputClass}
+            placeholder="城市"
+          />
+        </div>
+
+        <div>
+          <label className={`block text-sm font-medium mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+            网站
+          </label>
+          <input
+            type="url"
+            value={formData.website}
+            onChange={e => handleChange('website', e.target.value)}
+            className={inputClass}
+            placeholder="https://..."
+          />
+        </div>
+      </div>
+
+      <div className="flex gap-3 pt-2">
+        <button
+          type="button"
+          onClick={onCancel}
+          className={`flex-1 py-3 rounded-xl font-medium border transition-colors ${
+            darkMode
+              ? 'border-gray-600 text-gray-300 hover:bg-gray-700'
+              : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+          }`}
+        >
+          取消
+        </button>
+        <button
+          type="submit"
+          disabled={saving}
+          className="flex-1 py-3 rounded-xl font-medium bg-indigo-500 text-white hover:bg-indigo-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+        >
+          <Save className="w-4 h-4" />
+          {saving ? '保存中..' : '保存'}
+        </button>
+      </div>
+    </form>
+  );
+};
+
+export default ProfileEditor;
+

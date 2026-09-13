@@ -1,0 +1,306 @@
+import { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Trophy, Zap, Calendar, CheckCircle, Clock, Plus } from 'lucide-react';
+import ChallengeCard from '../components/gamification/ChallengeCard';
+import type { Challenge } from '../types';
+import { getTotalXp } from '../services/gamification/xp';
+
+const MOCK_CHALLENGES: Challenge[] = [
+  {
+    id: '1',
+    type: 'reading',
+    title: 'Read 5 Articles',
+    titleZh: '阅读5篇文章',
+    description: 'Read 5 articles this week',
+    descriptionZh: '本周阅读5篇文章',
+    target: 5,
+    progress: 2,
+    reward: 100,
+    startDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    endDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
+    status: 'active',
+  },
+  {
+    id: '2',
+    type: 'quiz',
+    title: 'Ace 3 Quizzes',
+    titleZh: '完成3次测验',
+    description: 'Get perfect score on 3 quizzes',
+    descriptionZh: '在3次测验中获得满分',
+    target: 3,
+    progress: 3,
+    reward: 150,
+    startDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+    endDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+    status: 'completed',
+  },
+  {
+    id: '3',
+    type: 'vocabulary',
+    title: 'Learn 20 Words',
+    titleZh: '学习20个单词',
+    description: 'Add 20 new words to vocabulary',
+    descriptionZh: '添加20个新单词到词汇表',
+    target: 20,
+    progress: 8,
+    reward: 80,
+    startDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+    endDate: new Date(Date.now() + 6 * 24 * 60 * 60 * 1000).toISOString(),
+    status: 'active',
+  },
+  {
+    id: '4',
+    type: 'streak',
+    title: '7-Day Streak',
+    titleZh: '连续7天',
+    description: 'Check in for 7 consecutive days',
+    descriptionZh: '连续签到7天',
+    target: 7,
+    progress: 4,
+    reward: 200,
+    startDate: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
+    endDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+    status: 'active',
+  },
+];
+
+const AVAILABLE_CHALLENGES: Challenge[] = [
+  {
+    id: 'a1',
+    type: 'reading',
+    title: 'Speed Reader',
+    titleZh: '快速阅读',
+    description: 'Read 10 articles in one day',
+    descriptionZh: '一天内阅读10篇文章',
+    target: 10,
+    progress: 0,
+    reward: 250,
+    startDate: new Date().toISOString(),
+    endDate: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000).toISOString(),
+    status: 'active',
+  },
+  {
+    id: 'a2',
+    type: 'quiz',
+    title: 'Quiz Master',
+    titleZh: '测验大师',
+    description: 'Complete 10 quizzes with 80%+ score',
+    descriptionZh: '完成10次测验并获得80%以上分数',
+    target: 10,
+    progress: 0,
+    reward: 300,
+    startDate: new Date().toISOString(),
+    endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+    status: 'active',
+  },
+];
+
+export default function ChallengesPage() {
+  const [challenges] = useState<Challenge[]>(MOCK_CHALLENGES);
+  const [activeTab, setActiveTab] = useState<'active' | 'completed' | 'available'>('active');
+
+  const activeChallenges = useMemo(
+    () => challenges.filter((c) => c.status === 'active'),
+    [challenges]
+  );
+
+  const completedChallenges = useMemo(
+    () => challenges.filter((c) => c.status === 'completed'),
+    [challenges]
+  );
+
+  const totalXp = getTotalXp();
+  const totalCompleted = completedChallenges.length;
+  const totalXpEarned = completedChallenges.reduce((sum, c) => sum + c.reward, 0);
+
+  const tabs = [
+    { id: 'active' as const, label: 'Active', count: activeChallenges.length },
+    { id: 'completed' as const, label: 'Completed', count: totalCompleted },
+    { id: 'available' as const, label: 'Available', count: AVAILABLE_CHALLENGES.length },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="mx-auto max-w-2xl px-4 py-6">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-6"
+        >
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            Challenges
+          </h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Complete challenges to earn XP rewards
+          </p>
+        </motion.div>
+
+        <div className="mb-6 grid grid-cols-3 gap-3">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
+          >
+            <div className="flex items-center gap-2 text-amber-500">
+              <Trophy className="h-4 w-4" />
+              <span className="text-xs font-medium">Total XP</span>
+            </div>
+            <p className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
+              {totalXp.toLocaleString()}
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
+          >
+            <div className="flex items-center gap-2 text-green-500">
+              <CheckCircle className="h-4 w-4" />
+              <span className="text-xs font-medium">Completed</span>
+            </div>
+            <p className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
+              {totalCompleted}
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
+          >
+            <div className="flex items-center gap-2 text-blue-500">
+              <Zap className="h-4 w-4" />
+              <span className="text-xs font-medium">XP Earned</span>
+            </div>
+            <p className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
+              {totalXpEarned}
+            </p>
+          </motion.div>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3 }}
+          className="mb-6 flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-800"
+        >
+          <Calendar className="h-4 w-4 text-purple-500" />
+          <span className="text-sm text-gray-600 dark:text-gray-300">
+            Weekly reset in
+          </span>
+          <span className="text-sm font-semibold text-gray-900 dark:text-white">
+            {(() => {
+              const now = new Date();
+              const daysUntilSunday = 7 - now.getDay();
+              return `${daysUntilSunday} days`;
+            })()}
+          </span>
+        </motion.div>
+
+        <div className="mb-4 flex gap-1 rounded-xl bg-gray-100 p-1 dark:bg-gray-800">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                activeTab === tab.id
+                  ? 'bg-white text-gray-900 shadow dark:bg-gray-700 dark:text-white'
+                  : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+              }`}
+            >
+              {tab.label}
+              <span className="ml-1.5 text-xs text-gray-400">({tab.count})</span>
+            </button>
+          ))}
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.2 }}
+            className="space-y-3"
+          >
+            {activeTab === 'active' && (
+              <>
+                {activeChallenges.length === 0 ? (
+                  <EmptyState message="No active challenges" />
+                ) : (
+                  activeChallenges.map((challenge, i) => (
+                    <motion.div
+                      key={challenge.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.1 }}
+                    >
+                      <ChallengeCard challenge={challenge} />
+                    </motion.div>
+                  ))
+                )}
+              </>
+            )}
+
+            {activeTab === 'completed' && (
+              <>
+                {completedChallenges.length === 0 ? (
+                  <EmptyState message="No completed challenges yet" />
+                ) : (
+                  completedChallenges.map((challenge, i) => (
+                    <motion.div
+                      key={challenge.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.1 }}
+                    >
+                      <ChallengeCard challenge={challenge} />
+                    </motion.div>
+                  ))
+                )}
+              </>
+            )}
+
+            {activeTab === 'available' && (
+              <>
+                {AVAILABLE_CHALLENGES.map((challenge, i) => (
+                  <motion.div
+                    key={challenge.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.1 }}
+                    className="relative"
+                  >
+                    <ChallengeCard challenge={challenge} />
+                    <button
+                      onClick={() => {
+                        setActiveTab('active');
+                      }}
+                      className="absolute right-4 top-4 flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white shadow-md transition-colors hover:bg-amber-600"
+                    >
+                      <Plus className="h-3 w-3" />
+                      Start
+                    </button>
+                  </motion.div>
+                ))}
+              </>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+function EmptyState({ message }: { message: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 py-12 dark:border-gray-600">
+      <Clock className="mb-3 h-8 w-8 text-gray-300 dark:text-gray-600" />
+      <p className="text-sm text-gray-500 dark:text-gray-400">{message}</p>
+    </div>
+  );
+}

@@ -1,0 +1,191 @@
+import React, { useState, useEffect } from 'react';
+import { getSearchHistory, getHistoryStats, clearHistory, removeFromHistory, type SearchHistoryEntry } from '../../../services/search/advanced/searchHistory';
+import { getSearchPreferences, updateSearchPreferences, type SearchPreferences } from '../../../services/search/advanced/searchHistory';
+
+export const SearchHistoryPanel: React.FC = () => {
+  const [history, setHistory] = useState<SearchHistoryEntry[]>([]);
+  const [stats, setStats] = useState<ReturnType<typeof getHistoryStats> | null>(null);
+  const [preferences, setPreferences] = useState<SearchPreferences>(getSearchPreferences());
+  const [activeTab, setActiveTab] = useState<'history' | 'stats' | 'preferences'>('history');
+
+  useEffect(() => {
+    setHistory(getSearchHistory());
+    setStats(getHistoryStats());
+  }, []);
+
+  const handleClearHistory = () => {
+    if (window.confirm('Clear all search history?')) {
+      clearHistory();
+      setHistory([]);
+      setStats(getHistoryStats());
+    }
+  };
+
+  const handleRemoveEntry = (id: string) => {
+    removeFromHistory(id);
+    setHistory(getSearchHistory());
+  };
+
+  const handlePreferenceChange = (key: keyof SearchPreferences, value: unknown) => {
+    const updated = { ...preferences, [key]: value };
+    setPreferences(updated);
+    updateSearchPreferences({ [key]: value });
+  };
+
+  const formatDate = (timestamp: number) => {
+    const date = new Date(timestamp);
+    const now = new Date();
+    const diff = now.getTime() - date.getTime();
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+    if (days === 0) return 'Today';
+    if (days === 1) return 'Yesterday';
+    if (days < 7) return `${days} days ago`;
+    return date.toLocaleDateString();
+  };
+
+  return (
+    <div className="search-history-panel">
+      <div className="panel-tabs">
+        <button
+          className={`tab ${activeTab === 'history' ? 'active' : ''}`}
+          onClick={() => setActiveTab('history')}
+        >
+          History
+        </button>
+        <button
+          className={`tab ${activeTab === 'stats' ? 'active' : ''}`}
+          onClick={() => setActiveTab('stats')}
+        >
+          Statistics
+        </button>
+        <button
+          className={`tab ${activeTab === 'preferences' ? 'active' : ''}`}
+          onClick={() => setActiveTab('preferences')}
+        >
+          Preferences
+        </button>
+      </div>
+
+      {activeTab === 'history' && (
+        <div className="history-list">
+          <div className="history-header">
+            <h3>Recent Searches</h3>
+            {history.length > 0 && (
+              <button className="clear-btn" onClick={handleClearHistory}>
+                Clear All
+              </button>
+            )}
+          </div>
+          {history.length === 0 ? (
+            <p className="empty-state">No search history yet.</p>
+          ) : (
+            <ul>
+              {history.map(entry => (
+                <li key={entry.id} className="history-item">
+                  <div className="item-content">
+                    <span className="query">{entry.query}</span>
+                    <span className="meta">
+                      {formatDate(entry.timestamp)}
+                      {entry.resultCount > 0 && ` · ${entry.resultCount} results`}
+                    </span>
+                  </div>
+                  <button
+                    className="remove-btn"
+                    onClick={() => handleRemoveEntry(entry.id)}
+                    aria-label="Remove"
+                  >
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'stats' && stats && (
+        <div className="stats-panel">
+          <div className="stat-cards">
+            <div className="stat-card">
+              <div className="stat-value">{stats.totalSearches}</div>
+              <div className="stat-label">Total Searches</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-value">{stats.uniqueQueries}</div>
+              <div className="stat-label">Unique Queries</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-value">{stats.mostSearched || 'N/A'}</div>
+              <div className="stat-label">Most Searched</div>
+            </div>
+          </div>
+          {stats.recentActivity.length > 0 && (
+            <div className="activity-chart">
+              <h4>Recent Activity</h4>
+              <div className="chart-bars">
+                {stats.recentActivity.map(day => (
+                  <div key={day.date} className="bar-group">
+                    <div
+                      className="bar"
+                      style={{ height: `${Math.min(day.count * 10, 100)}%` }}
+                    />
+                    <span className="bar-label">{day.date.slice(5)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'preferences' && (
+        <div className="preferences-panel">
+          <h3>Search Preferences</h3>
+          <div className="preference-item">
+            <label>Preferred Language</label>
+            <select
+              value={preferences.preferredLanguage}
+              onChange={e => handlePreferenceChange('preferredLanguage', e.target.value)}
+            >
+              <option value="en">English</option>
+              <option value="zh">中文</option>
+              <option value="mixed">Mixed</option>
+            </select>
+          </div>
+          <div className="preference-item">
+            <label>Results per Page</label>
+            <select
+              value={preferences.defaultResultsPerPage}
+              onChange={e => handlePreferenceChange('defaultResultsPerPage', parseInt(e.target.value))}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+            </select>
+          </div>
+          <div className="preference-item">
+            <label>
+              <input
+                type="checkbox"
+                checked={preferences.enableAutocomplete}
+                onChange={e => handlePreferenceChange('enableAutocomplete', e.target.checked)}
+              />
+              Enable Autocomplete
+            </label>
+          </div>
+          <div className="preference-item">
+            <label>
+              <input
+                type="checkbox"
+                checked={preferences.trackHistory}
+                onChange={e => handlePreferenceChange('trackHistory', e.target.checked)}
+              />
+              Track Search History
+            </label>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

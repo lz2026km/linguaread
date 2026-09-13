@@ -1,0 +1,450 @@
+import React, { useState, useMemo, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Search,
+  Filter,
+  SortAsc,
+  Edit3,
+  Trash2,
+  Download,
+  CheckSquare,
+  Square,
+  X,
+  Tag,
+  Calendar,
+  FileText,
+  ChevronDown,
+} from 'lucide-react';
+
+export interface AnnotationItem {
+  id: string;
+  text: string;
+  category: string;
+  note?: string;
+  position?: number;
+  createdAt: string;
+  selected?: boolean;
+}
+
+interface AnnotationSidebarProps {
+  annotations: AnnotationItem[];
+  onUpdate: (id: string, data: Partial<AnnotationItem>) => void;
+  onDelete: (id: string) => void;
+  onBulkDelete: (ids: string[]) => void;
+  onExport: (annotations: AnnotationItem[]) => void;
+  onClose: () => void;
+}
+
+type SortField = 'date' | 'position' | 'category';
+type SortOrder = 'asc' | 'desc';
+
+const CATEGORIES = ['All', 'Vocabulary', 'Grammar', 'Phrase', 'Idea', 'Question', 'Other'];
+
+const categoryColors: Record<string, string> = {
+  Vocabulary: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  Grammar: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
+  Phrase: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+  Idea: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+  Question: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+  Other: 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400',
+};
+
+export default function AnnotationSidebar({
+  annotations,
+  onUpdate,
+  onDelete,
+  onBulkDelete,
+  onExport,
+  onClose,
+}: AnnotationSidebarProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [sortField, setSortField] = useState<SortField>('date');
+  const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editText, setEditText] = useState('');
+  const [editNote, setEditNote] = useState('');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [showFilters, setShowFilters] = useState(false);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+
+  const filteredAnnotations = useMemo(() => {
+    let result = [...annotations];
+
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      result = result.filter(
+        (a) =>
+          a.text.toLowerCase().includes(query) ||
+          a.note?.toLowerCase().includes(query)
+      );
+    }
+
+    if (selectedCategory !== 'All') {
+      result = result.filter((a) => a.category === selectedCategory);
+    }
+
+    result.sort((a, b) => {
+      let comparison = 0;
+      switch (sortField) {
+        case 'date':
+          comparison = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+          break;
+        case 'position':
+          comparison = (a.position ?? 0) - (b.position ?? 0);
+          break;
+        case 'category':
+          comparison = a.category.localeCompare(b.category);
+          break;
+      }
+      return sortOrder === 'asc' ? comparison : -comparison;
+    });
+
+    return result;
+  }, [annotations, searchQuery, selectedCategory, sortField, sortOrder]);
+
+  const handleSelectAll = useCallback(() => {
+    if (selectedIds.size === filteredAnnotations.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(filteredAnnotations.map((a) => a.id)));
+    }
+  }, [selectedIds, filteredAnnotations]);
+
+  const handleToggleSelect = useCallback((id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  const handleStartEdit = useCallback((annotation: AnnotationItem) => {
+    setEditingId(annotation.id);
+    setEditText(annotation.text);
+    setEditNote(annotation.note || '');
+  }, []);
+
+  const handleSaveEdit = useCallback(() => {
+    if (editingId) {
+      onUpdate(editingId, { text: editText, note: editNote || undefined });
+      setEditingId(null);
+    }
+  }, [editingId, editText, editNote, onUpdate]);
+
+  const handleDeleteConfirm = useCallback(
+    (id: string) => {
+      onDelete(id);
+      setDeleteConfirmId(null);
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    },
+    [onDelete]
+  );
+
+  const handleBulkDelete = useCallback(() => {
+    if (selectedIds.size > 0) {
+      onBulkDelete(Array.from(selectedIds));
+      setSelectedIds(new Set());
+    }
+  }, [selectedIds, onBulkDelete]);
+
+  const handleExport = useCallback(() => {
+    const toExport = selectedIds.size > 0
+      ? annotations.filter((a) => selectedIds.has(a.id))
+      : filteredAnnotations;
+    onExport(toExport);
+  }, [selectedIds, annotations, filteredAnnotations, onExport]);
+
+  const formatDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diff = now.getTime() - date.getTime();
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    if (days === 0) return 'Today';
+    if (days === 1) return 'Yesterday';
+    if (days < 7) return `${days} days ago`;
+    return date.toLocaleDateString();
+  };
+
+  return (
+    <div className="flex flex-col h-full bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700">
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+        <div className="flex items-center gap-2">
+          <FileText className="w-4 h-4 text-indigo-500" />
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
+            Annotations
+          </h2>
+          <span className="px-1.5 py-0.5 text-[10px] font-medium bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 rounded-full">
+            {annotations.length}
+          </span>
+        </div>
+        <button
+          onClick={onClose}
+          className="p-1 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Search & Filters */}
+      <div className="px-4 py-3 space-y-2 border-b border-gray-100 dark:border-gray-700/50">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search annotations..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 dark:text-white placeholder-gray-400"
+          />
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          >
+            <Filter className="w-3 h-3" />
+            Filter
+            {selectedCategory !== 'All' && (
+              <span className="px-1 py-0.5 text-[10px] bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 rounded">
+                1
+              </span>
+            )}
+          </button>
+
+          <div className="relative">
+            <select
+              value={`${sortField}-${sortOrder}`}
+              onChange={(e) => {
+                const [field, order] = e.target.value.split('-');
+                setSortField(field as SortField);
+                setSortOrder(order as SortOrder);
+              }}
+              className="appearance-none px-2.5 py-1.5 pr-6 text-xs font-medium rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+            >
+              <option value="date-desc">Newest</option>
+              <option value="date-asc">Oldest</option>
+              <option value="position-asc">Position ↑</option>
+              <option value="position-desc">Position ↓</option>
+              <option value="category-asc">Category A-Z</option>
+            </select>
+            <SortAsc className="absolute right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400 pointer-events-none" />
+          </div>
+        </div>
+
+        {/* Category Filter Pills */}
+        <AnimatePresence>
+          {showFilters && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="overflow-hidden"
+            >
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`px-2 py-1 text-[11px] font-medium rounded-full transition-colors ${
+                      selectedCategory === cat
+                        ? 'bg-indigo-500 text-white'
+                        : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Bulk Actions */}
+      {selectedIds.size > 0 && (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          className="px-4 py-2 bg-indigo-50 dark:bg-indigo-900/20 border-b border-indigo-100 dark:border-indigo-800/30"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+              {selectedIds.size} selected
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleExport}
+                className="flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-800/30 rounded transition-colors"
+              >
+                <Download className="w-3 h-3" />
+                Export
+              </button>
+              <button
+                onClick={handleBulkDelete}
+                className="flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded transition-colors"
+              >
+                <Trash2 className="w-3 h-3" />
+                Delete
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Annotations List */}
+      <div className="flex-1 overflow-y-auto">
+        {filteredAnnotations.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-40 text-gray-400">
+            <FileText className="w-8 h-8 mb-2 opacity-50" />
+            <p className="text-sm">No annotations found</p>
+          </div>
+        ) : (
+          <div className="p-2 space-y-1">
+            {filteredAnnotations.map((annotation) => (
+              <motion.div
+                key={annotation.id}
+                layout
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="group p-3 rounded-lg border border-gray-100 dark:border-gray-700/50 hover:border-indigo-200 dark:hover:border-indigo-600/50 hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-all"
+              >
+                {editingId === annotation.id ? (
+                  <div className="space-y-2">
+                    <textarea
+                      value={editText}
+                      onChange={(e) => setEditText(e.target.value)}
+                      className="w-full px-2 py-1.5 text-sm bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:text-white resize-none"
+                      rows={2}
+                    />
+                    <input
+                      type="text"
+                      value={editNote}
+                      onChange={(e) => setEditNote(e.target.value)}
+                      placeholder="Add note..."
+                      className="w-full px-2 py-1.5 text-xs bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:text-white"
+                    />
+                    <div className="flex justify-end gap-1.5">
+                      <button
+                        onClick={() => setEditingId(null)}
+                        className="px-2 py-1 text-[11px] font-medium text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-600 rounded transition-colors"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={handleSaveEdit}
+                        className="px-2 py-1 text-[11px] font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded transition-colors"
+                      >
+                        Save
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-start gap-2">
+                      <button
+                        onClick={() => handleToggleSelect(annotation.id)}
+                        className="mt-0.5 shrink-0 text-gray-400 hover:text-indigo-500 transition-colors"
+                      >
+                        {selectedIds.has(annotation.id) ? (
+                          <CheckSquare className="w-3.5 h-3.5 text-indigo-500" />
+                        ) : (
+                          <Square className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm text-gray-800 dark:text-gray-200 line-clamp-2">
+                          {annotation.text}
+                        </p>
+                        {annotation.note && (
+                          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 italic line-clamp-1">
+                            {annotation.note}
+                          </p>
+                        )}
+                        <div className="flex items-center gap-2 mt-1.5">
+                          <span
+                            className={`px-1.5 py-0.5 text-[10px] font-medium rounded-full ${
+                              categoryColors[annotation.category] || categoryColors.Other
+                            }`}
+                          >
+                            {annotation.category}
+                          </span>
+                          <span className="text-[10px] text-gray-400 dark:text-gray-500">
+                            {formatDate(annotation.createdAt)}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="shrink-0 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button
+                          onClick={() => handleStartEdit(annotation)}
+                          className="p-1 text-gray-400 hover:text-indigo-500 rounded transition-colors"
+                        >
+                          <Edit3 className="w-3 h-3" />
+                        </button>
+                        {deleteConfirmId === annotation.id ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => handleDeleteConfirm(annotation.id)}
+                              className="px-1.5 py-0.5 text-[10px] font-medium text-white bg-red-500 rounded hover:bg-red-600 transition-colors"
+                            >
+                              Yes
+                            </button>
+                            <button
+                              onClick={() => setDeleteConfirmId(null)}
+                              className="px-1.5 py-0.5 text-[10px] font-medium text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
+                            >
+                              No
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setDeleteConfirmId(annotation.id)}
+                            className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </>
+                )}
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Footer */}
+      <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between">
+          <button
+            onClick={handleSelectAll}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+          >
+            {selectedIds.size === filteredAnnotations.length && filteredAnnotations.length > 0 ? (
+              <CheckSquare className="w-3 h-3 text-indigo-500" />
+            ) : (
+              <Square className="w-3 h-3" />
+            )}
+            Select All
+          </button>
+          <button
+            onClick={handleExport}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded-lg transition-colors"
+          >
+            <Download className="w-3 h-3" />
+            Export All
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

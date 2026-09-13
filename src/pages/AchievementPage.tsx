@@ -175,7 +175,7 @@ const AchievementPage: React.FC = () => {
     <div className={`min-h-screen ${nightMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header showBack title="成就徽章" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 总体进度 */}
         <section className={`rounded-2xl p-5 shadow-sm border mb-5 ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
           <div className="flex items-center justify-between mb-3">
@@ -225,7 +225,7 @@ const AchievementPage: React.FC = () => {
         </section>
 
         {/* 成就列表 */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 xl:gap-4">
           {filteredAchievements.map(achievement => {
             const unlocked = checkUnlock(achievement);
             const progress = getProgress(achievement);

@@ -1,4 +1,6 @@
 import { GrammarItem } from '../types';
+import { grammarExpansion1 } from './grammar-expansion-1';
+import { grammarExpansion2 } from './grammar-expansion-2';
 
 export const grammarData: GrammarItem[] = [
   {
@@ -10457,6 +10459,9 @@ kill two birds with one stone（一石二鸟）`,
     createdAt: '2024-01-01',
   },
 
+  ...grammarExpansion1,
+
+  ...grammarExpansion2,
 ];
 
 // 获取语法数据（按等级和分类筛选）

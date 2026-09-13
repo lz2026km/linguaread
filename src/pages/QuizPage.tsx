@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Play, CheckCircle, XCircle, ArrowLeft, History, Volume2 } from 'lucide-react';
 import Header from '../components/Header';
 import BottomNav from '../components/BottomNav';
 import { QuizQuestion, QuizHistory } from '../types';
 import { getRandomQuestions } from '../data/quiz';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 import { getVoiceSettings } from '../utils/storage';
 
@@ -171,7 +171,7 @@ const QuizPage: React.FC = () => {
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-16">
-                  <div className="text-5xl mb-4">📊</div>
+                  <div className="text-5xl mb-4">📝</div>
                   <h3 className="text-lg font-semibold text-gray-700 mb-2">暂无测试记录</h3>
                   <p className="text-gray-500 text-sm">开始测试来查看您的历史记录</p>
                 </div>
@@ -374,24 +374,24 @@ const QuizPage: React.FC = () => {
               }`}>
                 {score}/{questions.length}
               </div>
-              <div className="text-gray-500">正确率 {percentage}%</div>
+              <div className="text-gray-500">正确率{percentage}%</div>
             </div>
 
             {/* 评价 */}
             <div className="mb-8">
               {percentage >= 80 && (
-                <div className="text-2xl mb-2">🎉</div>
+                <div className="text-2xl mb-2">👍</div>
               )}
               {percentage >= 80 && <div className="text-green-600 font-medium">太棒了！继续保持！</div>}
               {percentage >= 60 && percentage < 80 && (
                 <>
-                  <div className="text-2xl mb-2">💪</div>
+                  <div className="text-2xl mb-2">😊</div>
                   <div className="text-yellow-600 font-medium">不错哦！再接再厉！</div>
                 </>
               )}
               {percentage < 60 && (
                 <>
-                  <div className="text-2xl mb-2">📚</div>
+                  <div className="text-2xl mb-2">💪</div>
                   <div className="text-red-600 font-medium">需要加油！多背单词！</div>
                 </>
               )}

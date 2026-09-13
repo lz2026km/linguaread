@@ -154,7 +154,7 @@ const ExamPapersPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Header showBack={!!selectedPaper} title={selectedPaper ? selectedPaper.titleZh : '考试试卷集'} onBack={handleBack} />
 
-      <main className={`pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto ${selectedPaper ? '' : 'pt-20'}`}>
+      <main className={`pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 mx-auto ${selectedPaper ? 'max-w-3xl' : 'max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px]'} ${selectedPaper ? '' : 'pt-20'}`}>
         {!selectedPaper ? (
           <>
             {/* 级别选择 */}
@@ -175,7 +175,7 @@ const ExamPapersPage: React.FC = () => {
             </div>
 
             {/* 试卷列表 */}
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
               {filteredPapers.map((paper, idx) => (
                 <button
                   key={paper.id}
@@ -198,7 +198,7 @@ const ExamPapersPage: React.FC = () => {
               ))}
 
               {filteredPapers.length === 0 && (
-                <div className="text-center py-12 text-gray-400">
+                <div className="col-span-full text-center py-12 text-gray-400">
                   <p className="text-sm">该级别暂无试卷</p>
                 </div>
               )}

@@ -1,0 +1,338 @@
+import { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { mockTutors, filterTutors } from '../data/tutors/mockTutors';
+import type { TutorProfile } from '../data/tutors/mockTutors';
+import Header from '../components/Header';
+import BottomNav from '../components/BottomNav';
+
+type SortOption = 'rating' | 'price' | 'experience' | 'students';
+
+export default function TutorsPage() {
+  const { t } = useTranslation();
+  const [selectedSpecialization, setSelectedSpecialization] = useState<string>('all');
+  const [maxPrice, setMaxPrice] = useState<number>(50);
+  const [minRating, setMinRating] = useState<number>(0);
+  const [sortBy, setSortBy] = useState<SortOption>('rating');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTutor, setSelectedTutor] = useState<TutorProfile | null>(null);
+
+  const allSpecializations = useMemo(() => {
+    const specs = new Set<string>();
+    mockTutors.forEach(t => t.specializations.forEach(s => specs.add(s)));
+    return Array.from(specs).sort();
+  }, []);
+
+  const filteredTutors = useMemo(() => {
+    let result = filterTutors({
+      specialization: selectedSpecialization === 'all' ? undefined : selectedSpecialization,
+      minRating: minRating || undefined,
+      maxPrice,
+    });
+
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(
+        t =>
+          t.name.toLowerCase().includes(q) ||
+          t.nationality.toLowerCase().includes(q) ||
+          t.bio.toLowerCase().includes(q)
+      );
+    }
+
+    result.sort((a, b) => {
+      switch (sortBy) {
+        case 'rating': return b.rating - a.rating;
+        case 'price': return a.hourlyRate - b.hourlyRate;
+        case 'experience': return b.experience - a.experience;
+        case 'students': return b.totalStudents - a.totalStudents;
+        default: return 0;
+      }
+    });
+
+    return result;
+  }, [selectedSpecialization, maxPrice, minRating, sortBy, searchQuery]);
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
+      <Header title="导师列表" />
+      {/* Header */}
+      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 pt-20">
+        <div className="max-w-6xl mx-auto px-4 py-4">
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-500 bg-clip-text text-transparent">
+            {t('tutors.title', 'Browse Tutors')}
+          </h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+            {t('tutors.subtitle', 'Find the perfect tutor for your learning journey')}
+          </p>
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 pt-6 pb-24">
+        {/* Filters */}
+        <div className="mb-6 space-y-4">
+          <div className="flex flex-col md:flex-row gap-4">
+            <input
+              type="text"
+              placeholder={t('tutors.search', 'Search tutors...')}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="flex-1 px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+            />
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              className="px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white focus:outline-none focus:border-blue-500"
+            >
+              <option value="rating">{t('tutors.sort.rating', 'Top Rated')}</option>
+              <option value="price">{t('tutors.sort.price', 'Lowest Price')}</option>
+              <option value="experience">{t('tutors.sort.experience', 'Most Experienced')}</option>
+              <option value="students">{t('tutors.sort.students', 'Most Popular')}</option>
+            </select>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setSelectedSpecialization('all')}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                selectedSpecialization === 'all'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+              }`}
+            >
+              {t('tutors.all', 'All')}
+            </button>
+            {allSpecializations.slice(0, 10).map(spec => (
+              <button
+                key={spec}
+                onClick={() => setSelectedSpecialization(spec)}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  selectedSpecialization === spec
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                }`}
+              >
+                {spec}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div className="flex-1">
+              <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">
+                {t('tutors.maxPrice', 'Max Price')}: ${maxPrice}/hr
+              </label>
+              <input
+                type="range"
+                min="5"
+                max="50"
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(Number(e.target.value))}
+                className="w-full"
+              />
+            </div>
+            <div className="flex-1">
+              <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">
+                {t('tutors.minRating', 'Min Rating')}: {minRating || 'Any'}
+              </label>
+              <input
+                type="range"
+                min="0"
+                max="5"
+                step="0.5"
+                value={minRating}
+                onChange={(e) => setMinRating(Number(e.target.value))}
+                className="w-full"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Results count */}
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          {filteredTutors.length} {t('tutors.results', 'tutors found')}
+        </p>
+
+        {/* Tutor Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredTutors.map((tutor) => (
+            <motion.div
+              key={tutor.id}
+              whileHover={{ y: -4 }}
+              onClick={() => setSelectedTutor(tutor)}
+              className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 cursor-pointer hover:border-blue-500/50 transition-all"
+            >
+              <div className="flex items-start gap-3">
+                <div className="relative">
+                  <img
+                    src={tutor.avatar}
+                    alt={tutor.name}
+                    className="w-14 h-14 rounded-full bg-gray-50 dark:bg-gray-800/50"
+                  />
+                  {tutor.verified && (
+                    <span className="absolute -bottom-1 -right-1 text-sm">✅</span>
+                  )}
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-semibold text-gray-800 dark:text-white truncate">{tutor.name}</h3>
+                    {tutor.featured && (
+                      <span className="text-xs bg-yellow-500/20 text-yellow-400 px-1.5 py-0.5 rounded">
+                        ⭐
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{tutor.nationality}</p>
+                </div>
+
+                <div className="text-right">
+                  <div className="text-lg font-bold text-emerald-400">${tutor.hourlyRate}</div>
+                  <div className="text-[10px] text-gray-500">/hour</div>
+                </div>
+              </div>
+
+              <p className="mt-3 text-xs text-gray-500 dark:text-gray-400 line-clamp-2">{tutor.bio}</p>
+
+              <div className="mt-3 flex flex-wrap gap-1">
+                {tutor.specializations.slice(0, 3).map(spec => (
+                  <span
+                    key={spec}
+                    className="px-2 py-0.5 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300 rounded text-[10px]"
+                  >
+                    {spec}
+                  </span>
+                ))}
+              </div>
+
+              <div className="mt-3 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                <div className="flex items-center gap-1">
+                  <span className="text-yellow-400">⭐</span>
+                  <span>{tutor.rating}</span>
+                  <span>({tutor.reviewCount})</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span>{tutor.experience}yr exp</span>
+                  <span>{tutor.totalStudents} students</span>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        {filteredTutors.length === 0 && (
+          <div className="text-center py-12 text-gray-500">
+            <p className="text-4xl mb-4">🔍</p>
+            <p>{t('tutors.noResults', 'No tutors match your filters')}</p>
+          </div>
+        )}
+      </div>
+
+      {/* Tutor Detail Modal */}
+      <AnimatePresence>
+        {selectedTutor && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
+            onClick={() => setSelectedTutor(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 20 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg bg-white dark:bg-gray-800 rounded-2xl p-6 max-h-[80vh] overflow-y-auto"
+            >
+              <div className="flex items-start gap-4 mb-4">
+                <img
+                  src={selectedTutor.avatar}
+                  alt={selectedTutor.name}
+                  className="w-20 h-20 rounded-full bg-gray-50 dark:bg-gray-800/50"
+                />
+                <div className="flex-1">
+                  <h2 className="text-xl font-bold text-gray-800 dark:text-white">{selectedTutor.name}</h2>
+                  <p className="text-gray-500 dark:text-gray-400">{selectedTutor.nationality}</p>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-yellow-400">⭐ {selectedTutor.rating}</span>
+                    <span className="text-gray-500">({selectedTutor.reviewCount} reviews)</span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setSelectedTutor(null)}
+                  className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{selectedTutor.bio}</p>
+
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+                  <div className="text-xs text-gray-500 dark:text-gray-400">Experience</div>
+                  <div className="font-semibold">{selectedTutor.experience} years</div>
+                </div>
+                <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+                  <div className="text-xs text-gray-500 dark:text-gray-400">Students</div>
+                  <div className="font-semibold">{selectedTutor.totalStudents}</div>
+                </div>
+                <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+                  <div className="text-xs text-gray-500 dark:text-gray-400">Lessons</div>
+                  <div className="font-semibold">{selectedTutor.totalLessons}</div>
+                </div>
+                <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+                  <div className="text-xs text-gray-500 dark:text-gray-400">Response Time</div>
+                  <div className="font-semibold">{selectedTutor.responseTime}</div>
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <h4 className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Specializations</h4>
+                <div className="flex flex-wrap gap-1">
+                  {selectedTutor.specializations.map(spec => (
+                    <span key={spec} className="px-2 py-1 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300 rounded text-xs">
+                      {spec}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <h4 className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Certifications</h4>
+                <div className="flex flex-wrap gap-1">
+                  {selectedTutor.certifications.map(cert => (
+                    <span key={cert} className="px-2 py-1 bg-emerald-500/10 text-emerald-300 rounded text-xs">
+                      {cert}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <Link
+                  to={`/tutors/${selectedTutor.id}`}
+                  onClick={() => setSelectedTutor(null)}
+                  className="flex-1 py-3 bg-blue-600 text-white rounded-xl text-center font-medium hover:bg-blue-500 transition-colors"
+                >
+                  {t('tutors.viewProfile', 'View Profile')}
+                </Link>
+                <Link
+                  to={`/tutors/${selectedTutor.id}`}
+                  onClick={() => setSelectedTutor(null)}
+                  className="flex-1 py-3 bg-emerald-600 text-white rounded-xl text-center font-medium hover:bg-emerald-500 transition-colors"
+                >
+                  {t('tutors.bookNow', 'Book Now')} - ${selectedTutor.hourlyRate}/hr
+                </Link>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <BottomNav />
+    </div>
+  );
+}

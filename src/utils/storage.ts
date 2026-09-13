@@ -1,4 +1,5 @@
 import { FavoriteWord, FavoriteArticle, Bookmark, QuizHistory, VoiceSettings, WrongWord, WrongType, ReviewRecord, EBBINGHAUS_INTERVALS } from '../types';
+import { generateId } from './shuffle';
 // Note 和 HighlightColor 类型已在 storage.ts 内部定义
 
 // Storage Keys
@@ -284,6 +285,7 @@ export interface ReadingHistoryItem {
   titleZh: string;
   author: string;
   level: string;
+  wordCount: number;
   readAt: string;
 }
 
@@ -675,7 +677,7 @@ export const addNote = (note: Omit<Note, 'id' | 'createdAt' | 'updatedAt'>): Not
     const notes = getNotes();
     const newNote: Note = {
       ...note,
-      id: `note_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      id: `note_${Date.now()}_${generateId().split('-')[0]}`,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -759,7 +761,7 @@ export const addMessage = (nickname: string, content: string, rating?: number): 
   try {
     const messages = getMessages();
     const newMessage: GuestMessage = {
-      id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      id: `msg_${Date.now()}_${generateId().split('-')[0]}`,
       nickname: nickname.trim() || '匿名用户',
       content: content.trim(),
       createdAt: new Date().toISOString(),
@@ -840,7 +842,7 @@ export const addDownloadBook = (book: Omit<BookDownload, 'id' | 'downloadedAt'>)
     const books = getDownloadBooks();
     const newBook: BookDownload = {
       ...book,
-      id: `book_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      id: `book_${Date.now()}_${generateId().split('-')[0]}`,
       downloadedAt: new Date().toISOString(),
     };
     books.unshift(newBook);
@@ -1153,7 +1155,7 @@ export const addWrongWord = (wrongWord: Omit<import('../types').WrongWord, 'id' 
     }
     const newWrongWord: import('../types').WrongWord = {
       ...wrongWord,
-      id: `wrong_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      id: `wrong_${Date.now()}_${generateId().split('-')[0]}`,
       createdAt: new Date().toISOString(),
       reviewCount: 0,
     };
@@ -1273,7 +1275,7 @@ export const addReviewRecord = (record: Omit<import('../types').ReviewRecord, 'i
     }
     const newRecord: import('../types').ReviewRecord = {
       ...record,
-      id: `review_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      id: `review_${Date.now()}_${generateId().split('-')[0]}`,
       createdAt: new Date().toISOString(),
     };
     records.unshift(newRecord);
@@ -1360,3 +1362,33 @@ export const isWordInReview = (word: string): boolean => {
     return false;
   }
 };
+
+// ========== 通用安全存储辅助函数 ==========
+
+export function safeGet<T>(key: string, fallback: T): T {
+  try {
+    const v = localStorage.getItem(key);
+    if (v === null || v === undefined) return fallback;
+    return JSON.parse(v) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export function safeSet(key: string, value: unknown): boolean {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function safeRemove(key: string): boolean {
+  try {
+    localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}

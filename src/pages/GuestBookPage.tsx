@@ -65,7 +65,7 @@ const GuestBookPage: React.FC = () => {
 
   // 渲染星星
   const renderStars = (ratingValue: number, interactive = false, size: 'sm' | 'md' = 'md') => {
-    const stars = [];
+    const stars: React.ReactNode[] = [];
     const starSize = size === 'sm' ? 'w-3 h-3' : 'w-4 h-4';
     const gap = size === 'sm' ? 'gap-0.5' : 'gap-1';
 

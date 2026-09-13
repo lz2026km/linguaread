@@ -1,0 +1,188 @@
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
+import { useAuth } from '../../context/useAuth';
+import { authService } from '../../services/auth/authService';
+import BackButton from '../../components/ui/BackButton';
+
+export function AccountSettingsPage() {
+  const { t } = useTranslation();
+  const { user, updateProfile } = useAuth();
+  const [activeTab, setActiveTab] = useState<'email' | 'password' | '2fa' | 'danger'>('email');
+  const [currentEmail, setCurrentEmail] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [message, setMessage] = useState({ type: '' as 'success' | 'error' | '', text: '' });
+  const [isLoading, setIsLoading] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  const handleChangeEmail = async () => {
+    setIsLoading(true);
+    setMessage({ type: '', text: '' });
+    try {
+      await authService.changeEmail(currentEmail, newEmail);
+      setMessage({ type: 'success', text: t('settings.emailChanged', 'Email changed successfully') });
+      setNewEmail('');
+    } catch {
+      setMessage({ type: 'error', text: t('settings.emailError', 'Failed to change email') });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleChangePassword = async () => {
+    if (newPassword !== confirmPassword) {
+      setMessage({ type: 'error', text: t('settings.passwordMismatch', 'Passwords do not match') });
+      return;
+    }
+    setIsLoading(true);
+    setMessage({ type: '', text: '' });
+    try {
+      await authService.changePassword({ currentPassword, newPassword });
+      setMessage({ type: 'success', text: t('settings.passwordChanged', 'Password changed successfully') });
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch {
+      setMessage({ type: 'error', text: t('settings.passwordError', 'Failed to change password') });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const tabs = [
+    { id: 'email' as const, label: t('settings.tabs.email', 'Change Email') },
+    { id: 'password' as const, label: t('settings.tabs.password', 'Change Password') },
+    { id: '2fa' as const, label: t('settings.tabs.2fa', 'Two-Factor Auth') },
+    { id: 'danger' as const, label: t('settings.tabs.danger', 'Danger Zone') },
+  ];
+
+  return (
+    <div className="max-w-2xl mx-auto p-6">
+      <div className="mb-2">
+        <BackButton fallback="/settings" />
+      </div>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">
+          {t('settings.title', 'Account Settings')}
+        </h1>
+
+        <div className="flex gap-2 mb-6 overflow-x-auto">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-4 py-2 rounded-lg text-sm whitespace-nowrap ${
+                activeTab === tab.id
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {message.text && (
+          <div className={`p-3 rounded-lg mb-4 ${
+            message.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
+          }`}>
+            {message.text}
+          </div>
+        )}
+
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
+          {activeTab === 'email' && (
+            <div className="space-y-4">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{t('settings.changeEmail', 'Change Email')}</h2>
+              <div>
+                <label className="block text-sm text-gray-700 dark:text-gray-300 mb-1">{t('settings.currentEmail', 'Current Email')}</label>
+                <input type="email" value={currentEmail} onChange={(e) => setCurrentEmail(e.target.value)}
+                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+              </div>
+              <div>
+                <label className="block text-sm text-gray-700 dark:text-gray-300 mb-1">{t('settings.newEmail', 'New Email')}</label>
+                <input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)}
+                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+              </div>
+              <button onClick={handleChangeEmail} disabled={isLoading}
+                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                {isLoading ? t('common.saving', 'Saving...') : t('common.save', 'Save')}
+              </button>
+            </div>
+          )}
+
+          {activeTab === 'password' && (
+            <div className="space-y-4">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{t('settings.changePassword', 'Change Password')}</h2>
+              <div>
+                <label className="block text-sm text-gray-700 dark:text-gray-300 mb-1">{t('settings.currentPassword', 'Current Password')}</label>
+                <input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)}
+                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+              </div>
+              <div>
+                <label className="block text-sm text-gray-700 dark:text-gray-300 mb-1">{t('settings.newPassword', 'New Password')}</label>
+                <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+              </div>
+              <div>
+                <label className="block text-sm text-gray-700 dark:text-gray-300 mb-1">{t('settings.confirmPassword', 'Confirm Password')}</label>
+                <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+              </div>
+              <button onClick={handleChangePassword} disabled={isLoading}
+                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                {isLoading ? t('common.saving', 'Saving...') : t('common.save', 'Save')}
+              </button>
+            </div>
+          )}
+
+          {activeTab === '2fa' && (
+            <div className="space-y-4">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{t('settings.2fa.title', 'Two-Factor Authentication')}</h2>
+              <p className="text-gray-500 dark:text-gray-400">{t('settings.2fa.description', 'Add an extra layer of security to your account.')}</p>
+              <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+                <p className="text-sm text-yellow-700 dark:text-yellow-300">
+                  {t('settings.2fa.comingSoon', 'Two-factor authentication coming soon!')}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'danger' && (
+            <div className="space-y-4">
+              <h2 className="text-xl font-semibold text-red-600">{t('settings.danger.title', 'Danger Zone')}</h2>
+              <div className="p-4 border border-red-200 dark:border-red-800 rounded-lg">
+                <h3 className="font-medium text-gray-900 dark:text-white">{t('settings.danger.deleteAccount', 'Delete Account')}</h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t('settings.danger.deleteWarning', 'This action cannot be undone. All your data will be permanently deleted.')}</p>
+                {!showDeleteConfirm ? (
+                  <button onClick={() => setShowDeleteConfirm(true)}
+                    className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">
+                    {t('settings.danger.deleteButton', 'Delete My Account')}
+                  </button>
+                ) : (
+                  <div className="mt-3 flex gap-2">
+                    <button onClick={() => setShowDeleteConfirm(false)}
+                      className="px-4 py-2 border border-gray-300 dark:border-gray-600 dark:text-gray-300 rounded-lg text-sm">
+                      {t('common.cancel', 'Cancel')}
+                    </button>
+                    <button className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">
+                      {t('settings.danger.confirmDelete', 'Yes, Delete Everything')}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+export default AccountSettingsPage;
+
+
+

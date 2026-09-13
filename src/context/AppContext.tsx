@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
 import { FavoriteWord, FavoriteArticle, Bookmark, QuizHistory, Level } from '../types';
-import { Note, HighlightColor } from '../utils/storage';
+import { Note } from '../utils/storage';
+import { AppContext } from './AppContextObject';
 import {
   getFavoriteWords,
   addFavoriteWord,
@@ -18,74 +19,41 @@ import {
   getNotes,
   addNote,
   deleteNote as removeNote,
+  safeGet,
+  safeSet,
 } from '../utils/storage';
 
-interface AppContextType {
-  // 深色模式
-  darkMode: boolean;
-  toggleDarkMode: () => void;
-
-  // 单词收藏
-  favorites: FavoriteWord[];
-  selectedLevel: Level;
-  setSelectedLevel: (level: Level) => void;
-  addToFavorites: (word: FavoriteWord) => void;
-  removeFromFavorites: (wordId: string) => void;
-  isFavorited: (word: string) => boolean;
-  refreshFavorites: () => void;
-
-  // 文章收藏
-  favoriteArticles: FavoriteArticle[];
-  addToFavoriteArticles: (article: FavoriteArticle) => void;
-  removeFromFavoriteArticles: (articleId: string) => void;
-  isArticleFavorited: (articleId: string) => boolean;
-  refreshFavoriteArticles: () => void;
-
-  // 书签
-  bookmarks: Bookmark[];
-  addToBookmarks: (bookmark: Bookmark) => void;
-  removeFromBookmarks: (bookmarkId: string) => void;
-  isBookmarked: (articleId: string) => boolean;
-  refreshBookmarks: () => void;
-
-  // 测试历史
-  quizHistory: QuizHistory[];
-  addToQuizHistory: (history: QuizHistory) => void;
-  refreshQuizHistory: () => void;
-
-  // 笔记/标注
-  notes: Note[];
-  addToNotes: (note: Note) => void;
-  removeFromNotes: (noteId: string) => void;
-  refreshNotes: () => void;
-
-  // 网络状态
-  isOnline: boolean;
-  offlineMode: boolean;
-  setOfflineMode: (offline: boolean) => void;
-}
-
-const AppContext = createContext<AppContextType | undefined>(undefined);
+const initDarkMode = (): boolean => {
+  try {
+    const value = safeGet<boolean>('darkMode', false);
+    if (value) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    return value;
+  } catch {
+    return false;
+  }
+};
 
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [favorites, setFavorites] = useState<FavoriteWord[]>([]);
-  const [selectedLevel, setSelectedLevel] = useState<Level>('junior');
+  const [selectedLevel, setSelectedLevel] = useState<Level>(() => {
+    return safeGet<Level>('linguaread_selected_level', 'junior');
+  });
   const [favoriteArticles, setFavoriteArticles] = useState<FavoriteArticle[]>([]);
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
   const [quizHistory, setQuizHistory] = useState<QuizHistory[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [offlineMode, setOfflineMode] = useState(false);
-  const [darkMode, setDarkMode] = useState(() => {
-    const saved = localStorage.getItem('darkMode');
-    return saved ? JSON.parse(saved) : false;
-  });
+  const [darkMode, setDarkMode] = useState(initDarkMode);
 
-  // 深色模式切换
-  const toggleDarkMode = () => {
+  const toggleDarkMode = useCallback(() => {
     setDarkMode(prev => {
       const newVal = !prev;
-      localStorage.setItem('darkMode', JSON.stringify(newVal));
+      safeSet('darkMode', newVal);
       if (newVal) {
         document.documentElement.classList.add('dark');
       } else {
@@ -93,27 +61,12 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       }
       return newVal;
     });
-  };
-
-  // 初始化时应用深色模式
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
   }, []);
 
-  // 初始化加载所有数据
   useEffect(() => {
-    refreshFavorites();
-    refreshFavoriteArticles();
-    refreshBookmarks();
-    refreshQuizHistory();
-    refreshNotes();
-  }, []);
+    safeSet('linguaread_selected_level', selectedLevel);
+  }, [selectedLevel]);
 
-  // 监听网络状态变化
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
@@ -133,144 +86,138 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     };
   }, []);
 
-  // 单词收藏相关
-  const refreshFavorites = () => {
+  const refreshFavorites = useCallback(() => {
     setFavorites(getFavoriteWords());
-  };
+  }, []);
 
-  const addToFavorites = (word: FavoriteWord) => {
+  const addToFavorites = useCallback((word: FavoriteWord) => {
     addFavoriteWord(word);
-    refreshFavorites();
-  };
+    setFavorites(getFavoriteWords());
+  }, []);
 
-  const removeFromFavorites = (wordId: string) => {
+  const removeFromFavorites = useCallback((wordId: string) => {
     removeFavoriteWord(wordId);
-    refreshFavorites();
-  };
+    setFavorites(getFavoriteWords());
+  }, []);
 
-  const isFavorited = (word: string): boolean => {
+  const isFavorited = useCallback((word: string): boolean => {
     return favorites.some(f => f.word.toLowerCase() === word.toLowerCase());
-  };
+  }, [favorites]);
 
-  // 文章收藏相关
-  const refreshFavoriteArticles = () => {
+  const refreshFavoriteArticles = useCallback(() => {
     setFavoriteArticles(getFavoriteArticles());
-  };
+  }, []);
 
-  const addToFavoriteArticles = (article: FavoriteArticle) => {
+  const addToFavoriteArticles = useCallback((article: FavoriteArticle) => {
     addFavoriteArticle(article);
-    refreshFavoriteArticles();
-  };
+    setFavoriteArticles(getFavoriteArticles());
+  }, []);
 
-  const removeFromFavoriteArticles = (articleId: string) => {
+  const removeFromFavoriteArticles = useCallback((articleId: string) => {
     removeFavoriteArticle(articleId);
-    refreshFavoriteArticles();
-  };
+    setFavoriteArticles(getFavoriteArticles());
+  }, []);
 
-  const isArticleFav = (articleId: string): boolean => {
+  const isArticleFav = useCallback((articleId: string): boolean => {
     return isArticleFavorited(articleId);
-  };
+  }, []);
 
-  // 书签相关
-  const refreshBookmarks = () => {
+  const refreshBookmarks = useCallback(() => {
     setBookmarks(getBookmarks());
-  };
+  }, []);
 
-  const addToBookmarks = (bookmark: Bookmark) => {
+  const addToBookmarks = useCallback((bookmark: Bookmark) => {
     addBookmark(bookmark);
-    refreshBookmarks();
-  };
+    setBookmarks(getBookmarks());
+  }, []);
 
-  const removeFromBookmarks = (bookmarkId: string) => {
+  const removeFromBookmarks = useCallback((bookmarkId: string) => {
     removeBookmark(bookmarkId);
-    refreshBookmarks();
-  };
+    setBookmarks(getBookmarks());
+  }, []);
 
-  const isBookmarked = (articleId: string): boolean => {
+  const isBookmarked = useCallback((articleId: string): boolean => {
     return hasBookmark(articleId);
-  };
+  }, []);
 
-  // 测试历史相关
-  const refreshQuizHistory = () => {
+  const refreshQuizHistory = useCallback(() => {
     setQuizHistory(getQuizHistory());
-  };
+  }, []);
 
-  const addToQuizHistory = (history: QuizHistory) => {
+  const addToQuizHistory = useCallback((history: QuizHistory) => {
     addQuizHistory(history);
-    refreshQuizHistory();
-  };
+    setQuizHistory(getQuizHistory());
+  }, []);
 
-  // 笔记相关
-  const refreshNotes = () => {
+  const refreshNotes = useCallback(() => {
     setNotes(getNotes());
-  };
+  }, []);
 
-  const addToNotes = (note: Note) => {
+  const addToNotes = useCallback((note: Omit<Note, 'id' | 'createdAt' | 'updatedAt'>) => {
     addNote(note);
-    refreshNotes();
-  };
+    setNotes(getNotes());
+  }, []);
 
-  const removeFromNotes = (noteId: string) => {
+  const removeFromNotes = useCallback((noteId: string) => {
     removeNote(noteId);
+    setNotes(getNotes());
+  }, []);
+
+  useEffect(() => {
+    refreshFavorites();
+    refreshFavoriteArticles();
+    refreshBookmarks();
+    refreshQuizHistory();
     refreshNotes();
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const value = useMemo(() => ({
+    darkMode,
+    toggleDarkMode,
+    favorites,
+    selectedLevel,
+    setSelectedLevel,
+    addToFavorites,
+    removeFromFavorites,
+    isFavorited,
+    refreshFavorites,
+    favoriteArticles,
+    addToFavoriteArticles,
+    removeFromFavoriteArticles,
+    isArticleFavorited: isArticleFav,
+    refreshFavoriteArticles,
+    bookmarks,
+    addToBookmarks,
+    removeFromBookmarks,
+    isBookmarked,
+    refreshBookmarks,
+    quizHistory,
+    addToQuizHistory,
+    refreshQuizHistory,
+    notes,
+    addToNotes,
+    removeFromNotes,
+    refreshNotes,
+    isOnline,
+    offlineMode,
+    setOfflineMode,
+  }), [
+    darkMode, toggleDarkMode, favorites, selectedLevel, addToFavorites,
+    removeFromFavorites, isFavorited, refreshFavorites, favoriteArticles,
+    addToFavoriteArticles, removeFromFavoriteArticles, isArticleFav,
+    refreshFavoriteArticles, bookmarks, addToBookmarks, removeFromBookmarks,
+    isBookmarked, refreshBookmarks, quizHistory, addToQuizHistory,
+    refreshQuizHistory, notes, addToNotes, removeFromNotes, refreshNotes,
+    isOnline, offlineMode, setOfflineMode,
+  ]);
 
   return (
-    <AppContext.Provider
-      value={{
-        // 深色模式
-        darkMode,
-        toggleDarkMode,
-
-        // 单词收藏
-        favorites,
-        selectedLevel,
-        setSelectedLevel,
-        addToFavorites,
-        removeFromFavorites,
-        isFavorited,
-        refreshFavorites,
-
-        // 文章收藏
-        favoriteArticles,
-        addToFavoriteArticles,
-        removeFromFavoriteArticles,
-        isArticleFavorited: isArticleFav,
-        refreshFavoriteArticles,
-
-        // 书签
-        bookmarks,
-        addToBookmarks,
-        removeFromBookmarks,
-        isBookmarked,
-        refreshBookmarks,
-
-        // 测试历史
-        quizHistory,
-        addToQuizHistory,
-        refreshQuizHistory,
-
-        // 笔记
-        notes,
-        addToNotes,
-        removeFromNotes,
-        refreshNotes,
-
-        // 网络状态
-        isOnline,
-        offlineMode,
-        setOfflineMode,
-      }}
-    >
+    <AppContext.Provider value={value}>
       {children}
     </AppContext.Provider>
   );
 };
 
-export const useApp = () => {
-  const context = useContext(AppContext);
-  if (!context) {
-    throw new Error('useApp must be used within an AppProvider');
-  }
-  return context;
-};
+export { AppContext };
+export default AppProvider;

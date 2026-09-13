@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { X, Volume2, Star, Check, Loader2, Languages } from 'lucide-react';
 import { WordDefinition, FavoriteWord } from '../types';
 import { fetchWordDefinition, playPronunciation, getChineseTranslation } from '../utils/dictionary';
-import { useApp } from '../context/AppContext';
+import { addWordLookup } from '../services/wordLookup';
+import { useApp } from '../context/useApp';
 
 interface DictionaryModalProps {
   word: string;
@@ -21,38 +22,59 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
   const isFavoritedWord = isFavorited(word);
 
   useEffect(() => {
+    const abortController = new AbortController();
+
     const fetchDefinition = async () => {
       setLoading(true);
       setError(null);
       setChineseTranslation(null);
 
       try {
-        // 同时获取英文释义和中文翻译
-        const [result, cnTranslation] = await Promise.all([
+        // 同时获取单词释义和中文翻译
+        const [result, cnTranslation] = await Promise.allSettled([
           fetchWordDefinition(word),
           getChineseTranslation(word),
         ]);
 
-        if (result) {
-          setDefinition(result);
+        if (abortController.signal.aborted) return;
+
+        if (result.status === 'fulfilled' && result.value) {
+          setDefinition(result.value);
+          try {
+            addWordLookup(
+              result.value.word,
+              result.value.phonetic || result.value.phonetics[0]?.text,
+              result.value.meanings[0]?.definitions[0]?.definition || '',
+              result.value.meanings[0]?.partOfSpeech
+            );
+          } catch {
+            // 查词历史写入失败时不影响查词结果展示
+          }
         } else {
           setError('未找到该单词的释义');
         }
 
-        // 设置中文翻译
-        if (cnTranslation) {
-          setChineseTranslation(cnTranslation);
+        if (cnTranslation.status === 'fulfilled' && cnTranslation.value) {
+          setChineseTranslation(cnTranslation.value);
         }
       } catch (err) {
-        setError('获取释义失败，请稍后重试');
+        if (!abortController.signal.aborted) {
+          setError('获取释义时发生错误，请稍后再试');
+        }
       } finally {
-        setLoading(false);
+        if (!abortController.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     if (word) {
       fetchDefinition();
     }
+
+    return () => {
+      abortController.abort();
+    };
   }, [word]);
 
   const handlePlayAudio = () => {
@@ -79,12 +101,12 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center">
-      {/* 背景遮罩 */}
+      {/* 遮罩层 */}
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
 
-      {/* 底部弹出面板 */}
+      {/* 弹窗内容 */}
       <div className="relative bg-white rounded-t-3xl w-full max-w-2xl max-h-[85vh] sm:max-h-[80vh] overflow-hidden animate-slideUp">
-        {/* 拖动手柄 */}
+        {/* 拖拽指示条 */}
         <div className="flex justify-center py-2 sm:py-3">
           <div className="w-10 sm:w-12 h-1.5 bg-gray-200 rounded-full" />
         </div>
@@ -97,26 +119,26 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
           <X className="w-5 h-5" />
         </button>
 
-        {/* 内容区域 */}
+        {/* 词典内容区域 */}
         <div className="px-4 sm:px-6 pb-6 sm:pb-8 overflow-y-auto max-h-[calc(85vh-40px)] sm:max-h-[calc(80vh-60px)]">
           {loading && (
             <div className="flex flex-col items-center justify-center py-12">
               <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-3" />
-              <p className="text-gray-500">正在查询...</p>
+              <p className="text-gray-500">加载中...</p>
             </div>
           )}
 
           {error && !loading && (
             <div className="flex flex-col items-center justify-center py-12">
-              <div className="text-4xl mb-3">😕</div>
+              <div className="text-4xl mb-3">😵</div>
               <p className="text-gray-600 mb-2">{error}</p>
-              <p className="text-sm text-gray-400">您可以尝试查询其他单词</p>
+              <p className="text-sm text-gray-400">可以尝试查询其他单词</p>
             </div>
           )}
 
           {definition && !loading && (
             <div>
-              {/* 单词头部 */}
+              {/* 单词释义头部 */}
               <div className="mb-3 sm:mb-4">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
@@ -144,7 +166,7 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
                     </button>
                   </div>
                 </div>
-                {/* 中文翻译显示 - 更自然的展示方式 */}
+                {/* 中文翻译展示区域 */}
                 {chineseTranslation && (
                   <div className="mt-3 sm:mt-4 p-3 sm:p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-100">
                     <div className="flex items-center gap-2 mb-1">
@@ -156,11 +178,11 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
                 )}
               </div>
 
-              {/* 收藏提示 */}
+              {/* 已收藏提示 */}
               {isFavoritedWord && (
                 <div className="flex items-center space-x-2 text-sm text-amber-600 mb-3 sm:mb-4">
                   <Check className="w-4 h-4" />
-                  <span>已加入生词本</span>
+                  <span>已添加到收藏夹</span>
                 </div>
               )}
 
@@ -187,12 +209,12 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
                 ))}
               </div>
 
-              {/* 例句 */}
+              {/* 上下文 */}
               {sentence && (
                 <div className="mt-4 sm:mt-6 p-3 sm:p-4 bg-gray-50 rounded-xl">
-                  <p className="text-xs text-gray-400 mb-1.5 sm:mb-2">例句</p>
+                  <p className="text-xs text-gray-400 mb-1.5 sm:mb-2">上下文</p>
                   <p className="text-sm sm:text-base text-gray-700 italic">"{sentence}"</p>
-                  <p className="text-xs sm:text-sm text-gray-500 mt-1.5 sm:mt-2">—— {articleTitle}</p>
+                  <p className="text-xs sm:text-sm text-gray-500 mt-1.5 sm:mt-2">选自「{articleTitle}」</p>
                 </div>
               )}
             </div>

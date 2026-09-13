@@ -46,7 +46,7 @@ const GrammarPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Header title="语法学习" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 等级选择 */}
         <div className="mb-4 sm:mb-6">
           <div className="flex items-center space-x-2 mb-3">
@@ -90,7 +90,7 @@ const GrammarPage: React.FC = () => {
         </div>
 
         {/* 语法列表 */}
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 xl:gap-4">
           {grammarItems.length > 0 ? (
             grammarItems.map((item) => (
               <div
@@ -128,6 +128,11 @@ const GrammarPage: React.FC = () => {
                       <div className="prose prose-sm max-w-none text-gray-600 whitespace-pre-line mb-4">
                         {item.content}
                       </div>
+                      {item.contentZh && (
+                        <div className="text-sm text-gray-500 whitespace-pre-line bg-gray-50 rounded-lg p-3 mb-4">
+                          {item.contentZh}
+                        </div>
+                      )}
                       {item.examples && item.examples.length > 0 && (
                         <div>
                           <h4 className="text-sm font-semibold text-gray-700 mb-2">例句：</h4>
@@ -153,7 +158,7 @@ const GrammarPage: React.FC = () => {
               </div>
             ))
           ) : (
-            <div className="flex flex-col items-center justify-center py-16">
+            <div className="col-span-full flex flex-col items-center justify-center py-16">
               <div className="text-5xl mb-4">📚</div>
               <h3 className="text-lg font-semibold text-gray-700 mb-2">暂无语法内容</h3>
               <p className="text-gray-500 text-sm">该分类下还没有语法内容</p>

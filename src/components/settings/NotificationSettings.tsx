@@ -1,0 +1,195 @@
+import React, { useState, useCallback } from 'react';
+import { motion } from 'framer-motion';
+import {
+  Bell,
+  Clock,
+  Trophy,
+  BookOpen,
+  BarChart3,
+  Save,
+} from 'lucide-react';
+
+interface NotificationSettingsProps {
+  settings: {
+    dailyReminder: boolean;
+    reminderTime: string;
+    achievementNotifications: boolean;
+    studyReminder: boolean;
+    weeklyReport: boolean;
+  };
+  onSave: (settings: NotificationSettingsProps['settings']) => void;
+}
+
+export default function NotificationSettings({ settings, onSave }: NotificationSettingsProps) {
+  const [localSettings, setLocalSettings] = useState({ ...settings });
+  const [saved, setSaved] = useState(false);
+
+  const handleToggle = useCallback((key: keyof typeof localSettings) => {
+    setLocalSettings((prev) => ({ ...prev, [key]: !prev[key] }));
+    setSaved(false);
+  }, []);
+
+  const handleTimeChange = useCallback((time: string) => {
+    setLocalSettings((prev) => ({ ...prev, reminderTime: time }));
+    setSaved(false);
+  }, []);
+
+  const handleSave = useCallback(() => {
+    onSave(localSettings);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  }, [localSettings, onSave]);
+
+  const ToggleSwitch = ({
+    enabled,
+    onToggle,
+  }: {
+    enabled: boolean;
+    onToggle: () => void;
+  }) => (
+    <button
+      onClick={onToggle}
+      className={`relative w-11 h-6 rounded-full transition-colors ${
+        enabled ? 'bg-indigo-500' : 'bg-gray-300 dark:bg-gray-600'
+      }`}
+    >
+      <motion.div
+        animate={{ x: enabled ? 20 : 2 }}
+        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+        className="absolute top-1 w-4 h-4 bg-white rounded-full shadow-sm"
+      />
+    </button>
+  );
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2 mb-4">
+        <Bell className="w-5 h-5 text-indigo-500" />
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+          Notification Preferences
+        </h3>
+      </div>
+
+      {/* Daily Reminder */}
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/20">
+              <Clock className="w-4 h-4 text-blue-500" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-gray-900 dark:text-white">Daily Reminder</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Get reminded to study every day
+              </p>
+            </div>
+          </div>
+          <ToggleSwitch
+            enabled={localSettings.dailyReminder}
+            onToggle={() => handleToggle('dailyReminder')}
+          />
+        </div>
+        {localSettings.dailyReminder && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700"
+          >
+            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+              Reminder Time
+            </label>
+            <input
+              type="time"
+              value={localSettings.reminderTime}
+              onChange={(e) => handleTimeChange(e.target.value)}
+              className="px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+            />
+          </motion.div>
+        )}
+      </div>
+
+      {/* Achievement Notifications */}
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-900/20">
+              <Trophy className="w-4 h-4 text-amber-500" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-gray-900 dark:text-white">
+                Achievement Notifications
+              </p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Get notified when you unlock achievements
+              </p>
+            </div>
+          </div>
+          <ToggleSwitch
+            enabled={localSettings.achievementNotifications}
+            onToggle={() => handleToggle('achievementNotifications')}
+          />
+        </div>
+      </div>
+
+      {/* Study Reminder */}
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-green-50 dark:bg-green-900/20">
+              <BookOpen className="w-4 h-4 text-green-500" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-gray-900 dark:text-white">
+                Study Reminder
+              </p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Remind me to continue reading
+              </p>
+            </div>
+          </div>
+          <ToggleSwitch
+            enabled={localSettings.studyReminder}
+            onToggle={() => handleToggle('studyReminder')}
+          />
+        </div>
+      </div>
+
+      {/* Weekly Report */}
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-purple-50 dark:bg-purple-900/20">
+              <BarChart3 className="w-4 h-4 text-purple-500" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-gray-900 dark:text-white">
+                Weekly Report
+              </p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Receive a weekly learning summary
+              </p>
+            </div>
+          </div>
+          <ToggleSwitch
+            enabled={localSettings.weeklyReport}
+            onToggle={() => handleToggle('weeklyReport')}
+          />
+        </div>
+      </div>
+
+      {/* Save Button */}
+      <button
+        onClick={handleSave}
+        disabled={saved}
+        className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl transition-colors ${
+          saved
+            ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
+            : 'bg-indigo-500 text-white hover:bg-indigo-600'
+        }`}
+      >
+        <Save className="w-4 h-4" />
+        {saved ? 'Saved!' : 'Save Preferences'}
+      </button>
+    </div>
+  );
+}

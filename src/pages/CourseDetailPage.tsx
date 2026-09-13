@@ -1,11 +1,26 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle, Circle, ChevronRight, Volume2 } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { BookOpen, CheckCircle, Circle, ChevronRight, Volume2 } from 'lucide-react';
 import Header from '../components/Header';
 import BottomNav from '../components/BottomNav';
+import EmptyState from '../components/ui/EmptyState';
 import { getCourseById } from '../data/courses';
 import { getCourseOverallProgress, getCourseProgressList, getCourseProgress } from '../utils/storage';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.06 },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' } },
+};
 
 const CourseDetailPage: React.FC = () => {
   const { courseId } = useParams<{ courseId: string }>();
@@ -17,23 +32,18 @@ const CourseDetailPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50">
         <Header title="课程详情" showBack />
-        <div className="flex flex-col items-center justify-center pt-20">
-          <div className="text-5xl mb-4">📚</div>
-          <h3 className="text-lg font-semibold text-gray-700 mb-2">课程不存在</h3>
-          <button
-            onClick={() => navigate('/courses')}
-            className="text-indigo-600"
-          >
-            返回课程列表
-          </button>
-        </div>
+        <EmptyState
+          icon={<BookOpen className="w-10 h-10" />}
+          title="课程不存在"
+          description="请返回课程列表查看其他课程"
+          action={{ label: '返回课程列表', onClick: () => navigate('/courses') }}
+        />
         <BottomNav />
       </div>
     );
   }
 
   const progress = getCourseOverallProgress(course.id, course.units.length);
-  const progressList = getCourseProgressList();
 
   const handleUnitClick = (unitId: string) => {
     navigate(`/courses/${course.id}/units/${unitId}`);
@@ -49,8 +59,13 @@ const CourseDetailPage: React.FC = () => {
       <Header title={course.titleZh} showBack />
 
       <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
-        {/* 课程信息卡片 */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+        {/* Course info card */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: 'easeOut' }}
+          className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6"
+        >
           <div className={`h-3 bg-gradient-to-r ${course.coverColor}`} />
           <div className="p-4">
             <h1 className="text-xl font-bold text-gray-800 mb-1">{course.titleZh}</h1>
@@ -64,39 +79,46 @@ const CourseDetailPage: React.FC = () => {
               <span>{course.publisher}</span>
             </div>
 
-            {/* 总体进度 */}
+            {/* Progress bar */}
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-gray-600">学习进度</span>
                 <span className="text-sm font-medium text-indigo-600">{progress}%</span>
               </div>
               <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                <div
-                  className={`h-full bg-gradient-to-r ${course.coverColor} rounded-full transition-all duration-300`}
-                  style={{ width: `${progress}%` }}
+                <motion.div
+                  className={`h-full bg-gradient-to-r ${course.coverColor} rounded-full`}
+                  initial={{ width: 0 }}
+                  animate={{ width: `${progress}%` }}
+                  transition={{ duration: 0.8, ease: 'easeOut' }}
                 />
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* 单元列表 */}
+        {/* Unit list */}
         <div>
           <h2 className="text-lg font-semibold text-gray-800 mb-4">课程单元</h2>
-          <div className="space-y-3">
+          <motion.div
+            className="space-y-3"
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+          >
             {course.units.map((unit, index) => {
               const unitProgress = getCourseProgress(course.id, unit.id);
               const isCompleted = unitProgress?.completed || false;
               const hasStarted = unitProgress !== null;
 
               return (
-                <div
+                <motion.div
                   key={unit.id}
+                  variants={itemVariants}
                   onClick={() => handleUnitClick(unit.id)}
-                  className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 cursor-pointer hover:shadow-md transition-shadow"
+                  className="card-hover bg-white rounded-xl shadow-sm border border-gray-100 p-4 cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    {/* 完成状态图标 */}
                     <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
                       isCompleted ? 'bg-green-100' : hasStarted ? 'bg-indigo-100' : 'bg-gray-100'
                     }`}>
@@ -109,7 +131,6 @@ const CourseDetailPage: React.FC = () => {
                       )}
                     </div>
 
-                    {/* 单元信息 */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <h3 className="font-medium text-gray-800 truncate">{unit.titleZh}</h3>
@@ -122,12 +143,12 @@ const CourseDetailPage: React.FC = () => {
                       <p className="text-sm text-gray-500 truncate">{unit.title}</p>
                     </div>
 
-                    {/* 操作按钮 */}
                     <div className="flex items-center gap-2">
                       <button
                         onClick={(e) => handlePreview(e, unit.contentEn.substring(0, 100))}
-                        className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                        className="btn-press p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500"
                         title="预览朗读"
+                        aria-label={`朗读 ${unit.titleZh}`}
                       >
                         <Volume2 className="w-4 h-4" />
                       </button>
@@ -135,15 +156,14 @@ const CourseDetailPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* 单元详情 */}
                   <div className="mt-3 pt-3 border-t border-gray-50 flex items-center justify-between text-xs text-gray-400">
                     <span>{unit.wordCount} 词</span>
                     <span>Unit {index + 1}</span>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </main>
 

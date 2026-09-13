@@ -1,0 +1,89 @@
+import React, { useRef, useEffect } from 'react';
+
+interface Tab {
+  id: string;
+  label: string;
+  icon?: React.ReactNode;
+}
+
+interface TabsProps {
+  tabs: Tab[];
+  activeTab: string;
+  onTabChange: (id: string) => void;
+  children: React.ReactNode;
+}
+
+const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onTabChange, children }) => {
+  const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const indicatorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const activeButton = tabRefs.current.get(activeTab);
+    if (activeButton && indicatorRef.current) {
+      const { offsetLeft, offsetWidth } = activeButton;
+      indicatorRef.current.style.left = `${offsetLeft}px`;
+      indicatorRef.current.style.width = `${offsetWidth}px`;
+    }
+  }, [activeTab]);
+
+  const handleKeyDown = (e: React.KeyboardEvent, tabId: string) => {
+    const currentIndex = tabs.findIndex((t) => t.id === tabId);
+    let nextIndex: number | null = null;
+
+    if (e.key === 'ArrowRight') {
+      nextIndex = (currentIndex + 1) % tabs.length;
+    } else if (e.key === 'ArrowLeft') {
+      nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    } else if (e.key === 'Home') {
+      nextIndex = 0;
+    } else if (e.key === 'End') {
+      nextIndex = tabs.length - 1;
+    }
+
+    if (nextIndex !== null) {
+      e.preventDefault();
+      const nextTab = tabs[nextIndex];
+      onTabChange(nextTab.id);
+      tabRefs.current.get(nextTab.id)?.focus();
+    }
+  };
+
+  return (
+    <div>
+      <div className="relative border-b border-gray-200 dark:border-gray-700">
+        <div className="flex gap-1 overflow-x-auto scrollbar-hide" role="tablist">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              ref={(el) => {
+                if (el) tabRefs.current.set(tab.id, el);
+              }}
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              tabIndex={activeTab === tab.id ? 0 : -1}
+              onClick={() => onTabChange(tab.id)}
+              onKeyDown={(e) => handleKeyDown(e, tab.id)}
+              className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
+                activeTab === tab.id
+                  ? 'text-indigo-600 dark:text-indigo-400'
+                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+              }`}
+            >
+              {tab.icon}
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        <div
+          ref={indicatorRef}
+          className="absolute bottom-0 h-0.5 bg-indigo-600 dark:bg-indigo-400 transition-all duration-200"
+        />
+      </div>
+      <div role="tabpanel" className="py-4">
+        {children}
+      </div>
+    </div>
+  );
+};
+
+export default Tabs;

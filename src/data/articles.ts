@@ -1,5 +1,9 @@
 import { Article } from '../types';
 import { longArticles, getLongArticleById, getLongArticlesByLevel } from './longArticles';
+import { expansionArticles1 } from './articles-expansion-1';
+import { expansionArticles2 } from './articles-expansion-2';
+import { expansionArticles3 } from './articles-expansion-3';
+import { expansionArticles4 } from './articles-expansion-4';
 
 // 短篇文章列表（不包含longArticles，避免重复）
 export const shortArticles: Article[] = [
@@ -1867,8 +1871,8 @@ I am lucky to have them.`,
   },
   {
     id: 'j36',
-    title: 'The Benefits of Exercise',
-    titleZh: '运动的好处',
+    title: 'Regular Exercise and Fitness',
+    titleZh: '日常锻炼与健身',
     contentEn: `Regular exercise is important for maintaining good health. Physical activity strengthens our muscles and bones. It also improves our cardiovascular system. Exercise helps us maintain a healthy weight and reduces the risk of diseases. Beyond the body, exercise is also good for the mind. It reduces stress and improves our mood. We should exercise at least three times a week. Sports like swimming, running, and cycling are excellent choices.`,
     contentZh: `经常锻炼对保持健康很重要。体育活动增强我们的肌肉和骨骼。它也改善我们的心血管系统。锻炼帮助我们保持健康的体重，降低患病风险。除了身体，锻炼对心灵也有好处。它减轻压力，改善我们的情绪。我们应该每周至少锻炼三次。游泳、跑步和骑自行车等运动是很好的选择。`,
     level: 'junior',
@@ -1997,10 +2001,10 @@ I am lucky to have them.`,
   },
   {
     id: 'j46',
-    title: 'The Importance of Teamwork',
-    titleZh: '团队合作的重要性',
+    title: 'Working Together as a Team',
+    titleZh: '团队协作的力量',
     contentEn: `Teamwork is essential in school and in life. Working together achieves better results than working alone. Each person brings different skills and ideas to a team. Teamwork teaches us communication and cooperation. Sports teams demonstrate how collaboration leads to victory. Group projects in school prepare us for future careers. Being a good team player means listening to others and contributing your best. Together, we can achieve great things.`,
-    contentZh: `团队合作在学校和生活中都是必不可少的。一起工作比单独工作能取得更好的结果。每个人为团队带来不同的技能和想法。团队合作教会我们沟通和合作。体育团队展示了合作如何带来胜利。学校的 group 项目为我们未来的职业生涯做准备。成为一个好的团队成员意味着倾听他人并贡献你最好的。团结起来，我们可以取得伟大的成就。`,
+    contentZh: `团队合作在学校和生活中都是必不可少的。一起工作比单独工作能取得更好的结果。每个人为团队带来不同的技能和想法。团队合作教会我们沟通和合作。体育团队展示了合作如何带来胜利。学校的小组项目为我们未来的职业生涯做准备。成为一个好的团队成员意味着倾听他人并贡献你最好的。团结起来，我们可以取得伟大的成就。`,
     level: 'junior',
     category: 'essay',
     author: 'Coach',
@@ -3152,7 +3156,7 @@ I am lucky to have them.`,
     title: "Gulliver's Travels (Excerpt)",
     titleZh: '格列佛游记（节选）',
     contentEn: `My father had a small estate in Nottinghamshire: I was the third of five sons. He sent me to Emanuel College in Cambridge at fourteen years old, where I resided three years, and applied myself close to my studies. But the charge of educating my brothers and sisters exceeding his ability, he was obliged to employ me as a servant to Mr. Bates, a famous surgeon in London. I remained with him three years and some months, where I applied myself close to my studies, and made great improvements in the medical sciences. Having an eager desire to see foreign countries, I resolved to leave Mr. Bates and work my passage. After many delays, I was admitted as surgeon's mate on the ship Adventure. We set sail from Portsmouth, and after a prosperous voyage, our ship was wrecked near the island of Lilliput.`,
-    contentZh: `我父亲在诺丁汉郡有一小笔地产：我是五个儿子中的第三个。他在我十四岁时把我送到剑桥大学伊曼纽尔学院，我在那里住了三年，专心学习。但抚养我兄弟姐妹的费用超过了他的能力，他被迫让我给伦敦著名的外科医生贝茨先生做仆人。我和他一起住了三年零几个月，在那里我专心学习，在医学科学方面取得了很大进步。由于渴望看到外国，我决定离开贝茨先生去谋生。经过多次耽搁，我被接纳为\"冒险号\"船上的外科医生助手。我们从朴茨茅斯启航，经过一段顺利的航行，我们的船在利立浦特岛附近失事了。`,
+    contentZh: `我父亲在诺丁汉郡有一小笔地产：我是五个儿子中的第三个。他在我十四岁时把我送到剑桥大学伊曼纽尔学院，我在那里住了三年，专心学习。但抚养我兄弟姐妹的费用超过了他的能力，他被迫让我给伦敦著名的外科医生贝茨先生做仆人。我和他一起住了三年零几个月，在那里我专心学习，在医学科学方面取得了很大进步。由于渴望看到外国，我决定离开贝茨先生去谋生。经过多次耽搁，我被接纳为"冒险号"船上的外科医生助手。我们从朴茨茅斯启航，经过一段顺利的航行，我们的船在利立浦特岛附近失事了。`,
     level: 'university',
     category: 'literature',
     author: 'Jonathan Swift',
@@ -3247,11 +3251,11 @@ My mom cooks delicious food.
 My dad tells me stories.
 We play games together.
 I love my family very much.`,
-    contentZh: `I have a happy family.
-My mom cooks delicious food.
-My dad tells me stories.
-We play games together.
-I love my family very much.`,
+    contentZh: `我有一个幸福的家庭。
+妈妈做美味的食物。
+爸爸给我讲故事。
+我们一起玩游戏。
+我非常爱我的家人。`,
     level: 'elementary',
     category: 'environment',
     author: 'Lisa',
@@ -3268,11 +3272,11 @@ The cat is soft and warm.
 It likes to chase butterflies.
 I give it some milk.
 The cat is my friend now.`,
-    contentZh: `I saw a cat in the garden.
-The cat is soft and warm.
-It likes to chase butterflies.
-I give it some milk.
-The cat is my friend now.`,
+    contentZh: `我在花园里看到一只猫。
+这只猫又软又暖和。
+它喜欢追蝴蝶。
+我给它一些牛奶。
+现在这只猫是我的朋友了。`,
     level: 'elementary',
     category: 'education',
     author: 'Anonymous',
@@ -3289,11 +3293,11 @@ My teacher is very kind.
 I learn to read and write.
 I play with my friends at lunch.
 School is fun!`,
-    contentZh: `I go to school every day.
-My teacher is very kind.
-I learn to read and write.
-I play with my friends at lunch.
-School is fun!`,
+    contentZh: `我每天去上学。
+我的老师非常和蔼。
+我学习读书和写字。
+午餐时我和朋友们一起玩。
+学校真有趣！`,
     level: 'elementary',
     category: 'economy',
     author: 'Lisa',
@@ -3310,11 +3314,11 @@ Birds live in the tree.
 I like to sit under it.
 The leaves are green and pretty.
 I love that tree.`,
-    contentZh: `There is a big tree near my house.
-Birds live in the tree.
-I like to sit under it.
-The leaves are green and pretty.
-I love that tree.`,
+    contentZh: `我家附近有一棵大树。
+鸟儿住在树上。
+我喜欢坐在树下。
+树叶又绿又漂亮。
+我爱那棵树。`,
     level: 'elementary',
     category: 'environment',
     author: 'Anonymous',
@@ -3331,11 +3335,11 @@ They are red and sweet.
 I eat one every day.
 Apples are good for health.
 I also like bananas.`,
-    contentZh: `Apples are my favorite fruit.
-They are red and sweet.
-I eat one every day.
-Apples are good for health.
-I also like bananas.`,
+    contentZh: `苹果是我最喜欢的水果。
+它们又红又甜。
+我每天吃一个苹果。
+苹果对健康有益。
+我也喜欢香蕉。`,
     level: 'elementary',
     category: 'literature',
     author: 'Emma',
@@ -3352,11 +3356,11 @@ It is a warm and beautiful day.
 I go outside to play.
 The flowers smell so nice.
 I love sunny days.`,
-    contentZh: `The sun is shining bright.
-It is a warm and beautiful day.
-I go outside to play.
-The flowers smell so nice.
-I love sunny days.`,
+    contentZh: `阳光明媚。
+这是一个温暖又美好的日子。
+我出去玩。
+花儿闻起来真香。
+我喜欢晴天。`,
     level: 'elementary',
     category: 'economy',
     author: 'John',
@@ -3373,11 +3377,11 @@ We play together every day.
 She has long hair.
 We share our toys.
 I am happy with my friend.`,
-    contentZh: `My best friend is Lily.
-We play together every day.
-She has long hair.
-We share our toys.
-I am happy with my friend.`,
+    contentZh: `我最好的朋友是莉莉。
+我们每天一起玩。
+她留着长发。
+我们分享玩具。
+我和朋友在一起很开心。`,
     level: 'elementary',
     category: 'science',
     author: 'Lisa',
@@ -3394,11 +3398,11 @@ It has long ears and a fluffy tail.
 It hops around the garden.
 I feed it carrots.
 My rabbit is very cute.`,
-    contentZh: `I have a little rabbit.
-It has long ears and a fluffy tail.
-It hops around the garden.
-I feed it carrots.
-My rabbit is very cute.`,
+    contentZh: `我有一只小兔子。
+它有长长的耳朵和毛茸茸的尾巴。
+它在花园里蹦蹦跳跳。
+我喂它胡萝卜。
+我的兔子非常可爱。`,
     level: 'elementary',
     category: 'economy',
     author: 'John',
@@ -3415,11 +3419,11 @@ It is not easy at first.
 Dad holds the seat for me.
 I practice every afternoon.
 Now I can ride by myself!`,
-    contentZh: `I am learning to ride a bike.
-It is not easy at first.
-Dad holds the seat for me.
-I practice every afternoon.
-Now I can ride by myself!`,
+    contentZh: `我正在学骑自行车。
+一开始并不容易。
+爸爸帮我扶着车座。
+我每天下午都练习。
+现在我能自己骑了！`,
     level: 'elementary',
     category: 'education',
     author: 'Michael',
@@ -3436,11 +3440,11 @@ Its wings are blue and yellow.
 It flies from flower to flower.
 I watch it for a long time.
 Butterflies are so beautiful.`,
-    contentZh: `I saw a butterfly in the park.
-Its wings are blue and yellow.
-It flies from flower to flower.
-I watch it for a long time.
-Butterflies are so beautiful.`,
+    contentZh: `我在公园里看到一只蝴蝶。
+它的翅膀是蓝色和黄色的。
+它从一朵花飞到另一朵花。
+我看了它好久。
+蝴蝶真漂亮。`,
     level: 'elementary',
     category: 'science',
     author: 'Chris',
@@ -3457,11 +3461,11 @@ My friends came to celebrate.
 We had cake and ice cream.
 I received many gifts.
 It was a wonderful day!`,
-    contentZh: `Today is my birthday.
-My friends came to celebrate.
-We had cake and ice cream.
-I received many gifts.
-It was a wonderful day!`,
+    contentZh: `今天是我的生日。
+我的朋友们来庆祝。
+我们吃了蛋糕和冰淇淋。
+我收到了很多礼物。
+真是美好的一天！`,
     level: 'elementary',
     category: 'culture',
     author: 'Anonymous',
@@ -3478,11 +3482,11 @@ I stayed inside the house.
 I read books and watched TV.
 The sound of rain is soothing.
 I hope the sun comes out tomorrow.`,
-    contentZh: `It rained all day today.
-I stayed inside the house.
-I read books and watched TV.
-The sound of rain is soothing.
-I hope the sun comes out tomorrow.`,
+    contentZh: `今天下了一整天的雨。
+我待在屋里。
+我看了书，也看了电视。
+雨声让人感到平静。
+我希望明天太阳出来。`,
     level: 'elementary',
     category: 'economy',
     author: 'Michael',
@@ -3499,11 +3503,11 @@ It opens doors to new worlds and ideas.
 Through books, we can travel to distant places without leaving our homes.
 Reading improves our vocabulary and writing abilities.
 It is also a great way to relax and reduce stress.`,
-    contentZh: `Reading is one of the most valuable skills we can develop.
-It opens doors to new worlds and ideas.
-Through books, we can travel to distant places without leaving our homes.
-Reading improves our vocabulary and writing abilities.
-It is also a great way to relax and reduce stress.`,
+    contentZh: `阅读是我们能培养的最有价值的技能之一。
+它为新世界和新思想打开了大门。
+通过书籍，我们可以足不出户游历远方。
+阅读提高了我们的词汇量和写作能力。
+它也是放松和减压的好方法。`,
     level: 'junior',
     category: 'economy',
     author: 'David',
@@ -3520,11 +3524,11 @@ One of my favorites is collecting stamps from different countries.
 Another hobby I have is learning to play the guitar.
 These activities help me relax after a busy school day.
 I believe having hobbies is important for a balanced life.`,
-    contentZh: `I have several hobbies that I enjoy in my free time.
-One of my favorites is collecting stamps from different countries.
-Another hobby I have is learning to play the guitar.
-These activities help me relax after a busy school day.
-I believe having hobbies is important for a balanced life.`,
+    contentZh: `我在空闲时间有几个爱好。
+我最喜欢的一个是收集来自不同国家的邮票。
+我另一个爱好是学弹吉他。
+这些活动帮助我在忙碌的学习日之后放松。
+我认为拥有爱好对于平衡的生活很重要。`,
     level: 'junior',
     category: 'economy',
     author: 'David',
@@ -3541,11 +3545,11 @@ Pollution is one of the biggest threats to our planet.
 We can help by reducing waste and recycling.
 Planting more trees would also make a significant difference.
 Every small action counts when it comes to protecting Earth.`,
-    contentZh: `Our environment is facing many challenges today.
-Pollution is one of the biggest threats to our planet.
-We can help by reducing waste and recycling.
-Planting more trees would also make a significant difference.
-Every small action counts when it comes to protecting Earth.`,
+    contentZh: `我们的环境今天面临许多挑战。
+污染是对地球最大的威胁之一。
+我们可以通过减少浪费和回收利用来帮忙。
+多种树也会产生很大的影响。
+在保护地球方面，每一个小行动都很重要。`,
     level: 'junior',
     category: 'literature',
     author: 'Emma',
@@ -3562,11 +3566,11 @@ It helps strengthen our muscles and bones.
 Exercise also improves our mental well-being.
 Even a thirty-minute walk can make a difference.
 Making physical activity a habit leads to a longer, healthier life.`,
-    contentZh: `Regular exercise is essential for maintaining good health.
-It helps strengthen our muscles and bones.
-Exercise also improves our mental well-being.
-Even a thirty-minute walk can make a difference.
-Making physical activity a habit leads to a longer, healthier life.`,
+    contentZh: `经常锻炼对于保持健康至关重要。
+它有助于增强我们的肌肉和骨骼。
+运动还能改善我们的心理健康。
+即使步行三十分钟也能产生影响。
+养成运动习惯可以带来更长、更健康的生活。`,
     level: 'junior',
     category: 'essay',
     author: 'Anna',
@@ -3583,11 +3587,11 @@ The weather becomes cooler and more comfortable.
 The leaves change into beautiful colors of orange and red.
 It is also the season of harvest and Thanksgiving.
 I enjoy taking walks in the park during this time.`,
-    contentZh: `Among the four seasons, autumn is my favorite.
-The weather becomes cooler and more comfortable.
-The leaves change into beautiful colors of orange and red.
-It is also the season of harvest and Thanksgiving.
-I enjoy taking walks in the park during this time.`,
+    contentZh: `在四个季节中，秋天是我最喜欢的。
+天气变得更凉爽、更舒适。
+树叶变成了漂亮的橙色和红色。
+这也是收获和感恩的季节。
+我喜欢在这个时候去公园散步。`,
     level: 'junior',
     category: 'essay',
     author: 'Lisa',
@@ -3604,11 +3608,11 @@ It opens up opportunities for communication with people from different backgroun
 Speaking multiple languages can also boost career prospects.
 The best way to learn is through consistent practice and immersion.
 I am currently studying Spanish and finding it fascinating.`,
-    contentZh: `Learning a new language can be challenging but rewarding.
-It opens up opportunities for communication with people from different backgrounds.
-Speaking multiple languages can also boost career prospects.
-The best way to learn is through consistent practice and immersion.
-I am currently studying Spanish and finding it fascinating.`,
+    contentZh: `学习一门新语言可能很有挑战性，但也很有收获。
+它为与不同背景的人交流打开了机会。
+会说多种语言也能提升职业前景。
+最好的学习方法是通过持续练习和沉浸式学习。
+我目前正在学习西班牙语，觉得很有趣。`,
     level: 'junior',
     category: 'literature',
     author: 'Tom',
@@ -3625,11 +3629,11 @@ Online resources make education accessible to more people.
 Students can now learn at their own pace using educational apps.
 However, excessive screen time can be harmful.
 Balancing technology use with traditional learning is important.`,
-    contentZh: `Technology has transformed the way we learn.
-Online resources make education accessible to more people.
-Students can now learn at their own pace using educational apps.
-However, excessive screen time can be harmful.
-Balancing technology use with traditional learning is important.`,
+    contentZh: `技术改变了我们的学习方式。
+在线资源使更多人获得教育机会。
+学生现在可以使用教育应用按自己的节奏学习。
+然而，过度使用屏幕时间可能有害。
+平衡技术使用与传统学习非常重要。`,
     level: 'junior',
     category: 'science',
     author: 'Lisa',
@@ -3646,11 +3650,11 @@ I have always loved animals and wanted to help them.
 This career would allow me to combine my passion with my work.
 I am preparing by taking science courses.
 I hope to open my own animal clinic someday.`,
-    contentZh: `When I grow up, I want to become a veterinarian.
-I have always loved animals and wanted to help them.
-This career would allow me to combine my passion with my work.
-I am preparing by taking science courses.
-I hope to open my own animal clinic someday.`,
+    contentZh: `我长大后想成为一名兽医。
+我一直热爱动物，想要帮助它们。
+这个职业能让我把热情和工作结合起来。
+我正在通过学习理科课程来准备。
+我希望有一天能开自己的动物诊所。`,
     level: 'junior',
     category: 'environment',
     author: 'Sarah',
@@ -3667,11 +3671,11 @@ We should include fruits and vegetables in every meal.
 Drinking plenty of water helps our body function properly.
 Avoiding too much sugar and junk food is advisable.
 Good eating habits contribute to overall well-being.`,
-    contentZh: `Eating a balanced diet is important for our health.
-We should include fruits and vegetables in every meal.
-Drinking plenty of water helps our body function properly.
-Avoiding too much sugar and junk food is advisable.
-Good eating habits contribute to overall well-being.`,
+    contentZh: `均衡饮食对我们的健康很重要。
+我们应该在每餐中加入水果和蔬菜。
+多喝水有助于身体正常运转。
+建议避免过多的糖和垃圾食品。
+良好的饮食习惯有助于整体健康。`,
     level: 'junior',
     category: 'environment',
     author: 'Anonymous',
@@ -3688,11 +3692,11 @@ Friends support us through difficult times and celebrate our successes.
 Being a good friend requires trust, honesty, and mutual respect.
 Friendships take time and effort to develop and maintain.
 Having close friends improves our mental health and happiness.`,
-    contentZh: `True friendship is one of lifes greatest treasures.
-Friends support us through difficult times and celebrate our successes.
-Being a good friend requires trust, honesty, and mutual respect.
-Friendships take time and effort to develop and maintain.
-Having close friends improves our mental health and happiness.`,
+    contentZh: `真正的友谊是人生最珍贵的财富之一。
+朋友在困难时支持我们，在我们成功时一起庆祝。
+做一个好朋友需要信任、诚实和相互尊重。
+友谊需要时间和精力来发展和维护。
+拥有亲密朋友可以改善我们的心理健康和幸福感。`,
     level: 'junior',
     category: 'society',
     author: 'Anonymous',
@@ -3709,11 +3713,11 @@ Ancient Greek philosophers like Aristotle argued that happiness is the highest g
 Modern positive psychology suggests that happiness can be cultivated through intentional practices.
 The pursuit of happiness remains a fundamental human right recognized globally.
 Understanding what truly constitutes lasting happiness requires deep self-reflection.`,
-    contentZh: `Happiness has been a central topic in philosophical discourse for millennia.
-Ancient Greek philosophers like Aristotle argued that happiness is the highest good.
-Modern positive psychology suggests that happiness can be cultivated through intentional practices.
-The pursuit of happiness remains a fundamental human right recognized globally.
-Understanding what truly constitutes lasting happiness requires deep self-reflection.`,
+    contentZh: `几千年来，幸福一直是哲学讨论的核心话题。
+古希腊哲学家如亚里士多德认为幸福是最高善。
+现代积极心理学表明，幸福可以通过有意识的实践来培养。
+追求幸福仍然是全球公认的最基本人权之一。
+要理解什么真正构成持久的幸福，需要深刻的自我反思。`,
     level: 'senior',
     category: 'literature',
     author: 'Chris',
@@ -3730,11 +3734,11 @@ Movements like Impressionism, Cubism, and Surrealism challenged traditional arti
 Artists began experimenting with abstraction, symbolism, and the unconscious mind.
 This radical departure from realism fundamentally changed the art world.
 Contemporary art continues to push boundaries in the digital age.`,
-    contentZh: `Modern art emerged in the late nineteenth century as artists sought new forms of expression.
-Movements like Impressionism, Cubism, and Surrealism challenged traditional artistic conventions.
-Artists began experimenting with abstraction, symbolism, and the unconscious mind.
-This radical departure from realism fundamentally changed the art world.
-Contemporary art continues to push boundaries in the digital age.`,
+    contentZh: `现代艺术于十九世纪末兴起，艺术家们寻求新的表达形式。
+印象派、立体派和超现实主义等运动挑战了传统的艺术惯例。
+艺术家们开始尝试抽象、象征主义和潜意识。
+这种对现实主义的根本性突破彻底改变了艺术界。
+当代艺术在数字时代继续突破边界。`,
     level: 'senior',
     category: 'economy',
     author: 'Sarah',
@@ -3751,11 +3755,11 @@ Scientific consensus confirms that human activities are the primary driver of gl
 Rising temperatures lead to melting ice caps, rising sea levels, and extreme weather events.
 International cooperation is essential to mitigate the worst effects.
 Individual actions combined with systemic change can still alter the trajectory.`,
-    contentZh: `Climate change represents one of the most pressing challenges facing humanity.
-Scientific consensus confirms that human activities are the primary driver of global warming.
-Rising temperatures lead to melting ice caps, rising sea levels, and extreme weather events.
-International cooperation is essential to mitigate the worst effects.
-Individual actions combined with systemic change can still alter the trajectory.`,
+    contentZh: `气候变化是人类面临的最紧迫的挑战之一。
+科学共识证实，人类活动是全球变暖的主要驱动因素。
+气温升高导致冰盖融化、海平面上升和极端天气事件。
+国际合作对于减轻最严重的影响至关重要。
+个人行动结合系统性变革仍然可以改变发展轨迹。`,
     level: 'senior',
     category: 'culture',
     author: 'Anonymous',
@@ -3772,11 +3776,11 @@ Heuristics and mental shortcuts often lead to predictable errors in judgment.
 Understanding these patterns can help us make more rational choices.
 Emotional factors also play a crucial role in our decisions.
 Research in behavioral economics has revolutionized our understanding of human behavior.`,
-    contentZh: `Human decision-making is influenced by numerous cognitive biases.
-Heuristics and mental shortcuts often lead to predictable errors in judgment.
-Understanding these patterns can help us make more rational choices.
-Emotional factors also play a crucial role in our decisions.
-Research in behavioral economics has revolutionized our understanding of human behavior.`,
+    contentZh: `人类的决策受到许多认知偏见的影响。
+启发式和心理捷径往往导致可预测的判断错误。
+理解这些模式可以帮助我们做出更理性的选择。
+情感因素在我们的决策中也起着关键作用。
+行为经济学的研究彻底改变了我们对人类行为的理解。`,
     level: 'senior',
     category: 'environment',
     author: 'David',
@@ -3793,11 +3797,11 @@ The Apollo missions landed the first humans on the Moon in 1969.
 Since then, robotic missions have explored all the planets in our solar system.
 The International Space Station represents a model for international scientific cooperation.
 Plans for Mars colonization are currently under development.`,
-    contentZh: `Space exploration began in earnest with the Space Race of the 1950s and 60s.
-The Apollo missions landed the first humans on the Moon in 1969.
-Since then, robotic missions have explored all the planets in our solar system.
-The International Space Station represents a model for international scientific cooperation.
-Plans for Mars colonization are currently under development.`,
+    contentZh: `太空探索始于二十世纪五六十年代的太空竞赛。
+阿波罗任务于1969年将第一批人类送上月球。
+此后，机器人任务已经探索了太阳系的所有行星。
+国际空间站是国际科学合作的典范。
+火星殖民计划目前正在开发中。`,
     level: 'senior',
     category: 'education',
     author: 'Chris',
@@ -3814,11 +3818,11 @@ Green technologies are creating new industries and employment opportunities.
 Carbon pricing and other market mechanisms can internalize environmental costs.
 The transition to a sustainable economy requires significant investment.
 Long-term thinking must supersede short-term profit maximization.`,
-    contentZh: `Sustainable development seeks to balance economic growth with environmental protection.
-Green technologies are creating new industries and employment opportunities.
-Carbon pricing and other market mechanisms can internalize environmental costs.
-The transition to a sustainable economy requires significant investment.
-Long-term thinking must supersede short-term profit maximization.`,
+    contentZh: `可持续发展寻求在经济增长和环境保护之间取得平衡。
+绿色技术正在创造新的产业和就业机会。
+碳定价和其他市场机制可以将环境成本内部化。
+向可持续经济的转型需要大量投资。
+长远思维必须取代短期利润最大化。`,
     level: 'senior',
     category: 'education',
     author: 'John',
@@ -3835,11 +3839,11 @@ Traditional cultures face challenges from dominant global media.
 At the same time, globalization enables greater cross-cultural understanding.
 Hybrid cultural forms emerge from the blending of local and global influences.
 Preserving cultural diversity while embracing connectivity remains a delicate balance.`,
-    contentZh: `Globalization has transformed cultural exchange across the world.
-Traditional cultures face challenges from dominant global media.
-At the same time, globalization enables greater cross-cultural understanding.
-Hybrid cultural forms emerge from the blending of local and global influences.
-Preserving cultural diversity while embracing connectivity remains a delicate balance.`,
+    contentZh: `全球化改变了世界各地的文化交流。
+传统文化面临来自全球主流媒体的挑战。
+与此同时，全球化促进了更多的跨文化理解。
+混合文化形式从本地和全球影响的融合中产生。
+在拥抱互联互通的同时保持文化多样性仍然是一个微妙的平衡。`,
     level: 'senior',
     category: 'news',
     author: 'Anonymous',
@@ -3856,11 +3860,11 @@ Machine learning enables systems to improve through experience without explicit 
 AI applications range from voice assistants to autonomous vehicles.
 Ethical concerns include privacy, bias, and the potential for misuse.
 The future of AI will profoundly shape society and the economy.`,
-    contentZh: `Artificial intelligence refers to machines that can perform tasks requiring human intelligence.
-Machine learning enables systems to improve through experience without explicit programming.
-AI applications range from voice assistants to autonomous vehicles.
-Ethical concerns include privacy, bias, and the potential for misuse.
-The future of AI will profoundly shape society and the economy.`,
+    contentZh: `人工智能是指能够执行需要人类智能的任务的机器。
+机器学习使系统能够通过经验自我改进，无需明确编程。
+人工智能应用范围从语音助手到自动驾驶汽车。
+伦理问题包括隐私、偏见和潜在的滥用。
+人工智能的未来将深刻影响社会和经济。`,
     level: 'senior',
     category: 'education',
     author: 'Emma',
@@ -3877,11 +3881,11 @@ Solar and wind power have experienced dramatic cost reductions over the past dec
 Energy storage technologies are addressing the intermittency challenges of renewables.
 Grid modernization is essential to accommodate distributed generation.
 Policy frameworks must accelerate this transition while ensuring energy security.`,
-    contentZh: `Renewable energy sources are becoming increasingly vital in the global energy transition.
-Solar and wind power have experienced dramatic cost reductions over the past decade.
-Energy storage technologies are addressing the intermittency challenges of renewables.
-Grid modernization is essential to accommodate distributed generation.
-Policy frameworks must accelerate this transition while ensuring energy security.`,
+    contentZh: `可再生能源在全球能源转型中变得越来越重要。
+太阳能和风能在过去十年中成本大幅下降。
+储能技术正在解决可再生能源的间歇性挑战。
+电网现代化对于适应分布式发电至关重要。
+政策框架必须在确保能源安全的同时加速这一转型。`,
     level: 'university',
     category: 'literature',
     author: 'Michael',
@@ -3898,11 +3902,11 @@ Gene editing technologies like CRISPR offer unprecedented therapeutic potential.
 Synthetic biology is enabling the design of novel organisms for industrial applications.
 These advances raise important ethical questions about human enhancement.
 Regulatory frameworks must balance innovation with precaution.`,
-    contentZh: `Biotechnology is revolutionizing healthcare through personalized medicine.
-Gene editing technologies like CRISPR offer unprecedented therapeutic potential.
-Synthetic biology is enabling the design of novel organisms for industrial applications.
-These advances raise important ethical questions about human enhancement.
-Regulatory frameworks must balance innovation with precaution.`,
+    contentZh: `生物技术正在通过个性化医疗革命性地改变医疗保健。
+基因编辑技术如CRISPR提供了前所未有的治疗潜力。
+合成生物学正在为工业应用设计新型生物体。
+这些进步引发了关于人类增强的重要伦理问题。
+监管框架必须在创新和预防之间取得平衡。`,
     level: 'university',
     category: 'economy',
     author: 'Anna',
@@ -3919,11 +3923,11 @@ These platforms create both opportunities for connection and risks of isolation.
 Algorithm-driven content curation can reinforce echo chambers.
 Digital literacy is becoming essential in modern society.
 Research continues to explore the long-term psychological and social effects.`,
-    contentZh: `Social media platforms have fundamentally altered human communication patterns.
-These platforms create both opportunities for connection and risks of isolation.
-Algorithm-driven content curation can reinforce echo chambers.
-Digital literacy is becoming essential in modern society.
-Research continues to explore the long-term psychological and social effects.`,
+    contentZh: `社交媒体平台从根本上改变了人类的交流方式。
+这些平台既创造了联系的机会，也带来了孤立的风险。
+算法驱动的内容策展会强化信息茧房。
+数字素养在现代社会中变得越来越重要。
+研究继续探索长期的心理和社会影响。`,
     level: 'university',
     category: 'news',
     author: 'Michael',
@@ -3940,11 +3944,11 @@ Nations are racing to establish leadership in AI research and development.
 Concerns about technological sovereignty are reshaping industrial policy.
 International norms for AI governance are still evolving.
 Cooperation and competition in AI will define the twenty-first century.`,
-    contentZh: `AI is becoming a key driver of economic and military power.
-Nations are racing to establish leadership in AI research and development.
-Concerns about technological sovereignty are reshaping industrial policy.
-International norms for AI governance are still evolving.
-Cooperation and competition in AI will define the twenty-first century.`,
+    contentZh: `人工智能正成为经济和军事实力的关键驱动力。
+各国正在竞相在人工智能研发领域确立领导地位。
+对技术主权的担忧正在重塑产业政策。
+人工智能治理的国际规范仍在发展中。
+人工智能领域的合作与竞争将定义二十一世纪。`,
     level: 'university',
     category: 'essay',
     author: 'Emma',
@@ -3961,11 +3965,11 @@ Quantum bits can exist in superposition, enabling exponential speedups for certa
 Current quantum computers remain limited in scale and error correction.
 Applications include cryptography, drug discovery, and optimization problems.
 Quantum supremacy demonstrations mark significant milestones in the field.`,
-    contentZh: `Quantum computing harnesses quantum mechanical phenomena for computation.
-Quantum bits can exist in superposition, enabling exponential speedups for certain problems.
-Current quantum computers remain limited in scale and error correction.
-Applications include cryptography, drug discovery, and optimization problems.
-Quantum supremacy demonstrations mark significant milestones in the field.`,
+    contentZh: `量子计算利用量子力学现象进行计算。
+量子比特可以处于叠加态，使某些问题获得指数级加速。
+目前的量子计算机在规模和纠错方面仍然有限。
+应用包括密码学、药物发现和优化问题。
+量子优越性演示标志着该领域的重大里程碑。`,
     level: 'university',
     category: 'literature',
     author: 'Emma',
@@ -3982,11 +3986,11 @@ Neuroscientists study the neural correlates of conscious experience.
 Different theories propose various mechanisms for generating consciousness.
 Understanding consciousness has implications for philosophy and AI.
 Research continues to advance our understanding of this phenomenon.`,
-    contentZh: `Consciousness remains one of the greatest mysteries in science.
-Neuroscientists study the neural correlates of conscious experience.
-Different theories propose various mechanisms for generating consciousness.
-Understanding consciousness has implications for philosophy and AI.
-Research continues to advance our understanding of this phenomenon.`,
+    contentZh: `意识仍然是科学中最大的谜团之一。
+神经科学家研究意识体验的神经关联。
+不同的理论提出了产生意识的各种机制。
+理解意识对哲学和人工智能都有影响。
+研究继续推进我们对这一现象的理解。`,
     level: 'university',
     category: 'economy',
     author: 'Sarah',
@@ -4003,11 +4007,11 @@ Factors include technological change, globalization, and policy choices.
 Inequality has implications for social mobility and political stability.
 Redistributive policies can help address growing disparities.
 International cooperation on tax and trade issues affects global inequality.`,
-    contentZh: `Economic inequality has widened in many countries over recent decades.
-Factors include technological change, globalization, and policy choices.
-Inequality has implications for social mobility and political stability.
-Redistributive policies can help address growing disparities.
-International cooperation on tax and trade issues affects global inequality.`,
+    contentZh: `经济不平等在许多国家近几十年来不断加剧。
+因素包括技术变革、全球化和政策选择。
+不平等对社会流动性和政治稳定有影响。
+再分配政策可以帮助解决日益扩大的差距。
+在税收和贸易问题上的国际合作影响着全球不平等。`,
     level: 'university',
     category: 'essay',
     author: 'Anonymous',
@@ -4024,11 +4028,11 @@ Physicalism holds that mental states are physical states of the brain.
 Dualism proposes that mind and body are fundamentally different substances.
 Functionalism examines mental states by their functional roles.
 Advances in neuroscience continue to inform philosophical debates.`,
-    contentZh: `The mind-body problem has puzzled philosophers for centuries.
-Physicalism holds that mental states are physical states of the brain.
-Dualism proposes that mind and body are fundamentally different substances.
-Functionalism examines mental states by their functional roles.
-Advances in neuroscience continue to inform philosophical debates.`,
+    contentZh: `身心问题几个世纪以来一直困扰着哲学家。
+物理主义认为心理状态是大脑的物理状态。
+二元论提出心灵和身体是根本不同的实体。
+功能主义通过功能角色来考察心理状态。
+神经科学的进展继续为哲学辩论提供信息。`,
     level: 'university',
     category: 'culture',
     author: 'Michael',
@@ -4045,11 +4049,11 @@ My mom cooks delicious food.
 My dad tells me stories.
 We play games together.
 I love my family very much.`,
-    contentZh: `I have a happy family.
-My mom cooks delicious food.
-My dad tells me stories.
-We play games together.
-I love my family very much.`,
+    contentZh: `我有一个幸福的家庭。
+妈妈做美味的食物。
+爸爸给我讲故事。
+我们一起玩游戏。
+我非常爱我的家人。`,
     level: 'elementary',
     category: 'environment',
     author: 'Emma',
@@ -4066,11 +4070,11 @@ The cat is soft and warm.
 It likes to chase butterflies.
 I give it some milk.
 The cat is my friend now.`,
-    contentZh: `I saw a cat in the garden.
-The cat is soft and warm.
-It likes to chase butterflies.
-I give it some milk.
-The cat is my friend now.`,
+    contentZh: `我在花园里看到一只猫。
+这只猫又软又暖和。
+它喜欢追蝴蝶。
+我给它一些牛奶。
+现在这只猫是我的朋友了。`,
     level: 'elementary',
     category: 'education',
     author: 'Sarah',
@@ -4087,11 +4091,11 @@ My teacher is very kind.
 I learn to read and write.
 I play with my friends at lunch.
 School is fun!`,
-    contentZh: `I go to school every day.
-My teacher is very kind.
-I learn to read and write.
-I play with my friends at lunch.
-School is fun!`,
+    contentZh: `我每天去上学。
+我的老师非常和蔼。
+我学习读书和写字。
+午餐时我和朋友们一起玩。
+学校真有趣！`,
     level: 'elementary',
     category: 'environment',
     author: 'Emma',
@@ -4108,11 +4112,11 @@ Birds live in the tree.
 I like to sit under it.
 The leaves are green and pretty.
 I love that tree.`,
-    contentZh: `There is a big tree near my house.
-Birds live in the tree.
-I like to sit under it.
-The leaves are green and pretty.
-I love that tree.`,
+    contentZh: `我家附近有一棵大树。
+鸟儿住在树上。
+我喜欢坐在树下。
+树叶又绿又漂亮。
+我爱那棵树。`,
     level: 'elementary',
     category: 'essay',
     author: 'Sarah',
@@ -4129,11 +4133,11 @@ They are red and sweet.
 I eat one every day.
 Apples are good for health.
 I also like bananas.`,
-    contentZh: `Apples are my favorite fruit.
-They are red and sweet.
-I eat one every day.
-Apples are good for health.
-I also like bananas.`,
+    contentZh: `苹果是我最喜欢的水果。
+它们又红又甜。
+我每天吃一个苹果。
+苹果对健康有益。
+我也喜欢香蕉。`,
     level: 'elementary',
     category: 'economy',
     author: 'John',
@@ -4150,11 +4154,11 @@ It is a warm and beautiful day.
 I go outside to play.
 The flowers smell so nice.
 I love sunny days.`,
-    contentZh: `The sun is shining bright.
-It is a warm and beautiful day.
-I go outside to play.
-The flowers smell so nice.
-I love sunny days.`,
+    contentZh: `阳光明媚。
+这是一个温暖又美好的日子。
+我出去玩。
+花儿闻起来真香。
+我喜欢晴天。`,
     level: 'elementary',
     category: 'culture',
     author: 'John',
@@ -4171,11 +4175,11 @@ We play together every day.
 She has long hair.
 We share our toys.
 I am happy with my friend.`,
-    contentZh: `My best friend is Lily.
-We play together every day.
-She has long hair.
-We share our toys.
-I am happy with my friend.`,
+    contentZh: `我最好的朋友是莉莉。
+我们每天一起玩。
+她留着长发。
+我们分享玩具。
+我和朋友在一起很开心。`,
     level: 'elementary',
     category: 'environment',
     author: 'Lisa',
@@ -4192,11 +4196,11 @@ It has long ears and a fluffy tail.
 It hops around the garden.
 I feed it carrots.
 My rabbit is very cute.`,
-    contentZh: `I have a little rabbit.
-It has long ears and a fluffy tail.
-It hops around the garden.
-I feed it carrots.
-My rabbit is very cute.`,
+    contentZh: `我有一只小兔子。
+它有长长的耳朵和毛茸茸的尾巴。
+它在花园里蹦蹦跳跳。
+我喂它胡萝卜。
+我的兔子非常可爱。`,
     level: 'elementary',
     category: 'environment',
     author: 'Tom',
@@ -4213,11 +4217,11 @@ It is not easy at first.
 Dad holds the seat for me.
 I practice every afternoon.
 Now I can ride by myself!`,
-    contentZh: `I am learning to ride a bike.
-It is not easy at first.
-Dad holds the seat for me.
-I practice every afternoon.
-Now I can ride by myself!`,
+    contentZh: `我正在学骑自行车。
+一开始并不容易。
+爸爸帮我扶着车座。
+我每天下午都练习。
+现在我能自己骑了！`,
     level: 'elementary',
     category: 'society',
     author: 'John',
@@ -4234,11 +4238,11 @@ Its wings are blue and yellow.
 It flies from flower to flower.
 I watch it for a long time.
 Butterflies are so beautiful.`,
-    contentZh: `I saw a butterfly in the park.
-Its wings are blue and yellow.
-It flies from flower to flower.
-I watch it for a long time.
-Butterflies are so beautiful.`,
+    contentZh: `我在公园里看到一只蝴蝶。
+它的翅膀是蓝色和黄色的。
+它从一朵花飞到另一朵花。
+我看了它好久。
+蝴蝶真漂亮。`,
     level: 'elementary',
     category: 'environment',
     author: 'Lisa',
@@ -4255,11 +4259,11 @@ My friends came to celebrate.
 We had cake and ice cream.
 I received many gifts.
 It was a wonderful day!`,
-    contentZh: `Today is my birthday.
-My friends came to celebrate.
-We had cake and ice cream.
-I received many gifts.
-It was a wonderful day!`,
+    contentZh: `今天是我的生日。
+我的朋友们来庆祝。
+我们吃了蛋糕和冰淇淋。
+我收到了很多礼物。
+真是美好的一天！`,
     level: 'elementary',
     category: 'culture',
     author: 'Michael',
@@ -4276,11 +4280,11 @@ I stayed inside the house.
 I read books and watched TV.
 The sound of rain is soothing.
 I hope the sun comes out tomorrow.`,
-    contentZh: `It rained all day today.
-I stayed inside the house.
-I read books and watched TV.
-The sound of rain is soothing.
-I hope the sun comes out tomorrow.`,
+    contentZh: `今天下了一整天的雨。
+我待在屋里。
+我看了书，也看了电视。
+雨声让人感到平静。
+我希望明天太阳出来。`,
     level: 'elementary',
     category: 'environment',
     author: 'Tom',
@@ -4297,11 +4301,7 @@ It opens doors to new worlds and ideas.
 Through books, we can travel to distant places without leaving our homes.
 Reading improves our vocabulary and writing abilities.
 It is also a great way to relax and reduce stress.`,
-    contentZh: `Reading is one of the most valuable skills we can develop.
-It opens doors to new worlds and ideas.
-Through books, we can travel to distant places without leaving our homes.
-Reading improves our vocabulary and writing abilities.
-It is also a great way to relax and reduce stress.`,
+    contentZh: `阅读是我们可以培养的最有价值的技能之一。它为新世界和新思想打开了大门。通过书籍，我们无需离开家就能去遥远的地方旅行。阅读提高了我们的词汇量和写作能力。它也是放松和减轻压力的好方法。`,
     level: 'junior',
     category: 'literature',
     author: 'Anonymous',
@@ -4318,11 +4318,7 @@ One of my favorites is collecting stamps from different countries.
 Another hobby I have is learning to play the guitar.
 These activities help me relax after a busy school day.
 I believe having hobbies is important for a balanced life.`,
-    contentZh: `I have several hobbies that I enjoy in my free time.
-One of my favorites is collecting stamps from different countries.
-Another hobby I have is learning to play the guitar.
-These activities help me relax after a busy school day.
-I believe having hobbies is important for a balanced life.`,
+    contentZh: `我在空闲时间有几个爱好。我最喜欢的一个是收集来自不同国家的邮票。我的另一个爱好是学习弹吉他。这些活动帮助我在繁忙的上学日之后放松。我相信拥有爱好对平衡的生活很重要。`,
     level: 'junior',
     category: 'culture',
     author: 'Sarah',
@@ -4339,11 +4335,7 @@ Pollution is one of the biggest threats to our planet.
 We can help by reducing waste and recycling.
 Planting more trees would also make a significant difference.
 Every small action counts when it comes to protecting Earth.`,
-    contentZh: `Our environment is facing many challenges today.
-Pollution is one of the biggest threats to our planet.
-We can help by reducing waste and recycling.
-Planting more trees would also make a significant difference.
-Every small action counts when it comes to protecting Earth.`,
+    contentZh: `我们的环境今天面临着许多挑战。污染是我们星球面临的最大威胁之一。我们可以通过减少浪费和回收利用来提供帮助。多种树也会产生重大影响。在保护地球方面，每一个小行动都很重要。`,
     level: 'junior',
     category: 'education',
     author: 'Anonymous',
@@ -4360,11 +4352,7 @@ It helps strengthen our muscles and bones.
 Exercise also improves our mental well-being.
 Even a thirty-minute walk can make a difference.
 Making physical activity a habit leads to a longer, healthier life.`,
-    contentZh: `Regular exercise is essential for maintaining good health.
-It helps strengthen our muscles and bones.
-Exercise also improves our mental well-being.
-Even a thirty-minute walk can make a difference.
-Making physical activity a habit leads to a longer, healthier life.`,
+    contentZh: `经常锻炼对于保持健康至关重要。它有助于增强我们的肌肉和骨骼。锻炼也能改善我们的心理健康。即使是三十分钟的散步也能产生影响。养成体育锻炼的习惯可以带来更长、更健康的生活。`,
     level: 'junior',
     category: 'literature',
     author: 'Sarah',
@@ -4381,11 +4369,7 @@ The weather becomes cooler and more comfortable.
 The leaves change into beautiful colors of orange and red.
 It is also the season of harvest and Thanksgiving.
 I enjoy taking walks in the park during this time.`,
-    contentZh: `Among the four seasons, autumn is my favorite.
-The weather becomes cooler and more comfortable.
-The leaves change into beautiful colors of orange and red.
-It is also the season of harvest and Thanksgiving.
-I enjoy taking walks in the park during this time.`,
+    contentZh: `在四个季节中，秋天是我的最爱。天气变得更加凉爽和舒适。树叶变成了美丽的橙色和红色。这也是收获和感恩的季节。我喜欢在这个时候在公园散步。`,
     level: 'junior',
     category: 'essay',
     author: 'Anna',
@@ -4402,11 +4386,7 @@ It opens up opportunities for communication with people from different backgroun
 Speaking multiple languages can also boost career prospects.
 The best way to learn is through consistent practice and immersion.
 I am currently studying Spanish and finding it fascinating.`,
-    contentZh: `Learning a new language can be challenging but rewarding.
-It opens up opportunities for communication with people from different backgrounds.
-Speaking multiple languages can also boost career prospects.
-The best way to learn is through consistent practice and immersion.
-I am currently studying Spanish and finding it fascinating.`,
+    contentZh: `学习一门新语言可能具有挑战性，但很有收获。它为与不同背景的人交流打开了机会。说多种语言也能提升职业前景。最好的学习方式是通过持续的练习和沉浸式学习。我目前正在学习西班牙语，觉得很有趣。`,
     level: 'junior',
     category: 'science',
     author: 'Michael',
@@ -4423,11 +4403,7 @@ Online resources make education accessible to more people.
 Students can now learn at their own pace using educational apps.
 However, excessive screen time can be harmful.
 Balancing technology use with traditional learning is important.`,
-    contentZh: `Technology has transformed the way we learn.
-Online resources make education accessible to more people.
-Students can now learn at their own pace using educational apps.
-However, excessive screen time can be harmful.
-Balancing technology use with traditional learning is important.`,
+    contentZh: `科技改变了我们的学习方式。在线资源使教育惠及更多人。学生现在可以使用教育应用按照自己的节奏学习。然而，过度使用屏幕可能是有害的。在科技使用和传统学习之间取得平衡很重要。`,
     level: 'junior',
     category: 'science',
     author: 'Lisa',
@@ -4444,11 +4420,7 @@ I have always loved animals and wanted to help them.
 This career would allow me to combine my passion with my work.
 I am preparing by taking science courses.
 I hope to open my own animal clinic someday.`,
-    contentZh: `When I grow up, I want to become a veterinarian.
-I have always loved animals and wanted to help them.
-This career would allow me to combine my passion with my work.
-I am preparing by taking science courses.
-I hope to open my own animal clinic someday.`,
+    contentZh: `我长大后想成为一名兽医。我一直喜欢动物，想帮助它们。这个职业将允许我把我的热情和工作结合起来。我正在通过学习科学课程来准备。我希望有一天能开自己的动物诊所。`,
     level: 'junior',
     category: 'culture',
     author: 'Chris',
@@ -4465,11 +4437,7 @@ We should include fruits and vegetables in every meal.
 Drinking plenty of water helps our body function properly.
 Avoiding too much sugar and junk food is advisable.
 Good eating habits contribute to overall well-being.`,
-    contentZh: `Eating a balanced diet is important for our health.
-We should include fruits and vegetables in every meal.
-Drinking plenty of water helps our body function properly.
-Avoiding too much sugar and junk food is advisable.
-Good eating habits contribute to overall well-being.`,
+    contentZh: `均衡饮食对我们的健康很重要。我们应该在每餐中加入水果和蔬菜。喝足够的水有助于我们的身体正常运转。避免过多的糖和垃圾食品是明智的。良好的饮食习惯有助于整体健康。`,
     level: 'junior',
     category: 'science',
     author: 'Chris',
@@ -4486,11 +4454,7 @@ Friends support us through difficult times and celebrate our successes.
 Being a good friend requires trust, honesty, and mutual respect.
 Friendships take time and effort to develop and maintain.
 Having close friends improves our mental health and happiness.`,
-    contentZh: `True friendship is one of lifes greatest treasures.
-Friends support us through difficult times and celebrate our successes.
-Being a good friend requires trust, honesty, and mutual respect.
-Friendships take time and effort to develop and maintain.
-Having close friends improves our mental health and happiness.`,
+    contentZh: `真正的友谊是人生最大的财富之一。朋友在困难时期支持我们，与我们分享成功。做一个好朋友需要信任、诚实和相互尊重。友谊需要时间和努力来发展和维护。拥有亲密的朋友可以改善我们的心理健康和幸福感。`,
     level: 'junior',
     category: 'news',
     author: 'John',
@@ -4507,11 +4471,7 @@ Ancient Greek philosophers like Aristotle argued that happiness is the highest g
 Modern positive psychology suggests that happiness can be cultivated through intentional practices.
 The pursuit of happiness remains a fundamental human right recognized globally.
 Understanding what truly constitutes lasting happiness requires deep self-reflection.`,
-    contentZh: `Happiness has been a central topic in philosophical discourse for millennia.
-Ancient Greek philosophers like Aristotle argued that happiness is the highest good.
-Modern positive psychology suggests that happiness can be cultivated through intentional practices.
-The pursuit of happiness remains a fundamental human right recognized globally.
-Understanding what truly constitutes lasting happiness requires deep self-reflection.`,
+    contentZh: `几千年来，幸福一直是哲学讨论的核心话题。古希腊哲学家如亚里士多德认为幸福是至高无上的善。现代积极心理学表明，幸福可以通过有意识的实践来培养。追求幸福仍然是全球公认的基本人权。理解什么真正构成持久的幸福需要深刻的自我反思。`,
     level: 'senior',
     category: 'science',
     author: 'Anonymous',
@@ -4528,11 +4488,7 @@ Movements like Impressionism, Cubism, and Surrealism challenged traditional arti
 Artists began experimenting with abstraction, symbolism, and the unconscious mind.
 This radical departure from realism fundamentally changed the art world.
 Contemporary art continues to push boundaries in the digital age.`,
-    contentZh: `Modern art emerged in the late nineteenth century as artists sought new forms of expression.
-Movements like Impressionism, Cubism, and Surrealism challenged traditional artistic conventions.
-Artists began experimenting with abstraction, symbolism, and the unconscious mind.
-This radical departure from realism fundamentally changed the art world.
-Contemporary art continues to push boundaries in the digital age.`,
+    contentZh: `现代艺术在十九世纪末出现，当时艺术家们寻求新的表达形式。印象派、立体主义和超现实主义等运动挑战了传统的艺术惯例。艺术家们开始尝试抽象、象征主义和潜意识。这种对现实主义的根本性背离从根本上改变了艺术世界。当代艺术在数字时代继续突破边界。`,
     level: 'senior',
     category: 'education',
     author: 'Michael',
@@ -4549,11 +4505,7 @@ Scientific consensus confirms that human activities are the primary driver of gl
 Rising temperatures lead to melting ice caps, rising sea levels, and extreme weather events.
 International cooperation is essential to mitigate the worst effects.
 Individual actions combined with systemic change can still alter the trajectory.`,
-    contentZh: `Climate change represents one of the most pressing challenges facing humanity.
-Scientific consensus confirms that human activities are the primary driver of global warming.
-Rising temperatures lead to melting ice caps, rising sea levels, and extreme weather events.
-International cooperation is essential to mitigate the worst effects.
-Individual actions combined with systemic change can still alter the trajectory.`,
+    contentZh: `气候变化是人类面临的最紧迫的挑战之一。科学共识证实，人类活动是全球变暖的主要驱动力。气温上升导致冰盖融化、海平面上升和极端天气事件。国际合作对于减轻最严重的影响至关重要。个人行动加上系统性改变仍然可以改变发展轨迹。`,
     level: 'senior',
     category: 'society',
     author: 'Chris',
@@ -4570,11 +4522,7 @@ Heuristics and mental shortcuts often lead to predictable errors in judgment.
 Understanding these patterns can help us make more rational choices.
 Emotional factors also play a crucial role in our decisions.
 Research in behavioral economics has revolutionized our understanding of human behavior.`,
-    contentZh: `Human decision-making is influenced by numerous cognitive biases.
-Heuristics and mental shortcuts often lead to predictable errors in judgment.
-Understanding these patterns can help us make more rational choices.
-Emotional factors also play a crucial role in our decisions.
-Research in behavioral economics has revolutionized our understanding of human behavior.`,
+    contentZh: `人类的决策受到许多认知偏差的影响。启发式和心理捷径往往导致可预测的判断错误。理解这些模式可以帮助我们做出更理性的选择。情感因素在我们的决策中也起着至关重要的作用。行为经济学的研究彻底改变了我们对人类行为的理解。`,
     level: 'senior',
     category: 'literature',
     author: 'Anna',
@@ -4591,11 +4539,7 @@ The Apollo missions landed the first humans on the Moon in 1969.
 Since then, robotic missions have explored all the planets in our solar system.
 The International Space Station represents a model for international scientific cooperation.
 Plans for Mars colonization are currently under development.`,
-    contentZh: `Space exploration began in earnest with the Space Race of the 1950s and 60s.
-The Apollo missions landed the first humans on the Moon in 1969.
-Since then, robotic missions have explored all the planets in our solar system.
-The International Space Station represents a model for international scientific cooperation.
-Plans for Mars colonization are currently under development.`,
+    contentZh: `太空探索在二十世纪五六十年代的太空竞赛中真正开始。阿波罗任务于1969年将第一批人类送上月球。此后，机器人任务已经探索了太阳系中的所有行星。国际空间站是国际科学合作的典范。火星殖民计划目前正在开发中。`,
     level: 'senior',
     category: 'news',
     author: 'Chris',
@@ -4612,11 +4556,7 @@ Green technologies are creating new industries and employment opportunities.
 Carbon pricing and other market mechanisms can internalize environmental costs.
 The transition to a sustainable economy requires significant investment.
 Long-term thinking must supersede short-term profit maximization.`,
-    contentZh: `Sustainable development seeks to balance economic growth with environmental protection.
-Green technologies are creating new industries and employment opportunities.
-Carbon pricing and other market mechanisms can internalize environmental costs.
-The transition to a sustainable economy requires significant investment.
-Long-term thinking must supersede short-term profit maximization.`,
+    contentZh: `可持续发展寻求在经济增长与环境保护之间取得平衡。绿色技术正在创造新的产业和就业机会。碳定价和其他市场机制可以使环境成本内部化。向可持续经济的转型需要大量投资。长远思维必须取代短期利润最大化。`,
     level: 'senior',
     category: 'environment',
     author: 'David',
@@ -4633,11 +4573,7 @@ Traditional cultures face challenges from dominant global media.
 At the same time, globalization enables greater cross-cultural understanding.
 Hybrid cultural forms emerge from the blending of local and global influences.
 Preserving cultural diversity while embracing connectivity remains a delicate balance.`,
-    contentZh: `Globalization has transformed cultural exchange across the world.
-Traditional cultures face challenges from dominant global media.
-At the same time, globalization enables greater cross-cultural understanding.
-Hybrid cultural forms emerge from the blending of local and global influences.
-Preserving cultural diversity while embracing connectivity remains a delicate balance.`,
+    contentZh: `全球化改变了世界各地的文化交流。传统文化面临着来自主导性全球媒体的挑战。与此同时，全球化促进了更多的跨文化理解。混合文化形式从本地和全球影响的融合中涌现。在拥抱互联互通的同时保护文化多样性仍然是一个微妙的平衡。`,
     level: 'senior',
     category: 'economy',
     author: 'Anna',
@@ -4654,11 +4590,7 @@ Machine learning enables systems to improve through experience without explicit 
 AI applications range from voice assistants to autonomous vehicles.
 Ethical concerns include privacy, bias, and the potential for misuse.
 The future of AI will profoundly shape society and the economy.`,
-    contentZh: `Artificial intelligence refers to machines that can perform tasks requiring human intelligence.
-Machine learning enables systems to improve through experience without explicit programming.
-AI applications range from voice assistants to autonomous vehicles.
-Ethical concerns include privacy, bias, and the potential for misuse.
-The future of AI will profoundly shape society and the economy.`,
+    contentZh: `人工智能是指能够执行需要人类智能的任务的机器。机器学习使系统能够通过经验改进，无需明确编程。人工智能应用范围从语音助手到自动驾驶汽车。伦理问题包括隐私、偏见和滥用的可能性。人工智能的未来将深刻地塑造社会和经济。`,
     level: 'senior',
     category: 'economy',
     author: 'Tom',
@@ -4675,11 +4607,7 @@ Solar and wind power have experienced dramatic cost reductions over the past dec
 Energy storage technologies are addressing the intermittency challenges of renewables.
 Grid modernization is essential to accommodate distributed generation.
 Policy frameworks must accelerate this transition while ensuring energy security.`,
-    contentZh: `Renewable energy sources are becoming increasingly vital in the global energy transition.
-Solar and wind power have experienced dramatic cost reductions over the past decade.
-Energy storage technologies are addressing the intermittency challenges of renewables.
-Grid modernization is essential to accommodate distributed generation.
-Policy frameworks must accelerate this transition while ensuring energy security.`,
+    contentZh: `可再生能源在全球能源转型中变得越来越重要。太阳能和风能在过去十年中经历了大幅成本降低。储能技术正在解决可再生能源的间歇性挑战。电网现代化对于适应分布式发电至关重要。政策框架必须在确保能源安全的同时加速这一转型。`,
     level: 'university',
     category: 'news',
     author: 'Michael',
@@ -4696,11 +4624,7 @@ Gene editing technologies like CRISPR offer unprecedented therapeutic potential.
 Synthetic biology is enabling the design of novel organisms for industrial applications.
 These advances raise important ethical questions about human enhancement.
 Regulatory frameworks must balance innovation with precaution.`,
-    contentZh: `Biotechnology is revolutionizing healthcare through personalized medicine.
-Gene editing technologies like CRISPR offer unprecedented therapeutic potential.
-Synthetic biology is enabling the design of novel organisms for industrial applications.
-These advances raise important ethical questions about human enhancement.
-Regulatory frameworks must balance innovation with precaution.`,
+    contentZh: `生物技术正在通过个性化医疗革命性地改变医疗保健。基因编辑技术如CRISPR提供了前所未有的治疗潜力。合成生物学正在实现为工业应用设计新型生物体。这些进展提出了关于人类增强的重要伦理问题。监管框架必须在创新和预防之间取得平衡。`,
     level: 'university',
     category: 'literature',
     author: 'Lisa',
@@ -4717,11 +4641,7 @@ These platforms create both opportunities for connection and risks of isolation.
 Algorithm-driven content curation can reinforce echo chambers.
 Digital literacy is becoming essential in modern society.
 Research continues to explore the long-term psychological and social effects.`,
-    contentZh: `Social media platforms have fundamentally altered human communication patterns.
-These platforms create both opportunities for connection and risks of isolation.
-Algorithm-driven content curation can reinforce echo chambers.
-Digital literacy is becoming essential in modern society.
-Research continues to explore the long-term psychological and social effects.`,
+    contentZh: `社交媒体平台从根本上改变了人类的交流方式。这些平台既创造了联系的机会，也带来了孤立的风险。算法驱动的内容策展可能强化信息茧房。数字素养在现代社会中变得越来越重要。研究继续探索长期的心理和社会影响。`,
     level: 'university',
     category: 'economy',
     author: 'Sarah',
@@ -4738,11 +4658,7 @@ Nations are racing to establish leadership in AI research and development.
 Concerns about technological sovereignty are reshaping industrial policy.
 International norms for AI governance are still evolving.
 Cooperation and competition in AI will define the twenty-first century.`,
-    contentZh: `AI is becoming a key driver of economic and military power.
-Nations are racing to establish leadership in AI research and development.
-Concerns about technological sovereignty are reshaping industrial policy.
-International norms for AI governance are still evolving.
-Cooperation and competition in AI will define the twenty-first century.`,
+    contentZh: `人工智能正在成为经济和军事实力的关键驱动力。各国正在争夺在人工智能研发领域的领导地位。对技术主权的担忧正在重塑产业政策。人工智能治理的国际规范仍在发展中。人工智能领域的合作与竞争将定义二十一世纪。`,
     level: 'university',
     category: 'essay',
     author: 'Chris',
@@ -4759,11 +4675,7 @@ Quantum bits can exist in superposition, enabling exponential speedups for certa
 Current quantum computers remain limited in scale and error correction.
 Applications include cryptography, drug discovery, and optimization problems.
 Quantum supremacy demonstrations mark significant milestones in the field.`,
-    contentZh: `Quantum computing harnesses quantum mechanical phenomena for computation.
-Quantum bits can exist in superposition, enabling exponential speedups for certain problems.
-Current quantum computers remain limited in scale and error correction.
-Applications include cryptography, drug discovery, and optimization problems.
-Quantum supremacy demonstrations mark significant milestones in the field.`,
+    contentZh: `量子计算利用量子力学现象进行计算。量子比特可以处于叠加状态，使某些问题实现指数级加速。目前的量子计算机在规模和纠错方面仍然有限。应用包括密码学、药物发现和优化问题。量子优越性的演示标志着该领域的重要里程碑。`,
     level: 'university',
     category: 'environment',
     author: 'Emma',
@@ -4780,11 +4692,7 @@ Neuroscientists study the neural correlates of conscious experience.
 Different theories propose various mechanisms for generating consciousness.
 Understanding consciousness has implications for philosophy and AI.
 Research continues to advance our understanding of this phenomenon.`,
-    contentZh: `Consciousness remains one of the greatest mysteries in science.
-Neuroscientists study the neural correlates of conscious experience.
-Different theories propose various mechanisms for generating consciousness.
-Understanding consciousness has implications for philosophy and AI.
-Research continues to advance our understanding of this phenomenon.`,
+    contentZh: `意识仍然是科学中最伟大的谜团之一。神经科学家研究意识体验的神经关联。不同的理论提出了产生意识的各种机制。理解意识对哲学和人工智能有重要影响。研究继续推进我们对这一现象的理解。`,
     level: 'university',
     category: 'economy',
     author: 'Lisa',
@@ -4801,11 +4709,7 @@ Factors include technological change, globalization, and policy choices.
 Inequality has implications for social mobility and political stability.
 Redistributive policies can help address growing disparities.
 International cooperation on tax and trade issues affects global inequality.`,
-    contentZh: `Economic inequality has widened in many countries over recent decades.
-Factors include technological change, globalization, and policy choices.
-Inequality has implications for social mobility and political stability.
-Redistributive policies can help address growing disparities.
-International cooperation on tax and trade issues affects global inequality.`,
+    contentZh: `在过去几十年中，许多国家的经济不平等加剧。因素包括技术变革、全球化和政策选择。不平等对社会流动性和政治稳定有影响。再分配政策可以帮助解决日益增长的差距。在税收和贸易问题上的国际合作影响着全球不平等。`,
     level: 'university',
     category: 'culture',
     author: 'Michael',
@@ -4822,11 +4726,7 @@ Physicalism holds that mental states are physical states of the brain.
 Dualism proposes that mind and body are fundamentally different substances.
 Functionalism examines mental states by their functional roles.
 Advances in neuroscience continue to inform philosophical debates.`,
-    contentZh: `The mind-body problem has puzzled philosophers for centuries.
-Physicalism holds that mental states are physical states of the brain.
-Dualism proposes that mind and body are fundamentally different substances.
-Functionalism examines mental states by their functional roles.
-Advances in neuroscience continue to inform philosophical debates.`,
+    contentZh: `心身问题困扰了哲学家几个世纪。物理主义认为心理状态是大脑的物理状态。二元论提出心智和身体是根本不同的实体。功能主义通过心理状态的功能角色来研究它们。神经科学的进展继续为哲学辩论提供信息。`,
     level: 'university',
     category: 'economy',
     author: 'Sarah',
@@ -4843,11 +4743,7 @@ My mom cooks delicious food.
 My dad tells me stories.
 We play games together.
 I love my family very much.`,
-    contentZh: `I have a happy family.
-My mom cooks delicious food.
-My dad tells me stories.
-We play games together.
-I love my family very much.`,
+    contentZh: `我有一个幸福的家庭。妈妈做美味的食物。爸爸给我讲故事。我们一起玩游戏。我非常爱我的家人。`,
     level: 'elementary',
     category: 'science',
     author: 'David',
@@ -4864,11 +4760,7 @@ The cat is soft and warm.
 It likes to chase butterflies.
 I give it some milk.
 The cat is my friend now.`,
-    contentZh: `I saw a cat in the garden.
-The cat is soft and warm.
-It likes to chase butterflies.
-I give it some milk.
-The cat is my friend now.`,
+    contentZh: `我在花园里看到一只猫。猫又软又暖。它喜欢追蝴蝶。我给它一些牛奶。猫现在是我的朋友了。`,
     level: 'elementary',
     category: 'economy',
     author: 'Lisa',
@@ -4885,11 +4777,7 @@ My teacher is very kind.
 I learn to read and write.
 I play with my friends at lunch.
 School is fun!`,
-    contentZh: `I go to school every day.
-My teacher is very kind.
-I learn to read and write.
-I play with my friends at lunch.
-School is fun!`,
+    contentZh: `我每天去上学。我的老师非常和蔼。我学习读书和写字。午餐时我和朋友们一起玩。学校很有趣！`,
     level: 'elementary',
     category: 'essay',
     author: 'Sarah',
@@ -4906,11 +4794,7 @@ Birds live in the tree.
 I like to sit under it.
 The leaves are green and pretty.
 I love that tree.`,
-    contentZh: `There is a big tree near my house.
-Birds live in the tree.
-I like to sit under it.
-The leaves are green and pretty.
-I love that tree.`,
+    contentZh: `我家附近有一棵大树。鸟儿住在树上。我喜欢坐在树下。树叶又绿又漂亮。我爱那棵树。`,
     level: 'elementary',
     category: 'science',
     author: 'David',
@@ -4927,11 +4811,7 @@ They are red and sweet.
 I eat one every day.
 Apples are good for health.
 I also like bananas.`,
-    contentZh: `Apples are my favorite fruit.
-They are red and sweet.
-I eat one every day.
-Apples are good for health.
-I also like bananas.`,
+    contentZh: `苹果是我最喜欢的水果。它们又红又甜。我每天吃一个。苹果对健康有益。我也喜欢香蕉。`,
     level: 'elementary',
     category: 'technology',
     author: 'Emma',
@@ -4948,11 +4828,7 @@ It is a warm and beautiful day.
 I go outside to play.
 The flowers smell so nice.
 I love sunny days.`,
-    contentZh: `The sun is shining bright.
-It is a warm and beautiful day.
-I go outside to play.
-The flowers smell so nice.
-I love sunny days.`,
+    contentZh: `太阳明亮地照耀着。这是一个温暖而美丽的日子。我出去玩。花儿闻起来真香。我喜欢晴天。`,
     level: 'elementary',
     category: 'economy',
     author: 'Michael',
@@ -4969,11 +4845,7 @@ We play together every day.
 She has long hair.
 We share our toys.
 I am happy with my friend.`,
-    contentZh: `My best friend is Lily.
-We play together every day.
-She has long hair.
-We share our toys.
-I am happy with my friend.`,
+    contentZh: `我最好的朋友是莉莉。我们每天一起玩。她有长长的头发。我们分享玩具。我和朋友在一起很开心。`,
     level: 'elementary',
     category: 'culture',
     author: 'Michael',
@@ -4990,11 +4862,7 @@ It has long ears and a fluffy tail.
 It hops around the garden.
 I feed it carrots.
 My rabbit is very cute.`,
-    contentZh: `I have a little rabbit.
-It has long ears and a fluffy tail.
-It hops around the garden.
-I feed it carrots.
-My rabbit is very cute.`,
+    contentZh: `我有一只小兔子。它有长耳朵和毛茸茸的尾巴。它在花园里蹦蹦跳跳。我喂它胡萝卜。我的兔子非常可爱。`,
     level: 'elementary',
     category: 'news',
     author: 'Tom',
@@ -5011,11 +4879,7 @@ It is not easy at first.
 Dad holds the seat for me.
 I practice every afternoon.
 Now I can ride by myself!`,
-    contentZh: `I am learning to ride a bike.
-It is not easy at first.
-Dad holds the seat for me.
-I practice every afternoon.
-Now I can ride by myself!`,
+    contentZh: `我在学骑自行车。一开始并不容易。爸爸帮我扶着车座。我每天下午练习。现在我可以自己骑了！`,
     level: 'elementary',
     category: 'education',
     author: 'Emma',
@@ -5032,11 +4896,7 @@ Its wings are blue and yellow.
 It flies from flower to flower.
 I watch it for a long time.
 Butterflies are so beautiful.`,
-    contentZh: `I saw a butterfly in the park.
-Its wings are blue and yellow.
-It flies from flower to flower.
-I watch it for a long time.
-Butterflies are so beautiful.`,
+    contentZh: `我在公园里看到一只蝴蝶。它的翅膀是蓝色和黄色的。它从一朵花飞到另一朵花。我看了它很长时间。蝴蝶真漂亮。`,
     level: 'elementary',
     category: 'science',
     author: 'Chris',
@@ -5053,11 +4913,7 @@ My friends came to celebrate.
 We had cake and ice cream.
 I received many gifts.
 It was a wonderful day!`,
-    contentZh: `Today is my birthday.
-My friends came to celebrate.
-We had cake and ice cream.
-I received many gifts.
-It was a wonderful day!`,
+    contentZh: `今天是我的生日。我的朋友们来庆祝。我们吃了蛋糕和冰淇淋。我收到了很多礼物。这是美好的一天！`,
     level: 'elementary',
     category: 'news',
     author: 'Michael',
@@ -5074,11 +4930,7 @@ I stayed inside the house.
 I read books and watched TV.
 The sound of rain is soothing.
 I hope the sun comes out tomorrow.`,
-    contentZh: `It rained all day today.
-I stayed inside the house.
-I read books and watched TV.
-The sound of rain is soothing.
-I hope the sun comes out tomorrow.`,
+    contentZh: `今天下了一整天雨。我待在屋里。我看了书，也看了电视。雨声让人感到平静。我希望明天太阳出来。`,
     level: 'elementary',
     category: 'economy',
     author: 'Tom',
@@ -5095,11 +4947,7 @@ It opens doors to new worlds and ideas.
 Through books, we can travel to distant places without leaving our homes.
 Reading improves our vocabulary and writing abilities.
 It is also a great way to relax and reduce stress.`,
-    contentZh: `Reading is one of the most valuable skills we can develop.
-It opens doors to new worlds and ideas.
-Through books, we can travel to distant places without leaving our homes.
-Reading improves our vocabulary and writing abilities.
-It is also a great way to relax and reduce stress.`,
+    contentZh: `阅读是我们可以培养的最有价值的技能之一。它为新世界和新思想打开了大门。通过书籍，我们无需离开家就能去遥远的地方旅行。阅读提高了我们的词汇量和写作能力。它也是放松和减轻压力的好方法。`,
     level: 'junior',
     category: 'society',
     author: 'Chris',
@@ -5116,11 +4964,7 @@ One of my favorites is collecting stamps from different countries.
 Another hobby I have is learning to play the guitar.
 These activities help me relax after a busy school day.
 I believe having hobbies is important for a balanced life.`,
-    contentZh: `I have several hobbies that I enjoy in my free time.
-One of my favorites is collecting stamps from different countries.
-Another hobby I have is learning to play the guitar.
-These activities help me relax after a busy school day.
-I believe having hobbies is important for a balanced life.`,
+    contentZh: `我在空闲时间有几个爱好。我最喜欢的一个是收集来自不同国家的邮票。我的另一个爱好是学习弹吉他。这些活动帮助我在繁忙的上学日之后放松。我相信拥有爱好对平衡的生活很重要。`,
     level: 'junior',
     category: 'news',
     author: 'David',
@@ -5137,11 +4981,7 @@ Pollution is one of the biggest threats to our planet.
 We can help by reducing waste and recycling.
 Planting more trees would also make a significant difference.
 Every small action counts when it comes to protecting Earth.`,
-    contentZh: `Our environment is facing many challenges today.
-Pollution is one of the biggest threats to our planet.
-We can help by reducing waste and recycling.
-Planting more trees would also make a significant difference.
-Every small action counts when it comes to protecting Earth.`,
+    contentZh: `我们的环境今天面临着许多挑战。污染是我们星球面临的最大威胁之一。我们可以通过减少浪费和回收利用来提供帮助。多种树也会产生重大影响。在保护地球方面，每一个小行动都很重要。`,
     level: 'junior',
     category: 'society',
     author: 'Michael',
@@ -5158,11 +4998,7 @@ It helps strengthen our muscles and bones.
 Exercise also improves our mental well-being.
 Even a thirty-minute walk can make a difference.
 Making physical activity a habit leads to a longer, healthier life.`,
-    contentZh: `Regular exercise is essential for maintaining good health.
-It helps strengthen our muscles and bones.
-Exercise also improves our mental well-being.
-Even a thirty-minute walk can make a difference.
-Making physical activity a habit leads to a longer, healthier life.`,
+    contentZh: `经常锻炼对于保持健康至关重要。它有助于增强我们的肌肉和骨骼。锻炼也能改善我们的心理健康。即使是三十分钟的散步也能产生影响。养成体育锻炼的习惯可以带来更长、更健康的生活。`,
     level: 'junior',
     category: 'culture',
     author: 'Anna',
@@ -5179,11 +5015,7 @@ The weather becomes cooler and more comfortable.
 The leaves change into beautiful colors of orange and red.
 It is also the season of harvest and Thanksgiving.
 I enjoy taking walks in the park during this time.`,
-    contentZh: `Among the four seasons, autumn is my favorite.
-The weather becomes cooler and more comfortable.
-The leaves change into beautiful colors of orange and red.
-It is also the season of harvest and Thanksgiving.
-I enjoy taking walks in the park during this time.`,
+    contentZh: `在四个季节中，秋天是我的最爱。天气变得更加凉爽和舒适。树叶变成了美丽的橙色和红色。这也是收获和感恩的季节。我喜欢在这个时候在公园散步。`,
     level: 'junior',
     category: 'essay',
     author: 'David',
@@ -5200,11 +5032,7 @@ It opens up opportunities for communication with people from different backgroun
 Speaking multiple languages can also boost career prospects.
 The best way to learn is through consistent practice and immersion.
 I am currently studying Spanish and finding it fascinating.`,
-    contentZh: `Learning a new language can be challenging but rewarding.
-It opens up opportunities for communication with people from different backgrounds.
-Speaking multiple languages can also boost career prospects.
-The best way to learn is through consistent practice and immersion.
-I am currently studying Spanish and finding it fascinating.`,
+    contentZh: `学习一门新语言可能具有挑战性，但很有收获。它为与不同背景的人交流打开了机会。说多种语言也能提升职业前景。最好的学习方式是通过持续的练习和沉浸式学习。我目前正在学习西班牙语，觉得很有趣。`,
     level: 'junior',
     category: 'essay',
     author: 'Anna',
@@ -5221,14 +5049,14 @@ Online resources make education accessible to more people.
 Students can now learn at their own pace using educational apps.
 However, excessive screen time can be harmful.
 Balancing technology use with traditional learning is important.`,
-    contentZh: `Technology has transformed the way we learn.
-Online resources make education accessible to more people.
-Students can now learn at their own pace using educational apps.
-However, excessive screen time can be harmful.
-Balancing technology use with traditional learning is important.`,
+    contentZh: `科技改变了我们的学习方式。
+在线资源使教育惠及更多人。
+学生现在可以使用教育应用按照自己的节奏学习。
+然而，过度使用屏幕可能是有害的。
+在科技使用和传统学习之间取得平衡很重要。`,
     level: 'junior',
-    category: 'news',
-    author: 'David',
+    category: 'science',
+    author: 'Lisa',
     wordCount: 41,
     difficulty: 2,
     createdAt: '2024-07-14',
@@ -5242,11 +5070,7 @@ I have always loved animals and wanted to help them.
 This career would allow me to combine my passion with my work.
 I am preparing by taking science courses.
 I hope to open my own animal clinic someday.`,
-    contentZh: `When I grow up, I want to become a veterinarian.
-I have always loved animals and wanted to help them.
-This career would allow me to combine my passion with my work.
-I am preparing by taking science courses.
-I hope to open my own animal clinic someday.`,
+    contentZh: `我长大后想成为一名兽医。我一直喜欢动物，想帮助它们。这个职业将允许我把我的热情和工作结合起来。我正在通过学习科学课程来准备。我希望有一天能开自己的动物诊所。`,
     level: 'junior',
     category: 'news',
     author: 'Anna',
@@ -5263,11 +5087,7 @@ We should include fruits and vegetables in every meal.
 Drinking plenty of water helps our body function properly.
 Avoiding too much sugar and junk food is advisable.
 Good eating habits contribute to overall well-being.`,
-    contentZh: `Eating a balanced diet is important for our health.
-We should include fruits and vegetables in every meal.
-Drinking plenty of water helps our body function properly.
-Avoiding too much sugar and junk food is advisable.
-Good eating habits contribute to overall well-being.`,
+    contentZh: `均衡饮食对我们的健康很重要。我们应该在每餐中加入水果和蔬菜。喝足够的水有助于我们的身体正常运转。避免过多的糖和垃圾食品是明智的。良好的饮食习惯有助于整体健康。`,
     level: 'junior',
     category: 'culture',
     author: 'Anonymous',
@@ -5284,11 +5104,7 @@ Friends support us through difficult times and celebrate our successes.
 Being a good friend requires trust, honesty, and mutual respect.
 Friendships take time and effort to develop and maintain.
 Having close friends improves our mental health and happiness.`,
-    contentZh: `True friendship is one of lifes greatest treasures.
-Friends support us through difficult times and celebrate our successes.
-Being a good friend requires trust, honesty, and mutual respect.
-Friendships take time and effort to develop and maintain.
-Having close friends improves our mental health and happiness.`,
+    contentZh: `真正的友谊是人生最大的财富之一。朋友在困难时期支持我们，与我们分享成功。做一个好朋友需要信任、诚实和相互尊重。友谊需要时间和努力来发展和维护。拥有亲密的朋友可以改善我们的心理健康和幸福感。`,
     level: 'junior',
     category: 'society',
     author: 'John',
@@ -5305,11 +5121,7 @@ Ancient Greek philosophers like Aristotle argued that happiness is the highest g
 Modern positive psychology suggests that happiness can be cultivated through intentional practices.
 The pursuit of happiness remains a fundamental human right recognized globally.
 Understanding what truly constitutes lasting happiness requires deep self-reflection.`,
-    contentZh: `Happiness has been a central topic in philosophical discourse for millennia.
-Ancient Greek philosophers like Aristotle argued that happiness is the highest good.
-Modern positive psychology suggests that happiness can be cultivated through intentional practices.
-The pursuit of happiness remains a fundamental human right recognized globally.
-Understanding what truly constitutes lasting happiness requires deep self-reflection.`,
+    contentZh: `几千年来，幸福一直是哲学讨论的核心话题。古希腊哲学家如亚里士多德认为幸福是至高无上的善。现代积极心理学表明，幸福可以通过有意识的实践来培养。追求幸福仍然是全球公认的基本人权。理解什么真正构成持久的幸福需要深刻的自我反思。`,
     level: 'senior',
     category: 'society',
     author: 'Emma',
@@ -5326,11 +5138,7 @@ Movements like Impressionism, Cubism, and Surrealism challenged traditional arti
 Artists began experimenting with abstraction, symbolism, and the unconscious mind.
 This radical departure from realism fundamentally changed the art world.
 Contemporary art continues to push boundaries in the digital age.`,
-    contentZh: `Modern art emerged in the late nineteenth century as artists sought new forms of expression.
-Movements like Impressionism, Cubism, and Surrealism challenged traditional artistic conventions.
-Artists began experimenting with abstraction, symbolism, and the unconscious mind.
-This radical departure from realism fundamentally changed the art world.
-Contemporary art continues to push boundaries in the digital age.`,
+    contentZh: `现代艺术在十九世纪末出现，当时艺术家们寻求新的表达形式。印象派、立体主义和超现实主义等运动挑战了传统的艺术惯例。艺术家们开始尝试抽象、象征主义和潜意识。这种对现实主义的根本性背离从根本上改变了艺术世界。当代艺术在数字时代继续突破边界。`,
     level: 'senior',
     category: 'science',
     author: 'Anna',
@@ -5347,11 +5155,7 @@ Scientific consensus confirms that human activities are the primary driver of gl
 Rising temperatures lead to melting ice caps, rising sea levels, and extreme weather events.
 International cooperation is essential to mitigate the worst effects.
 Individual actions combined with systemic change can still alter the trajectory.`,
-    contentZh: `Climate change represents one of the most pressing challenges facing humanity.
-Scientific consensus confirms that human activities are the primary driver of global warming.
-Rising temperatures lead to melting ice caps, rising sea levels, and extreme weather events.
-International cooperation is essential to mitigate the worst effects.
-Individual actions combined with systemic change can still alter the trajectory.`,
+    contentZh: `气候变化是人类面临的最紧迫的挑战之一。科学共识证实，人类活动是全球变暖的主要驱动力。气温上升导致冰盖融化、海平面上升和极端天气事件。国际合作对于减轻最严重的影响至关重要。个人行动加上系统性改变仍然可以改变发展轨迹。`,
     level: 'senior',
     category: 'news',
     author: 'Tom',
@@ -5368,11 +5172,7 @@ Heuristics and mental shortcuts often lead to predictable errors in judgment.
 Understanding these patterns can help us make more rational choices.
 Emotional factors also play a crucial role in our decisions.
 Research in behavioral economics has revolutionized our understanding of human behavior.`,
-    contentZh: `Human decision-making is influenced by numerous cognitive biases.
-Heuristics and mental shortcuts often lead to predictable errors in judgment.
-Understanding these patterns can help us make more rational choices.
-Emotional factors also play a crucial role in our decisions.
-Research in behavioral economics has revolutionized our understanding of human behavior.`,
+    contentZh: `人类的决策受到许多认知偏差的影响。启发式和心理捷径往往导致可预测的判断错误。理解这些模式可以帮助我们做出更理性的选择。情感因素在我们的决策中也起着至关重要的作用。行为经济学的研究彻底改变了我们对人类行为的理解。`,
     level: 'senior',
     category: 'essay',
     author: 'Anonymous',
@@ -5389,11 +5189,7 @@ The Apollo missions landed the first humans on the Moon in 1969.
 Since then, robotic missions have explored all the planets in our solar system.
 The International Space Station represents a model for international scientific cooperation.
 Plans for Mars colonization are currently under development.`,
-    contentZh: `Space exploration began in earnest with the Space Race of the 1950s and 60s.
-The Apollo missions landed the first humans on the Moon in 1969.
-Since then, robotic missions have explored all the planets in our solar system.
-The International Space Station represents a model for international scientific cooperation.
-Plans for Mars colonization are currently under development.`,
+    contentZh: `太空探索在二十世纪五六十年代的太空竞赛中真正开始。阿波罗任务于1969年将第一批人类送上月球。此后，机器人任务已经探索了太阳系中的所有行星。国际空间站是国际科学合作的典范。火星殖民计划目前正在开发中。`,
     level: 'senior',
     category: 'literature',
     author: 'Lisa',
@@ -5410,11 +5206,7 @@ Green technologies are creating new industries and employment opportunities.
 Carbon pricing and other market mechanisms can internalize environmental costs.
 The transition to a sustainable economy requires significant investment.
 Long-term thinking must supersede short-term profit maximization.`,
-    contentZh: `Sustainable development seeks to balance economic growth with environmental protection.
-Green technologies are creating new industries and employment opportunities.
-Carbon pricing and other market mechanisms can internalize environmental costs.
-The transition to a sustainable economy requires significant investment.
-Long-term thinking must supersede short-term profit maximization.`,
+    contentZh: `可持续发展寻求在经济增长与环境保护之间取得平衡。绿色技术正在创造新的产业和就业机会。碳定价和其他市场机制可以使环境成本内部化。向可持续经济的转型需要大量投资。长远思维必须取代短期利润最大化。`,
     level: 'senior',
     category: 'essay',
     author: 'Anna',
@@ -5431,11 +5223,7 @@ Traditional cultures face challenges from dominant global media.
 At the same time, globalization enables greater cross-cultural understanding.
 Hybrid cultural forms emerge from the blending of local and global influences.
 Preserving cultural diversity while embracing connectivity remains a delicate balance.`,
-    contentZh: `Globalization has transformed cultural exchange across the world.
-Traditional cultures face challenges from dominant global media.
-At the same time, globalization enables greater cross-cultural understanding.
-Hybrid cultural forms emerge from the blending of local and global influences.
-Preserving cultural diversity while embracing connectivity remains a delicate balance.`,
+    contentZh: `全球化改变了世界各地的文化交流。传统文化面临着来自主导性全球媒体的挑战。与此同时，全球化促进了更多的跨文化理解。混合文化形式从本地和全球影响的融合中涌现。在拥抱互联互通的同时保护文化多样性仍然是一个微妙的平衡。`,
     level: 'senior',
     category: 'news',
     author: 'Anna',
@@ -5452,11 +5240,7 @@ Machine learning enables systems to improve through experience without explicit 
 AI applications range from voice assistants to autonomous vehicles.
 Ethical concerns include privacy, bias, and the potential for misuse.
 The future of AI will profoundly shape society and the economy.`,
-    contentZh: `Artificial intelligence refers to machines that can perform tasks requiring human intelligence.
-Machine learning enables systems to improve through experience without explicit programming.
-AI applications range from voice assistants to autonomous vehicles.
-Ethical concerns include privacy, bias, and the potential for misuse.
-The future of AI will profoundly shape society and the economy.`,
+    contentZh: `人工智能是指能够执行需要人类智能的任务的机器。机器学习使系统能够通过经验改进，无需明确编程。人工智能应用范围从语音助手到自动驾驶汽车。伦理问题包括隐私、偏见和滥用的可能性。人工智能的未来将深刻地塑造社会和经济。`,
     level: 'senior',
     category: 'technology',
     author: 'Emma',
@@ -5473,11 +5257,7 @@ Solar and wind power have experienced dramatic cost reductions over the past dec
 Energy storage technologies are addressing the intermittency challenges of renewables.
 Grid modernization is essential to accommodate distributed generation.
 Policy frameworks must accelerate this transition while ensuring energy security.`,
-    contentZh: `Renewable energy sources are becoming increasingly vital in the global energy transition.
-Solar and wind power have experienced dramatic cost reductions over the past decade.
-Energy storage technologies are addressing the intermittency challenges of renewables.
-Grid modernization is essential to accommodate distributed generation.
-Policy frameworks must accelerate this transition while ensuring energy security.`,
+    contentZh: `可再生能源在全球能源转型中变得越来越重要。太阳能和风能在过去十年中经历了大幅成本降低。储能技术正在解决可再生能源的间歇性挑战。电网现代化对于适应分布式发电至关重要。政策框架必须在确保能源安全的同时加速这一转型。`,
     level: 'university',
     category: 'education',
     author: 'Michael',
@@ -5494,11 +5274,7 @@ Gene editing technologies like CRISPR offer unprecedented therapeutic potential.
 Synthetic biology is enabling the design of novel organisms for industrial applications.
 These advances raise important ethical questions about human enhancement.
 Regulatory frameworks must balance innovation with precaution.`,
-    contentZh: `Biotechnology is revolutionizing healthcare through personalized medicine.
-Gene editing technologies like CRISPR offer unprecedented therapeutic potential.
-Synthetic biology is enabling the design of novel organisms for industrial applications.
-These advances raise important ethical questions about human enhancement.
-Regulatory frameworks must balance innovation with precaution.`,
+    contentZh: `生物技术正在通过个性化医疗革命性地改变医疗保健。基因编辑技术如CRISPR提供了前所未有的治疗潜力。合成生物学正在实现为工业应用设计新型生物体。这些进展提出了关于人类增强的重要伦理问题。监管框架必须在创新和预防之间取得平衡。`,
     level: 'university',
     category: 'education',
     author: 'Tom',
@@ -5515,11 +5291,7 @@ These platforms create both opportunities for connection and risks of isolation.
 Algorithm-driven content curation can reinforce echo chambers.
 Digital literacy is becoming essential in modern society.
 Research continues to explore the long-term psychological and social effects.`,
-    contentZh: `Social media platforms have fundamentally altered human communication patterns.
-These platforms create both opportunities for connection and risks of isolation.
-Algorithm-driven content curation can reinforce echo chambers.
-Digital literacy is becoming essential in modern society.
-Research continues to explore the long-term psychological and social effects.`,
+    contentZh: `社交媒体平台从根本上改变了人类的交流方式。这些平台既创造了联系的机会，也带来了孤立的风险。算法驱动的内容策展可能强化信息茧房。数字素养在现代社会中变得越来越重要。研究继续探索长期的心理和社会影响。`,
     level: 'university',
     category: 'society',
     author: 'Sarah',
@@ -5536,11 +5308,7 @@ Nations are racing to establish leadership in AI research and development.
 Concerns about technological sovereignty are reshaping industrial policy.
 International norms for AI governance are still evolving.
 Cooperation and competition in AI will define the twenty-first century.`,
-    contentZh: `AI is becoming a key driver of economic and military power.
-Nations are racing to establish leadership in AI research and development.
-Concerns about technological sovereignty are reshaping industrial policy.
-International norms for AI governance are still evolving.
-Cooperation and competition in AI will define the twenty-first century.`,
+    contentZh: `人工智能正在成为经济和军事实力的关键驱动力。各国正在争夺在人工智能研发领域的领导地位。对技术主权的担忧正在重塑产业政策。人工智能治理的国际规范仍在发展中。人工智能领域的合作与竞争将定义二十一世纪。`,
     level: 'university',
     category: 'essay',
     author: 'Anonymous',
@@ -5557,11 +5325,7 @@ Quantum bits can exist in superposition, enabling exponential speedups for certa
 Current quantum computers remain limited in scale and error correction.
 Applications include cryptography, drug discovery, and optimization problems.
 Quantum supremacy demonstrations mark significant milestones in the field.`,
-    contentZh: `Quantum computing harnesses quantum mechanical phenomena for computation.
-Quantum bits can exist in superposition, enabling exponential speedups for certain problems.
-Current quantum computers remain limited in scale and error correction.
-Applications include cryptography, drug discovery, and optimization problems.
-Quantum supremacy demonstrations mark significant milestones in the field.`,
+    contentZh: `量子计算利用量子力学现象进行计算。量子比特可以处于叠加状态，使某些问题实现指数级加速。目前的量子计算机在规模和纠错方面仍然有限。应用包括密码学、药物发现和优化问题。量子优越性的演示标志着该领域的重要里程碑。`,
     level: 'university',
     category: 'culture',
     author: 'Anonymous',
@@ -5578,11 +5342,7 @@ Neuroscientists study the neural correlates of conscious experience.
 Different theories propose various mechanisms for generating consciousness.
 Understanding consciousness has implications for philosophy and AI.
 Research continues to advance our understanding of this phenomenon.`,
-    contentZh: `Consciousness remains one of the greatest mysteries in science.
-Neuroscientists study the neural correlates of conscious experience.
-Different theories propose various mechanisms for generating consciousness.
-Understanding consciousness has implications for philosophy and AI.
-Research continues to advance our understanding of this phenomenon.`,
+    contentZh: `意识仍然是科学中最伟大的谜团之一。神经科学家研究意识体验的神经关联。不同的理论提出了产生意识的各种机制。理解意识对哲学和人工智能有重要影响。研究继续推进我们对这一现象的理解。`,
     level: 'university',
     category: 'society',
     author: 'Michael',
@@ -5599,11 +5359,7 @@ Factors include technological change, globalization, and policy choices.
 Inequality has implications for social mobility and political stability.
 Redistributive policies can help address growing disparities.
 International cooperation on tax and trade issues affects global inequality.`,
-    contentZh: `Economic inequality has widened in many countries over recent decades.
-Factors include technological change, globalization, and policy choices.
-Inequality has implications for social mobility and political stability.
-Redistributive policies can help address growing disparities.
-International cooperation on tax and trade issues affects global inequality.`,
+    contentZh: `在过去几十年中，许多国家的经济不平等加剧。因素包括技术变革、全球化和政策选择。不平等对社会流动性和政治稳定有影响。再分配政策可以帮助解决日益增长的差距。在税收和贸易问题上的国际合作影响着全球不平等。`,
     level: 'university',
     category: 'environment',
     author: 'Emma',
@@ -5620,11 +5376,7 @@ Physicalism holds that mental states are physical states of the brain.
 Dualism proposes that mind and body are fundamentally different substances.
 Functionalism examines mental states by their functional roles.
 Advances in neuroscience continue to inform philosophical debates.`,
-    contentZh: `The mind-body problem has puzzled philosophers for centuries.
-Physicalism holds that mental states are physical states of the brain.
-Dualism proposes that mind and body are fundamentally different substances.
-Functionalism examines mental states by their functional roles.
-Advances in neuroscience continue to inform philosophical debates.`,
+    contentZh: `心身问题困扰了哲学家几个世纪。物理主义认为心理状态是大脑的物理状态。二元论提出心智和身体是根本不同的实体。功能主义通过心理状态的功能角色来研究它们。神经科学的进展继续为哲学辩论提供信息。`,
     level: 'university',
     category: 'technology',
     author: 'John',
@@ -5641,11 +5393,7 @@ My mom cooks delicious food.
 My dad tells me stories.
 We play games together.
 I love my family very much.`,
-    contentZh: `I have a happy family.
-My mom cooks delicious food.
-My dad tells me stories.
-We play games together.
-I love my family very much.`,
+    contentZh: `我有一个幸福的家庭。妈妈做美味的食物。爸爸给我讲故事。我们一起玩游戏。我非常爱我的家人。`,
     level: 'elementary',
     category: 'economy',
     author: 'Emma',
@@ -5662,11 +5410,7 @@ The cat is soft and warm.
 It likes to chase butterflies.
 I give it some milk.
 The cat is my friend now.`,
-    contentZh: `I saw a cat in the garden.
-The cat is soft and warm.
-It likes to chase butterflies.
-I give it some milk.
-The cat is my friend now.`,
+    contentZh: `我在花园里看到一只猫。猫又软又暖。它喜欢追蝴蝶。我给它一些牛奶。猫现在是我的朋友了。`,
     level: 'elementary',
     category: 'society',
     author: 'Tom',
@@ -5683,11 +5427,7 @@ My teacher is very kind.
 I learn to read and write.
 I play with my friends at lunch.
 School is fun!`,
-    contentZh: `I go to school every day.
-My teacher is very kind.
-I learn to read and write.
-I play with my friends at lunch.
-School is fun!`,
+    contentZh: `我每天去上学。我的老师非常和蔼。我学习读书和写字。午餐时我和朋友们一起玩。学校很有趣！`,
     level: 'elementary',
     category: 'essay',
     author: 'Lisa',
@@ -5704,11 +5444,7 @@ Birds live in the tree.
 I like to sit under it.
 The leaves are green and pretty.
 I love that tree.`,
-    contentZh: `There is a big tree near my house.
-Birds live in the tree.
-I like to sit under it.
-The leaves are green and pretty.
-I love that tree.`,
+    contentZh: `我家附近有一棵大树。鸟儿住在树上。我喜欢坐在树下。树叶又绿又漂亮。我爱那棵树。`,
     level: 'elementary',
     category: 'education',
     author: 'Chris',
@@ -5725,11 +5461,7 @@ They are red and sweet.
 I eat one every day.
 Apples are good for health.
 I also like bananas.`,
-    contentZh: `Apples are my favorite fruit.
-They are red and sweet.
-I eat one every day.
-Apples are good for health.
-I also like bananas.`,
+    contentZh: `苹果是我最喜欢的水果。它们又红又甜。我每天吃一个。苹果对健康有益。我也喜欢香蕉。`,
     level: 'elementary',
     category: 'culture',
     author: 'Anna',
@@ -5746,11 +5478,7 @@ It is a warm and beautiful day.
 I go outside to play.
 The flowers smell so nice.
 I love sunny days.`,
-    contentZh: `The sun is shining bright.
-It is a warm and beautiful day.
-I go outside to play.
-The flowers smell so nice.
-I love sunny days.`,
+    contentZh: `太阳明亮地照耀着。这是一个温暖而美丽的日子。我出去玩。花儿闻起来真香。我喜欢晴天。`,
     level: 'elementary',
     category: 'essay',
     author: 'Lisa',
@@ -5767,11 +5495,7 @@ We play together every day.
 She has long hair.
 We share our toys.
 I am happy with my friend.`,
-    contentZh: `My best friend is Lily.
-We play together every day.
-She has long hair.
-We share our toys.
-I am happy with my friend.`,
+    contentZh: `我最好的朋友是莉莉。我们每天一起玩。她有长长的头发。我们分享玩具。我和朋友在一起很开心。`,
     level: 'elementary',
     category: 'society',
     author: 'Tom',
@@ -5788,11 +5512,7 @@ It has long ears and a fluffy tail.
 It hops around the garden.
 I feed it carrots.
 My rabbit is very cute.`,
-    contentZh: `I have a little rabbit.
-It has long ears and a fluffy tail.
-It hops around the garden.
-I feed it carrots.
-My rabbit is very cute.`,
+    contentZh: `我有一只小兔子。它有长耳朵和毛茸茸的尾巴。它在花园里蹦蹦跳跳。我喂它胡萝卜。我的兔子非常可爱。`,
     level: 'elementary',
     category: 'literature',
     author: 'Anonymous',
@@ -5809,11 +5529,7 @@ It is not easy at first.
 Dad holds the seat for me.
 I practice every afternoon.
 Now I can ride by myself!`,
-    contentZh: `I am learning to ride a bike.
-It is not easy at first.
-Dad holds the seat for me.
-I practice every afternoon.
-Now I can ride by myself!`,
+    contentZh: `我在学骑自行车。一开始并不容易。爸爸帮我扶着车座。我每天下午练习。现在我可以自己骑了！`,
     level: 'elementary',
     category: 'education',
     author: 'Chris',
@@ -5830,11 +5546,7 @@ Its wings are blue and yellow.
 It flies from flower to flower.
 I watch it for a long time.
 Butterflies are so beautiful.`,
-    contentZh: `I saw a butterfly in the park.
-Its wings are blue and yellow.
-It flies from flower to flower.
-I watch it for a long time.
-Butterflies are so beautiful.`,
+    contentZh: `我在公园里看到一只蝴蝶。它的翅膀是蓝色和黄色的。它从一朵花飞到另一朵花。我看了它很长时间。蝴蝶真漂亮。`,
     level: 'elementary',
     category: 'economy',
     author: 'Anonymous',
@@ -5851,11 +5563,7 @@ My friends came to celebrate.
 We had cake and ice cream.
 I received many gifts.
 It was a wonderful day!`,
-    contentZh: `Today is my birthday.
-My friends came to celebrate.
-We had cake and ice cream.
-I received many gifts.
-It was a wonderful day!`,
+    contentZh: `今天是我的生日。我的朋友们来庆祝。我们吃了蛋糕和冰淇淋。我收到了很多礼物。这是美好的一天！`,
     level: 'elementary',
     category: 'economy',
     author: 'David',
@@ -5872,11 +5580,7 @@ I stayed inside the house.
 I read books and watched TV.
 The sound of rain is soothing.
 I hope the sun comes out tomorrow.`,
-    contentZh: `It rained all day today.
-I stayed inside the house.
-I read books and watched TV.
-The sound of rain is soothing.
-I hope the sun comes out tomorrow.`,
+    contentZh: `今天下了一整天雨。我待在屋里。我看了书，也看了电视。雨声让人感到平静。我希望明天太阳出来。`,
     level: 'elementary',
     category: 'news',
     author: 'Emma',
@@ -5893,11 +5597,7 @@ It opens doors to new worlds and ideas.
 Through books, we can travel to distant places without leaving our homes.
 Reading improves our vocabulary and writing abilities.
 It is also a great way to relax and reduce stress.`,
-    contentZh: `Reading is one of the most valuable skills we can develop.
-It opens doors to new worlds and ideas.
-Through books, we can travel to distant places without leaving our homes.
-Reading improves our vocabulary and writing abilities.
-It is also a great way to relax and reduce stress.`,
+    contentZh: `阅读是我们可以培养的最有价值的技能之一。它为新世界和新思想打开了大门。通过书籍，我们无需离开家就能去遥远的地方旅行。阅读提高了我们的词汇量和写作能力。它也是放松和减轻压力的好方法。`,
     level: 'junior',
     category: 'technology',
     author: 'Sarah',
@@ -5914,11 +5614,7 @@ One of my favorites is collecting stamps from different countries.
 Another hobby I have is learning to play the guitar.
 These activities help me relax after a busy school day.
 I believe having hobbies is important for a balanced life.`,
-    contentZh: `I have several hobbies that I enjoy in my free time.
-One of my favorites is collecting stamps from different countries.
-Another hobby I have is learning to play the guitar.
-These activities help me relax after a busy school day.
-I believe having hobbies is important for a balanced life.`,
+    contentZh: `我在空闲时间有几个爱好。我最喜欢的一个是收集来自不同国家的邮票。我的另一个爱好是学习弹吉他。这些活动帮助我在繁忙的上学日之后放松。我相信拥有爱好对平衡的生活很重要。`,
     level: 'junior',
     category: 'culture',
     author: 'Chris',
@@ -5935,11 +5631,7 @@ Pollution is one of the biggest threats to our planet.
 We can help by reducing waste and recycling.
 Planting more trees would also make a significant difference.
 Every small action counts when it comes to protecting Earth.`,
-    contentZh: `Our environment is facing many challenges today.
-Pollution is one of the biggest threats to our planet.
-We can help by reducing waste and recycling.
-Planting more trees would also make a significant difference.
-Every small action counts when it comes to protecting Earth.`,
+    contentZh: `我们的环境今天面临着许多挑战。污染是我们星球面临的最大威胁之一。我们可以通过减少浪费和回收利用来提供帮助。多种树也会产生重大影响。在保护地球方面，每一个小行动都很重要。`,
     level: 'junior',
     category: 'literature',
     author: 'John',
@@ -5956,11 +5648,7 @@ It helps strengthen our muscles and bones.
 Exercise also improves our mental well-being.
 Even a thirty-minute walk can make a difference.
 Making physical activity a habit leads to a longer, healthier life.`,
-    contentZh: `Regular exercise is essential for maintaining good health.
-It helps strengthen our muscles and bones.
-Exercise also improves our mental well-being.
-Even a thirty-minute walk can make a difference.
-Making physical activity a habit leads to a longer, healthier life.`,
+    contentZh: `经常锻炼对于保持健康至关重要。它有助于增强我们的肌肉和骨骼。锻炼也能改善我们的心理健康。即使是三十分钟的散步也能产生影响。养成体育锻炼的习惯可以带来更长、更健康的生活。`,
     level: 'junior',
     category: 'culture',
     author: 'Lisa',
@@ -5977,11 +5665,7 @@ The weather becomes cooler and more comfortable.
 The leaves change into beautiful colors of orange and red.
 It is also the season of harvest and Thanksgiving.
 I enjoy taking walks in the park during this time.`,
-    contentZh: `Among the four seasons, autumn is my favorite.
-The weather becomes cooler and more comfortable.
-The leaves change into beautiful colors of orange and red.
-It is also the season of harvest and Thanksgiving.
-I enjoy taking walks in the park during this time.`,
+    contentZh: `在四个季节中，秋天是我的最爱。天气变得更加凉爽和舒适。树叶变成了美丽的橙色和红色。这也是收获和感恩的季节。我喜欢在这个时候在公园散步。`,
     level: 'junior',
     category: 'education',
     author: 'Tom',
@@ -5998,11 +5682,7 @@ It opens up opportunities for communication with people from different backgroun
 Speaking multiple languages can also boost career prospects.
 The best way to learn is through consistent practice and immersion.
 I am currently studying Spanish and finding it fascinating.`,
-    contentZh: `Learning a new language can be challenging but rewarding.
-It opens up opportunities for communication with people from different backgrounds.
-Speaking multiple languages can also boost career prospects.
-The best way to learn is through consistent practice and immersion.
-I am currently studying Spanish and finding it fascinating.`,
+    contentZh: `学习一门新语言可能具有挑战性，但很有收获。它为与不同背景的人交流打开了机会。说多种语言也能提升职业前景。最好的学习方式是通过持续的练习和沉浸式学习。我目前正在学习西班牙语，觉得很有趣。`,
     level: 'junior',
     category: 'essay',
     author: 'Lisa',
@@ -6019,11 +5699,7 @@ Online resources make education accessible to more people.
 Students can now learn at their own pace using educational apps.
 However, excessive screen time can be harmful.
 Balancing technology use with traditional learning is important.`,
-    contentZh: `Technology has transformed the way we learn.
-Online resources make education accessible to more people.
-Students can now learn at their own pace using educational apps.
-However, excessive screen time can be harmful.
-Balancing technology use with traditional learning is important.`,
+    contentZh: `科技改变了我们的学习方式。在线资源使教育惠及更多人。学生现在可以使用教育应用按照自己的节奏学习。然而，过度使用屏幕可能是有害的。在科技使用和传统学习之间取得平衡很重要。`,
     level: 'junior',
     category: 'environment',
     author: 'Anonymous',
@@ -6040,11 +5716,7 @@ I have always loved animals and wanted to help them.
 This career would allow me to combine my passion with my work.
 I am preparing by taking science courses.
 I hope to open my own animal clinic someday.`,
-    contentZh: `When I grow up, I want to become a veterinarian.
-I have always loved animals and wanted to help them.
-This career would allow me to combine my passion with my work.
-I am preparing by taking science courses.
-I hope to open my own animal clinic someday.`,
+    contentZh: `我长大后想成为一名兽医。我一直喜欢动物，想帮助它们。这个职业将允许我把我的热情和工作结合起来。我正在通过学习科学课程来准备。我希望有一天能开自己的动物诊所。`,
     level: 'junior',
     category: 'technology',
     author: 'Emma',
@@ -6061,11 +5733,7 @@ We should include fruits and vegetables in every meal.
 Drinking plenty of water helps our body function properly.
 Avoiding too much sugar and junk food is advisable.
 Good eating habits contribute to overall well-being.`,
-    contentZh: `Eating a balanced diet is important for our health.
-We should include fruits and vegetables in every meal.
-Drinking plenty of water helps our body function properly.
-Avoiding too much sugar and junk food is advisable.
-Good eating habits contribute to overall well-being.`,
+    contentZh: `均衡饮食对我们的健康很重要。我们应该在每餐中加入水果和蔬菜。喝足够的水有助于我们的身体正常运转。避免过多的糖和垃圾食品是明智的。良好的饮食习惯有助于整体健康。`,
     level: 'junior',
     category: 'literature',
     author: 'Chris',
@@ -6082,11 +5750,7 @@ Friends support us through difficult times and celebrate our successes.
 Being a good friend requires trust, honesty, and mutual respect.
 Friendships take time and effort to develop and maintain.
 Having close friends improves our mental health and happiness.`,
-    contentZh: `True friendship is one of lifes greatest treasures.
-Friends support us through difficult times and celebrate our successes.
-Being a good friend requires trust, honesty, and mutual respect.
-Friendships take time and effort to develop and maintain.
-Having close friends improves our mental health and happiness.`,
+    contentZh: `真正的友谊是人生最大的财富之一。朋友在困难时期支持我们，与我们分享成功。做一个好朋友需要信任、诚实和相互尊重。友谊需要时间和努力来发展和维护。拥有亲密的朋友可以改善我们的心理健康和幸福感。`,
     level: 'junior',
     category: 'essay',
     author: 'John',
@@ -6103,11 +5767,7 @@ Ancient Greek philosophers like Aristotle argued that happiness is the highest g
 Modern positive psychology suggests that happiness can be cultivated through intentional practices.
 The pursuit of happiness remains a fundamental human right recognized globally.
 Understanding what truly constitutes lasting happiness requires deep self-reflection.`,
-    contentZh: `Happiness has been a central topic in philosophical discourse for millennia.
-Ancient Greek philosophers like Aristotle argued that happiness is the highest good.
-Modern positive psychology suggests that happiness can be cultivated through intentional practices.
-The pursuit of happiness remains a fundamental human right recognized globally.
-Understanding what truly constitutes lasting happiness requires deep self-reflection.`,
+    contentZh: `几千年来，幸福一直是哲学讨论的核心话题。古希腊哲学家如亚里士多德认为幸福是至高无上的善。现代积极心理学表明，幸福可以通过有意识的实践来培养。追求幸福仍然是全球公认的基本人权。理解什么真正构成持久的幸福需要深刻的自我反思。`,
     level: 'senior',
     category: 'essay',
     author: 'Tom',
@@ -6124,11 +5784,7 @@ Movements like Impressionism, Cubism, and Surrealism challenged traditional arti
 Artists began experimenting with abstraction, symbolism, and the unconscious mind.
 This radical departure from realism fundamentally changed the art world.
 Contemporary art continues to push boundaries in the digital age.`,
-    contentZh: `Modern art emerged in the late nineteenth century as artists sought new forms of expression.
-Movements like Impressionism, Cubism, and Surrealism challenged traditional artistic conventions.
-Artists began experimenting with abstraction, symbolism, and the unconscious mind.
-This radical departure from realism fundamentally changed the art world.
-Contemporary art continues to push boundaries in the digital age.`,
+    contentZh: `现代艺术在十九世纪末出现，当时艺术家们寻求新的表达形式。印象派、立体主义和超现实主义等运动挑战了传统的艺术惯例。艺术家们开始尝试抽象、象征主义和潜意识。这种对现实主义的根本性背离从根本上改变了艺术世界。当代艺术在数字时代继续突破边界。`,
     level: 'senior',
     category: 'society',
     author: 'Sarah',
@@ -6145,11 +5801,7 @@ Scientific consensus confirms that human activities are the primary driver of gl
 Rising temperatures lead to melting ice caps, rising sea levels, and extreme weather events.
 International cooperation is essential to mitigate the worst effects.
 Individual actions combined with systemic change can still alter the trajectory.`,
-    contentZh: `Climate change represents one of the most pressing challenges facing humanity.
-Scientific consensus confirms that human activities are the primary driver of global warming.
-Rising temperatures lead to melting ice caps, rising sea levels, and extreme weather events.
-International cooperation is essential to mitigate the worst effects.
-Individual actions combined with systemic change can still alter the trajectory.`,
+    contentZh: `气候变化是人类面临的最紧迫的挑战之一。科学共识证实，人类活动是全球变暖的主要驱动力。气温上升导致冰盖融化、海平面上升和极端天气事件。国际合作对于减轻最严重的影响至关重要。个人行动加上系统性改变仍然可以改变发展轨迹。`,
     level: 'senior',
     category: 'essay',
     author: 'Michael',
@@ -6166,11 +5818,7 @@ Heuristics and mental shortcuts often lead to predictable errors in judgment.
 Understanding these patterns can help us make more rational choices.
 Emotional factors also play a crucial role in our decisions.
 Research in behavioral economics has revolutionized our understanding of human behavior.`,
-    contentZh: `Human decision-making is influenced by numerous cognitive biases.
-Heuristics and mental shortcuts often lead to predictable errors in judgment.
-Understanding these patterns can help us make more rational choices.
-Emotional factors also play a crucial role in our decisions.
-Research in behavioral economics has revolutionized our understanding of human behavior.`,
+    contentZh: `人类的决策受到许多认知偏差的影响。启发式和心理捷径往往导致可预测的判断错误。理解这些模式可以帮助我们做出更理性的选择。情感因素在我们的决策中也起着至关重要的作用。行为经济学的研究彻底改变了我们对人类行为的理解。`,
     level: 'senior',
     category: 'education',
     author: 'David',
@@ -6187,11 +5835,7 @@ The Apollo missions landed the first humans on the Moon in 1969.
 Since then, robotic missions have explored all the planets in our solar system.
 The International Space Station represents a model for international scientific cooperation.
 Plans for Mars colonization are currently under development.`,
-    contentZh: `Space exploration began in earnest with the Space Race of the 1950s and 60s.
-The Apollo missions landed the first humans on the Moon in 1969.
-Since then, robotic missions have explored all the planets in our solar system.
-The International Space Station represents a model for international scientific cooperation.
-Plans for Mars colonization are currently under development.`,
+    contentZh: `太空探索在二十世纪五六十年代的太空竞赛中真正开始。阿波罗任务于1969年将第一批人类送上月球。此后，机器人任务已经探索了太阳系中的所有行星。国际空间站是国际科学合作的典范。火星殖民计划目前正在开发中。`,
     level: 'senior',
     category: 'technology',
     author: 'Michael',
@@ -6208,11 +5852,7 @@ Green technologies are creating new industries and employment opportunities.
 Carbon pricing and other market mechanisms can internalize environmental costs.
 The transition to a sustainable economy requires significant investment.
 Long-term thinking must supersede short-term profit maximization.`,
-    contentZh: `Sustainable development seeks to balance economic growth with environmental protection.
-Green technologies are creating new industries and employment opportunities.
-Carbon pricing and other market mechanisms can internalize environmental costs.
-The transition to a sustainable economy requires significant investment.
-Long-term thinking must supersede short-term profit maximization.`,
+    contentZh: `可持续发展寻求在经济增长与环境保护之间取得平衡。绿色技术正在创造新的产业和就业机会。碳定价和其他市场机制可以使环境成本内部化。向可持续经济的转型需要大量投资。长远思维必须取代短期利润最大化。`,
     level: 'senior',
     category: 'science',
     author: 'Chris',
@@ -6229,11 +5869,7 @@ Traditional cultures face challenges from dominant global media.
 At the same time, globalization enables greater cross-cultural understanding.
 Hybrid cultural forms emerge from the blending of local and global influences.
 Preserving cultural diversity while embracing connectivity remains a delicate balance.`,
-    contentZh: `Globalization has transformed cultural exchange across the world.
-Traditional cultures face challenges from dominant global media.
-At the same time, globalization enables greater cross-cultural understanding.
-Hybrid cultural forms emerge from the blending of local and global influences.
-Preserving cultural diversity while embracing connectivity remains a delicate balance.`,
+    contentZh: `全球化改变了世界各地的文化交流。传统文化面临着来自主导性全球媒体的挑战。与此同时，全球化促进了更多的跨文化理解。混合文化形式从本地和全球影响的融合中涌现。在拥抱互联互通的同时保护文化多样性仍然是一个微妙的平衡。`,
     level: 'senior',
     category: 'essay',
     author: 'Tom',
@@ -6250,11 +5886,7 @@ Machine learning enables systems to improve through experience without explicit 
 AI applications range from voice assistants to autonomous vehicles.
 Ethical concerns include privacy, bias, and the potential for misuse.
 The future of AI will profoundly shape society and the economy.`,
-    contentZh: `Artificial intelligence refers to machines that can perform tasks requiring human intelligence.
-Machine learning enables systems to improve through experience without explicit programming.
-AI applications range from voice assistants to autonomous vehicles.
-Ethical concerns include privacy, bias, and the potential for misuse.
-The future of AI will profoundly shape society and the economy.`,
+    contentZh: `人工智能是指能够执行需要人类智能的任务的机器。机器学习使系统能够通过经验改进，无需明确编程。人工智能应用范围从语音助手到自动驾驶汽车。伦理问题包括隐私、偏见和滥用的可能性。人工智能的未来将深刻地塑造社会和经济。`,
     level: 'senior',
     category: 'culture',
     author: 'Tom',
@@ -6271,11 +5903,7 @@ Solar and wind power have experienced dramatic cost reductions over the past dec
 Energy storage technologies are addressing the intermittency challenges of renewables.
 Grid modernization is essential to accommodate distributed generation.
 Policy frameworks must accelerate this transition while ensuring energy security.`,
-    contentZh: `Renewable energy sources are becoming increasingly vital in the global energy transition.
-Solar and wind power have experienced dramatic cost reductions over the past decade.
-Energy storage technologies are addressing the intermittency challenges of renewables.
-Grid modernization is essential to accommodate distributed generation.
-Policy frameworks must accelerate this transition while ensuring energy security.`,
+    contentZh: `可再生能源在全球能源转型中变得越来越重要。太阳能和风能在过去十年中经历了大幅成本降低。储能技术正在解决可再生能源的间歇性挑战。电网现代化对于适应分布式发电至关重要。政策框架必须在确保能源安全的同时加速这一转型。`,
     level: 'university',
     category: 'news',
     author: 'Lisa',
@@ -6292,11 +5920,7 @@ Gene editing technologies like CRISPR offer unprecedented therapeutic potential.
 Synthetic biology is enabling the design of novel organisms for industrial applications.
 These advances raise important ethical questions about human enhancement.
 Regulatory frameworks must balance innovation with precaution.`,
-    contentZh: `Biotechnology is revolutionizing healthcare through personalized medicine.
-Gene editing technologies like CRISPR offer unprecedented therapeutic potential.
-Synthetic biology is enabling the design of novel organisms for industrial applications.
-These advances raise important ethical questions about human enhancement.
-Regulatory frameworks must balance innovation with precaution.`,
+    contentZh: `生物技术正在通过个性化医疗革命性地改变医疗保健。基因编辑技术如CRISPR提供了前所未有的治疗潜力。合成生物学正在实现为工业应用设计新型生物体。这些进展提出了关于人类增强的重要伦理问题。监管框架必须在创新和预防之间取得平衡。`,
     level: 'university',
     category: 'education',
     author: 'John',
@@ -6313,11 +5937,7 @@ These platforms create both opportunities for connection and risks of isolation.
 Algorithm-driven content curation can reinforce echo chambers.
 Digital literacy is becoming essential in modern society.
 Research continues to explore the long-term psychological and social effects.`,
-    contentZh: `Social media platforms have fundamentally altered human communication patterns.
-These platforms create both opportunities for connection and risks of isolation.
-Algorithm-driven content curation can reinforce echo chambers.
-Digital literacy is becoming essential in modern society.
-Research continues to explore the long-term psychological and social effects.`,
+    contentZh: `社交媒体平台从根本上改变了人类的交流方式。这些平台既创造了联系的机会，也带来了孤立的风险。算法驱动的内容策展可能强化信息茧房。数字素养在现代社会中变得越来越重要。研究继续探索长期的心理和社会影响。`,
     level: 'university',
     category: 'technology',
     author: 'Anonymous',
@@ -6334,11 +5954,7 @@ Nations are racing to establish leadership in AI research and development.
 Concerns about technological sovereignty are reshaping industrial policy.
 International norms for AI governance are still evolving.
 Cooperation and competition in AI will define the twenty-first century.`,
-    contentZh: `AI is becoming a key driver of economic and military power.
-Nations are racing to establish leadership in AI research and development.
-Concerns about technological sovereignty are reshaping industrial policy.
-International norms for AI governance are still evolving.
-Cooperation and competition in AI will define the twenty-first century.`,
+    contentZh: `人工智能正在成为经济和军事实力的关键驱动力。各国正在争夺在人工智能研发领域的领导地位。对技术主权的担忧正在重塑产业政策。人工智能治理的国际规范仍在发展中。人工智能领域的合作与竞争将定义二十一世纪。`,
     level: 'university',
     category: 'environment',
     author: 'Anna',
@@ -6355,11 +5971,7 @@ Quantum bits can exist in superposition, enabling exponential speedups for certa
 Current quantum computers remain limited in scale and error correction.
 Applications include cryptography, drug discovery, and optimization problems.
 Quantum supremacy demonstrations mark significant milestones in the field.`,
-    contentZh: `Quantum computing harnesses quantum mechanical phenomena for computation.
-Quantum bits can exist in superposition, enabling exponential speedups for certain problems.
-Current quantum computers remain limited in scale and error correction.
-Applications include cryptography, drug discovery, and optimization problems.
-Quantum supremacy demonstrations mark significant milestones in the field.`,
+    contentZh: `量子计算利用量子力学现象进行计算。量子比特可以处于叠加状态，使某些问题实现指数级加速。目前的量子计算机在规模和纠错方面仍然有限。应用包括密码学、药物发现和优化问题。量子优越性的演示标志着该领域的重要里程碑。`,
     level: 'university',
     category: 'society',
     author: 'John',
@@ -6376,11 +5988,7 @@ Neuroscientists study the neural correlates of conscious experience.
 Different theories propose various mechanisms for generating consciousness.
 Understanding consciousness has implications for philosophy and AI.
 Research continues to advance our understanding of this phenomenon.`,
-    contentZh: `Consciousness remains one of the greatest mysteries in science.
-Neuroscientists study the neural correlates of conscious experience.
-Different theories propose various mechanisms for generating consciousness.
-Understanding consciousness has implications for philosophy and AI.
-Research continues to advance our understanding of this phenomenon.`,
+    contentZh: `意识仍然是科学中最伟大的谜团之一。神经科学家研究意识体验的神经关联。不同的理论提出了产生意识的各种机制。理解意识对哲学和人工智能有重要影响。研究继续推进我们对这一现象的理解。`,
     level: 'university',
     category: 'economy',
     author: 'John',
@@ -6397,11 +6005,7 @@ Factors include technological change, globalization, and policy choices.
 Inequality has implications for social mobility and political stability.
 Redistributive policies can help address growing disparities.
 International cooperation on tax and trade issues affects global inequality.`,
-    contentZh: `Economic inequality has widened in many countries over recent decades.
-Factors include technological change, globalization, and policy choices.
-Inequality has implications for social mobility and political stability.
-Redistributive policies can help address growing disparities.
-International cooperation on tax and trade issues affects global inequality.`,
+    contentZh: `在过去几十年中，许多国家的经济不平等加剧。因素包括技术变革、全球化和政策选择。不平等对社会流动性和政治稳定有影响。再分配政策可以帮助解决日益增长的差距。在税收和贸易问题上的国际合作影响着全球不平等。`,
     level: 'university',
     category: 'economy',
     author: 'David',
@@ -6418,11 +6022,7 @@ Physicalism holds that mental states are physical states of the brain.
 Dualism proposes that mind and body are fundamentally different substances.
 Functionalism examines mental states by their functional roles.
 Advances in neuroscience continue to inform philosophical debates.`,
-    contentZh: `The mind-body problem has puzzled philosophers for centuries.
-Physicalism holds that mental states are physical states of the brain.
-Dualism proposes that mind and body are fundamentally different substances.
-Functionalism examines mental states by their functional roles.
-Advances in neuroscience continue to inform philosophical debates.`,
+    contentZh: `心身问题困扰了哲学家几个世纪。物理主义认为心理状态是大脑的物理状态。二元论提出心智和身体是根本不同的实体。功能主义通过心理状态的功能角色来研究它们。神经科学的进展继续为哲学辩论提供信息。`,
     level: 'university',
     category: 'literature',
     author: 'Emma',
@@ -6439,11 +6039,7 @@ My mom cooks delicious food.
 My dad tells me stories.
 We play games together.
 I love my family very much.`,
-    contentZh: `I have a happy family.
-My mom cooks delicious food.
-My dad tells me stories.
-We play games together.
-I love my family very much.`,
+    contentZh: `我有一个幸福的家庭。妈妈做美味的食物。爸爸给我讲故事。我们一起玩游戏。我非常爱我的家人。`,
     level: 'elementary',
     category: 'technology',
     author: 'Michael',
@@ -6460,11 +6056,7 @@ The cat is soft and warm.
 It likes to chase butterflies.
 I give it some milk.
 The cat is my friend now.`,
-    contentZh: `I saw a cat in the garden.
-The cat is soft and warm.
-It likes to chase butterflies.
-I give it some milk.
-The cat is my friend now.`,
+    contentZh: `我在花园里看到一只猫。猫又软又暖。它喜欢追蝴蝶。我给它一些牛奶。猫现在是我的朋友了。`,
     level: 'elementary',
     category: 'economy',
     author: 'Sarah',
@@ -6481,11 +6073,7 @@ My teacher is very kind.
 I learn to read and write.
 I play with my friends at lunch.
 School is fun!`,
-    contentZh: `I go to school every day.
-My teacher is very kind.
-I learn to read and write.
-I play with my friends at lunch.
-School is fun!`,
+    contentZh: `我每天去上学。我的老师非常和蔼。我学习读书和写字。午餐时我和朋友们一起玩。学校很有趣！`,
     level: 'elementary',
     category: 'environment',
     author: 'Anonymous',
@@ -6502,11 +6090,7 @@ Birds live in the tree.
 I like to sit under it.
 The leaves are green and pretty.
 I love that tree.`,
-    contentZh: `There is a big tree near my house.
-Birds live in the tree.
-I like to sit under it.
-The leaves are green and pretty.
-I love that tree.`,
+    contentZh: `我家附近有一棵大树。鸟儿住在树上。我喜欢坐在树下。树叶又绿又漂亮。我爱那棵树。`,
     level: 'elementary',
     category: 'news',
     author: 'Anna',
@@ -6523,11 +6107,7 @@ They are red and sweet.
 I eat one every day.
 Apples are good for health.
 I also like bananas.`,
-    contentZh: `Apples are my favorite fruit.
-They are red and sweet.
-I eat one every day.
-Apples are good for health.
-I also like bananas.`,
+    contentZh: `苹果是我最喜欢的水果。它们又红又甜。我每天吃一个。苹果对健康有益。我也喜欢香蕉。`,
     level: 'elementary',
     category: 'culture',
     author: 'Emma',
@@ -6544,11 +6124,7 @@ It is a warm and beautiful day.
 I go outside to play.
 The flowers smell so nice.
 I love sunny days.`,
-    contentZh: `The sun is shining bright.
-It is a warm and beautiful day.
-I go outside to play.
-The flowers smell so nice.
-I love sunny days.`,
+    contentZh: `太阳明亮地照耀着。这是一个温暖而美丽的日子。我出去玩。花儿闻起来真香。我喜欢晴天。`,
     level: 'elementary',
     category: 'science',
     author: 'Michael',
@@ -6565,11 +6141,7 @@ We play together every day.
 She has long hair.
 We share our toys.
 I am happy with my friend.`,
-    contentZh: `My best friend is Lily.
-We play together every day.
-She has long hair.
-We share our toys.
-I am happy with my friend.`,
+    contentZh: `我最好的朋友是莉莉。我们每天一起玩。她有长长的头发。我们分享玩具。我和朋友在一起很开心。`,
     level: 'elementary',
     category: 'economy',
     author: 'Sarah',
@@ -6586,11 +6158,7 @@ It has long ears and a fluffy tail.
 It hops around the garden.
 I feed it carrots.
 My rabbit is very cute.`,
-    contentZh: `I have a little rabbit.
-It has long ears and a fluffy tail.
-It hops around the garden.
-I feed it carrots.
-My rabbit is very cute.`,
+    contentZh: `我有一只小兔子。它有长耳朵和毛茸茸的尾巴。它在花园里蹦蹦跳跳。我喂它胡萝卜。我的兔子非常可爱。`,
     level: 'elementary',
     category: 'news',
     author: 'John',
@@ -6607,11 +6175,7 @@ It is not easy at first.
 Dad holds the seat for me.
 I practice every afternoon.
 Now I can ride by myself!`,
-    contentZh: `I am learning to ride a bike.
-It is not easy at first.
-Dad holds the seat for me.
-I practice every afternoon.
-Now I can ride by myself!`,
+    contentZh: `我在学骑自行车。一开始并不容易。爸爸帮我扶着车座。我每天下午练习。现在我可以自己骑了！`,
     level: 'elementary',
     category: 'economy',
     author: 'Emma',
@@ -6628,11 +6192,7 @@ Its wings are blue and yellow.
 It flies from flower to flower.
 I watch it for a long time.
 Butterflies are so beautiful.`,
-    contentZh: `I saw a butterfly in the park.
-Its wings are blue and yellow.
-It flies from flower to flower.
-I watch it for a long time.
-Butterflies are so beautiful.`,
+    contentZh: `我在公园里看到一只蝴蝶。它的翅膀是蓝色和黄色的。它从一朵花飞到另一朵花。我看了它很长时间。蝴蝶真漂亮。`,
     level: 'elementary',
     category: 'economy',
     author: 'Lisa',
@@ -6649,11 +6209,7 @@ My friends came to celebrate.
 We had cake and ice cream.
 I received many gifts.
 It was a wonderful day!`,
-    contentZh: `Today is my birthday.
-My friends came to celebrate.
-We had cake and ice cream.
-I received many gifts.
-It was a wonderful day!`,
+    contentZh: `今天是我的生日。我的朋友们来庆祝。我们吃了蛋糕和冰淇淋。我收到了很多礼物。这是美好的一天！`,
     level: 'elementary',
     category: 'education',
     author: 'Chris',
@@ -6670,11 +6226,7 @@ I stayed inside the house.
 I read books and watched TV.
 The sound of rain is soothing.
 I hope the sun comes out tomorrow.`,
-    contentZh: `It rained all day today.
-I stayed inside the house.
-I read books and watched TV.
-The sound of rain is soothing.
-I hope the sun comes out tomorrow.`,
+    contentZh: `今天下了一整天雨。我待在屋里。我看了书，也看了电视。雨声让人感到平静。我希望明天太阳出来。`,
     level: 'elementary',
     category: 'education',
     author: 'Anna',
@@ -6691,11 +6243,7 @@ It opens doors to new worlds and ideas.
 Through books, we can travel to distant places without leaving our homes.
 Reading improves our vocabulary and writing abilities.
 It is also a great way to relax and reduce stress.`,
-    contentZh: `Reading is one of the most valuable skills we can develop.
-It opens doors to new worlds and ideas.
-Through books, we can travel to distant places without leaving our homes.
-Reading improves our vocabulary and writing abilities.
-It is also a great way to relax and reduce stress.`,
+    contentZh: `阅读是我们可以培养的最有价值的技能之一。它为新世界和新思想打开了大门。通过书籍，我们无需离开家就能去遥远的地方旅行。阅读提高了我们的词汇量和写作能力。它也是放松和减轻压力的好方法。`,
     level: 'junior',
     category: 'literature',
     author: 'Anonymous',
@@ -6712,11 +6260,7 @@ One of my favorites is collecting stamps from different countries.
 Another hobby I have is learning to play the guitar.
 These activities help me relax after a busy school day.
 I believe having hobbies is important for a balanced life.`,
-    contentZh: `I have several hobbies that I enjoy in my free time.
-One of my favorites is collecting stamps from different countries.
-Another hobby I have is learning to play the guitar.
-These activities help me relax after a busy school day.
-I believe having hobbies is important for a balanced life.`,
+    contentZh: `我在空闲时间有几个爱好。我最喜欢的一个是收集来自不同国家的邮票。我的另一个爱好是学习弹吉他。这些活动帮助我在繁忙的上学日之后放松。我相信拥有爱好对平衡的生活很重要。`,
     level: 'junior',
     category: 'education',
     author: 'Lisa',
@@ -6733,11 +6277,7 @@ Pollution is one of the biggest threats to our planet.
 We can help by reducing waste and recycling.
 Planting more trees would also make a significant difference.
 Every small action counts when it comes to protecting Earth.`,
-    contentZh: `Our environment is facing many challenges today.
-Pollution is one of the biggest threats to our planet.
-We can help by reducing waste and recycling.
-Planting more trees would also make a significant difference.
-Every small action counts when it comes to protecting Earth.`,
+    contentZh: `我们的环境今天面临着许多挑战。污染是我们星球面临的最大威胁之一。我们可以通过减少浪费和回收利用来提供帮助。多种树也会产生重大影响。在保护地球方面，每一个小行动都很重要。`,
     level: 'junior',
     category: 'literature',
     author: 'John',
@@ -6754,11 +6294,7 @@ It helps strengthen our muscles and bones.
 Exercise also improves our mental well-being.
 Even a thirty-minute walk can make a difference.
 Making physical activity a habit leads to a longer, healthier life.`,
-    contentZh: `Regular exercise is essential for maintaining good health.
-It helps strengthen our muscles and bones.
-Exercise also improves our mental well-being.
-Even a thirty-minute walk can make a difference.
-Making physical activity a habit leads to a longer, healthier life.`,
+    contentZh: `经常锻炼对于保持健康至关重要。它有助于增强我们的肌肉和骨骼。锻炼也能改善我们的心理健康。即使是三十分钟的散步也能产生影响。养成体育锻炼的习惯可以带来更长、更健康的生活。`,
     level: 'junior',
     category: 'culture',
     author: 'Michael',
@@ -6775,11 +6311,7 @@ The weather becomes cooler and more comfortable.
 The leaves change into beautiful colors of orange and red.
 It is also the season of harvest and Thanksgiving.
 I enjoy taking walks in the park during this time.`,
-    contentZh: `Among the four seasons, autumn is my favorite.
-The weather becomes cooler and more comfortable.
-The leaves change into beautiful colors of orange and red.
-It is also the season of harvest and Thanksgiving.
-I enjoy taking walks in the park during this time.`,
+    contentZh: `在四个季节中，秋天是我的最爱。天气变得更加凉爽和舒适。树叶变成了美丽的橙色和红色。这也是收获和感恩的季节。我喜欢在这个时候在公园散步。`,
     level: 'junior',
     category: 'education',
     author: 'Michael',
@@ -6796,11 +6328,7 @@ It opens up opportunities for communication with people from different backgroun
 Speaking multiple languages can also boost career prospects.
 The best way to learn is through consistent practice and immersion.
 I am currently studying Spanish and finding it fascinating.`,
-    contentZh: `Learning a new language can be challenging but rewarding.
-It opens up opportunities for communication with people from different backgrounds.
-Speaking multiple languages can also boost career prospects.
-The best way to learn is through consistent practice and immersion.
-I am currently studying Spanish and finding it fascinating.`,
+    contentZh: `学习一门新语言可能具有挑战性，但很有收获。它为与不同背景的人交流打开了机会。说多种语言也能提升职业前景。最好的学习方式是通过持续的练习和沉浸式学习。我目前正在学习西班牙语，觉得很有趣。`,
     level: 'junior',
     category: 'culture',
     author: 'Michael',
@@ -6817,11 +6345,7 @@ Online resources make education accessible to more people.
 Students can now learn at their own pace using educational apps.
 However, excessive screen time can be harmful.
 Balancing technology use with traditional learning is important.`,
-    contentZh: `Technology has transformed the way we learn.
-Online resources make education accessible to more people.
-Students can now learn at their own pace using educational apps.
-However, excessive screen time can be harmful.
-Balancing technology use with traditional learning is important.`,
+    contentZh: `科技改变了我们的学习方式。在线资源使教育惠及更多人。学生现在可以使用教育应用按照自己的节奏学习。然而，过度使用屏幕可能是有害的。在科技使用和传统学习之间取得平衡很重要。`,
     level: 'junior',
     category: 'culture',
     author: 'Emma',
@@ -6838,11 +6362,7 @@ I have always loved animals and wanted to help them.
 This career would allow me to combine my passion with my work.
 I am preparing by taking science courses.
 I hope to open my own animal clinic someday.`,
-    contentZh: `When I grow up, I want to become a veterinarian.
-I have always loved animals and wanted to help them.
-This career would allow me to combine my passion with my work.
-I am preparing by taking science courses.
-I hope to open my own animal clinic someday.`,
+    contentZh: `我长大后想成为一名兽医。我一直喜欢动物，想帮助它们。这个职业将允许我把我的热情和工作结合起来。我正在通过学习科学课程来准备。我希望有一天能开自己的动物诊所。`,
     level: 'junior',
     category: 'society',
     author: 'Anonymous',
@@ -6859,11 +6379,7 @@ We should include fruits and vegetables in every meal.
 Drinking plenty of water helps our body function properly.
 Avoiding too much sugar and junk food is advisable.
 Good eating habits contribute to overall well-being.`,
-    contentZh: `Eating a balanced diet is important for our health.
-We should include fruits and vegetables in every meal.
-Drinking plenty of water helps our body function properly.
-Avoiding too much sugar and junk food is advisable.
-Good eating habits contribute to overall well-being.`,
+    contentZh: `均衡饮食对我们的健康很重要。我们应该在每餐中加入水果和蔬菜。喝足够的水有助于我们的身体正常运转。避免过多的糖和垃圾食品是明智的。良好的饮食习惯有助于整体健康。`,
     level: 'junior',
     category: 'environment',
     author: 'Emma',
@@ -6880,11 +6396,7 @@ Friends support us through difficult times and celebrate our successes.
 Being a good friend requires trust, honesty, and mutual respect.
 Friendships take time and effort to develop and maintain.
 Having close friends improves our mental health and happiness.`,
-    contentZh: `True friendship is one of lifes greatest treasures.
-Friends support us through difficult times and celebrate our successes.
-Being a good friend requires trust, honesty, and mutual respect.
-Friendships take time and effort to develop and maintain.
-Having close friends improves our mental health and happiness.`,
+    contentZh: `真正的友谊是人生最大的财富之一。朋友在困难时期支持我们，与我们分享成功。做一个好朋友需要信任、诚实和相互尊重。友谊需要时间和努力来发展和维护。拥有亲密的朋友可以改善我们的心理健康和幸福感。`,
     level: 'junior',
     category: 'science',
     author: 'Chris',
@@ -6901,11 +6413,7 @@ Ancient Greek philosophers like Aristotle argued that happiness is the highest g
 Modern positive psychology suggests that happiness can be cultivated through intentional practices.
 The pursuit of happiness remains a fundamental human right recognized globally.
 Understanding what truly constitutes lasting happiness requires deep self-reflection.`,
-    contentZh: `Happiness has been a central topic in philosophical discourse for millennia.
-Ancient Greek philosophers like Aristotle argued that happiness is the highest good.
-Modern positive psychology suggests that happiness can be cultivated through intentional practices.
-The pursuit of happiness remains a fundamental human right recognized globally.
-Understanding what truly constitutes lasting happiness requires deep self-reflection.`,
+    contentZh: `几千年来，幸福一直是哲学讨论的核心话题。古希腊哲学家如亚里士多德认为幸福是至高无上的善。现代积极心理学表明，幸福可以通过有意识的实践来培养。追求幸福仍然是全球公认的基本人权。理解什么真正构成持久的幸福需要深刻的自我反思。`,
     level: 'senior',
     category: 'culture',
     author: 'Emma',
@@ -6922,11 +6430,7 @@ Movements like Impressionism, Cubism, and Surrealism challenged traditional arti
 Artists began experimenting with abstraction, symbolism, and the unconscious mind.
 This radical departure from realism fundamentally changed the art world.
 Contemporary art continues to push boundaries in the digital age.`,
-    contentZh: `Modern art emerged in the late nineteenth century as artists sought new forms of expression.
-Movements like Impressionism, Cubism, and Surrealism challenged traditional artistic conventions.
-Artists began experimenting with abstraction, symbolism, and the unconscious mind.
-This radical departure from realism fundamentally changed the art world.
-Contemporary art continues to push boundaries in the digital age.`,
+    contentZh: `现代艺术在十九世纪末出现，当时艺术家们寻求新的表达形式。印象派、立体主义和超现实主义等运动挑战了传统的艺术惯例。艺术家们开始尝试抽象、象征主义和潜意识。这种对现实主义的根本性背离从根本上改变了艺术世界。当代艺术在数字时代继续突破边界。`,
     level: 'senior',
     category: 'culture',
     author: 'Michael',
@@ -6943,11 +6447,7 @@ Scientific consensus confirms that human activities are the primary driver of gl
 Rising temperatures lead to melting ice caps, rising sea levels, and extreme weather events.
 International cooperation is essential to mitigate the worst effects.
 Individual actions combined with systemic change can still alter the trajectory.`,
-    contentZh: `Climate change represents one of the most pressing challenges facing humanity.
-Scientific consensus confirms that human activities are the primary driver of global warming.
-Rising temperatures lead to melting ice caps, rising sea levels, and extreme weather events.
-International cooperation is essential to mitigate the worst effects.
-Individual actions combined with systemic change can still alter the trajectory.`,
+    contentZh: `气候变化是人类面临的最紧迫的挑战之一。科学共识证实，人类活动是全球变暖的主要驱动力。气温上升导致冰盖融化、海平面上升和极端天气事件。国际合作对于减轻最严重的影响至关重要。个人行动加上系统性改变仍然可以改变发展轨迹。`,
     level: 'senior',
     category: 'economy',
     author: 'John',
@@ -6964,11 +6464,7 @@ Heuristics and mental shortcuts often lead to predictable errors in judgment.
 Understanding these patterns can help us make more rational choices.
 Emotional factors also play a crucial role in our decisions.
 Research in behavioral economics has revolutionized our understanding of human behavior.`,
-    contentZh: `Human decision-making is influenced by numerous cognitive biases.
-Heuristics and mental shortcuts often lead to predictable errors in judgment.
-Understanding these patterns can help us make more rational choices.
-Emotional factors also play a crucial role in our decisions.
-Research in behavioral economics has revolutionized our understanding of human behavior.`,
+    contentZh: `人类的决策受到许多认知偏差的影响。启发式和心理捷径往往导致可预测的判断错误。理解这些模式可以帮助我们做出更理性的选择。情感因素在我们的决策中也起着至关重要的作用。行为经济学的研究彻底改变了我们对人类行为的理解。`,
     level: 'senior',
     category: 'economy',
     author: 'Chris',
@@ -6985,11 +6481,7 @@ The Apollo missions landed the first humans on the Moon in 1969.
 Since then, robotic missions have explored all the planets in our solar system.
 The International Space Station represents a model for international scientific cooperation.
 Plans for Mars colonization are currently under development.`,
-    contentZh: `Space exploration began in earnest with the Space Race of the 1950s and 60s.
-The Apollo missions landed the first humans on the Moon in 1969.
-Since then, robotic missions have explored all the planets in our solar system.
-The International Space Station represents a model for international scientific cooperation.
-Plans for Mars colonization are currently under development.`,
+    contentZh: `太空探索在二十世纪五六十年代的太空竞赛中真正开始。阿波罗任务于1969年将第一批人类送上月球。此后，机器人任务已经探索了太阳系中的所有行星。国际空间站是国际科学合作的典范。火星殖民计划目前正在开发中。`,
     level: 'senior',
     category: 'education',
     author: 'Anna',
@@ -7006,11 +6498,7 @@ Green technologies are creating new industries and employment opportunities.
 Carbon pricing and other market mechanisms can internalize environmental costs.
 The transition to a sustainable economy requires significant investment.
 Long-term thinking must supersede short-term profit maximization.`,
-    contentZh: `Sustainable development seeks to balance economic growth with environmental protection.
-Green technologies are creating new industries and employment opportunities.
-Carbon pricing and other market mechanisms can internalize environmental costs.
-The transition to a sustainable economy requires significant investment.
-Long-term thinking must supersede short-term profit maximization.`,
+    contentZh: `可持续发展寻求在经济增长与环境保护之间取得平衡。绿色技术正在创造新的产业和就业机会。碳定价和其他市场机制可以使环境成本内部化。向可持续经济的转型需要大量投资。长远思维必须取代短期利润最大化。`,
     level: 'senior',
     category: 'society',
     author: 'Anonymous',
@@ -7027,11 +6515,7 @@ Traditional cultures face challenges from dominant global media.
 At the same time, globalization enables greater cross-cultural understanding.
 Hybrid cultural forms emerge from the blending of local and global influences.
 Preserving cultural diversity while embracing connectivity remains a delicate balance.`,
-    contentZh: `Globalization has transformed cultural exchange across the world.
-Traditional cultures face challenges from dominant global media.
-At the same time, globalization enables greater cross-cultural understanding.
-Hybrid cultural forms emerge from the blending of local and global influences.
-Preserving cultural diversity while embracing connectivity remains a delicate balance.`,
+    contentZh: `全球化改变了世界各地的文化交流。传统文化面临着来自主导性全球媒体的挑战。与此同时，全球化促进了更多的跨文化理解。混合文化形式从本地和全球影响的融合中涌现。在拥抱互联互通的同时保护文化多样性仍然是一个微妙的平衡。`,
     level: 'senior',
     category: 'literature',
     author: 'Anonymous',
@@ -7048,11 +6532,7 @@ Machine learning enables systems to improve through experience without explicit 
 AI applications range from voice assistants to autonomous vehicles.
 Ethical concerns include privacy, bias, and the potential for misuse.
 The future of AI will profoundly shape society and the economy.`,
-    contentZh: `Artificial intelligence refers to machines that can perform tasks requiring human intelligence.
-Machine learning enables systems to improve through experience without explicit programming.
-AI applications range from voice assistants to autonomous vehicles.
-Ethical concerns include privacy, bias, and the potential for misuse.
-The future of AI will profoundly shape society and the economy.`,
+    contentZh: `人工智能是指能够执行需要人类智能的任务的机器。机器学习使系统能够通过经验改进，无需明确编程。人工智能应用范围从语音助手到自动驾驶汽车。伦理问题包括隐私、偏见和滥用的可能性。人工智能的未来将深刻地塑造社会和经济。`,
     level: 'senior',
     category: 'culture',
     author: 'Tom',
@@ -7069,11 +6549,7 @@ Solar and wind power have experienced dramatic cost reductions over the past dec
 Energy storage technologies are addressing the intermittency challenges of renewables.
 Grid modernization is essential to accommodate distributed generation.
 Policy frameworks must accelerate this transition while ensuring energy security.`,
-    contentZh: `Renewable energy sources are becoming increasingly vital in the global energy transition.
-Solar and wind power have experienced dramatic cost reductions over the past decade.
-Energy storage technologies are addressing the intermittency challenges of renewables.
-Grid modernization is essential to accommodate distributed generation.
-Policy frameworks must accelerate this transition while ensuring energy security.`,
+    contentZh: `可再生能源在全球能源转型中变得越来越重要。太阳能和风能在过去十年中经历了大幅成本降低。储能技术正在解决可再生能源的间歇性挑战。电网现代化对于适应分布式发电至关重要。政策框架必须在确保能源安全的同时加速这一转型。`,
     level: 'university',
     category: 'news',
     author: 'Anna',
@@ -7090,11 +6566,7 @@ Gene editing technologies like CRISPR offer unprecedented therapeutic potential.
 Synthetic biology is enabling the design of novel organisms for industrial applications.
 These advances raise important ethical questions about human enhancement.
 Regulatory frameworks must balance innovation with precaution.`,
-    contentZh: `Biotechnology is revolutionizing healthcare through personalized medicine.
-Gene editing technologies like CRISPR offer unprecedented therapeutic potential.
-Synthetic biology is enabling the design of novel organisms for industrial applications.
-These advances raise important ethical questions about human enhancement.
-Regulatory frameworks must balance innovation with precaution.`,
+    contentZh: `生物技术正在通过个性化医疗革命性地改变医疗保健。基因编辑技术如CRISPR提供了前所未有的治疗潜力。合成生物学正在实现为工业应用设计新型生物体。这些进展提出了关于人类增强的重要伦理问题。监管框架必须在创新和预防之间取得平衡。`,
     level: 'university',
     category: 'environment',
     author: 'David',
@@ -7111,11 +6583,7 @@ These platforms create both opportunities for connection and risks of isolation.
 Algorithm-driven content curation can reinforce echo chambers.
 Digital literacy is becoming essential in modern society.
 Research continues to explore the long-term psychological and social effects.`,
-    contentZh: `Social media platforms have fundamentally altered human communication patterns.
-These platforms create both opportunities for connection and risks of isolation.
-Algorithm-driven content curation can reinforce echo chambers.
-Digital literacy is becoming essential in modern society.
-Research continues to explore the long-term psychological and social effects.`,
+    contentZh: `社交媒体平台从根本上改变了人类的交流方式。这些平台既创造了联系的机会，也带来了孤立的风险。算法驱动的内容策展可能强化信息茧房。数字素养在现代社会中变得越来越重要。研究继续探索长期的心理和社会影响。`,
     level: 'university',
     category: 'culture',
     author: 'Tom',
@@ -7132,11 +6600,7 @@ Nations are racing to establish leadership in AI research and development.
 Concerns about technological sovereignty are reshaping industrial policy.
 International norms for AI governance are still evolving.
 Cooperation and competition in AI will define the twenty-first century.`,
-    contentZh: `AI is becoming a key driver of economic and military power.
-Nations are racing to establish leadership in AI research and development.
-Concerns about technological sovereignty are reshaping industrial policy.
-International norms for AI governance are still evolving.
-Cooperation and competition in AI will define the twenty-first century.`,
+    contentZh: `人工智能正在成为经济和军事实力的关键驱动力。各国正在争夺在人工智能研发领域的领导地位。对技术主权的担忧正在重塑产业政策。人工智能治理的国际规范仍在发展中。人工智能领域的合作与竞争将定义二十一世纪。`,
     level: 'university',
     category: 'news',
     author: 'Chris',
@@ -7153,11 +6617,7 @@ Quantum bits can exist in superposition, enabling exponential speedups for certa
 Current quantum computers remain limited in scale and error correction.
 Applications include cryptography, drug discovery, and optimization problems.
 Quantum supremacy demonstrations mark significant milestones in the field.`,
-    contentZh: `Quantum computing harnesses quantum mechanical phenomena for computation.
-Quantum bits can exist in superposition, enabling exponential speedups for certain problems.
-Current quantum computers remain limited in scale and error correction.
-Applications include cryptography, drug discovery, and optimization problems.
-Quantum supremacy demonstrations mark significant milestones in the field.`,
+    contentZh: `量子计算利用量子力学现象进行计算。量子比特可以处于叠加状态，使某些问题实现指数级加速。目前的量子计算机在规模和纠错方面仍然有限。应用包括密码学、药物发现和优化问题。量子优越性的演示标志着该领域的重要里程碑。`,
     level: 'university',
     category: 'economy',
     author: 'Chris',
@@ -7174,11 +6634,7 @@ Neuroscientists study the neural correlates of conscious experience.
 Different theories propose various mechanisms for generating consciousness.
 Understanding consciousness has implications for philosophy and AI.
 Research continues to advance our understanding of this phenomenon.`,
-    contentZh: `Consciousness remains one of the greatest mysteries in science.
-Neuroscientists study the neural correlates of conscious experience.
-Different theories propose various mechanisms for generating consciousness.
-Understanding consciousness has implications for philosophy and AI.
-Research continues to advance our understanding of this phenomenon.`,
+    contentZh: `意识仍然是科学中最伟大的谜团之一。神经科学家研究意识体验的神经关联。不同的理论提出了产生意识的各种机制。理解意识对哲学和人工智能有重要影响。研究继续推进我们对这一现象的理解。`,
     level: 'university',
     category: 'environment',
     author: 'Emma',
@@ -7195,11 +6651,7 @@ Factors include technological change, globalization, and policy choices.
 Inequality has implications for social mobility and political stability.
 Redistributive policies can help address growing disparities.
 International cooperation on tax and trade issues affects global inequality.`,
-    contentZh: `Economic inequality has widened in many countries over recent decades.
-Factors include technological change, globalization, and policy choices.
-Inequality has implications for social mobility and political stability.
-Redistributive policies can help address growing disparities.
-International cooperation on tax and trade issues affects global inequality.`,
+    contentZh: `在过去几十年中，许多国家的经济不平等加剧。因素包括技术变革、全球化和政策选择。不平等对社会流动性和政治稳定有影响。再分配政策可以帮助解决日益增长的差距。在税收和贸易问题上的国际合作影响着全球不平等。`,
     level: 'university',
     category: 'culture',
     author: 'Emma',
@@ -7216,11 +6668,7 @@ Physicalism holds that mental states are physical states of the brain.
 Dualism proposes that mind and body are fundamentally different substances.
 Functionalism examines mental states by their functional roles.
 Advances in neuroscience continue to inform philosophical debates.`,
-    contentZh: `The mind-body problem has puzzled philosophers for centuries.
-Physicalism holds that mental states are physical states of the brain.
-Dualism proposes that mind and body are fundamentally different substances.
-Functionalism examines mental states by their functional roles.
-Advances in neuroscience continue to inform philosophical debates.`,
+    contentZh: `心身问题困扰了哲学家几个世纪。物理主义认为心理状态是大脑的物理状态。二元论提出心智和身体是根本不同的实体。功能主义通过心理状态的功能角色来研究它们。神经科学的进展继续为哲学辩论提供信息。`,
     level: 'university',
     category: 'technology',
     author: 'Emma',
@@ -7237,11 +6685,7 @@ My mom cooks delicious food.
 My dad tells me stories.
 We play games together.
 I love my family very much.`,
-    contentZh: `I have a happy family.
-My mom cooks delicious food.
-My dad tells me stories.
-We play games together.
-I love my family very much.`,
+    contentZh: `我有一个幸福的家庭。妈妈做美味的食物。爸爸给我讲故事。我们一起玩游戏。我非常爱我的家人。`,
     level: 'elementary',
     category: 'technology',
     author: 'Michael',
@@ -7258,11 +6702,7 @@ The cat is soft and warm.
 It likes to chase butterflies.
 I give it some milk.
 The cat is my friend now.`,
-    contentZh: `I saw a cat in the garden.
-The cat is soft and warm.
-It likes to chase butterflies.
-I give it some milk.
-The cat is my friend now.`,
+    contentZh: `我在花园里看到一只猫。猫又软又暖。它喜欢追蝴蝶。我给它一些牛奶。猫现在是我的朋友了。`,
     level: 'elementary',
     category: 'technology',
     author: 'David',
@@ -7279,11 +6719,7 @@ My teacher is very kind.
 I learn to read and write.
 I play with my friends at lunch.
 School is fun!`,
-    contentZh: `I go to school every day.
-My teacher is very kind.
-I learn to read and write.
-I play with my friends at lunch.
-School is fun!`,
+    contentZh: `我每天去上学。我的老师非常和蔼。我学习读书和写字。午餐时我和朋友们一起玩。学校很有趣！`,
     level: 'elementary',
     category: 'news',
     author: 'Lisa',
@@ -7300,11 +6736,7 @@ Birds live in the tree.
 I like to sit under it.
 The leaves are green and pretty.
 I love that tree.`,
-    contentZh: `There is a big tree near my house.
-Birds live in the tree.
-I like to sit under it.
-The leaves are green and pretty.
-I love that tree.`,
+    contentZh: `我家附近有一棵大树。鸟儿住在树上。我喜欢坐在树下。树叶又绿又漂亮。我爱那棵树。`,
     level: 'elementary',
     category: 'culture',
     author: 'Tom',
@@ -7321,11 +6753,7 @@ They are red and sweet.
 I eat one every day.
 Apples are good for health.
 I also like bananas.`,
-    contentZh: `Apples are my favorite fruit.
-They are red and sweet.
-I eat one every day.
-Apples are good for health.
-I also like bananas.`,
+    contentZh: `苹果是我最喜欢的水果。它们又红又甜。我每天吃一个。苹果对健康有益。我也喜欢香蕉。`,
     level: 'elementary',
     category: 'science',
     author: 'David',
@@ -7342,11 +6770,7 @@ It is a warm and beautiful day.
 I go outside to play.
 The flowers smell so nice.
 I love sunny days.`,
-    contentZh: `The sun is shining bright.
-It is a warm and beautiful day.
-I go outside to play.
-The flowers smell so nice.
-I love sunny days.`,
+    contentZh: `太阳明亮地照耀着。这是一个温暖而美丽的日子。我出去玩。花儿闻起来真香。我喜欢晴天。`,
     level: 'elementary',
     category: 'education',
     author: 'Sarah',
@@ -7363,11 +6787,7 @@ We play together every day.
 She has long hair.
 We share our toys.
 I am happy with my friend.`,
-    contentZh: `My best friend is Lily.
-We play together every day.
-She has long hair.
-We share our toys.
-I am happy with my friend.`,
+    contentZh: `我最好的朋友是莉莉。我们每天一起玩。她有长长的头发。我们分享玩具。我和朋友在一起很开心。`,
     level: 'elementary',
     category: 'education',
     author: 'Tom',
@@ -7384,11 +6804,7 @@ It has long ears and a fluffy tail.
 It hops around the garden.
 I feed it carrots.
 My rabbit is very cute.`,
-    contentZh: `I have a little rabbit.
-It has long ears and a fluffy tail.
-It hops around the garden.
-I feed it carrots.
-My rabbit is very cute.`,
+    contentZh: `我有一只小兔子。它有长耳朵和毛茸茸的尾巴。它在花园里蹦蹦跳跳。我喂它胡萝卜。我的兔子非常可爱。`,
     level: 'elementary',
     category: 'environment',
     author: 'Chris',
@@ -7405,11 +6821,7 @@ It is not easy at first.
 Dad holds the seat for me.
 I practice every afternoon.
 Now I can ride by myself!`,
-    contentZh: `I am learning to ride a bike.
-It is not easy at first.
-Dad holds the seat for me.
-I practice every afternoon.
-Now I can ride by myself!`,
+    contentZh: `我在学骑自行车。一开始并不容易。爸爸帮我扶着车座。我每天下午练习。现在我可以自己骑了！`,
     level: 'elementary',
     category: 'literature',
     author: 'Emma',
@@ -7426,11 +6838,7 @@ Its wings are blue and yellow.
 It flies from flower to flower.
 I watch it for a long time.
 Butterflies are so beautiful.`,
-    contentZh: `I saw a butterfly in the park.
-Its wings are blue and yellow.
-It flies from flower to flower.
-I watch it for a long time.
-Butterflies are so beautiful.`,
+    contentZh: `我在公园里看到一只蝴蝶。它的翅膀是蓝色和黄色的。它从一朵花飞到另一朵花。我看了它很长时间。蝴蝶真漂亮。`,
     level: 'elementary',
     category: 'essay',
     author: 'Sarah',
@@ -7447,11 +6855,7 @@ My friends came to celebrate.
 We had cake and ice cream.
 I received many gifts.
 It was a wonderful day!`,
-    contentZh: `Today is my birthday.
-My friends came to celebrate.
-We had cake and ice cream.
-I received many gifts.
-It was a wonderful day!`,
+    contentZh: `今天是我的生日。我的朋友们来庆祝。我们吃了蛋糕和冰淇淋。我收到了很多礼物。这是美好的一天！`,
     level: 'elementary',
     category: 'environment',
     author: 'Sarah',
@@ -7468,11 +6872,7 @@ I stayed inside the house.
 I read books and watched TV.
 The sound of rain is soothing.
 I hope the sun comes out tomorrow.`,
-    contentZh: `It rained all day today.
-I stayed inside the house.
-I read books and watched TV.
-The sound of rain is soothing.
-I hope the sun comes out tomorrow.`,
+    contentZh: `今天下了一整天雨。我待在屋里。我看了书，也看了电视。雨声让人感到平静。我希望明天太阳出来。`,
     level: 'elementary',
     category: 'economy',
     author: 'Lisa',
@@ -7489,11 +6889,7 @@ It opens doors to new worlds and ideas.
 Through books, we can travel to distant places without leaving our homes.
 Reading improves our vocabulary and writing abilities.
 It is also a great way to relax and reduce stress.`,
-    contentZh: `Reading is one of the most valuable skills we can develop.
-It opens doors to new worlds and ideas.
-Through books, we can travel to distant places without leaving our homes.
-Reading improves our vocabulary and writing abilities.
-It is also a great way to relax and reduce stress.`,
+    contentZh: `阅读是我们可以培养的最有价值的技能之一。它为新世界和新思想打开了大门。通过书籍，我们无需离开家就能去遥远的地方旅行。阅读提高了我们的词汇量和写作能力。它也是放松和减轻压力的好方法。`,
     level: 'junior',
     category: 'education',
     author: 'Chris',
@@ -7510,11 +6906,7 @@ One of my favorites is collecting stamps from different countries.
 Another hobby I have is learning to play the guitar.
 These activities help me relax after a busy school day.
 I believe having hobbies is important for a balanced life.`,
-    contentZh: `I have several hobbies that I enjoy in my free time.
-One of my favorites is collecting stamps from different countries.
-Another hobby I have is learning to play the guitar.
-These activities help me relax after a busy school day.
-I believe having hobbies is important for a balanced life.`,
+    contentZh: `我在空闲时间有几个爱好。我最喜欢的一个是收集来自不同国家的邮票。我的另一个爱好是学习弹吉他。这些活动帮助我在繁忙的上学日之后放松。我相信拥有爱好对平衡的生活很重要。`,
     level: 'junior',
     category: 'news',
     author: 'Chris',
@@ -7531,11 +6923,7 @@ Pollution is one of the biggest threats to our planet.
 We can help by reducing waste and recycling.
 Planting more trees would also make a significant difference.
 Every small action counts when it comes to protecting Earth.`,
-    contentZh: `Our environment is facing many challenges today.
-Pollution is one of the biggest threats to our planet.
-We can help by reducing waste and recycling.
-Planting more trees would also make a significant difference.
-Every small action counts when it comes to protecting Earth.`,
+    contentZh: `我们的环境今天面临着许多挑战。污染是我们星球面临的最大威胁之一。我们可以通过减少浪费和回收利用来提供帮助。多种树也会产生重大影响。在保护地球方面，每一个小行动都很重要。`,
     level: 'junior',
     category: 'culture',
     author: 'John',
@@ -7552,11 +6940,7 @@ It helps strengthen our muscles and bones.
 Exercise also improves our mental well-being.
 Even a thirty-minute walk can make a difference.
 Making physical activity a habit leads to a longer, healthier life.`,
-    contentZh: `Regular exercise is essential for maintaining good health.
-It helps strengthen our muscles and bones.
-Exercise also improves our mental well-being.
-Even a thirty-minute walk can make a difference.
-Making physical activity a habit leads to a longer, healthier life.`,
+    contentZh: `经常锻炼对于保持健康至关重要。它有助于增强我们的肌肉和骨骼。锻炼也能改善我们的心理健康。即使是三十分钟的散步也能产生影响。养成体育锻炼的习惯可以带来更长、更健康的生活。`,
     level: 'junior',
     category: 'essay',
     author: 'Tom',
@@ -7573,11 +6957,7 @@ The weather becomes cooler and more comfortable.
 The leaves change into beautiful colors of orange and red.
 It is also the season of harvest and Thanksgiving.
 I enjoy taking walks in the park during this time.`,
-    contentZh: `Among the four seasons, autumn is my favorite.
-The weather becomes cooler and more comfortable.
-The leaves change into beautiful colors of orange and red.
-It is also the season of harvest and Thanksgiving.
-I enjoy taking walks in the park during this time.`,
+    contentZh: `在四个季节中，秋天是我的最爱。天气变得更加凉爽和舒适。树叶变成了美丽的橙色和红色。这也是收获和感恩的季节。我喜欢在这个时候在公园散步。`,
     level: 'junior',
     category: 'news',
     author: 'Anonymous',
@@ -7594,11 +6974,7 @@ It opens up opportunities for communication with people from different backgroun
 Speaking multiple languages can also boost career prospects.
 The best way to learn is through consistent practice and immersion.
 I am currently studying Spanish and finding it fascinating.`,
-    contentZh: `Learning a new language can be challenging but rewarding.
-It opens up opportunities for communication with people from different backgrounds.
-Speaking multiple languages can also boost career prospects.
-The best way to learn is through consistent practice and immersion.
-I am currently studying Spanish and finding it fascinating.`,
+    contentZh: `学习一门新语言可能具有挑战性，但很有收获。它为与不同背景的人交流打开了机会。说多种语言也能提升职业前景。最好的学习方式是通过持续的练习和沉浸式学习。我目前正在学习西班牙语，觉得很有趣。`,
     level: 'junior',
     category: 'essay',
     author: 'Anonymous',
@@ -7615,11 +6991,7 @@ Online resources make education accessible to more people.
 Students can now learn at their own pace using educational apps.
 However, excessive screen time can be harmful.
 Balancing technology use with traditional learning is important.`,
-    contentZh: `Technology has transformed the way we learn.
-Online resources make education accessible to more people.
-Students can now learn at their own pace using educational apps.
-However, excessive screen time can be harmful.
-Balancing technology use with traditional learning is important.`,
+    contentZh: `科技改变了我们的学习方式。在线资源使教育惠及更多人。学生现在可以使用教育应用按照自己的节奏学习。然而，过度使用屏幕可能是有害的。在科技使用和传统学习之间取得平衡很重要。`,
     level: 'junior',
     category: 'science',
     author: 'Anna',
@@ -7636,11 +7008,7 @@ I have always loved animals and wanted to help them.
 This career would allow me to combine my passion with my work.
 I am preparing by taking science courses.
 I hope to open my own animal clinic someday.`,
-    contentZh: `When I grow up, I want to become a veterinarian.
-I have always loved animals and wanted to help them.
-This career would allow me to combine my passion with my work.
-I am preparing by taking science courses.
-I hope to open my own animal clinic someday.`,
+    contentZh: `我长大后想成为一名兽医。我一直喜欢动物，想帮助它们。这个职业将允许我把我的热情和工作结合起来。我正在通过学习科学课程来准备。我希望有一天能开自己的动物诊所。`,
     level: 'junior',
     category: 'essay',
     author: 'David',
@@ -7651,7 +7019,7 @@ I hope to open my own animal clinic someday.`,
 ];
 
 // 合并长篇文章和短篇文章
-export const articles: Article[] = [...longArticles, ...shortArticles];
+export const articles: Article[] = [...longArticles, ...shortArticles, ...expansionArticles1, ...expansionArticles2, ...expansionArticles3, ...expansionArticles4];
 
 // 根据等级获取文章（包含长文和短文）
 export const getArticlesByLevel = (level: string): Article[] => {
@@ -7661,7 +7029,7 @@ export const getArticlesByLevel = (level: string): Article[] => {
   // 获取该级别的长篇文章
   const longByLevel = getLongArticlesByLevel(level as Article['level']);
   // 获取该级别的短篇文章
-  const shortByLevel = shortArticles.filter(article =>
+  const shortByLevel = [...shortArticles, ...expansionArticles1, ...expansionArticles2, ...expansionArticles3, ...expansionArticles4].filter(article =>
     article.level === level
   );
   // 合并并返回
@@ -7674,8 +7042,8 @@ export const getArticleById = (id: string): Article | undefined => {
   const longArticle = getLongArticleById(id);
   if (longArticle) return longArticle;
 
-  // 再检查短篇文章
-  return shortArticles.find(article => article.id === id);
+  // 再检查短篇文章（含扩展文章）
+  return [...shortArticles, ...expansionArticles1, ...expansionArticles2, ...expansionArticles3, ...expansionArticles4].find(article => article.id === id);
 };
 
 // 根据分类获取文章

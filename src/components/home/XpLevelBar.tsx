@@ -1,0 +1,121 @@
+import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
+import { Trophy, Zap } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+
+interface XpLevelBarProps {
+  xp: number;
+  level: number;
+  xpToNext: number;
+}
+
+const getLevelTitle = (level: number, lang: string): string => {
+  if (lang === 'zh-CN') {
+    if (level >= 50) return '英语大师';
+    if (level >= 40) return '学业精英';
+    if (level >= 30) return '阅读达人';
+    if (level >= 20) return '进步之星';
+    if (level >= 10) return '学习新秀';
+    return '初学者';
+  }
+  if (level >= 50) return 'English Master';
+  if (level >= 40) return 'Academic Elite';
+  if (level >= 30) return 'Reading Pro';
+  if (level >= 20) return 'Rising Star';
+  if (level >= 10) return 'Learner';
+  return 'Beginner';
+};
+
+const getLevelColor = (level: number): { from: string; to: string; text: string } => {
+  if (level >= 50) return { from: '#f59e0b', to: '#ef4444', text: 'from-yellow-400 to-red-500' };
+  if (level >= 40) return { from: '#8b5cf6', to: '#ec4899', text: 'from-purple-400 to-pink-500' };
+  if (level >= 30) return { from: '#3b82f6', to: '#8b5cf6', text: 'from-blue-400 to-purple-500' };
+  if (level >= 20) return { from: '#22c55e', to: '#3b82f6', text: 'from-green-400 to-blue-500' };
+  if (level >= 10) return { from: '#06b6d4', to: '#22c55e', text: 'from-cyan-400 to-green-500' };
+  return { from: '#94a3b8', to: '#64748b', text: 'from-slate-400 to-slate-500' };
+};
+
+const XpLevelBar: React.FC<XpLevelBarProps> = ({ xp, level, xpToNext }) => {
+  const { t, i18n } = useTranslation();
+  const { darkMode } = useApp();
+  const lang = i18n.language;
+
+  const safeXpToNext = Math.max(xpToNext, 1);
+  const progress = Math.min(xp / safeXpToNext, 1);
+  const percentage = Math.round(progress * 100);
+  const remaining = Math.max(safeXpToNext - xp, 0);
+
+  const levelTitle = useMemo(() => getLevelTitle(level, lang), [level, lang]);
+  const levelColor = useMemo(() => getLevelColor(level), [level]);
+  const uniqueId = useMemo(() => `xp-${Math.random().toString(36).slice(2, 9)}`, []);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className={`p-4 rounded-2xl ${
+        darkMode ? 'bg-gray-800' : 'bg-white'
+      } shadow-sm border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}
+    >
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <div className={`w-8 h-8 rounded-lg bg-gradient-to-br ${levelColor.text} flex items-center justify-center`}>
+            <Trophy className="w-4 h-4 text-white" />
+          </div>
+          <div>
+            <p className={`text-sm font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+              {lang === 'zh-CN' ? '等级' : 'Level'} {level}
+            </p>
+            <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+              {levelTitle}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-1">
+          <Zap className="w-3.5 h-3.5 text-amber-500" />
+          <span className={`text-sm font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+            {xp.toLocaleString()}
+          </span>
+          <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+            XP
+          </span>
+        </div>
+      </div>
+
+      <div className="relative">
+        <div className={`h-2.5 rounded-full overflow-hidden ${
+          darkMode ? 'bg-gray-700' : 'bg-gray-100'
+        }`}>
+          <motion.div
+            className="h-full rounded-full relative overflow-hidden"
+            initial={{ width: '0%' }}
+            animate={{ width: `${percentage}%` }}
+            transition={{ duration: 1, ease: 'easeOut', delay: 0.3 }}
+          >
+            <div
+              className="absolute inset-0"
+              style={{
+                background: `linear-gradient(to right, ${levelColor.from}, ${levelColor.to})`,
+              }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 animate-[shimmer_2s_ease-in-out_infinite]" />
+          </motion.div>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between mt-2">
+        <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+          {xp.toLocaleString()} / {xpToNext.toLocaleString()} XP
+        </span>
+        <span className={`text-xs font-medium ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+          {remaining.toLocaleString()} XP {lang === 'zh-CN' ? '到下一级' : 'to next level'}
+        </span>
+      </div>
+    </motion.div>
+  );
+};
+
+export default XpLevelBar;
+

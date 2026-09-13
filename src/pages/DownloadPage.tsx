@@ -1,8 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { Download, Trash2, Wifi, WifiOff, CheckCircle, FileText, BookOpen, Clock, HardDrive } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Download, Trash2, Wifi, WifiOff, CheckCircle, FileText, BookOpen, Clock, HardDrive, Database, RefreshCw, CloudOff, Package } from 'lucide-react';
 import Header from '../components/Header';
 import BottomNav from '../components/BottomNav';
 import { getDownloadBooks, deleteDownloadBook, BookDownload, getAvailableBooks } from '../utils/storage';
+import { getCacheStats, clearAllCache } from '../services/cache/articleCache';
+import { getSyncStatus, onSyncStatusChange, forceSyncNow } from '../services/offline/syncManager';
+import { getAssetLoader } from '../services/cdn/assetLoader';
+
+type CacheStats = Awaited<ReturnType<typeof getCacheStats>>;
+type SyncStatus = ReturnType<typeof getSyncStatus>;
+type AssetStats = ReturnType<ReturnType<typeof getAssetLoader>['getStats']>;
+
+const CORE_ASSET_PATHS = ['/', '/articles', '/courses', '/new-words'];
 
 const DownloadPage: React.FC = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -10,6 +19,40 @@ const DownloadPage: React.FC = () => {
   const [availableBooks, setAvailableBooks] = useState<BookDownload[]>([]);
   const [activeTab, setActiveTab] = useState<'downloaded' | 'available'>('downloaded');
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [cacheStats, setCacheStats] = useState<CacheStats | null>(null);
+  const [cacheError, setCacheError] = useState(false);
+  const [cacheMessage, setCacheMessage] = useState('');
+  const [isClearingCache, setIsClearingCache] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus | null>(null);
+  const [syncError, setSyncError] = useState(false);
+  const [isSyncingNow, setIsSyncingNow] = useState(false);
+  const [syncMessage, setSyncMessage] = useState('');
+
+  const [assetStats, setAssetStats] = useState<AssetStats | null>(null);
+  const [assetError, setAssetError] = useState(false);
+  const [assetMessage, setAssetMessage] = useState('');
+  const [isPreloading, setIsPreloading] = useState(false);
+
+  const loadCacheStats = useCallback(async () => {
+    try {
+      const stats = await getCacheStats();
+      setCacheStats(stats);
+      setCacheError(false);
+    } catch {
+      setCacheStats(null);
+      setCacheError(true);
+    }
+  }, []);
+
+  const loadAssetStats = useCallback(() => {
+    try {
+      setAssetStats(getAssetLoader().getStats());
+      setAssetError(false);
+    } catch {
+      setAssetStats(null);
+      setAssetError(true);
+    }
+  }, []);
 
   useEffect(() => {
     // 监听网络状态
@@ -28,6 +71,24 @@ const DownloadPage: React.FC = () => {
       window.removeEventListener('offline', handleOffline);
     };
   }, []);
+
+  // 加载缓存统计并订阅离线同步状态
+  useEffect(() => {
+    loadCacheStats();
+    loadAssetStats();
+
+    try {
+      setSyncStatus(getSyncStatus());
+      const unsubscribe = onSyncStatusChange((status) => {
+        setSyncStatus(status);
+        setSyncError(false);
+      });
+      return () => unsubscribe();
+    } catch {
+      setSyncError(true);
+      return undefined;
+    }
+  }, [loadCacheStats, loadAssetStats]);
 
   // 处理下载
   const handleDownload = (book: BookDownload) => {
@@ -65,6 +126,66 @@ const DownloadPage: React.FC = () => {
     }
   };
 
+  // 清除文章缓存
+  const handleClearCache = async () => {
+    if (!confirm('确定要清除文章缓存吗？清除后离线内容需要重新缓存。')) return;
+    setIsClearingCache(true);
+    setCacheMessage('');
+    try {
+      await clearAllCache();
+      await loadCacheStats();
+      setCacheMessage('缓存已清除');
+    } catch {
+      setCacheError(true);
+      setCacheMessage('缓存服务暂不可用');
+    } finally {
+      setIsClearingCache(false);
+    }
+  };
+
+  // 立即同步离线变更
+  const handleForceSync = async () => {
+    if (!isOnline) {
+      setSyncMessage('当前离线，无法同步');
+      return;
+    }
+    setIsSyncingNow(true);
+    setSyncMessage('');
+    try {
+      await forceSyncNow();
+      setSyncStatus(getSyncStatus());
+      setSyncMessage('同步已完成');
+    } catch {
+      setSyncError(true);
+      setSyncMessage('同步服务暂不可用');
+    } finally {
+      setIsSyncingNow(false);
+    }
+  };
+
+  // 预加载核心资源
+  const handlePreloadAssets = async () => {
+    setIsPreloading(true);
+    setAssetMessage('');
+    try {
+      const loader = getAssetLoader();
+      const results = await loader.prefetchMultiple(CORE_ASSET_PATHS, {
+        priority: 'low',
+        timeout: 8000,
+        retries: 1,
+      });
+      const okCount = results.filter(Boolean).length;
+      setAssetStats(loader.getStats());
+      setAssetError(false);
+      setAssetMessage(`预加载完成：${okCount}/${results.length} 项可用`);
+    } catch {
+      setAssetError(true);
+      setAssetMessage('资源加载服务不可用');
+    } finally {
+      setIsPreloading(false);
+    }
+  };
+
   // 计算总下载大小（模拟）
   const totalDownloadSize = downloadedBooks.reduce((acc, book) => {
     const size = parseFloat(book.fileSize || '0');
@@ -72,15 +193,15 @@ const DownloadPage: React.FC = () => {
   }, 0);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
+    <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header showBack title="下载管理" />
 
       <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
         {/* 网络状态提示 */}
         <div className={`flex items-center justify-center gap-2 py-3 px-4 rounded-xl mb-6 ${
           isOnline
-            ? 'bg-green-50 text-green-600'
-            : 'bg-amber-50 text-amber-600'
+            ? 'bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400'
+            : 'bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400'
         }`}>
           {isOnline ? (
             <>
@@ -96,31 +217,174 @@ const DownloadPage: React.FC = () => {
         </div>
 
         {/* 存储信息 */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-6">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <HardDrive className="w-5 h-5 text-indigo-500" />
-              <span className="font-medium text-gray-800">本地存储</span>
+              <span className="font-medium text-gray-800 dark:text-gray-100">本地存储</span>
             </div>
             <div className="text-right">
-              <p className="text-sm text-gray-500">
-                已下载 <span className="font-bold text-indigo-600">{downloadedBooks.length}</span> 本书
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                已下载 <span className="font-bold text-indigo-600 dark:text-indigo-400">{downloadedBooks.length}</span> 本书
               </p>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-400 dark:text-gray-500">
                 共 {totalDownloadSize.toFixed(1)} MB
               </p>
             </div>
           </div>
         </div>
 
+        {/* 文章缓存统计 */}
+        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Database className="w-5 h-5 text-indigo-500" />
+              <span className="font-medium text-gray-800 dark:text-gray-100">文章缓存</span>
+            </div>
+            <button
+              onClick={handleClearCache}
+              disabled={isClearingCache}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-red-500 border border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:opacity-50"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              {isClearingCache ? '清除中...' : '清除缓存'}
+            </button>
+          </div>
+          {cacheError ? (
+            <p className="text-sm text-amber-600 dark:text-amber-400">缓存服务暂不可用</p>
+          ) : cacheStats ? (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-xl bg-gray-50 dark:bg-gray-900/50 p-3">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">已缓存文章</p>
+                  <p className="text-lg font-bold text-gray-800 dark:text-gray-100">{cacheStats.articleCount} 篇</p>
+                </div>
+                <div className="rounded-xl bg-gray-50 dark:bg-gray-900/50 p-3">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">占用空间</p>
+                  <p className="text-lg font-bold text-gray-800 dark:text-gray-100">{cacheStats.totalSizeEstimate}</p>
+                </div>
+              </div>
+              {cacheStats.newestCache && (
+                <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
+                  最近缓存：{new Date(cacheStats.newestCache).toLocaleString()}
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="text-sm text-gray-400 dark:text-gray-500">缓存统计加载中...</p>
+          )}
+          {cacheMessage && (
+            <p className="text-xs text-green-600 dark:text-green-400 mt-2">{cacheMessage}</p>
+          )}
+        </div>
+
+        {/* 资源加载 */}
+        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Package className="w-5 h-5 text-indigo-500" />
+              <span className="font-medium text-gray-800 dark:text-gray-100">资源加载</span>
+            </div>
+            <button
+              onClick={handlePreloadAssets}
+              disabled={isPreloading}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition-colors disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isPreloading ? 'animate-spin' : ''}`} />
+              {isPreloading ? '预加载中...' : '预加载核心资源'}
+            </button>
+          </div>
+          {assetError ? (
+            <p className="text-sm text-amber-600 dark:text-amber-400">资源加载服务不可用</p>
+          ) : assetStats ? (
+            <div className="grid grid-cols-3 gap-3">
+              <div className="rounded-xl bg-gray-50 dark:bg-gray-900/50 p-3">
+                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">已缓存资源</p>
+                <p className="text-lg font-bold text-gray-800 dark:text-gray-100">{assetStats.total} 项</p>
+              </div>
+              <div className="rounded-xl bg-gray-50 dark:bg-gray-900/50 p-3">
+                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">加载成功</p>
+                <p className="text-lg font-bold text-green-600 dark:text-green-400">{assetStats.loaded} 项</p>
+              </div>
+              <div className="rounded-xl bg-gray-50 dark:bg-gray-900/50 p-3">
+                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">加载失败</p>
+                <p className={`text-lg font-bold ${
+                  assetStats.failed > 0 ? 'text-red-500' : 'text-gray-800 dark:text-gray-100'
+                }`}>
+                  {assetStats.failed} 项
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-gray-400 dark:text-gray-500">资源统计加载中...</p>
+          )}
+          {assetMessage && (
+            <p className={`text-xs mt-2 ${assetError ? 'text-amber-600 dark:text-amber-400' : 'text-green-600 dark:text-green-400'}`}>
+              {assetMessage}
+            </p>
+          )}
+        </div>
+
+        {/* 离线同步状态 */}
+        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              {isOnline ? (
+                <RefreshCw className="w-5 h-5 text-indigo-500" />
+              ) : (
+                <CloudOff className="w-5 h-5 text-amber-500" />
+              )}
+              <span className="font-medium text-gray-800 dark:text-gray-100">离线同步</span>
+            </div>
+            <button
+              onClick={handleForceSync}
+              disabled={isSyncingNow || !isOnline}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isSyncingNow ? 'animate-spin' : ''}`} />
+              {isSyncingNow ? '同步中...' : '立即同步'}
+            </button>
+          </div>
+          {syncError ? (
+            <p className="text-sm text-amber-600 dark:text-amber-400">同步服务暂不可用</p>
+          ) : syncStatus ? (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-xl bg-gray-50 dark:bg-gray-900/50 p-3">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">待同步变更</p>
+                  <p className="text-lg font-bold text-gray-800 dark:text-gray-100">{syncStatus.pendingItems} 项</p>
+                </div>
+                <div className="rounded-xl bg-gray-50 dark:bg-gray-900/50 p-3">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">同步失败</p>
+                  <p className={`text-lg font-bold ${
+                    syncStatus.failedItems > 0 ? 'text-red-500' : 'text-gray-800 dark:text-gray-100'
+                  }`}>
+                    {syncStatus.failedItems} 项
+                  </p>
+                </div>
+              </div>
+              <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
+                状态：{syncStatus.isSyncing ? '同步中' : isOnline ? '在线' : '离线'}
+                {' · '}
+                最近同步：{syncStatus.lastSyncTime ? new Date(syncStatus.lastSyncTime).toLocaleString() : '暂无'}
+              </p>
+            </>
+          ) : (
+            <p className="text-sm text-gray-400 dark:text-gray-500">同步状态加载中...</p>
+          )}
+          {syncMessage && (
+            <p className="text-xs text-green-600 dark:text-green-400 mt-2">{syncMessage}</p>
+          )}
+        </div>
+
         {/* Tab切换 */}
-        <div className="flex bg-white rounded-xl p-1 shadow-sm border border-gray-100 mb-6">
+        <div className="flex bg-white dark:bg-gray-800 rounded-xl p-1 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
           <button
             onClick={() => setActiveTab('downloaded')}
             className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${
               activeTab === 'downloaded'
-                ? 'bg-indigo-100 text-indigo-600'
-                : 'text-gray-500'
+                ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300'
+                : 'text-gray-500 dark:text-gray-400'
             }`}
           >
             已下载 ({downloadedBooks.length})
@@ -129,8 +393,8 @@ const DownloadPage: React.FC = () => {
             onClick={() => setActiveTab('available')}
             className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${
               activeTab === 'available'
-                ? 'bg-indigo-100 text-indigo-600'
-                : 'text-gray-500'
+                ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300'
+                : 'text-gray-500 dark:text-gray-400'
             }`}
           >
             可下载 ({availableBooks.length})
@@ -141,9 +405,9 @@ const DownloadPage: React.FC = () => {
         {activeTab === 'downloaded' && (
           <div>
             {downloadedBooks.length === 0 ? (
-              <div className="text-center py-12 bg-white rounded-2xl border border-gray-100">
-                <BookOpen className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                <p className="text-gray-500 mb-2">暂无已下载内容</p>
+              <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700">
+                <BookOpen className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
+                <p className="text-gray-500 dark:text-gray-400 mb-2">暂无已下载内容</p>
                 <button
                   onClick={() => setActiveTab('available')}
                   className="text-indigo-600 text-sm font-medium hover:underline"
@@ -156,7 +420,7 @@ const DownloadPage: React.FC = () => {
                 {downloadedBooks.map((book) => (
                   <div
                     key={book.id}
-                    className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 flex items-start gap-3"
+                    className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 flex items-start gap-3"
                   >
                     {/* 书籍图标 */}
                     <div className="w-12 h-16 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -165,14 +429,14 @@ const DownloadPage: React.FC = () => {
 
                     {/* 书籍信息 */}
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-gray-800 truncate">{book.title}</h3>
-                      <p className="text-xs text-gray-400 mb-1">{book.author}</p>
-                      <div className="flex items-center gap-2 text-xs text-gray-400">
-                        <span className="bg-gray-100 px-2 py-0.5 rounded">{book.category}</span>
+                      <h3 className="font-semibold text-gray-800 dark:text-gray-100 truncate">{book.title}</h3>
+                      <p className="text-xs text-gray-400 dark:text-gray-500 mb-1">{book.author}</p>
+                      <div className="flex items-center gap-2 text-xs text-gray-400 dark:text-gray-500">
+                        <span className="bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded">{book.category}</span>
                         <span>{book.fileSize}</span>
                       </div>
                       {book.downloadedAt && (
-                        <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
+                        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {new Date(book.downloadedAt).toLocaleDateString()} 下载
                         </p>
@@ -181,12 +445,12 @@ const DownloadPage: React.FC = () => {
 
                     {/* 操作按钮 */}
                     <div className="flex flex-col gap-2">
-                      <button className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                      <button className="p-2 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-colors">
                         <BookOpen className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(book.id)}
-                        className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -205,7 +469,7 @@ const DownloadPage: React.FC = () => {
                     setDownloadedBooks([]);
                   }
                 }}
-                className="w-full mt-4 py-3 text-red-500 text-sm font-medium border border-red-200 rounded-xl hover:bg-red-50 transition-colors"
+                className="w-full mt-4 py-3 text-red-500 text-sm font-medium border border-red-200 dark:border-red-800 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
               >
                 清除全部已下载
               </button>
@@ -223,7 +487,7 @@ const DownloadPage: React.FC = () => {
               return (
                 <div
                   key={book.id}
-                  className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 flex items-start gap-3"
+                  className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 flex items-start gap-3"
                 >
                   {/* 书籍图标 */}
                   <div className="w-12 h-16 bg-gradient-to-br from-amber-100 to-orange-100 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -232,14 +496,14 @@ const DownloadPage: React.FC = () => {
 
                   {/* 书籍信息 */}
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-gray-800 truncate">{book.title}</h3>
-                    <p className="text-xs text-gray-400 mb-1">{book.author}</p>
-                    <p className="text-xs text-gray-500 mb-2">{book.description}</p>
+                    <h3 className="font-semibold text-gray-800 dark:text-gray-100 truncate">{book.title}</h3>
+                    <p className="text-xs text-gray-400 dark:text-gray-500 mb-1">{book.author}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">{book.description}</p>
                     <div className="flex items-center gap-2">
-                      <span className="bg-gray-100 px-2 py-0.5 rounded text-xs text-gray-500">
+                      <span className="bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded text-xs text-gray-500 dark:text-gray-400">
                         {book.category}
                       </span>
-                      <span className="text-xs text-gray-400">{book.fileSize}</span>
+                      <span className="text-xs text-gray-400 dark:text-gray-500">{book.fileSize}</span>
                     </div>
                   </div>
 
@@ -261,8 +525,8 @@ const DownloadPage: React.FC = () => {
                         disabled={!isOnline}
                         className={`p-2 rounded-lg transition-colors ${
                           isOnline
-                            ? 'text-indigo-600 hover:bg-indigo-50'
-                            : 'text-gray-300 cursor-not-allowed'
+                            ? 'text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30'
+                            : 'text-gray-300 dark:text-gray-600 cursor-not-allowed'
                         }`}
                       >
                         <Download className="w-4 h-4" />
@@ -276,9 +540,9 @@ const DownloadPage: React.FC = () => {
         )}
 
         {/* 离线阅读说明 */}
-        <div className="mt-6 bg-blue-50 rounded-xl p-4 border border-blue-100">
-          <h4 className="font-medium text-blue-800 mb-2">💡 离线阅读说明</h4>
-          <ul className="text-sm text-blue-600 space-y-1">
+        <div className="mt-6 bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-100 dark:border-blue-800">
+          <h4 className="font-medium text-blue-800 dark:text-blue-200 mb-2">💡 离线阅读说明</h4>
+          <ul className="text-sm text-blue-600 dark:text-blue-300 space-y-1">
             <li>• 下载的书籍会在本地存储，随时可阅读</li>
             <li>• 下载完成后即使离线也能继续阅读</li>
             <li>• 删除下载内容可以释放存储空间</li>

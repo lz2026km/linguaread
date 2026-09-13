@@ -288,7 +288,7 @@ const WordGamePage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
       <Header title="单词小游戏" />
 
-      <main className="pt-20 pb-24 px-4 max-w-2xl mx-auto">
+      <main className="pt-20 pb-24 px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 说明 */}
         <div className="bg-white rounded-xl p-4 mb-4 shadow-sm border border-gray-100">
           <div className="flex items-center gap-2 text-indigo-600">
@@ -301,7 +301,7 @@ const WordGamePage: React.FC = () => {
         </div>
 
         {/* 游戏列表 */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 xl:gap-4">
           {learningMethods.map((method) => (
             <button
               key={method.id}

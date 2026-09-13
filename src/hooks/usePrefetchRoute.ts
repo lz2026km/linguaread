@@ -1,0 +1,54 @@
+/**
+ * Route prefetch on hover hook.
+ * Dynamically imports route chunks when user hovers over links.
+ */
+
+import { useRef, useCallback } from 'react';
+
+type RouteImport = () => Promise<any>;
+
+interface UsePrefetchRouteResult {
+  onMouseEnter: () => void;
+  onMouseLeave: () => void;
+}
+
+export function usePrefetchRoute(
+  routeImport: RouteImport,
+  debounceMs: number = 200
+): UsePrefetchRouteResult {
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prefetchedRef = useRef(false);
+
+  const prefetch = useCallback(() => {
+    if (prefetchedRef.current) return;
+
+    timeoutRef.current = setTimeout(() => {
+      routeImport()
+        .then(() => {
+          prefetchedRef.current = true;
+        })
+        .catch(() => {
+          // Silently fail - prefetch is best-effort
+        });
+    }, debounceMs);
+  }, [routeImport, debounceMs]);
+
+  const cancelPrefetch = useCallback(() => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+  }, []);
+
+  const onMouseEnter = useCallback(() => {
+    prefetch();
+  }, [prefetch]);
+
+  const onMouseLeave = useCallback(() => {
+    cancelPrefetch();
+  }, [cancelPrefetch]);
+
+  return { onMouseEnter, onMouseLeave };
+}
+
+export default usePrefetchRoute;

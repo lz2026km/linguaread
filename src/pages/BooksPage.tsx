@@ -67,7 +67,7 @@ const BooksPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
       <Header title="英文书籍下载" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-2xl mx-auto">
+      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 说明 */}
         <div className="bg-white rounded-xl p-4 mb-4 shadow-sm border border-gray-100">
           <div className="flex items-center gap-2 text-indigo-600">
@@ -107,7 +107,7 @@ const BooksPage: React.FC = () => {
 
         {/* 可下载书籍列表 */}
         {!showDownloaded && (
-          <div className="space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
             {availableBooks.map((book) => (
               <div
                 key={book.id}
@@ -168,45 +168,47 @@ const BooksPage: React.FC = () => {
             </button>
 
             {downloadedBooks.length > 0 ? (
-              downloadedBooks.map((book) => (
-                <div
-                  key={book.id}
-                  className="bg-white rounded-xl p-4 shadow-sm border border-gray-100"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-gray-800">{book.title}</h3>
-                      <p className="text-sm text-gray-500 mt-0.5">
-                        <User className="w-3 h-3 inline mr-1" />
-                        {book.author}
-                      </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
+                {downloadedBooks.map((book) => (
+                  <div
+                    key={book.id}
+                    className="bg-white rounded-xl p-4 shadow-sm border border-gray-100"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-gray-800">{book.title}</h3>
+                        <p className="text-sm text-gray-500 mt-0.5">
+                          <User className="w-3 h-3 inline mr-1" />
+                          {book.author}
+                        </p>
+                      </div>
+                      {book.category && (
+                        <span className="text-xs px-2 py-1 bg-green-100 text-green-600 rounded-full">
+                          {book.category}
+                        </span>
+                      )}
                     </div>
-                    {book.category && (
-                      <span className="text-xs px-2 py-1 bg-green-100 text-green-600 rounded-full">
-                        {book.category}
-                      </span>
+
+                    {book.description && (
+                      <p className="text-sm text-gray-600 mt-2">{book.description}</p>
                     )}
-                  </div>
 
-                  {book.description && (
-                    <p className="text-sm text-gray-600 mt-2">{book.description}</p>
-                  )}
-
-                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
-                    <span className="text-xs text-gray-400">
-                      <Clock className="w-3 h-3 inline mr-1" />
-                      {book.fileSize}
-                    </span>
-                    <button
-                      onClick={() => handleDelete(book.id)}
-                      className="flex items-center gap-1 px-3 py-1.5 text-red-500 text-sm rounded-lg hover:bg-red-50 transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      删除
-                    </button>
+                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
+                      <span className="text-xs text-gray-400">
+                        <Clock className="w-3 h-3 inline mr-1" />
+                        {book.fileSize}
+                      </span>
+                      <button
+                        onClick={() => handleDelete(book.id)}
+                        className="flex items-center gap-1 px-3 py-1.5 text-red-500 text-sm rounded-lg hover:bg-red-50 transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        删除
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))
+                ))}
+              </div>
             ) : (
               <div className="text-center py-12">
                 <HardDrive className="w-12 h-12 text-gray-300 mx-auto mb-3" />

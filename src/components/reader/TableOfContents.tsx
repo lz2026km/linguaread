@@ -1,0 +1,130 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+
+export interface TOCItem {
+  id: string;
+  label: string;
+  level: number;
+}
+
+interface TableOfContentsProps {
+  items: TOCItem[];
+  activeId?: string;
+  onItemClick?: (id: string) => void;
+}
+
+export const TableOfContents: React.FC<TableOfContentsProps> = ({
+  items,
+  activeId,
+  onItemClick,
+}) => {
+  const { t } = useTranslation();
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+      if (window.innerWidth < 768) {
+        setIsCollapsed(true);
+      }
+    };
+
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  const handleItemClick = useCallback((id: string) => {
+    onItemClick?.(id);
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (isMobile) {
+        setIsCollapsed(true);
+      }
+    } else if (isMobile) {
+      setIsCollapsed(true);
+    }
+  }, [isMobile, onItemClick]);
+
+  if (items.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="relative">
+      {/* Toggle Button for Mobile */}
+      <button
+        onClick={() => setIsCollapsed(!isCollapsed)}
+        className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:hidden"
+        aria-expanded={!isCollapsed}
+        aria-label={t('reader.toggleTableOfContents')}
+      >
+        <svg
+          className={`w-4 h-4 transition-transform ${isCollapsed ? '' : 'rotate-90'}`}
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+        </svg>
+        {t('reader.tableOfContents')}
+      </button>
+
+      {/* TOC Content */}
+      <AnimatePresence>
+        {!isCollapsed && (
+          <motion.nav
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className={`${isMobile ? 'absolute top-full left-0 right-0 mt-2 z-20' : ''}`}
+            aria-label={t('reader.tableOfContents')}
+          >
+            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+              {/* Header */}
+              <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+                <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                  {t('reader.tableOfContents')}
+                </h3>
+                <button
+                  onClick={() => setIsCollapsed(true)}
+                  className="p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  aria-label={t('reader.closeTableOfContents')}
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              {/* Items List */}
+              <div className="max-h-96 overflow-y-auto py-2">
+                {items.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => handleItemClick(item.id)}
+                    className={`w-full text-left px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset ${
+                      activeId === item.id
+                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border-l-2 border-blue-500'
+                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750'
+                    }`}
+                    style={{ paddingLeft: `${(item.level - 1) * 16 + 16}px` }}
+                  >
+                    <span className={`${item.level === 1 ? 'font-semibold' : ''}`}>
+                      {item.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+export default TableOfContents;

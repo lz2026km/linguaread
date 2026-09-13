@@ -1,7 +1,7 @@
 import { WordDefinition } from '../types';
 
 const DICTIONARY_API = 'https://api.dictionaryapi.dev/api/v2/entries/en';
-const CN_DICTIONARY_API = 'https://api.myserver.io/dict';
+const CN_DICTIONARY_API = 'https://api.dictionaryapi.dev/api/v2/entries/en';
 
 // 常用单词的中文翻译映射（扩展版 - 约500个高频词）
 const commonWordsCN: Record<string, string> = {
@@ -1153,7 +1153,7 @@ const commonWordsCN: Record<string, string> = {
   'fate': '命运',
   'father': '父亲',
   'fault': '错误',
-  'favor': ' favor',
+  'favor': '偏爱，赞成',
   'favorite': '最喜欢的',
   'fear': '害怕',
   'fearful': '害怕的',

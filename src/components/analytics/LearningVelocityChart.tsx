@@ -1,0 +1,161 @@
+import { useMemo } from 'react';
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  ReferenceLine,
+} from 'recharts';
+
+interface LearningVelocityChartProps {
+  data: Array<{ week: string; wordsPerWeek: number }>;
+}
+
+function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ value: number }>; label?: string }) {
+  if (!active || !payload?.length) return null;
+
+  return (
+    <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-lg dark:border-gray-600 dark:bg-gray-800">
+      <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
+      <p className="text-sm font-bold text-blue-600 dark:text-blue-400">
+        {payload[0].value.toLocaleString()} words/week
+      </p>
+    </div>
+  );
+}
+
+export default function LearningVelocityChart({ data }: LearningVelocityChartProps) {
+  const trendData = useMemo(() => {
+    if (data.length < 2) return data;
+    const windowSize = Math.min(3, data.length);
+    return data.map((point, i) => {
+      const windowStart = Math.max(0, i - windowSize + 1);
+      const windowSlice = data.slice(windowStart, i + 1);
+      const avg = windowSlice.reduce((s, d) => s + d.wordsPerWeek, 0) / windowSlice.length;
+      return { ...point, trend: Math.round(avg) };
+    });
+  }, [data]);
+
+  const stats = useMemo(() => {
+    if (data.length === 0) return { avg: 0, max: 0, total: 0, trend: 'stable' as const };
+    const total = data.reduce((s, d) => s + d.wordsPerWeek, 0);
+    const avg = Math.round(total / data.length);
+    const max = Math.max(...data.map((d) => d.wordsPerWeek));
+    let trend: 'up' | 'down' | 'stable' = 'stable';
+    if (data.length >= 2) {
+      const recent = data.slice(-3);
+      const earlier = data.slice(0, Math.min(3, data.length));
+      const recentAvg = recent.reduce((s, d) => s + d.wordsPerWeek, 0) / recent.length;
+      const earlierAvg = earlier.reduce((s, d) => s + d.wordsPerWeek, 0) / earlier.length;
+      if (recentAvg > earlierAvg * 1.1) trend = 'up';
+      else if (recentAvg < earlierAvg * 0.9) trend = 'down';
+    }
+    return { avg, max, total, trend };
+  }, [data]);
+
+  const domainMax = useMemo(() => {
+    const max = Math.max(...data.map((d) => d.wordsPerWeek), stats.avg);
+    return Math.ceil(max / 10) * 10 + 10;
+  }, [data, stats]);
+
+  const trendArrow = stats.trend === 'up' ? '\u2191' : stats.trend === 'down' ? '\u2193' : '\u2192';
+  const trendColor = stats.trend === 'up' ? 'text-green-600 dark:text-green-400' : stats.trend === 'down' ? 'text-red-500 dark:text-red-400' : 'text-gray-500 dark:text-gray-400';
+
+  return (
+    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+          Learning Velocity
+        </h3>
+        <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+          <span>Avg: <strong className="text-gray-900 dark:text-white">{stats.avg}</strong>/wk</span>
+          <span>Total: <strong className="text-gray-900 dark:text-white">{stats.total.toLocaleString()}</strong></span>
+          <span className={trendColor}>{trendArrow} {stats.trend}</span>
+        </div>
+      </div>
+
+      <div className="h-56">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart
+            data={trendData}
+            margin={{ top: 8, right: 8, bottom: 0, left: -8 }}
+          >
+            <defs>
+              <linearGradient id="velocityGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.02} />
+              </linearGradient>
+              <linearGradient id="trendGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.15} />
+                <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.02} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid
+              strokeDasharray="3 3"
+              stroke="#f0f0f0"
+              className="dark:stroke-gray-700"
+            />
+            <XAxis
+              dataKey="week"
+              tick={{ fontSize: 10, fill: '#9ca3af' }}
+              axisLine={{ stroke: '#e5e7eb' }}
+              tickLine={false}
+            />
+            <YAxis
+              domain={[0, domainMax]}
+              tick={{ fontSize: 10, fill: '#9ca3af' }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <Tooltip content={<CustomTooltip />} />
+            <ReferenceLine
+              y={stats.avg}
+              stroke="#d1d5db"
+              strokeDasharray="4 4"
+              strokeWidth={1}
+              label={{
+                value: `avg ${stats.avg}`,
+                position: 'right',
+                fontSize: 9,
+                fill: '#9ca3af',
+              }}
+            />
+            {data.length >= 2 && (
+              <Area
+                type="monotone"
+                dataKey="trend"
+                stroke="#f59e0b"
+                strokeWidth={1.5}
+                fill="url(#trendGradient)"
+                dot={false}
+              />
+            )}
+            <Area
+              type="monotone"
+              dataKey="wordsPerWeek"
+              stroke="#3b82f6"
+              strokeWidth={2}
+              fill="url(#velocityGradient)"
+              dot={{ r: 3, fill: '#3b82f6', stroke: '#fff', strokeWidth: 1.5 }}
+              activeDot={{ r: 5, fill: '#3b82f6', stroke: '#fff', strokeWidth: 2 }}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className="mt-2 flex items-center justify-center gap-4 text-[10px] text-gray-400 dark:text-gray-500">
+        <span className="flex items-center gap-1">
+          <span className="inline-block h-0.5 w-3 bg-blue-500" />
+          Words per week
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="inline-block h-0.5 w-3 bg-amber-500" />
+          Trend
+        </span>
+      </div>
+    </div>
+  );
+}

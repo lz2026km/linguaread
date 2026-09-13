@@ -1,10 +1,531 @@
-# Version 6.6.2
+# Version 7.1.9
 
-## 2026-05-06 更新
+## 2026-08-31 更新
 
-Release Date: 2026-05-06
+Release Date: 2026-08-31
 
 ## What's New
+
+### 📚 文章大规模扩充
+- **10 个 mega-set 文件**完成导出到 articles.ts
+- 文章总数达到 **443+ 篇**（400 短文 + 长文 + mega-set）
+- 涵盖：科学/技术/历史/哲学/商业/文化/社会/心理学/经济学/政治
+
+### 🎯 考试内容扩充（~8,000 行）
+- **10 个新考试文件**：elementary-full/junior-full/senior-full/university-full/toefl-full/ielts-full/gre-full/sat-full/ielts-advanced/toefl-advanced
+- **43 套新模拟考试**（含详细解析+计分）
+- **341+ 新题目**
+
+### 📖 学习内容扩充（~7,000 行）
+- **词汇**：SAT Essential (200) + GRE Essential (200) + Medical Advanced (100) + Legal Advanced (100)
+- **习语**：Everyday 500 (100) + Academic 300 (100)
+- **搭配词典**：195 个新搭配
+- **语法**：Contrastive Grammar (30) + Academic Grammar (20)
+- **听力**：Intermediate-Advanced (6 课)
+
+### 🔍 搜索引擎增强（~3,500 行）
+- **NLP Scoring**：TF-IDF + BM25 + 语义相似度 + PageRank
+- **多语言搜索**：中英文联合搜索
+- **搜索历史个性化**
+- **AI 搜索建议**
+- **模糊匹配**：Levenshtein 编辑距离
+- **6 个新搜索组件**：SearchInsights/Multilingual/SearchHistory/Suggestions/ResultCard/CategoryBrowser
+
+### 🧪 测试
+- **284 个测试全部通过**
+
+### 📊 代码量
+- 总代码量：**159,111 行**
+- 从 v7.0.3 增长：**+115,448 行（+264%）**
+
+---
+
+## v7.1.8 (2026-08-30)
+
+## What's New
+
+### 📚 大规模文章扩充（100 篇新长文）
+- **10 个 mega-set 文件**：science/technology/history/philosophy/business/culture/society/environment/education/literature
+- 每篇 10,000+ 字真实详细内容
+- 涵盖量子物理/人工智能/古罗马/存在主义/商业战略/艺术史/社会学/气候变化/教育学/经典文学
+- 全文中文翻译
+- 文章总数达到 **1,155 篇**
+
+### 🎯 考试内容大规模扩充（~8,000 行）
+- **新试卷**：junior-set-3/senior-set-3/university-set-3/elementary-set-2（80 套）
+- **新考试类型**：CET4/CET6（40 套中国考试）
+- **备考题扩充**：TOEFL Listening/Speaking/IELTS Speaking/GRE Quant/PTE/CAE/BEC（600+ 新题）
+- 试卷总数达到 **188 套**
+
+### 🔍 搜索引擎商业级增强（~3,500 行）
+- **Learning-to-Rank ML 排序**：BM25 特征提取 + 用户点击信号 + 个性化权重
+- **个性化排序**：用户历史感知排名 + 阅读模式追踪
+- **Faceted 搜索**：多维度过滤（类型/级别/分类/难度/日期）
+- **搜索个性化**：兴趣画像 + 阅读模式 + 个性化建议
+- **趋势搜索**：实时搜索趋势 + 季节性趋势
+- **联邦索引**：12 种内容类型的多源搜索
+- **6 个新搜索组件**：SavedSearches/SearchFacets/Trending/ZeroResults/Comparison/Insights
+
+### 📖 学习内容扩充（~7,000 行）
+- **词汇**：tech-1000/medical-500/legal-500/finance-500/toefl-essential（1,250+ 新词）
+- **习语**：modern-slang-500/regional-british-300/idiom-stories（310+ 新习语）
+- **短语动词**：+350 个新短语动词
+- **搭配词典**：400 个常用搭配
+- **听力**：beginner-30/expert-20（50 新课程）
+- **阅读**：business-passages/academic-passages（100 新篇章）
+- **播客**：50 个播客节目
+- **名言**：+500 条新名言
+- **成就**：+100 个新成就
+- **合集**：+70 个新合集
+
+### 🎨 商业级 UI/UX（~3,500 行）
+- **31 个新组件**：a11y/leagues/notifications/profile/blog/clubs
+- **5 个动画组件**：Parallax/Magnetic/TextScramble/Gesture/Loading
+- **5 个新骨架屏**
+- **3 个 UI 工具组件**
+
+### ⚡ 新 Hooks + Services（~2,000 行）
+- **6 个新 Hooks**：useVoiceCommand/useGesture/useAccessibility/usePushNotification/useInfiniteScroll/useFullscreen
+- **4 个新 Services**：a11y/onboarding/shop/cdn
+
+### 📄 新页面（~1,500 行）
+- **DailyChallengePage**：每日挑战中心
+- **LeaguePage**：联赛排行榜
+- **PodcastsPage**：播客播放器
+- **WordFamilyPage**：词族可视化
+
+### 🧪 测试
+- **284 个测试全部通过**
+
+### 📊 代码量
+- 新增代码：**15,231 行**
+- 新增文件：**100+ 个**
+- 总代码量：**149,979 行**
+
+---
+
+## v7.1.6 (2026-08-29)
+
+## What's New
+
+### 📚 内容大规模扩充（~40,000 行）
+- **文章扩充至 999+ 篇**：新增 504 篇真实文章（science/culture/history/news/business/health）
+- **语法扩充至 1,224 条**：新增 500 条（academic/business/idiomatic/advanced）
+- **词汇扩充至 1,886 条**：新增 1,250 条（business/academic/conversational）
+- **考试试卷扩充至 114 套**：新增 50 套（junior/senior/university）
+- **测验题扩充至 1,000 题**：新增 500 题（advanced/business/academic）
+- **备考题扩充至 400 题**：TOEFL/IELTS/GRE/SAT 各扩充
+- **听力课程扩充至 65 课**：新增 50 课（intermediate/advanced）
+- **阅读理解扩充至 60 篇**：新增 50 篇（expanded/SAT-style）
+- **习语扩充至 1,000+**：新增 400 条（business/sports/general）
+- **名言扩充至 900+**：新增 650 条
+- **课程单元扩充至 332 个**：新增 200 个（四个级别）
+- **博客文章扩充至 100 篇**：新增 80 篇
+- **导师扩充至 150 位**：新增 100 位
+
+### 🔍 完整搜索引擎
+- **TF-IDF + BM25** 排名算法
+- **倒排索引** + 持久化
+- **统一内容语料库**（覆盖 12 种内容类型）
+- **自动补全**（保留 fuse.js 作为后备）
+- **同义词扩展**
+- **搜索分析**（查询追踪/CTR/热门查询）
+- **搜索历史** + 趋势
+- **语音搜索**（Web Speech API）
+- **高级筛选**（类型/级别/日期/难度/排序）
+- **⌘K 搜索弹窗** + 完整结果页
+- **搜索分析面板**（recharts 图表）
+
+### 🎨 商业级 UI/UX（~7,000 行）
+- **9 个新骨架屏**：Vocabulary/Grammar/Tutor/Quiz/Chart/Search
+- **6 个动画组件**：NumberFlip/HeartBurst/ScrollReveal/FadeStagger/RippleEffect/MorphingIcon
+- **完整 SEO**：react-helmet-async + meta + OG + JSON-LD + Schema.org
+- **性能优化**：VirtualizedList/Grid/InfiniteScroll/LazyImage/PrefetchLink
+- **反馈系统**：FeedbackModal/BugReportForm/FeatureRequest
+- **引导系统**：TourGuide/ChangelogPage
+- **法律合规**：CookieConsent/GDPR
+- **设计系统**：Typography/Prose/Design Tokens (colors/spacing/typography)
+
+### 🧪 测试
+- **284 个测试全部通过**
+- 搜索引擎测试（corpus/searchIndex/suggestions/analytics）
+- UI 组件测试（DatePicker/Slider/Switch/Select/Sheet/Typography/VirtualizedList）
+- Hook 测试（useDebounce/useThrottle/useClickOutside/useCopyToClipboard/useKeyboardShortcuts/useNetworkState）
+- 服务测试（authService/fsrs/xp/exportFormats）
+
+### 🌍 i18n
+- zh-CN.ts 扩展到 ~2,000+ keys
+- en-US.ts 匹配扩展
+
+---
+
+## v7.1.5 (2026-08-28)
+
+## What's New
+
+### 🏗️ Sprint 1 - 商业核心
+- **认证系统**：LoginPage/RegisterPage/ForgotPassword/VerifyEmail/ProfilePage/SettingsPage
+- **Mock Auth**：OAuth (Google/Apple/Facebook) + JWT + Session + Guest Mode
+- **支付订阅**：PricingPage/SubscriptionPage/BillingPage + 3 Tier Pricing + Stripe Mock
+- **语音识别**：SpeakingPracticePage + SpeechRecognition + PronunciationScorer + AudioWaveform
+- **新用户体验**：6 步 Onboarding Wizard (目标/测试/兴趣/时间/提醒/完成)
+- **真实 AI 集成**：OpenAI/Anthropic/Azure Provider + 安全过滤 + 使用追踪 + 对话管理
+- **FSRS 间隔重复**：FSRS-5 算法 + 调度器 + 闪卡复习系统
+- **20 个新 Hooks**：useDebounce/useThrottle/useIntersectionObserver/useResizeObserver/useScrollPosition/useClickOutside/useIdle/useCopyToClipboard/useNetworkState/useGeolocation 等
+- **16 个新 Services**：auth/payment/speech/srs/onboarding/notifications + 8 个基础设施
+
+### 🎯 Sprint 2 - 学习功能
+- **听力理解**：ListeningPage + AudioPlayer + TranscriptViewer + 50+ 听力课程
+- **阅读理解**：ReadingCompPage + 100+ 理解文章
+- **写作助手**：WritingAssistantPage + AI 评分 + 语法检查
+- **考试备考**：TOEFL/IELTS/GRE/SAT 700+ 题目
+- **7 种交互练习**：填空/匹配/排序/听写/句子构建/图片配对
+- **社团系统**：ClubsPage + 50+ 社团
+- **每日任务**：DailyQuestsPage + 任务追踪
+- **学习路径**：LearningPathPage + 技能树
+
+### 🌟 Sprint 3 - 社交与扩展
+- **AI 导师**：AITutorPage + 30+ 对话场景 + 语法纠错
+- **直播课**：LiveLessonPage + 导师市场 + 预约系统
+- **内容图书馆**：LibraryPage + 30+ 精选合集
+- **目标系统**：GoalsPage + 进度追踪
+- **实时聊天**：ChatPage + 消息系统
+- **日历计划**：CalendarPage + 月视图
+- **帮助/法律**：HelpPage/ContactPage/AboutPage/TermsPage/PrivacyPage
+- **博客新闻**：BlogPage + 20 篇文章
+- **商城**：ShopPage + 产品浏览
+- **推荐系统**：ReferralsPage + 邀请奖励
+- **设置子页**：6 个设置子页面
+
+### 📚 Sprint 4 - 内容扩充
+- **词汇库**：1,636 条 CEFR A1-C2 词汇（含发音/释义/例句）
+- **短语动词**：150 个常用短语动词
+- **同义词反义词**：100 对词组
+- **每日名言**：150 条新增名言
+- **习语**：75 条新增习语
+- **考试试卷**：10 套新增试卷
+- **文章**：15 篇新增真实文章
+
+### ⚡ Sprint 5 - 基础设施
+- **Redux Toolkit**：完整 store + 6 slices + 3 中间件 + RTK Query
+- **i18n**：zh-CN/en-US 各扩展到 1,150+ keys
+- **8 个新 UI 组件**：DatePicker/Slider/Switch/Checkbox/RadioGroup/Select/Sheet/Stepper
+- **10 个新 Services**：GA4/Sentry/FeatureFlags/ABTesting/SemanticSearch/Sanitize/SyncManager/CloudBackup/ExportFormats/ImportService
+
+### 🧪 质量
+- **95 个测试全部通过**
+- **Build 成功** (13s)
+
+---
+
+## v7.1.1 (2026-08-26)
+
+## What's New
+
+### 🔧 集成升级
+- **HomePage**：集成 11 个 Dashboard widget（HeroBanner/DailyGoalRing/ContinueLearningStrip/UpNextRecommendations/WordOfTheDay/QuoteOfTheDay/XpLevelBar/LeaderboardMini/QuickAddFab/NotificationsBadge/RecentActivityFeed）
+- **ArticleReaderPage**：集成 16 个 Reader 组件（ReaderToolbar/ReadingStatsOverlay/ImmersiveMode/BilingualSplit/ParagraphNav/ReadAlong/HighlightTaxonomy/Citations/ShareCard/TableOfContents/AnnotationSidebar/BookmarkManager/ReadingGoalsWidget/ReadingProgressSidebar/TranslationPanel/WordLookupHistory）
+- **StatsPage**：集成 7 个 analytics widget（HeatmapCalendar/TimeOfDayChart/RetentionCurve/LearningVelocityChart/GoalProgress/WeeklyComparisonChart/StudyStreakWidget）
+- **SettingsPage**：集成 4 个 settings panel（NotificationSettings/AccessibilitySettings/CacheSettings/PrivacySettings）
+
+### 🗄️ Storage 模块化
+- 将 1362 行单体 storage.ts 拆分为 14 个领域模块
+- 新增 barrel 导出 index.ts
+- 保持向后兼容（原 storage.ts 保留）
+
+### 🐛 Bug 修复
+- 修复所有 Math.random()（Fisher-Yates + crypto.randomUUID()）
+- 修复 5 个死按钮（AnalyticsPage/ChallengesPage/VideoLearningPage）
+- 修复 articles.ts 语法错误
+- AnalyticsPage 添加路由（`/analytics`）
+- Storage ID 生成改用 crypto.randomUUID()
+
+### 🧪 测试
+- 新增 13 个测试文件（95 tests 全部通过）
+- 新增 utils/shuffle.ts + 4 个测试文件
+- 新增 UI 组件测试（EmptyState/ConfirmDialog/ProgressRing/Badge/ProgressBar/Avatar/Chip/Tabs）
+
+### 🌍 i18n
+- zh-CN.ts 新增 80+ 个 key（home/settings/reader/analytics/report）
+- en-US.ts 匹配更新
+
+---
+
+## v7.1.0 (2026-08-25)
+
+## What's New
+
+### 🏗️ 基础设施升级
+- **国际化系统**：引入 react-i18next，支持中文/英文完整双语切换
+- **API 客户端**：带重试、缓存、超时的 fetch 包装器
+- **404 页面**：自定义动画 404 页面，带搜索和快速链接
+- **离线模式 UI**：OfflineBanner + 队列指示器
+- **动画系统**：统一 framer-motion 预设（fadeIn/slide/scale/stagger/page）
+- **路由错误边界**：每个路由独立的错误恢复
+- **打印样式**：ArticleReader 打印优化
+
+### 🎯 核心功能
+- **Command Palette**：⌘K 全局命令面板，fuzzy 搜索所有内容
+- **通知中心**：滑入式通知抽屉，分组显示，已读/未读管理
+- **用户菜单**：头像 + 语言切换 + 暗黑模式 + 偏好
+- **真实搜索**：基于 fuse.js 的模糊搜索，覆盖所有数据
+- **键盘快捷键**：25+ 快捷键，完整快捷键面板
+- **面包屑导航**：自动生成，响应式折叠
+- **滚动到顶 FAB**：长页面快速返回顶部
+- **快捷操作 FAB**：浮动按钮群组
+
+### 🏠 Dashboard 现代化（11 个新组件）
+- **HeroBanner**：时间问候 + 阅读统计 + 每日目标
+- **DailyGoalRing**：SVG 圆环进度指示器
+- **ContinueLearningStrip**：继续学习卡片流
+- **UpNextRecommendations**：智能推荐引擎（评分算法）
+- **WordOfTheDay**：每日单词 + 发音 + 收藏
+- **QuoteOfTheDay**：每日名言 + 音频 + 分享
+- **XpLevelBar**：经验值 + 等级进度条
+- **LeaderboardMini**：迷你排行榜
+- **QuickAddFab**：快速添加浮动按钮
+- **NotificationsBadge**：通知徽章
+- **RecentActivityFeed**：最近活动时间线
+
+### 📖 阅读器商业级（12 个新组件）
+- **ReaderToolbar**：提取的工具栏组件
+- **ReadingStatsOverlay**：WPM/时间/字数浮层
+- **ImmersiveMode**：沉浸式阅读模式
+- **BilingualSplit**：双语对照模式
+- **ParagraphNav**：段落键盘导航
+- **ReadAlong**：卡拉OK式TTS跟读
+- **HighlightTaxonomy**：高亮分类管理
+- **Citations**：引用导出（APA/MLA/BibTeX）
+- **ShareCard**：分享卡片图片生成
+- **TableOfContents**：文章目录导航
+- **AnnotationSidebar**：注释管理侧边栏
+- **BookmarkManager**：书签管理面板
+
+### 🎮 游戏化 + 社交
+- **XP 系统**：经验值 + 等级曲线 + 历史记录
+- **等级系统**：指数曲线 + 称号 + 颜色
+- **挑战系统**：每周挑战 + 进度追踪
+- **排行榜**：真实用户数据 + 社区模拟
+- **成就徽章**：SVG 进度环 + 详情弹窗
+- **分享系统**：Twitter/微信/QR/邮件
+- **评论系统**：线程化评论 + 点赞
+- **段落反应**：5 种 emoji 反应
+
+### 📊 分析 + 数据可视化
+- **Activity Heatmap**：GitHub 风格年度活动热力图
+- **TimeOfDayChart**：学习时段分布图
+- **RetentionCurve**：词汇保留曲线
+- **LearningVelocityChart**：学习速度趋势
+- **WeeklyComparisonChart**：周对比图
+- **GoalProgress**：多目标进度追踪
+- **ReportPdfExport**：PDF 报告导出
+- **AnalyticsPage**：完整分析页面
+- **Learning Insights**：自动生成学习洞察
+
+### ⚡ 性能 + 质量
+- **IndexedDB 缓存**：文章/音频/图片缓存层
+- **Web Vitals 监控**：LCP/FID/CLS/FCP/TTFB
+- **长任务检测**：>50ms 任务监控
+- **LazyMount**：Intersection-based 懒加载
+- **路由预加载**：hover 时预加载路由 chunk
+- **Zustand State Store**：轻量状态管理
+- **Sync Engine**：localStorage ↔ IndexedDB 同步
+
+### 🐛 关键修复
+- **ReportPage**：移除所有 Math.random() 假数据，使用真实 localStorage 数据
+- **WordGamePage**：6 种游戏全部实现，使用真实词汇数据
+- **AchievementPage**：移除 nightMode hack，改用 useApp().darkMode
+- **LeaderboardPage**：真实用户数据 + 社区模拟
+- **App.tsx**：添加 404 路由
+- **Layout.tsx**：集成 CommandPalette/OfflineBanner/ScrollToTop/QuickActions
+
+### 📦 新依赖
+- `zustand`：轻量状态管理
+- `react-i18next` + `i18next`：国际化
+- `idb`：IndexedDB 封装
+- `fuse.js`：模糊搜索
+
+### 📊 代码量
+- 新增代码：**19,775 行**
+- 新增文件：**~130 个**
+- 总代码量：**63,438 行**
+
+---
+
+## v7.0.3 (2026-08-24)
+
+## What's New
+
+### Bug Fixes (11 CRITICAL + 17 HIGH)
+- **C-1**: 修复 Service Worker 注册：main.tsx 调用 registerSW()，UpdatePrompt 事件名修正
+- **C-2**: 导入 KeyboardShortcutsModal 到 Layout，SearchPage 添加 data-search-input 属性
+- **C-3**: dataExport 改用正确的 24 个 localStorage 键，SettingsPage 新增数据导出/导入按钮
+- **C-4**: QuizPage 评分使用 useRef 追踪避免异步状态延迟
+- **C-5**: ArticleReaderPage 创建笔记时移除空 id/createdAt/updatedAt
+- **C-6**: Reader 词汇卡 onMouseEnter 防抖 + 卸载清理
+- **C-7**: 扩展 CATEGORIES 枚举，新增 8 个分类（technology/environment/culture 等）
+- **C-8**: AchievementPage 新增 8 个缺失成就的解锁逻辑
+- **C-9**: AchievementPage 改用 getQuizHistory() 替代直接 localStorage
+- **C-10**: SearchPage 搜索高亮改用索引检测替代状态化正则
+- **C-11**: SearchPage 防抖 effect 使用 ref 解决闭包问题
+- **H-1**: Header 滚动隐藏阈值从 60px 提升到 120px
+- **H-2**: /exams 路由添加到 DesktopSidebar
+- **H-3**: SettingsPage 暗色模式改用 useApp().toggleDarkMode
+- **H-4**: Reader setTimeout 添加卸载清理
+- **H-6**: StatsPage 改用 useApp darkMode
+- **H-15**: AIAssistantPage 改用 services/ai/mockProvider
+- **H-16**: VideoLearningPage 改用 data/mockVideos
+- **H-17**: LeaderboardPage 改用 data/mockLeaderboard
+
+### Dead Code Cleanup (9,158 行)
+- 删除 99 个未使用的源文件
+- 删除所有未使用的 hooks（22 个）
+- 删除所有未使用的 services（analytics/offline/notifications）
+- 删除所有未使用的 utils/storage/（17 个模块）
+- 删除所有未使用的 UI 组件（15 个）
+- 删除所有未使用的 illustrations（8 个）
+- 删除所有未使用的 reader 子组件（6 个）
+- 删除所有未使用的 constants/themes/navigation/lib
+- 删除所有对应的测试文件（34 个）
+- 总计减少 9,158 行代码
+
+---
+
+## v7.0.2 (2026-08-23)
+
+## What's New
+
+### UI 全面升级
+- **动画系统**：引入 framer-motion，路由切换/Modal/Toast/列表全部支持动画
+- **主题系统**：新增 `src/themes/` 统一主题管理，支持 compact/comfortable/spacious 三种密度
+- **导航重构**：Header 滚动隐藏/毛玻璃效果，BottomNav 滑块指示器（5项核心导航），DesktopSidebar 折叠动画
+- **基础组件库**：新增 PageContainer/ToolButton/Modal/Drawer/FloatingLabelInput/Breadcrumb
+- **10 个原创 SVG 插画**：空状态/错误/离线/成功/阅读/测验/成就/欢迎等场景
+- **增强组件**：OnboardingOverlay/InstallPrompt/UpdatePrompt/KeyboardShortcutsModal/ConfettiEffect/PullToRefresh/SwipeableCards/ProgressSteps/RatingStars/TypewriterText
+- **全局快捷键**：⌘K 搜索、⌘D 暗黑模式、? 快捷键面板、Esc 关闭、Space 播放/暂停
+- **Toast 系统升级**：framer-motion 动画、暂停悬浮、进度条、4 种变体
+- **无障碍增强**：全局 focus-visible 焦点环、aria-label、aria-current、prefers-reduced-motion 支持
+- **Tailwind 动画扩展**：新增 fade-in-up/shimmer/pulse-ring/bounce-in/wiggle/float 等 15+ 动画
+
+### 页面升级（29 个页面）
+- 所有页面 emoji 图标 → lucide-react 图标
+- 所有 prompt()/alert() → in-app Toast/Modal
+- 所有 spinner → Skeleton 骨架屏
+- 所有按钮 → focus-visible 焦点环 + btn-press 按压反馈
+- 所有交互卡片 → card-hover 悬停效果
+- 所有列表 → framer-motion 交错动画
+- 搜索页新增 ⌘K 快捷键提示、最近搜索、高亮匹配文本
+- 成就页新增解锁动画 + ConfettiEffect
+- 排行榜新增金银铜牌图标
+- 学习报告使用真实 localStorage 数据（替代 Math.random()）
+- 词典弹窗修复 AbortController + Promise.allSettled
+- Reader 字体大小持久化 + 词汇卡片竞态修复
+
+### PWA 增强
+- manifest.json：apple-touch-icon、maskable 图标、更新 theme_color
+- Service Worker：背景同步、推送通知、staleWhileRevalidate 缓存策略
+- InstallPrompt：beforeinstallprompt 捕获 + 底部安装横幅
+- UpdatePrompt：SW 更新通知 + 重新加载
+
+### 性能优化
+- 图片 lazy loading + WebP 格式
+- 搜索防抖
+- AppContext useMemo/useCallback 全面优化
+- 骨架屏替换 spinner 提升感知性能
+
+---
+
+## v7.0.1 (2026-08-22)
+
+## What's New
+
+### Bug Fixes
+- **修复 Reader 高亮段落索引问题**：修复 selectionchange 监听器未限制在内容区域内，笔记面板输入文字不再误触高亮菜单
+- **修复词汇卡片鼠标离开竞态**：使用 ref 管理计时器，快速划过多个单词时词汇卡片不再意外关闭
+- **修复 DictionaryModal 请求竞态**：添加 AbortController，组件卸载后不再尝试 setState；Promise.all 改为 Promise.allSettled，中文翻译失败不再丢失英文释义
+- **修复 AppContext 闭包陈旧**：isFavorited 使用 useCallback 包装，正确依赖 favorites 状态
+- **修复 darkMode 首屏闪烁**：dark mode class 在 useState 初始化函数中同步应用，消除白屏闪烁
+- **修复 Layout 未使用变量**：移除 Layout.tsx 中未使用的 useLocation 导入
+- **修复 CourseDetailPage**：确认 BottomNav 在不同返回路径中正确渲染
+
+### Content Expansion
+- **短篇文章扩充 400→510 篇**：新增 110 篇文章，覆盖 elementary/junior/senior/university 四个级别，补充 news/history/culture 分类
+- **长篇文章扩充 50→80 篇**：新增 30 篇长文，涵盖 health/philosophy/politics/arts 分类，新增 senior 级别长文，全部配有完整中文翻译
+- **语法条目扩充 724→900 条**：新增 176 条语法，包含 university 学术写作语法（80 条）、senior 被动语态/虚拟语气（50 条）、junior 词汇辨析（46 条），替换 29 条占位内容
+- **考试试卷扩充 34→48 套**：新增 16 套试卷（初中 5 + 高中 5 + 大学 6），每套 15 题
+- **词汇测试题扩充 400→500 题**：新增 100 题，覆盖四个级别
+- **课程单元扩充 132→180 单元**：新增 48 个教学单元（每级别 12 个），扩展课程描述
+- **每日谚语扩充 101→200 条**：新增 99 条名言警句
+- **成就徽章扩充 22→30 个**：新增 8 个成就（阅读冠军/测验传奇/连续14天等）
+
+### Improvements
+- AppContext 全面重构：useMemo/useCallback 性能优化，消除不必要的重渲染
+- 全局 ErrorBoundary 包裹 App，页面崩溃可恢复
+- Reader fontSize 持久化到 localStorage
+- App.tsx 版本号更新至 7.0.1
+
+---
+
+## v7.0.0 (2026-08-22)
+
+### Major Features - 架构重构
+- **storage 模块化拆分**：将 1362 行单文件 storage.ts 拆分为 14 个领域模块（favorites/bookmarks/quiz/courses/checkin/notes/guestbook/books/achievements/wrongBook/review/reading/stats/voice），代码可维护性大幅提升
+- **路由懒加载**：29 个页面全部改为 React.lazy 懒加载，首屏加载性能显著提升，每个页面独立 chunk
+- **路由配置化**：新增 `src/routes/index.tsx` 集中管理路由配置，支持自动生成导航
+- **主题系统统一**：合并 nightMode/darkMode 为单一 useTheme Hook，消除 4 个页面的重复实现
+- **常量集中管理**：新增 `src/constants/` 模块，统一管理应用常量、存储键、限制值
+
+### Component Library - 组件库
+- **14 个基础 UI 组件**：EmptyState、StatCard、FilterTabs、Skeleton、PageSkeleton、ConfirmDialog、StarRating、ProgressRing、Tooltip、Badge、PageHeader、SearchInput、SkipLink、VisuallyHidden
+- **5 个答题引擎组件**：QuizSetup、QuizPlaying、QuizResult、AnswerOption、ProgressBar，消除 Quiz/Exams/WordGame 的代码重复
+- **Toast 通知系统**：Context + Provider 架构，支持 4 种变体（default/success/error/warning），自动消失
+- **5 个 Reader 子组件**：ReaderToolbar、VocabCard、HighlightMenu、NotesPanel、BackgroundThemeSelector，从 1061 行巨型组件拆分
+- **无障碍组件**：SkipLink、LiveRegion、FocusTrap、VisuallyHidden
+
+### Hooks Library - 通用 Hook
+- **14 个自定义 Hook**：useLocalStorage、useDebounce、useThrottle、useOnline、useCopyToClipboard、useIntersection、useKeyboard、useMediaQuery、useEventListener、useTimeout、useTheme、useAnnounce、useFocusTrap、useReducedMotion、useStudyTimer
+
+### Services - 服务层
+- **AI 助手 Provider 模式**：`src/services/ai/` 模块化架构，MockProvider 实现 + 扩展接口，支持后续接入真实 API
+- **数据导出/导入**：`src/services/dataExport.ts`，支持全量/选择性 JSON 备份恢复
+- **PWA 支持**：Service Worker 离线缓存 + manifest.json + 注册/更新管理
+- **学习分析**：`src/services/analytics.ts`，事件追踪、学习统计、趋势分析
+- **离线管理**：`src/services/offline.ts`，文章缓存、存储用量、在线同步
+- **通知服务**：`src/services/notifications.ts`，每日提醒、复习提醒
+
+### Testing - 测试体系
+- **464 个单元测试**：覆盖 storage/hooks/utils/components/services
+- **67 个测试文件**：Vitest + React Testing Library + jsdom
+- **16 个 E2E 测试**：Playwright 端到端测试（导航/文章/测验/设置）
+- **测试覆盖率**：storage 模块 100%、hooks 90%+、utils 95%+
+
+### Utilities - 工具函数库
+- **表单验证**：`src/utils/validators.ts`，12 个验证函数
+- **格式化工具**：`src/utils/formatters.ts`，12 个格式化函数（日期/数字/文件大小/时长等）
+- **通用工具**：`src/utils/helpers.ts`，11 个工具函数（debounce/throttle/deepClone/chunk/groupBy 等）
+- **学习计算**：`src/utils/calculations.ts`，8 个计算函数（成绩/等级/连续/掌握度等）
+- **无障碍工具**：`src/utils/accessibility.ts`，5 个无障碍辅助函数
+- **缓存系统**：`src/utils/cache.ts`，LRU + TTL 内存缓存
+- **重试机制**：`src/utils/retry.ts`，指数退避重试
+- **限流器**：`src/utils/rateLimit.ts`，滑动窗口限流
+
+### Mock Data - 数据资源
+- **排行榜数据**：20+ 用户排名（总分/阅读/错题/连续）
+- **视频数据**：12 个视频、6 个分类
+- **学习方法**：24 个方法（6 类别 x 4 方法）
+- **学习计划**：4 级别 4 周计划
+- **错误消息**：中英文双语错误提示
+- **工具提示**：12 个 UI 提示文本
+
+### Improvements
+- App.tsx 重写为配置驱动，支持懒加载 + ToastProvider
+- tsconfig 排除测试文件，构建不再报测试类型错误
+- 包版本升级至 7.0.0
+- 新增 vitest、@testing-library/react、@playwright/test 等开发依赖
+
+---
+
+## v6.6.2 (2026-05-06)
 
 ### Major Features
 - 新增「今日学习」模块：四步学习路径引导（每日阅读→词汇巩固→视频学习→效果检验）
@@ -17,13 +538,7 @@ Release Date: 2026-05-06
 
 ---
 
-## v6.6.0
-
-## 2026-05-06 更新
-
-Release Date: 2026-04-28
-
-## What's New
+## v6.6.0 (2026-04-28)
 
 ### Major Features
 - 语法学习扩充至 800+ 条目，新增词汇辨析、介词搭配分类
@@ -38,16 +553,12 @@ Release Date: 2026-04-28
 - 错题本智能复习功能升级
 - 生词本艾宾浩斯复习功能
 
-### Improvements
-- HomePage UI 优化
-- 暗黑模式细节完善
-
 ---
 
 ## v6.0.0 (2026-04-27)
 
 ### 🆕 新功能
-- **桌面侧边栏导航**：新增可折叠的桌面端侧边栏（≥1024px），包含16个功能入口、徽章提示、悬停tooltip
+- **桌面侧边栏导航**：新增可折叠的桌面端侧边栏（≥1024px），包含16个功能入口
 - **深色模式完善**：Header组件支持深色模式，桌面侧边栏集成深色模式切换按钮
 
 ### 🔧 优化

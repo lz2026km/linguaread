@@ -1,0 +1,164 @@
+import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Sparkles, Clock, BookOpen, ArrowRight, Info } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { Article, Level } from '../../types';
+import { getRecommendations, RecommendationResult } from '../../services/recommendation';
+import { articles } from '../../data/articles';
+import { safeGet } from '../../utils/storage';
+
+const LEVEL_MAP: Record<Level, string> = {
+  elementary: 'elementary',
+  junior: 'junior',
+  senior: 'senior',
+  university: 'university',
+};
+
+const LEVEL_COLORS: Record<string, string> = {
+  elementary: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+  junior: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  senior: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
+  university: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+};
+
+const LEVEL_LABELS: Record<string, string> = {
+  elementary: '小学',
+  junior: '初中',
+  senior: '高中',
+  university: '大学',
+};
+
+const CATEGORY_ICONS: Record<string, string> = {
+  literature: '馃摉',
+  news: '馃摪',
+  science: '馃敩',
+  essay: '鉁嶏笍',
+  technology: '馃捇',
+  environment: '馃實',
+  culture: '馃幁',
+  education: '馃帗',
+  economy: '馃搱',
+  society: '馃懃',
+  history: '馃摐',
+  health: '馃彞',
+};
+
+const UpNextRecommendations: React.FC = () => {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const { darkMode, selectedLevel, favoriteArticles, quizHistory } = useApp();
+  const lang = i18n.language;
+
+  const readingHistory = useMemo(() => {
+    return safeGet<string[]>('linguaread_reading_history', []);
+  }, []);
+
+  const recommendations = useMemo(() => {
+    const allArticles = (articles || []) as Article[];
+    if (allArticles.length === 0) return [];
+
+    const favIds = favoriteArticles.map(f => f.articleId);
+    const input = {
+      articles: allArticles,
+      readingHistory,
+      favorites: favIds,
+      level: LEVEL_MAP[selectedLevel] || selectedLevel,
+    };
+
+    return getRecommendations(input, 6);
+  }, [readingHistory, favoriteArticles, selectedLevel]);
+
+  const handleArticleClick = (articleId: string) => {
+    navigate(`/articles/${articleId}`);
+  };
+
+  if (recommendations.length === 0) {
+    return null;
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.3 }}
+    >
+      <div className="flex items-center gap-2 mb-3 px-1">
+        <Sparkles className={`w-5 h-5 ${darkMode ? 'text-yellow-400' : 'text-yellow-500'}`} />
+        <h2 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+          {t('home.upNext')}
+        </h2>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {recommendations.map((rec, idx) => (
+          <motion.div
+            key={rec.article.id}
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 + idx * 0.08, duration: 0.4 }}
+            className={`group relative rounded-xl overflow-hidden border transition-all hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer ${
+              darkMode
+                ? 'bg-gray-800 border-gray-700 hover:border-indigo-500/50'
+                : 'bg-white border-gray-100 hover:border-indigo-200'
+            }`}
+            onClick={() => handleArticleClick(rec.article.id)}
+          >
+            <div className="p-4">
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-lg">{CATEGORY_ICONS[rec.article.category] || '馃摑'}</span>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${LEVEL_COLORS[rec.article.level] || LEVEL_COLORS.junior}`}>
+                    {LEVEL_LABELS[rec.article.level] || rec.article.level}
+                  </span>
+                </div>
+                <div className="relative group/tooltip">
+                  <Info className={`w-3.5 h-3.5 cursor-help ${darkMode ? 'text-gray-500' : 'text-gray-400'}`} />
+                  <div className={`absolute right-0 top-full mt-1 w-48 px-2.5 py-1.5 rounded-lg text-xs pointer-events-none opacity-0 group-hover/tooltip:opacity-100 transition-opacity z-10 ${
+                    darkMode ? 'bg-gray-700 text-gray-200' : 'bg-gray-800 text-white'
+                  }`}>
+                    {rec.reason}
+                  </div>
+                </div>
+              </div>
+
+              <h3 className={`text-sm font-bold line-clamp-2 mb-1.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors ${
+                darkMode ? 'text-gray-100' : 'text-gray-800'
+              }`}>
+                {lang === 'zh-CN' ? rec.article.titleZh : rec.article.title}
+              </h3>
+
+              <p className={`text-xs line-clamp-2 mb-3 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                {lang === 'zh-CN'
+                  ? rec.article.contentZh.slice(0, 80) + '...'
+                  : rec.article.contentEn.slice(0, 80) + '...'}
+              </p>
+
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <span className={`text-xs flex items-center gap-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <BookOpen className="w-3 h-3" />
+                    {rec.article.wordCount} {lang === 'zh-CN' ? '词' : 'words'}
+                  </span>
+                  <span className={`text-xs flex items-center gap-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <Clock className="w-3 h-3" />
+                    {Math.ceil(rec.article.wordCount / 200)}m
+                  </span>
+                </div>
+                <ArrowRight className={`w-4 h-4 transition-transform group-hover:translate-x-1 ${
+                  darkMode ? 'text-gray-500 group-hover:text-indigo-400' : 'text-gray-400 group-hover:text-indigo-600'
+                }`} />
+              </div>
+            </div>
+
+            <div className={`h-0.5 bg-gradient-to-r from-indigo-500 to-purple-500 transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300`} />
+          </motion.div>
+        ))}
+      </div>
+    </motion.div>
+  );
+};
+
+export default UpNextRecommendations;
+

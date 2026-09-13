@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Calendar, TrendingUp, TrendingDown, Copy, Check, FileText, Clock, BookOpen, PenTool, Award } from 'lucide-react';
 import Header from '../components/Header';
 import BottomNav from '../components/BottomNav';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { getQuizHistory, getReadingTime, formatReadingTime, getCheckInRecords } from '../utils/storage';
 import { LineChart, Line, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
@@ -156,9 +156,9 @@ const ReportPage: React.FC = () => {
       '📈 学习数据概览',
       `⏱️ 总阅读时长：${formatReadingTime(reportData.totalReadingTime)}`,
       `📖 阅读文章数：${reportData.articlesRead}篇`,
-      `✏️ 完成测验数：${reportData.quizCompleted}次`,
+      `✅ 完成测试数：${reportData.quizCompleted}次`,
       `🎯 正确率：${reportData.correctRate}%`,
-      `📝 新学单词：${reportData.newWords}个`,
+      `📕 新学单词：${reportData.newWords}个`,
       `✅ 打卡天数：${reportData.checkInDays}天`,
       '',
       '📊 较上期变化',
@@ -221,7 +221,7 @@ const ReportPage: React.FC = () => {
     </div>
   );
 
-  // 自定义Tooltip样式
+  // 自定义tooltip样式
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
@@ -242,7 +242,7 @@ const ReportPage: React.FC = () => {
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gradient-to-b from-indigo-50/50 to-white'}`}>
       <Header showBack title="学习报告" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 标题 */}
         <div className="text-center mb-6">
           <div className="flex items-center justify-center gap-2 mb-2">
@@ -284,7 +284,7 @@ const ReportPage: React.FC = () => {
         </div>
 
         {/* 统计数据卡片 */}
-        <div className="grid grid-cols-2 gap-3 mb-6">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 xl:gap-4 mb-6">
           <StatCard
             icon={Clock}
             label="总阅读时长"
@@ -302,7 +302,7 @@ const ReportPage: React.FC = () => {
           />
           <StatCard
             icon={PenTool}
-            label="完成测验"
+            label="完成测试"
             value={reportData.quizCompleted}
             unit="次"
           />
@@ -367,7 +367,7 @@ const ReportPage: React.FC = () => {
                   tick={{ fill: darkMode ? '#9ca3af' : '#6b7280', fontSize: 10 }}
                 />
                 <Radar 
-                  name="掌握度" 
+                  name="掌握度"
                   dataKey="score" 
                   stroke="#6366f1" 
                   fill="#6366f1" 
@@ -419,7 +419,7 @@ const ReportPage: React.FC = () => {
         <div className="grid grid-cols-2 gap-3 mb-6">
           <div className={`rounded-xl p-4 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-2xl">📝</span>
+              <span className="text-2xl">📕</span>
               <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>新学单词</p>
             </div>
             <p className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>{reportData.newWords}</p>

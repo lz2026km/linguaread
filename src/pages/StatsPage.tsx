@@ -111,7 +111,9 @@ const StatsPage: React.FC = () => {
     <div className={`min-h-screen ${nightMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header showBack title="学习统计" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto space-y-4">
+      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto space-y-4">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 xl:gap-6 items-start">
+          <div className="space-y-4">
         {/* 打卡卡片 */}
         <section className={`rounded-2xl p-5 shadow-sm border ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
           <div className="flex items-center justify-between mb-4">
@@ -202,7 +204,9 @@ const StatsPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 本周热力图 */}
+          </div>
+
+          {/* 本周热力图 */}
         <section className={`rounded-2xl p-5 shadow-sm border ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
@@ -264,13 +268,15 @@ const StatsPage: React.FC = () => {
           </div>
         </section>
 
+        </div>
+
         {/* 最近解锁成就 */}
         {recentAchievements.length > 0 && (
           <section className={`rounded-2xl p-5 shadow-sm border ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <h2 className={`font-semibold mb-3 ${nightMode ? 'text-white' : 'text-gray-800'}`}>
               🏆 最近解锁
             </h2>
-            <div className="space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 xl:gap-3">
               {recentAchievements.map(achievement => achievement && (
                 <div key={achievement.id} className={`flex items-center gap-3 p-3 rounded-xl ${nightMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
                   <span className="text-2xl">{achievement.icon}</span>

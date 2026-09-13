@@ -30,25 +30,37 @@ interface BackgroundTheme {
 }
 
 const backgroundThemes: BackgroundTheme[] = [
-  { id: 'default', name: '默认白', bgClass: 'bg-white', textClass: 'text-gray-800' },
-  { id: 'warm', name: '温暖米', bgClass: 'bg-amber-50', textClass: 'text-amber-900' },
-  { id: 'cool', name: '清爽蓝', bgClass: 'bg-blue-50', textClass: 'text-blue-900' },
-  { id: 'nature', name: '自然绿', bgClass: 'bg-green-50', textClass: 'text-green-900' },
-  { id: 'elegant', name: '优雅紫', bgClass: 'bg-purple-50', textClass: 'text-purple-900' },
-  { id: 'luxury', name: '华丽金', bgClass: 'bg-yellow-50', textClass: 'text-yellow-900' },
+  { id: 'default', name: '默认', bgClass: 'bg-white', textClass: 'text-gray-800' },
+  { id: 'warm', name: '温暖', bgClass: 'bg-amber-50', textClass: 'text-amber-900' },
+  { id: 'cool', name: '清爽', bgClass: 'bg-blue-50', textClass: 'text-blue-900' },
+  { id: 'nature', name: '自然', bgClass: 'bg-green-50', textClass: 'text-green-900' },
+  { id: 'elegant', name: '优雅', bgClass: 'bg-purple-50', textClass: 'text-purple-900' },
+  { id: 'luxury', name: '华丽', bgClass: 'bg-yellow-50', textClass: 'text-yellow-900' },
   { id: 'dark', name: '夜间模式', bgClass: 'bg-gray-900', textClass: 'text-gray-100' },
-  { id: 'sepia', name: '护眼褐', bgClass: 'bg-[#f5ecd7]', textClass: 'text-[#5c4b37]' },
+  { id: 'sepia', name: '护眼', bgClass: 'bg-[#f5ecd7]', textClass: 'text-[#5c4b37]' },
 ];
 
 interface ReaderProps {
   article: Article;
   onWordClick: (word: string, sentence: string) => void;
+  fontSize?: number;
+  fontFamily?: string;
+  backgroundTheme?: string;
+  onBackgroundThemeChange?: (theme: string) => void;
 }
 
-const Reader: React.FC<ReaderProps> = ({ article, onWordClick }) => {
+const Reader: React.FC<ReaderProps> = ({
+  article,
+  onWordClick,
+  fontSize: fontSizeProp,
+  fontFamily: fontFamilyProp,
+  backgroundTheme: backgroundThemeProp,
+  onBackgroundThemeChange,
+}) => {
   const [showTranslation, setShowTranslation] = useState(true);
-  const [fontSize, setFontSize] = useState(18);
+  const [fontSize, setFontSize] = useState(fontSizeProp ?? 18);
   const [fontFamily, setFontFamily] = useState(() => {
+    if (fontFamilyProp) return fontFamilyProp;
     const saved = localStorage.getItem('linguaread_font_family');
     return saved || 'serif';
   });
@@ -57,6 +69,7 @@ const Reader: React.FC<ReaderProps> = ({ article, onWordClick }) => {
     return saved ? JSON.parse(saved) : false;
   });
   const [backgroundTheme, setBackgroundTheme] = useState(() => {
+    if (backgroundThemeProp) return backgroundThemeProp;
     const saved = localStorage.getItem('linguaread_background_theme');
     return saved || 'default';
   });
@@ -108,6 +121,27 @@ const Reader: React.FC<ReaderProps> = ({ article, onWordClick }) => {
       window.removeEventListener('nightModeChange', handleNightModeChange as EventListener);
     };
   }, []);
+
+  // 同步外部传入的字体大小
+  useEffect(() => {
+    if (fontSizeProp !== undefined) {
+      setFontSize(fontSizeProp);
+    }
+  }, [fontSizeProp]);
+
+  // 同步外部传入的字体
+  useEffect(() => {
+    if (fontFamilyProp !== undefined) {
+      setFontFamily(fontFamilyProp);
+    }
+  }, [fontFamilyProp]);
+
+  // 同步外部传入的背景主题
+  useEffect(() => {
+    if (backgroundThemeProp !== undefined) {
+      setBackgroundTheme(backgroundThemeProp);
+    }
+  }, [backgroundThemeProp]);
 
   // 保存字体设置
   useEffect(() => {
@@ -667,6 +701,7 @@ const Reader: React.FC<ReaderProps> = ({ article, onWordClick }) => {
                       key={theme.id}
                       onClick={() => {
                         setBackgroundTheme(theme.id);
+                        onBackgroundThemeChange?.(theme.id);
                         setShowBgMenu(false);
                       }}
                       className={`w-8 h-8 rounded-lg border-2 transition-all ${

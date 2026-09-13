@@ -1,7 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Bot, User, BookOpen, Lightbulb, RefreshCw, Copy, Check, X, Volume2, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Send, Bot, User, BookOpen, Lightbulb, RefreshCw, Copy, Check, Volume2, Sparkles, Brain, BarChart3, BookMarked } from 'lucide-react';
 import Header from '../components/Header';
 import BottomNav from '../components/BottomNav';
+import TypewriterText from '../components/ui/TypewriterText';
+import { createAIProvider } from '../services/ai';
+import { getMasteryReport } from '../services/ai/adaptiveEngine';
+import { getAvailableStories, type StoryTemplate } from '../services/ai/storyGenerator';
+import { getUsageStats, trackUsage, type UsageStats } from '../services/ai/usageTracker';
+
+const aiProvider = createAIProvider({ type: 'mock' });
 
 interface Message {
   id: string;
@@ -17,79 +25,106 @@ const aiPrompts = [
   { id: 4, text: '解释这个短语', icon: BookOpen },
 ];
 
-// 模拟AI响应（实际项目中需要接入真实AI API）
-const generateAIResponse = (userInput: string): string => {
-  const lowerInput = userInput.toLowerCase();
+function getRecommendedDifficulty(report: { overallMastery: number; learningVelocity: number }): number {
+  const adjustment = report.learningVelocity > 1.2 ? 1 : report.learningVelocity < 0.8 ? -1 : 0;
+  return Math.max(1, Math.min(10, Math.round(report.overallMastery * 10 + adjustment)));
+}
 
-  if (lowerInput.includes('语法') || lowerInput.includes('grammar')) {
-    return `当然可以！请告诉我您想了解的语法问题。\n\n常见的英语语法包括：\n\n1. **时态** - 描述动作发生的时间\n   - 一般现在时：I eat breakfast every morning.\n   - 现在进行时：I am eating breakfast now.\n   - 一般过去时：I ate breakfast yesterday.\n\n2. **从句** - 包含主语和谓语的句子\n   - 名词性从句：What you said is interesting.\n   - 定语从句：The book that I bought is interesting.\n   - 状语从句：I will call you when I arrive.\n\n3. **虚拟语气** - 表示假设或愿望\n   - If I were you, I would go. (与现在事实相反)\n   - If I had studied harder, I would have passed. (与过去事实相反)\n\n请具体说明您想了解哪个语法点？`;
-  }
+function getDifficultyLabel(level: number): string {
+  if (level <= 3) return '入门';
+  if (level <= 6) return '进阶';
+  if (level <= 8) return '挑战';
+  return '精通';
+}
 
-  if (lowerInput.includes('口语') || lowerInput.includes('speak')) {
-    return `提高英语口语的有效方法：\n\n🎯 **每天练习**\n- 每天至少说英语 30 分钟\n- 可以跟读英语视频或音频\n\n🗣️ **影子跟读法 (Shadowing)**\n- 播放英语材料，延迟 1-2 秒后跟读\n- 注意模仿语调、停顿和发音\n\n💬 **语言交换**\n- 使用 HelloTalk、Tandem 等 APP 找语言伙伴\n- 每周至少进行 2-3 次实际对话练习\n\n📺 **沉浸式学习**\n- 看美剧/英剧时跟读台词\n- 尝试用英语描述日常生活\n\n🎤 **录音自评**\n- 录下自己的发音，对比原声\n- 找出需要改进的地方\n\n坚持就是胜利！加油！ 💪`;
-  }
-
-  if (lowerInput.includes('学习') || lowerInput.includes('方法') || lowerInput.includes('method')) {
-    return `高效的英语学习方法推荐：\n\n📚 **输入为主**\n- 每天阅读 30 分钟英文文章\n- 看 YouTube 视频学习地道表达\n\n✍️ **输出为辅**\n- 每天用英语写日记（哪怕只有 3 句）\n- 尝试翻译简单句子\n\n🎯 **针对性训练**\n- 听力：每天 listen to English podcasts\n- 口语：跟读 + 语言交换\n- 阅读：分级阅读材料\n- 写作：仿写优秀范文\n\n⏰ **时间管理**\n- 碎片时间背单词\n- 固定时间系统学习\n\n记住：坚持 > 方法！`;
-  }
-
-  if (lowerInput.includes('单词') || lowerInput.includes('vocabulary') || lowerInput.includes('背单词')) {
-    return `高效背单词方法：\n\n📖 **词根词缀法**\n- 学会常见词根：-ject(扔), -spect(看), -fer(携带)\n- 认识前缀：re-(再), un-(不), dis-(否定)\n- 了解后缀：-tion(名词), -ment(名词), -able(形容词)\n\n🔄 **间隔重复 (Spaced Repetition)**\n- 使用 Anki、墨墨背单词等 APP\n- 遵循遗忘曲线复习\n\n📝 **语境记忆**\n- 在句子中记单词\n- 不要单独背单词表\n\n👂 **多感官记忆**\n- 边读边写边听\n- 调动视觉、听觉、动觉\n\n💡 **使用频率**\n- 优先学习高频词\n- 在实际使用中巩固`;
-  }
-
-  if (lowerInput.includes('听力') || lowerInput.includes('listen')) {
-    return `提升英语听力的训练方法：\n\n🎧 **循序渐进**\n- Level 1: VOA Special English\n- Level 2: VOA Standard English\n- Level 3: BBC News, NPR\n- Level 4: Native podcasts, Movies\n\n📌 **精听步骤**\n1. 先听整体理解大意\n2. 再听逐句写下内容\n3. 对照原文查漏补缺\n4. 跟读直到流利\n\n🖊️ **听写练习**\n- 选择 1-2 分钟的材料\n- 听写全文，对照修改\n- 重复直到 100% 正确\n\n📺 **泛听材料**\n- 播客：TED Talks, Planet Money\n- 剧集：Friends, Modern Family\n- YouTube: English with Lucy\n\n坚持每天 30 分钟，效果显著！`;
-  }
-
-  // 默认回复
-  return `感谢您的提问！我是老刘爱英语的AI助手，可以帮助您：\n\n📖 **语法解答** - 解释英语语法规则\n\n💬 **口语指导** - 提供口语提升建议\n\n📚 **学习规划** - 制定学习计划\n\n📝 **词汇讲解** - 词根词缀记忆法\n\n🎧 **听力训练** - 听力技巧分享\n\n请用中文或英文提问，我会尽力为您解答！\n\n您也可以点击下方的快捷提示获取常见问题答案。`;
-};
+function formatNumber(value: number): string {
+  return value.toLocaleString('zh-CN');
+}
 
 const AIAssistantPage: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
       role: 'assistant',
-      content: `你好！我是老刘爱英语AI助手 🤖\n\n我可以帮助你：\n\n📖 解答英语语法问题\n💬 提供口语提升建议\n📚 分享高效学习方法\n📝 讲解词汇记忆技巧\n🎧 指导听力训练方法\n\n有什么英语学习问题都可以问我！`,
+      content: '你好！我是老刘爱英语AI助手\n\n我可以帮助你：\n解答英语语法问题\n提供口语提升建议\n分享高效学习方法\n讲解词汇记忆技巧\n指导听力训练方法\n\n有什么英语学习问题都可以问我！',
       timestamp: new Date(),
     },
   ]);
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [masteryReport, setMasteryReport] = useState<ReturnType<typeof getMasteryReport> | null>(null);
+  const [usageStats, setUsageStats] = useState<UsageStats | null>(null);
+  const [storyTopic, setStoryTopic] = useState('');
+  const [storyMatches, setStoryMatches] = useState<StoryTemplate[] | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  // 自动滚动到最新消息
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  useEffect(() => {
+    try {
+      setMasteryReport(getMasteryReport());
+    } catch {
+      setMasteryReport(null);
+    }
+    try {
+      setUsageStats(getUsageStats());
+    } catch {
+      setUsageStats(null);
+    }
+  }, []);
+
   const handleSend = async () => {
     if (!inputText.trim() || isLoading) return;
-
     const userMessage: Message = {
       id: Date.now().toString(),
       role: 'user',
       content: inputText.trim(),
       timestamp: new Date(),
     };
-
     setMessages(prev => [...prev, userMessage]);
     setInputText('');
     setIsLoading(true);
-
-    // 模拟AI响应延迟
-    setTimeout(() => {
+    try {
+      const response = await aiProvider.sendMessage([
+        ...messages.map(m => ({ role: m.role, content: m.content })),
+        { role: 'user', content: userMessage.content }
+      ]);
       const aiResponse: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: generateAIResponse(inputText.trim()),
+        content: response.content,
+        timestamp: new Date(response.timestamp),
+      };
+      setMessages(prev => [...prev, aiResponse]);
+      try {
+        const inputTokens = Math.ceil(userMessage.content.length / 4);
+        const outputTokens = Math.ceil(response.content.length / 4);
+        trackUsage({
+          model: 'mock',
+          provider: 'mock',
+          inputTokens,
+          outputTokens,
+          totalTokens: inputTokens + outputTokens,
+        });
+        setUsageStats(getUsageStats());
+      } catch {
+        // ignore usage tracking failures
+      }
+    } catch {
+      const aiResponse: Message = {
+        id: (Date.now() + 1).toString(),
+        role: 'assistant',
+        content: '抱歉，AI服务暂时不可用，请稍后再试。',
         timestamp: new Date(),
       };
       setMessages(prev => [...prev, aiResponse]);
+    } finally {
       setIsLoading(false);
-    }, 1000 + Math.random() * 1000);
+    }
   };
 
   const handlePromptClick = (promptText: string) => {
@@ -110,10 +145,28 @@ const AIAssistantPage: React.FC = () => {
     }
   };
 
+  const handleGenerateStory = () => {
+    try {
+      const keyword = storyTopic.trim().toLowerCase();
+      const stories = getAvailableStories();
+      const matches = keyword
+        ? stories.filter(story =>
+            story.title.toLowerCase().includes(keyword) ||
+            story.titleZh.toLowerCase().includes(keyword) ||
+            story.description.toLowerCase().includes(keyword) ||
+            story.descriptionZh.toLowerCase().includes(keyword) ||
+            story.category.toLowerCase().includes(keyword)
+          )
+        : stories;
+      setStoryMatches(matches);
+    } catch {
+      setStoryMatches([]);
+    }
+  };
+
   const speakText = (text: string) => {
     if ('speechSynthesis' in window) {
-      // 提取纯文本用于语音播放
-      const cleanText = text.replace(/[*#📖💬🎯🗣️💡🌟⏰🎤📚✍️🔄👂📝💪👍🎧🖊️]+/g, '').trim();
+      const cleanText = text.replace(/\p{Emoji}/gu, '').trim();
       const utterance = new SpeechSynthesisUtterance(cleanText);
       utterance.lang = 'en-US';
       utterance.rate = 0.9;
@@ -121,27 +174,40 @@ const AIAssistantPage: React.FC = () => {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
-      <Header />
+  const recommendedDifficulty = masteryReport && masteryReport.totalAttempts > 0
+    ? getRecommendedDifficulty(masteryReport)
+    : null;
 
-      <main className="pt-16 pb-20 px-3 sm:px-4 max-w-2xl mx-auto">
-        {/* AI助手标题 */}
-        <div className="text-center py-4 sm:py-6">
+  const providerUsage = usageStats
+    ? Object.entries(usageStats.byProvider).sort((a, b) => b[1] - a[1])
+    : [];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
+      <Header />
+      <main className="pt-16 pb-40 sm:pb-44 px-3 sm:px-4 max-w-2xl mx-auto">
+        {/* Title */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="text-center py-4 sm:py-6"
+        >
           <div className="inline-flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-violet-500 to-purple-600 rounded-full mb-3 shadow-lg">
             <Bot className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-800">AI 英语助手</h1>
-          <p className="text-gray-500 text-sm mt-1">智能问答，语法解析，学习指导</p>
-        </div>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">AI 英语助手</h1>
+          <p className="text-gray-500 text-sm mt-1 dark:text-gray-400">智能问答，语法解析，学习指导</p>
+        </motion.div>
 
-        {/* 快捷提示按钮 */}
+        {/* Quick prompts */}
         <div className="flex flex-wrap gap-2 mb-4 justify-center">
           {aiPrompts.map(prompt => (
             <button
               key={prompt.id}
               onClick={() => handlePromptClick(prompt.text)}
-              className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 bg-white rounded-full text-xs sm:text-sm text-gray-600 shadow-sm border border-gray-100 hover:border-indigo-300 hover:text-indigo-600 transition-colors"
+              className="btn-press flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 bg-white rounded-full text-xs sm:text-sm text-gray-600 shadow-sm border border-gray-100 hover:border-indigo-300 hover:text-indigo-600 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:border-indigo-500 dark:hover:text-indigo-400"
+              aria-label={`快捷提问: ${prompt.text}`}
             >
               <prompt.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>{prompt.text}</span>
@@ -149,87 +215,268 @@ const AIAssistantPage: React.FC = () => {
           ))}
         </div>
 
-        {/* 消息列表 */}
+        {/* Messages */}
         <div className="space-y-4 mb-4 max-h-[50vh] overflow-y-auto">
-          {messages.map(message => (
-            <div
-              key={message.id}
-              className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
-              <div
-                className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 ${
-                  message.role === 'user'
-                    ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-br-md'
-                    : 'bg-white text-gray-800 rounded-bl-md shadow-sm border border-gray-100'
-                }`}
+          <AnimatePresence initial={false}>
+            {messages.map(message => (
+              <motion.div
+                key={message.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25 }}
+                className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
-                <div className="flex items-start gap-2">
-                  {message.role === 'assistant' && (
-                    <Bot className="w-5 h-5 text-indigo-500 flex-shrink-0 mt-0.5" />
-                  )}
-                  {message.role === 'user' && (
-                    <User className="w-5 h-5 text-white flex-shrink-0 mt-0.5" />
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm sm:text-base whitespace-pre-wrap break-words leading-relaxed">
-                      {message.content}
-                    </p>
+                <div
+                  className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 ${
+                    message.role === 'user'
+                      ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-br-md'
+                      : 'bg-white text-gray-800 rounded-bl-md shadow-sm border border-gray-100 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700'
+                  }`}
+                >
+                  <div className="flex items-start gap-2">
+                    {message.role === 'assistant' && <Bot className="w-5 h-5 text-indigo-500 flex-shrink-0 mt-0.5 dark:text-indigo-400" />}
+                    {message.role === 'user' && <User className="w-5 h-5 text-white flex-shrink-0 mt-0.5" />}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm sm:text-base whitespace-pre-wrap break-words leading-relaxed">
+                        {message.content}
+                      </p>
+                    </div>
+                  </div>
+                  <div className={`flex items-center gap-2 mt-2 pt-2 border-t ${
+                    message.role === 'user' ? 'border-white/20' : 'border-gray-100 dark:border-gray-700'
+                  }`}>
+                    {message.role === 'assistant' && (
+                      <>
+                        <button
+                          onClick={() => speakText(message.content)}
+                          className="btn-press p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-indigo-500 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-indigo-400"
+                          aria-label="朗读"
+                        >
+                          <Volume2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleCopy(message.content, message.id)}
+                          className="btn-press p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-indigo-500 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-indigo-400"
+                          aria-label="复制"
+                        >
+                          {copiedId === message.id ? (
+                            <Check className="w-4 h-4 text-green-500" />
+                          ) : (
+                            <Copy className="w-4 h-4" />
+                          )}
+                        </button>
+                      </>
+                    )}
+                    <span className={`text-xs ${message.role === 'user' ? 'text-white/60' : 'text-gray-400 dark:text-gray-500'} ml-auto`}>
+                      {message.timestamp.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
                   </div>
                 </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
 
-                {/* 操作按钮 */}
-                <div className={`flex items-center gap-2 mt-2 pt-2 border-t ${
-                  message.role === 'user' ? 'border-white/20' : 'border-gray-100'
-                }`}>
-                  {message.role === 'assistant' && (
-                    <>
-                      <button
-                        onClick={() => speakText(message.content)}
-                        className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-indigo-500 transition-colors"
-                        title="朗读"
-                      >
-                        <Volume2 className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleCopy(message.content, message.id)}
-                        className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-indigo-500 transition-colors"
-                        title="复制"
-                      >
-                        {copiedId === message.id ? (
-                          <Check className="w-4 h-4 text-green-500" />
-                        ) : (
-                          <Copy className="w-4 h-4" />
-                        )}
-                      </button>
-                    </>
-                  )}
-                  <span className={`text-xs ${
-                    message.role === 'user' ? 'text-white/60' : 'text-gray-400'
-                  } ml-auto`}>
-                    {message.timestamp.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
-
-          {/* 加载中提示 */}
+          {/* Typing indicator */}
           {isLoading && (
-            <div className="flex justify-start">
-              <div className="bg-white rounded-2xl rounded-bl-md shadow-sm border border-gray-100 px-4 py-3">
-                <div className="flex items-center gap-2 text-gray-500">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex justify-start"
+            >
+              <div className="bg-white rounded-2xl rounded-bl-md shadow-sm border border-gray-100 px-4 py-3 dark:bg-gray-800 dark:border-gray-700">
+                <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
                   <RefreshCw className="w-4 h-4 animate-spin" />
                   <span className="text-sm">AI 正在思考...</span>
                 </div>
               </div>
-            </div>
+            </motion.div>
           )}
-
           <div ref={messagesEndRef} />
         </div>
 
-        {/* 输入区域 */}
-        <div className="fixed bottom-16 sm:bottom-20 left-0 right-0 bg-white border-t border-gray-200 px-3 sm:px-4 py-3">
+        {/* AI Capability Center */}
+        <motion.section
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.05 }}
+          className="mb-6"
+          aria-label="AI 能力中心"
+        >
+          <div className="flex items-center gap-2 mb-3">
+            <div className="p-1.5 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 shadow-sm">
+              <Sparkles className="w-4 h-4 text-white" />
+            </div>
+            <h2 className="text-base sm:text-lg font-bold text-gray-800 dark:text-gray-100">AI 能力中心</h2>
+            <span className="text-xs text-gray-400 dark:text-gray-500">自适应 · 创作 · 洞察</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            {/* Adaptive difficulty */}
+            <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+              <div className="flex items-center gap-2 mb-3">
+                <Brain className="w-5 h-5 text-indigo-500 dark:text-indigo-400" />
+                <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100">自适应难度</h3>
+              </div>
+              {masteryReport && masteryReport.totalAttempts > 0 && recommendedDifficulty !== null ? (
+                <>
+                  <div className="flex items-end justify-between mb-2">
+                    <span className="text-3xl font-bold text-indigo-600 dark:text-indigo-400">Lv.{recommendedDifficulty}</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">推荐难度 / 10 · {getDifficultyLabel(recommendedDifficulty)}</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-gray-100 dark:bg-gray-700 mb-3">
+                    <div
+                      className="h-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600"
+                      style={{ width: `${Math.round(masteryReport.overallMastery * 100)}%` }}
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 mb-3 text-center">
+                    <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/50">
+                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{Math.round(masteryReport.overallMastery * 100)}%</p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500">掌握度</p>
+                    </div>
+                    <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/50">
+                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{Math.round(masteryReport.accuracy * 100)}%</p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500">正确率</p>
+                    </div>
+                    <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/50">
+                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{masteryReport.learningVelocity.toFixed(1)}x</p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500">学习速度</p>
+                    </div>
+                  </div>
+                  {masteryReport.recommendations.length > 0 ? (
+                    <ul className="space-y-1.5">
+                      {masteryReport.recommendations.slice(0, 3).map((recommendation, index) => (
+                        <li key={index} className="flex items-start gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                          <Lightbulb className="mt-0.5 w-3.5 h-3.5 flex-shrink-0 text-amber-500" />
+                          <span>{recommendation}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-xs text-gray-400 dark:text-gray-500">暂无额外建议，继续练习即可获得个性化推荐。</p>
+                  )}
+                </>
+              ) : (
+                <div className="py-6 text-center">
+                  <p className="text-sm text-gray-400 dark:text-gray-500">暂无练习数据</p>
+                  <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">完成测验或练习后，这里会显示推荐的题目难度。</p>
+                </div>
+              )}
+            </div>
+
+            {/* Usage stats */}
+            <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+              <div className="flex items-center gap-2 mb-3">
+                <BarChart3 className="w-5 h-5 text-emerald-500 dark:text-emerald-400" />
+                <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100">用量统计</h3>
+              </div>
+              {usageStats && usageStats.totalRequests > 0 ? (
+                <>
+                  <div className="grid grid-cols-2 gap-2 mb-3">
+                    <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/50">
+                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{formatNumber(usageStats.totalRequests)}</p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500">累计请求</p>
+                    </div>
+                    <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/50">
+                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{formatNumber(usageStats.todayRequests)}</p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500">今日请求</p>
+                    </div>
+                    <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/50">
+                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{formatNumber(usageStats.totalTokens)}</p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500">累计 Token</p>
+                    </div>
+                    <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/50">
+                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{formatNumber(usageStats.todayTokens)}</p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500">今日 Token</p>
+                    </div>
+                  </div>
+                  {providerUsage.length > 0 && (
+                    <div className="space-y-1.5">
+                      {providerUsage.slice(0, 3).map(([provider, tokens]) => (
+                        <div key={provider} className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                          <span className="capitalize">{provider}</span>
+                          <span>{formatNumber(tokens)} tokens</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="py-6 text-center">
+                  <p className="text-sm text-gray-400 dark:text-gray-500">暂无用量记录</p>
+                  <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">使用 AI 服务后，这里会显示 Token 与请求统计。</p>
+                </div>
+              )}
+            </div>
+
+            {/* Story generation */}
+            <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:col-span-2 dark:border-gray-700 dark:bg-gray-800">
+              <div className="flex items-center gap-2 mb-3">
+                <BookMarked className="w-5 h-5 text-purple-500 dark:text-purple-400" />
+                <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100">故事生成</h3>
+              </div>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="text"
+                  value={storyTopic}
+                  onChange={(e) => setStoryTopic(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleGenerateStory();
+                    }
+                  }}
+                  placeholder="输入故事主题，如：侦探、太空、鬼屋"
+                  className="flex-1 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 placeholder-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:border-gray-700 dark:bg-gray-700/50 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-indigo-900/40"
+                  aria-label="故事主题"
+                />
+                <button
+                  onClick={handleGenerateStory}
+                  className="btn-press flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:shadow-md focus-visible:ring-2 focus-visible:ring-indigo-500"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  生成故事
+                </button>
+              </div>
+              <div className="mt-3">
+                {storyMatches && storyMatches.length > 0 ? (
+                  <div className="space-y-2">
+                    {storyMatches.slice(0, 2).map((story) => {
+                      const startNode = story.nodes[story.startNodeId];
+                      return (
+                        <div key={story.id} className="rounded-xl border border-gray-100 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-700/40">
+                          <div className="mb-1 flex items-center justify-between gap-2">
+                            <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100">{story.titleZh}</h4>
+                            <span className="flex-shrink-0 rounded-full bg-purple-100 px-2 py-0.5 text-xs text-purple-600 dark:bg-purple-900/40 dark:text-purple-300">
+                              {story.difficulty === 'easy' ? '简单' : story.difficulty === 'medium' ? '中等' : '困难'}
+                            </span>
+                          </div>
+                          <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">{story.descriptionZh}</p>
+                          {startNode && (
+                            <p className="text-xs leading-relaxed text-gray-600 dark:text-gray-300">{startNode.text}</p>
+                          )}
+                          {startNode && startNode.choices.length > 0 && (
+                            <p className="mt-2 text-xs text-indigo-500 dark:text-indigo-400">共 {startNode.choices.length} 个分支选择 · 主题：{story.category}</p>
+                          )}
+                        </div>
+                      );
+                    })}
+                    {storyMatches.length > 2 && (
+                      <p className="text-xs text-gray-400 dark:text-gray-500">还有 {storyMatches.length - 2} 个相关故事，可前往故事库继续体验。</p>
+                    )}
+                  </div>
+                ) : storyMatches ? (
+                  <p className="text-sm text-gray-400 dark:text-gray-500">未找到相关的故事，请尝试其他主题（如：侦探、太空、鬼屋）。</p>
+                ) : (
+                  <p className="text-sm text-gray-400 dark:text-gray-500">输入主题后点击“生成故事”，即可查看故事开头与分支。</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </motion.section>
+
+        {/* Input */}
+        <div className="fixed bottom-16 sm:bottom-20 left-0 right-0 bg-white border-t border-gray-200 px-3 sm:px-4 py-3 dark:bg-gray-900 dark:border-gray-700">
           <div className="max-w-2xl mx-auto flex items-end gap-2">
             <div className="flex-1 relative">
               <textarea
@@ -238,26 +485,27 @@ const AIAssistantPage: React.FC = () => {
                 onChange={(e) => setInputText(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="输入您的英语学习问题..."
-                className="w-full px-4 py-3 pr-12 bg-gray-50 border border-gray-200 rounded-2xl resize-none text-sm sm:text-base focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all"
+                className="w-full px-4 py-3 pr-12 bg-gray-50 border border-gray-200 rounded-2xl resize-none text-sm sm:text-base focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all dark:bg-gray-800 dark:border-gray-700 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-indigo-900/40"
                 rows={1}
                 style={{ minHeight: '48px', maxHeight: '120px' }}
+                aria-label="输入英语学习问题"
               />
             </div>
             <button
               onClick={handleSend}
               disabled={!inputText.trim() || isLoading}
-              className={`p-3 rounded-full transition-all ${
+              className={`btn-press p-3 rounded-full transition-all focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                 inputText.trim() && !isLoading
-                  ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg hover:shadow-xl hover:scale-105'
-                  : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg hover:shadow-xl'
+                  : 'bg-gray-100 text-gray-400 cursor-not-allowed dark:bg-gray-700 dark:text-gray-500'
               }`}
+              aria-label="发送消息"
             >
               <Send className="w-5 h-5" />
             </button>
           </div>
         </div>
       </main>
-
       <BottomNav />
     </div>
   );

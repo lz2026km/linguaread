@@ -22,7 +22,7 @@ const DailyQuotePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header />
-      <main className="pt-20 pb-8 px-3 sm:px-4 max-w-4xl mx-auto">
+      <main className="pt-20 pb-8 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         <div className="flex items-center gap-3 mb-6">
           <Quote className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
           <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">每日谚语</h1>
@@ -64,7 +64,7 @@ const DailyQuotePage: React.FC = () => {
         </p>
 
         {/* 谚语列表 */}
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
           {filtered.map((quote) => (
             <div
               key={quote.id}

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import { Filter, Search, Clock, X, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
@@ -6,11 +6,11 @@ import ArticleCard from '../components/ArticleCard';
 import BottomNav from '../components/BottomNav';
 import { LEVELS, CATEGORIES } from '../types';
 import { getArticlesByCategory } from '../data/articles';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { getReadingHistory, clearReadingHistory, ReadingHistoryItem } from '../utils/storage';
 
 const ArticlesListPage: React.FC = () => {
-  const { selectedLevel } = useApp();
+  const { selectedLevel, setSelectedLevel } = useApp();
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState('all');
 
@@ -94,7 +94,7 @@ const ArticlesListPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Header title="文章列表" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-4xl mx-auto">
+      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 搜索和历史按钮栏 */}
         <div className="mb-4 flex items-center gap-2">
           <button
@@ -111,6 +111,27 @@ const ArticlesListPage: React.FC = () => {
             <Clock className="w-4 h-4" />
             <span className="text-sm hidden sm:inline">历史</span>
           </button>
+        </div>
+
+        {/* 级别切换 */}
+        <div className="mb-4">
+          <div className="flex gap-2 p-1 bg-white border border-gray-200 rounded-xl">
+            {LEVELS.map(level => (
+              <button
+                key={level.id}
+                onClick={() => setSelectedLevel(level.id as typeof selectedLevel)}
+                className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
+                  selectedLevel === level.id
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'text-gray-600 hover:bg-gray-100'
+                }`}
+                aria-label={`切换到${level.nameZh}`}
+              >
+                <span aria-hidden="true">{level.icon}</span>
+                <span>{level.nameZh}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* 等级标题 */}
@@ -148,14 +169,14 @@ const ArticlesListPage: React.FC = () => {
 
         {/* 文章列表 */}
         {(hasSearchCondition ? filteredArticles : articles).length > 0 ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
             {(hasSearchCondition ? filteredArticles : articles).map((article) => (
               <ArticleCard key={article.id} article={article} />
             ))}
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-16">
-            <div className="text-5xl mb-4">📭</div>
+            <div className="text-5xl mb-4">📚</div>
             <h3 className="text-lg font-semibold text-gray-700 mb-2">
               {hasSearchCondition ? '未找到相关文章' : '暂无文章'}
             </h3>
@@ -169,14 +190,14 @@ const ArticlesListPage: React.FC = () => {
       {/* 搜索浮层 */}
       {showSearch && (
         <div className="fixed inset-0 z-50 bg-white">
-          <div className="pt-12 px-3 sm:px-4">
+          <div className="pt-12 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
             {/* 搜索头部 */}
             <div className="flex items-center gap-3 mb-4">
               <div className="flex-1 flex items-center gap-2 px-4 py-2.5 bg-gray-100 rounded-xl">
                 <Search className="w-4 h-4 text-gray-400" />
                 <input
                   type="text"
-                  placeholder="搜索文章名..."
+                  placeholder="搜索文章名.."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="flex-1 bg-transparent text-sm outline-none"
@@ -262,7 +283,7 @@ const ArticlesListPage: React.FC = () => {
                 找到 {filteredArticles.length} 篇文章
               </p>
               {filteredArticles.length > 0 ? (
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
                   {filteredArticles.map((article) => (
                     <ArticleCard key={article.id} article={article} />
                   ))}
@@ -281,7 +302,7 @@ const ArticlesListPage: React.FC = () => {
       {/* 阅读历史浮层 */}
       {showHistory && (
         <div className="fixed inset-0 z-50 bg-white">
-          <div className="pt-12 px-3 sm:px-4">
+          <div className="pt-12 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
             {/* 历史头部 */}
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-gray-800">阅读历史</h2>

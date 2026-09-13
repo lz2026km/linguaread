@@ -1,0 +1,229 @@
+import { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { collections } from '../data/collections/collections';
+import type { Collection } from '../data/collections/collections';
+import Header from '../components/Header';
+import BottomNav from '../components/BottomNav';
+
+type ViewMode = 'grid' | 'list';
+type SortOption = 'newest' | 'popular' | 'difficulty';
+
+export default function LibraryPage() {
+  const { t } = useTranslation();
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedDifficulty, setSelectedDifficulty] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [sortBy, setSortBy] = useState<SortOption>('popular');
+  const [expandedCollection, setExpandedCollection] = useState<string | null>(null);
+
+  const categories = useMemo(() => {
+    const cats = new Set(collections.map(c => c.category));
+    return ['all', ...Array.from(cats)];
+  }, []);
+
+  const filteredCollections = useMemo(() => {
+    const result = collections.filter(c => {
+      const matchesCategory = selectedCategory === 'all' || c.category === selectedCategory;
+      const matchesDifficulty = selectedDifficulty === 'all' || c.difficulty === selectedDifficulty;
+      const matchesSearch = !searchQuery || c.title.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesCategory && matchesDifficulty && matchesSearch;
+    });
+
+    result.sort((a, b) => {
+      switch (sortBy) {
+        case 'newest': return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        case 'popular': return b.bookmarkCount - a.bookmarkCount;
+        case 'difficulty': {
+          const diff = { beginner: 0, intermediate: 1, advanced: 2 };
+          return diff[a.difficulty] - diff[b.difficulty];
+        }
+        default: return 0;
+      }
+    });
+
+    return result;
+  }, [selectedCategory, selectedDifficulty, searchQuery, sortBy]);
+
+  const difficultyColors = {
+    beginner: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+    intermediate: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+    advanced: 'bg-rose-500/10 text-rose-400 border-rose-500/30',
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
+      <Header title="资源库" />
+      {/* Header */}
+      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 pt-20">
+        <div className="max-w-6xl 2xl:max-w-[1600px] mx-auto px-4 lg:px-6 xl:px-8 py-4">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-500 bg-clip-text text-transparent">
+                {t('library.title', 'Library')}
+              </h1>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                {t('library.subtitle', 'Curated collections for your learning journey')}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setViewMode('grid')}
+                className={`p-2 rounded-lg ${viewMode === 'grid' ? 'bg-blue-600 text-white' : 'bg-gray-50 dark:bg-gray-800/50 text-gray-500 dark:text-gray-400'}`}
+              >
+                ▦
+              </button>
+              <button
+                onClick={() => setViewMode('list')}
+                className={`p-2 rounded-lg ${viewMode === 'list' ? 'bg-blue-600 text-white' : 'bg-gray-50 dark:bg-gray-800/50 text-gray-500 dark:text-gray-400'}`}
+              >
+                ☰
+              </button>
+            </div>
+          </div>
+
+          {/* Search & Filters */}
+          <div className="flex flex-col md:flex-row gap-3">
+            <input
+              type="text"
+              placeholder={t('library.search', 'Search collections...')}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="flex-1 px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+            />
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              className="px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white focus:outline-none"
+            >
+              <option value="popular">{t('library.sort.popular', 'Most Popular')}</option>
+              <option value="newest">{t('library.sort.newest', 'Newest')}</option>
+              <option value="difficulty">{t('library.sort.difficulty', 'By Difficulty')}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-6xl 2xl:max-w-[1600px] mx-auto px-4 lg:px-6 xl:px-8 pt-6 pb-24">
+        {/* Category Tabs */}
+        <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
+          {categories.map(cat => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                selectedCategory === cat
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+              }`}
+            >
+              {cat === 'all' ? t('library.all', 'All') : cat}
+            </button>
+          ))}
+        </div>
+
+        {/* Difficulty Filter */}
+        <div className="flex gap-2 mb-6">
+          {['all', 'beginner', 'intermediate', 'advanced'].map(diff => (
+            <button
+              key={diff}
+              onClick={() => setSelectedDifficulty(diff)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                selectedDifficulty === diff
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+              }`}
+            >
+              {diff === 'all' ? t('library.allDifficulties', 'All Levels') : t(`difficulty.${diff}`, diff)}
+            </button>
+          ))}
+        </div>
+
+        {/* Results */}
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          {filteredCollections.length} {t('library.collections', 'collections')}
+        </p>
+
+        {/* Collections Grid/List */}
+        <div className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4' : 'space-y-3'}>
+          {filteredCollections.map((col) => (
+            <motion.div
+              key={col.id}
+              layout
+              whileHover={{ y: viewMode === 'grid' ? -4 : 0 }}
+              className={`bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden ${
+                viewMode === 'list' ? 'flex' : ''
+              }`}
+            >
+              {/* Cover */}
+              <div
+                className={`${viewMode === 'list' ? 'w-32' : 'h-32'} bg-gradient-to-br flex items-center justify-center text-4xl`}
+                style={{ backgroundImage: `linear-gradient(135deg, ${col.color}40, ${col.color}10)` }}
+              >
+                {col.icon}
+              </div>
+
+              <div className="p-4 flex-1">
+                <div className="flex items-start justify-between mb-2">
+                  <h3 className="font-semibold text-gray-800 dark:text-white">{col.title}</h3>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${difficultyColors[col.difficulty]}`}>
+                    {t(`difficulty.${col.difficulty}`, col.difficulty)}
+                  </span>
+                </div>
+
+                <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mb-3">{col.description}</p>
+
+                <div className="flex items-center justify-between text-xs text-gray-500">
+                  <div className="flex items-center gap-3">
+                    <span>📚 {col.itemCount} items</span>
+                    <span>⭐ {col.bookmarkCount}</span>
+                  </div>
+                  <span>{col.estimatedHours}h</span>
+                </div>
+
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {col.tags.slice(0, 3).map(tag => (
+                    <span key={tag} className="px-2 py-0.5 bg-gray-50 dark:bg-gray-800/50 rounded text-[10px] text-gray-500 dark:text-gray-400">
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+
+                {expandedCollection === col.id && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700"
+                  >
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">{col.description}</p>
+                    <button className="w-full py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-500 transition-colors">
+                      {t('library.startCollection', 'Start Collection')}
+                    </button>
+                  </motion.div>
+                )}
+
+                <button
+                  onClick={() => setExpandedCollection(expandedCollection === col.id ? null : col.id)}
+                  className="mt-2 text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                >
+                  {expandedCollection === col.id ? t('library.showLess', 'Show less') : t('library.showMore', 'Show more')}
+                </button>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        {filteredCollections.length === 0 && (
+          <div className="text-center py-12 text-gray-500">
+            <p className="text-4xl mb-4">📚</p>
+            <p>{t('library.noResults', 'No collections found')}</p>
+          </div>
+        )}
+      </div>
+
+      <BottomNav />
+    </div>
+  );
+}

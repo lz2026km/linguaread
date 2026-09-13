@@ -1,0 +1,151 @@
+import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
+import { CheckCircle } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+
+interface DailyGoalRingProps {
+  current: number;
+  goal: number;
+  label?: string;
+}
+
+const getProgressColor = (ratio: number) => {
+  if (ratio >= 1) return { start: '#22c55e', end: '#16a34a', text: 'text-green-600 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-900/20' };
+  if (ratio >= 0.5) return { start: '#f59e0b', end: '#d97706', text: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/20' };
+  return { start: '#ef4444', end: '#dc2626', text: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-900/20' };
+};
+
+const DailyGoalRing: React.FC<DailyGoalRingProps> = ({
+  current,
+  goal,
+  label,
+}) => {
+  const { t } = useTranslation();
+  const { darkMode } = useApp();
+
+  const safeGoal = Math.max(goal, 1);
+  const ratio = Math.min(current / safeGoal, 1);
+  const percentage = Math.round((current / safeGoal) * 100);
+  const colors = getProgressColor(ratio);
+
+  const ringSize = 150;
+  const strokeWidth = 12;
+  const radius = (ringSize - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - ratio * circumference;
+  const uniqueId = useMemo(() => `ring-${Math.random().toString(36).slice(2, 9)}`, []);
+
+  const displayLabel = label || t('home.dailyGoal');
+  const isComplete = ratio >= 1;
+  const remaining = Math.max(safeGoal - current, 0);
+
+  const getStatusMessage = (): string => {
+    if (isComplete) return t('home.checkIn');
+    if (ratio >= 0.5) return `${remaining}m ${t('home.readingTime')}`;
+    return `${remaining}m ${t('home.readingTime')}`;
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.5, type: 'spring', stiffness: 200 }}
+      className={`flex flex-col items-center p-5 rounded-2xl ${
+        darkMode ? 'bg-gray-800' : 'bg-white'
+      } shadow-sm border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}
+    >
+      <div className="relative inline-flex items-center justify-center">
+        <svg width={ringSize} height={ringSize} className="-rotate-90">
+          <defs>
+            <linearGradient id={`${uniqueId}-grad`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={colors.start} />
+              <stop offset="100%" stopColor={colors.end} />
+            </linearGradient>
+            <filter id={`${uniqueId}-glow`}>
+              <feGaussianBlur stdDeviation="2" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <circle
+            cx={ringSize / 2}
+            cy={ringSize / 2}
+            r={radius}
+            fill="none"
+            stroke={darkMode ? '#374151' : '#f3f4f6'}
+            strokeWidth={strokeWidth}
+          />
+
+          {ratio > 0 && (
+            <motion.circle
+              cx={ringSize / 2}
+              cy={ringSize / 2}
+              r={radius}
+              fill="none"
+              stroke={`url(#${uniqueId}-grad)`}
+              strokeWidth={strokeWidth}
+              strokeDasharray={circumference}
+              strokeLinecap="round"
+              filter={`url(#${uniqueId}-glow)`}
+              initial={{ strokeDashoffset: circumference }}
+              animate={{ strokeDashoffset: offset }}
+              transition={{ duration: 1.2, ease: 'easeOut', delay: 0.3 }}
+            />
+          )}
+        </svg>
+
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.6, duration: 0.4, type: 'spring' }}
+            className="flex flex-col items-center"
+          >
+            {isComplete ? (
+              <CheckCircle className="w-6 h-6 text-green-500 mb-1" />
+            ) : null}
+            <span className={`text-3xl font-bold ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+              {percentage}%
+            </span>
+            <span className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              {current} / {goal} min
+            </span>
+          </motion.div>
+        </div>
+      </div>
+
+      <div className="mt-4 text-center w-full">
+        <p className={`text-sm font-semibold ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
+          {displayLabel}
+        </p>
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1 }}
+          className={`text-xs mt-1.5 font-medium ${colors.text}`}
+        >
+          {getStatusMessage()}
+        </motion.p>
+      </div>
+
+      <div className={`mt-3 w-full rounded-full h-1.5 overflow-hidden ${
+        darkMode ? 'bg-gray-700' : 'bg-gray-100'
+      }`}>
+        <motion.div
+          className="h-full rounded-full"
+          style={{ background: `linear-gradient(to right, ${colors.start}, ${colors.end})` }}
+          initial={{ width: '0%' }}
+          animate={{ width: `${percentage}%` }}
+          transition={{ duration: 1, ease: 'easeOut', delay: 0.5 }}
+        />
+      </div>
+    </motion.div>
+  );
+};
+
+export default DailyGoalRing;
+

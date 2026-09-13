@@ -69,9 +69,9 @@ const WrongBookPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Header title="错题本" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 统计卡片 */}
-        <div className="grid grid-cols-3 gap-3 mb-5 sm:mb-6">
+        <div className="grid grid-cols-3 gap-3 xl:gap-4 mb-5 sm:mb-6">
           <div className="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100">
             <div className="flex items-center space-x-2 mb-1 sm:mb-2">
               <div className="w-6 sm:w-8 h-6 sm:h-8 bg-red-100 rounded-lg flex items-center justify-center">
@@ -166,9 +166,9 @@ const WrongBookPage: React.FC = () => {
         )}
 
         {/* 错题列表 */}
-        {filteredWords.length > 0 ? (
-          <div className="space-y-3">
-            {filteredWords.map((word) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
+          {filteredWords.length > 0 ? (
+            filteredWords.map((word) => {
               const label = getWrongTypeLabel(word.wrongType);
               return (
                 <div
@@ -236,21 +236,21 @@ const WrongBookPage: React.FC = () => {
                   </div>
                 </div>
               );
-            })}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center py-16">
-            <div className="text-5xl mb-4">📝</div>
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">
-              {wrongWords.length === 0 ? '错题本为空' : '没有符合条件的错题'}
-            </h3>
-            <p className="text-gray-500 text-sm text-center">
-              {wrongWords.length === 0
-                ? '在测试中答错的题目会自动添加到错题本'
-                : '尝试调整筛选条件查看更多错题'}
-            </p>
-          </div>
-        )}
+            })
+          ) : (
+            <div className="col-span-full flex flex-col items-center justify-center py-16">
+              <div className="text-5xl mb-4">📝</div>
+              <h3 className="text-lg font-semibold text-gray-700 mb-2">
+                {wrongWords.length === 0 ? '错题本为空' : '没有符合条件的错题'}
+              </h3>
+              <p className="text-gray-500 text-sm text-center">
+                {wrongWords.length === 0
+                  ? '在测试中答错的题目会自动添加到错题本'
+                  : '尝试调整筛选条件查看更多错题'}
+              </p>
+            </div>
+          )}
+        </div>
       </main>
 
       {/* 清空确认弹窗 */}

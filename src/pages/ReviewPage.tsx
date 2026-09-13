@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Brain, CheckCircle, XCircle, ChevronLeft, Volume2, BookOpen } from 'lucide-react';
+import { Brain, CheckCircle, XCircle, ChevronLeft, Volume2, BookOpen, TrendingUp, CalendarClock, RefreshCw } from 'lucide-react';
 import Header from '../components/Header';
 import BottomNav from '../components/BottomNav';
 import { ReviewRecord, EBBINGHAUS_INTERVALS } from '../types';
@@ -8,8 +8,94 @@ import {
   updateReviewRecord,
   deleteReviewRecord,
   getReviewRecordCount,
+  getFavoriteWords,
 } from '../utils/storage';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
+import { initializeCard, calculateRetrievability, getCardStats } from '../services/srs/fsrs';
+import { loadSchedule } from '../services/srs/scheduler';
+
+interface SrsForecastDay {
+  label: string;
+  count: number;
+}
+
+interface SrsOverview {
+  dueToday: number;
+  total: number;
+  retention: number | null;
+  forecast: SrsForecastDay[];
+  usingFavorites: boolean;
+}
+
+const EMPTY_SRS_OVERVIEW: SrsOverview = {
+  dueToday: 0,
+  total: 0,
+  retention: null,
+  forecast: [],
+  usingFavorites: false,
+};
+
+const buildSrsOverview = (): SrsOverview => {
+  try {
+    let cards = loadSchedule();
+    let usingFavorites = false;
+
+    if (cards.length === 0) {
+      const favorites = getFavoriteWords();
+      if (favorites.length > 0) {
+        cards = favorites.slice(0, 50).map((f) =>
+          initializeCard(f.word, {
+            phonetic: f.phonetic,
+            definition: f.definition,
+            example: f.exampleSentence,
+          })
+        );
+        usingFavorites = true;
+      }
+    }
+
+    const stats = getCardStats(cards);
+
+    const reviewedCards = cards.filter((c) => c.state !== 'new' && c.lastReview);
+    const retention =
+      reviewedCards.length > 0
+        ? Math.round(
+            (reviewedCards.reduce((sum, c) => sum + calculateRetrievability(c), 0) /
+              reviewedCards.length) *
+              100
+          )
+        : null;
+
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+
+    const forecast = Array.from({ length: 7 }, (_, i) => {
+      const dayStart = new Date(todayStart);
+      dayStart.setDate(dayStart.getDate() + i);
+      const dayEnd = new Date(dayStart);
+      dayEnd.setDate(dayEnd.getDate() + 1);
+      const dayStartTime = dayStart.getTime();
+      const dayEndTime = dayEnd.getTime();
+
+      const count = cards.filter((c) => {
+        if (c.state === 'new') return i === 0;
+        const dueTime = new Date(c.due).getTime();
+        if (Number.isNaN(dueTime)) return false;
+        if (i === 0) return dueTime < dayEndTime;
+        return dueTime >= dayStartTime && dueTime < dayEndTime;
+      }).length;
+
+      const label =
+        i === 0 ? '今天' : i === 1 ? '明天' : `${dayStart.getMonth() + 1}/${dayStart.getDate()}`;
+      return { label, count };
+    });
+
+    return { dueToday: stats.due, total: stats.total, retention, forecast, usingFavorites };
+  } catch (error) {
+    console.error('Error building SRS overview:', error);
+    return EMPTY_SRS_OVERVIEW;
+  }
+};
 
 const ReviewPage: React.FC = () => {
   const [reviewWords, setReviewWords] = useState<ReviewRecord[]>([]);
@@ -17,13 +103,20 @@ const ReviewPage: React.FC = () => {
   const [showAnswer, setShowAnswer] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [animationDirection, setAnimationDirection] = useState<'left' | 'right' | null>(null);
+  const [srsOverview, setSrsOverview] = useState<SrsOverview>(EMPTY_SRS_OVERVIEW);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
   const { speak } = useSpeechSynthesis();
 
   useEffect(() => {
     loadReviewWords();
+    setSrsOverview(buildSrsOverview());
   }, []);
+
+  const handleRefreshSrs = () => {
+    loadReviewWords();
+    setSrsOverview(buildSrsOverview());
+  };
 
   const loadReviewWords = () => {
     const words = getTodayReviewWords();
@@ -102,7 +195,7 @@ const ReviewPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50 to-white">
       <Header title="艾宾浩斯复习" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 进度卡片 */}
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-indigo-100 mb-6">
           <div className="flex items-center justify-between mb-3">
@@ -144,8 +237,91 @@ const ReviewPage: React.FC = () => {
           </p>
         </div>
 
+        {/* 记忆曲线面板 */}
+        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-indigo-100 dark:border-gray-700 mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center space-x-2">
+              <TrendingUp className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              <h3 className="font-semibold text-gray-800 dark:text-gray-100">记忆曲线</h3>
+            </div>
+            <button
+              onClick={handleRefreshSrs}
+              className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-gray-700 transition-colors"
+              title="刷新数据"
+            >
+              <RefreshCw className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 mb-5">
+            <div className="bg-indigo-50 dark:bg-gray-700/60 rounded-xl p-3 text-center">
+              <CalendarClock className="w-4 h-4 mx-auto mb-1 text-indigo-500 dark:text-indigo-400" />
+              <p className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+                {srsOverview.dueToday}
+              </p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400">今日到期</p>
+            </div>
+            <div className="bg-indigo-50 dark:bg-gray-700/60 rounded-xl p-3 text-center">
+              <TrendingUp className="w-4 h-4 mx-auto mb-1 text-green-500 dark:text-green-400" />
+              <p className="text-xl font-bold text-green-600 dark:text-green-400">
+                {srsOverview.retention === null ? '--' : `${srsOverview.retention}%`}
+              </p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400">记忆保持率</p>
+            </div>
+            <div className="bg-indigo-50 dark:bg-gray-700/60 rounded-xl p-3 text-center">
+              <Brain className="w-4 h-4 mx-auto mb-1 text-indigo-500 dark:text-indigo-400" />
+              <p className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+                {srsOverview.total}
+              </p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400">计划总词数</p>
+            </div>
+          </div>
+
+          <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">
+            未来7天复习预测
+          </p>
+          {srsOverview.forecast.length > 0 ? (
+            <div className="flex items-end gap-1 h-28">
+              {srsOverview.forecast.map((day) => {
+                const maxCount = Math.max(...srsOverview.forecast.map((d) => d.count), 1);
+                const heightPct = (day.count / maxCount) * 100;
+                return (
+                  <div key={day.label} className="flex-1 flex flex-col items-center h-full">
+                    <span className="text-[10px] text-gray-500 dark:text-gray-400 mb-1">
+                      {day.count}
+                    </span>
+                    <div className="w-full flex-1 flex items-end justify-center">
+                      <div
+                        className={`w-full max-w-[22px] rounded-t-md ${
+                          day.count > 0
+                            ? 'bg-indigo-500 dark:bg-indigo-400'
+                            : 'bg-gray-200 dark:bg-gray-600'
+                        }`}
+                        style={{ height: `${day.count > 0 ? Math.max(heightPct, 6) : 4}%` }}
+                      />
+                    </div>
+                    <span className="text-[10px] text-gray-400 dark:text-gray-500 mt-1 whitespace-nowrap">
+                      {day.label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-xs text-gray-400 dark:text-gray-500 text-center py-4">
+              暂无复习数据，收藏单词后即可生成曲线
+            </p>
+          )}
+
+          {srsOverview.usingFavorites && (
+            <p className="mt-3 text-[11px] text-amber-600 dark:text-amber-400">
+              提示：暂无 FSRS 记忆计划，以上数据基于生词本估算
+            </p>
+          )}
+        </div>
+
         {currentWord ? (
-          <>
+          <div className="max-w-xl mx-auto">
             {/* 单词卡片 */}
             <div
               className={`relative transition-all duration-300 ${
@@ -277,7 +453,7 @@ const ReviewPage: React.FC = () => {
                 <span className="text-xs text-gray-400 ml-1">...</span>
               )}
             </div>
-          </>
+          </div>
         ) : (
           /* 复习完成或无可复习内容 */
           <div className="flex flex-col items-center justify-center py-16">

@@ -1,0 +1,68 @@
+import { ExamQuestion, ExamPaper } from './elementary-full';
+
+export const universityFullExams: ExamPaper[] = [
+  {
+    id: 'uni-writing-001',
+    title: 'University Academic Writing 1',
+    titleZh: '大学学术写作 1',
+    level: 'university',
+    category: 'writing',
+    duration: 45,
+    totalQuestions: 20,
+    difficulty: 4,
+    questions: [
+      { id: 'uw001-01', question: 'What is the purpose of a topic sentence?', questionZh: '主题句的目的是什么？', options: ['To conclude a paragraph', 'To introduce the main idea', 'To provide evidence', 'To transition'], correctAnswer: 1, explanation: 'A topic sentence introduces the main idea of a paragraph.', explanationZh: '主题句介绍段落的主要思想。', category: 'writing' },
+      { id: 'uw001-02', question: 'In academic writing, "hedging" refers to:', questionZh: '在学术写作中，"hedging"指的是：', options: ['Being direct', 'Using cautious language', 'Being aggressive', 'Being vague'], correctAnswer: 1, explanation: 'Hedging uses cautious language to qualify claims.', explanationZh: 'hedging使用谨慎的语言来限定主张。', category: 'writing' },
+      { id: 'uw001-03', question: 'Which is a formal transition word?', questionZh: '哪个是正式的过渡词？', options: ['Also', 'Moreover', 'Plus', 'Anyway'], correctAnswer: 1, explanation: '"Moreover" is a formal transition word.', explanationZh: '"moreover"是正式的过渡词。', category: 'writing' },
+      { id: 'uw001-04', question: 'What is "plagiarism"?', questionZh: '"plagiarism"是什么？', options: ['Proofreading', 'Using others work without credit', 'Citing sources', 'Editing'], correctAnswer: 1, explanation: 'Plagiarism is using others work without proper citation.', explanationZh: '抄袭是不注明出处地使用他人的作品。', category: 'writing' },
+      { id: 'uw001-05', question: 'An academic abstract should be:', questionZh: '学术摘要应该是：', options: ['Very long', 'Concise and comprehensive', 'Vague', 'Opinionated'], correctAnswer: 1, explanation: 'An abstract should be concise yet comprehensive.', explanationZh: '摘要应该简洁而全面。', category: 'writing' },
+      { id: 'uw001-06', question: 'What is a "counterargument"?', questionZh: '"counterargument"是什么？', options: ['Supporting evidence', 'An opposing viewpoint', 'The thesis', 'A conclusion'], correctAnswer: 1, explanation: 'A counterargument is an opposing viewpoint.', explanationZh: '反驳论点是相反的观点。', category: 'writing' },
+      { id: 'uw001-07', question: 'Which citation style uses footnotes?', questionZh: '哪种引用格式使用脚注？', options: ['APA', 'MLA', 'Chicago', 'Harvard'], correctAnswer: 2, explanation: 'Chicago style uses footnotes for citations.', explanationZh: '芝加哥格式使用脚注引用。', category: 'writing' },
+      { id: 'uw001-08', question: 'What is "peer review"?', questionZh: '"peer review"是什么？', options: ['Self-evaluation', 'Review by experts in the field', 'Teacher grading', 'Online feedback'], correctAnswer: 1, explanation: 'Peer review is evaluation by experts in the same field.', explanationZh: '同行评审是由同一领域的专家进行的评估。', category: 'writing' },
+      { id: 'uw001-09', question: 'A "thesis" in an essay is:', questionZh: '文章中的"thesis"是：', options: ['A fact', 'The main argument', 'An example', 'A question'], correctAnswer: 1, explanation: 'A thesis is the main argument of an essay.', explanationZh: '论点是文章的主要论点。', category: 'writing' },
+      { id: 'uw001-10', question: 'Which is a primary source?', questionZh: '哪个是一手资料？', options: ['Textbook', 'Original research', 'Encyclopedia', 'Review article'], correctAnswer: 1, explanation: 'Original research is a primary source.', explanationZh: '原创研究是一手资料。', category: 'writing' },
+      { id: 'uw001-11', question: 'What does "cohesion" mean in writing?', questionZh: '写作中"cohesion"是什么意思？', options: ['Length', 'Logical connection between parts', 'Grammar', 'Vocabulary'], correctAnswer: 1, explanation: 'Cohesion means logical connection between parts.', explanationZh: '衔接性是指各部分之间的逻辑联系。', category: 'writing' },
+      { id: 'uw001-12', question: 'An "outline" helps with:', questionZh: '"outline"有助于：', options: ['Editing', 'Organizing ideas', 'Proofreading', 'Citing'], correctAnswer: 1, explanation: 'An outline helps organize ideas before writing.', explanationZh: '提纲有助于在写作前组织想法。', category: 'writing' },
+      { id: 'uw001-13', question: 'What is "academic tone"?', questionZh: '"academic tone"是什么？', options: ['Casual language', 'Formal and objective language', 'Emotional language', 'Slang'], correctAnswer: 1, explanation: 'Academic tone is formal and objective.', explanationZh: '学术语调是正式和客观的。', category: 'writing' },
+      { id: 'uw001-14', question: '"Synthesis" in writing means:', questionZh: '写作中的"synthesis"意思是：', options: ['Copying', 'Combining ideas from sources', 'Deleting', 'Ignoring'], correctAnswer: 1, explanation: 'Synthesis means combining ideas from multiple sources.', explanationZh: '综合是将多个来源的想法结合。', category: 'writing' },
+      { id: 'uw001-15', question: 'What is a "rubric"?', questionZh: '"rubric"是什么？', options: ['A type of essay', 'A grading criteria', 'A citation style', 'A paragraph'], correctAnswer: 1, explanation: 'A rubric is a set of criteria for grading.', explanationZh: '评分标准是评分的一套标准。', category: 'writing' },
+      { id: 'uw001-16', question: '"Critical analysis" requires:', questionZh: '"critical analysis"需要：', options: ['Summarizing', 'Evaluating and interpreting', 'Copying', 'Ignoring'], correctAnswer: 1, explanation: 'Critical analysis requires evaluation and interpretation.', explanationZh: '批判性分析需要评估和解读。', category: 'writing' },
+      { id: 'uw001-17', question: 'Which is a secondary source?', questionZh: '哪个是二手资料？', options: ['Diary', 'Interview', 'Review article', 'Original experiment'], correctAnswer: 2, explanation: 'A review article is a secondary source.', explanationZh: '综述文章是二手资料。', category: 'writing' },
+      { id: 'uw001-18', question: 'What is "proofreading"?', questionZh: '"proofreading"是什么？', options: ['Writing', 'Checking for errors', 'Researching', 'Outlining'], correctAnswer: 1, explanation: 'Proofreading means checking for errors before submission.', explanationZh: '校对是在提交前检查错误。', category: 'writing' },
+      { id: 'uw001-19', question: 'In APA format, the reference list is:', questionZh: '在APA格式中，参考文献列表是：', options: ['Optional', 'Alphabetical by author', 'Numerical order', 'By date only'], correctAnswer: 1, explanation: 'APA reference list is alphabetical by author.', explanationZh: 'APA参考文献列表按作者字母顺序排列。', category: 'writing' },
+      { id: 'uw001-20', question: 'An "abstract" is typically how many words?', questionZh: '摘要通常多少字？', options: ['50-100', '150-300', '500-1000', 'No limit'], correctAnswer: 1, explanation: 'An abstract is typically 150-300 words.', explanationZh: '摘要通常是150-300字。', category: 'writing' }
+    ]
+  },
+  {
+    id: 'uni-research-001',
+    title: 'University Research Methodology 1',
+    titleZh: '大学研究方法 1',
+    level: 'university',
+    category: 'research',
+    duration: 40,
+    totalQuestions: 20,
+    difficulty: 4,
+    questions: [
+      { id: 'ur001-01', question: 'What is a "hypothesis"?', questionZh: '"hypothesis"是什么？', options: ['A fact', 'A testable prediction', 'A conclusion', 'A method'], correctAnswer: 1, explanation: 'A hypothesis is a testable prediction about a relationship.', explanationZh: '假设是关于关系的可测试预测。', category: 'research' },
+      { id: 'ur001-02', question: 'What does "quantitative" research involve?', questionZh: '"quantitative"研究涉及什么？', options: ['Interviews', 'Numbers and statistics', 'Observations', 'Opinions'], correctAnswer: 1, explanation: 'Quantitative research involves numerical data and statistics.', explanationZh: '定量研究涉及数字数据和统计。', category: 'research' },
+      { id: 'ur001-03', question: 'What is "qualitative" research?', questionZh: '"qualitative"研究是什么？', options: ['Statistical analysis', 'Understanding meanings and experiences', 'Survey data', 'Experiments'], correctAnswer: 1, explanation: 'Qualitative research focuses on meanings and experiences.', explanationZh: '定性研究关注意义和经验。', category: 'research' },
+      { id: 'ur001-04', question: 'A "control group" is used to:', questionZh: '"control group"用于：', options: ['Collect data', 'Provide a baseline for comparison', 'Analyze results', 'Form hypotheses'], correctAnswer: 1, explanation: 'A control group provides a baseline for comparison.', explanationZh: '对照组提供比较的基线。', category: 'research' },
+      { id: 'ur001-05', question: 'What is "sampling"?', questionZh: '"sampling"是什么？', options: ['Writing a paper', 'Selecting a subset from a population', 'Publishing results', 'Reviewing literature'], correctAnswer: 1, explanation: 'Sampling is selecting a subset from a population.', explanationZh: '抽样是从总体中选择子集。', category: 'research' },
+      { id: 'ur001-06', question: 'What is "bias" in research?', questionZh: '研究中的"bias"是什么？', options: ['Accuracy', 'Systematic error or prejudice', 'Objectivity', 'Randomness'], correctAnswer: 1, explanation: 'Bias is systematic error or prejudice in research.', explanationZh: '偏差是研究中的系统性错误或偏见。', category: 'research' },
+      { id: 'ur001-07', question: 'A "variable" in research is:', questionZh: '研究中的"variable"是：', options: ['Constant', 'Something that can change', 'Fixed', 'Irrelevant'], correctAnswer: 1, explanation: 'A variable is something that can change in a study.', explanationZh: '变量是研究中可以改变的东西。', category: 'research' },
+      { id: 'ur001-08', question: 'What is "peer review"?', questionZh: '"peer review"是什么？', options: ['Student evaluation', 'Expert evaluation of research', 'Self-assessment', 'Public review'], correctAnswer: 1, explanation: 'Peer review is expert evaluation before publication.', explanationZh: '同行评审是发表前的专家评估。', category: 'research' },
+      { id: 'ur001-09', question: 'What is "correlation"?', questionZh: '"correlation"是什么？', options: ['Causation', 'A relationship between variables', 'An experiment', 'A conclusion'], correctAnswer: 1, explanation: 'Correlation is a relationship between two variables.', explanationZh: '相关性是两个变量之间的关系。', category: 'research' },
+      { id: 'ur001-10', question: 'A "literature review" serves to:', questionZh: '"literature review"用于：', options: ['Present new data', 'Summarize existing knowledge', 'Conduct experiments', 'Write conclusions'], correctAnswer: 1, explanation: 'A literature review summarizes existing knowledge.', explanationZh: '文献综述总结现有知识。', category: 'research' },
+      { id: 'ur001-11', question: 'What is "validity" in research?', questionZh: '研究中的"validity"是什么？', options: ['Speed', 'Accuracy of measurements', 'Cost', 'Sample size'], correctAnswer: 1, explanation: 'Validity refers to the accuracy of measurements.', explanationZh: '效度指测量的准确性。', category: 'research' },
+      { id: 'ur001-12', question: 'What is "reliability"?', questionZh: '"reliability"是什么？', options: ['Importance', 'Consistency of results', 'Novelty', 'Relevance'], correctAnswer: 1, explanation: 'Reliability means consistency of results.', explanationZh: '信度指结果的一致性。', category: 'research' },
+      { id: 'ur001-13', question: 'An "independent variable" is:', questionZh: '"independent variable"是：', options: ['Measured', 'Manipulated by the researcher', 'Dependent', 'Unknown'], correctAnswer: 1, explanation: 'An independent variable is manipulated by the researcher.', explanationZh: '自变量是由研究者操纵的。', category: 'research' },
+      { id: 'ur001-14', question: 'A "dependent variable" is:', questionZh: '"dependent variable"是：', options: ['Manipulated', 'Measured as the outcome', 'Independent', 'Constant'], correctAnswer: 1, explanation: 'A dependent variable is measured as the outcome.', explanationZh: '因变量是作为结果测量的。', category: 'research' },
+      { id: 'ur001-15', question: 'What is "generalization" in research?', questionZh: '研究中的"generalization"是什么？', options: ['Narrowing findings', 'Applying findings broadly', 'Ignoring data', 'Repeating experiments'], correctAnswer: 1, explanation: 'Generalization means applying findings broadly.', explanationZh: '概括是广泛地应用研究发现。', category: 'research' },
+      { id: 'ur001-16', question: 'What is "longitudinal research"?', questionZh: '"longitudinal research"是什么？', options: ['One-time study', 'Study over a long period', 'Quick survey', 'Lab experiment'], correctAnswer: 1, explanation: 'Longitudinal research studies subjects over a long period.', explanationZh: '纵向研究在很长一段时间内研究对象。', category: 'research' },
+      { id: 'ur001-17', question: 'What is a "case study"?', questionZh: '"case study"是什么？', options: ['Statistical analysis', 'In-depth study of one subject', 'Survey', 'Experiment'], correctAnswer: 1, explanation: 'A case study is an in-depth study of one subject.', explanationZh: '案例研究是对一个对象的深入研究。', category: 'research' },
+      { id: 'ur001-18', question: 'What is "data triangulation"?', questionZh: '"data triangulation"是什么？', options: ['Using one method', 'Using multiple data sources', 'Ignoring data', 'Random selection'], correctAnswer: 1, explanation: 'Triangulation uses multiple data sources for validity.', explanationZh: '三角验证使用多种数据来源以提高效度。', category: 'research' },
+      { id: 'ur001-19', question: 'What is "ethics approval" in research?', questionZh: '研究中的"ethics approval"是什么？', options: ['Budget approval', 'Permission to conduct ethical research', 'Data approval', 'Publication approval'], correctAnswer: 1, explanation: 'Ethics approval ensures research is conducted ethically.', explanationZh: '伦理批准确保研究合乎伦理地进行。', category: 'research' },
+      { id: 'ur001-20', question: 'What is "IRB"?', questionZh: '"IRB"是什么？', options: ['A type of journal', 'Institutional Review Board', 'Research method', 'Statistical test'], correctAnswer: 1, explanation: 'IRB stands for Institutional Review Board.', explanationZh: 'IRB代表机构审查委员会。', category: 'research' }
+    ]
+  }
+];

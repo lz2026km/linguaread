@@ -1,0 +1,139 @@
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+
+const team = [
+  { name: 'Sarah Chen', role: 'CEO & Founder', avatar: '👩‍💼' },
+  { name: 'Marcus Johnson', role: 'CTO', avatar: '👨‍💻' },
+  { name: 'Yuki Tanaka', role: 'Head of Education', avatar: '👩‍🏫' },
+  { name: 'David Park', role: 'Lead Designer', avatar: '👨‍🎨' },
+  { name: 'Emma Wilson', role: 'AI Research Lead', avatar: '👩‍🔬' },
+  { name: 'Carlos Rodriguez', role: 'Community Manager', avatar: '👨‍💻' },
+];
+
+const values = [
+  { icon: '🌍', title: 'Global Access', description: 'Making quality language education available to everyone, everywhere.' },
+  { icon: '🧠', title: 'AI-Powered', description: 'Leveraging cutting-edge AI for personalized learning experiences.' },
+  { icon: '🤝', title: 'Community', description: 'Building a supportive community of learners and educators.' },
+  { icon: '📊', title: 'Evidence-Based', description: 'Using proven methods backed by language acquisition research.' },
+];
+
+const stats = [
+  { value: '2M+', label: 'Active Learners' },
+  { value: '50+', label: 'Countries' },
+  { value: '100+', label: 'Expert Tutors' },
+  { value: '4.9', label: 'App Rating' },
+];
+
+export default function AboutPage() {
+  const { t } = useTranslation();
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
+      {/* Header */}
+      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700">
+        <div className="max-w-4xl mx-auto px-4 py-4">
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-500 bg-clip-text text-transparent">
+            {t('about.title', 'About LinguaRead')}
+          </h1>
+        </div>
+      </div>
+
+      <div className="max-w-4xl mx-auto px-4 py-6 space-y-12">
+        {/* Hero */}
+        <motion.section
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center py-12"
+        >
+          <div className="text-6xl mb-6">🗣️</div>
+          <h2 className="text-3xl font-bold mb-4">
+            {t('about.heroTitle', 'Learn Languages Naturally')}
+          </h2>
+          <p className="text-gray-500 dark:text-gray-400 text-lg max-w-2xl mx-auto">
+            {t('about.heroDescription', 'LinguaRead combines AI-powered tutoring, live lessons with expert teachers, and a vibrant learning community to help you achieve fluency faster.')}
+          </p>
+        </motion.section>
+
+        {/* Stats */}
+        <motion.section
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="grid grid-cols-2 md:grid-cols-4 gap-4"
+        >
+          {stats.map((stat, i) => (
+            <div key={i} className="p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 text-center">
+              <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-1">{stat.value}</div>
+              <div className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</div>
+            </div>
+          ))}
+        </motion.section>
+
+        {/* Mission */}
+        <motion.section
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="p-8 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700"
+        >
+          <h2 className="text-2xl font-bold mb-4">{t('about.mission', 'Our Mission')}</h2>
+          <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+            {t('about.missionText', 'We believe that language learning should be accessible, engaging, and effective for everyone. Our mission is to break down language barriers and connect people across cultures through innovative technology and expert instruction.')}
+          </p>
+        </motion.section>
+
+        {/* Values */}
+        <motion.section
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+        >
+          <h2 className="text-2xl font-bold mb-6">{t('about.values', 'Our Values')}</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {values.map((value, i) => (
+              <div key={i} className="p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700">
+                <div className="text-3xl mb-3">{value.icon}</div>
+                <h3 className="font-semibold text-gray-800 dark:text-white mb-2">{value.title}</h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{value.description}</p>
+              </div>
+            ))}
+          </div>
+        </motion.section>
+
+        {/* Team */}
+        <motion.section
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+        >
+          <h2 className="text-2xl font-bold mb-6">{t('about.team', 'Our Team')}</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {team.map((member, i) => (
+              <div key={i} className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 text-center">
+                <div className="text-4xl mb-3">{member.avatar}</div>
+                <h3 className="font-medium text-gray-800 dark:text-white">{member.name}</h3>
+                <p className="text-xs text-gray-500 dark:text-gray-400">{member.role}</p>
+              </div>
+            ))}
+          </div>
+        </motion.section>
+
+        {/* CTA */}
+        <motion.section
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="text-center py-12"
+        >
+          <h2 className="text-2xl font-bold mb-4">{t('about.cta', 'Ready to Start Learning?')}</h2>
+          <a
+            href="/signup"
+            className="inline-block px-8 py-4 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-500 transition-colors"
+          >
+            {t('about.getStarted', 'Get Started Free')}
+          </a>
+        </motion.section>
+      </div>
+    </div>
+  );
+}

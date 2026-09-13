@@ -1,0 +1,318 @@
+import React, { useState, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  BookMarked,
+  Plus,
+  Search,
+  Share2,
+  Heart,
+  Eye,
+  Trash2,
+  Edit3,
+  X,
+  ExternalLink,
+} from 'lucide-react';
+
+interface ReadingList {
+  id: string;
+  name: string;
+  description: string;
+  articleCount: number;
+  author: string;
+  followers: number;
+  isPublic: boolean;
+  isFollowed: boolean;
+  createdAt: string;
+  articles: Array<{
+    id: string;
+    title: string;
+    level: string;
+  }>;
+}
+
+const MOCK_LISTS: ReadingList[] = [
+  {
+    id: 'l1',
+    name: 'Beginner Friendly',
+    description: 'Best articles for beginners starting to learn English',
+    articleCount: 15,
+    author: 'LinguaRead Team',
+    followers: 234,
+    isPublic: true,
+    isFollowed: false,
+    createdAt: '2024-01-10',
+    articles: [
+      { id: 'a1', title: 'The Power of Daily Habits', level: 'elementary' },
+      { id: 'a2', title: 'A Day at the Beach', level: 'elementary' },
+      { id: 'a3', title: 'Learning to Cook', level: 'elementary' },
+    ],
+  },
+  {
+    id: 'l2',
+    name: 'Classic Literature',
+    description: 'Timeless English literature pieces',
+    articleCount: 28,
+    author: 'BookClub42',
+    followers: 567,
+    isPublic: true,
+    isFollowed: true,
+    createdAt: '2024-02-05',
+    articles: [
+      { id: 'a4', title: 'The Great Gatsby (Excerpt)', level: 'university' },
+      { id: 'a5', title: 'Pride and Prejudice (Ch.1)', level: 'senior' },
+    ],
+  },
+  {
+    id: 'l3',
+    name: 'My Reading List',
+    description: 'Personal collection of interesting articles',
+    articleCount: 8,
+    author: 'Me',
+    followers: 0,
+    isPublic: false,
+    isFollowed: false,
+    createdAt: '2024-03-20',
+    articles: [
+      { id: 'a6', title: 'AI in Education', level: 'university' },
+    ],
+  },
+];
+
+export default function ReadingListsWidget() {
+  const [lists, setLists] = useState(MOCK_LISTS);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedList, setSelectedList] = useState<ReadingList | null>(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [activeTab, setActiveTab] = useState<'discover' | 'my'>('discover');
+
+  const filteredLists = lists.filter((list) => {
+    const matchesSearch = list.name.toLowerCase().includes(searchQuery.toLowerCase());
+    if (activeTab === 'my') return matchesSearch && list.author === 'Me';
+    return matchesSearch;
+  });
+
+  const handleFollow = useCallback((listId: string) => {
+    setLists((prev) =>
+      prev.map((l) =>
+        l.id === listId
+          ? { ...l, isFollowed: !l.isFollowed, followers: l.isFollowed ? l.followers - 1 : l.followers + 1 }
+          : l
+      )
+    );
+  }, []);
+
+  const handleShare = useCallback((listId: string) => {
+    console.log('Sharing list:', listId);
+  }, []);
+
+  return (
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <BookMarked className="w-5 h-5 text-indigo-500" />
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Reading Lists</h2>
+        </div>
+        <button
+          onClick={() => setShowCreateModal(true)}
+          className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded-xl transition-colors"
+        >
+          <Plus className="w-4 h-4" />
+          New List
+        </button>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 rounded-xl p-1">
+        <button
+          onClick={() => setActiveTab('discover')}
+          className={`flex-1 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+            activeTab === 'discover'
+              ? 'bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
+              : 'text-gray-500 dark:text-gray-400'
+          }`}
+        >
+          Discover
+        </button>
+        <button
+          onClick={() => setActiveTab('my')}
+          className={`flex-1 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+            activeTab === 'my'
+              ? 'bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
+              : 'text-gray-500 dark:text-gray-400'
+          }`}
+        >
+          My Lists
+        </button>
+      </div>
+
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <input
+          type="text"
+          placeholder="Search reading lists..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full pl-10 pr-4 py-2.5 text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:text-white"
+        />
+      </div>
+
+      {/* Lists */}
+      <div className="space-y-3">
+        {filteredLists.map((list) => (
+          <motion.div
+            key={list.id}
+            layout
+            className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-600/50 hover:shadow-md transition-all"
+          >
+            <div className="flex items-start justify-between mb-2">
+              <div className="flex-1 min-w-0 cursor-pointer" onClick={() => setSelectedList(list)}>
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                  {list.name}
+                </h3>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                  {list.description}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3 text-xs text-gray-400 dark:text-gray-500">
+                <span className="flex items-center gap-1">
+                  <Eye className="w-3 h-3" />
+                  {list.articleCount} articles
+                </span>
+                {list.isPublic && (
+                  <span className="flex items-center gap-1">
+                    <Heart className="w-3 h-3" />
+                    {list.followers}
+                  </span>
+                )}
+                <span>by {list.author}</span>
+              </div>
+
+              <div className="flex items-center gap-1">
+                {list.isPublic && list.author !== 'Me' && (
+                  <button
+                    onClick={() => handleFollow(list.id)}
+                    className={`px-2.5 py-1 text-[11px] font-medium rounded-lg transition-colors ${
+                      list.isFollowed
+                        ? 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
+                        : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                    }`}
+                  >
+                    {list.isFollowed ? 'Following' : 'Follow'}
+                  </button>
+                )}
+                <button
+                  onClick={() => handleShare(list.id)}
+                  className="p-1.5 text-gray-400 hover:text-indigo-500 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Article Preview */}
+            {list.articles.length > 0 && (
+              <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700/50">
+                <div className="space-y-1">
+                  {list.articles.slice(0, 3).map((article) => (
+                    <div
+                      key={article.id}
+                      className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400"
+                    >
+                      <ExternalLink className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{article.title}</span>
+                      <span className="shrink-0 px-1 py-0.5 text-[9px] font-medium bg-gray-100 dark:bg-gray-700 rounded">
+                        {article.level}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Create Modal */}
+      <AnimatePresence>
+        {showCreateModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          >
+            <div
+              className="absolute inset-0 bg-black/50"
+              onClick={() => setShowCreateModal(false)}
+            />
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  Create Reading List
+                </h3>
+                <button
+                  onClick={() => setShowCreateModal(false)}
+                  className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
+                    List Name
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter list name..."
+                    className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
+                    Description
+                  </label>
+                  <textarea
+                    placeholder="Describe your list..."
+                    rows={3}
+                    className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none"
+                  />
+                </div>
+                <div className="flex items-center gap-2">
+                  <input type="checkbox" id="public" className="rounded" />
+                  <label htmlFor="public" className="text-sm text-gray-600 dark:text-gray-300">
+                    Make this list public
+                  </label>
+                </div>
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => setShowCreateModal(false)}
+                    className="flex-1 px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => setShowCreateModal(false)}
+                    className="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded-xl transition-colors"
+                  >
+                    Create
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

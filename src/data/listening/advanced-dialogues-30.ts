@@ -1,0 +1,226 @@
+import type { ListeningLesson } from './listeningLessons';
+
+export const advancedDialogues30: ListeningLesson[] = [
+  {
+    id: 'adv-dlg-001', title: 'Climate Change Debate', titleZh: '气候变化辩论', level: 'advanced', duration: 180, category: 'discussion', categoryZh: '讨论',
+    transcript: 'Professor: Today we will discuss the climate change debate. What are the main points of contention? Student 1: The primary debate centers on whether human activities are the main driver of climate change. While the scientific consensus supports this view, some argue that natural factors play a larger role. Professor: And what evidence supports the human-caused theory? Student 2: The correlation between CO2 emissions and temperature rise is well-documented. Ice core data shows unprecedented levels of greenhouse gases in the atmosphere. Professor: What about economic considerations? Student 1: Developing nations argue that strict emission limits would hinder their economic growth, while developed countries have historically contributed most to the problem. Professor: This tension between economic development and environmental protection is indeed central to the debate.',
+    transcriptZh: '教授：今天我们来讨论气候变化辩论。争论的主要点是什么？学生1：主要辩论集中在人类活动是否是气候变化的主要驱动力。虽然科学共识支持这一观点，但有些人认为自然因素起着更大的作用。教授：什么证据支持人为造成的理论？学生2：二氧化碳排放与气温上升之间的相关性有充分记录。冰芯数据表明大气中的温室气体水平达到了前所未有的水平。教授：经济方面的考虑呢？学生1：发展中国家认为严格的排放限制会阻碍他们的经济增长，而发达国家在历史上对问题贡献最大。教授：经济发展与环境保护之间的这种紧张关系确实是辩论的核心。',
+    segments: [
+      { id: 's1', text: 'Today we will discuss the climate change debate.', textZh: '今天我们来讨论气候变化辩论。', startTime: 0, endTime: 4, words: ['Today', 'we', 'will', 'discuss', 'the', 'climate', 'change', 'debate'] },
+      { id: 's2', text: 'What are the main points of contention?', textZh: '争论的主要点是什么？', startTime: 4, endTime: 7, words: ['What', 'are', 'the', 'main', 'points', 'of', 'contention'] },
+      { id: 's3', text: 'The primary debate centers on whether human activities are the main driver.', textZh: '主要辩论集中在人类活动是否是主要驱动力。', startTime: 7, endTime: 12, words: ['The', 'primary', 'debate', 'centers', 'on', 'whether', 'human', 'activities', 'are', 'the', 'main', 'driver'] },
+      { id: 's4', text: 'The correlation between CO2 emissions and temperature rise is well-documented.', textZh: '二氧化碳排放与气温上升之间的相关性有充分记录。', startTime: 12, endTime: 17, words: ['The', 'correlation', 'between', 'CO2', 'emissions', 'and', 'temperature', 'rise', 'is', 'well-documented'] },
+      { id: 's5', text: 'Developing nations argue that strict emission limits would hinder their economic growth.', textZh: '发展中国家认为严格的排放限制会阻碍他们的经济增长。', startTime: 17, endTime: 23, words: ['Developing', 'nations', 'argue', 'that', 'strict', 'emission', 'limits', 'would', 'hinder', 'their', 'economic', 'growth'] },
+    ],
+    questions: [
+      { id: 'q1', question: 'What is the primary debate about climate change?', questionZh: '关于气候变化的主要辩论是什么？', options: ['Whether it is real', 'Whether human activities are the main driver', 'How to measure it', 'When it started'], optionsZh: ['它是否真实', '人类活动是否是主要驱动力', '如何测量它', '它何时开始'], correctAnswer: 1, explanation: 'The primary debate is about whether human activities are the main driver.', explanationZh: '主要辩论是关于人类活动是否是主要驱动力。' },
+      { id: 'q2', question: 'What evidence supports human-caused climate change?', questionZh: '什么证据支持人为造成的气候变化？', options: ['Only animal behavior', 'CO2 emissions and temperature rise correlation', 'Only ocean currents', 'Volcanic activity'], optionsZh: ['仅动物行为', '二氧化碳排放与气温上升的相关性', '仅洋流', '火山活动'], correctAnswer: 1, explanation: 'The CO2-temperature correlation is well-documented.', explanationZh: '二氧化碳-气温相关性有充分记录。' },
+      { id: 'q3', question: 'What concern do developing nations have?', questionZh: '发展中国家有什么担忧？', options: ['Too much technology', 'Strict emission limits would hinder growth', 'Not enough aid', 'Too much regulation'], optionsZh: ['太多技术', '严格的排放限制会阻碍增长', '援助不够', '太多监管'], correctAnswer: 1, explanation: 'Developing nations worry emission limits would hinder growth.', explanationZh: '发展中国家担心排放限制会阻碍增长。' },
+    ],
+    vocabulary: [
+      { word: 'contention', meaning: '争论，争议' },
+      { word: 'consensus', meaning: '共识，一致意见' },
+      { word: 'correlation', meaning: '相关性' },
+      { word: 'hinder', meaning: '阻碍，妨碍' },
+    ],
+  },
+  {
+    id: 'adv-dlg-002', title: 'Artificial Intelligence Ethics', titleZh: '人工智能伦理', level: 'advanced', duration: 200, category: 'discussion', categoryZh: '讨论',
+    transcript: 'Moderator: Welcome to our panel on AI ethics. What are the most pressing concerns? Panelist A: Algorithmic bias is perhaps the most urgent issue. AI systems trained on historical data can perpetuate existing inequalities in hiring, lending, and criminal justice. Panelist B: I would add the question of accountability. When an AI system makes a harmful decision, who is responsible? The developer? The company? The user? Panelist C: Transparency is another critical issue. Many AI systems operate as black boxes, making it impossible to understand how they arrive at their decisions. Moderator: How can we address these challenges? Panelist A: Diverse development teams and representative training data are essential first steps. Panelist B: We also need clear legal frameworks for AI accountability. Panelist C: And mandatory explainability requirements would help ensure transparency.',
+    transcriptZh: '主持人：欢迎参加我们的人工智能伦理小组讨论。最紧迫的关切是什么？小组成员A：算法偏见可能是最紧迫的问题。基于历史数据训练的AI系统可能在招聘、贷款和刑事司法中延续现有的不平等。小组成员B：我想补充问责问题。当AI系统做出有害决定时，谁负责？开发者？公司？用户？小组成员C：透明度是另一个关键问题。许多AI系统作为黑匣子运作，无法理解它们如何做出决定。主持人：我们如何应对这些挑战？小组成员A：多元化开发团队和代表性训练数据是必要的第一步。小组成员B：我们还需要明确的AI问责法律框架。小组成员C：强制性可解释性要求将有助于确保透明度。',
+    segments: [
+      { id: 's1', text: 'Algorithmic bias is perhaps the most urgent issue.', textZh: '算法偏见可能是最紧迫的问题。', startTime: 0, endTime: 4, words: ['Algorithmic', 'bias', 'is', 'perhaps', 'the', 'most', 'urgent', 'issue'] },
+      { id: 's2', text: 'When an AI system makes a harmful decision, who is responsible?', textZh: '当AI系统做出有害决定时，谁负责？', startTime: 4, endTime: 9, words: ['When', 'an', 'AI', 'system', 'makes', 'a', 'harmful', 'decision', 'who', 'is', 'responsible'] },
+      { id: 's3', text: 'Many AI systems operate as black boxes.', textZh: '许多AI系统作为黑匣子运作。', startTime: 9, endTime: 13, words: ['Many', 'AI', 'systems', 'operate', 'as', 'black', 'boxes'] },
+      { id: 's4', text: 'Diverse development teams and representative training data are essential.', textZh: '多元化开发团队和代表性训练数据是必要的。', startTime: 13, endTime: 18, words: ['Diverse', 'development', 'teams', 'and', 'representative', 'training', 'data', 'are', 'essential'] },
+      { id: 's5', text: 'Mandatory explainability requirements would help ensure transparency.', textZh: '强制性可解释性要求将有助于确保透明度。', startTime: 18, endTime: 23, words: ['Mandatory', 'explainability', 'requirements', 'would', 'help', 'ensure', 'transparency'] },
+    ],
+    questions: [
+      { id: 'q1', question: 'What is described as the most urgent AI ethics issue?', questionZh: '什么被描述为最紧迫的AI伦理问题？', options: ['Job displacement', 'Algorithmic bias', 'Cost of AI', 'Speed of AI'], optionsZh: ['工作替代', '算法偏见', 'AI成本', 'AI速度'], correctAnswer: 1, explanation: 'Algorithmic bias is described as the most urgent issue.', explanationZh: '算法偏见被描述为最紧迫的问题。' },
+      { id: 'q2', question: 'What problem do black box AI systems create?', questionZh: '黑匣子AI系统造成什么问题？', options: ['They are too fast', 'They are too slow', 'Cannot understand decisions', 'They use too much memory'], optionsZh: ['它们太快', '它们太慢', '无法理解决策', '它们使用太多内存'], correctAnswer: 2, explanation: 'Black box systems make it impossible to understand decisions.', explanationZh: '黑匣子系统使人无法理解决策。' },
+      { id: 'q3', question: 'What solution is proposed for AI transparency?', questionZh: '为AI透明度提出了什么解决方案？', options: ['Less regulation', 'Mandatory explainability requirements', 'More funding', 'Fewer developers'], optionsZh: ['更少监管', '强制性可解释性要求', '更多资金', '更少开发者'], correctAnswer: 1, explanation: 'Mandatory explainability requirements are proposed.', explanationZh: '提出了强制性可解释性要求。' },
+    ],
+    vocabulary: [
+      { word: 'algorithmic', meaning: '算法的' },
+      { word: 'perpetuate', meaning: '使永久化，延续' },
+      { word: 'accountability', meaning: '问责制' },
+      { word: 'transparency', meaning: '透明度' },
+    ],
+  },
+  {
+    id: 'adv-dlg-003', title: 'Future of Work', titleZh: '工作的未来', level: 'advanced', duration: 180, category: 'discussion', categoryZh: '讨论',
+    transcript: 'Interviewer: How is technology changing the workplace? Expert: Automation is transforming many industries. While some jobs are being displaced, new roles are emerging that require different skill sets. The key challenge is reskilling the workforce. Interviewer: What skills will be most valuable? Expert: Critical thinking, creativity, and emotional intelligence are increasingly important. Technical skills remain valuable, but the ability to adapt and learn continuously is perhaps most crucial. Interviewer: How should education systems adapt? Expert: We need to move beyond rote memorization toward project-based learning. Students should develop problem-solving abilities and learn to work collaboratively. Lifelong learning must become the norm rather than the exception. Interviewer: What about remote work trends? Expert: Hybrid models are likely here to stay. They offer flexibility while maintaining some in-person collaboration benefits.',
+    transcriptZh: '采访者：技术如何改变工作场所？专家：自动化正在改变许多行业。虽然一些工作正在被取代，但新的角色正在出现，需要不同的技能组合。关键挑战是让劳动力重新获得技能。采访者：哪些技能最有价值？专家：批判性思维、创造力和情商越来越重要。技术技能仍然有价值，但适应和持续学习的能力可能是最关键的。采访者：教育系统应该如何适应？专家：我们需要从死记硬背转向基于项目的学习。学生应该发展解决问题的能力，学会协作。终身学习必须成为常态而非例外。采访者：远程工作趋势呢？专家：混合模式可能会持续存在。它们提供灵活性，同时保持一些面对面协作的好处。',
+    segments: [
+      { id: 's1', text: 'Automation is transforming many industries.', textZh: '自动化正在改变许多行业。', startTime: 0, endTime: 3, words: ['Automation', 'is', 'transforming', 'many', 'industries'] },
+      { id: 's2', text: 'Critical thinking, creativity, and emotional intelligence are increasingly important.', textZh: '批判性思维、创造力和情商越来越重要。', startTime: 3, endTime: 8, words: ['Critical', 'thinking', 'creativity', 'and', 'emotional', 'intelligence', 'are', 'increasingly', 'important'] },
+      { id: 's3', text: 'We need to move beyond rote memorization toward project-based learning.', textZh: '我们需要从死记硬背转向基于项目的学习。', startTime: 8, endTime: 14, words: ['We', 'need', 'to', 'move', 'beyond', 'rote', 'memorization', 'toward', 'project-based', 'learning'] },
+      { id: 's4', text: 'Lifelong learning must become the norm rather than the exception.', textZh: '终身学习必须成为常态而非例外。', startTime: 14, endTime: 19, words: ['Lifelong', 'learning', 'must', 'become', 'the', 'norm', 'rather', 'than', 'the', 'exception'] },
+      { id: 's5', text: 'Hybrid models are likely here to stay.', textZh: '混合模式可能会持续存在。', startTime: 19, endTime: 22, words: ['Hybrid', 'models', 'are', 'likely', 'here', 'to', 'stay'] },
+    ],
+    questions: [
+      { id: 'q1', question: 'What is the key challenge mentioned for the workforce?', questionZh: '提到的劳动力关键挑战是什么？', options: ['Finding jobs', 'Reskilling the workforce', 'Working longer hours', 'Using more technology'], optionsZh: ['找工作', '让劳动力重新获得技能', '工作更长时间', '使用更多技术'], correctAnswer: 1, explanation: 'Reskilling the workforce is the key challenge.', explanationZh: '让劳动力重新获得技能是关键挑战。' },
+      { id: 'q2', question: 'What skill is described as most crucial?', questionZh: '什么技能被描述为最关键？', options: ['Memorization', 'The ability to adapt and learn continuously', 'Physical strength', 'Following instructions'], optionsZh: ['记忆', '适应和持续学习的能力', '体力', '遵循指示'], correctAnswer: 1, explanation: 'The ability to adapt and learn continuously is most crucial.', explanationZh: '适应和持续学习的能力最关键。' },
+    ],
+    vocabulary: [
+      { word: 'automation', meaning: '自动化' },
+      { word: 'reskilling', meaning: '重新获得技能' },
+      { word: 'rote memorization', meaning: '死记硬背' },
+      { word: 'lifelong learning', meaning: '终身学习' },
+    ],
+  },
+  {
+    id: 'adv-dlg-004', title: 'Space Exploration Funding', titleZh: '太空探索资金', level: 'advanced', duration: 170, category: 'discussion', categoryZh: '讨论',
+    transcript: 'Host: Should governments invest more in space exploration? Scientist: Absolutely. Space research has given us GPS, medical imaging, and countless technological innovations. The return on investment is enormous. Economist: I disagree. The money would be better spent on solving Earth-bound problems like poverty and disease. Scientist: But space technology directly helps solve those problems. Water purification systems developed for the ISS are now used in developing countries. Economist: That is true, but we could achieve the same results with targeted Earth-based research at a fraction of the cost. Host: What about the private sector\'s role? Scientist: Private companies like SpaceX are driving down launch costs dramatically. This makes space more accessible. Economist: However, we must ensure that space resources benefit all humanity, not just wealthy nations.',
+    transcriptZh: '主持人：政府是否应该更多地投资太空探索？科学家：绝对应该。太空研究给我们带来了GPS、医学成像和无数技术创新。投资回报是巨大的。经济学家：我不同意。这笔钱花在解决地球上的贫困和疾病问题上会更好。科学家：但太空技术直接帮助解决这些问题。为国际空间站开发的水净化系统现在在发展中国家使用。经济学家：这是事实，但我们可以在地球上的针对性研究中以一小部分成本实现同样的结果。主持人：私营部门的角色呢？科学家：SpaceX等私营公司正在大幅降低发射成本。这使太空更易获得。经济学家：然而，我们必须确保太空资源造福全人类，而不仅仅是富裕国家。',
+    segments: [
+      { id: 's1', text: 'Space research has given us GPS, medical imaging, and countless innovations.', textZh: '太空研究给我们带来了GPS、医学成像和无数创新。', startTime: 0, endTime: 5, words: ['Space', 'research', 'has', 'given', 'us', 'GPS', 'medical', 'imaging', 'and', 'countless', 'innovations'] },
+      { id: 's2', text: 'The money would be better spent on solving Earth-bound problems.', textZh: '这笔钱花在解决地球上的问题上会更好。', startTime: 5, endTime: 10, words: ['The', 'money', 'would', 'be', 'better', 'spent', 'on', 'solving', 'Earth-bound', 'problems'] },
+      { id: 's3', text: 'Water purification systems developed for the ISS are now used in developing countries.', textZh: '为国际空间站开发的水净化系统现在在发展中国家使用。', startTime: 10, endTime: 16, words: ['Water', 'purification', 'systems', 'developed', 'for', 'the', 'ISS', 'are', 'now', 'used', 'in', 'developing', 'countries'] },
+      { id: 's4', text: 'Private companies like SpaceX are driving down launch costs dramatically.', textZh: 'SpaceX等私营公司正在大幅降低发射成本。', startTime: 16, endTime: 21, words: ['Private', 'companies', 'like', 'SpaceX', 'are', 'driving', 'down', 'launch', 'costs', 'dramatically'] },
+      { id: 's5', text: 'We must ensure space resources benefit all humanity.', textZh: '我们必须确保太空资源造福全人类。', startTime: 21, endTime: 25, words: ['We', 'must', 'ensure', 'space', 'resources', 'benefit', 'all', 'humanity'] },
+    ],
+    questions: [
+      { id: 'q1', question: 'What technology came from space research?', questionZh: '什么技术来自太空研究？', options: ['Smartphones', 'GPS and medical imaging', 'Social media', 'Electric cars'], optionsZh: ['智能手机', 'GPS和医学成像', '社交媒体', '电动汽车'], correctAnswer: 1, explanation: 'GPS and medical imaging came from space research.', explanationZh: 'GPS和医学成像来自太空研究。' },
+      { id: 'q2', question: 'How is SpaceX contributing to space access?', questionZh: 'SpaceX如何促进太空进入？', options: ['By making rockets bigger', 'By driving down launch costs', 'By building more launch pads', 'By training more astronauts'], optionsZh: ['通过制造更大的火箭', '通过降低发射成本', '通过建造更多发射台', '通过培训更多宇航员'], correctAnswer: 1, explanation: 'SpaceX is driving down launch costs.', explanationZh: 'SpaceX正在降低发射成本。' },
+    ],
+    vocabulary: [
+      { word: 'innovation', meaning: '创新' },
+      { word: 'accessible', meaning: '可获得的，可进入的' },
+      { word: 'targeted', meaning: '有针对性的' },
+      { word: 'fraction', meaning: '一小部分' },
+    ],
+  },
+  {
+    id: 'adv-dlg-005', title: 'Mental Health in the Workplace', titleZh: '职场心理健康', level: 'advanced', duration: 190, category: 'discussion', categoryZh: '讨论',
+    transcript: 'Host: Why is workplace mental health important? Psychologist: Mental health issues cost the global economy over one trillion dollars annually in lost productivity. More importantly, employees spend a third of their lives at work, so workplace wellbeing directly affects overall quality of life. HR Director: We have implemented several programs. Flexible working hours, mental health days, and access to counseling services have reduced absenteeism by twenty-five percent. Host: What barriers still exist? Psychologist: Stigma remains the biggest obstacle. Many employees fear that seeking help will harm their career prospects. Host: How can organizations address this? HR Director: Leadership must model healthy behaviors. When executives openly discuss their own mental health challenges, it creates a culture where others feel safe doing the same.',
+    transcriptZh: '主持人：为什么职场心理健康很重要？心理学家：心理健康问题每年给全球经济造成超过一万亿美元的生产力损失。更重要的是，员工一生中有三分之一的时间在工作，所以工作场所的幸福感直接影响整体生活质量。人力资源总监：我们已经实施了几个项目。灵活的工作时间、心理健康日和咨询服务的使用使缺勤率降低了25%。主持人：还有什么障碍存在？心理学家：污名仍然是最大的障碍。许多员工担心寻求帮助会损害他们的职业前景。主持人：组织如何解决这个问题？人力资源总监：领导层必须树立健康行为的榜样。当高管公开讨论自己的心理健康挑战时，就会创造一种让其他人感到安全的文化。',
+    segments: [
+      { id: 's1', text: 'Mental health issues cost over one trillion dollars annually.', textZh: '心理健康问题每年造成超过一万亿美元损失。', startTime: 0, endTime: 5, words: ['Mental', 'health', 'issues', 'cost', 'over', 'one', 'trillion', 'dollars', 'annually'] },
+      { id: 's2', text: 'Flexible working hours have reduced absenteeism by twenty-five percent.', textZh: '灵活的工作时间使缺勤率降低了25%。', startTime: 5, endTime: 10, words: ['Flexible', 'working', 'hours', 'have', 'reduced', 'absenteeism', 'by', 'twenty-five', 'percent'] },
+      { id: 's3', text: 'Stigma remains the biggest obstacle to mental health support.', textZh: '污名仍然是心理健康支持的最大障碍。', startTime: 10, endTime: 15, words: ['Stigma', 'remains', 'the', 'biggest', 'obstacle', 'to', 'mental', 'health', 'support'] },
+      { id: 's4', text: 'Leadership must model healthy behaviors.', textZh: '领导层必须树立健康行为的榜样。', startTime: 15, endTime: 19, words: ['Leadership', 'must', 'model', 'healthy', 'behaviors'] },
+      { id: 's5', text: 'When executives discuss their own challenges, it creates a safe culture.', textZh: '当高管讨论自己的挑战时，它会创造一种安全的文化。', startTime: 19, endTime: 24, words: ['When', 'executives', 'discuss', 'their', 'own', 'challenges', 'it', 'creates', 'a', 'safe', 'culture'] },
+    ],
+    questions: [
+      { id: 'q1', question: 'How much do mental health issues cost the global economy?', questionZh: '心理健康问题给全球经济造成多少损失？', options: ['One million dollars', 'One billion dollars', 'One trillion dollars', 'One hundred billion dollars'], optionsZh: ['一百万美元', '十亿美元', '一万亿美元', '一千亿美元'], correctAnswer: 2, explanation: 'Mental health issues cost over one trillion dollars.', explanationZh: '心理健康问题造成超过一万亿美元损失。' },
+      { id: 'q2', question: 'What is the biggest obstacle to mental health support?', questionZh: '心理健康支持的最大障碍是什么？', options: ['Cost', 'Stigma', 'Time', 'Location'], optionsZh: ['成本', '污名', '时间', '地点'], correctAnswer: 1, explanation: 'Stigma remains the biggest obstacle.', explanationZh: '污名仍然是最大的障碍。' },
+    ],
+    vocabulary: [
+      { word: 'productivity', meaning: '生产力' },
+      { word: 'absenteeism', meaning: '缺勤率' },
+      { word: 'stigma', meaning: '污名，耻辱' },
+      { word: 'model', meaning: '树立榜样' },
+    ],
+  },
+  {
+    id: 'adv-dlg-006', title: 'Global Trade Agreements', titleZh: '全球贸易协定', level: 'advanced', duration: 175, category: 'discussion', categoryZh: '讨论',
+    transcript: 'Economist A: Free trade agreements have dramatically increased global commerce. Since 1990, world trade has quadrupled, lifting millions out of poverty. Economist B: However, the benefits have not been evenly distributed. Workers in manufacturing sectors have faced intense competition from lower-wage countries. Economist A: That is why trade adjustment programs are essential. They help displaced workers retrain and find new employment. Economist C: We must also consider environmental standards. Some countries lower their standards to attract investment, creating a race to the bottom. Economist B: Agreed. Future trade agreements should include enforceable environmental and labor provisions. The challenge is balancing economic growth with sustainable development.',
+    transcriptZh: '经济学家A：自由贸易协定极大地增加了全球商业。自1990年以来，世界贸易翻了两番，使数百万人摆脱了贫困。经济学家B：然而，利益分配并不均匀。制造业工人面临着来自低工资国家的激烈竞争。经济学家A：这就是为什么贸易调整计划至关重要。它们帮助被取代的工人重新培训并找到新工作。经济学家C：我们还必须考虑环境标准。一些国家降低标准以吸引投资，造成了恶性竞争。经济学家B：同意。未来的贸易协定应包括可执行的环境和劳工条款。挑战在于平衡经济增长与可持续发展。',
+    segments: [
+      { id: 's1', text: 'Since 1990, world trade has quadrupled.', textZh: '自1990年以来，世界贸易翻了两番。', startTime: 0, endTime: 4, words: ['Since', '1990', 'world', 'trade', 'has', 'quadrupled'] },
+      { id: 's2', text: 'The benefits have not been evenly distributed.', textZh: '利益分配并不均匀。', startTime: 4, endTime: 8, words: ['The', 'benefits', 'have', 'not', 'been', 'evenly', 'distributed'] },
+      { id: 's3', text: 'Trade adjustment programs help displaced workers retrain.', textZh: '贸易调整计划帮助被取代的工人重新培训。', startTime: 8, endTime: 13, words: ['Trade', 'adjustment', 'programs', 'help', 'displaced', 'workers', 'retrain'] },
+      { id: 's4', text: 'Some countries lower standards to attract investment.', textZh: '一些国家降低标准以吸引投资。', startTime: 13, endTime: 18, words: ['Some', 'countries', 'lower', 'standards', 'to', 'attract', 'investment'] },
+      { id: 's5', text: 'Future trade agreements should include enforceable provisions.', textZh: '未来的贸易协定应包括可执行的条款。', startTime: 18, endTime: 23, words: ['Future', 'trade', 'agreements', 'should', 'include', 'enforceable', 'provisions'] },
+    ],
+    questions: [
+      { id: 'q1', question: 'How much has world trade grown since 1990?', questionZh: '自1990年以来世界贸易增长了多少？', options: ['Doubled', 'Tripled', 'Quadrupled', 'Ten times'], optionsZh: ['翻了一番', '翻了两番', '翻了三番', '十倍'], correctAnswer: 2, explanation: 'World trade has quadrupled since 1990.', explanationZh: '自1990年以来世界贸易翻了两番。' },
+      { id: 'q2', question: 'What problem do some countries create by lowering standards?', questionZh: '一些国家降低标准造成了什么问题？', options: ['Too much growth', 'A race to the bottom', 'Too many jobs', 'Higher wages'], optionsZh: ['增长过多', '恶性竞争', '太多工作', '更高工资'], correctAnswer: 1, explanation: 'Lowering standards creates a race to the bottom.', explanationZh: '降低标准造成恶性竞争。' },
+    ],
+    vocabulary: [
+      { word: 'quadrupled', meaning: '翻了两番' },
+      { word: 'displaced', meaning: '被取代的' },
+      { word: 'enforceable', meaning: '可执行的' },
+      { word: 'provisions', meaning: '条款，规定' },
+    ],
+  },
+  {
+    id: 'adv-dlg-007', title: 'Renewable Energy Transition', titleZh: '可再生能源转型', level: 'advanced', duration: 185, category: 'discussion', categoryZh: '讨论',
+    transcript: 'Moderator: How feasible is the transition to 100% renewable energy? Engineer: Technically, we have the capability. Solar and wind costs have dropped by eighty and seventy percent respectively over the past decade. The challenge is storage and grid infrastructure. Environmental Scientist: We must also consider the environmental impact of manufacturing solar panels and batteries. Mining lithium for batteries has significant ecological consequences. Policy Expert: Government incentives are crucial. Carbon pricing, renewable energy mandates, and phasing out fossil fuel subsidies would accelerate the transition. Engineer: I agree. We also need massive investment in smart grid technology to handle variable renewable sources. Environmental Scientist: And we should not overlook the potential of energy efficiency measures, which can reduce demand by thirty to forty percent.',
+    transcriptZh: '主持人：向100%可再生能源转型的可行性如何？工程师：从技术上讲，我们有能力。在过去十年中，太阳能和风能成本分别下降了80%和70%。挑战在于存储和电网基础设施。环境科学家：我们还必须考虑制造太阳能电池板和电池的环境影响。为电池开采锂具有重大的生态后果。政策专家：政府激励至关重要。碳定价、可再生能源强制令和逐步取消化石燃料补贴将加速转型。工程师：同意。我们还需要大量投资智能电网技术来处理可变的可再生能源。环境科学家：我们不应忽视节能措施的潜力，它可以将需求减少30%到40%。',
+    segments: [
+      { id: 's1', text: 'Solar and wind costs have dropped by eighty and seventy percent.', textZh: '太阳能和风能成本分别下降了80%和70%。', startTime: 0, endTime: 5, words: ['Solar', 'and', 'wind', 'costs', 'have', 'dropped', 'by', 'eighty', 'and', 'seventy', 'percent'] },
+      { id: 's2', text: 'Mining lithium for batteries has significant ecological consequences.', textZh: '为电池开采锂具有重大的生态后果。', startTime: 5, endTime: 10, words: ['Mining', 'lithium', 'for', 'batteries', 'has', 'significant', 'ecological', 'consequences'] },
+      { id: 's3', text: 'Carbon pricing and renewable energy mandates would accelerate the transition.', textZh: '碳定价和可再生能源强制令将加速转型。', startTime: 10, endTime: 16, words: ['Carbon', 'pricing', 'and', 'renewable', 'energy', 'mandates', 'would', 'accelerate', 'the', 'transition'] },
+      { id: 's4', text: 'We need massive investment in smart grid technology.', textZh: '我们需要大量投资智能电网技术。', startTime: 16, endTime: 20, words: ['We', 'need', 'massive', 'investment', 'in', 'smart', 'grid', 'technology'] },
+      { id: 's5', text: 'Energy efficiency measures can reduce demand by thirty to forty percent.', textZh: '节能措施可以将需求减少30%到40%。', startTime: 20, endTime: 25, words: ['Energy', 'efficiency', 'measures', 'can', 'reduce', 'demand', 'by', 'thirty', 'to', 'forty', 'percent'] },
+    ],
+    questions: [
+      { id: 'q1', question: 'How much have solar costs dropped?',questionZh: '太阳能成本下降了多少？',options: ['50%','60%','70%','80%'],optionsZh: ['50%','60%','70%','80%'],correctAnswer: 3, explanation: 'Solar costs have dropped by eighty percent.', explanationZh: '太阳能成本下降了80%。' },
+      { id: 'q2', question: 'What is a challenge for renewable energy storage?',questionZh: '可再生能源存储的挑战是什么？',options: ['Too much energy','Grid infrastructure','Low demand','High efficiency'],optionsZh: ['能量太多','电网基础设施','需求低','高效率'],correctAnswer: 1, explanation: 'Grid infrastructure is a challenge.', explanationZh: '电网基础设施是一个挑战。' },
+    ],
+    vocabulary: [
+      { word: 'feasible', meaning: '可行的' },
+      { word: 'infrastructure', meaning: '基础设施' },
+      { word: 'mandates', meaning: '强制令，要求' },
+      { word: 'phase out', meaning: '逐步淘汰' },
+    ],
+  },
+  {
+    id: 'adv-dlg-008', title: 'Education Reform Debate', titleZh: '教育改革辩论', level: 'advanced', duration: 195, category: 'discussion', categoryZh: '讨论',
+    transcript: 'Chair: What changes does modern education need? Traditionalist: We should focus on fundamentals: reading, writing, and arithmetic. Too much emphasis on technology distracts from core skills. Progressive: But the world has changed. Students need digital literacy, critical thinking, and collaboration skills that traditional curricula do not address. Traditionalist: Foundational knowledge is essential before students can think critically. You cannot analyze without first understanding basic concepts. Progressive: I agree on foundations, but the method matters. Project-based learning and real-world applications engage students more effectively than lectures. Chair: How do we assess student progress? Traditionalist: Standardized tests provide objective measurement. Progressive: They measure memorization, not understanding. We need portfolio-based assessment and continuous evaluation. Chair: Perhaps a balance of approaches is needed?',
+    transcriptZh: '主席：现代教育需要什么改变？传统主义者：我们应该专注于基础：阅读、写作和算术。过多强调技术会分散对核心技能的关注。进步主义者：但世界已经改变了。学生需要数字素养、批判性思维和协作技能，而传统课程没有涉及。传统主义者：基础知识至关重要，然后学生才能批判性地思考。你不理解基本概念就无法分析。进步主义者：我同意基础，但方法很重要。基于项目的学习和现实世界的应用比讲座更有效地吸引学生。主席：我们如何评估学生的进步？传统主义者：标准化测试提供客观衡量。进步主义者：它们衡量的是记忆，而不是理解。我们需要基于作品集的评估和持续评估。主席：也许需要各种方法的平衡？',
+    segments: [
+      { id: 's1', text: 'We should focus on fundamentals: reading, writing, and arithmetic.', textZh: '我们应该专注于基础：阅读、写作和算术。', startTime: 0, endTime: 5, words: ['We', 'should', 'focus', 'on', 'fundamentals', 'reading', 'writing', 'and', 'arithmetic'] },
+      { id: 's2', text: 'Students need digital literacy and critical thinking skills.', textZh: '学生需要数字素养和批判性思维技能。', startTime: 5, endTime: 10, words: ['Students', 'need', 'digital', 'literacy', 'and', 'critical', 'thinking', 'skills'] },
+      { id: 's3', text: 'Project-based learning engages students more effectively than lectures.', textZh: '基于项目的学习比讲座更有效地吸引学生。', startTime: 10, endTime: 15, words: ['Project-based', 'learning', 'engages', 'students', 'more', 'effectively', 'than', 'lectures'] },
+      { id: 's4', text: 'Standardized tests provide objective measurement.', textZh: '标准化测试提供客观衡量。', startTime: 15, endTime: 19, words: ['Standardized', 'tests', 'provide', 'objective', 'measurement'] },
+      { id: 's5', text: 'We need portfolio-based assessment and continuous evaluation.', textZh: '我们需要基于作品集的评估和持续评估。', startTime: 19, endTime: 24, words: ['We', 'need', 'portfolio-based', 'assessment', 'and', 'continuous', 'evaluation'] },
+    ],
+    questions: [
+      { id: 'q1', question: 'What does the traditionalist want to focus on?', questionZh: '传统主义者想专注于什么？', options: ['Technology', 'Fundamentals like reading and writing', 'Sports', 'Arts'], optionsZh: ['技术', '阅读和写作等基础', '运动', '艺术'], correctAnswer: 1, explanation: 'The traditionalist wants to focus on fundamentals.', explanationZh: '传统主义者想专注于基础。' },
+      { id: 'q2', question: 'What criticism is made of standardized tests?',questionZh: '对标准化测试提出了什么批评？',options: ['They are too easy','They measure memorization, not understanding','They are too expensive','They take too long'],optionsZh: ['太简单','衡量记忆而非理解','太贵','花时间太长'],correctAnswer: 1, explanation: 'Standardized tests measure memorization, not understanding.', explanationZh: '标准化测试衡量记忆而非理解。' },
+    ],
+    vocabulary: [
+      { word: 'fundamentals', meaning: '基础，基本原则' },
+      { word: 'digital literacy', meaning: '数字素养' },
+      { word: 'curricula', meaning: '课程（复数）' },
+      { word: 'portfolio-based', meaning: '基于作品集的' },
+    ],
+  },
+  {
+    id: 'adv-dlg-009', title: 'Data Privacy Laws', titleZh: '数据隐私法', level: 'advanced', duration: 180, category: 'discussion', categoryZh: '讨论',
+    transcript: 'Host: How are data privacy laws evolving globally? Legal Expert: The EU\'s GDPR set the standard, and now countries worldwide are following suit. California\'s CCPA and Brazil\'s LGPD are similar frameworks. Tech Executive: These regulations create compliance challenges for companies operating across borders. Different countries have different requirements. Privacy Advocate: That is the point. Privacy is a fundamental right that needs strong protection. Tech Executive: But overly strict regulations can stifle innovation and harm small businesses that lack resources for compliance. Legal Expert: The key is finding the right balance. Privacy by design principles can help companies build compliance into their products from the start. Host: What about the role of consumers? Privacy Advocate: Consumers need more transparency and control over their data. The right to be forgotten and data portability are important provisions.',
+    transcriptZh: '主持人：全球数据隐私法如何演变？法律专家：欧盟的GDPR设定了标准，现在世界各国都在效仿。加州的CCPA和巴西的LGPD是类似的框架。科技高管：这些法规为跨国经营的公司创造了合规挑战。不同国家有不同的要求。隐私倡导者：这就是重点。隐私是需要强有力保护的基本权利。科技高管：但过于严格的法规会扼杀创新，伤害缺乏合规资源的小企业。法律专家：关键在于找到正确的平衡。隐私设计原则可以帮助公司从一开始就将合规性构建到产品中。主持人：消费者的角色呢？隐私倡导者：消费者需要更多的透明度和对数据的控制权。被遗忘权和数据可携权是重要的条款。',
+    segments: [
+      { id: 's1', text: 'The EU\'s GDPR set the standard for data privacy.', textZh: '欧盟的GDPR为数据隐私设定了标准。', startTime: 0, endTime: 4, words: ['The', 'EU\'s', 'GDPR', 'set', 'the', 'standard', 'for', 'data', 'privacy'] },
+      { id: 's2', text: 'Different countries have different requirements.', textZh: '不同国家有不同的要求。', startTime: 4, endTime: 8, words: ['Different', 'countries', 'have', 'different', 'requirements'] },
+      { id: 's3', text: 'Privacy is a fundamental right that needs strong protection.', textZh: '隐私是需要强有力保护的基本权利。', startTime: 8, endTime: 13, words: ['Privacy', 'is', 'a', 'fundamental', 'right', 'that', 'needs', 'strong', 'protection'] },
+      { id: 's4', text: 'Privacy by design can help companies build compliance from the start.', textZh: '隐私设计可以帮助公司从一开始就构建合规性。', startTime: 13, endTime: 18, words: ['Privacy', 'by', 'design', 'can', 'help', 'companies', 'build', 'compliance', 'from', 'the', 'start'] },
+      { id: 's5', text: 'Consumers need more transparency and control over their data.', textZh: '消费者需要更多的透明度和对数据的控制权。', startTime: 18, endTime: 23, words: ['Consumers', 'need', 'more', 'transparency', 'and', 'control', 'over', 'their', 'data'] },
+    ],
+    questions: [
+      { id: 'q1', question: 'Which regulation set the standard for data privacy?',questionZh: '哪个法规为数据隐私设定了标准？',options: ['CCPA','GDPR','LGPD','HIPAA'],optionsZh: ['CCPA','GDPR','LGPD','HIPAA'],correctAnswer: 1, explanation: 'The EU\'s GDPR set the standard.', explanationZh: '欧盟的GDPR设定了标准。' },
+      { id: 'q2', question: 'What is a concern about strict data privacy regulations?',questionZh: '严格的数据隐私法规有什么担忧？',options: ['They are unnecessary','They can stifle innovation','They protect too much','They are outdated'],optionsZh: ['不必要','可能扼杀创新','保护过多','过时了'],correctAnswer: 1, explanation: 'Strict regulations can stifle innovation.', explanationZh: '严格的法规可能扼杀创新。' },
+    ],
+    vocabulary: [
+      { word: 'compliance', meaning: '合规，遵守' },
+      { word: 'stifle', meaning: '扼杀，抑制' },
+      { word: 'transparency', meaning: '透明度' },
+      { word: 'portability', meaning: '可携性' },
+    ],
+  },
+  {
+    id: 'adv-dlg-010', title: 'Agricultural Innovation', titleZh: '农业创新', level: 'advanced', duration: 170, category: 'discussion', categoryZh: '讨论',
+    transcript: 'Panelist A: Vertical farming could revolutionize urban food production. Growing crops in stacked layers uses ninety-five percent less water than traditional farming. Panelist B: But the energy costs are prohibitive. Indoor farms require artificial lighting that consumes enormous amounts of electricity. Panelist C: That is where renewable energy integration becomes crucial. Solar and wind power can make vertical farming sustainable. Panelist A: We should also consider precision agriculture. Drones and sensors can optimize irrigation and fertilizer use, reducing waste by up to thirty percent. Panelist B: GMO technology offers drought-resistant crop varieties that could help farmers adapt to climate change. Panelist C: However, public acceptance of GMOs remains a challenge. Education about the science is essential.',
+    transcriptZh: '小组成员A：垂直农业可以彻底改变城市食品生产。在分层中种植作物比传统农业用水少95%。小组成员B：但能源成本令人望而却步。室内农场需要消耗大量电力的人工照明。小组成员C：这就是可再生能源整合变得至关重要的地方。太阳能和风能使垂直农业可持续发展。小组成员A：我们还应该考虑精准农业。无人机和传感器可以优化灌溉和肥料使用，将浪费减少高达30%。小组成员B：转基因技术提供了抗旱作物品种，可以帮助农民适应气候变化。小组成员C：然而，公众对转基因生物的接受度仍然是一个挑战。科学教育至关重要。',
+    segments: [
+      { id: 's1', text: 'Vertical farming uses ninety-five percent less water.', textZh: '垂直农业用水少95%。', startTime: 0, endTime: 4, words: ['Vertical', 'farming', 'uses', 'ninety-five', 'percent', 'less', 'water'] },
+      { id: 's2', text: 'Indoor farms require artificial lighting that consumes enormous electricity.', textZh: '室内农场需要消耗大量电力的人工照明。', startTime: 4, endTime: 9, words: ['Indoor', 'farms', 'require', 'artificial', 'lighting', 'that', 'consumes', 'enormous', 'electricity'] },
+      { id: 's3', text: 'Drones and sensors can optimize irrigation and fertilizer use.', textZh: '无人机和传感器可以优化灌溉和肥料使用。', startTime: 9, endTime: 14, words: ['Drones', 'and', 'sensors', 'can', 'optimize', 'irrigation', 'and', 'fertilizer', 'use'] },
+      { id: 's4', text: 'GMO technology offers drought-resistant crop varieties.', textZh: '转基因技术提供了抗旱作物品种。', startTime: 14, endTime: 19, words: ['GMO', 'technology', 'offers', 'drought-resistant', 'crop', 'varieties'] },
+      { id: 's5', text: 'Public acceptance of GMOs remains a challenge.', textZh: '公众对转基因生物的接受度仍然是一个挑战。', startTime: 19, endTime: 23, words: ['Public', 'acceptance', 'of', 'GMOs', 'remains', 'a', 'challenge'] },
+    ],
+    questions: [
+      { id: 'q1', question: 'How much less water does vertical farming use?',questionZh: '垂直农业用水少了多少？',options: ['50%','75%','90%','95%'],optionsZh: ['50%','75%','90%','95%'],correctAnswer: 3, explanation: 'Vertical farming uses ninety-five percent less water.', explanationZh: '垂直农业用水少95%。' },
+      { id: 'q2', question: 'What technology can optimize irrigation?',questionZh: '什么技术可以优化灌溉？',options: ['Satellites only','Drones and sensors','Manual labor','Traditional methods'],optionsZh: ['仅卫星','无人机和传感器','体力劳动','传统方法'],correctAnswer: 1, explanation: 'Drones and sensors can optimize irrigation.', explanationZh: '无人机和传感器可以优化灌溉。' },
+    ],
+    vocabulary: [
+      { word: 'prohibitive', meaning: '令人望而却步的' },
+      { word: 'precision agriculture', meaning: '精准农业' },
+      { word: 'irrigation', meaning: '灌溉' },
+      { word: 'drought-resistant', meaning: '抗旱的' },
+    ],
+  },
+];

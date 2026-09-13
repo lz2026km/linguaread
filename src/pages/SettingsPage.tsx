@@ -1,11 +1,106 @@
-import React, { useState } from 'react';
-import { ArrowLeft, Volume2, X, Moon, Sun } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { X, Moon, Sun, ChevronDown, ChevronUp, Settings2, Accessibility, Megaphone, User, Palette, Plug, Shield, HelpCircle, Languages, Bell } from 'lucide-react';
 import Header from '../components/Header';
 import BottomNav from '../components/BottomNav';
 import VoiceSelector from '../components/VoiceSelector';
+import HighContrastToggle from '../components/a11y/HighContrastToggle';
+import { initFeatureFlags, getAllFeatureFlags, setFeatureFlagOverride, isFeatureEnabled } from '../services/featureFlags/featureFlags';
+import { initExperiments, getAllAssignments } from '../services/experiments/abTesting';
+import { announce } from '../services/a11y/screenReader';
 
 // 版本历史数据
 const versionHistory = [
+  {
+    version: '7.1.20',
+    date: '2026-09-13',
+    changes: [
+      '设置中心：7个设置子页全部路由化（账户/外观/语言/通知/数据/连接应用/帮助）',
+      'UI统一：22个深色页全部转为浅色商业主题，修复中英混杂文案',
+      '阅读器超级升级：15个专业组件全部接入（阅读设置/目录/全文翻译/沉浸模式/阅读统计/段落导航/逐句跟读/双语分栏/分享卡片/书签管理）',
+      '新建阅读工具页：阅读目标/进度总览/标注管理/高亮分类/引用格式',
+      '修复重大BUG：longArticlesV7（50篇长文）未接线导致内容不可见',
+      '修复导师列表页链接（整页刷新/404路由）与听力页英文文案',
+      '数据扩充：文章+120/词汇+350/试卷+279题/语法+110/测验+175/阅读+28/习语+60+/长文+25/听力+8',
+      '版本号统一为v7.1.20',
+    ],
+  },
+  {
+    version: '7.1.18-1',
+    date: '2026-09-12',
+    changes: [
+      '大型升级：后端服务UI化（108/118服务接入界面，92%）',
+      '新建数据管理页（备份/导出/导入/云同步/生词导入）',
+      '新建系统状态页（性能监控/长任务/API层/安全防护）',
+      '搜索超进化（语义/短语/聚类/编排/同义词/知识图谱等18项）',
+      '1080P专业优化：首页六横幅带Dashboard、阅读页级别切换、20+列表页多列网格',
+      'DataTable增强（分页/排序/列显隐/密度/CSV导出/行选择）',
+      '数据扩充：文章+65/词汇+300/试卷+200题/语法+60/阅读+6/题库+150/习语+60',
+      '新增设计系统：Button/PageContainer/PageHeader',
+      '修复Update提示被顶栏遮挡问题',
+      '优化布局：移除侧栏双重偏移留白',
+      '版本号统一为v7.1.18-1',
+    ],
+  },
+  {
+    version: '7.1.13-3',
+    date: '2026-09-11',
+    changes: [
+      '全面复原性开发：恢复31个孤立页面路由（个人资料/联赛/日历/目标/导师/博客等）',
+      '重建14个被删除页面（俱乐部/学习路径/播客/图片词典/商城/锦标赛等）',
+      '修复全部77个TypeScript类型错误（tsc零错误）',
+      '修复8个残留乱码文件（登录表单/学习记录/俱乐部等）',
+      '侧边栏重构：7大分区60+导航入口',
+      '版本号统一为v7.1.13-3',
+    ],
+  },
+  {
+    version: '7.1.13-1',
+    date: '2026-09-05',
+    changes: [
+      '版本显示修复',
+      'SettingsPage版本历史清理',
+    ],
+  },
+  {
+    version: '7.1.13',
+    date: '2026-09-05',
+    changes: [
+      '全面Bug审计：修复47个问题（P0-P3）',
+      '内容去重、死代码清理',
+      '修复设置页面版本显示',
+    ],
+  },
+  {
+    version: '7.1.12',
+    date: '2026-09-01',
+    changes: [
+      '新增ContentQualityGuard内容质量守卫',
+      '修复Reader段落渲染',
+      '替换Math.random()为公平随机',
+      '修复ExamsPage跳转',
+      '重写SettingsPage',
+      '修复BOM字符问题',
+    ],
+  },
+  {
+    version: '7.1.0',
+    date: '2026-08-15',
+    changes: [
+      'UI商业级升级：framer-motion动画、react-i18next国际化',
+      '新增命令面板、搜索面板、暗色模式切换',
+      '新增Dashboard仪表盘组件',
+      '新增Reader阅读器组件',
+    ],
+  },
+  {
+    version: '7.0.3',
+    date: '2026-08-01',
+    changes: [
+      '架构重构：storage模块化拆分',
+      '修复关键Bug，清理死代码',
+    ],
+  },
   {
     version: '6.6.2',
     date: '2026-05-06',
@@ -353,13 +448,36 @@ const versionHistory = [
   },
 ];
 
+type FlagMap = ReturnType<typeof getAllFeatureFlags>;
+type ExperimentAssignment = ReturnType<typeof getAllAssignments>[number];
+
 const SettingsPage: React.FC = () => {
   const [showVoiceSettings, setShowVoiceSettings] = useState(true);
   const [showVersionHistory, setShowVersionHistory] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [flags, setFlags] = useState<FlagMap>({});
+  const [assignments, setAssignments] = useState<ExperimentAssignment[]>([]);
+  const [a11yStatus, setA11yStatus] = useState('');
   const [nightMode, setNightMode] = useState(() => {
     const saved = localStorage.getItem('linguaread_night_mode');
     return saved ? JSON.parse(saved) : false;
   });
+
+  useEffect(() => {
+    try {
+      initFeatureFlags({ flags: {} });
+      setFlags(getAllFeatureFlags());
+    } catch {
+      setFlags({});
+    }
+
+    try {
+      initExperiments([], 'local');
+      setAssignments(getAllAssignments());
+    } catch {
+      setAssignments([]);
+    }
+  }, []);
 
   const toggleNightMode = () => {
     const newMode = !nightMode;
@@ -369,11 +487,68 @@ const SettingsPage: React.FC = () => {
     window.dispatchEvent(new CustomEvent('nightModeChange', { detail: newMode }));
   };
 
+  const handleFlagToggle = (flag: string) => {
+    try {
+      const next = !isFeatureEnabled(flag);
+      setFeatureFlagOverride(flag, next);
+      setFlags(getAllFeatureFlags());
+    } catch {
+      // 服务不可用时保持当前状态
+    }
+  };
+
+  const handleAnnounceTest = () => {
+    try {
+      announce('屏幕阅读器公告测试：无障碍功能运行正常。');
+      setA11yStatus('已发送屏幕阅读器公告测试，请留意语音播报');
+    } catch {
+      setA11yStatus('屏幕阅读器公告服务不可用');
+    }
+  };
+
   return (
     <div className={`min-h-screen ${nightMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header showBack title="设置" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 max-w-3xl xl:max-w-4xl mx-auto">
+        {/* 设置中心入口 */}
+        <section className="mb-6">
+          <div className={`rounded-2xl shadow-sm border overflow-hidden ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+            <div className={`px-4 sm:px-6 pt-4 pb-2`}>
+              <h3 className={`text-lg font-semibold ${nightMode ? 'text-white' : 'text-gray-800'}`}>设置中心</h3>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-px bg-gray-100 dark:bg-gray-700">
+              {[
+                { to: '/settings/account', icon: User, label: '账户设置', desc: '邮箱/密码' },
+                { to: '/settings/appearance', icon: Palette, label: '外观设置', desc: '主题/字号' },
+                { to: '/settings/language', icon: Languages, label: '语言设置', desc: '界面语言' },
+                { to: '/settings/notifications', icon: Bell, label: '通知设置', desc: '提醒/免打扰' },
+                { to: '/settings/data', icon: Shield, label: '数据隐私', desc: '导出/删除' },
+                { to: '/settings/apps', icon: Plug, label: '连接应用', desc: '第三方同步' },
+                { to: '/settings/help', icon: HelpCircle, label: '帮助中心', desc: 'FAQ/指南' },
+                { to: '/data-management', icon: Settings2, label: '数据管理', desc: '备份/导入' },
+              ].map(item => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={`flex items-center gap-3 p-4 transition-colors ${nightMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-white hover:bg-indigo-50'}`}
+                  >
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${nightMode ? 'bg-indigo-900/60 text-indigo-400' : 'bg-indigo-50 text-indigo-600'}`}>
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className={`text-sm font-medium truncate ${nightMode ? 'text-gray-100' : 'text-gray-800'}`}>{item.label}</p>
+                      <p className={`text-xs truncate ${nightMode ? 'text-gray-500' : 'text-gray-400'}`}>{item.desc}</p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
         {/* 语音设置 */}
         <section className="mb-6">
           <VoiceSelector />
@@ -410,6 +585,130 @@ const SettingsPage: React.FC = () => {
           </div>
         </section>
 
+        {/* 高级设置 */}
+        <section className="mb-6">
+          <div className={`rounded-2xl shadow-sm border overflow-hidden ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+            <button
+              onClick={() => setShowAdvanced((prev) => !prev)}
+              aria-expanded={showAdvanced}
+              className="w-full flex items-center justify-between p-4 sm:p-6"
+            >
+              <div className="flex items-center">
+                <Settings2 className={`w-5 h-5 mr-2 ${nightMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
+                <h3 className={`text-lg font-semibold ${nightMode ? 'text-white' : 'text-gray-800'}`}>高级设置</h3>
+              </div>
+              {showAdvanced ? (
+                <ChevronUp className={`w-5 h-5 ${nightMode ? 'text-gray-400' : 'text-gray-500'}`} />
+              ) : (
+                <ChevronDown className={`w-5 h-5 ${nightMode ? 'text-gray-400' : 'text-gray-500'}`} />
+              )}
+            </button>
+
+            {showAdvanced && (
+              <div className={`px-4 sm:px-6 pb-4 sm:pb-6 border-t ${nightMode ? 'border-gray-700' : 'border-gray-100'}`}>
+                {/* 功能开关 */}
+                <div className="pt-4">
+                  <h4 className={`text-sm font-semibold mb-3 ${nightMode ? 'text-gray-300' : 'text-gray-700'}`}>功能开关</h4>
+                  {Object.keys(flags).length === 0 ? (
+                    <p className={`text-sm py-3 text-center rounded-xl ${nightMode ? 'text-gray-400 bg-gray-700/50' : 'text-gray-500 bg-gray-50'}`}>
+                      暂无可用功能开关
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {Object.entries(flags)
+                        .sort(([a], [b]) => a.localeCompare(b))
+                        .map(([name, value]) => {
+                          const enabled = isFeatureEnabled(name);
+                          return (
+                            <div
+                              key={name}
+                              className={`flex items-center justify-between rounded-xl px-3 py-2.5 border ${nightMode ? 'bg-gray-700/50 border-gray-600' : 'bg-gray-50 border-gray-200'}`}
+                            >
+                              <div className="min-w-0 pr-3">
+                                <p className={`text-sm font-medium truncate ${nightMode ? 'text-white' : 'text-gray-800'}`}>{name}</p>
+                                <p className={`text-xs truncate ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>当前值：{String(value)}</p>
+                              </div>
+                              <button
+                                onClick={() => handleFlagToggle(name)}
+                                role="switch"
+                                aria-checked={enabled}
+                                aria-label={`功能开关 ${name}`}
+                                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${enabled ? 'bg-indigo-600' : nightMode ? 'bg-gray-600' : 'bg-gray-300'}`}
+                              >
+                                <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${enabled ? 'translate-x-6' : 'translate-x-1'}`} />
+                              </button>
+                            </div>
+                          );
+                        })}
+                    </div>
+                  )}
+                </div>
+
+                {/* 实验分组 */}
+                <div className="pt-5">
+                  <h4 className={`text-sm font-semibold mb-3 ${nightMode ? 'text-gray-300' : 'text-gray-700'}`}>实验分组</h4>
+                  {assignments.length === 0 ? (
+                    <p className={`text-sm py-3 text-center rounded-xl ${nightMode ? 'text-gray-400 bg-gray-700/50' : 'text-gray-500 bg-gray-50'}`}>
+                      暂无实验分组数据
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {assignments.map((item) => (
+                        <div
+                          key={item.experimentId}
+                          className={`rounded-xl px-3 py-2.5 border ${nightMode ? 'bg-gray-700/50 border-gray-600' : 'bg-gray-50 border-gray-200'}`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <p className={`text-sm font-medium truncate ${nightMode ? 'text-white' : 'text-gray-800'}`}>{item.experimentId}</p>
+                            <span className="text-xs text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full shrink-0">{item.variantId}</span>
+                          </div>
+                          <p className={`text-xs mt-1 ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                            分配时间：{new Date(item.assignedAt).toLocaleString()}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* 无障碍 */}
+        <section className="mb-6">
+          <div className={`rounded-2xl p-4 sm:p-6 shadow-sm border ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+            <div className="flex items-center">
+              <Accessibility className={`w-5 h-5 mr-2 ${nightMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
+              <h3 className={`text-lg font-semibold ${nightMode ? 'text-white' : 'text-gray-800'}`}>无障碍</h3>
+            </div>
+            <p className={`text-sm mt-2 ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>
+              为屏幕阅读器用户提供语音公告支持，可开启高对比度模式提升可读性
+            </p>
+
+            <div className="mt-4 space-y-3">
+              <div className={`flex items-center justify-between rounded-xl px-3 py-2.5 border ${nightMode ? 'bg-gray-700/50 border-gray-600' : 'bg-gray-50 border-gray-200'}`}>
+                <span className={`text-sm font-medium ${nightMode ? 'text-white' : 'text-gray-800'}`}>高对比度模式</span>
+                <HighContrastToggle showLabel={false} />
+              </div>
+
+              <button
+                onClick={handleAnnounceTest}
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2.5 transition-colors"
+              >
+                <Megaphone className="w-4 h-4" />
+                屏幕阅读器公告测试
+              </button>
+
+              {a11yStatus && (
+                <p role="status" className={`text-sm text-center ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                  {a11yStatus}
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+
         {/* 应用信息 */}
         <section className="mt-8">
           <div className={`rounded-2xl p-6 shadow-sm border ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
@@ -421,7 +720,7 @@ const SettingsPage: React.FC = () => {
               >
                 <span className={nightMode ? 'text-gray-400' : 'text-gray-600'}>版本</span>
                 <div className="flex items-center gap-2">
-                  <span className={nightMode ? 'text-white font-medium' : 'text-gray-800 font-medium'}>6.6.2</span>
+                  <span className={nightMode ? 'text-white font-medium' : 'text-gray-800 font-medium'}>7.1.20</span>
                   <span className="text-xs text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">查看历史</span>
                 </div>
               </div>

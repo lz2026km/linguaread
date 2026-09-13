@@ -38,7 +38,7 @@ const VocabularyList: React.FC<VocabularyListProps> = ({ favorites, onDelete }) 
   }
 
   return (
-    <div className="space-y-3">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
       {favorites.map((word) => (
         <div
           key={word.id}

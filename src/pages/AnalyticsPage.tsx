@@ -1,0 +1,625 @@
+import React, { useState, useMemo, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import {
+  BarChart3,
+  Clock,
+  BookOpen,
+  Brain,
+  Target,
+  Flame,
+  TrendingUp,
+  Calendar,
+  Download,
+  ChevronRight,
+  Users,
+  Award,
+  Zap,
+  Sparkles,
+  Lightbulb,
+  Activity,
+  RefreshCw,
+} from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import {
+  aggregateReadingData,
+  aggregateQuizData,
+  aggregateVocabularyData,
+  aggregateStudyPatterns,
+} from '../services/analytics/aggregator';
+import type {
+  AggregatedReadingStats,
+  AggregatedQuizStats,
+  AggregatedVocabularyStats,
+  StudyPatternStats,
+} from '../services/analytics/aggregator';
+import { generateInsights } from '../services/analytics/insights';
+import { getEvents, getEventSummary } from '../services/analytics/eventBus';
+import type { AnalyticsEvent } from '../services/analytics/eventBus';
+import {
+  getFavoriteWords,
+  getQuizHistory,
+  getReadingHistory,
+  getNotes,
+  getBookmarks,
+  getReviewRecords,
+  getCheckInRecords,
+} from '../utils/storage';
+import GoalProgress from '../components/analytics/GoalProgress';
+import WeeklyComparisonChart from '../components/analytics/WeeklyComparisonChart';
+import StudyStreakWidget from '../components/analytics/StudyStreakWidget';
+import HeatmapCalendar from '../components/analytics/HeatmapCalendar';
+import RetentionCurve from '../components/analytics/RetentionCurve';
+import LearningVelocityChart from '../components/analytics/LearningVelocityChart';
+import TimeOfDayChart from '../components/analytics/TimeOfDayChart';
+
+interface AnalyticsPageProps {
+  readingTime: number;
+  articlesRead: number;
+  wordsLearned: number;
+  quizzesTaken: number;
+  currentStreak: number;
+  bestStreak: number;
+  streakDays: string[];
+  xp: number;
+  level: number;
+}
+
+const TABS = [
+  { id: 'overview', label: 'Overview', icon: BarChart3 },
+  { id: 'reading', label: 'Reading', icon: BookOpen },
+  { id: 'vocabulary', label: 'Vocabulary', icon: Brain },
+  { id: 'streaks', label: 'Streaks', icon: Flame },
+  { id: 'insights', label: '智能洞察', icon: Sparkles },
+];
+
+interface AggregatedOverview {
+  reading: AggregatedReadingStats;
+  quiz: AggregatedQuizStats;
+  vocabulary: AggregatedVocabularyStats;
+  patterns: StudyPatternStats;
+  notesCount: number;
+  bookmarksCount: number;
+}
+
+export default function AnalyticsPage({
+  readingTime = 0,
+  articlesRead = 0,
+  wordsLearned = 0,
+  quizzesTaken = 0,
+  currentStreak = 0,
+  bestStreak = 0,
+  streakDays = [],
+  xp = 0,
+  level = 1,
+}: Partial<AnalyticsPageProps>) {
+  const { t } = useTranslation();
+  const [activeTab, setActiveTab] = useState('overview');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [aggregated, setAggregated] = useState<AggregatedOverview | null>(null);
+  const [generatedInsights, setGeneratedInsights] = useState<string[]>([]);
+  const [recentEvents, setRecentEvents] = useState<AnalyticsEvent[]>([]);
+  const [eventTotal, setEventTotal] = useState(0);
+  const [insightsFailed, setInsightsFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    try {
+      const readingHistory = getReadingHistory();
+      const quizHistory = getQuizHistory();
+      const favorites = getFavoriteWords();
+      const reviewRecords = getReviewRecords();
+      const checkInDates = getCheckInRecords().map((record) => record.date);
+
+      const readingEntries = readingHistory
+        .filter((item) => !Number.isNaN(new Date(item.readAt).getTime()))
+        .map((item) => ({
+          articleId: item.articleId,
+          date: item.readAt,
+          durationMinutes: Math.max(1, Math.round((item.wordCount || 0) / 200)),
+          completed: true,
+        }));
+
+      const reading = aggregateReadingData(readingEntries);
+      const quiz = aggregateQuizData(quizHistory);
+      const vocabulary = aggregateVocabularyData(favorites, reviewRecords);
+      const patterns = aggregateStudyPatterns(
+        checkInDates.filter((date) => !Number.isNaN(new Date(date).getTime()))
+      );
+
+      const countInWeek = (dates: string[], weekOffset: number) => {
+        const start = new Date();
+        start.setHours(0, 0, 0, 0);
+        start.setDate(start.getDate() - start.getDay() + weekOffset * 7);
+        const end = new Date(start);
+        end.setDate(end.getDate() + 7);
+        return dates.filter((date) => {
+          const time = new Date(date).getTime();
+          return !Number.isNaN(time) && time >= start.getTime() && time < end.getTime();
+        }).length;
+      };
+
+      const readingDates = readingEntries.map((entry) => entry.date);
+      const wordDates = favorites.map((word) => word.createdAt);
+
+      const insights = generateInsights(
+        {
+          reading,
+          quiz,
+          vocabulary,
+          patterns,
+          weeklyRead: countInWeek(readingDates, 0),
+          previousWeeklyRead: countInWeek(readingDates, -1),
+          weeklyWords: countInWeek(wordDates, 0),
+          previousWeeklyWords: countInWeek(wordDates, -1),
+        },
+        t
+      );
+
+      const events = getEvents();
+      const summary = getEventSummary();
+
+      if (!cancelled) {
+        setAggregated({
+          reading,
+          quiz,
+          vocabulary,
+          patterns,
+          notesCount: getNotes().length,
+          bookmarksCount: getBookmarks().length,
+        });
+        setGeneratedInsights(insights);
+        setRecentEvents(events.slice(-10).reverse());
+        setEventTotal(summary.total);
+        setInsightsFailed(false);
+      }
+    } catch (error) {
+      console.error('Failed to load analytics insights:', error);
+      if (!cancelled) {
+        setInsightsFailed(true);
+      }
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [t, refreshKey]);
+
+  const formatEventTime = (timestamp: string) => {
+    const date = new Date(timestamp);
+    if (Number.isNaN(date.getTime())) return timestamp;
+    return date.toLocaleString('zh-CN', {
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  const formatTime = (seconds: number) => {
+    const hrs = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    if (hrs > 0) return `${hrs}h ${mins}m`;
+    return `${mins}m`;
+  };
+
+  const statsCards = [
+    {
+      label: 'Reading Time',
+      value: formatTime(readingTime),
+      icon: Clock,
+      color: 'from-blue-500 to-cyan-500',
+      bgColor: 'bg-blue-50 dark:bg-blue-900/20',
+      change: '+12%',
+    },
+    {
+      label: 'Articles Read',
+      value: articlesRead.toString(),
+      icon: BookOpen,
+      color: 'from-purple-500 to-violet-500',
+      bgColor: 'bg-purple-50 dark:bg-purple-900/20',
+      change: '+8%',
+    },
+    {
+      label: 'Words Learned',
+      value: wordsLearned.toString(),
+      icon: Brain,
+      color: 'from-green-500 to-emerald-500',
+      bgColor: 'bg-green-50 dark:bg-green-900/20',
+      change: '+15%',
+    },
+    {
+      label: 'Quizzes Taken',
+      value: quizzesTaken.toString(),
+      icon: Target,
+      color: 'from-amber-500 to-orange-500',
+      bgColor: 'bg-amber-50 dark:bg-amber-900/20',
+      change: '+5%',
+    },
+  ];
+
+  const goals = [
+    { id: 'reading', label: 'Daily Reading', icon: 'reading', current: Math.min(readingTime / 60, 30), target: 30, unit: 'min' },
+    { id: 'articles', label: 'Weekly Articles', icon: 'articles', current: articlesRead % 10, target: 10, unit: 'articles' },
+    { id: 'words', label: 'Monthly Vocabulary', icon: 'words', current: wordsLearned % 100, target: 100, unit: 'words' },
+    { id: 'quizzes', label: 'Quiz Sessions', icon: 'quizzes', current: quizzesTaken % 20, target: 20, unit: 'sessions' },
+  ];
+
+  const insights = [
+    { text: 'You read 20% more this week than last week', type: 'positive' },
+    { text: 'Your vocabulary retention rate is 85%', type: 'neutral' },
+    { text: 'Best reading time: 8-10 AM', type: 'info' },
+    { text: 'Keep up your streak for 3 more days to earn a badge!', type: 'positive' },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Analytics
+            </h1>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+              Track your learning progress
+            </p>
+          </div>
+          <button
+            onClick={() => window.print()}
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          >
+            <Download className="w-4 h-4" />
+            Export
+          </button>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 rounded-xl p-1 overflow-x-auto">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg whitespace-nowrap transition-all ${
+                activeTab === tab.id
+                  ? 'bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+              }`}
+            >
+              <tab.icon className="w-4 h-4" />
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Overview Tab */}
+        {activeTab === 'overview' && (
+          <div className="space-y-6">
+            {/* Stats Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {statsCards.map((stat, i) => (
+                <motion.div
+                  key={stat.label}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.1 }}
+                  className={`p-4 rounded-xl ${stat.bgColor} border border-gray-100 dark:border-gray-700/50`}
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <div className={`p-2 rounded-lg bg-gradient-to-br ${stat.color}`}>
+                      <stat.icon className="w-4 h-4 text-white" />
+                    </div>
+                    <span className="text-[11px] font-medium text-green-600 dark:text-green-400">
+                      {stat.change}
+                    </span>
+                  </div>
+                  <p className="text-2xl font-bold text-gray-900 dark:text-white">{stat.value}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{stat.label}</p>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* XP & Level */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="lg:col-span-1 p-4 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 text-white"
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <Zap className="w-5 h-5" />
+                  <span className="text-sm font-medium opacity-90">Level {level}</span>
+                </div>
+                <p className="text-3xl font-bold">{xp.toLocaleString()} XP</p>
+                <p className="text-sm opacity-75 mt-1">
+                  {500 - (xp % 500)} XP to next level
+                </p>
+                <div className="mt-3 h-2 bg-white/20 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-white rounded-full"
+                    style={{ width: `${(xp % 500) / 5}%` }}
+                  />
+                </div>
+              </motion.div>
+
+              <div className="lg:col-span-2">
+                <GoalProgress goals={goals} />
+              </div>
+            </div>
+
+            {/* Weekly Comparison */}
+            <WeeklyComparisonChart
+              thisWeek={{ readingTime: 180, wordsLearned: 45, quizzesTaken: 8 }}
+              lastWeek={{ readingTime: 150, wordsLearned: 38, quizzesTaken: 6 }}
+            />
+
+            {/* Insights */}
+            <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+              <div className="flex items-center gap-2 mb-4">
+                <TrendingUp className="w-4 h-4 text-indigo-500" />
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+                  Learning Insights
+                </h3>
+              </div>
+              <div className="space-y-2">
+                {insights.map((insight, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.5 + i * 0.1 }}
+                    className="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50"
+                  >
+                    <div
+                      className={`w-2 h-2 rounded-full mt-1.5 ${
+                        insight.type === 'positive'
+                          ? 'bg-green-500'
+                          : insight.type === 'neutral'
+                            ? 'bg-amber-500'
+                            : 'bg-blue-500'
+                      }`}
+                    />
+                    <p className="text-sm text-gray-600 dark:text-gray-300">{insight.text}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Reading Tab */}
+        {activeTab === 'reading' && (
+          <div className="space-y-6">
+            <HeatmapCalendar data={{}} />
+            <TimeOfDayChart data={[]} />
+          </div>
+        )}
+
+        {/* Vocabulary Tab */}
+        {activeTab === 'vocabulary' && (
+          <div className="space-y-6">
+            <RetentionCurve data={[]} />
+            <LearningVelocityChart data={[]} />
+          </div>
+        )}
+
+        {/* Streaks Tab */}
+        {activeTab === 'streaks' && (
+          <div className="space-y-6">
+            <StudyStreakWidget
+              currentStreak={currentStreak}
+              bestStreak={bestStreak}
+              last30Days={streakDays}
+              streakGoal={30}
+            />
+          </div>
+        )}
+
+        {/* AI Insights Tab */}
+        {activeTab === 'insights' && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-indigo-500" />
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">智能洞察</h3>
+              </div>
+              <button
+                onClick={() => setRefreshKey((key) => key + 1)}
+                className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                刷新
+              </button>
+            </div>
+
+            {insightsFailed && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-300">
+                部分洞察数据加载失败，已展示可用的统计数据。
+              </div>
+            )}
+
+            {aggregated ? (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-gray-100 dark:border-gray-700/50">
+                  <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                    {aggregated.reading.completedArticles}/{aggregated.reading.totalArticles}
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">阅读完成</p>
+                </div>
+                <div className="p-4 rounded-xl bg-green-50 dark:bg-green-900/20 border border-gray-100 dark:border-gray-700/50">
+                  <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                    {aggregated.quiz.averageAccuracy}%
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    平均正确率（{aggregated.quiz.totalQuizzes} 次测验）
+                  </p>
+                </div>
+                <div className="p-4 rounded-xl bg-purple-50 dark:bg-purple-900/20 border border-gray-100 dark:border-gray-700/50">
+                  <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                    {aggregated.vocabulary.masteredWords}/{aggregated.vocabulary.totalWords}
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">已掌握词汇</p>
+                </div>
+                <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-gray-100 dark:border-gray-700/50">
+                  <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                    {aggregated.patterns.currentStreak} 天
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">当前连续学习</p>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
+                正在加载统计数据…
+              </div>
+            )}
+
+            <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+              <div className="flex items-center gap-2 mb-4">
+                <Lightbulb className="w-4 h-4 text-indigo-500" />
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">学习洞察</h3>
+              </div>
+              {generatedInsights.length > 0 ? (
+                <div className="space-y-2">
+                  {generatedInsights.map((insight, i) => (
+                    <motion.div
+                      key={`${i}-${insight}`}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.05 }}
+                      className="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50"
+                    >
+                      <div className="w-2 h-2 rounded-full mt-1.5 bg-indigo-500" />
+                      <p className="text-sm text-gray-600 dark:text-gray-300">{insight}</p>
+                    </motion.div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  暂无洞察，继续阅读和练习即可生成个性化建议。
+                </p>
+              )}
+            </div>
+
+            {aggregated && (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">阅读数据</h3>
+                  <dl className="space-y-2 text-sm">
+                    <div className="flex items-center justify-between">
+                      <dt className="text-gray-500 dark:text-gray-400">累计阅读时长</dt>
+                      <dd className="font-medium text-gray-900 dark:text-white">
+                        {aggregated.reading.totalMinutes} 分钟
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-gray-500 dark:text-gray-400">完成率</dt>
+                      <dd className="font-medium text-gray-900 dark:text-white">
+                        {aggregated.reading.completionRate}%
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-gray-500 dark:text-gray-400">篇均时长</dt>
+                      <dd className="font-medium text-gray-900 dark:text-white">
+                        {aggregated.reading.averageMinutesPerArticle} 分钟
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">词汇与复习</h3>
+                  <dl className="space-y-2 text-sm">
+                    <div className="flex items-center justify-between">
+                      <dt className="text-gray-500 dark:text-gray-400">待复习单词</dt>
+                      <dd className="font-medium text-gray-900 dark:text-white">
+                        {aggregated.vocabulary.reviewDue}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-gray-500 dark:text-gray-400">平均难度因子</dt>
+                      <dd className="font-medium text-gray-900 dark:text-white">
+                        {aggregated.vocabulary.averageEaseFactor}
+                      </dd>
+                    </div>
+                    <div className="flex items-start justify-between gap-3">
+                      <dt className="text-gray-500 dark:text-gray-400 whitespace-nowrap">薄弱词汇</dt>
+                      <dd className="font-medium text-gray-900 dark:text-white text-right">
+                        {aggregated.quiz.weakWords.length > 0
+                          ? aggregated.quiz.weakWords.slice(0, 3).join('、')
+                          : '暂无'}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">学习模式</h3>
+                  <dl className="space-y-2 text-sm">
+                    <div className="flex items-center justify-between">
+                      <dt className="text-gray-500 dark:text-gray-400">累计学习天数</dt>
+                      <dd className="font-medium text-gray-900 dark:text-white">
+                        {aggregated.patterns.totalDays} 天
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-gray-500 dark:text-gray-400">最长连续学习</dt>
+                      <dd className="font-medium text-gray-900 dark:text-white">
+                        {aggregated.patterns.longestStreak} 天
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-gray-500 dark:text-gray-400">笔记 / 书签</dt>
+                      <dd className="font-medium text-gray-900 dark:text-white">
+                        {aggregated.notesCount} / {aggregated.bookmarksCount}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            )}
+
+            <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-indigo-500" />
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white">事件流</h3>
+                </div>
+                <span className="text-xs text-gray-400 dark:text-gray-500">
+                  共 {eventTotal} 条 · 显示最近 {recentEvents.length} 条
+                </span>
+              </div>
+              {recentEvents.length > 0 ? (
+                <div className="space-y-2">
+                  {recentEvents.map((event, i) => {
+                    const detail = Object.entries(event.properties)
+                      .map(([key, value]) => `${key}: ${String(value)}`)
+                      .join(' · ');
+                    return (
+                      <div
+                        key={`${event.timestamp}-${i}`}
+                        className="flex items-start justify-between gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{event.type}</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                            {detail || '无附加信息'}
+                          </p>
+                        </div>
+                        <span className="text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap">
+                          {formatEventTime(event.timestamp)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500 dark:text-gray-400">暂无事件记录。</p>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

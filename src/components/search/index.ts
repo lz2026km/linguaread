@@ -1,0 +1,14 @@
+export { default as SearchModal } from './SearchModal';
+export { default as SearchResultsPage } from './SearchResultsPage';
+export { default as SearchFilters } from './SearchFilters';
+export { default as SearchHistory } from './SearchHistory';
+export { default as VoiceSearch } from './VoiceSearch';
+export { default as SearchSuggestions } from './SearchSuggestions';
+export { default as SearchAnalyticsDashboard } from './SearchAnalyticsDashboard';
+export { default as SavedSearchesPanel } from './SavedSearchesPanel';
+export { default as SearchFacetsPanel } from './SearchFacetsPanel';
+export { default as TrendingSearchesWidget } from './TrendingSearchesWidget';
+export { default as ZeroResultsRecovery } from './ZeroResultsRecovery';
+export { default as SearchComparisonView } from './SearchComparisonView';
+export { default as SearchInsightsPage } from './SearchInsightsPage';
+export { saveSearch, getSavedSearchCount } from './savedSearchStorage';

@@ -6,7 +6,7 @@ export interface Article {
   contentEn: string;
   contentZh: string;
   level: 'elementary' | 'junior' | 'senior' | 'university';
-  category: 'literature' | 'news' | 'science' | 'essay' | 'technology' | 'environment' | 'culture' | 'education' | 'economy' | 'society';
+  category: 'literature' | 'news' | 'science' | 'essay' | 'technology' | 'environment' | 'culture' | 'education' | 'economy' | 'society' | 'history' | 'health';
   author: string;
   wordCount: number;
   difficulty: number;
@@ -84,6 +84,7 @@ export interface GrammarItem {
   level: 'elementary' | 'junior' | 'senior' | 'university';
   category: string;
   content: string;
+  contentZh?: string;
   examples: string[];
   createdAt: string;
 }
@@ -165,6 +166,14 @@ export const CATEGORIES = [
   { id: 'news', name: '新闻', nameEn: 'News' },
   { id: 'science', name: '科普', nameEn: 'Science' },
   { id: 'essay', name: '散文', nameEn: 'Essay' },
+  { id: 'technology', name: '科技', nameEn: 'Technology' },
+  { id: 'environment', name: '环境', nameEn: 'Environment' },
+  { id: 'culture', name: '文化', nameEn: 'Culture' },
+  { id: 'education', name: '教育', nameEn: 'Education' },
+  { id: 'economy', name: '经济', nameEn: 'Economy' },
+  { id: 'society', name: '社会', nameEn: 'Society' },
+  { id: 'history', name: '历史', nameEn: 'History' },
+  { id: 'health', name: '健康', nameEn: 'Health' },
 ];
 
 // 语法分类信息
@@ -294,3 +303,65 @@ export const WRONG_TYPE_LABELS: Record<WrongType, { name: string; nameZh: string
   pronunciation: { name: 'Pronunciation', nameZh: '发音错误', icon: '🔊' },
   grammar: { name: 'Grammar', nameZh: '语法错误', icon: '📝' },
 };
+
+// ========== 游戏化系统类型 ==========
+
+export interface XpAction {
+  type: string;
+  amount: number;
+  timestamp: string;
+}
+
+export interface XpState {
+  totalXp: number;
+  level: number;
+  xpInLevel: number;
+  history: XpAction[];
+}
+
+export interface XpProgress {
+  level: number;
+  xpInLevel: number;
+  xpToNext: number;
+  percentage: number;
+}
+
+export interface Challenge {
+  id: string;
+  type: 'reading' | 'vocabulary' | 'quiz' | 'streak';
+  title: string;
+  titleZh: string;
+  description: string;
+  descriptionZh: string;
+  target: number;
+  progress: number;
+  reward: number;
+  startDate: string;
+  endDate: string;
+  status: 'active' | 'completed' | 'expired';
+}
+
+export interface Achievement {
+  id: string;
+  title: string;
+  titleZh: string;
+  description: string;
+  descriptionZh: string;
+  icon: string;
+  category: string;
+  requirement: number;
+  progress?: number;
+  unlocked: boolean;
+  unlockedAt?: string;
+}
+
+export interface StreakInsurance {
+  daysRemaining: number;
+  totalUsed: number;
+}
+
+export interface LevelProgress {
+  current: number;
+  needed: number;
+  percentage: number;
+}

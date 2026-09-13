@@ -7,6 +7,10 @@
 @layer base {
   :root {
     --radius: 0.5rem;
+    --color-primary: #6366f1;
+    --color-success: #22c55e;
+    --color-warning: #f59e0b;
+    --color-danger: #ef4444;
   }
 
   * {
@@ -19,13 +23,13 @@
     font-family: 'Inter', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
   }
 
   body {
     @apply bg-gray-50 text-gray-800;
   }
 
-  /* 深色模式 */
   .dark body,
   body.dark {
     @apply bg-gray-900 text-gray-100;
@@ -33,6 +37,7 @@
   .dark {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
+    --color-primary: #818cf8;
   }
   .dark body,
   .dark .bg-white {
@@ -71,54 +76,158 @@
   .dark .card {
     @apply bg-gray-800;
   }
+  .dark ::selection {
+    background: #4f46e5;
+    color: #fff;
+  }
 
-  /* 英文衬线体 */
   .font-serif {
     font-family: 'Merriweather', 'Georgia', serif;
   }
 
-  /* 中文衬线体 */
   .font-serif-zh {
     font-family: 'Noto Serif SC', 'Songti SC', serif;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-in-up,
+    .animate-fade-in,
+    .animate-slide-in-right,
+    .animate-slide-in-up,
+    .animate-slide-in-down,
+    .animate-scale-in,
+    .animate-shimmer,
+    .animate-pulse-ring,
+    .animate-bounce-in,
+    .animate-wiggle,
+    .animate-heart-beat,
+    .animate-float,
+    .animate-spin-slow {
+      animation: none !important;
+    }
+    * {
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
-  /* 安全区域 - 适配刘海屏 */
   .safe-area-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0);
   }
 
-  /* 动画 - 淡入 */
   .animate-fadeIn {
     animation: fadeIn 0.3s ease-in-out;
   }
 
-  /* 动画 - 底部滑入 */
   .animate-slideUp {
     animation: slideUp 0.3s ease-out;
   }
 
-  /* 动画 - 心跳 */
   .animate-heartBeat {
     animation: heartBeat 0.3s ease-in-out;
+  }
+
+  .skeleton-bg {
+    background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  .dark .skeleton-bg {
+    background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
+    background-size: 200% 100%;
+  }
+
+  .btn-press {
+    @apply transition-all duration-150 ease-out active:scale-95;
+  }
+
+  .card-hover {
+    @apply transition-all duration-200 ease-out hover:shadow-lg hover:-translate-y-0.5;
+  }
+
+  .animate-fade-in-up {
+    animation: fade-in-up 0.3s ease-out;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.3s ease-out;
+  }
+
+  .animate-slide-in-right {
+    animation: slide-in-right 0.3s ease-out;
+  }
+
+  .animate-slide-in-up {
+    animation: slide-in-up 0.3s ease-out;
+  }
+
+  .animate-slide-in-down {
+    animation: slide-in-down 0.3s ease-out;
+  }
+
+  .animate-scale-in {
+    animation: scale-in 0.2s ease-out;
+  }
+
+  .animate-shimmer {
+    animation: shimmer 1.5s infinite;
+  }
+
+  .animate-pulse-ring {
+    animation: pulse-ring 1s ease-out;
+  }
+
+  .animate-bounce-in {
+    animation: bounce-in 0.5s ease-out;
+  }
+
+  .animate-wiggle {
+    animation: wiggle 0.5s ease-in-out;
+  }
+
+  .animate-heart-beat {
+    animation: heartBeat 0.3s ease-in-out;
+  }
+
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .animate-spin-slow {
+    animation: spin-slow 3s linear infinite;
+  }
+
+  .page-transition-enter {
+    animation: fade-in-up 0.3s ease-out;
+  }
+
+  .glass {
+    @apply bg-white/80 backdrop-blur-md;
+  }
+  .dark .glass {
+    @apply bg-gray-800/80 backdrop-blur-md;
   }
 }
 
 @layer utilities {
-  /* 禁止文字选择 */
   .no-select {
     user-select: none;
     -webkit-user-select: none;
   }
 
-  /* 允许文字选择 */
   .can-select {
     user-select: text;
     -webkit-user-select: text;
   }
 
-  /* 隐藏滚动条 */
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -127,41 +236,91 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+
+  .text-balance {
+    text-wrap: balance;
+  }
 }
 
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes slideUp {
-  from {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 @keyframes heartBeat {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.2);
-  }
-  100% {
-    transform: scale(1);
-  }
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
 }
 
-/* 滚动条样式 */
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slide-in-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in-down {
+  from { opacity: 0; transform: translateY(-24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+@keyframes bounce-in {
+  0% { transform: scale(0.3); opacity: 0; }
+  50% { transform: scale(1.05); }
+  70% { transform: scale(0.9); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-3deg); }
+  75% { transform: rotate(3deg); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -180,7 +339,6 @@
   background: #9ca3af;
 }
 
-/* 选中文本颜色 */
 ::selection {
   background: #c7d2fe;
   color: #3730a3;

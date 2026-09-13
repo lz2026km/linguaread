@@ -1,0 +1,110 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { BookOpen, Clock, ChevronRight } from 'lucide-react';
+import { Article } from '../../types';
+
+interface ArticleRowProps {
+  article: Article;
+  progress?: number;
+  isRead?: boolean;
+  onClick?: () => void;
+}
+
+const getLevelBadgeColor = (level: string): string => {
+  switch (level) {
+    case 'elementary':
+      return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400';
+    case 'junior':
+      return 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
+    case 'senior':
+      return 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400';
+    case 'university':
+      return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
+    default:
+      return 'bg-gray-100 text-gray-700';
+  }
+};
+
+const ArticleRow: React.FC<ArticleRowProps> = ({
+  article,
+  progress = 0,
+  isRead = false,
+  onClick,
+}) => {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (onClick) {
+      onClick();
+    } else {
+      navigate(`/articles/${article.id}`);
+    }
+  };
+
+  const readingTime = Math.ceil(article.wordCount / 200);
+
+  return (
+    <div
+      onClick={handleClick}
+      className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-600 hover:shadow-md transition-all duration-200 cursor-pointer group"
+    >
+      <div className="flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 flex items-center justify-center text-lg sm:text-xl">
+        {article.category === 'literature' && '📖'}
+        {article.category === 'news' && '📰'}
+        {article.category === 'science' && '🔬'}
+        {article.category === 'essay' && '✍️'}
+        {article.category === 'technology' && '💻'}
+        {article.category === 'environment' && '🌍'}
+        {article.category === 'culture' && '🎭'}
+        {article.category === 'education' && '🎓'}
+        {article.category === 'economy' && '💰'}
+        {article.category === 'society' && '👥'}
+        {article.category === 'history' && '📜'}
+        {article.category === 'health' && '🏥'}
+      </div>
+
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-1">
+          <h3 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+            {article.title}
+          </h3>
+          {isRead && (
+            <span className="flex-shrink-0 px-1.5 py-0.5 text-[10px] font-medium bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400 rounded">
+              READ
+            </span>
+          )}
+        </div>
+        <p className="text-xs text-gray-500 dark:text-gray-400 truncate mb-1.5">
+          {article.titleZh} · {article.author}
+        </p>
+        <div className="flex items-center gap-3 text-xs text-gray-400 dark:text-gray-500">
+          <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${getLevelBadgeColor(article.level)}`}>
+            {article.level}
+          </span>
+          <span className="flex items-center gap-1">
+            <BookOpen className="w-3 h-3" />
+            {article.wordCount} words
+          </span>
+          <span className="flex items-center gap-1">
+            <Clock className="w-3 h-3" />
+            {readingTime} min
+          </span>
+        </div>
+      </div>
+
+      <div className="flex-shrink-0 flex items-center gap-2">
+        {progress > 0 && progress < 100 && (
+          <div className="w-12 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-indigo-500 rounded-full transition-all"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        )}
+        <ChevronRight className="w-4 h-4 text-gray-300 dark:text-gray-600 group-hover:text-indigo-500 transition-colors" />
+      </div>
+    </div>
+  );
+};
+
+export default ArticleRow;

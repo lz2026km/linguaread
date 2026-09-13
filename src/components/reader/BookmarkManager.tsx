@@ -1,0 +1,282 @@
+import React, { useState, useMemo, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Bookmark,
+  Plus,
+  Trash2,
+  Edit3,
+  ArrowUp,
+  Download,
+  Clock,
+  ArrowUpDown,
+  Check,
+  X,
+} from 'lucide-react';
+
+interface BookmarkItem {
+  id: string;
+  label: string;
+  position: number;
+  createdAt: string;
+}
+
+interface BookmarkManagerProps {
+  bookmarks: BookmarkItem[];
+  currentArticleId: string;
+  onAddBookmark: (position: number, label: string) => void;
+  onRemoveBookmark: (id: string) => void;
+  onRenameBookmark: (id: string, label: string) => void;
+  onJumpToPosition: (position: number) => void;
+  onExport?: (bookmarks: BookmarkItem[]) => void;
+}
+
+type SortMode = 'position' | 'date';
+
+export default function BookmarkManager({
+  bookmarks,
+  currentArticleId,
+  onAddBookmark,
+  onRemoveBookmark,
+  onRenameBookmark,
+  onJumpToPosition,
+  onExport,
+}: BookmarkManagerProps) {
+  const [sortMode, setSortMode] = useState<SortMode>('position');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editLabel, setEditLabel] = useState('');
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [newBookmarkLabel, setNewBookmarkLabel] = useState('');
+  const [showAddForm, setShowAddForm] = useState(false);
+
+  const sortedBookmarks = useMemo(() => {
+    const sorted = [...bookmarks];
+    if (sortMode === 'date') {
+      sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    } else {
+      sorted.sort((a, b) => a.position - b.position);
+    }
+    return sorted;
+  }, [bookmarks, sortMode]);
+
+  const handleAdd = useCallback(
+    (position: number) => {
+      const label = newBookmarkLabel.trim() || `Bookmark at ${position}`;
+      onAddBookmark(position, label);
+      setNewBookmarkLabel('');
+      setShowAddForm(false);
+    },
+    [newBookmarkLabel, onAddBookmark]
+  );
+
+  const handleStartEdit = useCallback((bookmark: BookmarkItem) => {
+    setEditingId(bookmark.id);
+    setEditLabel(bookmark.label);
+  }, []);
+
+  const handleSaveEdit = useCallback(() => {
+    if (editingId && editLabel.trim()) {
+      onRenameBookmark(editingId, editLabel.trim());
+      setEditingId(null);
+    }
+  }, [editingId, editLabel, onRenameBookmark]);
+
+  const handleDelete = useCallback(
+    (id: string) => {
+      onRemoveBookmark(id);
+      setDeleteConfirmId(null);
+    },
+    [onRemoveBookmark]
+  );
+
+  const formatDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diff = now.getTime() - date.getTime();
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    if (days === 0) return 'Today';
+    if (days === 1) return 'Yesterday';
+    if (days < 7) return `${days}d ago`;
+    return date.toLocaleDateString();
+  };
+
+  return (
+    <div className="flex flex-col h-full bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700">
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+        <div className="flex items-center gap-2">
+          <Bookmark className="w-4 h-4 text-amber-500" />
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Bookmarks</h2>
+          <span className="px-1.5 py-0.5 text-[10px] font-medium bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400 rounded-full">
+            {bookmarks.length}
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => setSortMode(sortMode === 'position' ? 'date' : 'position')}
+            className="flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+          >
+            <ArrowUpDown className="w-3 h-3" />
+            {sortMode === 'position' ? 'By Pos' : 'By Date'}
+          </button>
+          {onExport && (
+            <button
+              onClick={() => onExport(sortedBookmarks)}
+              className="p-1.5 text-gray-400 hover:text-indigo-500 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Add Bookmark */}
+      <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50">
+        {showAddForm ? (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            className="space-y-2"
+          >
+            <input
+              type="text"
+              placeholder="Bookmark label..."
+              value={newBookmarkLabel}
+              onChange={(e) => setNewBookmarkLabel(e.target.value)}
+              className="w-full px-3 py-2 text-sm bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/50 dark:text-white"
+              autoFocus
+            />
+            <div className="flex gap-2">
+              <button
+                onClick={() => handleAdd(0)}
+                className="flex-1 px-3 py-1.5 text-xs font-medium text-white bg-amber-500 hover:bg-amber-600 rounded-lg transition-colors"
+              >
+                Add at Current
+              </button>
+              <button
+                onClick={() => {
+                  setShowAddForm(false);
+                  setNewBookmarkLabel('');
+                }}
+                className="px-3 py-1.5 text-xs font-medium text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </motion.div>
+        ) : (
+          <button
+            onClick={() => setShowAddForm(true)}
+            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 border border-amber-200 dark:border-amber-800/30 rounded-lg transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Add Bookmark
+          </button>
+        )}
+      </div>
+
+      {/* Bookmarks List */}
+      <div className="flex-1 overflow-y-auto">
+        {sortedBookmarks.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-40 text-gray-400">
+            <Bookmark className="w-8 h-8 mb-2 opacity-50" />
+            <p className="text-sm">No bookmarks yet</p>
+            <p className="text-xs mt-1">Add a bookmark to save your position</p>
+          </div>
+        ) : (
+          <div className="p-2 space-y-1">
+            <AnimatePresence>
+              {sortedBookmarks.map((bookmark) => (
+                <motion.div
+                  key={bookmark.id}
+                  layout
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  className="group flex items-center gap-2 p-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                >
+                  <button
+                    onClick={() => onJumpToPosition(bookmark.position)}
+                    className="flex-1 flex items-center gap-2 text-left min-w-0"
+                  >
+                    <Bookmark className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      {editingId === bookmark.id ? (
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="text"
+                            value={editLabel}
+                            onChange={(e) => setEditLabel(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleSaveEdit()}
+                            className="flex-1 px-1.5 py-0.5 text-xs bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded focus:outline-none focus:ring-1 focus:ring-amber-500 dark:text-white"
+                            autoFocus
+                          />
+                          <button
+                            onClick={handleSaveEdit}
+                            className="p-0.5 text-green-500 hover:text-green-600"
+                          >
+                            <Check className="w-3 h-3" />
+                          </button>
+                          <button
+                            onClick={() => setEditingId(null)}
+                            className="p-0.5 text-gray-400 hover:text-gray-600"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <p className="text-xs font-medium text-gray-700 dark:text-gray-200 truncate">
+                            {bookmark.label}
+                          </p>
+                          <div className="flex items-center gap-2 text-[10px] text-gray-400 dark:text-gray-500">
+                            <span>Pos {bookmark.position}</span>
+                            <span>·</span>
+                            <span>{formatDate(bookmark.createdAt)}</span>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </button>
+
+                  {editingId !== bookmark.id && (
+                    <div className="shrink-0 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={() => handleStartEdit(bookmark)}
+                        className="p-1 text-gray-400 hover:text-indigo-500 rounded transition-colors"
+                      >
+                        <Edit3 className="w-3 h-3" />
+                      </button>
+                      {deleteConfirmId === bookmark.id ? (
+                        <div className="flex items-center gap-0.5">
+                          <button
+                            onClick={() => handleDelete(bookmark.id)}
+                            className="px-1.5 py-0.5 text-[10px] font-medium text-white bg-red-500 rounded hover:bg-red-600"
+                          >
+                            Yes
+                          </button>
+                          <button
+                            onClick={() => setDeleteConfirmId(null)}
+                            className="px-1.5 py-0.5 text-[10px] font-medium text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+                          >
+                            No
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => setDeleteConfirmId(bookmark.id)}
+                          className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
