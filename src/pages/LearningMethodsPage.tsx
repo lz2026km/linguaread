@@ -222,19 +222,19 @@ const LearningMethodsPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-amber-50/70 via-orange-50/30 to-white">
+    <div className="min-h-screen bg-gradient-to-b from-amber-50/70 via-orange-50/30 to-white dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
       <Header title="英语学习方法" />
 
-      <PageContainer width="default">
+      <PageContainer width="default" className="xl:max-w-[1200px] 2xl:max-w-[1500px]">
         <PageHeader title={t('learningMethods.title', '英语学习方法')} subtitle={t('learningMethods.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
 
         {/* 学习方法分类说明 */}
-        <div className="bg-white rounded-xl p-4 mb-4 shadow-sm border border-amber-100">
-          <div className="flex items-center gap-2 text-amber-700">
+        <div className="bg-white dark:bg-gray-800 rounded-xl p-4 mb-4 shadow-sm border border-amber-100 dark:border-amber-900/40">
+          <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
             <GraduationCap className="w-5 h-5" />
             <span className="font-medium">八大英语学习方法</span>
           </div>
-          <p className="text-sm text-gray-600 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
             结合多种学习方式，全面提升听说读写能力
           </p>
         </div>
@@ -244,21 +244,21 @@ const LearningMethodsPage: React.FC = () => {
           {learningMethods.map((method) => (
             <div
               key={method.id}
-              className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden"
+              className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden"
             >
               {/* 标题栏 */}
               <Button
                 onClick={() => toggleExpand(method.id)}
                 variant="ghost"
-              className="w-full p-4 flex items-center justify-between hover:bg-amber-50 transition-colors text-left"
+              className="w-full p-4 flex items-center justify-between hover:bg-amber-50 dark:hover:bg-gray-700/60 transition-colors text-left"
               >
                 <div className="flex items-center gap-3">
                   <div className={`w-10 h-10 ${method.color} rounded-lg flex items-center justify-center text-white`}>
                     {method.icon}
                   </div>
                   <div className="text-left">
-                    <h3 className="font-semibold text-gray-800">{method.title}</h3>
-                    <p className="text-xs text-gray-600">{method.titleEn}</p>
+                    <h3 className="font-semibold text-gray-800 dark:text-gray-100">{method.title}</h3>
+                    <p className="text-xs text-gray-600 dark:text-gray-300">{method.titleEn}</p>
                   </div>
                 </div>
                 {expandedId === method.id ? (
@@ -270,15 +270,15 @@ const LearningMethodsPage: React.FC = () => {
 
               {/* 展开内容 */}
               {expandedId === method.id && (
-                <div className="px-4 pb-4 border-t border-gray-100">
-                  <p className="text-sm text-gray-600 mt-3 mb-3">{method.description}</p>
+                <div className="px-4 pb-4 border-t border-gray-100 dark:border-gray-700">
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mt-3 mb-3">{method.description}</p>
 
                   {/* 学习技巧 */}
                   <div className="mb-3">
-                    <h4 className="text-sm font-medium text-gray-800 mb-2">💡 学习技巧</h4>
+                    <h4 className="text-sm font-medium text-gray-800 dark:text-gray-100 mb-2">💡 学习技巧</h4>
                     <ul className="space-y-1">
                       {method.tips.map((tip, index) => (
-                        <li key={index} className="text-xs text-gray-600 flex items-start gap-2">
+                        <li key={index} className="text-xs text-gray-600 dark:text-gray-300 flex items-start gap-2">
                           <span className="text-amber-600">•</span>
                           {tip}
                         </li>
@@ -288,7 +288,7 @@ const LearningMethodsPage: React.FC = () => {
 
                   {/* 推荐资源 */}
                   <div>
-                    <h4 className="text-sm font-medium text-gray-800 mb-2">📚 推荐资源</h4>
+                    <h4 className="text-sm font-medium text-gray-800 dark:text-gray-100 mb-2">📚 推荐资源</h4>
                     <div className="flex flex-wrap gap-2">
                       {method.resources.map((resource, index) => {
                         const href = resource.url || RESOURCE_URLS[resource.name];
@@ -298,12 +298,12 @@ const LearningMethodsPage: React.FC = () => {
                             href={href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-3 py-1.5 bg-amber-50 text-amber-800 text-xs rounded-full hover:bg-amber-100 transition-colors"
+                            className="px-3 py-1.5 bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-xs rounded-full hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors"
                           >
                             {resource.name}
                           </a>
                         ) : (
-                          <span key={index} className="px-3 py-1.5 bg-gray-50 text-gray-600 text-xs rounded-full">
+                          <span key={index} className="px-3 py-1.5 bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded-full">
                             {resource.name}
                           </span>
                         );
@@ -312,7 +312,7 @@ const LearningMethodsPage: React.FC = () => {
                   </div>
 
                   {/* 开始学习按钮 */}
-                  <Button
+                  <Button variant="ghost"
                     onClick={() => navigate(METHOD_ROUTES[method.id] || '/articles')}
                     className="w-full mt-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-sm rounded-lg hover:from-amber-600 hover:to-orange-700 flex items-center justify-center gap-2"
                   >
@@ -326,23 +326,23 @@ const LearningMethodsPage: React.FC = () => {
         </div>
 
         {/* 学习计划建议 */}
-        <div className="mt-6 bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl p-4 text-white">
+        <div className="mt-6 bg-gradient-to-r from-amber-500 to-orange-600 dark:from-amber-700 dark:to-orange-800 rounded-xl p-4 text-white">
           <h3 className="font-semibold mb-3">📅 每日学习计划建议</h3>
           <div className="space-y-2 text-sm">
             <div className="flex items-center gap-2">
-              <span className="w-16 text-xs text-white opacity-90">早晨:</span>
+              <span className="w-16 text-xs text-white/90">早晨:</span>
               <span>听力训练 15分钟 + 单词复习 10分钟</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-16 text-xs text-white opacity-90">上午:</span>
+              <span className="w-16 text-xs text-white/90">上午:</span>
               <span>语法学习 20分钟 + 阅读 15分钟</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-16 text-xs text-white opacity-90">下午:</span>
+              <span className="w-16 text-xs text-white/90">下午:</span>
               <span>口语跟读 10分钟 + 写作练习 15分钟</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-16 text-xs text-white opacity-90">晚上:</span>
+              <span className="w-16 text-xs text-white/90">晚上:</span>
               <span>视频学习 15分钟 + 游戏巩固 10分钟</span>
             </div>
           </div>

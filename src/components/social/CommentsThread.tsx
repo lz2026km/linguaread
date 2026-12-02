@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React, { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, MessageCircle, Send } from 'lucide-react';
@@ -170,29 +171,29 @@ const CommentsThread: React.FC<CommentsThreadProps> = ({
                 <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                   {comment.authorName}
                 </span>
-                <span className="text-xs text-gray-400">{formatTime(comment.createdAt)}</span>
+                <span className="text-xs text-gray-600 dark:text-gray-300">{formatTime(comment.createdAt)}</span>
               </div>
               <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
                 {comment.content}
               </p>
               <div className="flex items-center gap-3 mt-1.5">
-                <button
+                <Button variant="ghost" size="sm"
                   onClick={() => handleToggleLike(comment.id)}
                   className={`flex items-center gap-1 text-xs transition-colors ${
-                    comment.liked ? 'text-red-500' : 'text-gray-400 hover:text-red-400'
+                    comment.liked ? 'text-red-500' : 'text-gray-600 dark:text-gray-300 hover:text-red-400'
                   }`}
                 >
                   <Heart className={`w-3.5 h-3.5 ${comment.liked ? 'fill-current' : ''}`} />
                   {comment.likes > 0 && <span>{comment.likes}</span>}
-                </button>
+                </Button>
                 {canReply && (
-                  <button
+                  <Button variant="soft" size="sm"
                     onClick={() => setReplyingTo(replyingTo === comment.id ? null : comment.id)}
-                    className="flex items-center gap-1 text-xs text-gray-400 hover:text-indigo-500 transition-colors"
+                    className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-300 hover:text-indigo-500 transition-colors"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
                     {t('social.reply')}
-                  </button>
+                  </Button>
                 )}
               </div>
 
@@ -214,12 +215,12 @@ const CommentsThread: React.FC<CommentsThreadProps> = ({
                         className="flex-1 px-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-indigo-500"
                         autoFocus
                       />
-                      <button
+                      <Button variant="ghost" size="sm"
                         onClick={() => handleReply(comment.id)}
                         className="px-3 py-1.5 bg-indigo-500 text-white text-sm rounded-lg hover:bg-indigo-600 transition-colors"
                       >
                         <Send className="w-4 h-4" />
-                      </button>
+                      </Button>
                     </div>
                   </motion.div>
                 )}
@@ -243,26 +244,26 @@ const CommentsThread: React.FC<CommentsThreadProps> = ({
           {t('social.comment')} ({comments.length})
         </h3>
         <div className="flex gap-1 bg-gray-100 dark:bg-gray-700 rounded-lg p-0.5">
-          <button
+          <Button variant="ghost" size="sm"
             onClick={() => setSortBy('newest')}
             className={`px-2 py-1 text-xs font-medium rounded-md transition-colors ${
               sortBy === 'newest'
                 ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-gray-100 shadow-sm'
-                : 'text-gray-500 dark:text-gray-400'
+                : 'text-gray-500 dark:text-gray-300'
             }`}
           >
             {t('filters.sortNewest')}
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost" size="sm"
             onClick={() => setSortBy('liked')}
             className={`px-2 py-1 text-xs font-medium rounded-md transition-colors ${
               sortBy === 'liked'
                 ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-gray-100 shadow-sm'
-                : 'text-gray-500 dark:text-gray-400'
+                : 'text-gray-500 dark:text-gray-300'
             }`}
           >
             Most Liked
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -275,13 +276,13 @@ const CommentsThread: React.FC<CommentsThreadProps> = ({
           placeholder={`${t('social.comment')}...`}
           className="flex-1 px-3 py-2 text-sm rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-indigo-500"
         />
-        <button
+        <Button variant="ghost" size="sm"
           onClick={handleAddComment}
           disabled={!newComment.trim()}
           className="px-4 py-2 bg-indigo-500 text-white text-sm font-medium rounded-xl hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           <Send className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
 
       <div className="divide-y divide-gray-100 dark:divide-gray-700">
@@ -289,12 +290,12 @@ const CommentsThread: React.FC<CommentsThreadProps> = ({
       </div>
 
       {visibleCount < sortedComments.length && (
-        <button
+        <Button variant="soft" size="sm"
           onClick={() => setVisibleCount((prev) => prev + pageSize)}
           className="w-full py-2 text-sm text-indigo-500 hover:text-indigo-600 font-medium transition-colors"
         >
           Load more comments ({sortedComments.length - visibleCount} remaining)
-        </button>
+        </Button>
       )}
     </div>
   );

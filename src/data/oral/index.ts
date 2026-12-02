@@ -3,13 +3,16 @@ import { oralScenarios20, type OralScenario } from './scenarios-20';
 import { oralScenariosV2Extended } from './scenarios-v2-30';
 import { megaOralScenarios } from './mega-scenarios';
 import { megaOralScenarios2 } from './mega-scenarios-2';
+import { enhanceOralScenarios } from './oralQualityFix';
 
 export { oralScenarios20 } from './scenarios-20';
 export { oralScenariosV230, oralScenariosV2Extended, getAllOralScenariosV2 } from './scenarios-v2-30';
 export { megaOralScenarios } from './mega-scenarios';
 export type { MegaOralScenario, MegaDialogueTurn, MegaRubricCriterion } from './mega-scenarios';
 
-export const allOralScenarios: OralScenario[] = [...oralScenarios20, ...oralScenariosV2Extended, ...megaOralScenarios, ...megaOralScenarios2];
+export const allOralScenarios: OralScenario[] = enhanceOralScenarios([
+  ...oralScenarios20, ...oralScenariosV2Extended, ...megaOralScenarios, ...megaOralScenarios2,
+]);
 export const getAllOralScenarios = (): OralScenario[] => allOralScenarios;
 export const getOralScenarioById = (id: string): OralScenario | undefined => allOralScenarios.find((s) => s.id === id);
 export const ORAL_AGGREGATE_VERSION = '1.0.0';

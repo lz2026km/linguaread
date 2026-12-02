@@ -1,3 +1,5 @@
+import { getSearchCategoryIcon as getIcon } from './categoryIcons';
+import Button from '../ui/Button';
 import React from 'react';
 import { RotateCcw } from 'lucide-react';
 
@@ -12,19 +14,24 @@ interface SearchFiltersProps {
   isZh: boolean;
 }
 
+const SearchTypeIcon: React.FC<{ type: string }> = ({ type }) => {
+  const Icon = getIcon(type);
+  return <Icon className="w-4 h-4" />;
+};
+
 const TYPES = [
-  { id: 'article', labelEn: 'Articles', labelZh: '文章', icon: '📰' },
-  { id: 'grammar', labelEn: 'Grammar', labelZh: '语法', icon: '📚' },
-  { id: 'quiz', labelEn: 'Quiz', labelZh: '测试', icon: '🧠' },
-  { id: 'exam', labelEn: 'Exams', labelZh: '考试', icon: '📝' },
-  { id: 'vocabulary', labelEn: 'Vocabulary', labelZh: '词汇', icon: '🔤' },
-  { id: 'idiom', labelEn: 'Idioms', labelZh: '习语', icon: '💬' },
-  { id: 'quote', labelEn: 'Quotes', labelZh: '名言', icon: '✨' },
-  { id: 'course', labelEn: 'Courses', labelZh: '课程', icon: '🎓' },
-  { id: 'listening', labelEn: 'Listening', labelZh: '听力', icon: '🎧' },
-  { id: 'reading', labelEn: 'Reading', labelZh: '阅读', icon: '📖' },
-  { id: 'blog', labelEn: 'Blog', labelZh: '博客', icon: '✍️' },
-  { id: 'tutor', labelEn: 'Tutors', labelZh: '导师', icon: '👨‍🏫' },
+  { id: 'article', labelEn: 'Articles', labelZh: '文章' },
+  { id: 'grammar', labelEn: 'Grammar', labelZh: '语法' },
+  { id: 'quiz', labelEn: 'Quiz', labelZh: '测试' },
+  { id: 'exam', labelEn: 'Exams', labelZh: '考试' },
+  { id: 'vocabulary', labelEn: 'Vocabulary', labelZh: '词汇' },
+  { id: 'idiom', labelEn: 'Idioms', labelZh: '习语' },
+  { id: 'quote', labelEn: 'Quotes', labelZh: '名言' },
+  { id: 'course', labelEn: 'Courses', labelZh: '课程' },
+  { id: 'listening', labelEn: 'Listening', labelZh: '听力' },
+  { id: 'reading', labelEn: 'Reading', labelZh: '阅读' },
+  { id: 'blog', labelEn: 'Blog', labelZh: '博客' },
+  { id: 'tutor', labelEn: 'Tutors', labelZh: '导师' },
 ];
 
 const LEVELS = [
@@ -75,13 +82,13 @@ const SearchFilters: React.FC<SearchFiltersProps> = ({
           {isZh ? '筛选' : 'Filters'}
         </h3>
         {hasFilters && (
-          <button
+          <Button variant="soft" size="sm"
             onClick={onClear}
             className="flex items-center gap-1 text-sm text-indigo-500 hover:text-indigo-700 dark:text-indigo-400"
           >
             <RotateCcw className="h-3 w-3" />
             {isZh ? '重置' : 'Reset'}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -102,7 +109,7 @@ const SearchFilters: React.FC<SearchFiltersProps> = ({
                   onChange={() => toggleType(type.id)}
                   className="w-4 h-4 rounded border-gray-300 text-indigo-500 focus:ring-indigo-500"
                 />
-                <span className="text-sm">{type.icon}</span>
+                <span className="text-sm"><SearchTypeIcon type={type.id} /></span>
                 <span className="text-sm text-gray-700 dark:text-gray-300">
                   {isZh ? type.labelZh : type.labelEn}
                 </span>

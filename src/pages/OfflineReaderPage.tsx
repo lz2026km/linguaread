@@ -1,3 +1,6 @@
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { WifiOff, BookOpen, Trash2, Save } from 'lucide-react';
@@ -11,6 +14,7 @@ import {
   type ReadingProgress,
 } from '../services/cache/articleCache';
 import type { ArticleRecord } from '../services/cache/idb';
+import { getSyncQueue, getSyncStatus, forceSyncNow } from '../services/offline/syncManager';
 
 const OfflineReaderPage: React.FC = () => {
   const [params] = useSearchParams();
@@ -20,6 +24,8 @@ const OfflineReaderPage: React.FC = () => {
   const [active, setActive] = useState<ArticleRecord | null>(null);
   const [progress, setProgress] = useState<ReadingProgress | null>(null);
   const [notice, setNotice] = useState('');
+  const [syncQueueSize, setSyncQueueSize] = useState(() => getSyncQueue().length);
+  const syncStatus = getSyncStatus();
 
   const refresh = useCallback(async () => {
     try {
@@ -74,16 +80,24 @@ const OfflineReaderPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
       <Header showBack title="离线阅读" />
-      <div className="pt-20 px-3 sm:px-4 max-w-4xl mx-auto space-y-4">
-        <div className="flex items-center gap-3">
-          <WifiOff className="w-7 h-7 text-indigo-600" />
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">离线阅读器</h1>
-            <p className="text-sm text-gray-500">阅读已缓存的文章与书籍，无需网络</p>
-          </div>
-        </div>
+      <PageContainer width="default" className="space-y-4">
+        <PageHeader title="离线阅读器" subtitle="阅读已缓存的文章与书籍，无需网络" icon={<WifiOff className="w-5 h-5 text-indigo-600" />} />
 
         {notice && <p className="rounded-lg bg-amber-50 dark:bg-amber-900/20 p-3 text-sm text-amber-700 dark:text-amber-300">{notice}</p>}
+
+        <div className="flex items-center justify-between rounded-lg bg-white dark:bg-gray-800 p-3 text-sm border border-gray-100 dark:border-gray-700">
+          <span>
+            {syncQueueSize} queued changes · {syncStatus.isOnline ? 'online' : 'offline'}
+            {syncStatus.failedItems > 0 ? ` · ${syncStatus.failedItems} failed` : ''}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={async () => { await forceSyncNow(); setSyncQueueSize(getSyncQueue().length); }}
+          >
+            Sync now
+          </Button>
+        </div>
 
         <div className="grid md:grid-cols-[260px_1fr] gap-4">
           <aside className="bg-white dark:bg-gray-800 rounded-2xl p-3 shadow-sm border border-gray-100 dark:border-gray-700">
@@ -93,16 +107,16 @@ const OfflineReaderPage: React.FC = () => {
             <div className="space-y-2 max-h-[520px] overflow-y-auto">
               {articles.map(article => (
                 <div key={article.id} className="flex items-center gap-1">
-                  <button onClick={() => selectArticle(article)}
+                  <Button variant="soft" size="sm" onClick={() => selectArticle(article)}
                     className={`flex-1 text-left rounded-lg p-2 text-sm ${
                       active?.id === article.id
                         ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300'
                         : 'hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200'
                     }`}>
                     <span className="block truncate">{article.titleZh || article.title}</span>
-                    <span className="block text-[10px] text-gray-400">{article.level}</span>
-                  </button>
-                  <button aria-label="删除缓存" onClick={async () => {
+                    <span className="block text-[10px] text-gray-600 dark:text-gray-300">{article.level}</span>
+                  </Button>
+                  <Button variant="ghost" size="sm" aria-label="删除缓存" onClick={async () => {
                     try {
                       await removeCachedArticle(article.id);
                       if (active?.id === article.id) setActive(null);
@@ -110,9 +124,9 @@ const OfflineReaderPage: React.FC = () => {
                     } catch {
                       setNotice('删除缓存失败，请重试');
                     }
-                  }} className="p-1 text-gray-400 hover:text-red-500">
+                  }} className="p-1 text-gray-600 dark:text-gray-300 hover:text-red-500">
                     <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  </Button>
                 </div>
               ))}
               {articles.length === 0 && (
@@ -133,22 +147,22 @@ const OfflineReaderPage: React.FC = () => {
                   {active.content}
                 </article>
                 <div className="mt-6 flex items-center gap-3">
-                  <button onClick={() => void saveProgress(Math.min(100, (progress?.readPercentage ?? 0) + 25))}
+                  <Button variant="ghost" size="sm" onClick={() => void saveProgress(Math.min(100, (progress?.readPercentage ?? 0) + 25))}
                     className="flex items-center gap-1 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm">
                     <Save className="w-4 h-4" />记录进度 +25%
-                  </button>
+                  </Button>
                   <span className="text-xs text-gray-500">进度保存在 IndexedDB</span>
                 </div>
               </>
             ) : (
-              <div className="flex flex-col items-center justify-center h-full text-gray-400">
+              <div className="flex flex-col items-center justify-center h-full text-gray-600 dark:text-gray-300">
                 <BookOpen className="w-12 h-12 mb-3" />
                 <p className="text-sm">选择左侧已缓存内容开始离线阅读</p>
               </div>
             )}
           </section>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 };

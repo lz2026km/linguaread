@@ -95,6 +95,7 @@ export const ReadingStatsOverlay: React.FC<ReadingStatsOverlayProps> = ({
                 {t('reader.readingStats')}
               </h3>
               <Button variant="ghost"
+                onClick={() => setIsExpanded(false)}
                 className={`p-1 rounded-md transition-colors ${
                   darkMode ? 'hover:bg-gray-600 text-text-muted' : 'hover:bg-gray-200 text-text-muted'
                 }`}

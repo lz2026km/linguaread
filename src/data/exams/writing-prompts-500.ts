@@ -1,3 +1,5 @@
+import { dedupeWritingPrompts } from './generatorDedupe';
+
 export interface WritingPrompt500 {
   id: string;
   prompt: string;
@@ -242,10 +244,10 @@ const _buildWritingGroup = (startId: number, count: number): WritingPrompt500[] 
   return result;
 };
 
-export const _allWriting: WritingPrompt500[] = [
+export const _allWriting: WritingPrompt500[] = dedupeWritingPrompts([
   ...writingPrompts500,
   ..._buildWritingGroup(601, 400),
-];
+]);
 
 export function getAllWritingPrompts500(): WritingPrompt500[] {
   return _allWriting;

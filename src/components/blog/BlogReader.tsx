@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/useApp';
 import { sanitizeContent } from '../../services/security/sanitize';
 import Button from '../ui/Button';
+import StickyToolbar from '../ui/StickyToolbar';
 
 
 interface BlogContent {
@@ -42,10 +43,8 @@ const BlogReader: React.FC<BlogReaderProps> = ({
 
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-white'}`}>
-      <div className={`sticky top-0 z-40 border-b backdrop-blur-lg ${
-        darkMode ? 'bg-gray-900/80 border-gray-800' : 'bg-white/80 border-gray-100'
-      }`}>
-        <div className="flex items-center justify-between px-4 py-3 max-w-3xl mx-auto">
+      <StickyToolbar label="阅读工具栏" className={darkMode ? '!border-gray-800 !py-3' : '!py-3'}>
+        <div className="flex items-center justify-between w-full max-w-3xl mx-auto">
           <Button variant="ghost"
             onClick={() => navigate(-1)}
             className={`p-2 rounded-control transition-colors ${
@@ -99,7 +98,7 @@ const BlogReader: React.FC<BlogReaderProps> = ({
             </Button>
           </div>
         </div>
-      </div>
+      </StickyToolbar>
 
       <article className="max-w-3xl mx-auto px-4 py-6">
         <motion.header

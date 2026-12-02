@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronUp, BookOpen, FileText, GraduationCap, HelpCircle } from 'lucide-react';
@@ -31,7 +32,7 @@ const CATEGORY_COLORS: Record<string, { light: string; dark: string }> = {
   course: { light: 'bg-violet-100 text-violet-700', dark: 'bg-violet-900/30 text-violet-400' },
   quiz: { light: 'bg-orange-100 text-orange-700', dark: 'bg-orange-900/30 text-orange-400' },
   vocabulary: { light: 'bg-pink-100 text-pink-700', dark: 'bg-pink-900/30 text-pink-400' },
-  default: { light: 'bg-gray-100 text-gray-700', dark: 'bg-gray-700 text-gray-400' },
+  default: { light: 'bg-gray-100 text-gray-700', dark: 'bg-gray-700 text-gray-600 dark:text-gray-300' },
 };
 
 const SearchClusters: React.FC<SearchClustersProps> = ({ clusters, onItemSelect }) => {
@@ -51,7 +52,7 @@ const SearchClusters: React.FC<SearchClustersProps> = ({ clusters, onItemSelect 
 
   return (
     <div className="space-y-3">
-      <h3 className={`text-sm font-semibold ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+      <h3 className={`text-sm font-semibold ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'}`}>
         Result Categories
       </h3>
 
@@ -68,7 +69,7 @@ const SearchClusters: React.FC<SearchClustersProps> = ({ clusters, onItemSelect 
               darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
             }`}
           >
-            <button
+            <Button variant="ghost" size="sm"
               onClick={() => toggleCluster(cluster.category)}
               className={`w-full flex items-center justify-between p-3 ${
                 darkMode ? 'hover:bg-gray-750' : 'hover:bg-gray-50'
@@ -82,24 +83,24 @@ const SearchClusters: React.FC<SearchClustersProps> = ({ clusters, onItemSelect 
                   <span className={`text-sm font-medium ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
                     {cluster.labelZh}
                   </span>
-                  <span className={`ml-2 text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                  <span className={`ml-2 text-xs ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
                     {cluster.label}
                   </span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <span className={`text-xs px-2 py-0.5 rounded-full ${
-                  darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-500'
+                  darkMode ? 'bg-gray-700 text-gray-600 dark:text-gray-300' : 'bg-gray-100 text-gray-500'
                 }`}>
                   {cluster.count}
                 </span>
                 {isExpanded ? (
-                  <ChevronUp className="w-4 h-4 text-gray-400" />
+                  <ChevronUp className="w-4 h-4 text-gray-600 dark:text-gray-300" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 text-gray-400" />
+                  <ChevronDown className="w-4 h-4 text-gray-600 dark:text-gray-300" />
                 )}
               </div>
-            </button>
+            </Button>
 
             <AnimatePresence>
               {isExpanded && (
@@ -111,7 +112,7 @@ const SearchClusters: React.FC<SearchClustersProps> = ({ clusters, onItemSelect 
                 >
                   <div className={`border-t ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
                     {cluster.items.map((item, idx) => (
-                      <button
+                      <Button variant="ghost" size="sm"
                         key={`${item.entry.id}-${idx}`}
                         onClick={() => onItemSelect(item.entry.id)}
                         className={`w-full text-left px-4 py-2.5 flex items-center justify-between ${
@@ -123,15 +124,15 @@ const SearchClusters: React.FC<SearchClustersProps> = ({ clusters, onItemSelect 
                             {item.entry.titleZh || item.entry.title}
                           </p>
                           {item.entry.titleZh && (
-                            <p className={`text-xs truncate ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                            <p className={`text-xs truncate ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
                               {item.entry.title}
                             </p>
                           )}
                         </div>
-                        <span className={`text-xs ml-2 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                        <span className={`text-xs ml-2 ${darkMode ? 'text-gray-500' : 'text-gray-600 dark:text-gray-300'}`}>
                           {(item.score * 100).toFixed(0)}%
                         </span>
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </motion.div>

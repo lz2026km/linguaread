@@ -8,6 +8,7 @@ import { useApp } from '../context/useApp';
 import NotificationBell from './NotificationBell';
 import SearchModal from './search/SearchModal';
 import Button from './ui/Button';
+import HeaderExtrasBridge from './HeaderExtrasBridge';
 
 
 interface HeaderProps {
@@ -168,6 +169,7 @@ const Header: React.FC<HeaderProps> = ({
         </motion.header>
       )}
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <HeaderExtrasBridge />
     </AnimatePresence>
   );
 };

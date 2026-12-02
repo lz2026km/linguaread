@@ -49,7 +49,8 @@ const DownloadPage: React.FC = () => {
       const stats = await getCacheStats();
       setCacheStats(stats);
       setCacheError(false);
-    } catch {
+    } catch (error) {
+      console.error('[Download] Cache stats unavailable:', error);
       setCacheStats(null);
       setCacheError(true);
     }
@@ -59,7 +60,8 @@ const DownloadPage: React.FC = () => {
     try {
       setAssetStats(getAssetLoader().getStats());
       setAssetError(false);
-    } catch {
+    } catch (error) {
+      console.error('[Download] Asset stats unavailable:', error);
       setAssetStats(null);
       setAssetError(true);
     }
@@ -95,7 +97,8 @@ const DownloadPage: React.FC = () => {
         setSyncError(false);
       });
       return () => unsubscribe();
-    } catch {
+    } catch (error) {
+      console.error('[Download] Sync status unavailable:', error);
       setSyncError(true);
       return undefined;
     }
@@ -160,7 +163,8 @@ const DownloadPage: React.FC = () => {
       await clearAllCache();
       await loadCacheStats();
       setCacheMessage('缓存已清除');
-    } catch {
+    } catch (error) {
+      console.error('[Download] Cache clear failed:', error);
       setCacheError(true);
       setCacheMessage('缓存服务暂不可用');
     } finally {
@@ -180,7 +184,8 @@ const DownloadPage: React.FC = () => {
       await forceSyncNow();
       setSyncStatus(getSyncStatus());
       setSyncMessage('同步已完成');
-    } catch {
+    } catch (error) {
+      console.error('[Download] Force sync failed:', error);
       setSyncError(true);
       setSyncMessage('同步服务暂不可用');
     } finally {
@@ -203,7 +208,8 @@ const DownloadPage: React.FC = () => {
       setAssetStats(loader.getStats());
       setAssetError(false);
       setAssetMessage(`预加载完成：${okCount}/${results.length} 项可用`);
-    } catch {
+    } catch (error) {
+      console.error('[Download] Asset preload failed:', error);
       setAssetError(true);
       setAssetMessage('资源加载服务不可用');
     } finally {
@@ -249,10 +255,10 @@ const DownloadPage: React.FC = () => {
               <span className="font-medium text-gray-800 dark:text-gray-100">本地存储</span>
             </div>
             <div className="text-right">
-              <p className="text-sm text-gray-500 dark:text-gray-400">
+              <p className="text-sm text-gray-500 dark:text-gray-300">
                 已下载 <span className="font-bold text-indigo-600 dark:text-indigo-400">{downloadedBooks.length}</span> 本书
               </p>
-              <p className="text-xs text-gray-400 dark:text-gray-500">
+              <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">
                 共 {totalDownloadSize.toFixed(1)} MB
               </p>
             </div>
@@ -274,24 +280,24 @@ const DownloadPage: React.FC = () => {
             <p className="text-sm text-amber-600 dark:text-amber-400">缓存服务暂不可用</p>
           ) : cacheStats ? (
             <>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-3">
                 <div className="rounded-xl bg-gray-50 dark:bg-gray-900/50 p-3">
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">已缓存文章</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-300 mb-1">已缓存文章</p>
                   <p className="text-lg font-bold text-gray-800 dark:text-gray-100">{cacheStats.articleCount} 篇</p>
                 </div>
                 <div className="rounded-xl bg-gray-50 dark:bg-gray-900/50 p-3">
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">占用空间</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-300 mb-1">占用空间</p>
                   <p className="text-lg font-bold text-gray-800 dark:text-gray-100">{cacheStats.totalSizeEstimate}</p>
                 </div>
               </div>
               {cacheStats.newestCache && (
-                <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
+                <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500 mt-2">
                   最近缓存：{new Date(cacheStats.newestCache).toLocaleString()}
                 </p>
               )}
             </>
           ) : (
-            <div className="grid grid-cols-2 gap-3" aria-busy="true"><Skeleton className="h-14 w-full rounded-xl" /><Skeleton className="h-14 w-full rounded-xl" /></div>
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-3" aria-busy="true"><Skeleton className="h-14 w-full rounded-xl" /><Skeleton className="h-14 w-full rounded-xl" /></div>
           )}
           {cacheMessage && (
             <p className="text-xs text-green-600 dark:text-green-400 mt-2" role="status" aria-live="polite">{cacheMessage}</p>
@@ -305,24 +311,24 @@ const DownloadPage: React.FC = () => {
               <Package className="w-5 h-5 text-indigo-500" />
               <span className="font-medium text-gray-800 dark:text-gray-100">资源加载</span>
             </div>
-            <Button onClick={handlePreloadAssets} disabled={isPreloading} size="sm" icon={<RefreshCw className={`w-3.5 h-3.5 ${isPreloading ? 'animate-spin' : ''}`} />}>
+            <Button variant="ghost" onClick={handlePreloadAssets} disabled={isPreloading} size="sm" icon={<RefreshCw className={`w-3.5 h-3.5 ${isPreloading ? 'animate-spin' : ''}`} />}>
               {isPreloading ? t('download.preloading', '预加载中...') : t('download.preload', '预加载核心资源')}
             </Button>
           </div>
           {assetError ? (
             <p className="text-sm text-amber-600 dark:text-amber-400">资源加载服务不可用</p>
           ) : assetStats ? (
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 md:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8 gap-3">
               <div className="rounded-xl bg-gray-50 dark:bg-gray-900/50 p-3">
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">已缓存资源</p>
+                <p className="text-xs text-gray-500 dark:text-gray-300 mb-1">已缓存资源</p>
                 <p className="text-lg font-bold text-gray-800 dark:text-gray-100">{assetStats.total} 项</p>
               </div>
               <div className="rounded-xl bg-gray-50 dark:bg-gray-900/50 p-3">
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">加载成功</p>
+                <p className="text-xs text-gray-500 dark:text-gray-300 mb-1">加载成功</p>
                 <p className="text-lg font-bold text-green-600 dark:text-green-400">{assetStats.loaded} 项</p>
               </div>
               <div className="rounded-xl bg-gray-50 dark:bg-gray-900/50 p-3">
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">加载失败</p>
+                <p className="text-xs text-gray-500 dark:text-gray-300 mb-1">加载失败</p>
                 <p className={`text-lg font-bold ${
                   assetStats.failed > 0 ? 'text-red-500' : 'text-gray-800 dark:text-gray-100'
                 }`}>
@@ -331,7 +337,7 @@ const DownloadPage: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-3 gap-3" aria-busy="true"><Skeleton className="h-14 w-full rounded-xl" /><Skeleton className="h-14 w-full rounded-xl" /><Skeleton className="h-14 w-full rounded-xl" /></div>
+            <div className="grid grid-cols-3 md:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8 gap-3" aria-busy="true"><Skeleton className="h-14 w-full rounded-xl" /><Skeleton className="h-14 w-full rounded-xl" /><Skeleton className="h-14 w-full rounded-xl" /></div>
           )}
           {assetMessage && (
             <p className={`text-xs mt-2 ${assetError ? 'text-amber-600 dark:text-amber-400' : 'text-green-600 dark:text-green-400'}`}>
@@ -351,7 +357,7 @@ const DownloadPage: React.FC = () => {
               )}
               <span className="font-medium text-gray-800 dark:text-gray-100">离线同步</span>
             </div>
-            <Button onClick={handleForceSync} disabled={isSyncingNow || !isOnline} size="sm" icon={<RefreshCw className={`w-3.5 h-3.5 ${isSyncingNow ? 'animate-spin' : ''}`} />}>
+            <Button variant="ghost" onClick={handleForceSync} disabled={isSyncingNow || !isOnline} size="sm" icon={<RefreshCw className={`w-3.5 h-3.5 ${isSyncingNow ? 'animate-spin' : ''}`} />}>
               {isSyncingNow ? t('download.syncing', '同步中...') : t('download.syncNow', '立即同步')}
             </Button>
           </div>
@@ -359,13 +365,13 @@ const DownloadPage: React.FC = () => {
             <p className="text-sm text-amber-600 dark:text-amber-400">同步服务暂不可用</p>
           ) : syncStatus ? (
             <>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-3">
                 <div className="rounded-xl bg-gray-50 dark:bg-gray-900/50 p-3">
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">待同步变更</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-300 mb-1">待同步变更</p>
                   <p className="text-lg font-bold text-gray-800 dark:text-gray-100">{syncStatus.pendingItems} 项</p>
                 </div>
                 <div className="rounded-xl bg-gray-50 dark:bg-gray-900/50 p-3">
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">同步失败</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-300 mb-1">同步失败</p>
                   <p className={`text-lg font-bold ${
                     syncStatus.failedItems > 0 ? 'text-red-500' : 'text-gray-800 dark:text-gray-100'
                   }`}>
@@ -373,14 +379,14 @@ const DownloadPage: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
+              <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500 mt-2">
                 状态：{syncStatus.isSyncing ? '同步中' : isOnline ? '在线' : '离线'}
                 {' · '}
                 最近同步：{syncStatus.lastSyncTime ? new Date(syncStatus.lastSyncTime).toLocaleString() : '暂无'}
               </p>
             </>
           ) : (
-            <div className="grid grid-cols-2 gap-3" aria-busy="true"><Skeleton className="h-14 w-full rounded-xl" /><Skeleton className="h-14 w-full rounded-xl" /></div>
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-3" aria-busy="true"><Skeleton className="h-14 w-full rounded-xl" /><Skeleton className="h-14 w-full rounded-xl" /></div>
           )}
           {syncMessage && (
             <p className="text-xs text-green-600 dark:text-green-400 mt-2" role="status" aria-live="polite">{syncMessage}</p>
@@ -422,13 +428,13 @@ const DownloadPage: React.FC = () => {
                     {/* 书籍信息 */}
                     <div className="flex-1 min-w-0">
                       <h3 className="font-semibold text-gray-800 dark:text-gray-100 truncate">{book.title}</h3>
-                      <p className="text-xs text-gray-400 dark:text-gray-500 mb-1">{book.author}</p>
-                      <div className="flex items-center gap-2 text-xs text-gray-400 dark:text-gray-500">
+                      <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500 mb-1">{book.author}</p>
+                      <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">
                         <span className="bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded">{book.category}</span>
                         <span>{book.fileSize}</span>
                       </div>
                       {book.downloadedAt && (
-                        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 flex items-center gap-1">
+                        <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500 mt-1 flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {new Date(book.downloadedAt).toLocaleDateString()} 下载
                         </p>
@@ -438,7 +444,7 @@ const DownloadPage: React.FC = () => {
                     {/* 操作按钮 */}
                     <div className="flex flex-col gap-2">
                       <Button
-                        onClick={() => navigate(`/offline-reader/${book.id}`)}
+                        onClick={() => navigate(`/offline-reader?id=${encodeURIComponent(book.id)}`)}
                         variant="ghost"
                         size="sm"
                         className="!px-2 !text-indigo-600 dark:!text-indigo-400"
@@ -492,13 +498,13 @@ const DownloadPage: React.FC = () => {
                   {/* 书籍信息 */}
                   <div className="flex-1 min-w-0">
                     <h3 className="font-semibold text-gray-800 dark:text-gray-100 truncate">{book.title}</h3>
-                    <p className="text-xs text-gray-400 dark:text-gray-500 mb-1">{book.author}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">{book.description}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500 mb-1">{book.author}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-300 mb-2">{book.description}</p>
                     <div className="flex items-center gap-2">
-                      <span className="bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded text-xs text-gray-500 dark:text-gray-400">
+                      <span className="bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded text-xs text-gray-500 dark:text-gray-300">
                         {book.category}
                       </span>
-                      <span className="text-xs text-gray-400 dark:text-gray-500">{book.fileSize}</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">{book.fileSize}</span>
                     </div>
                   </div>
 

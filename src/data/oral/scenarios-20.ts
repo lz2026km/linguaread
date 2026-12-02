@@ -10,6 +10,9 @@ export interface OralScenario {
   tipsZh: string[];
   level: string;
   category: string;
+  /** Optional role-play support added at aggregation time. */
+  modelDialogue?: Array<{ speaker: string; english: string; chinese: string }>;
+  rubric?: Array<{ criterion: string; criterionZh: string; maxScore: number; description: string }>;
 }
 
 export interface OralRole {

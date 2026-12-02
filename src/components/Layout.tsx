@@ -10,13 +10,18 @@ import OnboardingOverlay from './ui/OnboardingOverlay';
 import InstallPrompt from './ui/InstallPrompt';
 import UpdatePrompt from './ui/UpdatePrompt';
 import KeyboardShortcutsModal from './ui/KeyboardShortcutsModal';
-import CommandPalette from './CommandPalette';
 import OfflineBanner from './OfflineBanner';
 import ScrollToTopFab from './ScrollToTopFab';
 import QuickActions from './QuickActions';
 import XpTracker from './XpTracker';
 import BottomNav from './BottomNav';
+import AppShellBridge from './legal/AppShellBridge';
+import SidebarPrefetchBridge from './perf/SidebarPrefetchBridge';
 import { trackPageView } from '../services/analytics/eventBus';
+
+// CommandPalette pulls in the full search corpus. Keep it out of the initial
+// bundle; the chunk is fetched only the first time the palette is opened.
+const CommandPalette = React.lazy(() => import('./CommandPalette'));
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -25,6 +30,7 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [commandPaletteMounted, setCommandPaletteMounted] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const location = useLocation();
   const { i18n } = useTranslation();
@@ -37,6 +43,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   useEffect(() => {
     document.documentElement.style.setProperty('--sidebar-w', sidebarCollapsed ? '4rem' : '14rem');
   }, [sidebarCollapsed]);
+
+  // Mount the lazy palette on first use so its chunk is never fetched on
+  // initial page load. Keep it mounted afterwards for exit animations.
+  useEffect(() => {
+    if (commandPaletteOpen) setCommandPaletteMounted(true);
+  }, [commandPaletteOpen]);
 
   // 行为分析：每次路由变化记录一次页面浏览事件
   useEffect(() => {
@@ -76,18 +88,25 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <InstallPrompt />
       <UpdatePrompt />
       <KeyboardShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
-      <CommandPalette open={commandPaletteOpen} onClose={() => setCommandPaletteOpen(false)} />
+      {commandPaletteMounted && (
+        <React.Suspense fallback={null}>
+          <CommandPalette open={commandPaletteOpen} onClose={() => setCommandPaletteOpen(false)} />
+        </React.Suspense>
+      )}
       <OfflineBanner />
       <ScrollToTopFab />
       <XpTracker />
 
       <DesktopSidebar collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed((c) => !c)} />
+      <SidebarPrefetchBridge />
 
       <main
         id="main-content"
         className="flex-1 min-w-0 lg:ml-[var(--sidebar-w)] transition-[margin] duration-300"
       >
-        <SEOProvider>{children}</SEOProvider>
+        <SEOProvider>
+          <AppShellBridge>{children}</AppShellBridge>
+        </SEOProvider>
       </main>
 
       <QuickActions />

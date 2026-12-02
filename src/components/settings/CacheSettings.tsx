@@ -219,7 +219,7 @@ export default function CacheSettings({
         description="This action cannot be undone. All your reading progress, bookmarks, notes, and settings will be permanently deleted."
         onConfirm={handleClearAll}
         confirmText="Delete Everything"
-        variant="destructive"
+        variant="danger"
       />
     </div>
   );

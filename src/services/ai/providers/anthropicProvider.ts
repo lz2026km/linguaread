@@ -50,7 +50,6 @@ export class AnthropicProvider {
       return this.mockResponse(messages);
     }
     try {
-      const systemMessage = messages.find((m) => m.role === 'user')?.content || '';
       const chatMessages = messages.filter((m) => m.role !== 'system');
       const response = await fetch(`${this.config.baseUrl}/messages`, {
         method: 'POST',
@@ -145,7 +144,7 @@ export class AnthropicProvider {
     return Math.ceil(text.length / 3.5);
   }
 
-  private getMockContent(messages: ChatMessage[]): string {
+  private getMockContent(_messages: ChatMessage[]): string {
     return 'As your English learning assistant, I recommend focusing on daily practice. Try reading one article per day and noting new vocabulary. Consistent practice leads to rapid improvement!';
   }
 

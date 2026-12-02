@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronRight, X, Check } from 'lucide-react';
@@ -87,7 +88,7 @@ const SearchFacetsPanel: React.FC<SearchFacetsPanelProps> = ({
   if (localFacets.length === 0) {
     return (
       <div className="text-center py-6">
-        <p className="text-sm text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-gray-500 dark:text-gray-300">
           {isZh ? '暂无可用筛选项' : 'No facets available'}
         </p>
       </div>
@@ -101,13 +102,13 @@ const SearchFacetsPanel: React.FC<SearchFacetsPanelProps> = ({
           {isZh ? '筛选' : 'Filters'}
         </h3>
         {totalSelected > 0 && (
-          <button
+          <Button variant="soft" size="sm"
             onClick={clearAll}
             className="flex items-center gap-1 text-xs text-indigo-500 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
           >
             <X className="h-3 w-3" />
             {isZh ? '清除全部' : 'Clear all'}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -144,7 +145,7 @@ const SearchFacetsPanel: React.FC<SearchFacetsPanelProps> = ({
             className="border-b border-gray-100 dark:border-gray-700/50 last:border-0"
           >
             <div className="flex items-center justify-between px-1 py-2">
-              <button
+              <Button variant="ghost" size="sm"
                 onClick={() => toggleGroup(facet.field)}
                 className="flex items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100"
               >
@@ -159,15 +160,15 @@ const SearchFacetsPanel: React.FC<SearchFacetsPanelProps> = ({
                     {selectedCount}
                   </span>
                 )}
-              </button>
+              </Button>
 
               {hasSelected && (
-                <button
+                <Button variant="ghost" size="sm"
                   onClick={() => clearField(facet.field)}
-                  className="text-[10px] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                  className="text-[10px] text-gray-600 dark:text-gray-300 hover:text-gray-600 dark:hover:text-gray-600"
                 >
                   {isZh ? '重置' : 'Reset'}
-                </button>
+                </Button>
               )}
             </div>
 
@@ -203,10 +204,10 @@ const SearchFacetsPanel: React.FC<SearchFacetsPanelProps> = ({
                           onChange={() => toggleValue(facet.field, value.value)}
                           className="sr-only"
                         />
-                        <span className="flex-1 text-sm text-gray-600 dark:text-gray-400 truncate">
+                        <span className="flex-1 text-sm text-gray-600 dark:text-gray-300 truncate">
                           {isZh ? value.labelZh : value.label}
                         </span>
-                        <span className="text-xs text-gray-400 dark:text-gray-500 tabular-nums">
+                        <span className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500 tabular-nums">
                           {value.count}
                         </span>
                       </label>

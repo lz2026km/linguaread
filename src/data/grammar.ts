@@ -1,4 +1,6 @@
 import { GrammarItem } from '../types';
+import { studyNoteFor } from './grammarStudyNotes';
+import { enhanceGrammarItems } from './grammarQualityFix';
 import { grammarExpansion1 } from './grammar-expansion-1';
 import { grammarExpansion2 } from './grammar-expansion-2';
 import { academicGrammar } from './grammar/academic-grammar';
@@ -10543,15 +10545,17 @@ export function backfillGrammarContent(item: GrammarItem): GrammarItem {
   const wordCount = current.trim().split(/\s+/).filter(Boolean).length;
   if (wordCount >= 60) return item;
   const note = BACKFILL_BY_CATEGORY[item.category] || BACKFILL_BY_CATEGORY.structure;
-  const extra = `${note}\n\n${genericStudyNote(item.title)}`;
+  const extra = `${note}\n\n${genericStudyNote(item.title, item.category)}`;
   return { ...item, content: `${current.trim()}\n\n${extra}` };
 }
 
-function genericStudyNote(title: string): string {
-  return `For the specific point of ${title}, apply the pattern in a sentence about your own work or study. Check that the form matches the meaning you intend, and compare your sentence with the examples above. Revisit the pattern after a day and again after a week: brief, repeated review is what turns a rule you recognise into a structure you can use without hesitation.`;
+// Formerly one sentence reused 827 times. The rule-specific bank in
+// grammarStudyNotes.ts now chooses a note keyed to this item's own title.
+function genericStudyNote(title: string, category?: string): string {
+  return studyNoteFor(title, category || 'structure');
 }
 
-export const grammarData: GrammarItem[] = rawGrammarData.map(backfillGrammarContent);
+export const grammarData: GrammarItem[] = enhanceGrammarItems(rawGrammarData.map(backfillGrammarContent));
 
 // 获取语法数据（按等级和分类筛选）
 export const getGrammarByLevel = (level: string): GrammarItem[] => {

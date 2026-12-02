@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -59,6 +60,7 @@ import {
   retrainLTRModel,
 } from '../../services/search/learningToRank';
 import { getPersonalizationStats } from '../../services/search/searchPersonalization';
+import { clearHistory as clearSearchHistory } from '../../services/search/advanced/searchHistory';
 
 type Tab = 'results' | 'filters' | 'history' | 'voice' | 'explore' | 'insights' | 'services';
 
@@ -120,6 +122,8 @@ const SearchKitWorkspace: React.FC<SearchKitWorkspaceProps> = ({ query, onQueryC
   const [crossLingual, setCrossLingual] = useState(false);
   const [federatedSources, setFederatedSources] = useState(getDefaultSources());
   const [applying, setApplying] = useState(false);
+  const [historyVersion, setHistoryVersion] = useState(0);
+  const [showSuggestions, setShowSuggestions] = useState(true);
 
   const runFacetedSearch = useCallback(async () => {
     if (!query.trim()) return;
@@ -254,18 +258,18 @@ const SearchKitWorkspace: React.FC<SearchKitWorkspaceProps> = ({ query, onQueryC
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h2 className="text-lg font-semibold text-gray-800 dark:text-white flex items-center gap-2">
           <Search className="w-5 h-5 text-indigo-500" />搜索工具箱
-          <span className="text-xs font-normal text-gray-400">26 个组件 / 服务诊断</span>
+          <span className="text-xs font-normal text-gray-600 dark:text-gray-300">26 个组件 / 服务诊断</span>
         </h2>
         {query.trim() && (
           <div className="flex items-center gap-2">
-            <button onClick={() => setSemanticMode(v => !v)}
+            <Button variant="ghost" size="sm" onClick={() => setSemanticMode(v => !v)}
               className={`px-3 py-1 rounded-full text-xs ${semanticMode ? 'bg-violet-600 text-white' : chipClass}`}>
               语义模式 {semanticMode ? '开' : '关'}
-            </button>
-            <button onClick={() => setCrossLingual(v => !v)}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setCrossLingual(v => !v)}
               className={`px-3 py-1 rounded-full text-xs ${crossLingual ? 'bg-emerald-600 text-white' : chipClass}`}>
               跨语言 {crossLingual ? '开' : '关'}
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -274,12 +278,12 @@ const SearchKitWorkspace: React.FC<SearchKitWorkspaceProps> = ({ query, onQueryC
         {TABS.map(item => {
           const Icon = item.icon;
           return (
-            <button key={item.id} onClick={() => setTab(item.id)}
+            <Button variant="ghost" size="sm" key={item.id} onClick={() => setTab(item.id)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors ${
                 tab === item.id ? 'bg-indigo-600 text-white' : chipClass
               }`}>
               <Icon className="w-3.5 h-3.5" />{item.label}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -382,10 +386,17 @@ const SearchKitWorkspace: React.FC<SearchKitWorkspaceProps> = ({ query, onQueryC
       {tab === 'history' && (
         <div className="grid lg:grid-cols-2 gap-4">
           <div className={panelClass}>
-            <SearchHistory onSearch={takeQuery} />
+            <SearchHistory key={`list-${historyVersion}`} onSearch={takeQuery} />
           </div>
           <div className={panelClass}>
-            <SearchHistoryViz onSelect={takeQuery} onClear={() => undefined} />
+            <SearchHistoryViz
+              key={`viz-${historyVersion}`}
+              onSelect={takeQuery}
+              onClear={() => {
+                clearSearchHistory();
+                setHistoryVersion(version => version + 1);
+              }}
+            />
           </div>
           <div className={panelClass}>
             <SearchHistoryPanel />
@@ -409,7 +420,12 @@ const SearchKitWorkspace: React.FC<SearchKitWorkspaceProps> = ({ query, onQueryC
               <SearchVoiceButton onResult={takeQuery} />
             </div>
             <div className={panelClass}>
-              <SearchSuggestions query={query} onSelect={takeQuery} visible onClose={() => undefined} />
+              <SearchSuggestions
+                query={query}
+                onSelect={takeQuery}
+                visible={showSuggestions}
+                onClose={() => setShowSuggestions(false)}
+              />
             </div>
           </div>
         </div>
@@ -470,14 +486,14 @@ const SearchKitWorkspace: React.FC<SearchKitWorkspaceProps> = ({ query, onQueryC
           <div className={panelClass}>
             <h3 className="font-semibold text-gray-800 dark:text-white mb-3">服务诊断</h3>
             <div className="flex flex-wrap gap-2 mb-3">
-              <button onClick={runDiagnostics} className={chipClass}>运行全部诊断</button>
-              <button onClick={() => void runBackendDiagnostic()} className={chipClass}>mockBackend</button>
-              <button onClick={runFederatedDiagnostic} className={chipClass}>联邦检索</button>
-              <button onClick={() => {
+              <Button variant="ghost" size="sm" onClick={runDiagnostics} className={chipClass}>运行全部诊断</Button>
+              <Button variant="ghost" size="sm" onClick={() => void runBackendDiagnostic()} className={chipClass}>mockBackend</Button>
+              <Button variant="ghost" size="sm" onClick={runFederatedDiagnostic} className={chipClass}>联邦检索</Button>
+              <Button variant="ghost" size="sm" onClick={() => {
                 const model = retrainLTRModel();
                 setServiceLog(prev => [`LTR 重训完成：版本 ${model.version} / ${Object.keys(model.featureWeights).length} 个特征`, ...prev]);
-              }} className={chipClass}>LTR 重训</button>
-              <button onClick={() => setServiceLog([])} className={chipClass}>清空</button>
+              }} className={chipClass}>LTR 重训</Button>
+              <Button variant="ghost" size="sm" onClick={() => setServiceLog([])} className={chipClass}>清空</Button>
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
               <label className="text-xs text-gray-600 dark:text-gray-300">
@@ -504,7 +520,7 @@ const SearchKitWorkspace: React.FC<SearchKitWorkspaceProps> = ({ query, onQueryC
           </div>
           <div className={`${panelClass} font-mono text-xs space-y-1`}>
             {serviceLog.length === 0 ? (
-              <p className="text-gray-400">点击「运行全部诊断」查看向量索引、BERT 嵌入、BM25、跨语言、个性化等服务状态</p>
+              <p className="text-gray-600 dark:text-gray-300">点击「运行全部诊断」查看向量索引、BERT 嵌入、BM25、跨语言、个性化等服务状态</p>
             ) : serviceLog.map((line, i) => (
               <p key={i} className="text-gray-700 dark:text-gray-200 break-words">{line}</p>
             ))}

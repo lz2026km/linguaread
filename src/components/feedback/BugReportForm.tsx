@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Bug, Send, Monitor, Globe, Smartphone } from 'lucide-react';
@@ -85,7 +86,12 @@ export default function BugReportForm({ onSubmit }: BugReportFormProps) {
         if (!safeSet(BUG_REPORTS_KEY, reports)) throw new Error('Storage unavailable');
       }
       setSubmitted(true);
-      toast({ description: 'Bug report submitted. Thank you!', variant: 'success' });
+      toast({
+        description: onSubmit
+          ? 'Bug report submitted. Thank you!'
+          : '反馈已保存在本地浏览器（未发送到服务器），可在数据管理中导出',
+        variant: 'success',
+      });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Submission failed';
       setSubmitError(message);
@@ -99,9 +105,9 @@ export default function BugReportForm({ onSubmit }: BugReportFormProps) {
     return (
       <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-12">
         <div className="text-5xl mb-4">🐛</div>
-        <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-2">Bug Report Submitted!</h3>
-        <p className="text-gray-500 dark:text-gray-400 mb-6">Thank you for helping us improve LinguaRead.</p>
-        <button onClick={() => { setSubmitted(false); setData({ ...data, title: '', description: '', steps: '', expectedBehavior: '', actualBehavior: '' }); }} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors">Submit Another Report</button>
+        <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-2">反馈已保存（本地）</h3>
+        <p className="text-gray-500 dark:text-gray-300 mb-6">感谢反馈！未连接后端时内容只保存在此浏览器，可通过数据管理导出。</p>
+        <Button variant="ghost" size="sm" onClick={() => { setSubmitted(false); setData({ ...data, title: '', description: '', steps: '', expectedBehavior: '', actualBehavior: '' }); }} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors">Submit Another Report</Button>
       </motion.div>
     );
   }
@@ -112,7 +118,7 @@ export default function BugReportForm({ onSubmit }: BugReportFormProps) {
         <div className="p-2 bg-red-500/10 rounded-lg"><Bug className="w-6 h-6 text-red-400" /></div>
         <div>
           <h2 className="text-xl font-semibold text-gray-800 dark:text-white">Report a Bug</h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Help us fix issues in LinguaRead</p>
+          <p className="text-sm text-gray-500 dark:text-gray-300">Help us fix issues in LinguaRead</p>
         </div>
       </div>
 
@@ -120,10 +126,10 @@ export default function BugReportForm({ onSubmit }: BugReportFormProps) {
         <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Severity Level</label>
         <div className="grid grid-cols-2 gap-2">
           {severityOptions.map((s) => (
-            <button key={s.id} type="button" onClick={() => setData((prev) => ({ ...prev, severity: s.id }))} className={`p-3 rounded-xl border text-left transition-all ${data.severity === s.id ? 'border-indigo-500 bg-indigo-500/10' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'}`}>
+            <Button variant="outline" size="sm" key={s.id} type="button" onClick={() => setData((prev) => ({ ...prev, severity: s.id }))} className={`p-3 rounded-xl border text-left transition-all ${data.severity === s.id ? 'border-indigo-500 bg-indigo-500/10' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'}`}>
               <div className="flex items-center gap-2"><div className={`w-2 h-2 rounded-full ${s.color}`} /><span className="font-medium text-gray-800 dark:text-white text-sm">{s.label}</span></div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{s.description}</p>
-            </button>
+              <p className="text-xs text-gray-500 dark:text-gray-300 mt-1">{s.description}</p>
+            </Button>
           ))}
         </div>
       </div>
@@ -157,9 +163,9 @@ export default function BugReportForm({ onSubmit }: BugReportFormProps) {
       <div className="p-3 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-700">
         <h4 className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">System Information</h4>
         <div className="grid grid-cols-3 gap-3 text-sm">
-          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400"><Globe className="w-4 h-4" /><span>{data.browser}</span></div>
-          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400"><Monitor className="w-4 h-4" /><span>{data.os}</span></div>
-          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400"><Smartphone className="w-4 h-4" /><span>{data.device}</span></div>
+          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-300"><Globe className="w-4 h-4" /><span>{data.browser}</span></div>
+          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-300"><Monitor className="w-4 h-4" /><span>{data.os}</span></div>
+          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-300"><Smartphone className="w-4 h-4" /><span>{data.device}</span></div>
         </div>
       </div>
 
@@ -174,9 +180,9 @@ export default function BugReportForm({ onSubmit }: BugReportFormProps) {
         </p>
       )}
 
-      <button type="submit" disabled={isSubmitting || !data.title.trim() || !data.description.trim() || !data.steps.trim()} className="w-full flex items-center justify-center gap-2 py-3 bg-red-600 hover:bg-red-500 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-700 dark:disabled:text-gray-500 text-white rounded-xl font-medium transition-colors">
+      <Button variant="ghost" size="sm" type="submit" disabled={isSubmitting || !data.title.trim() || !data.description.trim() || !data.steps.trim()} className="w-full flex items-center justify-center gap-2 py-3 bg-red-600 hover:bg-red-500 disabled:bg-gray-200 disabled:text-gray-600 dark:disabled:bg-gray-700 dark:disabled:text-gray-500 text-white rounded-xl font-medium transition-colors">
         {isSubmitting ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <><Send className="w-4 h-4" /> Submit Bug Report</>}
-      </button>
+      </Button>
     </form>
   );
 }

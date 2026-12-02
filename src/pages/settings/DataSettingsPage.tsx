@@ -1,5 +1,5 @@
 import Button from '../../components/ui/Button';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Database, CheckCircle2 } from 'lucide-react';
@@ -9,6 +9,34 @@ import PageHeader from '../../components/ui/PageHeader';
 import { useToast } from '../../components/ui/useToast';
 import { importData, triggerExport } from '../../services/dataExport';
 
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+// Sizes are derived from the actual app-owned localStorage entries instead of
+// displaying invented numbers.
+const STORAGE_GROUPS: { label: string; match: (key: string) => boolean }[] = [
+  { label: 'Learning Progress', match: (k) => /progress|xp|srs|review|achievement|stats|quiz|vocab|book|note|highlight/i.test(k) },
+  { label: 'Chat History', match: (k) => /chat|message|conversation/i.test(k) },
+  { label: 'Bookings', match: (k) => /booking|lesson|tutor/i.test(k) },
+  { label: 'Settings', match: (k) => /setting|pref|appearance|language|notification|connected|profile/i.test(k) },
+  { label: 'Cache', match: (k) => /cache|asset|offline|sync|queue/i.test(k) },
+];
+
+function measureStorage() {
+  const buckets = STORAGE_GROUPS.map((group) => ({ label: group.label, bytes: 0 }));
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (!key || !key.startsWith('linguaread_')) continue;
+    const size = (key.length + (localStorage.getItem(key)?.length ?? 0)) * 2;
+    const groupIndex = STORAGE_GROUPS.findIndex((group) => group.match(key));
+    if (groupIndex >= 0) buckets[groupIndex].bytes += size;
+  }
+  return buckets.map((bucket) => ({ label: bucket.label, size: formatBytes(bucket.bytes) }));
+}
+
 export default function DataSettingsPage() {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -17,6 +45,11 @@ export default function DataSettingsPage() {
   const [exportComplete, setExportComplete] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [storedData, setStoredData] = useState(measureStorage);
+
+  useEffect(() => {
+    setStoredData(measureStorage());
+  }, [exportComplete, importing]);
 
   const handleExport = async () => {
     setExporting(true);
@@ -25,7 +58,8 @@ export default function DataSettingsPage() {
       setExportComplete(true);
       toast({ description: t('settings.data.exportSuccess', 'Export complete! Check your downloads.'), variant: 'success' });
       setTimeout(() => setExportComplete(false), 3000);
-    } catch {
+    } catch (error) {
+      console.error('[DataSettings] Export failed:', error);
       toast({ description: t('settings.data.exportError', 'Export failed. Please try again.'), variant: 'error' });
     } finally {
       setExporting(false);
@@ -52,7 +86,8 @@ export default function DataSettingsPage() {
         } else {
           toast({ description: result.message || t('settings.data.importError', 'Import failed'), variant: 'error' });
         }
-      } catch {
+      } catch (error) {
+        console.error('[DataSettings] Import failed:', error);
         toast({ description: t('settings.data.importError', 'Import failed. Please check the file and try again.'), variant: 'error' });
       } finally {
         setImporting(false);
@@ -64,10 +99,18 @@ export default function DataSettingsPage() {
   const handleDeleteAccount = () => {
     if (deleteConfirmText !== 'DELETE') return;
     try {
-      localStorage.clear();
+      // Only remove keys owned by this app; never wipe unrelated site data.
+      const appKeys: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key?.startsWith('linguaread_')) appKeys.push(key);
+      }
+      appKeys.forEach((key) => localStorage.removeItem(key));
+      setStoredData(measureStorage());
       toast({ description: t('settings.data.deleteSuccess', 'Account data deleted. Redirecting...'), variant: 'success' });
       window.location.assign('/landing');
-    } catch {
+    } catch (error) {
+      console.error('[DataSettings] Delete failed:', error);
       toast({ description: t('settings.data.deleteError', 'Could not delete data. Please try again.'), variant: 'error' });
     }
   };
@@ -85,10 +128,10 @@ export default function DataSettingsPage() {
         {/* Export Data */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
           <h3 className="font-semibold text-gray-800 dark:text-white mb-1">{t('settings.data.export', 'Export Your Data')}</h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+          <p className="text-xs text-gray-500 dark:text-gray-300 mb-4">
             {t('settings.data.exportDesc', 'Download a copy of all your learning data, progress, and settings.')}
           </p>
-          <Button
+          <Button variant="ghost"
             onClick={handleExport}
             disabled={exporting}
             className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-500 disabled:opacity-50 transition-colors"
@@ -113,10 +156,10 @@ export default function DataSettingsPage() {
         {/* Import Data */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
           <h3 className="font-semibold text-gray-800 dark:text-white mb-1">{t('settings.data.import', 'Import Data')}</h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+          <p className="text-xs text-gray-500 dark:text-gray-300 mb-4">
             {t('settings.data.importDesc', 'Restore your data from a previously exported file.')}
           </p>
-          <Button
+          <Button variant="ghost"
             onClick={handleImport}
             disabled={importing}
             className="w-full py-3 bg-gray-50 dark:bg-gray-800/50 text-gray-800 dark:text-white rounded-xl font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
@@ -131,16 +174,10 @@ export default function DataSettingsPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
           <h3 className="font-semibold text-gray-800 dark:text-white mb-3">{t('settings.data.storedData', 'Stored Data')}</h3>
           <div className="space-y-2">
-            {[
-              { label: 'Learning Progress', size: '2.4 MB' },
-              { label: 'Chat History', size: '1.8 MB' },
-              { label: 'Bookings', size: '0.3 MB' },
-              { label: 'Settings', size: '0.1 MB' },
-              { label: 'Cache', size: '5.2 MB' },
-            ].map((item, i) => (
+            {storedData.map((item, i) => (
               <div key={i} className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-700 last:border-0">
                 <span className="text-sm text-gray-600 dark:text-gray-300">{item.label}</span>
-                <span className="text-xs text-gray-500 dark:text-gray-400">{item.size}</span>
+                <span className="text-xs text-gray-500 dark:text-gray-300">{item.size}</span>
               </div>
             ))}
           </div>
@@ -149,12 +186,12 @@ export default function DataSettingsPage() {
         {/* Danger Zone */}
         <div className="bg-red-50 dark:bg-red-500/5 rounded-2xl border border-red-200 dark:border-red-500/20 p-4">
           <h3 className="font-semibold text-red-600 dark:text-red-400 mb-1">{t('settings.data.dangerZone', 'Danger Zone')}</h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+          <p className="text-xs text-gray-500 dark:text-gray-300 mb-4">
             {t('settings.data.deleteWarning', 'Permanently delete your account and all associated data. This action cannot be undone.')}
           </p>
 
           {!showDeleteConfirm ? (
-            <Button
+            <Button variant="ghost"
               onClick={() => setShowDeleteConfirm(true)}
               className="w-full py-3 bg-red-100 text-red-600 dark:bg-red-600/20 dark:text-red-400 rounded-xl font-medium hover:bg-red-200 dark:hover:bg-red-600/30 transition-colors"
             >
@@ -177,13 +214,13 @@ export default function DataSettingsPage() {
                 placeholder="DELETE"
               />
               <div className="flex gap-3">
-                <Button
+                <Button variant="outline"
                   onClick={() => { setShowDeleteConfirm(false); setDeleteConfirmText(''); }}
                   className="flex-1 py-2.5 bg-white dark:bg-gray-800/50 text-gray-800 dark:text-white border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                 >
                   {t('settings.data.cancel', 'Cancel')}
                 </Button>
-                <Button
+                <Button variant="ghost"
                   onClick={handleDeleteAccount}
                   disabled={deleteConfirmText !== 'DELETE'}
                   className="flex-1 py-2.5 bg-red-600 text-white rounded-xl hover:bg-red-500 disabled:opacity-50 transition-colors"

@@ -23,7 +23,8 @@ function loadSettings(): TTSSettings {
       speed: typeof parsed.speed === 'number' ? Math.min(2, Math.max(0.5, parsed.speed)) : 1,
       voiceURI: typeof parsed.voiceURI === 'string' ? parsed.voiceURI : '',
     };
-  } catch {
+  } catch (error) {
+    console.error('[useReaderTTS] Could not load TTS settings:', error);
     return { ...DEFAULT_SETTINGS };
   }
 }
@@ -31,8 +32,8 @@ function loadSettings(): TTSSettings {
 function saveSettings(settings: TTSSettings): void {
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-  } catch {
-    // storage unavailable
+  } catch (error) {
+    console.error('[useReaderTTS] Could not save TTS settings:', error);
   }
 }
 
@@ -52,8 +53,8 @@ function installVoicePatch(): void {
         const voice = synth.getVoices().find((candidate) => candidate.voiceURI === voiceURI);
         if (voice) utterance.voice = voice;
       }
-    } catch {
-      // voice application is best-effort
+    } catch (error) {
+      console.error('[useReaderTTS] Could not apply saved voice:', error);
     }
     originalSpeak(utterance);
   };
@@ -119,7 +120,8 @@ export function useReaderTTS(text: string): ReaderTTSApi {
   const isSupported = useMemo(() => {
     try {
       return service.isSupported();
-    } catch {
+    } catch (error) {
+      console.error('[useReaderTTS] Could not detect TTS support:', error);
       return false;
     }
   }, [service]);

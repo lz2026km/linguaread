@@ -12,7 +12,7 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
   confirmText?: string;
   cancelText?: string;
-  variant?: 'default' | 'destructive' | 'warning' | 'info';
+  variant?: 'default' | 'destructive' | 'danger' | 'warning' | 'info';
   icon?: React.ReactNode;
 }
 
@@ -22,6 +22,10 @@ const variantConfig = {
     icon: null,
   },
   destructive: {
+    bg: 'bg-red-500 hover:bg-red-600',
+    icon: <AlertCircle className="w-5 h-5 text-red-500" />,
+  },
+  danger: {
     bg: 'bg-red-500 hover:bg-red-600',
     icon: <AlertCircle className="w-5 h-5 text-red-500" />,
   },

@@ -11,11 +11,13 @@ import Skeleton from '../components/skeletons/Skeleton';
 import { getGoals, createGoal, deleteGoal, incrementGoalProgress, getCompletionRate } from '../services/goals/goalService';
 import type { Goal } from '../services/goals/goalService';
 import Button from '../components/ui/Button';
+import { useToast } from '../components/ui/useToast';
 
 type GoalType = 'all' | 'daily' | 'weekly' | 'monthly' | 'custom';
 
 export default function GoalsPage() {
   const { t } = useTranslation();
+  const { toast } = useToast();
   const [goals, setGoals] = useState<Goal[]>(getGoals);
   const [activeType, setActiveType] = useState<GoalType>('all');
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -59,7 +61,18 @@ export default function GoalsPage() {
   };
 
   const handleCreateGoal = () => {
-    if (!newGoal.title.trim()) return;
+    if (!newGoal.title.trim()) {
+      toast({ description: '请输入目标标题', variant: 'warning' });
+      return;
+    }
+    if (newGoal.title.trim().length > 80) {
+      toast({ description: '目标标题不能超过 80 个字符', variant: 'warning' });
+      return;
+    }
+    if (!Number.isFinite(newGoal.target) || newGoal.target <= 0 || newGoal.target > 10000) {
+      toast({ description: '目标数值必须是 1–10000 之间的数字', variant: 'warning' });
+      return;
+    }
 
     const goal = createGoal({
       ...newGoal,
@@ -96,7 +109,7 @@ export default function GoalsPage() {
           subtitle={t('goals.subtitle', 'Track and achieve your learning goals')}
           icon={<Target />}
           actions={
-            <Button onClick={() => setShowCreateModal(true)} size="sm" icon={<Plus className="w-4 h-4" />}>
+            <Button variant="ghost" onClick={() => setShowCreateModal(true)} size="sm" icon={<Plus className="w-4 h-4" />}>
               {t('goals.newGoal', 'New Goal')}
             </Button>
           }
@@ -336,7 +349,7 @@ export default function GoalsPage() {
                 <Button onClick={() => setShowCreateModal(false)} variant="outline" size="lg" fullWidth>
                   {t('goals.cancel', 'Cancel')}
                 </Button>
-                <Button onClick={handleCreateGoal} disabled={!newGoal.title.trim()} size="lg" fullWidth>
+                <Button variant="ghost" onClick={handleCreateGoal} disabled={!newGoal.title.trim()} size="lg" fullWidth>
                   {t('goals.create', 'Create')}
                 </Button>
               </div>

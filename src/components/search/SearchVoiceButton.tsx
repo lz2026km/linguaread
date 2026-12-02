@@ -71,7 +71,7 @@ const SearchVoiceButton: React.FC<SearchVoiceButtonProps> = ({ onResult, disable
         isListening
           ? 'bg-red-500 text-white shadow-lg shadow-red-500/30'
           : darkMode
-            ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+            ? 'bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-600'
             : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
       } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
       aria-label={isListening ? 'Stop listening' : 'Start voice search'}

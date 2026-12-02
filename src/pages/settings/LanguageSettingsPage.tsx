@@ -1,5 +1,5 @@
 import Button from '../../components/ui/Button';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Languages } from 'lucide-react';
@@ -23,6 +23,12 @@ const languages = [
   { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', flag: '🇮🇳' },
 ];
 
+// Only zh-CN and en-US have complete translation bundles in src/i18n/locales.
+// Showing other locales here would change i18n.language to a bundle that does
+// not exist, leaving the UI in an untranslated state.
+const SUPPORTED_UI_LOCALES = ['en', 'zh'];
+const uiLanguages = languages.filter((lang) => SUPPORTED_UI_LOCALES.includes(lang.code));
+
 const STORAGE_KEY = 'linguaread_language_settings';
 
 interface LanguagePrefs {
@@ -34,9 +40,12 @@ function toI18nLanguage(code: string): string {
   return code === 'zh' ? 'zh-CN' : code === 'en' ? 'en-US' : `${code}-${code.toUpperCase()}`;
 }
 
+let prefsLoadFailed = false;
+
 function loadPrefs(i18nLanguage: string): LanguagePrefs {
+  const detected = (i18nLanguage || 'en').split('-')[0].toLowerCase();
   const fallback: LanguagePrefs = {
-    uiLanguage: (i18nLanguage || 'en').split('-')[0].toLowerCase(),
+    uiLanguage: SUPPORTED_UI_LOCALES.includes(detected) ? detected : 'en',
     targetLanguage: 'es',
   };
   try {
@@ -44,12 +53,15 @@ function loadPrefs(i18nLanguage: string): LanguagePrefs {
     if (raw) {
       const saved = JSON.parse(raw) as Partial<LanguagePrefs>;
       return {
-        uiLanguage: saved.uiLanguage || fallback.uiLanguage,
+        uiLanguage: SUPPORTED_UI_LOCALES.includes(saved.uiLanguage ?? '')
+          ? saved.uiLanguage!
+          : fallback.uiLanguage,
         targetLanguage: saved.targetLanguage || fallback.targetLanguage,
       };
     }
-  } catch {
-    // Fall back to defaults if the stored preferences are corrupt.
+  } catch (error) {
+    console.error('[LanguageSettings] Corrupt saved preferences, using defaults:', error);
+    prefsLoadFailed = true;
   }
   return fallback;
 }
@@ -58,6 +70,16 @@ export default function LanguageSettingsPage() {
   const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const [prefs, setPrefs] = useState<LanguagePrefs>(() => loadPrefs(i18n.language));
+
+  useEffect(() => {
+    if (prefsLoadFailed) {
+      prefsLoadFailed = false;
+      toast({
+        description: t('settings.language.loadError', '已保存的语言设置损坏，已恢复默认值'),
+        variant: 'warning',
+      });
+    }
+  }, [toast, t]);
 
   const handleUILanguageChange = (code: string) => {
     setPrefs((prev) => ({ ...prev, uiLanguage: code }));
@@ -73,7 +95,8 @@ export default function LanguageSettingsPage() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
       localStorage.setItem('language', toI18nLanguage(prefs.uiLanguage));
       toast({ description: t('settings.language.saved', 'Language settings saved'), variant: 'success' });
-    } catch {
+    } catch (error) {
+      console.error('[LanguageSettings] Save failed:', error);
       toast({ description: t('settings.language.saveError', 'Could not save language settings'), variant: 'error' });
     }
   };
@@ -91,10 +114,13 @@ export default function LanguageSettingsPage() {
         {/* UI Language */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
           <h3 className="font-semibold text-gray-800 dark:text-white mb-1">{t('settings.language.uiLanguage', 'App Language')}</h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">{t('settings.language.uiLanguageDesc', 'Choose the language for the app interface')}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-300 mb-4">{t('settings.language.uiLanguageDesc', 'Choose the language for the app interface')}</p>
+          <p className="text-[10px] text-gray-400 dark:text-gray-500 mb-3">
+            {t('settings.language.supportedUiNote', '界面语言目前仅提供简体中文与 English；其他语言可作为学习目标语言。')}
+          </p>
 
           <div className="grid grid-cols-2 gap-2">
-            {languages.map((lang) => (
+            {uiLanguages.map((lang) => (
               <motion.button
                 key={lang.code}
                 whileTap={{ scale: 0.95 }}
@@ -109,7 +135,7 @@ export default function LanguageSettingsPage() {
                 <span className="text-xl">{lang.flag}</span>
                 <div className="text-left">
                   <p className="text-sm font-medium text-gray-800 dark:text-white">{lang.name}</p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400">{lang.nativeName}</p>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-300">{lang.nativeName}</p>
                 </div>
               </motion.button>
             ))}
@@ -119,7 +145,7 @@ export default function LanguageSettingsPage() {
         {/* Target Language */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
           <h3 className="font-semibold text-gray-800 dark:text-white mb-1">{t('settings.language.targetLanguage', 'Learning Language')}</h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">{t('settings.language.targetLanguageDesc', 'Select the language you want to learn')}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-300 mb-4">{t('settings.language.targetLanguageDesc', 'Select the language you want to learn')}</p>
 
           <div className="grid grid-cols-2 gap-2">
             {languages.slice(1).map((lang) => (
@@ -137,7 +163,7 @@ export default function LanguageSettingsPage() {
                 <span className="text-xl">{lang.flag}</span>
                 <div className="text-left">
                   <p className="text-sm font-medium text-gray-800 dark:text-white">{lang.name}</p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400">{lang.nativeName}</p>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-300">{lang.nativeName}</p>
                 </div>
               </motion.button>
             ))}
@@ -145,7 +171,7 @@ export default function LanguageSettingsPage() {
         </div>
 
         {/* Save */}
-        <Button size="lg" fullWidth className="rounded-xl" onClick={handleSave}>
+        <Button variant="ghost" size="lg" fullWidth className="rounded-xl" onClick={handleSave}>
           {t('settings.language.save', 'Save Changes')}
         </Button>
       </PageContainer>

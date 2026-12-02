@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 import Button from './Button';
 
@@ -273,6 +273,8 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                       ? 'bg-primary text-white'
                       : value?.start && value?.end && isDateInRange(new Date(year, month, day), value.start, value.end)
                       ? 'bg-primary/20 text-primary'
+                      : value?.start && !value.end && hoverDate && isDateInRange(new Date(year, month, day), value.start, hoverDate)
+                      ? 'bg-primary/10 text-primary'
                       : 'hover:bg-gray-100 dark:hover:bg-gray-700'}`}
                 >
                   {day}

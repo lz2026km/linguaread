@@ -1,6 +1,7 @@
-const CACHE_VERSION = 'v11';
+const CACHE_VERSION = 'v13';
 const STATIC_CACHE = `lingua-static-${CACHE_VERSION}`;
 const API_CACHE = `lingua-api-${CACHE_VERSION}`;
+const RUNTIME_CACHE = `lingua-runtime-${CACHE_VERSION}`;
 const SYNC_QUEUE = 'lingua-sync-queue';
 const OFFLINE_PAGE = '/offline.html';
 
@@ -34,6 +35,7 @@ self.addEventListener('activate', (event) => {
             key.startsWith('lingua-') &&
             key !== STATIC_CACHE &&
             key !== API_CACHE &&
+            key !== RUNTIME_CACHE &&
             key !== SYNC_QUEUE
           )
           .map((key) => caches.delete(key))
@@ -53,7 +55,9 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(networkFirst(request));
   } else if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request));
-  } else if (request.destination === 'image' || request.destination === 'style' || request.destination === 'script') {
+  } else if (isHashedAsset(url, request) || isAssetDestination(request)) {
+    // Bundled assets have content-hashed filenames that cannot be listed in
+    // the install precache. Cache them at runtime with stale-while-revalidate.
     event.respondWith(staleWhileRevalidate(request));
   } else {
     event.respondWith(networkFirst(request));
@@ -62,6 +66,14 @@ self.addEventListener('fetch', (event) => {
 
 function isApiRequest(url) {
   return url.pathname.startsWith('/api/') || url.pathname.includes('api.');
+}
+
+function isHashedAsset(url, request) {
+  return url.origin === self.location.origin && url.pathname.startsWith('/assets/') && request.destination !== 'document';
+}
+
+function isAssetDestination(request) {
+  return ['image', 'style', 'script', 'font'].includes(request.destination);
 }
 
 async function networkFirst(request) {
@@ -88,7 +100,7 @@ async function staleWhileRevalidate(request) {
     .then(async (response) => {
       if (response.ok) {
         try {
-          const cache = await caches.open(STATIC_CACHE);
+          const cache = await caches.open(RUNTIME_CACHE);
           await cache.put(request, response.clone());
         } catch {
           // Cache quota/availability issues must not break the response.

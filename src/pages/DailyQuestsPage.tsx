@@ -18,10 +18,12 @@ import { addXp } from '../services/gamification/xp';
 import { addNotification } from '../services/notifications';
 import { useApp } from '../context/useApp';
 import Button from '../components/ui/Button';
+import { useToast } from '../components/ui/useToast';
 
 const DailyQuestsPage: React.FC = () => {
   const { darkMode } = useApp();
   const { t } = useTranslation();
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<'daily' | 'weekly'>('daily');
   const [isLoading, setIsLoading] = useState(true);
 
@@ -59,8 +61,10 @@ const DailyQuestsPage: React.FC = () => {
           ? `已完成「${quest.titleZh || quest.title}」，获得 ${gained} XP`
           : `任务完成，获得 ${gained} XP`,
       });
-    } catch {
-      // 奖励发放失败时不影响页面状态
+    } catch (error) {
+      console.error('[DailyQuests] Quest reward failed:', error);
+      toast({ description: '任务完成，但经验值/通知记录失败', variant: 'warning' });
+      setCompletedToday(prev => Math.max(0, prev - 1)); // rollback optimistic counter
     }
   };
 

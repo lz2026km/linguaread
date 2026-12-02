@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React, { useState, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { safeGet, safeSet } from '../../utils/storage';
@@ -110,7 +111,7 @@ const ParagraphReactions: React.FC<ParagraphReactionsProps> = ({
       ))}
 
       <div className="relative">
-        <button
+        <Button variant="ghost" size="sm"
           type="button"
           aria-label="Add reaction"
           aria-expanded={pickerOpen}
@@ -118,12 +119,12 @@ const ParagraphReactions: React.FC<ParagraphReactionsProps> = ({
           className="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-xs text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
         >
           +
-        </button>
+        </Button>
 
         {pickerOpen && (
           <div className="absolute bottom-full left-0 mb-1 flex items-center gap-1 p-1 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-10">
             {REACTIONS.map((r) => (
-              <button
+              <Button variant="ghost" size="sm"
                 key={r.emoji}
                 type="button"
                 onClick={() => handleToggleReaction(r.emoji)}
@@ -132,14 +133,14 @@ const ParagraphReactions: React.FC<ParagraphReactionsProps> = ({
                 aria-label={r.label}
               >
                 {r.emoji}
-              </button>
+              </Button>
             ))}
           </div>
         )}
       </div>
 
       {totalReactions > 0 && (
-        <span className="text-[10px] text-gray-400 dark:text-gray-500 ml-0.5">
+        <span className="text-[10px] text-gray-600 dark:text-gray-300 dark:text-gray-500 ml-0.5">
           {totalReactions}
         </span>
       )}

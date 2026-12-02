@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -107,11 +108,11 @@ const SearchSuggestions: React.FC<SearchSuggestionsProps> = ({
       >
         {query.trim() && suggestions.length > 0 && (
           <div>
-            <div className="px-3 py-2 text-xs font-medium text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-gray-800">
+            <div className="px-3 py-2 text-xs font-medium text-gray-500 dark:text-gray-300 border-b border-gray-100 dark:border-gray-800">
               {isZh ? '建议' : 'Suggestions'}
             </div>
             {suggestions.map((suggestion, index) => (
-              <button
+              <Button variant="ghost" size="sm"
                 key={index}
                 onClick={() => onSelect(suggestion)}
                 onMouseEnter={() => setSelectedIndex(index)}
@@ -121,24 +122,24 @@ const SearchSuggestions: React.FC<SearchSuggestionsProps> = ({
                     : 'hover:bg-gray-50 dark:hover:bg-gray-800'
                 }`}
               >
-                <Search className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                <Search className="h-4 w-4 text-gray-600 dark:text-gray-300 flex-shrink-0" />
                 <span className="flex-1 text-gray-700 dark:text-gray-300 truncate">
                   {suggestion}
                 </span>
-                <ArrowRight className="h-4 w-4 text-gray-300 opacity-0 group-hover:opacity-100" />
-              </button>
+                <ArrowRight className="h-4 w-4 text-gray-600 dark:text-gray-300 opacity-0 group-hover:opacity-100" />
+              </Button>
             ))}
           </div>
         )}
 
         {!query.trim() && recentSearches.length > 0 && (
           <div>
-            <div className="px-3 py-2 text-xs font-medium text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-gray-800 flex items-center gap-1">
+            <div className="px-3 py-2 text-xs font-medium text-gray-500 dark:text-gray-300 border-b border-gray-100 dark:border-gray-800 flex items-center gap-1">
               <Clock className="h-3 w-3" />
               {isZh ? '最近搜索' : 'Recent'}
             </div>
             {recentSearches.map((search, index) => (
-              <button
+              <Button variant="ghost" size="sm"
                 key={index}
                 onClick={() => onSelect(search)}
                 onMouseEnter={() => setSelectedIndex(index)}
@@ -148,25 +149,25 @@ const SearchSuggestions: React.FC<SearchSuggestionsProps> = ({
                     : 'hover:bg-gray-50 dark:hover:bg-gray-800'
                 }`}
               >
-                <Clock className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                <Clock className="h-4 w-4 text-gray-600 dark:text-gray-300 flex-shrink-0" />
                 <span className="flex-1 text-gray-700 dark:text-gray-300 truncate">
                   {search}
                 </span>
-              </button>
+              </Button>
             ))}
           </div>
         )}
 
         {!query.trim() && (
           <div>
-            <div className="px-3 py-2 text-xs font-medium text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-gray-800 flex items-center gap-1">
+            <div className="px-3 py-2 text-xs font-medium text-gray-500 dark:text-gray-300 border-b border-gray-100 dark:border-gray-800 flex items-center gap-1">
               <TrendingUp className="h-3 w-3" />
               {isZh ? '热门搜索' : 'Popular'}
             </div>
             {popularSearches.map((search, index) => {
               const adjustedIndex = recentSearches.length + index;
               return (
-                <button
+                <Button variant="ghost" size="sm"
                   key={index}
                   onClick={() => onSelect(search)}
                   onMouseEnter={() => setSelectedIndex(adjustedIndex)}
@@ -180,7 +181,7 @@ const SearchSuggestions: React.FC<SearchSuggestionsProps> = ({
                   <span className="flex-1 text-gray-700 dark:text-gray-300 truncate">
                     {search}
                   </span>
-                </button>
+                </Button>
               );
             })}
           </div>

@@ -68,6 +68,8 @@ function sanitizeAttributes(tag: string, rawAttributes: string): string {
   if (!allowed) return '';
 
   let output = '';
+  let opensInNewTab = false;
+  let relValue = '';
   for (const match of rawAttributes.matchAll(ATTR_REGEX)) {
     const name = match[1].toLowerCase();
     // Reject event-handler attributes regardless of quoting style.
@@ -81,7 +83,22 @@ function sanitizeAttributes(tag: string, rawAttributes: string): string {
     }
 
     if ((name === 'href' || name === 'src') && !sanitizeUrl(value)) continue;
+    if (name === 'target' && value.trim().toLowerCase() === '_blank') opensInNewTab = true;
+    // Defer `rel` so we can force safe tokens for target="_blank".
+    if (name === 'rel') {
+      relValue = value;
+      continue;
+    }
     output += ` ${name}="${escapeAttribute(value)}"`;
+  }
+
+  if (opensInNewTab) {
+    const tokens = new Set(relValue.split(/\s+/).filter(Boolean));
+    tokens.add('noopener');
+    tokens.add('noreferrer');
+    output += ` rel="${escapeAttribute(Array.from(tokens).join(' '))}"`;
+  } else if (relValue) {
+    output += ` rel="${escapeAttribute(relValue)}"`;
   }
   return output;
 }
@@ -124,6 +141,13 @@ export function sanitizeUrl(url: string): string {
     return '';
   }
 
+  // `//evil.com` and its backslash variants are protocol-relative: the
+  // browser resolves them against the current scheme (and would exfiltrate
+  // data to an external host). Reject them before the relative-URL fallback.
+  if (trimmed.startsWith('//') || trimmed.startsWith('\\')) {
+    return '';
+  }
+
   try {
     const parsed = new URL(url);
     if (!PROTOCOLS.includes(parsed.protocol)) {
@@ -131,7 +155,8 @@ export function sanitizeUrl(url: string): string {
     }
     return url;
   } catch {
-    return url.startsWith('/') || url.startsWith('#') ? url : '';
+    // Only same-origin absolute paths and fragments are safe as relative URLs.
+    return (url.startsWith('/') && !url.startsWith('//')) || url.startsWith('#') ? url : '';
   }
 }
 

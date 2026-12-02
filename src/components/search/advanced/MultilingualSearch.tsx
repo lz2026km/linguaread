@@ -1,3 +1,4 @@
+import Button from '../../ui/Button';
 import React, { useState, useCallback } from 'react';
 import { searchMultilingual, detectLanguage, getLanguageLabel, type MultilingualResult } from '../../../services/search/advanced/multilingualSearch';
 
@@ -48,9 +49,9 @@ export const MultilingualSearch: React.FC = () => {
           placeholder="Search in English or Chinese..."
           className="search-input"
         />
-        <button onClick={handleSearch} className="search-button" disabled={isSearching}>
+        <Button variant="ghost" size="sm" onClick={handleSearch} className="search-button" disabled={isSearching}>
           {isSearching ? 'Searching...' : 'Search'}
-        </button>
+        </Button>
       </div>
 
       {detectedLang && (

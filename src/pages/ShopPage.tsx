@@ -1,3 +1,6 @@
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 import { useEffect, useRef, useState } from 'react';
 import Header from '../components/Header';
 import { Coins, Crown, Gift, CheckCircle } from 'lucide-react';
@@ -164,7 +167,9 @@ const RARITY_STYLES: Record<Rarity, string> = {
   传说: 'bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-300',
 };
 
-const FALLBACK_BALANCE = 1280;
+// A fake starting balance would misrepresent the user's real credits. The
+// offline wallet always starts empty and is clearly labelled as a demo.
+const FALLBACK_BALANCE = 0;
 const SHOP_WALLET_KEY = 'linguaread_shop_wallet';
 const SHOP_INVENTORY_KEY = 'linguaread_shop_inventory';
 
@@ -182,7 +187,8 @@ const loadInventory = (): ShopInventory => {
       owned: Array.isArray(parsed.owned) ? parsed.owned : [],
       stock: parsed.stock && typeof parsed.stock === 'object' ? parsed.stock : {},
     };
-  } catch {
+  } catch (error) {
+    console.error('[Shop] Could not load inventory:', error);
     return { owned: [], stock: {} };
   }
 };
@@ -190,8 +196,8 @@ const loadInventory = (): ShopInventory => {
 const saveInventory = (inventory: ShopInventory) => {
   try {
     localStorage.setItem(SHOP_INVENTORY_KEY, JSON.stringify(inventory));
-  } catch {
-    return;
+  } catch (error) {
+    console.error('[Shop] Could not save inventory:', error);
   }
 };
 
@@ -212,7 +218,8 @@ const loadShopWallet = (): ShopWallet => {
       credit: Number(parsed.credit) || 0,
       spent: Number(parsed.spent) || 0,
     };
-  } catch {
+  } catch (error) {
+    console.error('[Shop] Could not load wallet:', error);
     return { credit: 0, spent: 0 };
   }
 };
@@ -220,8 +227,8 @@ const loadShopWallet = (): ShopWallet => {
 const saveShopWallet = (wallet: ShopWallet) => {
   try {
     localStorage.setItem(SHOP_WALLET_KEY, JSON.stringify(wallet));
-  } catch {
-    return;
+  } catch (error) {
+    console.error('[Shop] Could not save wallet:', error);
   }
 };
 
@@ -263,11 +270,12 @@ const ShopPage = () => {
       setWeeklyEarnings(service.getWeeklyEarnings());
       setLevel(getCurrentLevel());
       setServiceUnavailable(false);
-    } catch {
+    } catch (error) {
+      console.error('[Shop] Coin service unavailable:', error);
       setServiceUnavailable(true);
       setWallet({ credit: FALLBACK_BALANCE, spent: 0 });
       setTransactions([]);
-      setToast('积分服务暂不可用，已切换到本地钱包');
+      setToast('积分服务暂不可用，已切换到本地演示钱包（余额 0）');
     }
   }, []);
 
@@ -298,11 +306,12 @@ const ShopPage = () => {
         setCheckedIn(service.getDailyCount('daily_checkin') > 0);
         showToast(result.message);
       }
-    } catch {
+    } catch (error) {
+      console.error('[Shop] Check-in service unavailable:', error);
       setServiceUnavailable(true);
       setWallet((prev) => ({ ...prev, credit: prev.credit + 10 }));
       setCheckedIn(true);
-      showToast('签到服务暂不可用，已发放 10 金币本地补偿');
+      showToast('签到服务暂不可用，已发放 10 枚本地演示金币');
     }
   };
 
@@ -335,9 +344,10 @@ const ShopPage = () => {
           setTransactions(service.getTransactions(20));
         }
       }
-    } catch {
+    } catch (error) {
+      console.error('[Shop] Spend service unavailable:', error);
       setServiceUnavailable(true);
-      showToast('积分服务暂不可用，本次兑换已记入本地钱包');
+      showToast('积分服务暂不可用，本次兑换已记入本地演示钱包');
     }
 
     if (!serviceHandled) {
@@ -358,7 +368,7 @@ const ShopPage = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="积分商城" />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <PageContainer width="default">
         {/* 金币余额卡片 */}
         <div className="bg-gradient-to-r from-indigo-500 to-violet-600 rounded-2xl p-5 text-white shadow-lg mb-6">
           <div className="flex items-start justify-between">
@@ -378,18 +388,18 @@ const ShopPage = () => {
               <p className="text-xs text-indigo-100 mt-1">英语达人</p>
             </div>
           </div>
-          <button
+          <Button variant="soft" size="sm"
             onClick={handleCheckIn}
             disabled={checkedIn}
             className={`mt-4 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
               checkedIn
-                ? 'bg-white/20 text-white/70 cursor-not-allowed'
+                ? 'bg-white/20 text-white/85 cursor-not-allowed'
                 : 'bg-white text-indigo-600 hover:bg-indigo-50 active:scale-[0.98]'
             }`}
           >
             <Gift className="w-4 h-4" />
             {checkedIn ? '今日已签到' : '每日签到 +10 金币'}
-          </button>
+          </Button>
           <p className="mt-2 text-center text-xs text-indigo-100/80">
             本周获得 {weeklyEarnings} 金币 · 累计消费 {wallet.spent} 金币
           </p>
@@ -403,7 +413,7 @@ const ShopPage = () => {
         {/* 分类筛选 */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
           {CATEGORIES.map((cat) => (
-            <button
+            <Button variant="ghost" size="sm"
               key={cat}
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors ${
@@ -413,12 +423,12 @@ const ShopPage = () => {
               }`}
             >
               {cat}
-            </button>
+            </Button>
           ))}
         </div>
 
         {/* 结果统计 */}
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+        <p className="text-sm text-gray-500 dark:text-gray-300 mb-4">
           共 {SHOP_ITEMS.length} 件商品 · 已拥有 {owned.length} 件
         </p>
 
@@ -448,7 +458,7 @@ const ShopPage = () => {
                 <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-1">
                   {item.name}
                 </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed mb-3 flex-1">
+                <p className="text-xs text-gray-500 dark:text-gray-300 leading-relaxed mb-3 flex-1">
                   {item.description}
                 </p>
 
@@ -460,13 +470,13 @@ const ShopPage = () => {
                   {isOwned ? (
                     <span className="text-xs text-green-600 dark:text-green-400">已入账</span>
                   ) : (
-                    <span className={`text-[10px] ${(stock[item.id] ?? 0) > 0 ? 'text-gray-400' : 'text-red-500'}`}>
+                    <span className={`text-[10px] ${(stock[item.id] ?? 0) > 0 ? 'text-gray-600 dark:text-gray-300' : 'text-red-500'}`}>
                       库存 {stock[item.id] ?? 0}
                     </span>
                   )}
                 </div>
 
-                <button
+                <Button variant="soft" size="sm"
                   onClick={() => handleBuy(item)}
                   disabled={disabled || (stock[item.id] ?? 0) <= 0}
                   className={`w-full py-2 rounded-lg text-xs font-semibold transition-colors ${
@@ -474,7 +484,7 @@ const ShopPage = () => {
                       ? 'bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-300 cursor-not-allowed'
                       : canAfford
                         ? 'bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98]'
-                        : 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed'
+                        : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 dark:text-gray-500 cursor-not-allowed'
                   }`}
                 >
                   {isOwned
@@ -484,14 +494,14 @@ const ShopPage = () => {
                       : canAfford
                         ? '兑换'
                         : '金币不足'}
-                </button>
+                </Button>
               </div>
             );
           })}
         </div>
 
         {filteredItems.length === 0 && (
-          <div className="text-center py-12 text-gray-400 dark:text-gray-500">
+          <div className="text-center py-12 text-gray-600 dark:text-gray-300 dark:text-gray-500">
             <p>该分类暂无商品</p>
           </div>
         )}
@@ -500,14 +510,14 @@ const ShopPage = () => {
           <section className="mt-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-4 shadow-sm">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-semibold text-gray-800 dark:text-gray-100">最近金币记录</h2>
-              <span className="text-xs text-gray-400 dark:text-gray-500">共 {transactions.length} 条</span>
+              <span className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">共 {transactions.length} 条</span>
             </div>
             <ul className="space-y-2.5">
               {transactions.map((tx) => (
                 <li key={tx.id} className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-xs text-gray-700 dark:text-gray-200 truncate">{tx.reason}</p>
-                    <p className="text-[10px] text-gray-400 dark:text-gray-500">
+                    <p className="text-[10px] text-gray-600 dark:text-gray-300 dark:text-gray-500">
                       {new Date(tx.timestamp).toLocaleString()}
                     </p>
                   </div>
@@ -526,7 +536,7 @@ const ShopPage = () => {
             </ul>
           </section>
         )}
-      </div>
+      </PageContainer>
 
       {/* 兑换成功提示 */}
       {toast && (

@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Users, BookOpen, Settings, Crown, Shield, UserMinus } from 'lucide-react';
@@ -115,15 +116,15 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-        <button
+        <Button variant="ghost" size="sm"
           onClick={() => navigate(-1)}
           className="absolute top-4 left-4 p-2 rounded-xl bg-black/30 text-white"
         >
           <ArrowLeft className="w-5 h-5" />
-        </button>
+        </Button>
         <div className="absolute bottom-4 left-4 right-4">
           <h1 className="text-2xl font-bold text-white mb-1">{club.name}</h1>
-          <div className="flex items-center gap-3 text-white/80 text-sm">
+          <div className="flex items-center gap-3 text-white/85 text-sm">
             <span className="flex items-center gap-1">
               <Users className="w-4 h-4" />
               {club.memberCount} 成员
@@ -137,35 +138,35 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
       </div>
 
       <div className="px-4 py-3">
-        <p className={`text-sm mb-4 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+        <p className={`text-sm mb-4 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'}`}>
           {club.description}
         </p>
 
         {club.isJoined ? (
           <div className="flex gap-2">
-            <button
+            <Button variant="ghost" size="sm"
               onClick={() => setShowComposer(true)}
               className="flex-1 py-2.5 rounded-xl bg-indigo-500 text-white font-medium text-sm hover:bg-indigo-600"
             >
               发帖
-            </button>
-            <button
+            </Button>
+            <Button variant="outline" size="sm"
               onClick={() => setShowLeaveConfirm(true)}
               className={`px-4 py-2.5 rounded-xl border text-sm font-medium ${
                 darkMode
-                  ? 'border-gray-600 text-gray-300 hover:bg-gray-800'
+                  ? 'border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-800'
                   : 'border-gray-200 text-gray-600 hover:bg-gray-50'
               }`}
             >
               <UserMinus className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
         ) : (
-          <button
+          <Button variant="ghost" size="sm"
             onClick={onJoin}
             className="w-full py-2.5 rounded-xl bg-indigo-500 text-white font-medium text-sm"
           >
-            加入俱乐部          </button>
+            加入俱乐部          </Button>
         )}
       </div>
 
@@ -173,20 +174,20 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
         {tabs.map(tab => {
           const Icon = tab.icon;
           return (
-            <button
+            <Button variant="outline" size="sm"
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.id
                   ? 'border-indigo-500 text-indigo-500'
                   : darkMode
-                    ? 'border-transparent text-gray-400'
+                    ? 'border-transparent text-gray-600 dark:text-gray-300'
                     : 'border-transparent text-gray-500'
               }`}
             >
               <Icon className="w-4 h-4" />
               {tab.label}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -229,7 +230,7 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">
                       <LeagueBadge tier={member.tier} size="sm" animate={false} />
-                      <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <span className={`text-xs ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
                         {member.xp.toLocaleString()} XP
                       </span>
                     </div>
@@ -249,7 +250,7 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
               >
                 <div className="flex items-start gap-2">
                   <span className="text-indigo-500 font-bold text-sm">{index + 1}.</span>
-                  <span className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                  <span className={`text-sm ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'}`}>
                     {rule}
                   </span>
                 </div>
@@ -261,8 +262,8 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
         {activeTab === 'feed' && (
           posts.length === 0 ? (
             <div className="text-center py-8">
-              <BookOpen className={`w-12 h-12 mx-auto mb-2 ${darkMode ? 'text-gray-600' : 'text-gray-300'}`} />
-              <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+              <BookOpen className={`w-12 h-12 mx-auto mb-2 ${darkMode ? 'text-gray-600' : 'text-gray-600 dark:text-gray-300'}`} />
+              <p className={`text-sm ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
                 暂无动态            </p>
             </div>
           ) : (
@@ -271,11 +272,11 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
                 <div key={post.id} className={`p-3 rounded-xl ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
                   <div className="flex items-center justify-between mb-1">
                     <span className={`text-sm font-medium ${darkMode ? 'text-white' : 'text-gray-800'}`}>{post.authorName}</span>
-                    <span className={`text-[10px] ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <span className={`text-[10px] ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
                       {new Date(post.createdAt).toLocaleString()}
                     </span>
                   </div>
-                  <p className={`text-sm whitespace-pre-wrap ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>{post.content}</p>
+                  <p className={`text-sm whitespace-pre-wrap ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'}`}>{post.content}</p>
                 </div>
               ))}
             </div>
@@ -304,7 +305,7 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
               }`}
             />
             <div className="flex gap-2 mt-3">
-              <button
+              <Button variant="ghost" size="sm"
                 type="button"
                 onClick={() => setShowComposer(false)}
                 className={`flex-1 py-2 rounded-xl text-sm font-medium ${
@@ -312,14 +313,14 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
                 }`}
               >
                 取消
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost" size="sm"
                 type="submit"
                 disabled={!postText.trim()}
                 className="flex-1 py-2 rounded-xl bg-indigo-500 text-white text-sm font-medium disabled:opacity-50"
               >
                 发布
-              </button>
+              </Button>
             </div>
           </form>
         </>
@@ -334,23 +335,23 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
             <h3 className={`font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               确认退出？
             </h3>
-            <p className={`text-sm mb-4 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            <p className={`text-sm mb-4 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
               退出后将无法查看俱乐部内容
             </p>
             <div className="flex gap-2">
-              <button
+              <Button variant="ghost" size="sm"
                 onClick={() => setShowLeaveConfirm(false)}
                 className={`flex-1 py-2 rounded-xl text-sm font-medium ${
                   darkMode ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-600'
                 }`}
               >
                 取消
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost" size="sm"
                 onClick={() => { onLeave(); setShowLeaveConfirm(false); }}
                 className="flex-1 py-2 rounded-xl bg-red-500 text-white text-sm font-medium"
               >
-                退出              </button>
+                退出              </Button>
             </div>
           </div>
         </>

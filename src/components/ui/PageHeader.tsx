@@ -1,4 +1,5 @@
 import React from 'react';
+import { twMerge } from 'tailwind-merge';
 
 interface PageHeaderProps {
   title: string;
@@ -7,6 +8,10 @@ interface PageHeaderProps {
   actions?: React.ReactNode;
   count?: number | string;
   className?: string;
+  /** Override the title colour on always-dark surfaces. */
+  titleClassName?: string;
+  /** Override the subtitle colour on always-dark surfaces. */
+  subtitleClassName?: string;
 }
 
 /**
@@ -19,6 +24,8 @@ const PageHeader: React.FC<PageHeaderProps> = ({
   actions,
   count,
   className = '',
+  titleClassName = '',
+  subtitleClassName = '',
 }) => {
   return (
     <div className={`flex items-start justify-between gap-4 mb-5 ${className}`}>
@@ -29,14 +36,14 @@ const PageHeader: React.FC<PageHeaderProps> = ({
           </div>
         )}
         <div className="min-w-0">
-          <h1 className="text-xl xl:text-2xl font-bold text-gray-800 dark:text-gray-100 truncate">
+          <h1 className={twMerge('text-xl xl:text-2xl font-bold text-gray-800 dark:text-gray-100 truncate', titleClassName)}>
             {title}
             {count !== undefined && (
               <span className="ml-2 text-sm font-normal text-text-muted">{count}</span>
             )}
           </h1>
           {subtitle && (
-            <p className="text-sm text-text-muted mt-0.5 truncate">{subtitle}</p>
+            <p className={twMerge('text-sm text-text-muted mt-0.5 truncate', subtitleClassName)}>{subtitle}</p>
           )}
         </div>
       </div>

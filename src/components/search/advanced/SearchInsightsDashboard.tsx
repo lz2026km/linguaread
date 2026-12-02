@@ -1,3 +1,4 @@
+import Button from '../../ui/Button';
 import React, { useState, useEffect } from 'react';
 import { getSearchHistory, getHistoryStats, type SearchHistoryEntry } from '../../../services/search/advanced/searchHistory';
 
@@ -58,13 +59,13 @@ export const SearchInsightsDashboard: React.FC<SearchInsightsDashboardProps> = (
         <h2>Search Insights</h2>
         <div className="time-range-selector">
           {(['week', 'month', 'all'] as const).map(range => (
-            <button
+            <Button variant="ghost" size="sm"
               key={range}
               className={`range-btn ${timeRange === range ? 'active' : ''}`}
               onClick={() => setTimeRange(range)}
             >
               {range.charAt(0).toUpperCase() + range.slice(1)}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

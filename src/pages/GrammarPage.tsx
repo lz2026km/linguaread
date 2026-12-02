@@ -2,13 +2,14 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Filter, BookOpen, ChevronDown, ChevronUp, Volume2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import GrammarSkeleton from '../components/skeletons/GrammarSkeleton';
 import { GRAMMAR_CATEGORIES } from '../types';
-import { getGrammarByCategory } from '../data/grammar';
+import { getGrammarByCategory, getGrammarById } from '../data/grammar';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 import Button from '../components/ui/Button';
 
@@ -19,11 +20,24 @@ const GrammarPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const { speak, stop } = useSpeechSynthesis();
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  // Deep links from search use /grammar?id=<contentId>; corpus entries prefix
+  // grammar ids with "grammar-", so strip that prefix before looking up.
+  const sourceId = searchParams.get('id');
+  const grammarId = sourceId?.startsWith('grammar-') ? sourceId.slice('grammar-'.length) : sourceId;
+  const linkedGrammar = useMemo(() => grammarId ? getGrammarById(grammarId) : undefined, [grammarId]);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setIsLoading(false));
     return () => cancelAnimationFrame(id);
   }, []);
+
+  useEffect(() => {
+    if (!linkedGrammar) return;
+    setSelectedLevel(linkedGrammar.level);
+    setSelectedCategory(GRAMMAR_CATEGORIES.some(c => c.id === linkedGrammar.category) ? linkedGrammar.category : 'all');
+    setExpandedId(linkedGrammar.id);
+  }, [linkedGrammar]);
 
   const grammarItems = useMemo(() => {
     return getGrammarByCategory(selectedLevel, selectedCategory);
@@ -67,6 +81,13 @@ const GrammarPage: React.FC = () => {
           count={t('grammar.count', '共 ' + grammarItems.length + ' 条')}
           className="mb-4 sm:mb-6"
         />
+        {sourceId && (
+          <p role="status" className="mb-4 rounded-lg bg-indigo-50 p-3 text-xs text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
+            {linkedGrammar
+              ? t('grammar.sourceNote', '来源：{{id}}（已定位到「{{title}}」，可继续切换筛选条件）', { id: sourceId, title: linkedGrammar.titleZh || linkedGrammar.title })
+              : t('grammar.sourceMissingNote', '来源：{{id}}（未找到对应语法条目，以下为默认列表）', { id: sourceId })}
+          </p>
+        )}
         {/* 等级选择 */}
         <div className="mb-4 sm:mb-6">
           <div className="flex items-center space-x-2 mb-3">

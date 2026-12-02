@@ -12,6 +12,7 @@ import {
 } from '../services/quests/questService';
 import QuestCard from '../components/quests/QuestCard';
 import Button from '../components/ui/Button';
+import GamificationWidgets from '../components/gamification/GamificationWidgets';
 import PageContainer from '../components/ui/PageContainer';
 
 
@@ -139,6 +140,7 @@ export default function ChallengesPage() {
       <Header showBack title="挑战" />
       <PageContainer width="default">
       <div className="mx-auto max-w-2xl xl:max-w-4xl px-4 py-6">
+        <GamificationWidgets mode="challenges" />
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}

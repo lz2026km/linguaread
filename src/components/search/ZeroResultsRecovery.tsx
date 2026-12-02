@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Lightbulb, BookOpen, ArrowRight, RefreshCw } from 'lucide-react';
@@ -134,12 +135,12 @@ const ZeroResultsRecovery: React.FC<ZeroResultsRecoveryProps> = ({
           animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 200 }}
         >
-          <Search className="h-16 w-16 mx-auto mb-4 text-gray-300 dark:text-gray-600" />
+          <Search className="h-16 w-16 mx-auto mb-4 text-gray-600 dark:text-gray-300 dark:text-gray-600" />
         </motion.div>
         <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
           {isZh ? '未找到结果' : 'No results found'}
         </h2>
-        <p className="text-gray-500 dark:text-gray-400">
+        <p className="text-gray-500 dark:text-gray-300">
           {isZh
             ? `没有找到与 "${query}" 相关的内容`
             : `No content found for "${query}"`
@@ -162,16 +163,16 @@ const ZeroResultsRecovery: React.FC<ZeroResultsRecoveryProps> = ({
           </div>
           <div className="space-y-2">
             {spellingSuggestions.map((suggestion, index) => (
-              <button
+              <Button variant="ghost" size="sm"
                 key={index}
                 onClick={() => onSearchSelect(suggestion.suggestion)}
                 className="flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg hover:bg-yellow-100 dark:hover:bg-yellow-900/30 transition-colors"
               >
-                <span className="text-sm text-gray-600 dark:text-gray-400">
+                <span className="text-sm text-gray-600 dark:text-gray-300">
                   {isZh ? '试试' : 'Try'} "{suggestion.suggestion}"
                 </span>
                 <ArrowRight className="h-3 w-3 text-yellow-500" />
-              </button>
+              </Button>
             ))}
           </div>
         </motion.div>
@@ -242,7 +243,7 @@ const ZeroResultsRecovery: React.FC<ZeroResultsRecoveryProps> = ({
         transition={{ delay: 0.5 }}
         className="text-center pt-4"
       >
-        <p className="text-xs text-gray-400 dark:text-gray-500">
+        <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">
           {isZh
             ? '提示：尝试使用更简短或更通用的关键词'
             : 'Tip: Try using shorter or more general keywords'

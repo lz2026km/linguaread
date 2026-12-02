@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Copy, Check, Twitter, Facebook, Mail, MessageCircle, X } from 'lucide-react';
@@ -69,6 +70,7 @@ const generateQRModules = (data: string): QRModule[] => {
 const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, description }) => {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState('');
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => {
@@ -76,6 +78,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
   }, []);
 
   const markCopied = useCallback(() => {
+    setCopyError('');
     setCopied(true);
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
@@ -85,16 +88,21 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
     try {
       await navigator.clipboard.writeText(url);
       markCopied();
-    } catch {
+    } catch (err) {
+      console.error('[ShareSheet] Clipboard API failed, trying fallback:', err);
       const input = document.createElement('input');
       input.value = url;
       document.body.appendChild(input);
       input.select();
-      document.execCommand('copy');
+      const copied = document.execCommand('copy');
       document.body.removeChild(input);
-      markCopied();
+      if (copied) {
+        markCopied();
+      } else {
+        setCopyError(t('share.copyFailed', '复制失败，请手动复制链接'));
+      }
     }
-  }, [url, markCopied]);
+  }, [url, markCopied, t]);
 
   const shareOnTwitter = useCallback(() => {
     const text = encodeURIComponent(`${title} ${url}`);
@@ -112,8 +120,11 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
   }, [title, description, url]);
 
   const shareOnWeChat = useCallback(() => {
-    navigator.clipboard.writeText(url);
-  }, [url]);
+    void navigator.clipboard.writeText(url).then(markCopied).catch((error) => {
+      console.error('[ShareSheet] WeChat share copy failed:', error);
+      setCopyError(t('share.copyFailed', '复制失败，请手动复制链接'));
+    });
+  }, [url, markCopied, t]);
 
   const qrModules = useMemo(() => generateQRModules(url), [url]);
 
@@ -139,23 +150,24 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
               <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                 {t('common.share')}
               </h3>
-              <button
+              <Button variant="ghost" size="sm"
                 onClick={onClose}
-                className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                className="p-1.5 text-gray-600 dark:text-gray-300 hover:text-gray-600 dark:hover:text-gray-600 transition-colors"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </Button>
             </div>
 
             <div className="mb-4 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl">
               <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
                 {title}
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">{url}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-300 truncate mt-0.5">{url}</p>
+              {copyError && <p role="alert" className="mt-1 text-[11px] text-red-500">{copyError}</p>}
             </div>
 
             <div className="grid grid-cols-4 gap-3 mb-4">
-              <button
+              <Button variant="ghost" size="sm"
                 onClick={handleCopyLink}
                 className="flex flex-col items-center gap-1.5 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
               >
@@ -169,9 +181,9 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
                 <span className="text-[10px] text-gray-600 dark:text-gray-300">
                   {copied ? 'Copied!' : t('common.copy')}
                 </span>
-              </button>
+              </Button>
 
-              <button
+              <Button variant="ghost" size="sm"
                 onClick={shareOnTwitter}
                 className="flex flex-col items-center gap-1.5 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
               >
@@ -179,9 +191,9 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
                   <Twitter className="w-5 h-5 text-sky-500" />
                 </div>
                 <span className="text-[10px] text-gray-600 dark:text-gray-300">Twitter</span>
-              </button>
+              </Button>
 
-              <button
+              <Button variant="ghost" size="sm"
                 onClick={shareOnFacebook}
                 className="flex flex-col items-center gap-1.5 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
               >
@@ -189,9 +201,9 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
                   <Facebook className="w-5 h-5 text-indigo-600" />
                 </div>
                 <span className="text-[10px] text-gray-600 dark:text-gray-300">Facebook</span>
-              </button>
+              </Button>
 
-              <button
+              <Button variant="ghost" size="sm"
                 onClick={shareOnWeChat}
                 className="flex flex-col items-center gap-1.5 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
               >
@@ -199,24 +211,27 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
                   <MessageCircle className="w-5 h-5 text-green-500" />
                 </div>
                 <span className="text-[10px] text-gray-600 dark:text-gray-300">WeChat</span>
-              </button>
+              </Button>
             </div>
 
-            <button
+            <Button variant="outline" size="sm"
               onClick={shareViaEmail}
               className="w-full flex items-center justify-center gap-2 p-3 rounded-xl border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm text-gray-700 dark:text-gray-200"
             >
               <Mail className="w-4 h-4" />
               Share via Email
-            </button>
+            </Button>
 
-            <div className="mt-4 flex justify-center">
+            <div className="mt-4 flex flex-col items-center">
+              <p className="mb-1 text-[11px] text-amber-600 dark:text-amber-400">
+                {t('share.qrDemo', '二维码为示意图（未接入编码器），请复制下方链接分享')}
+              </p>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 128 128"
                 width={128}
                 height={128}
-                aria-label="Share link QR code"
+                aria-label="Share link QR placeholder"
                 className="p-2 bg-white rounded-lg"
               >
                 <rect width={128} height={128} fill="#fff" />

@@ -221,7 +221,7 @@ export default function PrivacySettings({
           setShowDeleteConfirm(false);
         }}
         confirmText="Delete Account"
-        variant="destructive"
+        variant="danger"
       />
     </div>
   );

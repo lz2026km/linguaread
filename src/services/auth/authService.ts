@@ -94,7 +94,8 @@ export const authService = {
     if (!data) return null;
     try {
       return JSON.parse(data) as User;
-    } catch {
+    } catch (error) {
+      console.error('[authService] Could not parse current user:', error);
       return null;
     }
   },
@@ -162,6 +163,20 @@ export const authService = {
     if (!users[email.toLowerCase()]) {
       throw { code: 'USER_NOT_FOUND', message: 'No account found with this email.' } as AuthError;
     }
+    return true;
+  },
+
+  /**
+   * Reissue a verification code. The bundled backend is a local demo, so this
+   * records the request timestamp instead of sending real email.
+   */
+  async resendVerification(): Promise<boolean> {
+    await delay(400);
+    const user = this.getCurrentUser();
+    if (!user) {
+      throw { code: 'NOT_AUTHENTICATED', message: 'No active account to verify.' } as AuthError;
+    }
+    localStorage.setItem('linguaread_verification_sent_at', new Date().toISOString());
     return true;
   },
 

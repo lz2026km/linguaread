@@ -52,6 +52,10 @@ const DEFAULT_PREFS: AppearancePrefs = {
   compactMode: false,
 };
 
+// Set when saved preferences cannot be parsed so the page can show a toast
+// after mount (a state updater cannot call toast during render).
+let prefsLoadFailed = false;
+
 function loadPrefs(): AppearancePrefs {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -59,8 +63,9 @@ function loadPrefs(): AppearancePrefs {
       const saved = JSON.parse(raw) as Partial<AppearancePrefs>;
       return { ...DEFAULT_PREFS, ...saved };
     }
-  } catch {
-    // Fall back to defaults if the stored preferences are corrupt.
+  } catch (error) {
+    console.error('[AppearanceSettings] Corrupt saved preferences, using defaults:', error);
+    prefsLoadFailed = true;
   }
   return DEFAULT_PREFS;
 }
@@ -86,6 +91,16 @@ export default function AppearanceSettingsPage() {
   const { darkMode, toggleDarkMode } = useApp();
   const { toast } = useToast();
   const [prefs, setPrefs] = useState<AppearancePrefs>(loadPrefs);
+
+  useEffect(() => {
+    if (prefsLoadFailed) {
+      prefsLoadFailed = false;
+      toast({
+        description: t('settings.appearance.loadError', '已保存的外观设置损坏，已恢复默认值'),
+        variant: 'warning',
+      });
+    }
+  }, [toast, t]);
 
   const updatePref = useCallback(<K extends keyof AppearancePrefs>(key: K, value: AppearancePrefs[K]) => {
     const next = { ...prefs, [key]: value };
@@ -186,7 +201,7 @@ export default function AppearanceSettingsPage() {
                 }`}
               >
                 <span className="text-gray-800 dark:text-white" style={{ fontSize: font.size }}>Aa</span>
-                <span className="text-xs text-gray-500 dark:text-gray-400 block mt-1">{font.label}</span>
+                <span className="text-xs text-gray-500 dark:text-gray-300 block mt-1">{font.label}</span>
               </motion.button>
             ))}
           </div>
@@ -197,9 +212,9 @@ export default function AppearanceSettingsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="font-medium text-gray-800 dark:text-white">{t('settings.appearance.animations', 'Animations')}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('settings.appearance.animationsDesc', 'Enable smooth transitions and animations')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-300">{t('settings.appearance.animationsDesc', 'Enable smooth transitions and animations')}</p>
             </div>
-            <Button
+            <Button variant="ghost"
               onClick={() => updatePref('animations', !prefs.animations)}
               role="switch"
               aria-checked={prefs.animations}
@@ -216,9 +231,9 @@ export default function AppearanceSettingsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="font-medium text-gray-800 dark:text-white">{t('settings.appearance.compactMode', 'Compact Mode')}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('settings.appearance.compactModeDesc', 'Reduce spacing for more content on screen')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-300">{t('settings.appearance.compactModeDesc', 'Reduce spacing for more content on screen')}</p>
             </div>
-            <Button
+            <Button variant="ghost"
               onClick={() => updatePref('compactMode', !prefs.compactMode)}
               role="switch"
               aria-checked={prefs.compactMode}
@@ -234,7 +249,7 @@ export default function AppearanceSettingsPage() {
         </div>
 
         {/* Save */}
-        <Button size="lg" fullWidth onClick={handleSave}>
+        <Button variant="ghost" size="lg" fullWidth onClick={handleSave}>
           {t('settings.appearance.save', 'Save Changes')}
         </Button>
       </PageContainer>

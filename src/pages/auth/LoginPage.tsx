@@ -9,11 +9,13 @@ import { LoginForm } from '../../components/auth/LoginForm';
 import { SocialLoginButtons } from '../../components/auth/SocialLoginButtons';
 import { AuthLayout } from '../../components/auth/AuthLayout';
 import { useAuth } from '../../context/useAuth';
+import { useToast } from '../../components/ui/useToast';
 
 export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { login, loginWithOAuth, loginAsGuest, error } = useAuth();
+  const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async (email: string, password: string) => {
@@ -21,8 +23,14 @@ export function LoginPage() {
       setIsLoading(true);
       await login({ email, password });
       navigate('/');
-    } catch {
-      // Error handled by context
+    } catch (err) {
+      // The auth context stores the message; also surface it as a toast so the
+      // failure is never swallowed silently.
+      const message = err instanceof Error ? err.message : (err as { message?: string })?.message;
+      toast({
+        description: message || t('auth.login.error', '登录失败，请检查邮箱和密码'),
+        variant: 'error',
+      });
     } finally {
       setIsLoading(false);
     }
@@ -33,8 +41,12 @@ export function LoginPage() {
       setIsLoading(true);
       await loginWithOAuth(provider);
       navigate('/');
-    } catch {
-      // Error handled by context
+    } catch (err) {
+      const message = err instanceof Error ? err.message : (err as { message?: string })?.message;
+      toast({
+        description: message || t('auth.login.socialError', '第三方登录失败，请稍后重试'),
+        variant: 'error',
+      });
     } finally {
       setIsLoading(false);
     }
@@ -83,13 +95,16 @@ export function LoginPage() {
           </div>
 
           <SocialLoginButtons onLogin={handleSocialLogin} isLoading={isLoading} />
+          <p className="mt-2 text-center text-[11px] text-gray-400 dark:text-gray-500">
+            {t('auth.login.socialDemo', '第三方登录为本地演示，不会连接真实的 Google / Apple / Facebook 账号。')}
+          </p>
 
           <div className="mt-4 text-center">
             <Button
               onClick={handleGuest}
               variant="ghost"
               size="sm"
-              className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+              className="text-sm text-gray-500 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-600"
             >
               {t('auth.login.guest', 'Continue as Guest')}
             </Button>
@@ -105,7 +120,7 @@ export function LoginPage() {
           </div>
 
           <div className="mt-4 text-center">
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-gray-500 dark:text-gray-300">
               {t('auth.login.noAccount', "Don't have an account?")}{' '}
               <Link
                 to="/register"

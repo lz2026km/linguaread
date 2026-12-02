@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -109,12 +110,12 @@ const VoiceSearch: React.FC<VoiceSearchProps> = ({ onResult, onError }) => {
 
   return (
     <div className="relative">
-      <button
+      <Button variant="ghost" size="sm"
         onClick={toggleListening}
         className={`relative p-2.5 rounded-xl transition-all ${
           isListening
             ? 'bg-red-500 text-white shadow-lg shadow-red-500/30'
-            : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+            : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
         }`}
         title={isZh ? '语音搜索' : 'Voice Search'}
       >
@@ -132,7 +133,7 @@ const VoiceSearch: React.FC<VoiceSearchProps> = ({ onResult, onError }) => {
             transition={{ duration: 1.5, repeat: Infinity }}
           />
         )}
-      </button>
+      </Button>
 
       <AnimatePresence>
         {isListening && (

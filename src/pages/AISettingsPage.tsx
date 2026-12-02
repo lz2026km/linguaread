@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import React, { useEffect, useState } from 'react';
 import { Bot, KeyRound, ShieldCheck, CheckCircle2, AlertTriangle } from 'lucide-react';
 import Header from '../components/Header';
 import { createAIProvider, checkContent, type AIProviderConfig } from '../services/ai/index';
+import { useToast } from '../components/ui/useToast';
 
 const SETTINGS_KEY = 'linguaread_ai_settings';
 
@@ -19,11 +23,16 @@ const MODELS: Record<string, string[]> = {
   mock: ['mock-model'],
 };
 
+let configLoadFailed = false;
+
 function loadConfig(): AIProviderConfig & { apiKey: string } {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (raw) return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
-  } catch { /* ignore */ }
+  } catch (error) {
+    console.error('[AISettings] Corrupt saved AI config, using defaults:', error);
+    configLoadFailed = true;
+  }
   return DEFAULT_CONFIG;
 }
 
@@ -32,6 +41,14 @@ const AISettingsPage: React.FC = () => {
   const [safetyText, setSafetyText] = useState('');
   const [message, setMessage] = useState('');
   const [testing, setTesting] = useState(false);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (configLoadFailed) {
+      configLoadFailed = false;
+      toast({ description: '已保存的 AI 配置损坏，已恢复默认值', variant: 'warning' });
+    }
+  }, [toast]);
 
   const save = () => {
     try {
@@ -61,14 +78,8 @@ const AISettingsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
       <Header showBack title="AI 设置" />
-      <div className="pt-20 px-3 sm:px-4 max-w-3xl mx-auto space-y-5">
-        <div className="flex items-center gap-3">
-          <Bot className="w-7 h-7 text-indigo-600" />
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">AI 服务设置</h1>
-            <p className="text-sm text-gray-500">模型提供方、API Key 与内容安全</p>
-          </div>
-        </div>
+      <PageContainer width="default" className="space-y-5">
+        <PageHeader title="AI 服务设置" subtitle="模型提供方、API Key 与内容安全" icon={<Bot className="w-5 h-5 text-indigo-600" />} />
 
         {message && (
           <p className={`rounded-lg p-3 text-sm ${message.includes('失败') ? 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300' : 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300'}`}>
@@ -120,11 +131,11 @@ const AISettingsPage: React.FC = () => {
               className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm" />
           </label>
           <div className="flex gap-2 pt-1">
-            <button onClick={save} className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm">保存配置</button>
-            <button onClick={() => void testConnection()} disabled={testing}
+            <Button variant="ghost" size="sm" onClick={save} className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm">保存配置</Button>
+            <Button variant="ghost" size="sm" onClick={() => void testConnection()} disabled={testing}
               className="px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-sm disabled:opacity-50">
               {testing ? '测试中…' : '测试连接'}
-            </button>
+            </Button>
           </div>
         </section>
 
@@ -142,7 +153,7 @@ const AISettingsPage: React.FC = () => {
             </div>
           )}
         </section>
-      </div>
+      </PageContainer>
     </div>
   );
 };

@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import { useState, useCallback, useEffect, useId, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -153,13 +154,13 @@ export default function ReadingListsWidget() {
           <BookMarked className="w-5 h-5 text-indigo-500" />
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Reading Lists</h2>
         </div>
-        <button
+        <Button variant="ghost" size="sm"
           onClick={() => setShowCreateModal(true)}
           className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded-xl transition-colors"
         >
           <Plus className="w-4 h-4" />
           New List
-        </button>
+        </Button>
       </div>
 
       {shareFeedback && (
@@ -168,31 +169,31 @@ export default function ReadingListsWidget() {
 
       {/* Tabs */}
       <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 rounded-xl p-1">
-        <button
+        <Button variant="soft" size="sm"
           onClick={() => setActiveTab('discover')}
           className={`flex-1 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
             activeTab === 'discover'
               ? 'bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
-              : 'text-gray-500 dark:text-gray-400'
+              : 'text-gray-500 dark:text-gray-300'
           }`}
         >
           Discover
-        </button>
-        <button
+        </Button>
+        <Button variant="soft" size="sm"
           onClick={() => setActiveTab('my')}
           className={`flex-1 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
             activeTab === 'my'
               ? 'bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
-              : 'text-gray-500 dark:text-gray-400'
+              : 'text-gray-500 dark:text-gray-300'
           }`}
         >
           My Lists
-        </button>
+        </Button>
       </div>
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 dark:text-gray-300" />
         <input
           type="text"
           placeholder="Search reading lists..."
@@ -215,14 +216,14 @@ export default function ReadingListsWidget() {
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-white truncate">
                   {list.name}
                 </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                <p className="text-xs text-gray-500 dark:text-gray-300 mt-0.5 truncate">
                   {list.description}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3 text-xs text-gray-400 dark:text-gray-500">
+              <div className="flex items-center gap-3 text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">
                 <span className="flex items-center gap-1">
                   <Eye className="w-3 h-3" />
                   {list.articleCount} articles
@@ -238,7 +239,7 @@ export default function ReadingListsWidget() {
 
               <div className="flex items-center gap-1">
                 {list.isPublic && list.author !== 'Me' && (
-                  <button
+                  <Button variant="soft" size="sm"
                     onClick={() => handleFollow(list.id)}
                     className={`px-2.5 py-1 text-[11px] font-medium rounded-lg transition-colors ${
                       list.isFollowed
@@ -247,14 +248,14 @@ export default function ReadingListsWidget() {
                     }`}
                   >
                     {list.isFollowed ? 'Following' : 'Follow'}
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button variant="soft" size="sm"
                   onClick={() => handleShare(list.id)}
-                  className="p-1.5 text-gray-400 hover:text-indigo-500 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  className="p-1.5 text-gray-600 dark:text-gray-300 hover:text-indigo-500 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                 >
                   <Share2 className="w-3.5 h-3.5" />
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -265,7 +266,7 @@ export default function ReadingListsWidget() {
                   {list.articles.slice(0, 3).map((article) => (
                     <div
                       key={article.id}
-                      className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400"
+                      className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-300"
                     >
                       <ExternalLink className="w-3 h-3 shrink-0" />
                       <span className="truncate">{article.title}</span>
@@ -305,17 +306,17 @@ export default function ReadingListsWidget() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{selectedList.name}</h3>
-                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{selectedList.description}</p>
+                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-300">{selectedList.description}</p>
                 </div>
-                <button
+                <Button variant="ghost" size="sm"
                   onClick={() => setSelectedList(null)}
                   aria-label="关闭"
-                  className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                  className="p-1 text-gray-600 dark:text-gray-300 hover:text-gray-600 dark:hover:text-gray-600"
                 >
                   <X className="w-5 h-5" />
-                </button>
+                </Button>
               </div>
-              <p className="mt-3 text-xs text-gray-400">
+              <p className="mt-3 text-xs text-gray-600 dark:text-gray-300">
                 {selectedList.articleCount} articles · {selectedList.followers} followers
               </p>
               {selectedList.articles.length > 0 && (
@@ -329,7 +330,7 @@ export default function ReadingListsWidget() {
                 </ul>
               )}
               {selectedList.author === 'Me' && (
-                <button
+                <Button variant="ghost" size="sm"
                   onClick={() => {
                     setLists((prev) => prev.filter((l) => l.id !== selectedList.id));
                     setSelectedList(null);
@@ -337,7 +338,7 @@ export default function ReadingListsWidget() {
                   className="mt-5 w-full px-4 py-2 text-sm font-medium text-red-600 bg-red-50 dark:bg-red-900/20 rounded-xl"
                 >
                   删除书单
-                </button>
+                </Button>
               )}
             </motion.div>
           </motion.div>
@@ -367,12 +368,12 @@ export default function ReadingListsWidget() {
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                   Create Reading List
                 </h3>
-                <button
+                <Button variant="ghost" size="sm"
                   onClick={() => setShowCreateModal(false)}
-                  className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                  className="p-1 text-gray-600 dark:text-gray-300 hover:text-gray-600 dark:hover:text-gray-600"
                 >
                   <X className="w-5 h-5" />
-                </button>
+                </Button>
               </div>
               <div className="space-y-4">
                 <div>
@@ -412,19 +413,19 @@ export default function ReadingListsWidget() {
                   </label>
                 </div>
                 <div className="flex gap-3">
-                  <button
+                  <Button variant="ghost" size="sm"
                     onClick={() => setShowCreateModal(false)}
                     className="flex-1 px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                   >
                     Cancel
-                  </button>
-                  <button
+                  </Button>
+                  <Button variant="ghost" size="sm"
                     onClick={handleCreateList}
                     disabled={!newListName.trim()}
                     className="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 rounded-xl transition-colors"
                   >
                     Create
-                  </button>
+                  </Button>
                 </div>
               </div>
             </motion.div>

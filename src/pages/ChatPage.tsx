@@ -18,10 +18,36 @@ import {
 } from '../services/messaging/chatService';
 import type { Message, Contact, Chat } from '../services/messaging/chatService';
 import { useToast } from '../components/ui/useToast';
+import { createAIProvider, type AIProviderConfig } from '../services/ai/index';
 
 const EMOJIS = ['😀', '😂', '😍', '👍', '🎉', '🙏', '🤔', '❤️', '🚀', '✨'];
 
 const CURRENT_USER_ID = 'current-user';
+const ATTACHMENTS_KEY = 'linguaread_chat_attachments';
+const AI_SETTINGS_KEY = 'linguaread_ai_settings';
+
+let chatLoadFailed = false;
+
+function loadAttachments(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(ATTACHMENTS_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
+  } catch (error) {
+    console.error('[ChatPage] Could not read saved attachments:', error);
+    chatLoadFailed = true;
+    return {};
+  }
+}
+
+function getAIConfig(): AIProviderConfig {
+  try {
+    const raw = localStorage.getItem(AI_SETTINGS_KEY);
+    return raw ? (JSON.parse(raw) as AIProviderConfig) : { type: 'mock' };
+  } catch (error) {
+    console.error('[ChatPage] Could not read AI settings, using mock:', error);
+    return { type: 'mock' };
+  }
+}
 
 function createLocalMessage(chatId: string, senderId: string, text: string, replyTo?: string): Message {
   return {
@@ -41,14 +67,18 @@ export default function ChatPage() {
   const [contacts] = useState<Contact[]>(() => {
     try {
       return getContacts();
-    } catch {
+    } catch (error) {
+      console.error('[ChatPage] Could not load contacts:', error);
+      chatLoadFailed = true;
       return [];
     }
   });
   const [chats, setChats] = useState<Chat[]>(() => {
     try {
       return getChats();
-    } catch {
+    } catch (error) {
+      console.error('[ChatPage] Could not load chats:', error);
+      chatLoadFailed = true;
       return [];
     }
   });
@@ -60,21 +90,36 @@ export default function ChatPage() {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const pendingAttachmentRef = useRef<{ name: string; dataUrl: string } | null>(null);
+  const [attachments, setAttachments] = useState<Record<string, string>>(loadAttachments);
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (chatLoadFailed) {
+      chatLoadFailed = false;
+      toast({
+        description: t('chat.loadError', '部分聊天数据读取失败，已使用可用的本地记录'),
+        variant: 'warning',
+      });
+    }
+  }, [toast, t]);
 
   useEffect(() => {
     if (!selectedChatId) return;
     try {
       setMessages(getMessages(selectedChatId));
-    } catch {
+    } catch (error) {
+      console.error('[ChatPage] Could not load messages:', error);
       setMessages([]);
+      toast({ description: t('chat.messagesLoadError', '消息读取失败，请稍后重试'), variant: 'error' });
     }
     try {
       markAsRead(selectedChatId, CURRENT_USER_ID);
-    } catch {
-      // 服务不可用时仅保留本地状态
+    } catch (error) {
+      console.error('[ChatPage] Could not mark messages as read:', error);
+      toast({ description: t('chat.markReadError', '标记已读失败，不影响本地消息显示'), variant: 'warning' });
     }
-  }, [selectedChatId]);
+  }, [selectedChatId, toast, t]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -98,7 +143,9 @@ export default function ChatPage() {
       let newChat: Chat;
       try {
         newChat = createChat([CURRENT_USER_ID, contact.id], 'direct', contact.name);
-      } catch {
+      } catch (error) {
+        console.error('[ChatPage] Could not create chat, falling back to local:', error);
+        toast({ description: t('chat.localChatCreated', '会话服务暂不可用，已创建本地会话'), variant: 'warning' });
         newChat = {
           id: `local-chat-${contact.id}`,
           participants: [CURRENT_USER_ID, contact.id],
@@ -112,43 +159,63 @@ export default function ChatPage() {
       setSelectedChatId(newChat.id);
     }
     setShowContactList(false);
-  }, [chats]);
+  }, [chats, toast, t]);
 
-  const handleSendMessage = useCallback(() => {
+  const handleSendMessage = useCallback(async () => {
     if (!inputText.trim() || !selectedChatId) return;
 
+    const sentText = inputText;
     let msg: Message;
+    let usedFallback = false;
     try {
-      msg = sendMessage(selectedChatId, CURRENT_USER_ID, inputText);
-    } catch {
-      msg = createLocalMessage(selectedChatId, CURRENT_USER_ID, inputText);
+      msg = sendMessage(selectedChatId, CURRENT_USER_ID, sentText);
+    } catch (error) {
+      console.error('[ChatPage] Send failed, keeping local copy:', error);
+      usedFallback = true;
+      msg = createLocalMessage(selectedChatId, CURRENT_USER_ID, sentText);
+      toast({ description: t('chat.sendFallback', '消息服务暂不可用，消息仅保存在此设备'), variant: 'warning' });
     }
+    // Optimistic UI: append now, roll back if anything downstream fails.
     setMessages(prev => [...prev, msg]);
     setInputText('');
 
-    // Simulate reply
-    setTimeout(() => {
-      const chat = chats.find(c => c.id === selectedChatId);
-      const otherUser = chat?.participants.find(p => p !== CURRENT_USER_ID);
-      if (otherUser) {
-        const replies = [
-          'That\'s interesting! Tell me more.',
-          'Great point! I agree with you.',
-          'Let me think about that for a moment.',
-          'Thanks for sharing that!',
-          'I hadn\'t considered that perspective before.',
-        ];
-        const replyText = replies[Math.floor(Math.random() * replies.length)];
-        let replyMsg: Message;
-        try {
-          replyMsg = sendMessage(selectedChatId, otherUser, replyText);
-        } catch {
-          replyMsg = createLocalMessage(selectedChatId, otherUser, replyText);
-        }
-        setMessages(prev => [...prev, replyMsg]);
+    const pending = pendingAttachmentRef.current;
+    if (pending) {
+      const next = { ...attachments, [msg.id]: pending.dataUrl };
+      try {
+        localStorage.setItem(ATTACHMENTS_KEY, JSON.stringify(next));
+        setAttachments(next);
+      } catch (error) {
+        console.error('[ChatPage] Could not persist attachment:', error);
+        toast({ description: t('chat.attachStorageError', '附件过大，无法保存在此浏览器'), variant: 'error' });
+        setMessages(prev => prev.filter(m => m.id !== msg.id));
+        return;
       }
-    }, 2000);
-  }, [inputText, selectedChatId, chats]);
+      pendingAttachmentRef.current = null;
+    }
+
+    // Reply generation uses the configured AI provider. When only the mock
+    // provider is available, label the reply as a demo instead of pretending
+    // the contact answered.
+    try {
+      const config = getAIConfig();
+      const provider = createAIProvider(config);
+      const result = await provider.sendMessage(
+        [{ role: 'system', content: 'You are a friendly English learning partner. Keep replies short.' },
+         { role: 'user', content: sentText }],
+        { maxTokens: 120 }
+      );
+      const replyText = provider.isRealProvider
+        ? result.content
+        : `${result.content}\n— ${t('chat.replyDemoNote', '演示回复（未连接真实联系人或 AI 服务）')}`;
+      const replyMsg = createLocalMessage(selectedChatId, 'ai-demo', replyText);
+      setMessages(prev => [...prev, replyMsg]);
+    } catch (error) {
+      console.error('[ChatPage] Reply generation failed:', error);
+      toast({ description: t('chat.replyError', '自动回复失败，你的消息已保留'), variant: 'warning' });
+      if (usedFallback) setMessages(prev => prev.filter(m => m.id !== msg.id));
+    }
+  }, [inputText, selectedChatId, attachments, toast, t]);
 
   const handleCall = (feature: string) => {
     toast({
@@ -165,8 +232,25 @@ export default function ChatPage() {
   const handleAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setInputText((prev) => `${prev}${prev ? ' ' : ''}📎 ${file.name}`);
-    toast({ description: t('chat.attachReady', '附件已加入消息，发送即可分享文件名'), variant: 'info' });
+    if (file.size > 2 * 1024 * 1024) {
+      toast({ description: t('chat.attachTooLarge', '附件不能超过 2 MB'), variant: 'warning' });
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result);
+      pendingAttachmentRef.current = { name: file.name, dataUrl };
+      setInputText((prev) => `${prev}${prev ? ' ' : ''}📎 ${file.name}`);
+      toast({
+        description: t('chat.attachReady', '附件已就绪；发送后仅保存在此浏览器的本地记录中'),
+        variant: 'info',
+      });
+    };
+    reader.onerror = () => {
+      toast({ description: t('chat.attachReadError', '附件读取失败，请重试'), variant: 'error' });
+    };
+    reader.readAsDataURL(file);
     e.target.value = '';
   };
 
@@ -181,7 +265,7 @@ export default function ChatPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
       <Header title={t('chat.pageTitle', '聊天')} />
-      <PageContainer width="full" padded={false} className="!pt-20 !pb-0 flex min-h-screen">
+      <PageContainer width="full" padded={false} className="!pt-20 !pb-0 flex min-h-screen xl:max-w-6xl 2xl:max-w-[1600px]">
       {/* Sidebar - Chat List */}
       <div className={`w-full md:w-80 border-r border-gray-200 dark:border-gray-700 flex flex-col ${selectedChatId ? 'hidden md:flex' : 'flex'}`}>
         <div className="p-4 border-b border-gray-200 dark:border-gray-700">
@@ -239,7 +323,7 @@ export default function ChatPage() {
                     )}
                   </div>
                   {chat?.lastMessage ? (
-                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{chat.lastMessage.text}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-300 truncate">{chat.lastMessage.text}</p>
                   ) : (
                     <p className="text-xs text-gray-500">{contact.status === 'online' ? 'Online' : 'Offline'}</p>
                   )}
@@ -257,7 +341,7 @@ export default function ChatPage() {
 
         {/* New Chat Button */}
         <div className="p-3 border-t border-gray-200 dark:border-gray-700">
-          <Button onClick={() => setShowContactList(true)} fullWidth icon={<MessageCircle className="w-4 h-4" />}>
+          <Button variant="ghost" onClick={() => setShowContactList(true)} fullWidth icon={<MessageCircle className="w-4 h-4" />}>
             {t('chat.newChat', 'New Chat')}
           </Button>
         </div>
@@ -285,7 +369,7 @@ export default function ChatPage() {
               />
               <div className="flex-1">
                 <h3 className="font-medium text-sm">{selectedContact.name}</h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-gray-500 dark:text-gray-300">
                   {selectedContact.status === 'online' ? 'Online' : `Last seen ${selectedContact.lastSeen ? new Date(selectedContact.lastSeen).toLocaleTimeString() : 'recently'}`}
                 </p>
               </div>
@@ -307,7 +391,16 @@ export default function ChatPage() {
                       ? 'bg-indigo-600 text-white rounded-br-md'
                       : 'bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700 rounded-bl-md'
                   }`}>
-                    <p className="text-sm">{msg.text}</p>
+                    <p className="text-sm whitespace-pre-wrap">{msg.text}</p>
+                    {attachments[msg.id] && (
+                      <a
+                        href={attachments[msg.id]}
+                        download={msg.text.replace('📎 ', '').trim()}
+                        className={`mt-1 block text-xs underline ${msg.senderId === CURRENT_USER_ID ? 'text-indigo-100' : 'text-indigo-600'}`}
+                      >
+                        {t('chat.downloadAttachment', '下载附件')}
+                      </a>
+                    )}
                     <p className={`text-[10px] mt-1 ${msg.senderId === CURRENT_USER_ID ? 'text-indigo-200' : 'text-gray-500'}`}>
                       {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </p>
@@ -333,9 +426,9 @@ export default function ChatPage() {
                 {showEmojiPicker && (
                   <div className="absolute bottom-full left-0 mb-2 z-10 flex flex-wrap gap-1 p-2 w-56 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg">
                     {EMOJIS.map((emoji) => (
-                      <button key={emoji} onClick={() => handleEmoji(emoji)} className="w-8 h-8 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-lg">
+                      <Button variant="ghost" size="sm" key={emoji} onClick={() => handleEmoji(emoji)} className="w-8 h-8 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-lg">
                         {emoji}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 )}
@@ -343,13 +436,13 @@ export default function ChatPage() {
                   type="text"
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+                  onKeyDown={(e) => { if (e.key === 'Enter') void handleSendMessage(); }}
                   placeholder={t('chat.typeMessage', 'Type a message...')}
                   className="flex-1 px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500"
                 />
                 <Button onClick={() => fileInputRef.current?.click()} variant="ghost" size="sm" className="!px-2" aria-label={t('chat.attach', '附件')}><Paperclip className="w-5 h-5" /></Button>
                 <input ref={fileInputRef} type="file" className="hidden" onChange={handleAttach} aria-label={t('chat.attach', '附件')} />
-                <Button onClick={handleSendMessage} disabled={!inputText.trim()} className="!px-2.5" aria-label={t('chat.send', '发送')}>
+                <Button variant="ghost" onClick={() => void handleSendMessage()} disabled={!inputText.trim()} className="!px-2.5" aria-label={t('chat.send', '发送')}>
                   <Send className="w-5 h-5" />
                 </Button>
               </div>
@@ -394,7 +487,7 @@ export default function ChatPage() {
                     <img src={contact.avatar} alt={contact.name} className="w-10 h-10 rounded-full" />
                     <span className="text-left">
                       <span className="block font-medium text-gray-800 dark:text-white text-sm">{contact.name}</span>
-                      <span className="block text-xs text-gray-500 dark:text-gray-400">{contact.status}</span>
+                      <span className="block text-xs text-gray-500 dark:text-gray-300">{contact.status}</span>
                     </span>
                   </Button>
                 ))}

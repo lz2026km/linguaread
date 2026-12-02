@@ -20,6 +20,7 @@ import {
 import { AudioRecorder } from '../services/speech/audioRecorder';
 import { getPronunciationStats, trackPronunciation } from '../services/audio/audioAnalytics';
 import Button from '../components/ui/Button';
+import { useToast } from '../components/ui/useToast';
 
 interface SentenceItem {
   id: string;
@@ -52,6 +53,8 @@ const SENTENCES: SentenceItem[] = [
 
 const SpeakingPracticePage: React.FC = () => {
   const { t } = useTranslation();
+  const { toast } = useToast();
+  const [micError, setMicError] = useState('');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -64,7 +67,8 @@ const SpeakingPracticePage: React.FC = () => {
   const [speechSupported] = useState<boolean>(() => {
     try {
       return 'webkitSpeechRecognition' in window || isSpeechRecognitionSupported();
-    } catch {
+    } catch (error) {
+      console.error('[SpeakingPractice] Speech support detection failed:', error);
       return false;
     }
   });
@@ -136,13 +140,17 @@ const SpeakingPracticePage: React.FC = () => {
       try {
         const result = await audioRecorderRef.current?.stop();
         if (result?.url) setAudioUrl(result.url);
-      } catch { /* ignored */ }
+      } catch (error) {
+        console.error('[SpeakingPractice] Could not stop recording:', error);
+        toast({ description: '录音保存失败，本次练习仍可继续', variant: 'warning' });
+      }
       stopLevelMeter();
       setIsProcessing(true);
     } else {
       setRecognizedText('');
       setScore(null);
       setAudioUrl(null);
+      setMicError('');
       setIsRecording(true);
 
       try {
@@ -153,9 +161,21 @@ const SpeakingPracticePage: React.FC = () => {
           try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             startLevelMeter(stream);
-          } catch { /* ignored */ }
+          } catch (error) {
+            console.error('[SpeakingPractice] Microphone access failed:', error);
+            const message = '无法访问麦克风，请检查浏览器权限；语音识别不可用，但录音仍可进行';
+            setMicError(message);
+            toast({ description: message, variant: 'warning' });
+          }
         }
-      } catch { /* ignored */ }
+      } catch (error) {
+        console.error('[SpeakingPractice] Recorder start failed:', error);
+        const message = '录音启动失败，请检查麦克风权限';
+        setMicError(message);
+        toast({ description: message, variant: 'error' });
+        setIsRecording(false);
+        return;
+      }
 
       try {
         recognitionRef.current = new SpeechRecognitionService({
@@ -187,7 +207,7 @@ const SpeakingPracticePage: React.FC = () => {
         stopLevelMeter();
       }
     }
-  }, [isRecording, speechSupported, stopLevelMeter, startLevelMeter]);
+  }, [isRecording, speechSupported, stopLevelMeter, startLevelMeter, toast]);
 
   useEffect(() => {
     if (recognizedText && isProcessing) {
@@ -270,7 +290,7 @@ const SpeakingPracticePage: React.FC = () => {
         {/* Category Filter */}
         <div className="flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-hide">
           {categories.map((cat) => (
-            <Button
+            <Button variant="soft"
               key={cat}
               onClick={() => {
                 setSelectedCategory(cat);
@@ -293,6 +313,12 @@ const SpeakingPracticePage: React.FC = () => {
         {!speechSupported && (
           <div className="mb-4 rounded-control border border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/30 p-3 text-sm text-amber-700 dark:text-amber-300">
             当前浏览器不支持语音识别（webkitSpeechRecognition），跟读评分功能暂不可用。建议使用 Chrome / Edge 最新版。
+          </div>
+        )}
+
+        {micError && (
+          <div role="alert" className="mb-4 rounded-control border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/30 p-3 text-sm text-red-700 dark:text-red-300">
+            {micError}
           </div>
         )}
 
@@ -345,7 +371,7 @@ const SpeakingPracticePage: React.FC = () => {
             <p className="text-sm text-text-muted">
               Category: {currentSentence.category}
             </p>
-            <Button
+            <Button variant="soft"
               onClick={() => {
                 const utterance = new SpeechSynthesisUtterance(currentSentence.text);
                 utterance.lang = 'en-US';
@@ -374,7 +400,7 @@ const SpeakingPracticePage: React.FC = () => {
               </div>
             )}
             <div className="mt-4 flex items-center gap-4">
-              <Button onClick={handlePrevious} className="p-2 rounded-full bg-gray-100 dark:bg-gray-700">
+              <Button variant="ghost" onClick={handlePrevious} className="p-2 rounded-full bg-gray-100 dark:bg-gray-700">
                 <ArrowLeft size={20} />
               </Button>
               <RecordButton
@@ -382,7 +408,7 @@ const SpeakingPracticePage: React.FC = () => {
                 isProcessing={isProcessing || !speechSupported}
                 onClick={handleRecord}
               />
-              <Button onClick={handleNext} className="p-2 rounded-full bg-gray-100 dark:bg-gray-700">
+              <Button variant="ghost" onClick={handleNext} className="p-2 rounded-full bg-gray-100 dark:bg-gray-700">
                 <ArrowRight size={20} />
               </Button>
             </div>
@@ -429,14 +455,14 @@ const SpeakingPracticePage: React.FC = () => {
               </p>
               <div className="flex justify-center gap-3 mt-4">
                 {audioUrl && (
-                  <Button
+                  <Button variant="soft"
                     onClick={handlePlayAudio}
                     className="flex items-center gap-1 px-4 py-2 bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 rounded-control text-sm"
                   >
                     <Volume2 size={16} /> Play
                   </Button>
                 )}
-                <Button
+                <Button variant="ghost"
                   onClick={handleRetry}
                   className="flex items-center gap-1 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-text-muted rounded-control text-sm"
                 >

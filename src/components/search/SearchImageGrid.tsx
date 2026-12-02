@@ -25,11 +25,11 @@ const SearchImageGrid: React.FC<SearchImageGridProps> = ({ images, onImageClick 
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <ImageIcon className={`w-4 h-4 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`} />
-        <h3 className={`text-sm font-semibold ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+        <ImageIcon className={`w-4 h-4 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`} />
+        <h3 className={`text-sm font-semibold ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'}`}>
           Images
         </h3>
-        <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+        <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-600 dark:text-gray-300'}`}>
           ({images.length})
         </span>
       </div>
@@ -51,7 +51,7 @@ const SearchImageGrid: React.FC<SearchImageGridProps> = ({ images, onImageClick 
             <div className={`w-full h-full flex items-center justify-center ${
               darkMode ? 'bg-gray-700' : 'bg-gray-200'
             }`}>
-              <ImageIcon className={`w-8 h-8 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`} />
+              <ImageIcon className={`w-8 h-8 ${darkMode ? 'text-gray-500' : 'text-gray-600 dark:text-gray-300'}`} />
             </div>
 
             <div className={`absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity`}>
@@ -60,8 +60,8 @@ const SearchImageGrid: React.FC<SearchImageGridProps> = ({ images, onImageClick 
                   {image.titleZh || image.title}
                 </p>
                 <div className="flex items-center gap-1 mt-1">
-                  <ExternalLink className="w-3 h-3 text-white/70" />
-                  <span className="text-white/70 text-xs truncate">{image.source}</span>
+                  <ExternalLink className="w-3 h-3 text-white/85" />
+                  <span className="text-white/85 text-xs truncate">{image.source}</span>
                 </div>
               </div>
             </div>
@@ -70,7 +70,7 @@ const SearchImageGrid: React.FC<SearchImageGridProps> = ({ images, onImageClick 
       </div>
 
       {images.length > 6 && (
-        <p className={`text-center text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+        <p className={`text-center text-xs ${darkMode ? 'text-gray-500' : 'text-gray-600 dark:text-gray-300'}`}>
           +{images.length - 6} more images
         </p>
       )}

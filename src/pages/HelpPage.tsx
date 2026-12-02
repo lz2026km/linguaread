@@ -51,7 +51,7 @@ export default function HelpPage() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
       <Header showBack title={t('help.pageTitle', '帮助中心')} />
 
-      <PageContainer width="default">
+      <PageContainer className="xl:max-w-6xl 2xl:max-w-[1600px]" width="default">
         <PageHeader title={t('help.heading', '帮助中心')} subtitle={t('help.subtitle', '查找常见问题与解答')} icon={<CircleHelp />} />
         {/* Search */}
         <div className="mb-6">
@@ -93,7 +93,7 @@ export default function HelpPage() {
                 <span className="font-medium text-gray-800 dark:text-white">{faq.question}</span>
                 <motion.span
                   animate={{ rotate: expandedId === faq.id ? 180 : 0 }}
-                  className="text-gray-500 dark:text-gray-400"
+                  className="text-gray-500 dark:text-gray-300"
                 >
                   <ChevronDown className="w-4 h-4" />
                 </motion.span>
@@ -124,7 +124,7 @@ export default function HelpPage() {
           <p className="text-lg font-medium text-gray-800 dark:text-white mb-2">
             {t('help.stillNeedHelp', 'Still need help?')}
           </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          <p className="text-sm text-gray-500 dark:text-gray-300 mb-4">
             {t('help.contactMessage', "Our support team is here to help you.")}
           </p>
           <Link

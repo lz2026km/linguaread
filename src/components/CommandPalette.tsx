@@ -5,10 +5,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Moon, Sun, Settings, Download, Home, BookOpen, GraduationCap, Brain, Bookmark, Clock, ArrowRight, Hash, Sparkles } from 'lucide-react';
 import { Command } from 'cmdk';
 import { useApp } from '../context/useApp';
-import { search, addRecentSearch, getRecentSearches, clearRecentSearches } from '../services/search';
-import { SearchResult } from '../services/search';
+import { lazyImport } from '../utils/dedupe';
+import type { SearchResult } from '../services/search';
 import Button from './ui/Button';
 
+// Load the search engine (and its corpus) only when the palette is actually
+// used, rather than pulling it into the initial bundle through Layout.
+const loadSearchService = lazyImport(() => import('../services/search'));
 
 interface CommandPaletteProps {
   open: boolean;
@@ -69,16 +72,23 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
   const { darkMode, toggleDarkMode } = useApp();
   const [query, setQuery] = useState('');
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const isZh = i18n?.language?.startsWith('zh') ?? true;
 
   useEffect(() => {
+    let cancelled = false;
     if (open) {
-      setRecentSearches(getRecentSearches());
+      void loadSearchService()
+        .then(({ getRecentSearches }) => {
+          if (!cancelled) setRecentSearches(getRecentSearches());
+        })
+        .catch(() => { if (!cancelled) setRecentSearches([]); });
       setTimeout(() => inputRef.current?.focus(), 50);
     } else {
       setQuery('');
     }
+    return () => { cancelled = true; };
   }, [open]);
 
   useEffect(() => {
@@ -90,9 +100,18 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
     return () => window.removeEventListener('keydown', handler);
   }, [open, onClose]);
 
-  const searchResults = useMemo(() => {
-    if (!query.trim()) return [];
-    return search({ query, limit: 12 });
+  useEffect(() => {
+    const term = query.trim();
+    if (!term) {
+      setSearchResults([]);
+      return;
+    }
+    let cancelled = false;
+    void loadSearchService()
+      .then(({ search }) => search({ query: term, limit: 12 }))
+      .then((results) => { if (!cancelled) setSearchResults(results); })
+      .catch(() => { if (!cancelled) setSearchResults([]); });
+    return () => { cancelled = true; };
   }, [query]);
 
   const filteredPages = useMemo(() => {
@@ -111,7 +130,11 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
   };
 
   const handleSelectResult = (result: SearchResult) => {
-    if (query.trim()) addRecentSearch(query);
+    if (query.trim()) {
+      void loadSearchService()
+        .then(({ addRecentSearch }) => addRecentSearch(query))
+        .catch(() => { /* recent searches are optional */ });
+    }
     onClose();
     if (result.type === 'article') navigate(`/articles/${result.id}`);
     else if (result.type === 'grammar') navigate('/grammar');
@@ -125,7 +148,9 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
   };
 
   const handleClearRecent = () => {
-    clearRecentSearches();
+    void loadSearchService()
+      .then(({ clearRecentSearches }) => clearRecentSearches())
+      .catch(() => { /* recent searches are optional */ });
     setRecentSearches([]);
   };
 

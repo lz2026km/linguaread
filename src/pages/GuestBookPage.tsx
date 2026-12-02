@@ -8,9 +8,12 @@ import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
 import { getMessages, addMessage, deleteMessage, likeMessage, GuestMessage } from '../utils/storage';
+import { escapeHtml } from '../services/security/sanitize';
+import { useToast } from '../components/ui/useToast';
 
 const GuestBookPage: React.FC = () => {
   const { t } = useTranslation();
+  const { toast } = useToast();
   const [messages, setMessages] = useState<GuestMessage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [nickname, setNickname] = useState(() => {
@@ -31,18 +34,34 @@ const GuestBookPage: React.FC = () => {
   }, []);
 
   // 保存昵称
+  const cleanNickname = (value: string) => {
+    const printable = Array.from(value)
+      .filter((char) => char.charCodeAt(0) >= 32 && char.charCodeAt(0) !== 127)
+      .join('');
+    return escapeHtml(printable).trim();
+  };
+
   const handleSaveNickname = () => {
-    if (nickname.trim()) {
-      localStorage.setItem('linguaread_guest_nickname', nickname.trim());
-      setShowNicknameInput(false);
+    const cleaned = cleanNickname(nickname);
+    if (cleaned.length < 2 || cleaned.length > 20) {
+      toast({ description: '昵称需为 2–20 个字符', variant: 'warning' });
+      return;
     }
+    setNickname(cleaned);
+    localStorage.setItem('linguaread_guest_nickname', cleaned);
+    setShowNicknameInput(false);
   };
 
   // 提交留言
   const handleSubmit = () => {
-    if (!content.trim() || !nickname.trim()) return;
+    const cleaned = cleanNickname(nickname);
+    if (cleaned.length < 2 || cleaned.length > 20) {
+      toast({ description: '请先设置 2–20 个字符的昵称', variant: 'warning' });
+      return;
+    }
+    if (!content.trim()) return;
 
-    addMessage(nickname.trim(), content.trim(), rating > 0 ? rating : undefined);
+    addMessage(cleaned, content.trim(), rating > 0 ? rating : undefined);
 
     setMessages(getMessages());
     setContent('');
@@ -96,7 +115,7 @@ const GuestBookPage: React.FC = () => {
           aria-label={t('guestbook.rateStar', '评分 ' + i + ' 星')}
         >
           <Star
-            className={`${starSize} ${isFilled || (interactive && i <= hoverRating) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`}
+            className={`${starSize} ${isFilled || (interactive && i <= hoverRating) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-600 dark:text-gray-300'}`}
           />
         </Button>
       );
@@ -112,7 +131,7 @@ const GuestBookPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
       <Header title={t('guestbook.title', '留言板')} />
-      <PageContainer width="narrow" className="!max-w-2xl">
+      <PageContainer width="narrow" className="!max-w-2xl xl:!max-w-4xl 2xl:!max-w-5xl">
         <PageHeader
           title={t('guestbook.heading', '留言板')}
           subtitle={t('guestbook.subtitle', '分享想法，留下足迹')}
@@ -127,7 +146,7 @@ const GuestBookPage: React.FC = () => {
                 <MessageCircle className="w-5 h-5" />
                 <span className="font-medium">{t('guestbook.welcome', '欢迎留下您的宝贵意见')}</span>
               </div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+              <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">
                 {t('guestbook.welcomeHint', '您的每条留言都是对我们最大的支持')}
               </p>
             </div>
@@ -135,7 +154,7 @@ const GuestBookPage: React.FC = () => {
               <div className="text-center">
                 <div className="text-2xl font-bold text-yellow-500">{averageRating}</div>
                 <div className="flex justify-center">{renderStars(Math.round(Number(averageRating)), false, 'sm')}</div>
-                <div className="text-xs text-gray-500 dark:text-gray-400">{messages.filter(m => m.rating).length} {t('guestbook.raters', '人评分')}</div>
+                <div className="text-xs text-gray-500 dark:text-gray-300">{messages.filter(m => m.rating).length} {t('guestbook.raters', '人评分')}</div>
               </div>
             )}
           </div>
@@ -155,7 +174,7 @@ const GuestBookPage: React.FC = () => {
                 className="flex-1 px-3 py-2 border border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 focus:outline-none focus:border-indigo-500"
                 maxLength={20}
               />
-              <Button onClick={handleSaveNickname} disabled={!nickname.trim()}>
+              <Button variant="ghost" onClick={handleSaveNickname} disabled={!nickname.trim()}>
                 {t('common.confirm', '确定')}
               </Button>
             </div>
@@ -194,8 +213,8 @@ const GuestBookPage: React.FC = () => {
             maxLength={500}
           />
           <div className="flex items-center justify-between mt-3">
-            <span className="text-xs text-gray-500 dark:text-gray-400">{content.length}/500</span>
-            <Button onClick={handleSubmit} disabled={!content.trim() || !nickname.trim()} size="sm" icon={<Send className="w-4 h-4" />}>
+            <span className="text-xs text-gray-500 dark:text-gray-300">{content.length}/500</span>
+            <Button variant="ghost" onClick={handleSubmit} disabled={!content.trim() || !nickname.trim()} size="sm" icon={<Send className="w-4 h-4" />}>
               {t('common.submit', '提交')}
             </Button>
           </div>
@@ -220,7 +239,7 @@ const GuestBookPage: React.FC = () => {
                     </div>
                     <div>
                       <span className="font-medium text-gray-800">{message.nickname}</span>
-                      <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">{formatTime(message.createdAt)}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-300 ml-2">{formatTime(message.createdAt)}</span>
                     </div>
                   </div>
                   {message.rating && message.rating > 0 && (
@@ -236,7 +255,7 @@ const GuestBookPage: React.FC = () => {
                     onClick={() => handleLike(message.id)}
                     variant="ghost"
                     size="sm"
-                    className="!text-gray-500 hover:!text-pink-500 dark:!text-gray-400"
+                    className="!text-gray-500 hover:!text-pink-500 dark:!text-gray-300"
                     icon={<ThumbsUp className="w-4 h-4" />}
                     aria-label={t('guestbook.like', '点赞')}
                   >
@@ -249,7 +268,7 @@ const GuestBookPage: React.FC = () => {
                       onClick={() => handleDelete(message.id)}
                       variant="ghost"
                       size="sm"
-                      className="!text-gray-500 hover:!text-red-500 dark:!text-gray-400"
+                      className="!text-gray-500 hover:!text-red-500 dark:!text-gray-300"
                       icon={<Trash2 className="w-4 h-4" />}
                       aria-label={t('guestbook.delete', '删除')}
                     >

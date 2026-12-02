@@ -9,6 +9,7 @@ import { expandedReadingPassages } from './expanded-passages';
 import { megaReadingPassages } from './mega-passages';
 import { megaReadingPassages2 } from './mega-passages-2';
 import { withReadingBackfills } from './readingExplanationBackfill';
+import { applyReadingQualityFix } from './readingQualityFix';
 import { literaryPassages } from './literary-passages';
 import { professionalPassages50 } from './professional-passages-50';
 import { satStylePassages } from './sat-style';
@@ -43,6 +44,9 @@ export interface MatchPair {
   id: string;
   left: string;
   right: string;
+  /** Authored rationale for the pairing, added at aggregation time. */
+  explanation?: string;
+  explanationZh?: string;
 }
 
 export interface ReadingComprehension {
@@ -358,7 +362,7 @@ const baseReadingComprehensions: ReadingComprehension[] = [
   },
 ];
 
-export const readingComprehensions: ReadingComprehension[] = withReadingBackfills([
+export const readingComprehensions: ReadingComprehension[] = applyReadingQualityFix(withReadingBackfills([
   ...baseReadingComprehensions,
   ...readingExpansion1,
   ...readingExpansion2,
@@ -374,7 +378,7 @@ export const readingComprehensions: ReadingComprehension[] = withReadingBackfill
   ...scientificPapersComprehensions,
   ...megaReadingPassages,
   ...megaReadingPassages2,
-]);
+]));
 
 const allReadingComprehensions: ReadingComprehension[] = readingComprehensions;
 

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
+import SkillTreePanel from '../components/path/SkillTreePanel';
 import {
   Lock,
   CheckCircle,
@@ -231,6 +232,7 @@ const LearningPathPage: React.FC = () => {
           subtitle={t('learningPath.subtitle', '根据你的学习数据定制专属成长路线')}
           icon={<Target className="w-5 h-5" />}
         />
+        <SkillTreePanel />
         {/* 总体进度 */}
         <div className="bg-white dark:bg-gray-800 rounded-card p-5 shadow-e1 border border-gray-100 dark:border-gray-700 mb-6">
           <div className="flex items-center justify-between mb-3">
@@ -384,7 +386,7 @@ const LearningPathPage: React.FC = () => {
                     )}
                   </div>
 
-                  <Button
+                  <Button variant="outline"
                     type="button"
                     disabled={isLocked}
                     onClick={() => handleStageClick(stage)}

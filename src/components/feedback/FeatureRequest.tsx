@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Lightbulb, Send, ThumbsUp, ChevronUp } from 'lucide-react';
@@ -72,7 +73,12 @@ export default function FeatureRequest({ onSubmit }: FeatureRequestProps) {
         if (!safeSet(REQUESTS_KEY, requests)) throw new Error('Storage unavailable');
       }
       setSubmitted(true);
-      toast({ description: 'Feature request submitted. Thank you!', variant: 'success' });
+      toast({
+        description: onSubmit
+          ? 'Feature request submitted. Thank you!'
+          : '建议已保存在本地浏览器（未发送到服务器）',
+        variant: 'success',
+      });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Submission failed';
       setSubmitError(message);
@@ -86,9 +92,9 @@ export default function FeatureRequest({ onSubmit }: FeatureRequestProps) {
     return (
       <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-12">
         <div className="text-5xl mb-4">💡</div>
-        <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-2">Feature Request Submitted!</h3>
-        <p className="text-gray-500 dark:text-gray-400 mb-6">We love hearing your ideas. We review all requests!</p>
-        <button onClick={() => { setSubmitted(false); setShowForm(false); setData({ title: '', description: '', useCase: '', priority: 'important', category: 'learning', email: '' }); }} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors">Submit Another</button>
+        <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-2">建议已保存（本地）</h3>
+        <p className="text-gray-500 dark:text-gray-300 mb-6">感谢分享！未连接后端时建议只保存在此浏览器。</p>
+        <Button variant="ghost" size="sm" onClick={() => { setSubmitted(false); setShowForm(false); setData({ title: '', description: '', useCase: '', priority: 'important', category: 'learning', email: '' }); }} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors">Submit Another</Button>
       </motion.div>
     );
   }
@@ -99,42 +105,42 @@ export default function FeatureRequest({ onSubmit }: FeatureRequestProps) {
         <div className="p-2 bg-yellow-500/10 rounded-lg"><Lightbulb className="w-6 h-6 text-yellow-400" /></div>
         <div>
           <h2 className="text-xl font-semibold text-gray-800 dark:text-white">Feature Requests</h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Vote on popular requests or submit your own</p>
+          <p className="text-sm text-gray-500 dark:text-gray-300">Vote on popular requests or submit your own</p>
         </div>
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Most Requested</h3>
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Most Requested</h3>
         {popularFeatures.map((feature) => (
           <div key={feature.id} className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-gray-200 dark:hover:border-gray-600 transition-colors">
-            <button onClick={() => handleVote(feature.id)} className="flex flex-col items-center gap-0.5 p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors group">
+            <Button variant="ghost" size="sm" onClick={() => handleVote(feature.id)} className="flex flex-col items-center gap-0.5 p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors group">
               <ChevronUp className="w-4 h-4 text-gray-500 group-hover:text-gray-800 dark:group-hover:text-white transition-colors" />
               <span className="text-sm font-bold text-gray-800 dark:text-white">{feature.votes + (votes[feature.id] || 0)}</span>
-            </button>
+            </Button>
             <div className="flex-1">
               <h4 className="font-medium text-gray-800 dark:text-white text-sm">{feature.title}</h4>
               <span className="text-xs text-gray-500 capitalize">{feature.category}</span>
             </div>
-            <button onClick={() => handleVote(feature.id)} className="p-1.5 hover:bg-indigo-500/10 rounded-lg transition-colors">
+            <Button variant="ghost" size="sm" onClick={() => handleVote(feature.id)} className="p-1.5 hover:bg-indigo-500/10 rounded-lg transition-colors">
               <ThumbsUp className="w-4 h-4 text-indigo-400" />
-            </button>
+            </Button>
           </div>
         ))}
       </div>
 
       {!showForm ? (
-        <button onClick={() => setShowForm(true)} className="w-full py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 hover:border-indigo-500/50 text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white rounded-xl transition-all font-medium">
+        <Button variant="outline" size="sm" onClick={() => setShowForm(true)} className="w-full py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 hover:border-indigo-500/50 text-gray-500 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white rounded-xl transition-all font-medium">
           + Submit a New Feature Request
-        </button>
+        </Button>
       ) : (
         <motion.form initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} onSubmit={handleSubmit} className="space-y-4 p-4 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-200 dark:border-gray-700">
           <div>
             <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Category</label>
             <div className="flex flex-wrap gap-2">
               {featureCategories.map((cat) => (
-                <button key={cat.id} type="button" onClick={() => setData((prev) => ({ ...prev, category: cat.id }))} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm transition-all ${data.category === cat.id ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600'}`}>
+                <Button variant="outline" size="sm" key={cat.id} type="button" onClick={() => setData((prev) => ({ ...prev, category: cat.id }))} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm transition-all ${data.category === cat.id ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600'}`}>
                   <span>{cat.icon}</span> {cat.label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -166,10 +172,10 @@ export default function FeatureRequest({ onSubmit }: FeatureRequestProps) {
           )}
 
           <div className="flex gap-2">
-            <button type="button" onClick={() => setShowForm(false)} className="flex-1 py-2 border border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">Cancel</button>
-            <button type="submit" disabled={isSubmitting || !data.title.trim() || !data.description.trim()} className="flex-1 flex items-center justify-center gap-2 py-2 bg-yellow-600 hover:bg-yellow-500 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-700 dark:disabled:text-gray-500 text-white rounded-xl font-medium transition-colors">
+            <Button variant="outline" size="sm" type="button" onClick={() => setShowForm(false)} className="flex-1 py-2 border border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-300 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">Cancel</Button>
+            <Button variant="ghost" size="sm" type="submit" disabled={isSubmitting || !data.title.trim() || !data.description.trim()} className="flex-1 flex items-center justify-center gap-2 py-2 bg-yellow-600 hover:bg-yellow-500 disabled:bg-gray-200 disabled:text-gray-600 dark:disabled:bg-gray-700 dark:disabled:text-gray-500 text-white rounded-xl font-medium transition-colors">
               {isSubmitting ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <><Send className="w-4 h-4" /> Submit</>}
-            </button>
+            </Button>
           </div>
         </motion.form>
       )}

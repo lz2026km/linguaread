@@ -1,5 +1,5 @@
 import Button from '../../components/ui/Button';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Bell } from 'lucide-react';
@@ -7,6 +7,7 @@ import Header from '../../components/Header';
 import PageContainer from '../../components/ui/PageContainer';
 import PageHeader from '../../components/ui/PageHeader';
 import { useToast } from '../../components/ui/useToast';
+import { configureNotificationSettings } from '../../services/notifications';
 
 interface NotificationSetting {
   id: string;
@@ -35,6 +36,8 @@ interface SavedPrefs {
   quietEnd: string;
 }
 
+let prefsLoadFailed = false;
+
 function loadPrefs(): SavedPrefs {
   const fallback: SavedPrefs = {
     settings: DEFAULT_SETTINGS,
@@ -58,8 +61,9 @@ function loadPrefs(): SavedPrefs {
         quietEnd: saved.quietEnd ?? fallback.quietEnd,
       };
     }
-  } catch {
-    // Fall back to defaults if the stored preferences are corrupt.
+  } catch (error) {
+    console.error('[NotificationSettings] Corrupt saved preferences, using defaults:', error);
+    prefsLoadFailed = true;
   }
   return fallback;
 }
@@ -68,6 +72,18 @@ export default function NotificationSettingsPage() {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [prefs, setPrefs] = useState<SavedPrefs>(loadPrefs);
+
+  useEffect(() => {
+    // Apply persisted preferences on mount and surface corrupt saved data.
+    configureNotificationSettings();
+    if (prefsLoadFailed) {
+      prefsLoadFailed = false;
+      toast({
+        description: t('settings.notifications.loadError', '已保存的通知设置损坏，已恢复默认值'),
+        variant: 'warning',
+      });
+    }
+  }, [toast, t]);
 
   const toggleSetting = (id: string) => {
     setPrefs((prev) => ({
@@ -79,8 +95,11 @@ export default function NotificationSettingsPage() {
   const handleSave = () => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+      // The dispatcher now reads these preferences and honours quiet hours.
+      configureNotificationSettings();
       toast({ description: t('settings.notifications.saved', 'Notification settings saved'), variant: 'success' });
-    } catch {
+    } catch (error) {
+      console.error('[NotificationSettings] Save failed:', error);
       toast({ description: t('settings.notifications.saveError', 'Could not save notification settings'), variant: 'error' });
     }
   };
@@ -101,9 +120,9 @@ export default function NotificationSettingsPage() {
             <div key={setting.id} className="p-4 flex items-center justify-between">
               <div className="flex-1 mr-4">
                 <p className="font-medium text-gray-800 dark:text-white text-sm">{setting.label}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">{setting.description}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-300">{setting.description}</p>
               </div>
-              <Button
+              <Button variant="ghost"
                 onClick={() => toggleSetting(setting.id)}
                 role="switch"
                 aria-checked={setting.enabled}
@@ -126,9 +145,9 @@ export default function NotificationSettingsPage() {
           <div className="flex items-center justify-between mb-4">
             <div>
               <p className="font-medium text-gray-800 dark:text-white">{t('settings.notifications.quietHours', 'Quiet Hours')}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('settings.notifications.quietHoursDesc', 'Pause notifications during specific hours')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-300">{t('settings.notifications.quietHoursDesc', 'Pause notifications during specific hours')}</p>
             </div>
-            <Button
+            <Button variant="ghost"
               onClick={() => setPrefs(prev => ({ ...prev, quietHoursEnabled: !prev.quietHoursEnabled }))}
               role="switch"
               aria-checked={prefs.quietHoursEnabled}
@@ -149,7 +168,7 @@ export default function NotificationSettingsPage() {
               className="flex items-center gap-4"
             >
               <div>
-                <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">From</label>
+                <label className="text-xs text-gray-500 dark:text-gray-300 block mb-1">From</label>
                 <input
                   type="time"
                   value={prefs.quietStart}
@@ -158,7 +177,7 @@ export default function NotificationSettingsPage() {
                 />
               </div>
               <div>
-                <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">To</label>
+                <label className="text-xs text-gray-500 dark:text-gray-300 block mb-1">To</label>
                 <input
                   type="time"
                   value={prefs.quietEnd}
@@ -171,7 +190,7 @@ export default function NotificationSettingsPage() {
         </div>
 
         {/* Save */}
-        <Button size="lg" fullWidth className="rounded-xl" onClick={handleSave}>
+        <Button variant="ghost" size="lg" fullWidth className="rounded-xl" onClick={handleSave}>
           {t('settings.notifications.save', 'Save Changes')}
         </Button>
       </PageContainer>

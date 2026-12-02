@@ -7,10 +7,12 @@ import { MailCheck } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import { AuthLayout } from '../../components/auth/AuthLayout';
 import { authService } from '../../services/auth/authService';
+import { useToast } from '../../components/ui/useToast';
 
 export function VerifyEmailPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [code, setCode] = useState(['', '', '', '', '', '']);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -41,8 +43,11 @@ export function VerifyEmailPage() {
       const success = await authService.verifyEmail(otpCode);
       if (success) navigate('/profile');
       else setError(t('auth.verify.invalid', 'Invalid verification code'));
-    } catch {
-      setError(t('auth.verify.error', 'Verification failed. Please try again.'));
+    } catch (err) {
+      const message = err instanceof Error ? err.message : (err as { message?: string })?.message;
+      const text = message || t('auth.verify.error', 'Verification failed. Please try again.');
+      setError(text);
+      toast({ description: text, variant: 'error' });
     } finally {
       setIsLoading(false);
     }
@@ -67,6 +72,19 @@ export function VerifyEmailPage() {
     setCanResend(false);
     setCode(['', '', '', '', '', '']);
     inputRefs.current[0]?.focus();
+    try {
+      await authService.resendVerification();
+      toast({
+        description: t('auth.verify.resentDemo', '已重新生成验证码（本地演示，不会发送真实邮件）'),
+        variant: 'success',
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : (error as { message?: string })?.message;
+      toast({
+        description: message || t('auth.verify.resendError', '重新发送失败，请稍后重试'),
+        variant: 'error',
+      });
+    }
   };
 
   return (
@@ -112,7 +130,11 @@ export function VerifyEmailPage() {
             </p>
           )}
 
-          <div className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-2 text-[11px] text-gray-400 dark:text-gray-500">
+            {t('auth.verify.demoNote', '本地演示：验证码为任意 6 位数字，不会发送真实邮件。')}
+          </p>
+
+          <div className="text-sm text-gray-500 dark:text-gray-300">
             {canResend ? (
               <Button onClick={handleResend} variant="ghost" className="hover:text-indigo-600 dark:hover:text-indigo-300 hover:underline">
                 {t('auth.verify.resend', 'Resend Code')}

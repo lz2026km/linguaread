@@ -920,7 +920,7 @@ const WordFamilyPage: React.FC = () => {
 
         <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
           {CATEGORIES.map((item) => (
-            <Button
+            <Button variant="ghost"
               key={item}
               onClick={() => setCategory(item)}
               className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors ${
@@ -944,7 +944,7 @@ const WordFamilyPage: React.FC = () => {
             const isExpanded = expandedId === root.id;
             return (
               <React.Fragment key={root.id}>
-                <Button
+                <Button variant="outline"
                   onClick={() => toggleRoot(root.id)}
                   className={`text-left bg-white dark:bg-gray-800 rounded-card p-4 border shadow-e1 transition-all ${
                     isExpanded
@@ -984,7 +984,7 @@ const WordFamilyPage: React.FC = () => {
                           {root.root} · {root.meaning}
                         </h3>
                       </div>
-                      <Button
+                      <Button variant="ghost"
                         onClick={() => setExpandedId(null)}
                         aria-label="收起详情"
                         className="p-1.5 rounded-full text-text-muted hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors"

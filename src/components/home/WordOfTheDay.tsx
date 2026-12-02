@@ -68,7 +68,7 @@ const WordOfTheDay: React.FC<WordOfTheDayProps> = ({ words }) => {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         className={`p-5 rounded-card text-center ${
-          darkMode ? 'bg-gray-800' : 'bg-white'
+          darkMode ? 'bg-gray-800' : 'bg-surface'
         } shadow-e1 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}
       >
         <BookOpen className={`w-8 h-8 mx-auto mb-2 ${darkMode ? 'text-gray-600' : 'text-text-muted'}`} />
@@ -152,8 +152,8 @@ const WordOfTheDay: React.FC<WordOfTheDayProps> = ({ words }) => {
                 disabled={alreadyAdded}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                   alreadyAdded
-                    ? 'bg-white/10 text-white/50 cursor-not-allowed'
-                    : 'bg-white text-indigo-600 hover:bg-white/90 active:scale-95'
+                    ? 'bg-white/10 text-white/85 cursor-not-allowed'
+                    : 'bg-surface text-indigo-600 hover:bg-white/90 active:scale-95'
                 }`}
               >
                 <Plus className="w-3.5 h-3.5" />

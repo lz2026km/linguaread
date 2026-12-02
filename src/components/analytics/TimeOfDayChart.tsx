@@ -27,7 +27,7 @@ function getBarColor(minutes: number, maxMinutes: number): string {
   if (ratio > 0.75) return 'var(--chart-green-strong)';
   if (ratio > 0.5) return 'var(--color-success)';
   if (ratio > 0.25) return 'var(--color-success)';
-  return '#86efac';
+  return 'var(--chart-emerald)';
 }
 
 function CustomTooltip({ active, payload }: { active?: boolean; payload?: Array<{ payload: { hour: number; minutes: number } }> }) {

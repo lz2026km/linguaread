@@ -10,6 +10,7 @@ import { listeningLessons } from '../../data/listening/listeningLessons';
 import { readingComprehensions } from '../../data/reading/readingComprehensions';
 import { mockTutors } from '../../data/tutors/mockTutors';
 import { getAllVocabulary } from '../../data/vocabulary';
+import { lazyImport } from '../../utils/dedupe';
 
 export interface CorpusEntry {
   id: string;
@@ -20,7 +21,7 @@ export interface CorpusEntry {
   level: string;
   category: string;
   tags: string[];
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
 }
 
 const CACHE_KEY = 'linguaread_corpus_cache';
@@ -284,6 +285,34 @@ export function buildCorpus(): CorpusEntry[] {
   persistCache(cachedCorpus);
 
   return cachedCorpus;
+}
+
+/**
+ * Memoized async accessor for callers that can await (e.g. the command
+ * palette). The synchronous `buildCorpus()` API is intentionally preserved for
+ * the many existing sync consumers; this helper shares a single in-flight
+ * module load and is safe to call repeatedly.
+ */
+const loadCorpusModules = lazyImport(async () => {
+  await Promise.all([
+    import('../../data/articles'),
+    import('../../data/grammar'),
+    import('../../data/quiz'),
+    import('../../data/exams'),
+    import('../../data/idioms'),
+    import('../../data/dailyQuotes'),
+    import('../../data/courses'),
+    import('../../data/blog/posts'),
+    import('../../data/listening/listeningLessons'),
+    import('../../data/reading/readingComprehensions'),
+    import('../../data/tutors/mockTutors'),
+    import('../../data/vocabulary'),
+  ]);
+});
+
+export async function buildCorpusAsync(): Promise<CorpusEntry[]> {
+  await loadCorpusModules();
+  return buildCorpus();
 }
 
 export function invalidateCorpusCache(): void {

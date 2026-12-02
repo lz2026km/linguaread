@@ -1,4 +1,5 @@
-﻿import {
+﻿import React from 'react';
+import {
   HomePage,
   LandingPage,
   ArticlesListPage,
@@ -8,6 +9,8 @@
   CourseReaderPage,
   GrammarPage,
   QuizPage,
+  ExercisesPage,
+  PlansPage,
   SettingsPage,
   VocabularyPage,
   NewWordsPage,
@@ -109,10 +112,11 @@
   StoryPlayerPage,
   InfrastructurePage,
 } from './LazyPage';
+import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 
 export interface RouteConfig {
   path: string;
-  element: React.LazyExoticComponent<React.ComponentType<unknown>>;
+  element: React.ElementType;
   label: string;
   labelZh: string;
   icon: string;
@@ -120,6 +124,22 @@ export interface RouteConfig {
   showInSidebar?: boolean;
   showInBottomNav?: boolean;
 }
+
+/**
+ * Wrap a lazy page with the auth/subscription gate. Keeping the wrapper in the
+ * route config means App renders protected pages without extra wiring.
+ */
+const protect = (
+  Page: React.ElementType,
+  requiredTier?: 'free' | 'plus' | 'pro' | 'max',
+): React.FC => {
+  const Protected: React.FC = () => React.createElement(ProtectedRoute, {
+    requiredTier,
+    children: React.createElement(Page),
+  });
+  Protected.displayName = `Protected(${requiredTier ?? 'auth'})`;
+  return Protected;
+};
 
 export const routes: RouteConfig[] = [
   { path: '/', element: HomePage, label: 'Home', labelZh: '首页', icon: 'home', showInBottomNav: true, showInSidebar: true },
@@ -131,6 +151,8 @@ export const routes: RouteConfig[] = [
   { path: '/courses/:courseId/units/:unitId', element: CourseReaderPage, label: 'Course Reader', labelZh: '课程阅读', icon: 'book-open' },
   { path: '/grammar', element: GrammarPage, label: 'Grammar', labelZh: '语法', icon: 'book-marked', showInBottomNav: true, showInSidebar: true },
   { path: '/quiz', element: QuizPage, label: 'Quiz', labelZh: '测试', icon: 'brain', showInBottomNav: true, showInSidebar: true },
+  { path: '/exercises', element: ExercisesPage, label: 'Exercises', labelZh: '互动练习', icon: 'puzzle', showInSidebar: true },
+  { path: '/plans', element: PlansPage, label: 'Plans', labelZh: '方案对比', icon: 'credit-card', showInSidebar: true },
   { path: '/exam-papers', element: ExamPapersPage, label: 'Exams', labelZh: '考试中心', icon: 'clipboard-list', showInSidebar: true },
   { path: '/exams', element: ExamsPage, label: 'Exams', labelZh: '在线考试', icon: 'clipboard-list' },
   { path: '/vocabulary', element: VocabularyPage, label: 'Vocabulary', labelZh: '词汇', icon: 'bookmark', showInSidebar: true },
@@ -163,7 +185,7 @@ export const routes: RouteConfig[] = [
   // ===== v7.1.21 reading tools =====
   { path: '/reading-tools', element: ReadingToolsPage, label: 'Reading Tools', labelZh: '阅读工具', icon: 'wrench', showInSidebar: true },
   // ===== Restored pages (v7.1.13-3 recovery) =====
-  { path: '/profile', element: ProfilePage, label: 'Profile', labelZh: '个人资料', icon: 'user', showInSidebar: true },
+  { path: '/profile', element: protect(ProfilePage), label: 'Profile', labelZh: '个人资料', icon: 'user', showInSidebar: true },
   { path: '/league', element: LeaguePage, label: 'League', labelZh: '联赛', icon: 'trophy', showInSidebar: true },
   { path: '/calendar', element: CalendarPage, label: 'Calendar', labelZh: '学习日历', icon: 'calendar', showInSidebar: true },
   { path: '/challenges', element: ChallengesPage, label: 'Challenges', labelZh: '挑战', icon: 'flame', showInSidebar: true },
@@ -185,8 +207,8 @@ export const routes: RouteConfig[] = [
   { path: '/bug-report', element: BugReportPage, label: 'Bug Report', labelZh: '问题反馈', icon: 'alert-circle' },
   { path: '/feature-request', element: FeatureRequestPage, label: 'Feature Request', labelZh: '功能建议', icon: 'lightbulb' },
   { path: '/pricing', element: PricingPage, label: 'Pricing', labelZh: '价格方案', icon: 'credit-card', showInSidebar: true },
-  { path: '/subscription', element: SubscriptionPage, label: 'Subscription', labelZh: '订阅管理', icon: 'credit-card' },
-  { path: '/billing', element: BillingPage, label: 'Billing', labelZh: '账单', icon: 'credit-card' },
+  { path: '/subscription', element: protect(SubscriptionPage), label: 'Subscription', labelZh: '订阅管理', icon: 'credit-card' },
+  { path: '/billing', element: protect(BillingPage), label: 'Billing', labelZh: '账单', icon: 'credit-card' },
   { path: '/onboarding', element: OnboardingPage, label: 'Onboarding', labelZh: '新手引导', icon: 'sparkles' },
   { path: '/privacy', element: PrivacyPage, label: 'Privacy', labelZh: '隐私政策', icon: 'shield' },
   { path: '/terms', element: TermsPage, label: 'Terms', labelZh: '服务条款', icon: 'file-text' },
@@ -210,7 +232,7 @@ export const routes: RouteConfig[] = [
   { path: '/referrals', element: ReferralsPage, label: 'Referrals', labelZh: '邀请好友', icon: 'gift', showInSidebar: true },
   { path: '/writing-lab', element: WritingLabPage, label: 'Writing Lab', labelZh: '写作实验室', icon: 'pen-tool', showInSidebar: true },
   // ===== v3.1.8 new pages =====
-  { path: '/data-management', element: DataManagementPage, label: 'Data Management', labelZh: '数据管理', icon: 'database', showInSidebar: true },
+  { path: '/data-management', element: protect(DataManagementPage), label: 'Data Management', labelZh: '数据管理', icon: 'database', showInSidebar: true },
   { path: '/system-status', element: SystemStatusPage, label: 'System Status', labelZh: '系统状态', icon: 'activity', showInSidebar: true },
   // ===== v7.1.20 settings sub-pages =====
   { path: '/settings/account', element: AccountSettingsPage, label: 'Account Settings', labelZh: '账户设置', icon: 'user' },
@@ -227,13 +249,13 @@ export const routes: RouteConfig[] = [
   { path: '/synonyms', element: SynonymsPage, label: 'Synonyms', labelZh: '同义词与反义词', icon: 'book-marked', showInSidebar: true },
   // ===== Feature workstream routes =====
   { path: '/knowledge-graph', element: KnowledgeGraphPage, label: 'Knowledge Graph', labelZh: '知识图谱', icon: 'network', showInSidebar: true },
-  { path: '/saved-searches', element: SavedSearchesPage, label: 'Saved Searches', labelZh: '已保存搜索', icon: 'bookmark' },
+  { path: '/saved-searches', element: protect(SavedSearchesPage), label: 'Saved Searches', labelZh: '已保存搜索', icon: 'bookmark' },
   { path: '/experiments', element: ExperimentAdminPage, label: 'Experiments', labelZh: '实验管理', icon: 'flask-conical' },
   { path: '/offline-reader', element: OfflineReaderPage, label: 'Offline Reader', labelZh: '离线阅读', icon: 'book-open' },
   { path: '/writing-workbench', element: WritingWorkbenchPage, label: 'Writing Workbench', labelZh: '写作工作台', icon: 'pen-tool' },
   { path: '/speech-lab', element: SpeechLabPage, label: 'Speech Lab', labelZh: '语音实验室', icon: 'mic' },
   { path: '/changelog', element: ChangelogPage, label: 'Changelog', labelZh: '更新日志', icon: 'tag' },
-  { path: '/notifications', element: NotificationCenterPage, label: 'Notifications', labelZh: '通知中心', icon: 'bell' },
+  { path: '/notifications', element: protect(NotificationCenterPage), label: 'Notifications', labelZh: '通知中心', icon: 'bell' },
   { path: '/notification-settings', element: NotificationSettingsPage, label: 'Notification Settings', labelZh: '通知设置', icon: 'bell' },
   { path: '/oral-practice', element: OralPracticePage, label: 'Oral Practice', labelZh: '口语情景', icon: 'message-circle', showInSidebar: true },
   { path: '/ai-settings', element: AISettingsPage, label: 'AI Settings', labelZh: 'AI 设置', icon: 'settings' },

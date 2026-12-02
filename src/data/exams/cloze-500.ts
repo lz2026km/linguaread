@@ -1,3 +1,5 @@
+import { dedupeClozeTests } from './generatorDedupe';
+
 export interface ClozeTest500 {
   id: string;
   text: string;
@@ -285,10 +287,10 @@ const _buildGroup = (startId: number, count: number): ClozeTest500[] => {
   return result;
 };
 
-export const _allCloze: ClozeTest500[] = [
+export const _allCloze: ClozeTest500[] = dedupeClozeTests([
   ...clozeTests500,
   ..._buildGroup(601, 400),
-];
+]);
 
 export function getAllClozeTests500(): ClozeTest500[] {
   return _allCloze;

@@ -1,8 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BookOpen, Clock, ChevronRight } from 'lucide-react';
+import { BookOpen, Clock, ChevronRight, Check } from 'lucide-react';
 import { Article } from '../../types';
+import { getCategoryIcon } from './categoryIcons';
 
 interface ArticleListCardProps {
   article: Article;
@@ -26,24 +27,6 @@ const getLevelBadgeColor = (level: string): string => {
   }
 };
 
-const getCategoryEmoji = (category: string): string => {
-  const map: Record<string, string> = {
-    literature: '📖',
-    news: '📰',
-    science: '🔬',
-    essay: '✍️',
-    technology: '💻',
-    environment: '🌍',
-    culture: '🎭',
-    education: '🎓',
-    economy: '💰',
-    society: '👥',
-    history: '📜',
-    health: '🏥',
-  };
-  return map[category] || '📄';
-};
-
 export default function ArticleListCard({
   article,
   progress = 0,
@@ -52,6 +35,7 @@ export default function ArticleListCard({
 }: ArticleListCardProps) {
   const navigate = useNavigate();
   const readingTime = Math.ceil(article.wordCount / 200);
+  const CategoryIcon = getCategoryIcon(article.category);
 
   const handleClick = () => {
     if (onClick) {
@@ -69,12 +53,10 @@ export default function ArticleListCard({
     >
       {/* Thumbnail */}
       <div className="flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-gradient-to-br from-indigo-100 to-violet-100 dark:from-indigo-900/30 dark:to-violet-900/30 flex items-center justify-center text-lg sm:text-xl relative">
-        {getCategoryEmoji(article.category)}
+        <CategoryIcon className="w-6 h-6 text-indigo-500 dark:text-indigo-300" />
         {isRead && (
           <span className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
-            <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
+            <Check className="w-2.5 h-2.5 text-white" />
           </span>
         )}
       </div>

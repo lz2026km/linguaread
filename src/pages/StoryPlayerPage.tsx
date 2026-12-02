@@ -1,3 +1,6 @@
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 import React, { useEffect, useState } from 'react';
 import { BookMarked, RotateCcw, Sparkles } from 'lucide-react';
 import Header from '../components/Header';
@@ -51,19 +54,13 @@ const StoryPlayerPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-950 pb-20">
       <Header showBack title="故事播放器" />
-      <div className="pt-20 px-3 sm:px-4 max-w-3xl mx-auto space-y-5">
-        <div className="flex items-center gap-3">
-          <BookMarked className="w-7 h-7 text-indigo-600" />
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">互动故事</h1>
-            <p className="text-sm text-gray-500">{stories.length} 个故事 · 分支剧情与状态追踪</p>
-          </div>
-        </div>
+      <PageContainer width="default" className="space-y-5">
+        <PageHeader title="互动故事" subtitle={`${stories.length} 个故事 · 分支剧情与状态追踪`} icon={<BookMarked className="w-5 h-5 text-indigo-600" />} />
 
         {!story && (
           <div className="grid sm:grid-cols-2 gap-3">
             {stories.map(item => (
-              <button key={item.id} onClick={() => start(item.id)}
+              <Button variant="outline" size="sm" key={item.id} onClick={() => start(item.id)}
                 className="text-left bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 hover:border-indigo-300">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-semibold text-gray-800 dark:text-white">{item.titleZh}</h2>
@@ -73,7 +70,7 @@ const StoryPlayerPage: React.FC = () => {
                 </div>
                 <p className="text-xs text-gray-500 mt-1">{item.title}</p>
                 <p className="text-xs text-gray-600 dark:text-gray-300 mt-2 line-clamp-2">{item.descriptionZh}</p>
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -82,10 +79,10 @@ const StoryPlayerPage: React.FC = () => {
           <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h2 className="text-xl font-bold text-gray-900 dark:text-white">{story.titleZh}</h2>
-              <button onClick={() => { resetStory(); setStory(null); setNode(null); setState(null); }}
+              <Button variant="soft" size="sm" onClick={() => { resetStory(); setStory(null); setNode(null); setState(null); }}
                 className="flex items-center gap-1 text-xs text-gray-500 hover:text-indigo-600">
                 <RotateCcw className="w-3.5 h-3.5" />重新开始
-              </button>
+              </Button>
             </div>
             <p className="text-sm text-gray-500 mt-1">{story.descriptionZh}</p>
 
@@ -114,17 +111,17 @@ const StoryPlayerPage: React.FC = () => {
             ) : (
               <div className="mt-4 space-y-2">
                 {node.choices.map(choice => (
-                  <button key={choice.id} onClick={() => choose(choice.id)}
+                  <Button variant="outline" size="sm" key={choice.id} onClick={() => choose(choice.id)}
                     className="w-full text-left rounded-xl border border-gray-200 dark:border-gray-600 p-3 text-sm text-gray-800 dark:text-white hover:border-indigo-400">
                     {choice.textZh || choice.text}
                     <span className="block text-xs text-gray-500 mt-0.5">{choice.text}</span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
           </div>
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 };

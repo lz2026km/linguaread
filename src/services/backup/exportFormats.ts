@@ -1,3 +1,5 @@
+import { escapeHtml } from '../security/sanitize';
+
 interface VocabularyEntry {
   word: string;
   definition: string;
@@ -119,18 +121,20 @@ export function exportToPDF(
       (w, i) => `
       <tr>
         <td style="padding:8px;border-bottom:1px solid #eee">${i + 1}</td>
-        <td style="padding:8px;border-bottom:1px solid #eee;font-weight:600">${w.word}</td>
-        <td style="padding:8px;border-bottom:1px solid #eee">${w.definition}</td>
-        <td style="padding:8px;border-bottom:1px solid #eee">${w.partOfSpeech || ''}</td>
+        <td style="padding:8px;border-bottom:1px solid #eee;font-weight:600">${escapeHtml(w.word)}</td>
+        <td style="padding:8px;border-bottom:1px solid #eee">${escapeHtml(w.definition)}</td>
+        <td style="padding:8px;border-bottom:1px solid #eee">${escapeHtml(w.partOfSpeech || '')}</td>
       </tr>`
     )
     .join('');
+
+  const safeTitle = escapeHtml(title);
 
   const html = `
     <!DOCTYPE html>
     <html>
     <head>
-      <title>${title}</title>
+      <title>${safeTitle}</title>
       <style>
         body { font-family: Arial, sans-serif; padding: 40px; }
         h1 { font-size: 24px; margin-bottom: 20px; }
@@ -140,8 +144,8 @@ export function exportToPDF(
       </style>
     </head>
     <body>
-      <h1>${title}</h1>
-      <p>Exported from LinguaRead on ${new Date().toLocaleDateString()}</p>
+      <h1>${safeTitle}</h1>
+      <p>Exported from LinguaRead on ${escapeHtml(new Date().toLocaleDateString())}</p>
       <p>Total words: ${words.length}</p>
       <table>
         <thead>

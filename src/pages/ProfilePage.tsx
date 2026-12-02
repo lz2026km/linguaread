@@ -1,3 +1,6 @@
+import PageHeader from '../components/ui/PageHeader';
+import PageContainer from '../components/ui/PageContainer';
+import Button from '../components/ui/Button';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -141,8 +144,9 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-6 pt-20 space-y-8">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header showBack title="个人资料" />
+      <PageContainer width="default" className="p-6 space-y-8">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -169,11 +173,11 @@ export function ProfilePage() {
             ) : (
               <>
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{displayName}</h1>
-                <p className="text-gray-500 dark:text-gray-400">{user?.email || '本地学习者'}</p>
+                <p className="text-gray-500 dark:text-gray-300">{user?.email || '本地学习者'}</p>
                 {displayBio && <p className="mt-1 text-gray-600 dark:text-gray-300">{displayBio}</p>}
-                <button onClick={() => setIsEditing(true)} className="mt-2 text-sm text-indigo-600 hover:underline">
+                <Button variant="soft" size="sm" onClick={() => setIsEditing(true)} className="mt-2 text-sm text-indigo-600 hover:underline">
                   {t('profile.editProfile', 'Edit Profile')}
-                </button>
+                </Button>
               </>
             )}
           </div>
@@ -229,7 +233,7 @@ export function ProfilePage() {
                   <div>
                     <div className="text-sm font-medium text-gray-900 dark:text-white">{item.action}</div>
                     {item.detail && <div className="text-xs text-gray-500">{item.detail}</div>}
-                    <div className="text-xs text-gray-400">{item.date}</div>
+                    <div className="text-xs text-gray-600 dark:text-gray-300">{item.date}</div>
                   </div>
                 </div>
               ))}
@@ -237,6 +241,7 @@ export function ProfilePage() {
           )}
         </motion.div>
       </div>
+      </PageContainer>
     </div>
   );
 }

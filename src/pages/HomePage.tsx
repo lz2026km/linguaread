@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
 import UpNextRecommendations from '../components/home/UpNextRecommendations';
+import HomeDashboardWidgets from '../components/home/HomeDashboardWidgets';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
@@ -19,10 +20,12 @@ import { getCountryOfTheDay, Country } from '../data/countries';
 import { useApp } from '../context/useApp';
 import { getReadingTime, formatReadingTime, getCourseOverallProgress, checkIn, isCheckedIn, getMonthlyCheckInCount, getYearlyCheckInCount, getCheckInDatesByMonth } from '../utils/storage';
 import { addXp } from '../services/gamification/xp';
+import { useToast } from '../components/ui/useToast';
 
 const HomePage: React.FC = () => {
   const { selectedLevel, setSelectedLevel, favorites, darkMode } = useApp();
   const { t } = useTranslation();
+  const { toast } = useToast();
   const [totalReadingTime, setTotalReadingTime] = useState(0);
 
   // 打卡相关状态
@@ -53,8 +56,9 @@ const HomePage: React.FC = () => {
       setTodayCheckedIn(true);
       try {
         addXp('checkIn');
-      } catch {
-        // 经验服务不可用时忽略
+      } catch (error) {
+        console.error('[HomePage] Could not award check-in XP:', error);
+        toast({ description: t('home.xpFailed', '打卡成功，但经验值记录失败，请稍后重试'), variant: 'warning' });
       }
       setTimeout(() => {
         setCheckInSuccess(false);
@@ -79,13 +83,15 @@ const HomePage: React.FC = () => {
 
   // 背景色
   const bgClass = darkMode ? 'bg-gradient-to-b from-gray-900 to-gray-800' : 'bg-gradient-to-b from-indigo-50/50 to-white';
-  const cardBgClass = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100';
+  const cardBgClass = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100';
   const textPrimaryClass = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondaryClass = darkMode ? 'text-gray-400' : 'text-gray-500';
+  const textSecondaryClass = darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500';
 
   return (
     <div className={`min-h-screen ${bgClass}`}>
       <Header />
+
+      <HomeDashboardWidgets />
 
       <PageContainer width="wide">
         <PageHeader
@@ -104,7 +110,7 @@ const HomePage: React.FC = () => {
           <div className="flex flex-col xl:flex-row xl:items-center gap-6 xl:gap-10">
             <div className="flex-1 min-w-0">
               <h2 className="text-xl xl:text-2xl font-bold mb-1.5 text-white">{t('home.heroTitle', '每天进步一点点')}</h2>
-              <p className="text-white/70 text-sm xl:text-base mb-5">{t('home.heroSubtitle', '与全球学习者一起，开启双语阅读之旅')}</p>
+              <p className="text-white/85 text-sm xl:text-base mb-5">{t('home.heroSubtitle', '与全球学习者一起，开启双语阅读之旅')}</p>
               <div className="flex flex-wrap gap-2">
                 {LEVELS.map((level) => (
                   <Button
@@ -129,16 +135,16 @@ const HomePage: React.FC = () => {
             <div className="xl:w-[400px] flex-shrink-0 bg-white/10 backdrop-blur rounded-xl p-4 border border-white/15">
               <div className="flex items-center gap-2 mb-2">
                 <Sparkles className="w-4 h-4 text-yellow-300" />
-                <span className="text-xs font-medium text-white/80">{t('home.dailyQuote', '每日谚语')}</span>
+                <span className="text-xs font-medium text-white/85">{t('home.dailyQuote', '每日谚语')}</span>
               </div>
               <p className="text-sm italic mb-1 leading-relaxed">"{todayQuote.text}"</p>
-              <p className="text-xs text-white/60 text-right">— {todayQuote.author}</p>
+              <p className="text-xs text-white/85 text-right">— {todayQuote.author}</p>
               <div className="border-t border-white/15 mt-2 pt-2">
                 <p className="text-xs mb-0.5">
                   <Pin className="inline w-3.5 h-3.5 text-yellow-300 mr-1" aria-hidden="true" />
                   <span className="font-medium">{t('home.idiom', '习语：')}</span>{todayIdiom.phrase}
                 </p>
-                <p className="text-xs text-white/60">{todayIdiom.meaning}</p>
+                <p className="text-xs text-white/85">{todayIdiom.meaning}</p>
               </div>
             </div>
           </div>
@@ -200,7 +206,7 @@ const HomePage: React.FC = () => {
             </span>
             <span className="min-w-0 text-left">
               <span className="block text-lg font-bold truncate">{todayCheckedIn ? t('home.checkedIn', '已打卡') : t('home.checkIn', '打卡')}</span>
-              <span className="block text-xs text-white/70">{todayCheckedIn ? t('home.tomorrow', '明天继续加油') : t('home.checkInXp', '立即打卡 +10 XP')}</span>
+              <span className="block text-xs text-white/85">{todayCheckedIn ? t('home.tomorrow', '明天继续加油') : t('home.checkInXp', '立即打卡 +10 XP')}</span>
             </span>
           </Button>
         </motion.section>
@@ -216,9 +222,9 @@ const HomePage: React.FC = () => {
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="text-sm xl:text-base font-bold">AI助手</h3>
-              <p className="text-white/70 text-xs hidden xl:block">英语问题智能解答</p>
+              <p className="text-white/85 text-xs hidden xl:block">英语问题智能解答</p>
             </div>
-            <ArrowRight className="w-4 h-4 text-white/60 hidden xl:block flex-shrink-0" />
+            <ArrowRight className="w-4 h-4 text-white/85 hidden xl:block flex-shrink-0" />
           </Link>
           <Link
             to="/word-game"
@@ -229,9 +235,9 @@ const HomePage: React.FC = () => {
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="text-sm xl:text-base font-bold">单词游戏</h3>
-              <p className="text-white/70 text-xs hidden xl:block">通过游戏轻松记单词</p>
+              <p className="text-white/85 text-xs hidden xl:block">通过游戏轻松记单词</p>
             </div>
-            <ArrowRight className="w-4 h-4 text-white/60 hidden xl:block flex-shrink-0" />
+            <ArrowRight className="w-4 h-4 text-white/85 hidden xl:block flex-shrink-0" />
           </Link>
           <Link
             to="/video-learning"
@@ -242,9 +248,9 @@ const HomePage: React.FC = () => {
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="text-sm xl:text-base font-bold">视频学习</h3>
-              <p className="text-white/70 text-xs hidden xl:block">看视频学地道英语</p>
+              <p className="text-white/85 text-xs hidden xl:block">看视频学地道英语</p>
             </div>
-            <ArrowRight className="w-4 h-4 text-white/60 hidden xl:block flex-shrink-0" />
+            <ArrowRight className="w-4 h-4 text-white/85 hidden xl:block flex-shrink-0" />
           </Link>
           <Link
             to="/learning-methods"
@@ -255,9 +261,9 @@ const HomePage: React.FC = () => {
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="text-sm xl:text-base font-bold">学习方法</h3>
-              <p className="text-white/70 text-xs hidden xl:block">掌握高效学习技巧</p>
+              <p className="text-white/85 text-xs hidden xl:block">掌握高效学习技巧</p>
             </div>
-            <ArrowRight className="w-4 h-4 text-white/60 hidden xl:block flex-shrink-0" />
+            <ArrowRight className="w-4 h-4 text-white/85 hidden xl:block flex-shrink-0" />
           </Link>
         </section>
 
@@ -291,7 +297,7 @@ const HomePage: React.FC = () => {
                     }`}>
                       <item.icon className="w-4 h-4" />
                     </div>
-                    <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">{t('home.step', '第')}{item.step}{t('home.stepUnit', '步')}</span>
+                    <span className="text-xs font-semibold text-gray-500 dark:text-gray-300">{t('home.step', '第')}{item.step}{t('home.stepUnit', '步')}</span>
                   </div>
                   <div className="min-w-0">
                     <p className={`text-sm font-medium ${textPrimaryClass} truncate`}>{item.label}</p>
@@ -312,10 +318,10 @@ const HomePage: React.FC = () => {
                   <span className="text-3xl">{countryOfTheDay.flag}</span>
                   <div>
                     <h3 className="text-base font-bold">{countryOfTheDay.name}</h3>
-                    <p className="text-white/70 text-sm">{countryOfTheDay.nameZh}</p>
+                    <p className="text-white/85 text-sm">{countryOfTheDay.nameZh}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4 mt-2 text-xs text-white/60">
+                <div className="flex items-center gap-4 mt-2 text-xs text-white/85">
                   <span>首都: {countryOfTheDay.capital}</span>
                   <span>语言: {countryOfTheDay.language}</span>
                 </div>
@@ -327,7 +333,7 @@ const HomePage: React.FC = () => {
                   </span>
                   <span className={`text-xs ${textSecondaryClass}`}>每日更新</span>
                 </div>
-                <p className={`text-sm leading-relaxed font-serif ${darkMode ? 'text-gray-300' : 'text-gray-600'} line-clamp-6`}>
+                <p className={`text-sm leading-relaxed font-serif ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'} line-clamp-6`}>
                   {countryOfTheDay.introduction}
                 </p>
               </div>
@@ -348,7 +354,7 @@ const HomePage: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-base xl:text-lg font-bold text-white">英语官方课程</h3>
-                  <p className="text-white/70 text-xs xl:text-sm">官方教材，同步学习 · 共 {courses.length} 门课程</p>
+                  <p className="text-white/85 text-xs xl:text-sm">官方教材，同步学习 · 共 {courses.length} 门课程</p>
                 </div>
               </div>
               <ArrowRight className="w-5 h-5 text-white flex-shrink-0" />
@@ -389,7 +395,7 @@ const HomePage: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-lg font-bold">考前冲刺</h3>
-                <p className="text-white/70 text-sm">快速进入考试准备模式</p>
+                <p className="text-white/85 text-sm">快速进入考试准备模式</p>
               </div>
             </div>
             <div className="flex items-center justify-between">
@@ -459,7 +465,7 @@ const HomePage: React.FC = () => {
                 >
                   <item.icon className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
                   <div className="text-sm font-medium">{item.label}</div>
-                  <div className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{item.count}篇</div>
+                  <div className={`text-xs ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>{item.count}篇</div>
                 </Link>
               ))}
             </div>
@@ -477,7 +483,7 @@ const HomePage: React.FC = () => {
                 '大声朗读有助于记忆，发音也更标准',
                 '用英语写日记，哪怕只有几句话',
               ].map((tip, i) => (
-                <div key={i} className={`flex items-start gap-2 text-xs xl:text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                <div key={i} className={`flex items-start gap-2 text-xs xl:text-sm ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'}`}>
                   <Pin className="w-3.5 h-3.5 text-amber-500 mt-0.5 flex-shrink-0" aria-hidden="true" />
                   <span>{tip}</span>
                 </div>
@@ -501,7 +507,7 @@ const HomePage: React.FC = () => {
       {/* 打卡弹窗 */}
       {showCheckIn && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className={`${darkMode ? 'bg-gray-800' : 'bg-white'} rounded-2xl w-full max-w-sm overflow-hidden`}>
+          <div className={`${darkMode ? 'bg-gray-800' : 'bg-surface'} rounded-2xl w-full max-w-sm overflow-hidden`}>
             {/* 打卡成功提示 */}
             {checkInSuccess && (
               <div className="absolute inset-0 z-10 bg-white/95 dark:bg-gray-800/95 flex items-center justify-center">
@@ -521,7 +527,7 @@ const HomePage: React.FC = () => {
                 onClick={() => setShowCheckIn(false)}
                 variant="ghost"
                 size="sm"
-                className="!px-1.5 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                className="!px-1.5 text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-200"
                 aria-label={t('common.close', '关闭')}
               >
                 <X className="w-5 h-5" />
@@ -596,7 +602,7 @@ const HomePage: React.FC = () => {
               {/* 日历 */}
               <div className="grid grid-cols-7 gap-1 text-center">
                 {['日', '一', '二', '三', '四', '五', '六'].map((day, index) => (
-                  <div key={index} className={`text-xs py-1 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                  <div key={index} className={`text-xs py-1 ${darkMode ? 'text-gray-500' : 'text-gray-600 dark:text-gray-300'}`}>
                     {day}
                   </div>
                 ))}
@@ -617,7 +623,7 @@ const HomePage: React.FC = () => {
                           ? 'bg-green-500 text-white'
                           : isToday
                           ? darkMode ? 'bg-indigo-900 text-indigo-300' : 'bg-indigo-100 text-indigo-600'
-                          : darkMode ? 'text-gray-300' : 'text-gray-600'
+                          : darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'
                       }`}
                     >
                       {day}

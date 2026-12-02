@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Server, Activity, RefreshCw, Database, ShieldCheck, DownloadCloud } from 'lucide-react';
+import { Server, Activity, RefreshCw, ShieldCheck, DownloadCloud } from 'lucide-react';
 import Header from '../components/Header';
 import { createClient } from '../services/api/client';
 import { initWebVitals, getVitalsSummary, getAllMetrics } from '../services/perf/webVitals';
@@ -114,15 +114,23 @@ const InfrastructurePage: React.FC = () => {
             <RefreshCw className="w-4 h-4 text-violet-500" />PWA 与离线同步
           </h2>
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => void checkForUpdates().then(has => append(has ? '发现新版本，可应用更新' : '已是最新版本'))}
+            <button onClick={() => void checkForUpdates()
+              .then(has => append(has ? '发现新版本，可应用更新' : '已是最新版本'))
+              .catch(err => append(`检查更新失败：${String(err)}`))}
               className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs">检查更新</button>
             <button onClick={() => { applyUpdate(); append('已请求应用更新'); }}
               className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs">应用更新</button>
-            <button onClick={() => void subscribePush().then(sub => append(sub ? '推送订阅成功' : '推送未授权'))}
+            <button onClick={() => void subscribePush()
+              .then(sub => append(sub ? '推送订阅成功' : '推送未授权'))
+              .catch(err => append(`推送订阅失败：${String(err)}`))}
               className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs">订阅推送</button>
-            <button onClick={() => void unsubscribePush().then(() => append('已取消推送订阅'))}
+            <button onClick={() => void unsubscribePush()
+              .then(() => append('已取消推送订阅'))
+              .catch(err => append(`取消推送订阅失败：${String(err)}`))}
               className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs">取消推送</button>
-            <button onClick={() => void forceSyncNow().then(() => { refreshSync(); append('已强制执行同步'); })}
+            <button onClick={() => void forceSyncNow()
+              .then(() => { refreshSync(); append('已强制执行同步'); })
+              .catch(err => append(`同步失败：${String(err)}`))}
               className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs">立即同步</button>
           </div>
           <div className="mt-2 space-y-1">
@@ -143,7 +151,9 @@ const InfrastructurePage: React.FC = () => {
             <DownloadCloud className="w-4 h-4 text-amber-500" />备份与数据导出
           </h2>
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => void createBackup().then(b => { setBackups(listBackups()); append(b ? `备份已创建：${b.id}` : '备份失败'); })}
+            <button onClick={() => void createBackup()
+              .then(b => { setBackups(listBackups()); append(b ? `备份已创建：${b.id}` : '备份失败'); })
+              .catch(err => append(`备份失败：${String(err)}`))}
               className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs">创建云备份</button>
             <button onClick={() => download('linguaread-full.json', createExportBlob(exportAllData()))}
               className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs">导出全部 JSON</button>
@@ -164,7 +174,9 @@ const InfrastructurePage: React.FC = () => {
             {backups.length === 0 ? <p className="text-xs text-gray-500">暂无备份</p> : backups.map(backup => (
               <div key={backup.id} className="flex items-center justify-between rounded-lg bg-gray-50 dark:bg-gray-700/50 p-2 text-xs">
                 <span className="truncate">{backup.id} · {new Date(backup.timestamp).toLocaleString()}</span>
-                <button onClick={() => void restoreBackup(backup.id).then(ok => append(ok ? '备份已恢复' : '恢复失败'))}
+                <button onClick={() => void restoreBackup(backup.id)
+                  .then(ok => append(ok ? '备份已恢复' : '恢复失败'))
+                  .catch(err => append(`恢复失败：${String(err)}`))}
                   className="text-indigo-600">恢复</button>
               </div>
             ))}

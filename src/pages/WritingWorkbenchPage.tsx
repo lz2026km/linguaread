@@ -1,4 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import React, { useEffect, useMemo, useState } from 'react';
 import { PenLine, FileText, Layers, GitCompare } from 'lucide-react';
 import Header from '../components/Header';
 import Editor from '../components/writing/Editor';
@@ -10,13 +13,50 @@ import {
   scoreWriting,
 } from '../services/ai/writingRubric';
 import { writingTasks200 } from '../data/exams/writing-tasks-200';
+import { useToast } from '../components/ui/useToast';
+
+const DRAFTS_KEY = 'linguaread_writing_drafts';
+interface SavedDraft { draft: string; revised: string }
+
+function loadDrafts(): Record<string, SavedDraft> {
+  try {
+    const raw = localStorage.getItem(DRAFTS_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, SavedDraft>) : {};
+  } catch (error) {
+    console.error('[WritingWorkbench] Could not load saved drafts:', error);
+    return {};
+  }
+}
 
 const WritingWorkbenchPage: React.FC = () => {
+  const { toast } = useToast();
   const [taskIndex, setTaskIndex] = useState(0);
-  const [draft, setDraft] = useState('');
-  const [revised, setRevised] = useState('');
+  const [drafts, setDrafts] = useState<Record<string, SavedDraft>>(loadDrafts);
   const [showCompare, setShowCompare] = useState(false);
+  const saved = drafts[String(taskIndex)] ?? { draft: '', revised: '' };
+  const draft = saved.draft;
+  const revised = saved.revised;
   const task = writingTasks200[taskIndex];
+
+  // Autosave drafts (initial draft, revision and task selection) so switching
+  // tasks or reloading never silently discards writing.
+  useEffect(() => {
+    try {
+      localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts));
+    } catch (error) {
+      console.error('[WritingWorkbench] Autosave failed:', error);
+      toast({ description: '草稿自动保存失败，请检查浏览器存储权限', variant: 'warning' });
+    }
+  }, [drafts, toast]);
+
+  const setDraft = (value: string) => setDrafts((prev) => ({
+    ...prev,
+    [String(taskIndex)]: { ...(prev[String(taskIndex)] ?? { draft: '', revised: '' }), draft: value },
+  }));
+  const setRevised = (value: string) => setDrafts((prev) => ({
+    ...prev,
+    [String(taskIndex)]: { ...(prev[String(taskIndex)] ?? { draft: '', revised: '' }), revised: value },
+  }));
 
   const issues = useMemo(() => checkGrammar(draft).issues, [draft]);
   const levels = useMemo(() => getRubricLevels(), []);
@@ -29,34 +69,28 @@ const WritingWorkbenchPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
       <Header showBack title="写作工作台" />
-      <div className="pt-20 px-3 sm:px-4 max-w-5xl mx-auto space-y-5">
-        <div className="flex items-center gap-3">
-          <PenLine className="w-7 h-7 text-indigo-600" />
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">写作工作台</h1>
-            <p className="text-sm text-gray-500">题库 · 编辑器 · 语法检查 · 评分量规 · 草稿对比</p>
-          </div>
-        </div>
+      <PageContainer width="wide" className="space-y-5">
+        <PageHeader title="写作工作台" subtitle="题库 · 编辑器 · 语法检查 · 评分量规 · 草稿对比" icon={<PenLine className="w-5 h-5 text-indigo-600" />} />
 
         {/* 题库 */}
         <section className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <h2 className="flex items-center gap-2 font-semibold text-gray-800 dark:text-white">
               <FileText className="w-4 h-4 text-indigo-500" />写作任务
-              <span className="text-xs font-normal text-gray-400">共 {writingTasks200.length} 题</span>
+              <span className="text-xs font-normal text-gray-600 dark:text-gray-300">共 {writingTasks200.length} 题</span>
             </h2>
             <div className="flex gap-2">
-              <button onClick={() => setTaskIndex(i => Math.max(0, i - 1))}
-                className="px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs">上一题</button>
-              <button onClick={() => setTaskIndex(i => Math.min(writingTasks200.length - 1, i + 1))}
-                className="px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs">下一题</button>
+              <Button variant="ghost" size="sm" onClick={() => setTaskIndex(i => Math.max(0, i - 1))}
+                className="px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs">上一题</Button>
+              <Button variant="ghost" size="sm" onClick={() => setTaskIndex(i => Math.min(writingTasks200.length - 1, i + 1))}
+                className="px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs">下一题</Button>
             </div>
           </div>
           {task && (
             <div className="mt-3">
               <p className="text-sm font-medium text-gray-800 dark:text-white">{task.promptZh}</p>
               <p className="text-xs text-gray-500 mt-1">{task.prompt}</p>
-              <p className="text-[11px] text-gray-400 mt-1">
+              <p className="text-[11px] text-gray-600 dark:text-gray-300 mt-1">
                 {task.type} · {task.level} · 建议 {task.wordLimit} 词
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -104,10 +138,10 @@ const WritingWorkbenchPage: React.FC = () => {
             <h2 className="flex items-center gap-2 font-semibold text-gray-800 dark:text-white">
               <GitCompare className="w-4 h-4 text-emerald-500" />修订对比
             </h2>
-            <button onClick={() => setShowCompare(v => !v)}
+            <Button variant="ghost" size="sm" onClick={() => setShowCompare(v => !v)}
               className={`px-3 py-1 rounded-lg text-xs ${showCompare ? 'bg-emerald-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}>
               {showCompare ? '收起对比' : '开始对比'}
-            </button>
+            </Button>
           </div>
           {showCompare && (
             <div className="mt-3 space-y-3">
@@ -124,7 +158,7 @@ const WritingWorkbenchPage: React.FC = () => {
             </div>
           )}
         </section>
-      </div>
+      </PageContainer>
     </div>
   );
 };

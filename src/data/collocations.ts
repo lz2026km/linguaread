@@ -2,6 +2,7 @@ import { collocations1500, type CollocationEntry } from './collocations-1500';
 import { collocations3000, type Collocation3000Entry } from './collocations-3000';
 import { megaCollocations, type MegaCollocation } from './mega-collocations';
 import { megaCollocations2, type MegaCollocation2 } from './mega-collocations-2';
+import { improveCollocationDefinition } from './vocabulary/vocabularyQualityFix';
 
 export interface AggregatedCollocation {
   id: string;
@@ -107,7 +108,7 @@ export const allCollocations: AggregatedCollocation[] = (() => {
       byPair.set(key, item);
     }
   }
-  return result.map(backfillDefinitionZh);
+  return result.map(backfillDefinitionZh).map(improveCollocationDefinition);
 })();
 
 export function getCollocationsByCategory(category: string): AggregatedCollocation[] {

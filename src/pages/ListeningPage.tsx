@@ -75,7 +75,7 @@ const ListeningPage: React.FC = () => {
   const bgClass = darkMode ? 'bg-gray-900' : 'bg-gray-50';
   const cardBg = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100';
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondary = darkMode ? 'text-gray-400' : 'text-gray-500';
+  const textSecondary = darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500';
 
   if (activeLesson) {
     return (
@@ -111,6 +111,7 @@ const ListeningPage: React.FC = () => {
           </div>
 
           <AudioPlayer
+            src={activeLesson.audioUrl}
             duration={activeLesson.duration}
             onTimeUpdate={handleTimeUpdate}
             onEnded={handleAudioEnded}
@@ -235,15 +236,15 @@ const ListeningPage: React.FC = () => {
                     }`}>
                       {LISTENING_LEVELS.find(l => l.id === lesson.level)?.nameZh}
                     </span>
-                    <span className="text-xs text-gray-500 dark:text-gray-400">{lesson.categoryZh}</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-300">{lesson.categoryZh}</span>
                   </div>
                   <h3 className={`font-semibold ${textPrimary}`}>{lesson.title}</h3>
                   <p className={`text-sm ${textSecondary}`}>{lesson.titleZh}</p>
                   <div className="flex items-center gap-3 mt-2">
-                    <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                    <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-300">
                       <Clock className="w-3 h-3" /> {Math.floor(lesson.duration / 60)}:{(lesson.duration % 60).toString().padStart(2, '0')}
                     </span>
-                    <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                    <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-300">
                       <BookOpen className="w-3 h-3" /> {lesson.questions.length} {t('listening.questionsUnit', '题')}
                     </span>
                   </div>
@@ -252,7 +253,7 @@ const ListeningPage: React.FC = () => {
                   {completedLessons.has(lesson.id) && (
                     <CheckCircle className="w-5 h-5 text-green-500" />
                   )}
-                  <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                  <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-300" />
                 </div>
               </div>
             </motion.button>

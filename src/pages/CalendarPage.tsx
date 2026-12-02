@@ -7,6 +7,7 @@ import { getCheckInRecords, getQuizHistory, getReadingHistory, safeGet, safeSet 
 import Button from '../components/ui/Button';
 import PageContainer from '../components/ui/PageContainer';
 import { CalendarDays, List } from 'lucide-react';
+import { useToast } from '../components/ui/useToast';
 
 
 const STORAGE_KEY = 'linguaread_calendar_events';
@@ -72,6 +73,7 @@ function loadEvents(): CalendarEvent[] {
 
 export default function CalendarPage() {
   const { t } = useTranslation();
+  const { toast } = useToast();
   const [events, setEvents] = useState<CalendarEvent[]>(loadEvents);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -84,7 +86,23 @@ export default function CalendarPage() {
   const addEvent = () => {
     const title = newEventTitle.trim();
     const date = selectedDate || new Date().toISOString().split('T')[0];
-    if (!title) return;
+    if (!title) {
+      toast({ description: '请输入日程标题', variant: 'warning' });
+      return;
+    }
+    if (title.length > 80) {
+      toast({ description: '日程标题不能超过 80 个字符', variant: 'warning' });
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(date).getTime())) {
+      toast({ description: '日期格式无效', variant: 'warning' });
+      return;
+    }
+    const duplicate = events.some(e => e.date === date && e.title === title && e.type === newEventType);
+    if (duplicate) {
+      toast({ description: '该日期下已存在同名日程', variant: 'warning' });
+      return;
+    }
     const event: CalendarEvent = {
       id: `custom-${Date.now()}`,
       date,

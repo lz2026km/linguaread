@@ -1,7 +1,8 @@
 import React, { useState, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { CheckCircle, XCircle, RotateCcw } from 'lucide-react';
 import Button from '../ui/Button';
+import { shuffleArray } from '../../utils/dedupe';
 
 
 interface MatchPair {
@@ -22,14 +23,11 @@ const MatchPairs: React.FC<MatchPairsProps> = ({
   onComplete,
 }) => {
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
-  const [selectedRight, setSelectedRight] = useState<string | null>(null);
   const [matchedPairs, setMatchedPairs] = useState<Set<string>>(new Set());
   const [wrongPairs, setWrongPairs] = useState<Set<string>>(new Set());
   const [isComplete, setIsComplete] = useState(false);
 
-  const shuffledRight = React.useMemo(() => {
-    return [...pairs].sort(() => Math.random() - 0.5);
-  }, [pairs]);
+  const shuffledRight = React.useMemo(() => shuffleArray(pairs), [pairs]);
 
   const handleLeftClick = (id: string) => {
     if (matchedPairs.has(id)) return;
@@ -53,7 +51,6 @@ const MatchPairs: React.FC<MatchPairsProps> = ({
       newMatched.add(selectedLeft);
       setMatchedPairs(newMatched);
       setSelectedLeft(null);
-      setSelectedRight(null);
 
       if (newMatched.size === pairs.length) {
         setIsComplete(true);
@@ -63,7 +60,6 @@ const MatchPairs: React.FC<MatchPairsProps> = ({
       setWrongPairs(prev => new Set(prev).add(selectedLeft));
       setTimeout(() => {
         setSelectedLeft(null);
-        setSelectedRight(null);
         setWrongPairs(prev => {
           const next = new Set(prev);
           next.delete(selectedLeft);
@@ -75,7 +71,6 @@ const MatchPairs: React.FC<MatchPairsProps> = ({
 
   const handleReset = () => {
     setSelectedLeft(null);
-    setSelectedRight(null);
     setMatchedPairs(new Set());
     setWrongPairs(new Set());
     setIsComplete(false);
@@ -83,7 +78,6 @@ const MatchPairs: React.FC<MatchPairsProps> = ({
 
   const bgClass = darkMode ? 'bg-gray-800' : 'bg-white';
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondary = darkMode ? 'text-text-muted' : 'text-text-muted';
 
   return (
     <div className={`${bgClass} rounded-control p-4 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>

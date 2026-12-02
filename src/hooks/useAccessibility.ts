@@ -8,6 +8,8 @@ interface AccessibilityState {
   lineHeight: number;
   isScreenReader: boolean;
   isKeyboardUser: boolean;
+  /** Last accessibility-storage error, for consumers to display. */
+  error: string | null;
   announceToSR: (message: string, priority?: 'polite' | 'assertive') => void;
   setFontSize: (size: number) => void;
   setLineHeight: (height: number) => void;
@@ -27,6 +29,7 @@ const useAccessibility = (): AccessibilityState => {
   // this flag to adjust announcements while we avoid a dead state setter.
   const isScreenReader = false;
   const [isKeyboardUser, setIsKeyboardUser] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -77,8 +80,9 @@ const useAccessibility = (): AccessibilityState => {
         if (data.fontSize) setFontSizeState(data.fontSize);
         if (data.lineHeight) setLineHeightState(data.lineHeight);
       }
-    } catch {
-      // ignore
+    } catch (err) {
+      console.error('[useAccessibility] Could not load saved preferences:', err);
+      setError('无障碍偏好读取失败，已使用默认值');
     }
   }, []);
 
@@ -88,8 +92,9 @@ const useAccessibility = (): AccessibilityState => {
 
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ fontSize, lineHeight }));
-    } catch {
-      // ignore
+    } catch (err) {
+      console.error('[useAccessibility] Could not save preferences:', err);
+      setError('无障碍偏好保存失败，本次更改仅在当前页面有效');
     }
   }, [fontSize, lineHeight]);
 
@@ -145,6 +150,7 @@ const useAccessibility = (): AccessibilityState => {
     lineHeight,
     isScreenReader,
     isKeyboardUser,
+    error,
     announceToSR,
     setFontSize,
     setLineHeight,

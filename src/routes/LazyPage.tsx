@@ -21,6 +21,8 @@ export const VocabularyPage = lazy(() => import('../pages/VocabularyPage'));
 export const NewWordsPage = lazy(() => import('../pages/NewWordsPage'));
 export const GrammarPage = lazy(() => import('../pages/GrammarPage'));
 export const QuizPage = lazy(() => import('../pages/QuizPage'));
+export const ExercisesPage = lazy(() => import('../pages/ExercisesPage'));
+export const PlansPage = lazy(() => import('../pages/PlansPage'));
 export const SettingsPage = lazy(() => import('../pages/SettingsPage'));
 export const CoursesListPage = lazy(() => import('../pages/CoursesListPage'));
 export const CourseDetailPage = lazy(() => import('../pages/CourseDetailPage'));

@@ -116,7 +116,7 @@ const WrongBookPage: React.FC = () => {
               <span className="text-sm text-gray-600">筛选</span>
             </div>
             <div className="flex items-center space-x-2">
-              <Button
+              <Button variant="soft"
                 onClick={() => setShowMastered(!showMastered)}
                 className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                   showMastered
@@ -129,7 +129,7 @@ const WrongBookPage: React.FC = () => {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button
+            <Button variant="ghost"
               onClick={() => setFilterType('all')}
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 filterType === 'all'
@@ -142,7 +142,7 @@ const WrongBookPage: React.FC = () => {
             {(Object.keys(WRONG_TYPE_LABELS) as WrongType[]).map((type) => {
               const label = getWrongTypeLabel(type);
               return (
-                <Button
+                <Button variant="ghost"
                   key={type}
                   onClick={() => setFilterType(type)}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex items-center space-x-1 ${
@@ -162,7 +162,7 @@ const WrongBookPage: React.FC = () => {
         {/* 清空按钮 */}
         {wrongWords.length > 0 && (
           <div className="flex justify-end mb-4">
-            <Button
+            <Button variant="ghost"
               onClick={() => setShowClearConfirm(true)}
               className="flex items-center space-x-1 px-3 py-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
             >
@@ -205,7 +205,7 @@ const WrongBookPage: React.FC = () => {
                       )}
                     </div>
                     <div className="flex items-center space-x-2">
-                      <Button
+                      <Button variant="ghost"
                         onClick={() => handleToggleMastered(word)}
                         className={`p-1.5 rounded-lg transition-colors ${
                           word.mastered
@@ -216,7 +216,7 @@ const WrongBookPage: React.FC = () => {
                       >
                         <CheckCircle className="w-5 h-5" />
                       </Button>
-                      <Button
+                      <Button variant="ghost"
                         onClick={() => handleDelete(word.id)}
                         className="p-1.5 rounded-lg text-text-muted hover:text-red-600 hover:bg-red-50 transition-colors"
                         title="删除"
@@ -267,13 +267,13 @@ const WrongBookPage: React.FC = () => {
               确定要清空所有错题吗？此操作不可撤销。
             </p>
             <div className="flex space-x-3">
-              <Button
+              <Button variant="ghost"
                 onClick={() => setShowClearConfirm(false)}
                 className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 dark:text-gray-200 rounded-control font-medium hover:bg-gray-200 transition-colors"
               >
                 取消
               </Button>
-              <Button
+              <Button variant="ghost"
                 onClick={handleClearAll}
                 className="flex-1 px-4 py-2 bg-red-600 text-white rounded-control font-medium hover:bg-red-700 transition-colors"
               >

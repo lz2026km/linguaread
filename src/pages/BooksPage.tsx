@@ -5,6 +5,10 @@ import Header from '../components/Header';
 import { getAvailableBooks, getDownloadBooks, addDownloadBook, deleteDownloadBook, BookDownload } from '../utils/storage';
 import { cacheArticle, removeCachedArticle, getCachedArticleCount } from '../services/cache/articleCache';
 import { useToast } from '../components/ui/useToast';
+import Button from '../components/ui/Button';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import EmptyState from '../components/ui/EmptyState';
 
 const BooksPage: React.FC = () => {
   const { toast } = useToast();
@@ -34,6 +38,12 @@ const BooksPage: React.FC = () => {
   const handleAddCustomBook = () => {
     const title = newBook.title.trim();
     if (!title) return;
+    const size = newBook.fileSize.trim();
+    // Reject invented / malformed sizes so the UI never shows fake metadata.
+    if (size && !/^\d+(?:\.\d+)?\s*(B|KB|MB|GB)?$/i.test(size)) {
+      toast({ description: '文件大小格式无效，例如 2.5 MB', variant: 'warning' });
+      return;
+    }
     addDownloadBook({
       title,
       author: newBook.author.trim() || '未知作者',
@@ -58,7 +68,8 @@ const BooksPage: React.FC = () => {
         level: book.category || 'book',
         cachedAt: Date.now(),
       });
-    } catch {
+    } catch (error) {
+      console.error('[Books] Could not cache book for offline use:', error);
       // IndexedDB unavailable: keep the local download record and tell the user.
       toast({ description: '离线缓存不可用，已保留本地下载记录', variant: 'warning' });
     }
@@ -88,45 +99,45 @@ const BooksPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
+    <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-950 dark:to-gray-900">
       <Header title="英文书籍下载" />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <PageContainer width="wide">
+        <PageHeader
+          title="英文书籍下载"
+          subtitle="精选原版读物，下载后可离线阅读"
+          icon={<Book className="w-5 h-5" />}
+          count={availableBooks.length}
+        />
         {/* 说明 */}
-        <div className="bg-white rounded-xl p-4 mb-4 shadow-sm border border-gray-100">
+        <div className="bg-white dark:bg-gray-800 rounded-xl p-4 mb-4 shadow-sm border border-gray-100 dark:border-gray-700">
           <div className="flex items-center gap-2 text-indigo-600">
             <Book className="w-5 h-5" />
             <span className="font-medium">英文原版书籍</span>
           </div>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
             精选经典英文原版书籍，下载后可在离线阅读器中阅读 · 已缓存 {cachedCount} 篇
           </p>
         </div>
 
         {/* 标签切换 */}
         <div className="flex gap-2 mb-4">
-          <button
+          <Button
+            variant={!showDownloaded ? 'primary' : 'ghost'}
             onClick={() => setShowDownloaded(false)}
-            className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${
-              !showDownloaded
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white text-gray-600 hover:bg-gray-50'
-            }`}
+            className="flex-1"
           >
             <FileText className="w-4 h-4 inline mr-1" />
             可下载
-          </button>
-          <button
+          </Button>
+          <Button
+            variant={showDownloaded ? 'primary' : 'ghost'}
             onClick={() => setShowDownloaded(true)}
-            className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${
-              showDownloaded
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white text-gray-600 hover:bg-gray-50'
-            }`}
+            className="flex-1"
           >
             <HardDrive className="w-4 h-4 inline mr-1" />
             已下载 ({downloadedBooks.length})
-          </button>
+          </Button>
         </div>
 
         {/* 可下载书籍列表 */}
@@ -135,43 +146,44 @@ const BooksPage: React.FC = () => {
             {availableBooks.map((book) => (
               <div
                 key={book.id}
-                className="bg-white rounded-xl p-4 shadow-sm border border-gray-100"
+                className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <h3 className="font-semibold text-gray-800">{book.title}</h3>
-                    <p className="text-sm text-gray-500 mt-0.5">
+                    <h3 className="font-semibold text-gray-800 dark:text-gray-100">{book.title}</h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">
                       <User className="w-3 h-3 inline mr-1" />
                       {book.author}
                     </p>
                   </div>
                   {book.category && (
-                    <span className="text-xs px-2 py-1 bg-indigo-100 text-indigo-600 rounded-full">
+                    <span className="text-xs px-2 py-1 bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 rounded-full">
                       {book.category}
                     </span>
                   )}
                 </div>
 
-                <p className="text-sm text-gray-600 mt-2">{book.description}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">{book.description}</p>
 
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
-                  <span className="text-xs text-gray-400">
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
+                  <span className="text-xs text-gray-600 dark:text-gray-300">
                     <Clock className="w-3 h-3 inline mr-1" />
                     {book.fileSize}
                   </span>
                   {isDownloaded(book.title) ? (
-                    <span className="text-sm text-green-600 flex items-center gap-1">
+                    <span className="text-sm text-green-600 dark:text-green-400 flex items-center gap-1">
                       <Download className="w-4 h-4" />
                       已下载
                     </span>
                   ) : (
-                    <button
+                    <Button
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleDownload(book)}
-                      className="flex items-center gap-1 px-3 py-1.5 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition-colors"
                     >
                       <Download className="w-4 h-4" />
                       下载
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -183,13 +195,15 @@ const BooksPage: React.FC = () => {
         {showDownloaded && (
           <div className="space-y-3">
             {/* 添加自定义书籍（内联表单） */}
-            <button
+            <Button
+              variant="outline"
+              fullWidth
               onClick={() => setShowAddForm(v => !v)}
-              className="w-full py-3 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-indigo-500 hover:text-indigo-600 transition-colors flex items-center justify-center gap-2"
+              className="border-dashed border-2 py-3"
             >
               <Plus className="w-5 h-5" />
               {showAddForm ? '收起表单' : '添加自定义书籍'}
-            </button>
+            </Button>
 
             {showAddForm && (
               <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 space-y-2">
@@ -197,33 +211,34 @@ const BooksPage: React.FC = () => {
                   value={newBook.title}
                   onChange={e => setNewBook(prev => ({ ...prev, title: e.target.value }))}
                   placeholder="书籍标题 *"
-                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-surface text-text-primary text-sm"
                 />
                 <input
                   value={newBook.author}
                   onChange={e => setNewBook(prev => ({ ...prev, author: e.target.value }))}
                   placeholder="作者"
-                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-surface text-text-primary text-sm"
                 />
                 <input
                   value={newBook.description}
                   onChange={e => setNewBook(prev => ({ ...prev, description: e.target.value }))}
                   placeholder="简介（将作为离线阅读内容）"
-                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-surface text-text-primary text-sm"
                 />
                 <input
                   value={newBook.fileSize}
                   onChange={e => setNewBook(prev => ({ ...prev, fileSize: e.target.value }))}
                   placeholder="文件大小，如 1.5 MB"
-                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-surface text-text-primary text-sm"
                 />
-                <button
+                <Button
+                  variant="primary"
+                  fullWidth
                   onClick={handleAddCustomBook}
                   disabled={!newBook.title.trim()}
-                  className="w-full py-2 rounded-lg bg-indigo-600 text-white text-sm disabled:opacity-50"
                 >
                   添加到书架并缓存
-                </button>
+                </Button>
               </div>
             )}
 
@@ -232,29 +247,29 @@ const BooksPage: React.FC = () => {
                 {downloadedBooks.map((book) => (
                   <div
                     key={book.id}
-                    className="bg-white rounded-xl p-4 shadow-sm border border-gray-100"
+                    className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700"
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <h3 className="font-semibold text-gray-800">{book.title}</h3>
-                        <p className="text-sm text-gray-500 mt-0.5">
+                        <h3 className="font-semibold text-gray-800 dark:text-gray-100">{book.title}</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">
                           <User className="w-3 h-3 inline mr-1" />
                           {book.author}
                         </p>
                       </div>
                       {book.category && (
-                        <span className="text-xs px-2 py-1 bg-green-100 text-green-600 rounded-full">
+                        <span className="text-xs px-2 py-1 bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-300 rounded-full">
                           {book.category}
                         </span>
                       )}
                     </div>
 
                     {book.description && (
-                      <p className="text-sm text-gray-600 mt-2">{book.description}</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">{book.description}</p>
                     )}
 
-                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
-                      <span className="text-xs text-gray-400">
+                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
+                      <span className="text-xs text-gray-600 dark:text-gray-300">
                         <Clock className="w-3 h-3 inline mr-1" />
                         {book.fileSize}
                       </span>
@@ -265,26 +280,30 @@ const BooksPage: React.FC = () => {
                         <Book className="w-4 h-4" />
                         离线阅读
                       </Link>
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleDelete(book.id)}
-                        className="flex items-center gap-1 px-3 py-1.5 text-red-500 text-sm rounded-lg hover:bg-red-50 transition-colors"
+                        className="!text-red-600 dark:!text-red-400 hover:!bg-red-50 dark:hover:!bg-red-900/30"
                       >
                         <Trash2 className="w-4 h-4" />
                         删除
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12">
-                <HardDrive className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                <p className="text-gray-400">暂无已下载的书籍</p>
-              </div>
+              <EmptyState
+                icon={<HardDrive />}
+                title="暂无已下载的书籍"
+                description="下载上方的书籍后，即可在此离线阅读"
+                size="sm"
+              />
             )}
           </div>
         )}
-      </div>
+      </PageContainer>
 
     </div>
   );

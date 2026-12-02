@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Mic, MicOff, RotateCcw, Sparkles } from 'lucide-react';
+import { Send, RotateCcw, Sparkles } from 'lucide-react';
 import TypewriterText from './TypewriterText';
 import { useApp } from '../../context/useApp';
 import {
@@ -31,7 +31,6 @@ const ConversationSimulator: React.FC<ConversationSimulatorProps> = ({
   );
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [isRecording, setIsRecording] = useState(false);
   const [corrections, setCorrections] = useState<NonNullable<ConversationResponse['corrections']>>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -99,11 +98,6 @@ const ConversationSimulator: React.FC<ConversationSimulatorProps> = ({
     setCorrections([]);
     setIsTyping(false);
     saveSession(newSession);
-  };
-
-  const handleSuggestion = (suggestion: string) => {
-    setInput(suggestion);
-    inputRef.current?.focus();
   };
 
   return (

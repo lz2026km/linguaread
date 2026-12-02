@@ -52,7 +52,7 @@ export default function AboutPage() {
           <h2 className="text-3xl font-bold mb-4">
             {t('about.heroTitle', 'Learn Languages Naturally')}
           </h2>
-          <p className="text-gray-500 dark:text-gray-400 text-lg max-w-2xl mx-auto">
+          <p className="text-gray-500 dark:text-gray-300 text-lg max-w-2xl mx-auto">
             {t('about.heroDescription', 'LinguaRead combines AI-powered tutoring, live lessons with expert teachers, and a vibrant learning community to help you achieve fluency faster.')}
           </p>
         </motion.section>
@@ -67,7 +67,7 @@ export default function AboutPage() {
           {stats.map((stat, i) => (
             <div key={i} className="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 text-center">
               <div className="text-3xl font-bold text-indigo-600 dark:text-indigo-400 mb-1">{stat.value}</div>
-              <div className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</div>
+              <div className="text-sm text-gray-500 dark:text-gray-300">{stat.label}</div>
             </div>
           ))}
         </motion.section>
@@ -97,7 +97,7 @@ export default function AboutPage() {
               <div key={i} className="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 transition-colors hover:border-indigo-300 dark:hover:border-indigo-600">
                 <value.icon className="w-8 h-8 mb-3 text-indigo-500 dark:text-indigo-400" aria-hidden="true" />
                 <h3 className="font-semibold text-gray-800 dark:text-white mb-2">{value.title}</h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400">{value.description}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-300">{value.description}</p>
               </div>
             ))}
           </div>
@@ -115,7 +115,7 @@ export default function AboutPage() {
               <div key={i} className="p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 text-center">
                 <div className="text-4xl mb-3">{member.avatar}</div>
                 <h3 className="font-medium text-gray-800 dark:text-white">{member.name}</h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">{member.role}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-300">{member.role}</p>
               </div>
             ))}
           </div>

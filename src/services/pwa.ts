@@ -2,6 +2,10 @@ let swRegistration: ServiceWorkerRegistration | null = null;
 let updateAvailable = false;
 let updateCallback: (() => void) | null = null;
 let installingWorker: ServiceWorker | null = null;
+// Only reload when the controller change was caused by an explicit update.
+// A fresh install also fires `controllerchange` (clients.claim) and must not
+// reload the page the user is reading.
+let reloadOnControllerChange = false;
 
 type SyncCapableRegistration = ServiceWorkerRegistration & {
   sync?: { register: (tag: string) => Promise<void> };
@@ -26,6 +30,12 @@ function handleInstallingStateChange(event: Event): void {
   }
 }
 
+function handleControllerChange(): void {
+  if (!reloadOnControllerChange) return;
+  reloadOnControllerChange = false;
+  window.location.reload();
+}
+
 export async function registerSW(): Promise<ServiceWorkerRegistration | null> {
   if (!('serviceWorker' in navigator)) {
     console.warn('Service workers not supported');
@@ -37,6 +47,7 @@ export async function registerSW(): Promise<ServiceWorkerRegistration | null> {
     unregisterSWListeners();
     swRegistration = await navigator.serviceWorker.register('/sw.js');
     swRegistration.addEventListener('updatefound', handleUpdateFound);
+    navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange);
 
     installingWorker = swRegistration.installing;
     installingWorker?.addEventListener('statechange', handleInstallingStateChange);
@@ -50,6 +61,9 @@ export async function registerSW(): Promise<ServiceWorkerRegistration | null> {
 
 function unregisterSWListeners(): void {
   swRegistration?.removeEventListener('updatefound', handleUpdateFound);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange);
+  }
   installingWorker?.removeEventListener('statechange', handleInstallingStateChange);
   installingWorker = null;
 }
@@ -58,6 +72,7 @@ function unregisterSWListeners(): void {
 export function destroySW(): void {
   unregisterSWListeners();
   updateCallback = null;
+  reloadOnControllerChange = false;
   swRegistration = null;
 }
 
@@ -66,7 +81,8 @@ export async function checkForUpdates(): Promise<boolean> {
   try {
     await swRegistration.update();
     return updateAvailable;
-  } catch {
+  } catch (error) {
+    console.error('[pwa] Update check failed:', error);
     return false;
   }
 }
@@ -85,6 +101,8 @@ export function onUpdateAvailable(callback: () => void): () => void {
 
 export function applyUpdate(): void {
   if (!swRegistration?.waiting) return;
+  // Reload once the newly activated worker takes control.
+  reloadOnControllerChange = true;
   swRegistration.waiting.postMessage('skipWaiting');
 }
 
@@ -115,7 +133,8 @@ export async function subscribePush(): Promise<PushSubscription | null> {
       userVisibleOnly: true,
       applicationServerKey,
     });
-  } catch {
+  } catch (error) {
+    console.error('[pwa] Push subscription failed:', error);
     return null;
   }
 }
@@ -125,8 +144,8 @@ export async function unsubscribePush(): Promise<void> {
   try {
     const subscription = await swRegistration.pushManager.getSubscription();
     if (subscription) await subscription.unsubscribe();
-  } catch {
-    // Ignore
+  } catch (error) {
+    console.error('[pwa] Push unsubscribe failed:', error);
   }
 }
 
@@ -168,8 +187,9 @@ export async function addToSyncQueue(
     if (sync) {
       await sync.register('lingua-sync-queue');
     }
-  } catch {
+  } catch (error) {
     // Fallback: the offline syncManager queue will retry later.
+    console.error('[pwa] Could not add request to sync queue:', error);
   }
 }
 

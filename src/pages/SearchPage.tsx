@@ -1,3 +1,4 @@
+import Button from '../components/ui/Button';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -1276,20 +1277,20 @@ const SearchPage: React.FC = () => {
     }
   };
 
-  const panelClass = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100';
+  const panelClass = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100';
   const chipClass = darkMode
     ? 'bg-gray-700 text-gray-200 hover:bg-gray-600'
     : 'bg-gray-100 text-gray-700 hover:bg-gray-200';
   const badgeClass = darkMode ? 'bg-indigo-900 text-indigo-300' : 'bg-indigo-100 text-indigo-700';
   const textClass = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const subTextClass = darkMode ? 'text-gray-400' : 'text-gray-500';
+  const subTextClass = darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500';
   const sectionTitleClass = darkMode ? 'text-gray-200' : 'text-gray-700';
   const innerCardClass = darkMode ? 'bg-gray-900' : 'bg-gray-50';
 
   const renderResultCard = (result: SearchResult, index: number) => {
-    const bgClass = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100';
+    const bgClass = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100';
     const cardTextClass = darkMode ? 'text-gray-100' : 'text-gray-800';
-    const cardSubTextClass = darkMode ? 'text-gray-400' : 'text-gray-500';
+    const cardSubTextClass = darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500';
     const cardBadgeClass = darkMode ? 'bg-indigo-900 text-indigo-300' : 'bg-indigo-100 text-indigo-700';
 
     return (
@@ -1321,7 +1322,7 @@ const SearchPage: React.FC = () => {
               </p>
             )}
           </div>
-          <span className={`text-xs px-2 py-1 rounded ${darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-500'}`}>
+          <span className={`text-xs px-2 py-1 rounded ${darkMode ? 'bg-gray-700 text-gray-600 dark:text-gray-300' : 'bg-gray-100 text-gray-500'}`}>
             {result.matchField === 'title' ? '标题' : '内容'}
           </span>
         </div>
@@ -1332,10 +1333,10 @@ const SearchPage: React.FC = () => {
   const renderSelectedCard = () => {
     if (!selectedResult) return null;
 
-    const bgClass = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100';
+    const bgClass = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100';
     const cardTextClass = darkMode ? 'text-gray-100' : 'text-gray-800';
-    const cardSubTextClass = darkMode ? 'text-gray-400' : 'text-gray-500';
-    const contentBg = darkMode ? 'bg-gray-900 text-gray-300' : 'bg-gray-50 text-gray-600';
+    const cardSubTextClass = darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500';
+    const contentBg = darkMode ? 'bg-gray-900 text-gray-600 dark:text-gray-300' : 'bg-gray-50 text-gray-600';
     const contextMatch = computeContextualRelevance(
       'intermediate',
       RESULT_SKILL_MAP[selectedResult.type] || 'reading',
@@ -1349,12 +1350,12 @@ const SearchPage: React.FC = () => {
             <span className={`px-2 py-1 rounded text-sm font-medium ${darkMode ? 'bg-indigo-900 text-indigo-300' : 'bg-indigo-100 text-indigo-700'}`}>
               {TYPE_LABELS[selectedResult.type]}
             </span>
-            <button
+            <Button variant="ghost" size="sm"
               onClick={() => setSelectedResult(null)}
-              className={`p-1.5 rounded-full ${darkMode ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-100 text-gray-500'}`}
+              className={`p-1.5 rounded-full ${darkMode ? 'hover:bg-gray-700 text-gray-600 dark:text-gray-300' : 'hover:bg-gray-100 text-gray-500'}`}
             >
               <X className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
           <h3 className={`text-lg font-bold ${cardTextClass}`}>{selectedResult.titleZh || selectedResult.title}</h3>
           <p className={`text-sm ${cardSubTextClass}`}>{selectedResult.title}</p>
@@ -1374,14 +1375,14 @@ const SearchPage: React.FC = () => {
             <h4 className={`text-xs font-semibold mb-2 ${sectionTitleClass}`}><Link2 className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />相关知识主题</h4>
             <div className="flex flex-wrap gap-2">
               {knowledgeTopics.map(topic => (
-                <button
+                <Button variant="ghost" size="sm"
                   key={topic.id}
                   title={topic.descriptionZh}
                   onClick={() => applyQuery(topic.nameZh || topic.name)}
                   className={`px-2.5 py-1 rounded-full text-xs transition-colors ${chipClass}`}
                 >
                   {topic.nameZh || topic.name}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -1427,13 +1428,13 @@ const SearchPage: React.FC = () => {
                 <span className={`text-xs ${subTextClass}`}>查询扩展：</span>
                 <div className="flex flex-wrap gap-1.5 mt-1">
                   {intent.expandedTerms.map(term => (
-                    <button
+                    <Button variant="ghost" size="sm"
                       key={term}
                       onClick={() => applyQuery(term)}
                       className={`px-2 py-0.5 rounded-full text-xs transition-colors ${chipClass}`}
                     >
                       {term}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -1443,13 +1444,13 @@ const SearchPage: React.FC = () => {
                 <span className={`text-xs ${subTextClass}`}>建议检索：</span>
                 <div className="flex flex-wrap gap-1.5 mt-1">
                   {intent.suggestions.map(term => (
-                    <button
+                    <Button variant="ghost" size="sm"
                       key={term}
                       onClick={() => applyQuery(term)}
                       className={`px-2 py-0.5 rounded-full text-xs transition-colors ${chipClass}`}
                     >
                       {term}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -1463,13 +1464,13 @@ const SearchPage: React.FC = () => {
           {synonymChips.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {synonymChips.map(term => (
-                <button
+                <Button variant="ghost" size="sm"
                   key={term}
                   onClick={() => applyQuery(term)}
                   className={`px-2 py-0.5 rounded-full text-xs transition-colors ${chipClass}`}
                 >
                   {term}
-                </button>
+                </Button>
               ))}
             </div>
           ) : (
@@ -1504,7 +1505,7 @@ const SearchPage: React.FC = () => {
                         : 'bg-teal-100 border-teal-200 text-teal-700'
                       : darkMode
                         ? 'border-gray-700 text-gray-500'
-                        : 'border-gray-200 text-gray-400'
+                        : 'border-gray-200 text-gray-600 dark:text-gray-300'
                   }`}
                 >
                   {MODALITY_LABELS[mode]}
@@ -1583,13 +1584,13 @@ const SearchPage: React.FC = () => {
                 <span className={`text-xs ${subTextClass}`}>语义扩展：</span>
                 <div className="flex flex-wrap gap-1.5 mt-1">
                   {semantic.expansions.expansions.map(expansion => (
-                    <button
+                    <Button variant="ghost" size="sm"
                       key={expansion.term}
                       onClick={() => applyQuery(expansion.term)}
                       className={`px-2 py-0.5 rounded-full text-xs transition-colors ${chipClass}`}
                     >
                       {expansion.term}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -1599,13 +1600,13 @@ const SearchPage: React.FC = () => {
                 <span className={`text-xs ${subTextClass}`}>相似查询：</span>
                 <div className="flex flex-wrap gap-1.5 mt-1">
                   {semantic.similarQueries.map(similar => (
-                    <button
+                    <Button variant="ghost" size="sm"
                       key={similar.query}
                       onClick={() => applyQuery(similar.query)}
                       className={`px-2 py-0.5 rounded-full text-xs transition-colors ${chipClass}`}
                     >
                       {similar.query}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -1615,13 +1616,13 @@ const SearchPage: React.FC = () => {
                 <span className={`text-xs ${subTextClass}`}>跨语言匹配：</span>
                 <div className="flex flex-wrap gap-1.5 mt-1">
                   {semantic.crossLingualMatches.map(match => (
-                    <button
+                    <Button variant="ghost" size="sm"
                       key={`${match.lang}-${match.text}`}
                       onClick={() => applyQuery(match.text)}
                       className={`px-2 py-0.5 rounded-full text-xs transition-colors ${chipClass}`}
                     >
                       {LANGUAGE_LABELS[match.lang] || match.lang}：{match.text}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -1633,7 +1634,7 @@ const SearchPage: React.FC = () => {
         <div className={`rounded-xl border p-4 ${panelClass}`}>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <h3 className={`text-sm font-semibold flex items-center ${sectionTitleClass}`}><Magnet className="w-4 h-4 mr-1.5" />向量语义</h3>
-            <button
+            <Button variant="outline" size="sm"
               onClick={() => setVectorMode(v => !v)}
               className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                 vectorMode
@@ -1641,12 +1642,12 @@ const SearchPage: React.FC = () => {
                     ? 'bg-cyan-900 border-cyan-700 text-cyan-300'
                     : 'bg-cyan-100 border-cyan-200 text-cyan-700'
                   : darkMode
-                    ? 'bg-gray-700 border-gray-600 text-gray-300 hover:bg-gray-600'
+                    ? 'bg-gray-700 border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-600'
                     : 'bg-gray-100 border-gray-200 text-gray-600 hover:bg-gray-200'
               }`}
             >
               {vectorMode ? '向量语义 · 已启用' : '启用向量语义'}
-            </button>
+            </Button>
           </div>
           <p className={`text-xs ${subTextClass}`}>
             首次启用时初始化嵌入服务并索引
@@ -1677,12 +1678,12 @@ const SearchPage: React.FC = () => {
                 {vectorResults.map(result => (
                   <div key={result.id} className={`rounded-lg p-3 ${innerCardClass}`}>
                     <div className="flex items-center justify-between gap-2">
-                      <button
+                      <Button variant="ghost" size="sm"
                         onClick={() => applyQuery(result.titleZh || result.title)}
                         className={`text-sm font-medium text-left ${textClass}`}
                       >
                         {result.titleZh || result.title}
-                      </button>
+                      </Button>
                       <span className={`shrink-0 px-2 py-0.5 rounded text-xs ${darkMode ? 'bg-cyan-900 text-cyan-300' : 'bg-cyan-100 text-cyan-700'}`}>
                         相似度 {(result.score * 100).toFixed(0)}%
                       </span>
@@ -1708,7 +1709,7 @@ const SearchPage: React.FC = () => {
                 <div key={node.id} className={`rounded-lg p-3 ${innerCardClass}`}>
                   <div className="flex items-center justify-between gap-2">
                     <span className={`text-sm font-medium ${textClass}`}>{node.titleZh || node.title}</span>
-                    <span className={`shrink-0 px-2 py-0.5 rounded text-xs ${darkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-200 text-gray-600'}`}>
+                    <span className={`shrink-0 px-2 py-0.5 rounded text-xs ${darkMode ? 'bg-gray-700 text-gray-600 dark:text-gray-300' : 'bg-gray-200 text-gray-600'}`}>
                       {PATH_TYPE_LABELS[node.type] || node.type}
                     </span>
                   </div>
@@ -1728,7 +1729,7 @@ const SearchPage: React.FC = () => {
         <div className={`rounded-xl border p-4 ${panelClass}`}>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <h3 className={`text-sm font-semibold flex items-center ${sectionTitleClass}`}><Bot className="w-4 h-4 mr-1.5" />AI 编排</h3>
-            <button
+            <Button variant="soft" size="sm"
               onClick={() => {
                 void handleOrchestrate();
               }}
@@ -1736,7 +1737,7 @@ const SearchPage: React.FC = () => {
               className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                 orchestrating
                   ? darkMode
-                    ? 'bg-gray-700 text-gray-400 cursor-wait'
+                    ? 'bg-gray-700 text-gray-600 dark:text-gray-300 cursor-wait'
                     : 'bg-gray-200 text-gray-500 cursor-wait'
                   : darkMode
                     ? 'bg-emerald-900 text-emerald-300 hover:bg-emerald-800'
@@ -1744,7 +1745,7 @@ const SearchPage: React.FC = () => {
               }`}
             >
               {orchestrating ? '编排中…' : '运行 AI 编排'}
-            </button>
+            </Button>
           </div>
           <p className={`text-xs ${subTextClass}`}>
             综合文本相关、语义相似、知识图谱与学习上下文，对当前查询进行多路编排排序。
@@ -1766,7 +1767,7 @@ const SearchPage: React.FC = () => {
                 orchestratedResults.visible.map(result => (
                   <div key={`orchestrated-${result.id}`} className={`rounded-lg p-3 ${innerCardClass}`}>
                     <div className="flex items-center justify-between gap-2">
-                      <button
+                      <Button variant="ghost" size="sm"
                         onClick={() => {
                           setSelectedResult(toSearchResultFromOrchestrated(result));
                           commitSearch(query);
@@ -1774,7 +1775,7 @@ const SearchPage: React.FC = () => {
                         className={`text-sm font-medium text-left ${textClass}`}
                       >
                         {result.titleZh || result.title}
-                      </button>
+                      </Button>
                       <span className={`shrink-0 px-2 py-0.5 rounded text-xs ${badgeClass}`}>
                         评分 {(result.score * 100).toFixed(0)}%
                       </span>
@@ -1795,13 +1796,13 @@ const SearchPage: React.FC = () => {
             <h3 className={`text-sm font-semibold mb-2 flex items-center ${sectionTitleClass}`}><Star className="w-4 h-4 mr-1.5" />您的兴趣</h3>
             <div className="flex flex-wrap gap-1.5">
               {topInterests.map(interest => (
-                <button
+                <Button variant="ghost" size="sm"
                   key={interest.term}
                   onClick={() => applyQuery(interest.term)}
                   className={`px-2 py-0.5 rounded-full text-xs transition-colors ${chipClass}`}
                 >
                   {interest.term}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -1817,9 +1818,9 @@ const SearchPage: React.FC = () => {
       <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
         {/* 搜索输入框*/}
         <div className={`mb-3 flex items-center rounded-xl shadow-sm ${
-          darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+          darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-200'
         } border`}>
-          <Search className={`w-5 h-5 ml-4 ${darkMode ? 'text-gray-400' : 'text-gray-400'}`} />
+          <Search className={`w-5 h-5 ml-4 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600 dark:text-gray-300'}`} />
           <input
             ref={inputRef}
             type="text"
@@ -1834,18 +1835,18 @@ const SearchPage: React.FC = () => {
             }`}
           />
           {query && (
-            <button
+            <Button variant="ghost" size="sm"
               onClick={clearSearch}
-              className={`p-2 mr-2 rounded-full ${darkMode ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-100 text-gray-500'}`}
+              className={`p-2 mr-2 rounded-full ${darkMode ? 'hover:bg-gray-700 text-gray-600 dark:text-gray-300' : 'hover:bg-gray-100 text-gray-500'}`}
             >
               <X className="w-5 h-5" />
-            </button>
+            </Button>
           )}
         </div>
 
         {/* 高级搜索开关 */}
         <div className="flex flex-wrap items-center gap-2 mb-4 sm:mb-6">
-          <button
+          <Button variant="outline" size="sm"
             onClick={() => setShowAdvanced(v => !v)}
             className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
               showAdvanced
@@ -1853,14 +1854,14 @@ const SearchPage: React.FC = () => {
                   ? 'bg-indigo-900 border-indigo-700 text-indigo-300'
                   : 'bg-indigo-100 border-indigo-200 text-indigo-700'
                 : darkMode
-                  ? 'bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700'
-                  : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-100'
+                  ? 'bg-gray-800 border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-700'
+                  : 'bg-surface border-gray-200 text-gray-600 hover:bg-gray-100'
             }`}
           >
             <Settings className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
             高级搜索
-          </button>
-          <button
+          </Button>
+          <Button variant="outline" size="sm"
             onClick={() => setSemanticMode(v => !v)}
             className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
               semanticMode
@@ -1868,19 +1869,19 @@ const SearchPage: React.FC = () => {
                   ? 'bg-violet-900 border-violet-700 text-violet-300'
                   : 'bg-violet-100 border-violet-200 text-violet-700'
                 : darkMode
-                  ? 'bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700'
-                  : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-100'
+                  ? 'bg-gray-800 border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-700'
+                  : 'bg-surface border-gray-200 text-gray-600 hover:bg-gray-100'
             }`}
           >
             <Brain className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
             语义搜索
-          </button>
+          </Button>
           <div className="inline-flex items-center gap-2">
             <span className={`text-xs ${subTextClass}`}>搜索引擎</span>
             <div className={`inline-flex items-center rounded-full border overflow-hidden text-xs font-medium ${
               darkMode ? 'border-gray-700' : 'border-gray-200'
             }`}>
-              <button
+              <Button variant="soft" size="sm"
                 onClick={() => setEngineMode(false)}
                 aria-pressed={!engineMode}
                 className={`px-3 py-1.5 transition-colors ${
@@ -1889,14 +1890,14 @@ const SearchPage: React.FC = () => {
                       ? 'bg-indigo-900 text-indigo-300'
                       : 'bg-indigo-100 text-indigo-700'
                     : darkMode
-                      ? 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                      : 'bg-white text-gray-600 hover:bg-gray-100'
+                      ? 'bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-700'
+                      : 'bg-surface text-gray-600 hover:bg-gray-100'
                 }`}
               >
                 <Zap className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
                 快速搜索
-              </button>
-              <button
+              </Button>
+              <Button variant="outline" size="sm"
                 onClick={() => setEngineMode(true)}
                 aria-pressed={engineMode}
                 className={`px-3 py-1.5 transition-colors border-l ${
@@ -1905,13 +1906,13 @@ const SearchPage: React.FC = () => {
                       ? 'bg-teal-900 text-teal-300 border-teal-700'
                       : 'bg-teal-100 text-teal-700 border-teal-200'
                     : darkMode
-                      ? 'bg-gray-800 text-gray-300 hover:bg-gray-700 border-gray-700'
-                      : 'bg-white text-gray-600 hover:bg-gray-100 border-gray-200'
+                      ? 'bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-700 border-gray-700'
+                      : 'bg-surface text-gray-600 hover:bg-gray-100 border-gray-200'
                 }`}
               >
                 <Search className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
                 全文引擎
-              </button>
+              </Button>
             </div>
           </div>
           {query.trim() && (
@@ -1923,7 +1924,7 @@ const SearchPage: React.FC = () => {
 
         {/* 搜索组件套件入口 */}
         <div className="flex flex-wrap items-center gap-2 mb-4">
-          <button
+          <Button variant="outline" size="sm"
             onClick={() => setKitOpen(v => !v)}
             aria-pressed={kitOpen}
             className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
@@ -1932,21 +1933,21 @@ const SearchPage: React.FC = () => {
                   ? 'bg-indigo-900 border-indigo-700 text-indigo-300'
                   : 'bg-indigo-100 border-indigo-200 text-indigo-700'
                 : darkMode
-                  ? 'bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700'
-                  : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-100'
+                  ? 'bg-gray-800 border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-700'
+                  : 'bg-surface border-gray-200 text-gray-600 hover:bg-gray-100'
             }`}
           >
             <Zap className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
             搜索工具箱 {kitOpen ? '· 已展开' : ''}
-          </button>
-          <button
+          </Button>
+          <Button variant="outline" size="sm"
             onClick={() => setModalOpen(true)}
             className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
-              darkMode ? 'bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-100'
+              darkMode ? 'bg-gray-800 border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-700' : 'bg-surface border-gray-200 text-gray-600 hover:bg-gray-100'
             }`}
           >
             <Search className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />快速搜索弹窗
-          </button>
+          </Button>
           <SearchVoiceButton onResult={applyQuery} />
           <Link to="/saved-searches" className={`px-3 py-1.5 rounded-full text-xs ${chipClass}`}>
             已保存搜索 ({getSavedSearchCount()})
@@ -1985,22 +1986,22 @@ const SearchPage: React.FC = () => {
         {query.trim() && limitedResults && spellingSuggestion && (
           <div className={`mb-4 rounded-xl border p-3 flex flex-wrap items-center gap-2 ${panelClass}`}>
             <span className={`text-sm ${textClass}`}>您是不是要找：</span>
-            <button
+            <Button variant="ghost" size="sm"
               onClick={() => applyQuery(spellingSuggestion.corrected)}
               className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                 darkMode ? 'bg-amber-900 text-amber-200 hover:bg-amber-800' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'
               }`}
             >
               {spellingSuggestion.corrected}
-            </button>
+            </Button>
             {spellingSuggestion.alternatives.map(alt => (
-              <button
+              <Button variant="ghost" size="sm"
                 key={alt}
                 onClick={() => applyQuery(alt)}
                 className={`px-2.5 py-1 rounded-full text-xs transition-colors ${chipClass}`}
               >
                 {alt}
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -2010,13 +2011,13 @@ const SearchPage: React.FC = () => {
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <span className={`text-xs font-semibold flex items-center ${subTextClass}`}><Bot className="w-3.5 h-3.5 mr-1" />AI 建议</span>
             {aiSuggestionChips.map(chip => (
-              <button
+              <Button variant="ghost" size="sm"
                 key={chip.id}
                 onClick={() => applyQuery(chip.value)}
                 className={`px-2.5 py-1 rounded-full text-xs transition-colors ${chipClass}`}
               >
                 {chip.label}
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -2026,13 +2027,13 @@ const SearchPage: React.FC = () => {
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <span className={`text-xs font-semibold flex items-center ${subTextClass}`}><Compass className="w-3.5 h-3.5 mr-1" />学习上下文推荐</span>
             {contextFallbackChips.map(chip => (
-              <button
+              <Button variant="ghost" size="sm"
                 key={chip.id}
                 onClick={() => applyQuery(chip.value)}
                 className={`px-2.5 py-1 rounded-full text-xs transition-colors ${chipClass}`}
               >
                 {chip.label}
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -2047,7 +2048,7 @@ const SearchPage: React.FC = () => {
               {(Object.keys(PHRASE_MODE_LABELS) as PhraseMode[]).map(mode => {
                 const active = phraseMode === mode;
                 return (
-                  <button
+                  <Button variant="outline" size="sm"
                     key={mode}
                     onClick={() => setPhraseMode(active ? null : mode)}
                     aria-pressed={active}
@@ -2057,24 +2058,24 @@ const SearchPage: React.FC = () => {
                           ? 'bg-amber-900 border-amber-700 text-amber-300'
                           : 'bg-amber-100 border-amber-200 text-amber-700'
                         : darkMode
-                          ? 'bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700'
-                          : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-100'
+                          ? 'bg-gray-800 border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-700'
+                          : 'bg-surface border-gray-200 text-gray-600 hover:bg-gray-100'
                     }`}
                   >
                     {PHRASE_MODE_LABELS[mode]}
-                  </button>
+                  </Button>
                 );
               })}
               {phraseMode && (
-                <button
+                <Button variant="ghost" size="sm"
                   onClick={() => setPhraseMode(null)}
                   className={`text-xs underline-offset-2 hover:underline ${subTextClass}`}
                 >
                   清除
-                </button>
+                </Button>
               )}
               <span className={`w-px h-4 ${darkMode ? 'bg-gray-700' : 'bg-gray-200'}`} />
-              <button
+              <Button variant="outline" size="sm"
                 onClick={() => setClusterMode(v => !v)}
                 aria-pressed={clusterMode}
                 className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
@@ -2083,12 +2084,12 @@ const SearchPage: React.FC = () => {
                       ? 'bg-cyan-900 border-cyan-700 text-cyan-300'
                       : 'bg-cyan-100 border-cyan-200 text-cyan-700'
                     : darkMode
-                      ? 'bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700'
-                      : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-100'
+                      ? 'bg-gray-800 border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-700'
+                      : 'bg-surface border-gray-200 text-gray-600 hover:bg-gray-100'
                 }`}
               >
                 结果聚类{clusterMode ? ' · 开' : ''}
-              </button>
+              </Button>
             </div>
             <p className={`text-xs mt-2 ${subTextClass}`}>
               {phraseMode
@@ -2108,8 +2109,8 @@ const SearchPage: React.FC = () => {
         {/* 空状态*/}
         {!query.trim() && (
           <div className="flex flex-col items-center justify-center py-16">
-            <Search className="w-12 h-12 mb-4 text-gray-300 dark:text-gray-600" />
-            <h3 className={`text-lg font-semibold ${darkMode ? 'text-gray-300' : 'text-gray-700'} mb-2`}>
+            <Search className="w-12 h-12 mb-4 text-gray-600 dark:text-gray-300 dark:text-gray-600" />
+            <h3 className={`text-lg font-semibold ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-700'} mb-2`}>
               输入关键词开始搜索
             </h3>
             <p className={`text-sm ${darkMode ? 'text-gray-500' : 'text-gray-500'}`}>
@@ -2123,14 +2124,14 @@ const SearchPage: React.FC = () => {
           <section className={`rounded-xl border p-4 mb-4 ${panelClass}`}>
             <div className="flex items-center justify-between mb-3">
               <h2 className={`text-sm font-semibold flex items-center ${sectionTitleClass}`}><History className="w-4 h-4 mr-1.5" />最近搜索</h2>
-              <button
+              <Button variant="ghost" size="sm"
                 onClick={handleClearHistory}
                 className={`text-xs px-2 py-1 rounded transition-colors ${
-                  darkMode ? 'text-gray-400 hover:bg-gray-700' : 'text-gray-500 hover:bg-gray-100'
+                  darkMode ? 'text-gray-600 dark:text-gray-300 hover:bg-gray-700' : 'text-gray-500 hover:bg-gray-100'
                 }`}
               >
                 清除历史
-              </button>
+              </Button>
             </div>
             <div className="flex flex-wrap gap-2">
               {history.map(entry => (
@@ -2138,19 +2139,19 @@ const SearchPage: React.FC = () => {
                   key={entry.id}
                   className={`inline-flex items-center rounded-full text-sm ${chipClass}`}
                 >
-                  <button
+                  <Button variant="ghost" size="sm"
                     onClick={() => applyQuery(entry.query)}
                     className="pl-3 pr-1.5 py-1"
                   >
                     {entry.query}
-                  </button>
-                  <button
+                  </Button>
+                  <Button variant="ghost" size="sm"
                     onClick={() => handleRemoveHistory(entry.id)}
                     aria-label={`删除 ${entry.query}`}
-                    className={`pr-2 pl-0.5 py-1 ${darkMode ? 'text-gray-400 hover:text-gray-200' : 'text-gray-500 hover:text-gray-700'}`}
+                    className={`pr-2 pl-0.5 py-1 ${darkMode ? 'text-gray-600 dark:text-gray-300 hover:text-gray-200' : 'text-gray-500 hover:text-gray-700'}`}
                   >
                     ×
-                  </button>
+                  </Button>
                 </span>
               ))}
             </div>
@@ -2160,8 +2161,8 @@ const SearchPage: React.FC = () => {
         {/* 有搜索词但无结果 */}
         {query.trim() && totalResults === 0 && visibleSemanticExtraResults.length === 0 && !usingEngineResults && !engineLoading && (
           <div className="flex flex-col items-center justify-center py-16">
-            <SearchX className="w-12 h-12 mb-4 text-gray-300 dark:text-gray-600" />
-            <h3 className={`text-lg font-semibold ${darkMode ? 'text-gray-300' : 'text-gray-700'} mb-2`}>
+            <SearchX className="w-12 h-12 mb-4 text-gray-600 dark:text-gray-300 dark:text-gray-600" />
+            <h3 className={`text-lg font-semibold ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-700'} mb-2`}>
               未找到相关结果
             </h3>
             <p className={`text-sm ${darkMode ? 'text-gray-500' : 'text-gray-500'}`}>
@@ -2199,7 +2200,7 @@ const SearchPage: React.FC = () => {
                     >
                       <h3 className={`text-xs font-semibold mb-2 flex items-center ${textClass}`}>
                         {cluster.labelZh || cluster.label}
-                        <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-600'}`}>
+                        <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-600 dark:text-gray-300' : 'bg-gray-200 text-gray-600'}`}>
                           {cluster.count}
                         </span>
                       </h3>
@@ -2228,7 +2229,7 @@ const SearchPage: React.FC = () => {
             {/* 全文引擎结果 */}
             {usingEngineResults && (
               <section>
-                <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-700'}`}>
                   <Search className="w-4 h-4 mr-1.5" />全文引擎结果
                   <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-teal-900 text-teal-300' : 'bg-teal-100 text-teal-700'}`}>
                     {visibleEngineResults.length}
@@ -2244,9 +2245,9 @@ const SearchPage: React.FC = () => {
             {/* 文章 */}
             {!usingEngineResults && searchResults.articles.length > 0 && (
               <section>
-                <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-700'}`}>
                   <FileText className="w-4 h-4 mr-1.5" />文章
-                  <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-600'}`}>
+                  <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-600 dark:text-gray-300' : 'bg-gray-200 text-gray-600'}`}>
                     {searchResults.articles.length}
                   </span>
                 </h2>
@@ -2259,9 +2260,9 @@ const SearchPage: React.FC = () => {
             {/* 语法 */}
             {!usingEngineResults && searchResults.grammar.length > 0 && (
               <section>
-                <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-700'}`}>
                   <BookOpen className="w-4 h-4 mr-1.5" />语法
-                  <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-600'}`}>
+                  <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-600 dark:text-gray-300' : 'bg-gray-200 text-gray-600'}`}>
                     {searchResults.grammar.length}
                   </span>
                 </h2>
@@ -2274,9 +2275,9 @@ const SearchPage: React.FC = () => {
             {/* 课程 */}
             {!usingEngineResults && searchResults.courses.length > 0 && (
               <section>
-                <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-700'}`}>
                   <BookOpen className="w-4 h-4 mr-1.5" />课程
-                  <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-600'}`}>
+                  <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-600 dark:text-gray-300' : 'bg-gray-200 text-gray-600'}`}>
                     {searchResults.courses.length}
                   </span>
                 </h2>
@@ -2289,9 +2290,9 @@ const SearchPage: React.FC = () => {
             {/* 试卷 */}
             {!usingEngineResults && searchResults.exams.length > 0 && (
               <section>
-                <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-700'}`}>
                   <ClipboardList className="w-4 h-4 mr-1.5" />试卷
-                  <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-600'}`}>
+                  <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-600 dark:text-gray-300' : 'bg-gray-200 text-gray-600'}`}>
                     {searchResults.exams.length}
                   </span>
                 </h2>
@@ -2304,9 +2305,9 @@ const SearchPage: React.FC = () => {
             {/* 测验 */}
             {!usingEngineResults && searchResults.quiz.length > 0 && (
               <section>
-                <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-700'}`}>
                   <CheckCircle2 className="w-4 h-4 mr-1.5" />测验
-                  <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-600'}`}>
+                  <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-600 dark:text-gray-300' : 'bg-gray-200 text-gray-600'}`}>
                     {searchResults.quiz.length}
                   </span>
                 </h2>
@@ -2319,7 +2320,7 @@ const SearchPage: React.FC = () => {
             {/* 语义扩展匹配 */}
             {semanticMode && visibleSemanticExtraResults.length > 0 && (
               <section>
-                <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-700'}`}>
                   <Brain className="w-4 h-4 mr-1.5" />语义扩展匹配
                   <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-violet-900 text-violet-300' : 'bg-violet-100 text-violet-700'}`}>
                     {visibleSemanticExtraResults.length}
@@ -2339,13 +2340,13 @@ const SearchPage: React.FC = () => {
                 <h2 className={`text-sm font-semibold mb-3 flex items-center ${sectionTitleClass}`}><Search className="w-4 h-4 mr-1.5" />相关搜索</h2>
                 <div className="flex flex-wrap gap-2">
                   {related.map(item => (
-                    <button
+                    <Button variant="ghost" size="sm"
                       key={`${item.type}-${item.query}`}
                       onClick={() => applyQuery(item.query)}
                       className={`px-3 py-1.5 rounded-full text-sm transition-colors ${chipClass}`}
                     >
                       {item.query}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </section>

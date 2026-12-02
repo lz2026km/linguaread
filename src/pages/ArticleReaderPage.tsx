@@ -61,6 +61,7 @@ import {
 } from '../services/annotations';
 import Button from '../components/ui/Button';
 import PageContainer from '../components/ui/PageContainer';
+import SocialWidgets from '../components/social/SocialWidgets';
 
 // 表情服务按段落设计，-1 表示文章级表情
 const ARTICLE_REACTION_INDEX = -1;
@@ -71,7 +72,7 @@ const SOCIAL_CURRENT_USER = 'You';
 
 // 阅读器背景主题（与 Reader 组件内置主题保持一致）
 const READER_BACKGROUND_THEMES = [
-  { id: 'default', name: '默认', bgClass: 'bg-white' },
+  { id: 'default', name: '默认', bgClass: 'bg-surface' },
   { id: 'warm', name: '温暖', bgClass: 'bg-amber-50' },
   { id: 'cool', name: '清爽', bgClass: 'bg-indigo-50' },
   { id: 'nature', name: '自然', bgClass: 'bg-green-50' },
@@ -1275,7 +1276,7 @@ const ArticleReaderPage: React.FC = () => {
                 }}
                 placeholder="回复..."
                 autoFocus
-                className="flex-1 px-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex-1 px-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-gray-600 bg-surface dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
               <Button variant="ghost"
                 onClick={() => handleAddReply(comment.id)}
@@ -1335,6 +1336,13 @@ const ArticleReaderPage: React.FC = () => {
       <Header showBack title={article.titleZh} />
       <PageContainer width="full" padded={false}>
 
+      <details className="mx-4 mt-4 rounded-card border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+        <summary className="cursor-pointer text-sm font-semibold text-gray-900 dark:text-white">
+          Comments & reactions
+        </summary>
+        <SocialWidgets articleId={article.id} mode="reader" />
+      </details>
+
       {/* 操作按钮：固定常用工具，其余收入溢出菜单（可自行置顶） */}
       <div className={`fixed top-14 right-0 z-30 w-full border-b px-3 py-2 backdrop-blur-sm ${darkMode ? 'border-gray-700 bg-gray-900/95' : 'border-gray-100 bg-white/95'}`}>
         <div className="flex items-center justify-end gap-2">
@@ -1381,7 +1389,7 @@ const ArticleReaderPage: React.FC = () => {
               <MoreHorizontal className="h-5 w-5" />
             </Button>
             {showMoreTools && (
-              <div className={`absolute right-0 top-full z-40 mt-2 w-56 rounded-control border p-2 shadow-xl ${darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white'}`}>
+              <div className={`absolute right-0 top-full z-40 mt-2 w-56 rounded-control border p-2 shadow-xl ${darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-surface'}`}>
                 <p className={`px-2 py-1 text-2xs font-medium ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                   点击图钉可将工具固定在工具栏
                 </p>
@@ -1437,7 +1445,7 @@ const ArticleReaderPage: React.FC = () => {
         {/* 跟读模式面板 */}
         {karaokeEnabled && karaokeState && (
           <div className={`mb-4 rounded-control border shadow-e1 overflow-hidden ${
-            darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
+            darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'
           }`}>
             <div className={`flex items-center justify-between px-4 py-3 border-b ${
               darkMode ? 'border-gray-700' : 'border-gray-100'
@@ -1507,7 +1515,7 @@ const ArticleReaderPage: React.FC = () => {
         {/* 逐句跟读面板（speechSynthesis） */}
         {showReadAlong && (
           <div className={`mb-4 rounded-control border shadow-e1 overflow-hidden ${
-            darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
+            darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'
           }`}>
             <div className={`flex items-center justify-between px-4 py-3 border-b ${
               darkMode ? 'border-gray-700' : 'border-gray-100'
@@ -1545,7 +1553,7 @@ const ArticleReaderPage: React.FC = () => {
             backgroundClass={readerBackgroundTheme === 'dark' ? 'bg-gray-900' : readerBackgroundTheme === 'sepia' ? 'bg-[var(--paper-sepia)]' : 'bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900'}
           >
             {showBilingual ? (
-              <div className={`rounded-control shadow-e1 border p-4 sm:p-6 ${darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-100 bg-white'}`}>
+              <div className={`rounded-control shadow-e1 border p-4 sm:p-6 ${darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-100 bg-surface'}`}>
                 <BilingualSplit
                   englishText={article.contentEn}
                   chineseText={article.contentZh}
@@ -1638,7 +1646,7 @@ const ArticleReaderPage: React.FC = () => {
                 if (e.key === 'Enter') handleAddComment();
               }}
               placeholder="写下你的评论..."
-              className="flex-1 px-3 py-2 text-sm rounded-control border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="flex-1 px-3 py-2 text-sm rounded-control border border-gray-200 dark:border-gray-600 bg-surface dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <Button variant="primary"
               onClick={handleAddComment}
@@ -1682,7 +1690,7 @@ const ArticleReaderPage: React.FC = () => {
             className={`flex items-center space-x-2 px-4 py-2 rounded-full shadow-lg transition-all ${
               darkMode
                 ? 'bg-gray-800 text-white hover:bg-gray-700'
-                : 'bg-white text-gray-700 hover:bg-gray-100'
+                : 'bg-surface text-gray-700 hover:bg-gray-100'
             }`}
           >
             <FileText className="w-4 h-4" />
@@ -1701,7 +1709,7 @@ const ArticleReaderPage: React.FC = () => {
             aria-label="笔记列表"
             tabIndex={-1}
             className={`absolute bottom-0 left-0 right-0 max-h-[70vh] rounded-t-2xl overflow-hidden transition-all outline-none ${
-              darkMode ? 'bg-gray-800' : 'bg-white'
+              darkMode ? 'bg-gray-800' : 'bg-surface'
             }`}
           >
             {/* 列表头部 */}
@@ -1921,7 +1929,7 @@ const ArticleReaderPage: React.FC = () => {
           />
           {showBackgroundMenu && (
             <div className={`p-3 rounded-control shadow-lg border ${
-              darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+              darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-200'
             }`}>
               <p className={`text-xs font-medium mb-2 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                 背景主题
@@ -2012,7 +2020,7 @@ const ArticleReaderPage: React.FC = () => {
       {showLookupHistory && (
         <div
           className={`fixed top-44 md:top-28 right-3 z-40 w-80 max-w-[calc(100vw-1.5rem)] h-96 max-h-[60vh] rounded-card border shadow-xl overflow-hidden ${
-            darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+            darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-200'
           }`}
         >
           <WordLookupHistory
@@ -2045,7 +2053,7 @@ const ArticleReaderPage: React.FC = () => {
         >
           <div className="absolute inset-0 bg-black/50" />
           <div
-            className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-card bg-white p-4 shadow-2xl"
+            className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-card bg-surface p-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
@@ -2077,7 +2085,7 @@ const ArticleReaderPage: React.FC = () => {
             aria-modal="true"
             aria-label="书签管理"
             tabIndex={-1}
-            className="relative flex h-full w-full max-w-sm flex-col bg-white shadow-2xl outline-none"
+            className="relative flex h-full w-full max-w-sm flex-col bg-surface shadow-2xl outline-none"
           >
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-gray-200 bg-gray-50">
               <span className="text-sm font-semibold text-gray-800">书签管理</span>

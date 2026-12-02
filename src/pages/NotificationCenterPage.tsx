@@ -1,7 +1,11 @@
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 import React, { useEffect, useState } from 'react';
 import { Bell } from 'lucide-react';
 import Header from '../components/Header';
 import NotificationsCenter from '../components/NotificationsCenter';
+import NotificationWidgets from '../components/notifications/NotificationWidgets';
 import {
   getNotifications,
   markAllAsRead,
@@ -21,20 +25,16 @@ const NotificationCenterPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
       <Header showBack title="通知中心" />
-      <div className="pt-20 px-3 sm:px-4 max-w-3xl mx-auto">
+      <PageContainer width="default">
+        <NotificationWidgets />
+
         <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <Bell className="w-7 h-7 text-indigo-600" />
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">通知中心</h1>
-              <p className="text-sm text-gray-500">{unread} 条未读 · 共 {notifications.length} 条</p>
-            </div>
-          </div>
+          <PageHeader title="通知中心" subtitle={`${unread} 条未读 · 共 ${notifications.length} 条`} icon={<Bell className="w-5 h-5 text-indigo-600" />} />
           <div className="flex gap-2">
-            <button onClick={() => { markAllAsRead(); refresh(); }}
-              className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs">全部已读</button>
-            <button onClick={() => setOpen(true)}
-              className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs">打开通知面板</button>
+            <Button variant="ghost" size="sm" onClick={() => { markAllAsRead(); refresh(); }}
+              className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs">全部已读</Button>
+            <Button variant="ghost" size="sm" onClick={() => setOpen(true)}
+              className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs">打开通知面板</Button>
           </div>
         </div>
 
@@ -50,16 +50,16 @@ const NotificationCenterPage: React.FC = () => {
                   <div>
                     <p className="text-sm font-medium text-gray-800 dark:text-white">{n.title}</p>
                     <p className="text-xs text-gray-500 mt-1">{n.message}</p>
-                    <p className="text-[10px] text-gray-400 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
+                    <p className="text-[10px] text-gray-600 dark:text-gray-300 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
                   </div>
-                  <button onClick={() => { deleteNotification(n.id); refresh(); }}
-                    className="text-xs text-red-500 hover:underline">删除</button>
+                  <Button variant="ghost" size="sm" onClick={() => { deleteNotification(n.id); refresh(); }}
+                    className="text-xs text-red-500 hover:underline">删除</Button>
                 </div>
               </div>
             ))}
           </div>
         )}
-      </div>
+      </PageContainer>
 
       <NotificationsCenter open={open} onClose={() => setOpen(false)} showBadge={false} />
     </div>

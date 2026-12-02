@@ -9,6 +9,7 @@ import PageHeader from '../components/ui/PageHeader';
 import Skeleton from '../components/skeletons/Skeleton';
 import EmptyState from '../components/ui/EmptyState';
 import { courses } from '../data/courses';
+import PerfWidgets from '../components/perf/PerfWidgets';
 import { LEVELS } from '../types';
 import { getCourseOverallProgress, getLastStudiedUnit } from '../utils/storage';
 
@@ -45,6 +46,8 @@ const CoursesListPage: React.FC = () => {
           icon={<Library />}
           count={t('courses.count', '共 ' + courses.length + ' 门')}
         />
+        <PerfWidgets items={courses.slice(0, 20).map((c) => ({ id: c.id, label: c.title }))} mode="grid" />
+
         {/* 课程简介 */}
         <motion.div
           className="mb-6 p-4 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-card text-white shadow-e1"

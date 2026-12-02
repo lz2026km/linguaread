@@ -9,6 +9,8 @@ interface UseCopyToClipboardOptions {
 interface CopyResult {
   copiedText: string | null;
   isCopied: boolean;
+  /** Last copy error, empty when the most recent copy succeeded. */
+  error: string;
   copy: (text: string) => Promise<boolean>;
   reset: () => void;
 }
@@ -18,12 +20,14 @@ export function useCopyToClipboard(
 ): CopyResult {
   const { successDuration = 2000, onSuccess, onError } = options;
   const [copiedText, setCopiedText] = useState<string | null>(null);
+  const [error, setError] = useState('');
   const [isCopied, setIsCopied] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const reset = useCallback(() => {
     setCopiedText(null);
     setIsCopied(false);
+    setError('');
     if (timerRef.current) clearTimeout(timerRef.current);
   }, []);
 
@@ -44,6 +48,7 @@ export function useCopyToClipboard(
         return true;
       } catch (error) {
         const err = error instanceof Error ? error : new Error('Failed to copy');
+        console.error('[useCopyToClipboard] Clipboard API failed:', err);
         onError?.(err);
 
         try {
@@ -67,7 +72,9 @@ export function useCopyToClipboard(
           }, successDuration);
 
           return true;
-        } catch {
+        } catch (fallbackError) {
+          console.error('[useCopyToClipboard] Copy fallback failed:', fallbackError);
+          setError('复制失败，请手动复制');
           return false;
         }
       }
@@ -75,7 +82,7 @@ export function useCopyToClipboard(
     [successDuration, onSuccess, onError]
   );
 
-  return { copiedText, isCopied, copy, reset };
+  return { copiedText, isCopied, error, copy, reset };
 }
 
 export default useCopyToClipboard;

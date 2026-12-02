@@ -1,8 +1,9 @@
 import { Article } from '../types';
 import { longArticlesV8 } from './longArticlesV8';
 import { longArticlesV7 } from './longArticlesV7';
+import { repairArticleMetadata } from './articleMetadataFix';
 
-export const longArticles: Article[] = [
+const rawLongArticles: Article[] = [
   {
     id: 'la-ai-1',
     title: 'The Rise of Artificial Intelligence: Transforming Our World',
@@ -3542,6 +3543,8 @@ Climate Change and Its Impact on Biodiversity represents a multifaceted subject 
   ...longArticlesV8,
   ...longArticlesV7,
 ];
+
+export const longArticles: Article[] = rawLongArticles.map(repairArticleMetadata);
 
 export const getLongArticleById = (id: string): Article | undefined => {
   return longArticles.find(a => a.id === id);

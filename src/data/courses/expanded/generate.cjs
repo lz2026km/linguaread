@@ -1,3 +1,9 @@
+// BUILD-ONLY TOOL — not imported by the app and not part of the runtime bundle.
+// This generator writes the authored `tech-english.ts` course expansion file
+// once during content authoring. The generated .ts file is checked in and is
+// the source of truth at runtime; re-running this script is only needed when
+// regenerating that one file. It must never be executed by the Vite build.
+
 const fs = require('fs');
 const path = require('path');
 

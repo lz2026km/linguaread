@@ -8,12 +8,12 @@ import {
   type SearchAnalyticsSummary,
 } from './searchAnalytics';
 import { getSuggestions as getSuggestionsImpl } from './suggestions';
-import { extractFeatures, computeLTRScore, getPersonalizedModel, recordClick, getUserProfile } from './learningToRank';
-import { trackSearch as trackPersonalizedSearch, trackInteraction } from './personalizedRanking';
+import { extractFeatures, computeLTRScore, getPersonalizedModel, getUserProfile } from './learningToRank';
+import { trackSearch as trackPersonalizedSearch } from './personalizedRanking';
 import { computeFacets, applyFacets, type Facet, type FacetFilter } from './facetedSearch';
 import { getPersonalizedSuggestions as getPersonalizedSuggestionsImpl } from './searchPersonalization';
-import { recordSearch, getTrendingSearches, getPopularSearches, getSeasonalTrends } from './trendingSearches';
-import { federateSearch, getDefaultSources, type SearchSource, type FederatedResult } from './federatedIndex';
+import { recordSearch } from './trendingSearches';
+import { federateSearch, type FederatedResult } from './federatedIndex';
 import { isFeatureEnabled } from '../featureFlags/featureFlags';
 
 const RECENT_SEARCHES_KEY = 'linguaread_recent_searches';
@@ -219,6 +219,8 @@ export {
 export {
   getPersonalizedSuggestions as getPersonalizedSuggestionsFromService,
 } from './searchPersonalization';
+
+export { buildCorpusAsync } from './corpus';
 
 export type {
   SearchOptions,

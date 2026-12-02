@@ -10,6 +10,7 @@ import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
 import { blogPosts, getFeaturedPosts, searchPosts } from '../data/blog/posts';
 import type { BlogPost } from '../data/blog/posts';
+import BlogKit from '../components/blog/BlogKit';
 
 export default function BlogPage() {
   const { t } = useTranslation();
@@ -47,6 +48,8 @@ export default function BlogPage() {
           subtitle={t('blog.subtitle', 'Tips, insights, and resources for language learners')}
           icon={<FilePenLine />}
         />
+        <BlogKit />
+
         {/* Featured Posts */}
         {featuredPosts.length > 0 && !searchQuery && selectedCategory === 'all' && (
           <div className="mb-8">
@@ -64,7 +67,7 @@ export default function BlogPage() {
                 >
                   <div className="text-3xl mb-3">{post.authorAvatar}</div>
                   <h3 className="font-bold text-gray-800 dark:text-white mb-2 line-clamp-2">{post.title}</h3>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mb-3">{post.excerpt}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-300 line-clamp-2 mb-3">{post.excerpt}</p>
                   <div className="flex items-center justify-between text-xs text-gray-500">
                     <span>{post.author}</span>
                     <span>{post.readTime} min read</span>
@@ -124,7 +127,7 @@ export default function BlogPage() {
               <div className="flex items-center gap-2 mb-3">
                 <span className="text-2xl">{post.authorAvatar}</span>
                 <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{post.author}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-300">{post.author}</p>
                   <p className="text-[10px] text-gray-500">
                     {new Date(post.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                   </p>
@@ -132,10 +135,10 @@ export default function BlogPage() {
               </div>
 
               <h3 className="font-semibold text-gray-800 dark:text-white mb-2 line-clamp-2">{post.title}</h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-3 mb-3">{post.excerpt}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-300 line-clamp-3 mb-3">{post.excerpt}</p>
 
               <div className="flex items-center justify-between">
-                <span className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-[10px] text-gray-500 dark:text-gray-400">
+                <span className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-[10px] text-gray-500 dark:text-gray-300">
                   {post.category}
                 </span>
                 <span className="text-[10px] text-gray-500">{post.readTime} min</span>
@@ -174,7 +177,7 @@ export default function BlogPage() {
                 <span className="text-3xl">{selectedPost.authorAvatar}</span>
                 <div>
                   <p className="font-medium text-gray-800 dark:text-white">{selectedPost.author}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-gray-500 dark:text-gray-300">
                     {new Date(selectedPost.publishedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} • {selectedPost.readTime} min read
                   </p>
                 </div>
@@ -186,11 +189,11 @@ export default function BlogPage() {
 
             <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">{selectedPost.title}</h2>
             <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">{selectedPost.excerpt}</p>
-            <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">{selectedPost.content}</p>
+            <p className="text-gray-500 dark:text-gray-300 text-sm leading-relaxed">{selectedPost.content}</p>
 
             <div className="flex flex-wrap gap-2 mt-6">
               {selectedPost.tags.map(tag => (
-                <span key={tag} className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs text-gray-500 dark:text-gray-400">#{tag}</span>
+                <span key={tag} className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs text-gray-500 dark:text-gray-300">#{tag}</span>
               ))}
             </div>
           </motion.div>

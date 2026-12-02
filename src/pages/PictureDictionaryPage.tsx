@@ -190,7 +190,7 @@ const PictureDictionaryPage: React.FC = () => {
         {/* 主题分类 */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
           {THEME_NAMES.map((name) => (
-            <Button
+            <Button variant="ghost"
               key={name}
               onClick={() => {
                 setTheme(name);
@@ -241,7 +241,7 @@ const PictureDictionaryPage: React.FC = () => {
                   {item.theme}
                 </span>
               )}
-              <Button
+              <Button variant="soft"
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -276,7 +276,7 @@ const PictureDictionaryPage: React.FC = () => {
             className="relative w-full max-w-sm bg-white dark:bg-gray-800 rounded-card shadow-xl p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <Button
+            <Button variant="ghost"
               onClick={() => setDetail(null)}
               aria-label="关闭"
               className="absolute top-3 right-3 p-1.5 rounded-full text-text-muted hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
@@ -287,7 +287,7 @@ const PictureDictionaryPage: React.FC = () => {
               <span className="text-6xl mb-3">{detail.emoji}</span>
               <div className="flex items-center gap-2">
                 <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100">{detail.word}</h2>
-                <Button
+                <Button variant="soft"
                   type="button"
                   onClick={() => speak(detail.word)}
                   aria-label={`朗读 ${detail.word}`}

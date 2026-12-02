@@ -59,7 +59,7 @@ const LazyImage: React.FC<LazyImageProps> = ({
       alt={alt}
       onLoad={handleLoad}
       onError={handleError}
-      className={`transition-opacity duration-300 ${isLoaded ? 'opacity-100' : 'opacity-60'} ${className}`}
+      className={`transition-opacity duration-300 ${isLoaded || hasError ? 'opacity-100' : 'opacity-60'} ${className}`}
       {...props}
     />
   );

@@ -81,7 +81,7 @@ const HeaderSearchSuggestions: React.FC<HeaderSearchSuggestionsProps> = ({
   const [selectedIdx, setSelectedIdx] = useState(-1);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const isZh = i18n.language.startsWith('zh');
+  const isZh = (i18n.language || 'zh-CN').startsWith('zh');
   const trending = isZh ? TRENDING.zh : TRENDING.en;
   const quickPages = isZh ? QUICK_PAGES_ZH : QUICK_PAGES_EN;
 

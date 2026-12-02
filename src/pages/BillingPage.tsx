@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { CreditCard, FileText, Plus } from 'lucide-react';
 import Header from '../components/Header';
+import PaymentBridge from '../components/payment/PaymentBridge';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
@@ -77,7 +78,8 @@ export function BillingPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header showBack title={t('billing.pageTitle', '账单')} />
-      <PageContainer width="default" className="!max-w-3xl !pt-6 space-y-6">
+      <PaymentBridge />
+      <PageContainer width="default" className="!max-w-3xl xl:!max-w-5xl 2xl:!max-w-6xl !pt-6 space-y-6">
         <div className="mb-2">
           <BackButton fallback="/subscription" />
         </div>
@@ -86,6 +88,9 @@ export function BillingPage() {
           subtitle={t('billing.subtitle', '管理支付方式与账单记录')}
           icon={<CreditCard />}
         />
+        <p className="mb-4 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+          沙箱模拟：支付与账单数据仅用于本地演示，不会产生真实扣款
+        </p>
 
       {statusMessage && (
         <div
@@ -129,7 +134,7 @@ export function BillingPage() {
             </Button>
           </div>
         </div>
-        <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+        <p className="text-xs text-gray-500 dark:text-gray-300 mb-4">
           {t('billing.sandboxHint', 'Stripe 沙箱模式：可模拟支付验证，配置密钥后启用真实支付')}
         </p>
 
@@ -164,7 +169,7 @@ export function BillingPage() {
               </select>
             </div>
             <div className="flex gap-2">
-              <Button onClick={handleAdd} disabled={isLoading || isProcessing || !newCard.last4} size="sm">
+              <Button variant="ghost" onClick={handleAdd} disabled={isLoading || isProcessing || !newCard.last4} size="sm">
                 {t('common.save', 'Save')}
               </Button>
               <Button onClick={() => setShowAddForm(false)} variant="outline" size="sm">

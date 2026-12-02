@@ -1,3 +1,4 @@
+import Button from '../components/ui/Button';
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Compass, X } from 'lucide-react';
@@ -9,6 +10,7 @@ import ScheduleStep from '../components/onboarding/ScheduleStep';
 import ReminderStep from '../components/onboarding/ReminderStep';
 import ReadyStep from '../components/onboarding/ReadyStep';
 import TourGuideLauncher from '../components/guides/TourGuideLauncher';
+import TourGuideBridge from '../components/guides/TourGuideBridge';
 import { saveOnboarding, type OnboardingData } from './onboardingStorage';
 
 const TOTAL_STEPS = 6;
@@ -169,9 +171,11 @@ const OnboardingPage: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <TourGuideBridge />
+
       {/* 新手引导 / 跳过 */}
       <div className="flex items-center justify-between p-4">
-        <button
+        <Button variant="soft" size="sm"
           onClick={handleStartTour}
           disabled={tourActive}
           className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
@@ -182,14 +186,14 @@ const OnboardingPage: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =
         >
           <Compass size={14} />
           {tourActive ? '导览进行中' : '开始导览'}
-        </button>
+        </Button>
         {step < TOTAL_STEPS && (
-          <button
+          <Button variant="ghost" size="sm"
             onClick={handleSkip}
-            className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+            className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-200"
           >
             Skip <X size={14} />
-          </button>
+          </Button>
         )}
       </div>
 
@@ -227,12 +231,12 @@ const OnboardingPage: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm">
         <div className="max-w-md mx-auto flex gap-3">
           {step > 1 && (
-            <button
+            <Button variant="ghost" size="sm"
               onClick={handleBack}
               className="flex items-center gap-1 px-4 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
             >
               <ArrowLeft size={18} /> Back
-            </button>
+            </Button>
           )}
           <motion.button
             data-tour="onboarding-next"
@@ -241,7 +245,7 @@ const OnboardingPage: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =
             className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-medium transition-all ${
               canProceed()
                 ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg'
-                : 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed'
+                : 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-300 cursor-not-allowed'
             }`}
             whileTap={canProceed() ? { scale: 0.98 } : undefined}
           >

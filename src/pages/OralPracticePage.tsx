@@ -1,3 +1,6 @@
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 import React, { useMemo, useState } from 'react';
 import { MessageCircle, Play, Sparkles, Filter } from 'lucide-react';
 import Header from '../components/Header';
@@ -5,6 +8,7 @@ import { allOralScenarios } from '../data/oral/index';
 import type { MegaOralScenario } from '../data/oral/index';
 import type { OralScenario } from '../data/oral/scenarios-20';
 import PronunciationCard from '../components/speech/PronunciationCard';
+import Editor from '../components/writing/Editor';
 
 const LEVELS = ['全部', 'beginner', 'intermediate', 'advanced'];
 const CATEGORIES = ['全部', ...Array.from(new Set(allOralScenarios.map(s => s.category)))];
@@ -14,6 +18,7 @@ const OralPracticePage: React.FC = () => {
   const [category, setCategory] = useState('全部');
   const [keyword, setKeyword] = useState('');
   const [selected, setSelected] = useState<OralScenario | null>(null);
+  const [practiceNotes, setPracticeNotes] = useState('');
 
   const filtered = useMemo(() => allOralScenarios.filter(s => {
     const q = keyword.trim().toLowerCase();
@@ -27,42 +32,41 @@ const OralPracticePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
       <Header showBack title="口语情景" />
-      <div className="pt-20 px-3 sm:px-4 max-w-5xl mx-auto space-y-5">
-        <div className="flex items-center gap-3">
-          <MessageCircle className="w-7 h-7 text-indigo-600" />
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">口语情景练习</h1>
-            <p className="text-sm text-gray-500">共 {allOralScenarios.length} 个真实场景 · 角色扮演与示范对话</p>
-          </div>
-        </div>
+      <PageContainer width="wide" className="space-y-5">
+        <PageHeader title="口语情景练习" subtitle={`共 ${allOralScenarios.length} 个真实场景 · 角色扮演与示范对话`} icon={<MessageCircle className="w-5 h-5 text-indigo-600" />} />
+
+        <details className="rounded-card border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+          <summary className="cursor-pointer text-sm font-semibold text-gray-900 dark:text-white">Practice notes</summary>
+          <Editor value={practiceNotes} onChange={setPracticeNotes} placeholder="Write what you practiced…" />
+        </details>
 
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 space-y-3">
           <input value={keyword} onChange={e => setKeyword(e.target.value)}
             placeholder="搜索情景…"
             className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm" />
           <div className="flex flex-wrap items-center gap-2">
-            <Filter className="w-4 h-4 text-gray-400" />
+            <Filter className="w-4 h-4 text-gray-600 dark:text-gray-300" />
             {LEVELS.map(item => (
-              <button key={item} onClick={() => setLevel(item)}
+              <Button variant="ghost" size="sm" key={item} onClick={() => setLevel(item)}
                 className={`px-3 py-1 rounded-full text-xs ${level === item ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}>
                 {item}
-              </button>
+              </Button>
             ))}
             <span className="w-px h-4 bg-gray-200 dark:bg-gray-600" />
             {CATEGORIES.slice(0, 8).map(item => (
-              <button key={item} onClick={() => setCategory(item)}
+              <Button variant="ghost" size="sm" key={item} onClick={() => setCategory(item)}
                 className={`px-3 py-1 rounded-full text-xs ${category === item ? 'bg-violet-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}>
                 {item}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
         {selected ? (
           <div className="space-y-4">
-            <button onClick={() => setSelected(null)} className="text-sm text-indigo-600 hover:underline">
+            <Button variant="soft" size="sm" onClick={() => setSelected(null)} className="text-sm text-indigo-600 hover:underline">
               ← 返回情景列表
-            </button>
+            </Button>
             <section className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -134,7 +138,7 @@ const OralPracticePage: React.FC = () => {
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {filtered.map(scenario => (
-              <button key={scenario.id} onClick={() => setSelected(scenario)}
+              <Button variant="outline" size="sm" key={scenario.id} onClick={() => setSelected(scenario)}
                 className="text-left bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 hover:border-indigo-300 transition-colors">
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold text-gray-800 dark:text-white">{scenario.titleZh}</h3>
@@ -144,14 +148,14 @@ const OralPracticePage: React.FC = () => {
                 </div>
                 <p className="text-xs text-gray-500 mt-1">{scenario.title}</p>
                 <p className="text-xs text-gray-600 dark:text-gray-300 mt-2 line-clamp-2">{scenario.situationZh}</p>
-                <p className="text-[10px] text-gray-400 mt-2">
+                <p className="text-[10px] text-gray-600 dark:text-gray-300 mt-2">
                   {scenario.keyPhrases.length} 个核心表达 · {scenario.roles.length} 个角色
                 </p>
-              </button>
+              </Button>
             ))}
           </div>
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 };

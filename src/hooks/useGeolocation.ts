@@ -136,7 +136,11 @@ export function useGeolocation(
 
   useEffect(() => {
     if (immediate) {
-      getCurrentPosition().catch(() => {});
+      // handleError already populated the visible `error` state; log here so
+      // the rejection is not silently discarded.
+      getCurrentPosition().catch((error) => {
+        console.error('[useGeolocation] Initial position request failed:', error);
+      });
     }
 
     return () => {

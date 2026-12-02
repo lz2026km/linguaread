@@ -15,10 +15,12 @@ const STORAGE_KEY = 'linguaread_screen_reader_enabled';
 const ScreenReaderToggle: React.FC = () => {
   const { darkMode } = useApp();
   const screenReader = useScreenReader();
+  const [error, setError] = useState('');
   const [enabled, setEnabled] = useState(() => {
     try {
       return localStorage.getItem(STORAGE_KEY) === 'true';
-    } catch {
+    } catch (err) {
+      console.error('[ScreenReaderToggle] Could not read saved setting:', err);
       return false;
     }
   });
@@ -27,7 +29,10 @@ const ScreenReaderToggle: React.FC = () => {
     try {
       localStorage.setItem(STORAGE_KEY, String(enabled));
       document.documentElement.setAttribute('data-screen-reader', String(enabled));
-    } catch { /* ignore */ }
+    } catch (err) {
+      console.error('[ScreenReaderToggle] Could not save setting:', err);
+      setError('设置保存失败，仅在当前页面生效');
+    }
   }, [enabled]);
 
   return (
@@ -41,6 +46,7 @@ const ScreenReaderToggle: React.FC = () => {
           <p className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
             开启后为关键操作播报 ARIA 提示（当前环境 {screenReader.isSupported ? '支持' : '不支持'}）
           </p>
+          {error && <p role="alert" className="mt-1 text-[11px] text-red-500">{error}</p>}
         </div>
       </div>
       <div className="flex items-center gap-2">

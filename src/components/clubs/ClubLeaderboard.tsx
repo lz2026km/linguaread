@@ -32,8 +32,8 @@ const ClubLeaderboard: React.FC<ClubLeaderboardProps> = ({ entries }) => {
 
       {entries.length === 0 ? (
         <div className="text-center py-6">
-          <Trophy className={`w-10 h-10 mx-auto mb-2 ${darkMode ? 'text-gray-600' : 'text-gray-300'}`} />
-          <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+          <Trophy className={`w-10 h-10 mx-auto mb-2 ${darkMode ? 'text-gray-600' : 'text-gray-600 dark:text-gray-300'}`} />
+          <p className={`text-sm ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
             暂无排名
           </p>
         </div>
@@ -55,11 +55,11 @@ const ClubLeaderboard: React.FC<ClubLeaderboardProps> = ({ entries }) => {
                 {entry.rank === 1 ? (
                   <Crown className="w-5 h-5 text-yellow-500 mx-auto" />
                 ) : entry.rank === 2 ? (
-                  <Medal className="w-5 h-5 text-gray-400 mx-auto" />
+                  <Medal className="w-5 h-5 text-gray-600 dark:text-gray-300 mx-auto" />
                 ) : entry.rank === 3 ? (
                   <Medal className="w-5 h-5 text-orange-400 mx-auto" />
                 ) : (
-                  <span className={`text-sm font-bold ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                  <span className={`text-sm font-bold ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
                     {entry.rank}
                   </span>
                 )}
@@ -85,7 +85,7 @@ const ClubLeaderboard: React.FC<ClubLeaderboardProps> = ({ entries }) => {
                   </span>
                   <LeagueBadge tier={entry.tier} size="sm" animate={false} />
                 </div>
-                <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                <span className={`text-xs ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
                   {entry.articlesRead} 篇文章                </span>
               </div>
 

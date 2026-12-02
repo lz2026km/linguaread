@@ -218,7 +218,7 @@ const ReviewPage: React.FC = () => {
                 <p className="text-sm text-gray-500">今日待复习</p>
                 <p className="text-2xl font-bold text-indigo-600">
                   {currentWord ? remainingCount : 0}
-                  <span className="text-sm text-gray-400 font-normal ml-1">/ {totalCount}</span>
+                  <span className="text-sm text-gray-600 dark:text-gray-300 font-normal ml-1">/ {totalCount}</span>
                 </p>
               </div>
             </div>
@@ -271,25 +271,25 @@ const ReviewPage: React.FC = () => {
               <p className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
                 {srsOverview.dueToday}
               </p>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400">今日到期</p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-300">今日到期</p>
             </div>
             <div className="bg-indigo-50 dark:bg-gray-700/60 rounded-xl p-3 text-center">
               <TrendingUp className="w-4 h-4 mx-auto mb-1 text-green-500 dark:text-green-400" />
               <p className="text-xl font-bold text-green-600 dark:text-green-400">
                 {srsOverview.retention === null ? '--' : `${srsOverview.retention}%`}
               </p>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400">记忆保持率</p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-300">记忆保持率</p>
             </div>
             <div className="bg-indigo-50 dark:bg-gray-700/60 rounded-xl p-3 text-center">
               <Brain className="w-4 h-4 mx-auto mb-1 text-indigo-500 dark:text-indigo-400" />
               <p className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
                 {srsOverview.total}
               </p>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400">计划总词数</p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-300">计划总词数</p>
             </div>
           </div>
 
-          <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">
+          <p className="text-xs font-medium text-gray-500 dark:text-gray-300 mb-2">
             未来7天复习预测
           </p>
           {srsOverview.forecast.length > 0 ? (
@@ -299,7 +299,7 @@ const ReviewPage: React.FC = () => {
                 const heightPct = (day.count / maxCount) * 100;
                 return (
                   <div key={day.label} className="flex-1 flex flex-col items-center h-full">
-                    <span className="text-[10px] text-gray-500 dark:text-gray-400 mb-1">
+                    <span className="text-[10px] text-gray-500 dark:text-gray-300 mb-1">
                       {day.count}
                     </span>
                     <div className="w-full flex-1 flex items-end justify-center">
@@ -312,7 +312,7 @@ const ReviewPage: React.FC = () => {
                         style={{ height: `${day.count > 0 ? Math.max(heightPct, 6) : 4}%` }}
                       />
                     </div>
-                    <span className="text-[10px] text-gray-400 dark:text-gray-500 mt-1 whitespace-nowrap">
+                    <span className="text-[10px] text-gray-600 dark:text-gray-300 dark:text-gray-500 mt-1 whitespace-nowrap">
                       {day.label}
                     </span>
                   </div>
@@ -336,7 +336,7 @@ const ReviewPage: React.FC = () => {
         </div>
 
         {currentWord ? (
-          <div className="max-w-xl mx-auto">
+          <div className="max-w-xl mx-auto xl:max-w-5xl 2xl:max-w-[1400px]">
             {/* 单词卡片 */}
             <div
               className={`relative transition-all duration-300 ${
@@ -355,7 +355,7 @@ const ReviewPage: React.FC = () => {
                 <div className="text-center mb-6">
                   <div className="flex items-center justify-center space-x-3 mb-2">
                     <h2 className="text-3xl font-bold text-gray-800">{currentWord.word}</h2>
-                    <Button
+                    <Button variant="soft"
                       onClick={() => handleSpeak(currentWord.word)}
                       className="p-2 rounded-full hover:bg-indigo-50 text-indigo-600 transition-colors"
                     >
@@ -368,7 +368,7 @@ const ReviewPage: React.FC = () => {
                 </div>
 
                 {/* 提示文字 */}
-                <p className="text-center text-gray-400 text-sm mb-4">
+                <p className="text-center text-gray-600 dark:text-gray-300 text-sm mb-4">
                   👆 左右滑动进行选择
                 </p>
 
@@ -378,7 +378,7 @@ const ReviewPage: React.FC = () => {
                     <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mb-4">
                       <BookOpen className="w-8 h-8 text-indigo-400" />
                     </div>
-                    <Button
+                    <Button variant="ghost"
                       onClick={() => setShowAnswer(true)}
                       className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-colors"
                     >
@@ -429,7 +429,7 @@ const ReviewPage: React.FC = () => {
             {/* 操作按钮 */}
             {showAnswer && (
               <div className="flex justify-center space-x-6 mt-6 animate-fade-in">
-                <Button
+                <Button variant="ghost"
                   onClick={() => handleSwipe('left')}
                   className="flex flex-col items-center space-y-1 group"
                 >
@@ -438,7 +438,7 @@ const ReviewPage: React.FC = () => {
                   </div>
                   <span className="text-xs text-red-600 font-medium">再记一次</span>
                 </Button>
-                <Button
+                <Button variant="ghost"
                   onClick={() => handleSwipe('right')}
                   className="flex flex-col items-center space-y-1 group"
                 >
@@ -465,7 +465,7 @@ const ReviewPage: React.FC = () => {
                 />
               ))}
               {reviewWords.length > 10 && (
-                <span className="text-xs text-gray-400 ml-1">...</span>
+                <span className="text-xs text-gray-600 dark:text-gray-300 ml-1">...</span>
               )}
             </div>
           </div>
@@ -497,7 +497,7 @@ const ReviewPage: React.FC = () => {
         {/* 操作提示 */}
         {currentWord && showAnswer && (
           <div className="mt-6 text-center">
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-600 dark:text-gray-300">
               ← 左滑：没记住，继续当前阶段 &nbsp;&nbsp;|&nbsp;&nbsp; 右滑：记住了，进入下一阶段 →
             </p>
           </div>

@@ -1,6 +1,8 @@
 ﻿import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Calendar, TrendingUp, TrendingDown, Copy, Check, FileText, Clock, BookOpen, PenTool, Award, Target, Activity, BarChart3, CheckCircle2, type LucideIcon } from 'lucide-react';
 import Header from '../components/Header';
+import PrintLayout from '../components/PrintLayout';
+import LazyMount from '../components/lazy/LazyMount';
 import { useApp } from '../context/useApp';
 import { getReadingTime, formatReadingTime, getCheckInRecords } from '../utils/storage';
 import { getReadingHistory } from '../utils/storage/readingHistory';
@@ -263,7 +265,7 @@ const ReportPage: React.FC = () => {
     change?: number;
     changeType?: 'up' | 'down' | 'neutral';
   }) => (
-    <div className={`rounded-control p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+    <div className={`rounded-control p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
       <div className="flex items-start justify-between">
         <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${darkMode ? 'bg-indigo-900/50' : 'bg-indigo-100'}`}>
           <Icon className={`w-5 h-5 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
@@ -304,7 +306,7 @@ const ReportPage: React.FC = () => {
   }) => {
     if (active && payload && payload.length) {
       return (
-        <div className={`p-3 rounded-lg shadow-lg border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+        <div className={`p-3 rounded-lg shadow-lg border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-200'}`}>
           <p className={`font-medium mb-1 ${darkMode ? 'text-white' : 'text-gray-800'}`}>{label}</p>
           {payload.map((entry, index: number) => (
             <p key={index} className="text-sm" style={{ color: entry.color }}>
@@ -322,6 +324,8 @@ const ReportPage: React.FC = () => {
       <Header showBack title="学习报告" />
       <PageContainer width="wide">
 
+      <PrintLayout title="学习报告">
+      <LazyMount placeholder={<div className="h-8" aria-hidden="true" />}>
       <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 标题 */}
         <div className="text-center mb-6">
@@ -333,25 +337,19 @@ const ReportPage: React.FC = () => {
         </div>
 
         {/* 报告类型切换 */}
-        <div className={`flex rounded-control p-1 shadow-e1 border mb-6 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
-          <Button variant="primary"
+        <div className={`flex rounded-control p-1 shadow-e1 border mb-6 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
+          <Button
+            variant={reportType === 'weekly' ? 'soft' : 'ghost'}
             onClick={() => setReportType('weekly')}
-            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-1.5 ${
-              reportType === 'weekly'
-                ? darkMode ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-600'
-                : darkMode ? 'text-text-muted' : 'text-text-muted'
-            }`}
+            className="flex-1 py-2.5 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-1.5"
           >
             <Calendar className="w-4 h-4" />
             周报
           </Button>
-          <Button variant="primary"
+          <Button
+            variant={reportType === 'monthly' ? 'soft' : 'ghost'}
             onClick={() => setReportType('monthly')}
-            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-1.5 ${
-              reportType === 'monthly'
-                ? darkMode ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-600'
-                : darkMode ? 'text-text-muted' : 'text-text-muted'
-            }`}
+            className="flex-1 py-2.5 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-1.5"
           >
             <Calendar className="w-4 h-4" />
             月报
@@ -397,7 +395,7 @@ const ReportPage: React.FC = () => {
         </div>
 
         {/* 周学习曲线 */}
-        <div className={`rounded-card p-4 shadow-e1 border mb-6 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+        <div className={`rounded-card p-4 shadow-e1 border mb-6 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
           <h3 className={`font-semibold mb-4 flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
             <Activity className="w-4 h-4 text-indigo-500" />
             周学习曲线
@@ -431,7 +429,7 @@ const ReportPage: React.FC = () => {
         {/* 词汇掌握雷达图和模块学习饼图 */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
           {/* 词汇掌握雷达图 */}
-          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
             <h3 className={`font-semibold mb-4 flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               <Target className="w-4 h-4 text-indigo-500" />
               词汇掌握
@@ -460,7 +458,7 @@ const ReportPage: React.FC = () => {
           </div>
 
           {/* 各模块学习时长饼图 */}
-          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
             <h3 className={`font-semibold mb-4 flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               <BarChart3 className="w-4 h-4 text-indigo-500" />
               学习时长分布
@@ -500,7 +498,7 @@ const ReportPage: React.FC = () => {
 
         {/* 其他数据 */}
         <div className="grid grid-cols-2 gap-3 mb-6">
-          <div className={`rounded-control p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-control p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
               <BookOpen className="w-6 h-6 text-indigo-500" />
               <p className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>新学单词</p>
@@ -508,7 +506,7 @@ const ReportPage: React.FC = () => {
             <p className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>{reportData.newWords}</p>
             <p className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>个</p>
           </div>
-          <div className={`rounded-control p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-control p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
               <CheckCircle2 className="w-6 h-6 text-emerald-500" />
               <p className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>打卡天数</p>
@@ -519,7 +517,7 @@ const ReportPage: React.FC = () => {
         </div>
 
         {/* 本周对比 */}
-        <div className={`rounded-card p-4 shadow-e1 border mb-6 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+        <div className={`rounded-card p-4 shadow-e1 border mb-6 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
           <h3 className={`font-semibold mb-4 flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
             <BarChart3 className="w-4 h-4 text-indigo-500" />
             较上期对比
@@ -571,7 +569,7 @@ const ReportPage: React.FC = () => {
         </div>
 
         {/* analytics 服务洞察 */}
-        <div className={`mb-4 rounded-control p-4 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+        <div className={`mb-4 rounded-control p-4 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
           <h3 className={`text-sm font-semibold mb-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>测验深度分析</h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
             <div>
@@ -632,8 +630,9 @@ const ReportPage: React.FC = () => {
           <p>报告数据基于本地学习记录统计</p>
         </div>
       </div>
+      </LazyMount>
+      </PrintLayout>
 
-    
       </PageContainer>
     </div>
   );

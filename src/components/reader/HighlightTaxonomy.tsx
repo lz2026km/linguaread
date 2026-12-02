@@ -1,3 +1,7 @@
+import {
+  Plus, Pencil, Trash2, BookOpen, PenLine, MessageCircle, CircleHelp, Star,
+  FileText, Lightbulb, Target, Library, KeyRound, type LucideIcon,
+} from 'lucide-react';
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -22,11 +26,11 @@ interface HighlightTaxonomyProps {
 }
 
 const DEFAULT_CATEGORIES: Category[] = [
-  { id: 'vocab', label: 'Vocab', color: 'var(--brand-indigo)', icon: '📖', isDefault: true },
-  { id: 'grammar', label: 'Grammar', color: 'var(--chart-emerald)', icon: '✏️', isDefault: true },
-  { id: 'quote', label: 'Quote', color: 'var(--brand-violet)', icon: '💬', isDefault: true },
-  { id: 'question', label: 'Question', color: 'var(--color-warning)', icon: '❓', isDefault: true },
-  { id: 'important', label: 'Important', color: 'var(--color-danger)', icon: '⭐', isDefault: true },
+  { id: 'vocab', label: 'Vocab', color: 'var(--brand-indigo)', icon: 'book', isDefault: true },
+  { id: 'grammar', label: 'Grammar', color: 'var(--chart-emerald)', icon: 'pencil', isDefault: true },
+  { id: 'quote', label: 'Quote', color: 'var(--brand-violet)', icon: 'message', isDefault: true },
+  { id: 'question', label: 'Question', color: 'var(--color-warning)', icon: 'help', isDefault: true },
+  { id: 'important', label: 'Important', color: 'var(--color-danger)', icon: 'star', isDefault: true },
 ];
 
 const COLOR_OPTIONS = [
@@ -34,7 +38,26 @@ const COLOR_OPTIONS = [
   'var(--chart-pink)', 'var(--chart-cyan)', 'var(--chart-lime)', 'var(--chart-orange)', 'var(--chart-indigo)',
 ];
 
-const ICON_OPTIONS = ['📖', '✏️', '💬', '❓', '⭐', '📝', '💡', '🎯', '📚', '🔑'];
+const ICON_OPTIONS = ['book', 'pencil', 'message', 'help', 'star', 'file', 'lightbulb', 'target', 'library', 'key'];
+
+/** Lucide icons keyed by a stable, serialisable token (never emoji chrome). */
+const ICON_MAP: Record<string, LucideIcon> = {
+  book: BookOpen,
+  pencil: PenLine,
+  message: MessageCircle,
+  help: CircleHelp,
+  star: Star,
+  file: FileText,
+  lightbulb: Lightbulb,
+  target: Target,
+  library: Library,
+  key: KeyRound,
+};
+
+const CategoryIcon: React.FC<{ name: string; className?: string }> = ({ name, className = 'w-4 h-4' }) => {
+  const Icon = ICON_MAP[name] ?? FileText;
+  return <Icon className={className} aria-hidden="true" />;
+};
 
 const STORAGE_KEY = 'linguaread-highlight-categories';
 
@@ -143,9 +166,7 @@ export const HighlightTaxonomy: React.FC<HighlightTaxonomyProps> = ({
           className="p-1.5 rounded-lg text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           aria-label={t('reader.addCategory')}
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
+          <Plus className="w-4 h-4" />
         </Button>
       </div>
 
@@ -172,7 +193,7 @@ export const HighlightTaxonomy: React.FC<HighlightTaxonomyProps> = ({
                 className="w-4 h-4 rounded-full flex-shrink-0"
                 style={{ backgroundColor: category.color }}
               />
-              <span className="text-lg">{category.icon}</span>
+              <CategoryIcon name={category.icon} className="w-4 h-4" />
               <span className="flex-1 text-sm font-medium text-gray-700 dark:text-text-muted">
                 {category.label}
               </span>
@@ -186,9 +207,7 @@ export const HighlightTaxonomy: React.FC<HighlightTaxonomyProps> = ({
                     className="p-1 rounded text-text-muted hover:text-gray-600 dark:hover:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                     aria-label={t('reader.editCategory')}
                   >
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                    </svg>
+                    <Pencil className="w-3 h-3" />
                   </Button>
                   <Button variant="ghost"
                     onClick={(e) => {
@@ -198,9 +217,7 @@ export const HighlightTaxonomy: React.FC<HighlightTaxonomyProps> = ({
                     className="p-1 rounded text-text-muted hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                     aria-label={t('reader.deleteCategory')}
                   >
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
+                    <Trash2 className="w-3 h-3" />
                   </Button>
                 </div>
               )}
@@ -261,13 +278,13 @@ export const HighlightTaxonomy: React.FC<HighlightTaxonomyProps> = ({
                     <Button variant="ghost"
                       key={icon}
                       onClick={() => setNewCategory((prev) => ({ ...prev, icon }))}
-                      className={`w-8 h-8 rounded-lg text-lg flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                         newCategory.icon === icon
                           ? 'bg-indigo-100 dark:bg-indigo-900 ring-2 ring-indigo-500'
                           : 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600'
                       }`}
                     >
-                      {icon}
+                      <CategoryIcon name={icon} />
                     </Button>
                   ))}
                 </div>

@@ -55,8 +55,9 @@ export default function FeedbackPage() {
       items.push({ ...feedback, id: `fb-${Date.now()}`, submittedAt: new Date().toISOString() });
       if (!safeSet(FEEDBACK_KEY, items)) throw new Error('Storage unavailable');
       setSubmitted(true);
-      toast({ description: t('feedback.submitSuccess', 'Thanks for your feedback!'), variant: 'success' });
-    } catch {
+      toast({ description: t('feedback.submitSuccessLocal', '反馈已保存在本地浏览器（未发送到服务器）'), variant: 'success' });
+    } catch (error) {
+      console.error('[FeedbackPage] Could not save feedback:', error);
       toast({ description: t('feedback.submitError', 'Could not save your feedback. Please try again.'), variant: 'error' });
     } finally {
       setIsSubmitting(false);
@@ -87,8 +88,8 @@ export default function FeedbackPage() {
           <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-16">
             <HeartHandshake className="w-16 h-16 mx-auto mb-4 text-indigo-500" aria-hidden="true" />
             <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">{t('feedback.thanks', 'Thank You!')}</h2>
-            <p className="text-gray-500 dark:text-gray-400 mb-6" role="status" aria-live="polite">{t('feedback.thanksHint', 'Your feedback helps us make LinguaRead better for everyone.')}</p>
-            <Button onClick={() => { setSubmitted(false); setFeedback({ rating: 0, category: '', message: '', email: '' }); }}>
+            <p className="text-gray-500 dark:text-gray-300 mb-6" role="status" aria-live="polite">{t('feedback.thanksHintLocal', '反馈已保存在本地浏览器，未发送到服务器；可通过数据管理导出。')}</p>
+            <Button variant="ghost" onClick={() => { setSubmitted(false); setFeedback({ rating: 0, category: '', message: '', email: '' }); }}>
               {t('feedback.submitMore', 'Submit More Feedback')}
             </Button>
           </motion.div>
@@ -103,10 +104,10 @@ export default function FeedbackPage() {
                   <div className="flex items-center gap-1 mb-4">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Button key={star} type="button" variant="ghost" size="sm" className="!px-0.5 transition-transform hover:scale-110" onClick={() => setFeedback((prev) => ({ ...prev, rating: star }))} onMouseEnter={() => setHoveredStar(star)} onMouseLeave={() => setHoveredStar(0)} aria-label={t('feedback.rateStar', '评分 ' + star + ' 星')}>
-                        <Star className={`w-8 h-8 ${(hoveredStar || feedback.rating) >= star ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300 dark:text-gray-600'}`} />
+                        <Star className={`w-8 h-8 ${(hoveredStar || feedback.rating) >= star ? 'fill-yellow-400 text-yellow-400' : 'text-gray-600 dark:text-gray-300 dark:text-gray-600'}`} />
                       </Button>
                     ))}
-                    {feedback.rating > 0 && <span className="ml-2 text-sm text-gray-500 dark:text-gray-400">{feedback.rating}/5</span>}
+                    {feedback.rating > 0 && <span className="ml-2 text-sm text-gray-500 dark:text-gray-300">{feedback.rating}/5</span>}
                   </div>
                 </div>
 
@@ -131,7 +132,7 @@ export default function FeedbackPage() {
                   <input type="email" value={feedback.email} onChange={(e) => setFeedback((prev) => ({ ...prev, email: e.target.value }))} placeholder="your@email.com" className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none" />
                 </div>
 
-                <Button type="submit" loading={isSubmitting} disabled={!feedback.message.trim() || feedback.rating === 0} size="lg" fullWidth icon={<Send className="w-4 h-4" />}>
+                <Button variant="ghost" type="submit" loading={isSubmitting} disabled={!feedback.message.trim() || feedback.rating === 0} size="lg" fullWidth icon={<Send className="w-4 h-4" />}>
                   {t('feedback.submit', 'Submit Feedback')}
                 </Button>
               </form>
@@ -146,7 +147,7 @@ export default function FeedbackPage() {
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-sm font-medium text-gray-800 dark:text-white">{item.user}</span>
                         <div className="flex items-center gap-0.5">
-                          {[1, 2, 3, 4, 5].map((s) => <Star key={s} className={`w-3.5 h-3.5 ${s <= item.rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300 dark:text-gray-600'}`} />)}
+                          {[1, 2, 3, 4, 5].map((s) => <Star key={s} className={`w-3.5 h-3.5 ${s <= item.rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-600 dark:text-gray-300 dark:text-gray-600'}`} />)}
                         </div>
                       </div>
                       <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{item.message}</p>

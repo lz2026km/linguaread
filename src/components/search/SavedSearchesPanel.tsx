@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Trash2, Clock, ArrowRight } from 'lucide-react';
@@ -69,11 +70,11 @@ const SavedSearchesPanel: React.FC<SavedSearchesPanelProps> = ({
   if (searches.length === 0) {
     return (
       <div className="text-center py-8 px-4">
-        <Clock className="h-10 w-10 mx-auto mb-3 text-gray-300 dark:text-gray-600" />
-        <p className="text-sm text-gray-500 dark:text-gray-400">
+        <Clock className="h-10 w-10 mx-auto mb-3 text-gray-600 dark:text-gray-300 dark:text-gray-600" />
+        <p className="text-sm text-gray-500 dark:text-gray-300">
           {isZh ? '暂无保存的搜索' : 'No saved searches yet'}
         </p>
-        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+        <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500 mt-1">
           {isZh ? '保存常用搜索以便快速访问' : 'Save frequent searches for quick access'}
         </p>
       </div>
@@ -86,7 +87,7 @@ const SavedSearchesPanel: React.FC<SavedSearchesPanelProps> = ({
         <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
           {isZh ? '保存的搜索' : 'Saved Searches'}
         </h3>
-        <span className="text-xs text-gray-400 dark:text-gray-500">
+        <span className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">
           {searches.length}/{MAX_SAVED}
         </span>
       </div>
@@ -114,58 +115,58 @@ const SavedSearchesPanel: React.FC<SavedSearchesPanelProps> = ({
                   className="flex-1 text-sm px-2 py-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   autoFocus
                 />
-                <button
+                <Button variant="soft" size="sm"
                   onClick={() => handleRename(search.id)}
                   className="text-xs text-indigo-500 hover:text-indigo-700"
                 >
                   {isZh ? '保存' : 'Save'}
-                </button>
+                </Button>
               </div>
             ) : (
               <>
                 <div className="flex items-center gap-2 mb-1">
-                  <Search className="h-3 w-3 text-gray-400 flex-shrink-0" />
+                  <Search className="h-3 w-3 text-gray-600 dark:text-gray-300 flex-shrink-0" />
                   <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
                     {search.name}
                   </span>
                 </div>
 
-                <p className="text-xs text-gray-500 dark:text-gray-400 truncate ml-5 mb-2">
+                <p className="text-xs text-gray-500 dark:text-gray-300 truncate ml-5 mb-2">
                   "{search.query}"
                 </p>
 
                 <div className="flex items-center justify-between ml-5">
-                  <span className="text-[10px] text-gray-400 dark:text-gray-500">
+                  <span className="text-[10px] text-gray-600 dark:text-gray-300 dark:text-gray-500">
                     {formatDate(search.createdAt)}
                   </span>
 
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button
+                    <Button variant="ghost" size="sm"
                       onClick={() => {
                         setEditingId(search.id);
                         setEditName(search.name);
                       }}
-                      className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                      className="p-1 hover:bg-gray-200 dark:hover:bg-gray-600 rounded text-gray-600 dark:text-gray-300 hover:text-gray-600 dark:hover:text-gray-600"
                       title={isZh ? '重命名' : 'Rename'}
                     >
                       <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                       </svg>
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="ghost" size="sm"
                       onClick={() => handleDelete(search.id)}
-                      className="p-1 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-gray-400 hover:text-red-500"
+                      className="p-1 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-gray-600 dark:text-gray-300 hover:text-red-500"
                       title={isZh ? '删除' : 'Delete'}
                     >
                       <Trash2 className="h-3 w-3" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="soft" size="sm"
                       onClick={() => handleReExecute(search)}
-                      className="p-1 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 rounded text-gray-400 hover:text-indigo-500"
+                      className="p-1 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 rounded text-gray-600 dark:text-gray-300 hover:text-indigo-500"
                       title={isZh ? '重新搜索' : 'Re-search'}
                     >
                       <ArrowRight className="h-3 w-3" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </>

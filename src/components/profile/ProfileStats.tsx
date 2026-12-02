@@ -41,10 +41,10 @@ const ProfileStats: React.FC<ProfileStatsProps> = ({ stats }) => {
         darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
       }`}>
         <div className="flex items-center justify-between mb-2">
-          <span className={`text-sm font-medium ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+          <span className={`text-sm font-medium ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'}`}>
             等级 {stats.level}
           </span>
-          <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+          <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-600 dark:text-gray-300'}`}>
             距下一级还需 {xpToNext} XP
           </span>
         </div>
@@ -77,7 +77,7 @@ const ProfileStats: React.FC<ProfileStatsProps> = ({ stats }) => {
               <div className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                 {item.value}
               </div>
-              <div className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+              <div className={`text-xs ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
                 {item.label}
               </div>
             </motion.div>

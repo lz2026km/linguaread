@@ -104,7 +104,7 @@ export default function TutorsPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Button
+            <Button variant="ghost"
               onClick={() => setSelectedSpecialization('all')}
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 selectedSpecialization === 'all'
@@ -115,7 +115,7 @@ export default function TutorsPage() {
               {t('tutors.all', 'All')}
             </Button>
             {allSpecializations.slice(0, 10).map(spec => (
-              <Button
+              <Button variant="ghost"
                 key={spec}
                 onClick={() => setSelectedSpecialization(spec)}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
@@ -276,7 +276,7 @@ export default function TutorsPage() {
                     <span className="text-text-muted">({selectedTutor.reviewCount} reviews)</span>
                   </div>
                 </div>
-                <Button
+                <Button variant="ghost"
                   onClick={() => setSelectedTutor(null)}
                   className="text-text-muted hover:text-gray-900 dark:hover:text-white"
                 >

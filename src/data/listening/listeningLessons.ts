@@ -17,6 +17,7 @@ import { podcastsReal } from './podcasts-real';
 import { megaListeningLessons } from './mega-lessons';
 import { megaListeningLessons2 } from './mega-lessons-2';
 import { withSynthesizedAudio, type AudioEnabledLesson } from './listeningAudioHelper';
+import { enhanceListeningLessons } from './listeningQualityFix';
 
 export interface ComprehensionQuestion {
   id: string;
@@ -56,7 +57,7 @@ export interface ListeningLesson {
   audioSynthesized?: true;
 }
 
-export const listeningLessons: AudioEnabledLesson[] = withSynthesizedAudio([
+export const listeningLessons: AudioEnabledLesson[] = withSynthesizedAudio(enhanceListeningLessons([
   ...megaListeningLessons,
   ...megaListeningLessons2,
   // ===== BEGINNER =====
@@ -559,7 +560,7 @@ export const listeningLessons: AudioEnabledLesson[] = withSynthesizedAudio([
   ...intermediateAdvancedListening30,
   ...lecturesReal,
   ...podcastsReal,
-] as ListeningLesson[]);
+] as ListeningLesson[]));
 
 export const getListeningLessonsByLevel = (level: string): ListeningLesson[] => {
   return listeningLessons.filter(l => l.level === level);

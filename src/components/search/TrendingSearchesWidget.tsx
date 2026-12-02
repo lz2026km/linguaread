@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { TrendingUp, TrendingDown, Minus, Search } from 'lucide-react';
@@ -57,7 +58,7 @@ const TrendingSearchesWidget: React.FC<TrendingSearchesWidgetProps> = ({
       case 'down':
         return <TrendingDown className="h-3 w-3 text-red-400" />;
       default:
-        return <Minus className="h-3 w-3 text-gray-400" />;
+        return <Minus className="h-3 w-3 text-gray-600 dark:text-gray-300" />;
     }
   };
 
@@ -76,14 +77,14 @@ const TrendingSearchesWidget: React.FC<TrendingSearchesWidgetProps> = ({
 
       <div className="relative group">
         {canScrollLeft && (
-          <button
+          <Button variant="ghost" size="sm"
             onClick={() => scroll('left')}
             className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-6 h-6 bg-white dark:bg-gray-800 shadow-md rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
           >
             <svg className="h-3 w-3 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
-          </button>
+          </Button>
         )}
 
         <div
@@ -100,7 +101,7 @@ const TrendingSearchesWidget: React.FC<TrendingSearchesWidgetProps> = ({
               onClick={() => onSearchSelect(query)}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 dark:bg-gray-800/60 hover:bg-gray-100 dark:hover:bg-gray-700/60 border border-gray-200 dark:border-gray-700 rounded-full text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap transition-colors flex-shrink-0"
             >
-              <Search className="h-3 w-3 text-gray-400" />
+              <Search className="h-3 w-3 text-gray-600 dark:text-gray-300" />
               <span className="truncate max-w-[120px]">{query}</span>
               {getTrendIcon(query)}
             </motion.button>
@@ -108,14 +109,14 @@ const TrendingSearchesWidget: React.FC<TrendingSearchesWidgetProps> = ({
         </div>
 
         {canScrollRight && (
-          <button
+          <Button variant="ghost" size="sm"
             onClick={() => scroll('right')}
             className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-6 h-6 bg-white dark:bg-gray-800 shadow-md rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
           >
             <svg className="h-3 w-3 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>
-          </button>
+          </Button>
         )}
       </div>
     </div>

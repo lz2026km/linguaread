@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, HelpCircle } from 'lucide-react';
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -76,9 +77,7 @@ export const ParagraphNav: React.FC<ParagraphNavProps> = ({
           className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-gray-700"
           aria-label={t('reader.previousParagraph')}
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
+          <ChevronLeft className="w-5 h-5" />
         </Button>
 
         {/* Progress and Counter */}
@@ -107,9 +106,7 @@ export const ParagraphNav: React.FC<ParagraphNavProps> = ({
           className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-gray-700"
           aria-label={t('reader.nextParagraph')}
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
+          <ChevronRight className="w-5 h-5" />
         </Button>
 
         <div className="w-px h-6 bg-gray-200 dark:bg-gray-600" />
@@ -120,9 +117,7 @@ export const ParagraphNav: React.FC<ParagraphNavProps> = ({
           className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 hover:bg-gray-100 dark:hover:bg-gray-700"
           aria-label={t('reader.keyboardShortcuts')}
         >
-          <svg className="w-5 h-5 text-gray-600 dark:text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
+          <HelpCircle className="w-5 h-5 text-gray-600 dark:text-text-muted" />
         </Button>
       </div>
 

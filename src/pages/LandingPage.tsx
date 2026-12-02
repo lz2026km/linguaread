@@ -174,7 +174,7 @@ const LandingPage: React.FC = () => {
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link to="/register">
-              <Button size="lg" iconRight={<ArrowRight className="w-4 h-4" />} className="w-full sm:w-auto">
+              <Button variant="ghost" size="lg" iconRight={<ArrowRight className="w-4 h-4" />} className="w-full sm:w-auto">
                 {zh ? '免费开始学习' : 'Start learning free'}
               </Button>
             </Link>
@@ -332,7 +332,7 @@ const LandingPage: React.FC = () => {
               const open = openFaq === index;
               return (
                 <div key={index} className="rounded-card surface border border-default shadow-e1">
-                  <button
+                  <Button variant="ghost" size="sm"
                     type="button"
                     onClick={() => setOpenFaq(open ? null : index)}
                     aria-expanded={open}
@@ -340,7 +340,7 @@ const LandingPage: React.FC = () => {
                   >
                     <span>{zh ? faq.zh.q : faq.en.q}</span>
                     <ChevronDown className={`w-4 h-4 flex-shrink-0 text-muted transition-transform duration-fast ${open ? 'rotate-180' : ''}`} />
-                  </button>
+                  </Button>
                   {open && (
                     <p className="px-5 pb-4 text-sm text-muted leading-relaxed">{zh ? faq.zh.a : faq.en.a}</p>
                   )}
@@ -356,7 +356,7 @@ const LandingPage: React.FC = () => {
         <div className="max-w-4xl mx-auto rounded-card bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 px-6 py-14 text-center text-white shadow-e3">
           <Languages className="w-10 h-10 mx-auto opacity-90" aria-hidden="true" />
           <h2 className="mt-4 text-3xl font-bold">{zh ? '今天，就是开始的最好时机' : 'The best time to start is today'}</h2>
-          <p className="mt-3 text-white/80">
+          <p className="mt-3 text-white/85">
             {zh ? '加入 12 万+ 学习者，用更聪明的方法，抵达更远的终点。' : 'Join 120,000+ learners and go further with smarter methods.'}
           </p>
           <Link to="/register" className="inline-block mt-8">
@@ -364,7 +364,7 @@ const LandingPage: React.FC = () => {
               {zh ? '立即免费开始' : 'Get started free'}
             </Button>
           </Link>
-          <div className="mt-5 flex items-center justify-center gap-2 text-xs text-white/70">
+          <div className="mt-5 flex items-center justify-center gap-2 text-xs text-white/85">
             <Check className="w-3.5 h-3.5" /> {zh ? '无需信用卡' : 'No credit card'}
             <span className="mx-1">·</span>
             <Check className="w-3.5 h-3.5" /> {zh ? '随时取消' : 'Cancel anytime'}

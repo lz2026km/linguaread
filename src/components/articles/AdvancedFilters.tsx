@@ -70,6 +70,8 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
   useEffect(() => {
     const saved = loadFilters();
     onFiltersChange(saved);
+    // Reviewed: intentionally mount-only. Including onFiltersChange/loadFilters
+    // would re-apply persisted filters on every parent render and can loop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

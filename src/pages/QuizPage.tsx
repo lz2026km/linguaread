@@ -14,6 +14,9 @@ import { getVoiceSettings } from '../utils/storage';
 import { addXp } from '../services/gamification/xp';
 import { addNotification } from '../services/notifications';
 import Button from '../components/ui/Button';
+import { useSearchParams } from 'react-router-dom';
+import { useToast } from '../components/ui/useToast';
+import { shuffleArray } from '../utils/dedupe';
 
 type QuizState = 'setup' | 'playing' | 'result';
 
@@ -21,10 +24,17 @@ const QuizPage: React.FC = () => {
   const { t } = useTranslation();
   const { quizHistory, addToQuizHistory } = useApp();
   const { speak, isSpeaking } = useSpeechSynthesis();
+  const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+  // Deep links from the library / search use /quiz?id=<contentId>.
+  const sourceId = searchParams.get('id');
 
   const [quizState, setQuizState] = useState<QuizState>('setup');
   const [questionCount, setQuestionCount] = useState(20);
-  const [level, setLevel] = useState('all');
+  const [level, setLevel] = useState(() => {
+    const fromLink = searchParams.get('id');
+    return ['all', 'elementary', 'junior', 'senior'].includes(fromLink || '') ? fromLink! : 'all';
+  });
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
@@ -46,7 +56,7 @@ const QuizPage: React.FC = () => {
     setQuizState('playing');
 
     if (quizQuestions.length > 0) {
-      setShuffledOptions([...quizQuestions[0].options].sort(() => Math.random() - 0.5));
+      setShuffledOptions(shuffleArray(quizQuestions[0].options));
     }
 
     const settings = getVoiceSettings();
@@ -63,7 +73,7 @@ const QuizPage: React.FC = () => {
   // 当题目变化时，重新打乱选项（只执行一次）
   useEffect(() => {
     if (questions.length > 0 && currentIndex < questions.length) {
-      setShuffledOptions([...questions[currentIndex].options].sort(() => Math.random() - 0.5));
+      setShuffledOptions(shuffleArray(questions[currentIndex].options));
     }
   }, [currentIndex, questions]);
 
@@ -110,8 +120,12 @@ const QuizPage: React.FC = () => {
           title: t('quiz.completeTitle', '测试完成'),
           message: t('quiz.completeMsg', '本次正确率 {{p}}%，获得 {{xp}} XP', { p: percentage, xp: gained }),
         });
-      } catch {
-        // 奖励发放失败时不影响结果页
+      } catch (error) {
+        console.error('[QuizPage] Could not award XP or notify:', error);
+        toast({
+          description: t('quiz.rewardFailed', '测试已完成，但经验值/通知记录失败'),
+          variant: 'warning',
+        });
       }
       setQuizState('result');
     }
@@ -192,6 +206,12 @@ const QuizPage: React.FC = () => {
                 </div>
               </div>
 
+              {sourceId && (
+                <p role="status" className="mb-4 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 p-3 text-xs text-indigo-700 dark:text-indigo-300">
+                  {t('quiz.sourceNote', '来源：{{id}}（来源不会改变题库，可在下方选择难度）', { id: sourceId })}
+                </p>
+              )}
+
               {/* 选择难度 */}
               <div className="mb-8">
                 <label className="block text-sm font-medium text-gray-700 dark:text-text-muted mb-3">{t('quiz.levelLabel', '选择难度')}</label>
@@ -207,7 +227,7 @@ const QuizPage: React.FC = () => {
                 </div>
               </div>
 
-              <Button onClick={startQuiz} size="lg" fullWidth icon={<Play className="w-5 h-5" />} className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 hover:shadow-lg">
+              <Button variant="ghost" onClick={startQuiz} size="lg" fullWidth icon={<Play className="w-5 h-5" />} className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 hover:shadow-lg">
                 {t('quiz.start', '开始测试')}
               </Button>
             </div>
@@ -286,7 +306,7 @@ const QuizPage: React.FC = () => {
 
               {/* 下一题按钮 */}
               {isAnswered && (
-                <Button onClick={handleNext} size="lg" fullWidth className="mt-6">
+                <Button variant="ghost" onClick={handleNext} size="lg" fullWidth className="mt-6">
                   {currentIndex < questions.length - 1 ? t('quiz.next', '下一题') : t('quiz.seeResult', '查看结果')}
                 </Button>
               )}
@@ -347,7 +367,7 @@ const QuizPage: React.FC = () => {
 
             {/* 按钮 */}
             <div className="space-y-3">
-              <Button onClick={startQuiz} size="lg" fullWidth icon={<RotateCcw className="w-5 h-5" />}>{t('quiz.retest', '再测一次')}</Button>
+              <Button variant="ghost" onClick={startQuiz} size="lg" fullWidth icon={<RotateCcw className="w-5 h-5" />}>{t('quiz.retest', '再测一次')}</Button>
               <Button onClick={handleRestart} size="lg" fullWidth variant="outline" icon={<Home className="w-5 h-5" />}>{t('quiz.backHome', '返回首页')}</Button>
             </div>
           </div>

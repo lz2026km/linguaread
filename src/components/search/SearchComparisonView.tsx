@@ -73,13 +73,13 @@ function ResultCard({
             <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
               {result.entry.title}
             </h4>
-            <span className="text-[10px] px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 rounded flex-shrink-0">
+            <span className="text-[10px] px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 rounded flex-shrink-0">
               {isZh ? categoryInfo.zh : categoryInfo.en}
             </span>
           </div>
 
           {result.entry.titleZh && result.entry.titleZh !== result.entry.title && (
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 truncate">
+            <p className="text-xs text-gray-500 dark:text-gray-300 mb-2 truncate">
               {result.entry.titleZh}
             </p>
           )}
@@ -91,13 +91,13 @@ function ResultCard({
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <Star className="h-3 w-3 text-yellow-500 flex-shrink-0" />
-              <span className="text-[10px] text-gray-500 dark:text-gray-400 w-12">
+              <span className="text-[10px] text-gray-500 dark:text-gray-300 w-12">
                 {isZh ? '分数' : 'Score'}
               </span>
               <div className="flex-1">
                 <ScoreBar score={result.score} maxScore={maxScore} />
               </div>
-              <span className="text-[10px] text-gray-500 dark:text-gray-400 w-10 text-right tabular-nums">
+              <span className="text-[10px] text-gray-500 dark:text-gray-300 w-10 text-right tabular-nums">
                 {result.score.toFixed(2)}
               </span>
             </div>
@@ -105,7 +105,7 @@ function ResultCard({
             {result.entry.level && result.entry.level !== 'all' && (
               <div className="flex items-center gap-2">
                 <BookOpen className="h-3 w-3 text-indigo-500 flex-shrink-0" />
-                <span className="text-[10px] text-gray-500 dark:text-gray-400 w-12">
+                <span className="text-[10px] text-gray-500 dark:text-gray-300 w-12">
                   {isZh ? '等级' : 'Level'}
                 </span>
                 <span className="text-[10px] px-1.5 py-0.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded">
@@ -119,7 +119,7 @@ function ResultCard({
                 <span className="text-[10px] text-yellow-600 dark:text-yellow-400 w-12">
                   {isZh ? '匹配' : 'Match'}
                 </span>
-                <span className="text-[10px] text-gray-500 dark:text-gray-400 truncate">
+                <span className="text-[10px] text-gray-500 dark:text-gray-300 truncate">
                   {result.highlights.slice(0, 3).join(', ')}
                 </span>
               </div>
@@ -155,12 +155,12 @@ const SearchComparisonView: React.FC<SearchComparisonViewProps> = ({
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3 px-1 mb-4">
-        <ArrowLeftRight className="h-5 w-5 text-gray-400" />
+        <ArrowLeftRight className="h-5 w-5 text-gray-600 dark:text-gray-300" />
         <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
           {isZh ? '结果对比' : 'Compare Results'}
         </h3>
         {commonEntries.length > 0 && (
-          <span className="text-xs text-gray-400 dark:text-gray-500">
+          <span className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">
             {commonEntries.length} {isZh ? '个共同结果' : 'common results'}
           </span>
         )}
@@ -173,7 +173,7 @@ const SearchComparisonView: React.FC<SearchComparisonViewProps> = ({
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
               {leftLabel || (isZh ? '搜索 1' : 'Search 1')}
             </span>
-            <span className="text-xs text-gray-400 dark:text-gray-500">
+            <span className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">
               ({leftResults.length} {isZh ? '个结果' : 'results'})
             </span>
           </div>
@@ -189,7 +189,7 @@ const SearchComparisonView: React.FC<SearchComparisonViewProps> = ({
               />
             ))}
             {leftResults.length === 0 && (
-              <div className="text-center py-8 text-sm text-gray-400 dark:text-gray-500">
+              <div className="text-center py-8 text-sm text-gray-600 dark:text-gray-300 dark:text-gray-500">
                 {isZh ? '无结果' : 'No results'}
               </div>
             )}
@@ -202,7 +202,7 @@ const SearchComparisonView: React.FC<SearchComparisonViewProps> = ({
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
               {rightLabel || (isZh ? '搜索 2' : 'Search 2')}
             </span>
-            <span className="text-xs text-gray-400 dark:text-gray-500">
+            <span className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">
               ({rightResults.length} {isZh ? '个结果' : 'results'})
             </span>
           </div>
@@ -218,7 +218,7 @@ const SearchComparisonView: React.FC<SearchComparisonViewProps> = ({
               />
             ))}
             {rightResults.length === 0 && (
-              <div className="text-center py-8 text-sm text-gray-400 dark:text-gray-500">
+              <div className="text-center py-8 text-sm text-gray-600 dark:text-gray-300 dark:text-gray-500">
                 {isZh ? '无结果' : 'No results'}
               </div>
             )}

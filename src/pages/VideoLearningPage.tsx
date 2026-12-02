@@ -1,6 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Play, Pause, Volume2, VolumeX, Maximize, SkipBack, SkipForward, Heart, Share2, MessageCircle, RefreshCw, WifiOff } from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, Maximize, SkipBack, SkipForward, Heart, Share2, MessageCircle, RefreshCw, WifiOff, Video } from 'lucide-react';
 import Header from '../components/Header';
+import Button from '../components/ui/Button';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import StickyToolbar from '../components/ui/StickyToolbar';
 import { videoList } from '../data/mockVideos';
 import ShareSheet from '../components/social/ShareSheet';
 import { useToast } from '../components/ui/useToast';
@@ -170,10 +174,17 @@ const VideoLearningPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white pt-20">
+    <div className="min-h-screen bg-gray-900 text-white">
       <Header showBack title="视频学习" />
 
-      <div className="max-w-5xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto flex flex-col lg:flex-row">
+      <PageContainer width="wide" className="flex flex-col lg:flex-row">
+        <PageHeader
+          title="视频学习"
+          subtitle="精选英语原声视频，边看边学地道表达"
+          icon={<Video className="w-5 h-5" />}
+          titleClassName="!text-white"
+          subtitleClassName="!text-gray-300"
+        />
         {/* 视频播放区域 */}
         <div className="lg:w-2/3">
           {/* 视频容器 */}
@@ -209,7 +220,9 @@ const VideoLearningPage: React.FC = () => {
                 <div className="text-center px-4">
                   <WifiOff className="w-12 h-12 text-red-400 mx-auto mb-3" />
                   <p className="text-gray-300 mb-3">{error}</p>
-                  <button
+                  <Button
+                    variant="primary"
+                    size="sm"
                     onClick={() => {
                       setError(null);
                       setIsLoading(true);
@@ -217,10 +230,9 @@ const VideoLearningPage: React.FC = () => {
                         videoRef.current.load();
                       }
                     }}
-                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700 transition-colors"
                   >
                     重试
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -238,7 +250,7 @@ const VideoLearningPage: React.FC = () => {
                     className="h-full bg-indigo-500 relative"
                     style={{ width: `${progress}%` }}
                   >
-                    <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-surface rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
                 </div>
 
@@ -247,46 +259,51 @@ const VideoLearningPage: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       {/* 跳过 */}
-                      <button onClick={skipBackward} className="text-white/80 hover:text-white transition-colors">
+                      <Button variant="ghost" size="sm" onClick={skipBackward} aria-label="后退10秒" className="w-8 h-8 p-0 !text-white/85 hover:!text-white hover:!bg-white/10">
                         <SkipBack className="w-5 h-5" />
-                      </button>
+                      </Button>
 
                       {/* 播放/暂停 */}
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={togglePlay}
-                        className="w-10 h-10 bg-white rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors"
+                        aria-label={isPlaying ? '暂停' : '播放'}
+                        className="w-10 h-10 p-0 !bg-white !text-gray-800 rounded-full hover:!bg-gray-100"
                       >
                         {isPlaying ? (
                           <Pause className="w-5 h-5 text-gray-800" />
                         ) : (
                           <Play className="w-5 h-5 text-gray-800 ml-0.5" />
                         )}
-                      </button>
+                      </Button>
 
                       {/* 跳过 */}
-                      <button onClick={skipForward} className="text-white/80 hover:text-white transition-colors">
+                      <Button variant="ghost" size="sm" onClick={skipForward} aria-label="前进10秒" className="w-8 h-8 p-0 !text-white/85 hover:!text-white hover:!bg-white/10">
                         <SkipForward className="w-5 h-5" />
-                      </button>
+                      </Button>
 
                       {/* 静音 */}
-                      <button onClick={toggleMute} className="text-white/80 hover:text-white transition-colors">
+                      <Button variant="ghost" size="sm" onClick={toggleMute} aria-label="静音切换" className="w-8 h-8 p-0 !text-white/85 hover:!text-white hover:!bg-white/10">
                         {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-                      </button>
+                      </Button>
 
                       {/* 时间 */}
-                      <span className="text-white/80 text-xs ml-2">
+                      <span className="text-white/85 text-xs ml-2">
                         {currentVideo.duration}
                       </span>
                     </div>
 
                     {/* 全屏 */}
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={() => void handleFullscreen()}
                       aria-label="全屏"
-                      className="text-white/80 hover:text-white transition-colors"
+                      className="w-8 h-8 p-0 !text-white/85 hover:!text-white hover:!bg-white/10"
                     >
                       <Maximize className="w-5 h-5" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </>
@@ -296,42 +313,48 @@ const VideoLearningPage: React.FC = () => {
           {/* 视频信息 */}
           <div className="p-4 bg-gray-900">
             <h2 className="text-lg font-bold">{currentVideo.title}</h2>
-            <p className="text-gray-400 text-sm mt-1">{currentVideo.titleZh}</p>
-            <p className="text-gray-400 text-sm mt-2">{currentVideo.description}</p>
+            <p className="text-gray-300 text-sm mt-1">{currentVideo.titleZh}</p>
+            <p className="text-gray-300 text-sm mt-2">{currentVideo.description}</p>
 
-            <div className="flex items-center gap-4 mt-3 text-sm text-gray-400">
+            <div className="flex items-center gap-4 mt-3 text-sm text-gray-300">
               <span>{formatViews(currentVideo.views)} 次观看</span>
               <span>{currentVideo.likes} 点赞</span>
             </div>
 
             {/* 操作按钮 */}
             <div className="flex items-center gap-4 mt-4 pt-4 border-t border-gray-800">
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => toggleFavorite(currentVideo.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors ${
+                className={`rounded-full ${
                   favorites.includes(currentVideo.id)
-                    ? 'bg-red-500/20 text-red-500'
-                    : 'bg-gray-800 text-gray-400 hover:text-red-500'
+                    ? '!text-red-400 !bg-red-500/20'
+                    : '!text-gray-300 hover:!text-red-400'
                 }`}
               >
                 <Heart className={`w-5 h-5 ${favorites.includes(currentVideo.id) ? 'fill-current' : ''}`} />
                 <span className="text-sm">收藏</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => setShareOpen(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-gray-800 text-gray-400 rounded-full hover:text-indigo-500 transition-colors"
+                className="rounded-full !text-gray-300 hover:!text-indigo-400"
               >
                 <Share2 className="w-5 h-5" />
                 <span className="text-sm">分享</span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => setCommentsOpen((open) => !open)}
                 aria-expanded={commentsOpen}
-                className="flex items-center gap-2 px-4 py-2 bg-gray-800 text-gray-400 rounded-full hover:text-indigo-500 transition-colors"
+                className="rounded-full !text-gray-300 hover:!text-indigo-400"
               >
                 <MessageCircle className="w-5 h-5" />
                 <span className="text-sm">评论 ({comments.length})</span>
-              </button>
+              </Button>
             </div>
 
             {commentsOpen && (
@@ -345,15 +368,15 @@ const VideoLearningPage: React.FC = () => {
                     placeholder="写下你的评论..."
                     className="flex-1 px-3 py-2 rounded-lg bg-gray-800 border border-gray-700 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500"
                   />
-                  <button onClick={handleAddComment} disabled={!commentText.trim()} className="px-4 py-2 rounded-lg bg-indigo-600 text-sm disabled:opacity-50">
+                  <Button variant="primary" size="sm" onClick={handleAddComment} disabled={!commentText.trim()}>
                     发布
-                  </button>
+                  </Button>
                 </div>
                 <div className="space-y-3 max-h-56 overflow-y-auto">
-                  {comments.length === 0 && <p className="text-sm text-gray-500">还没有评论，来抢沙发吧。</p>}
+                  {comments.length === 0 && <p className="text-sm text-gray-400">还没有评论，来抢沙发吧。</p>}
                   {comments.map((comment) => (
                     <div key={comment.id} className="p-2 rounded-lg bg-gray-800/60">
-                      <div className="flex justify-between text-xs text-gray-400">
+                      <div className="flex justify-between text-xs text-gray-300">
                         <span>{comment.author}</span>
                         <span>{new Date(comment.createdAt).toLocaleDateString()}</span>
                       </div>
@@ -369,32 +392,33 @@ const VideoLearningPage: React.FC = () => {
         {/* 视频列表 */}
         <div className="lg:w-1/3 lg:max-h-[calc(100vh-80px)] lg:overflow-y-auto border-l border-gray-800">
           {/* 分类筛选 */}
-          <div className="sticky top-0 z-10 bg-gray-900/95 backdrop-blur-sm p-3 border-b border-gray-800">
+          <StickyToolbar label="视频分类筛选" inverted className="p-3">
             <div className="flex flex-wrap gap-2">
               {categories.map(cat => (
-                <button
+                <Button
                   key={cat}
+                  variant={selectedCategory === cat ? 'primary' : 'ghost'}
+                  size="xs"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 rounded-full text-xs transition-colors ${
-                    selectedCategory === cat
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+                  className={`rounded-full ${
+                    selectedCategory === cat ? '' : '!bg-gray-800 !text-gray-300 hover:!bg-gray-700'
                   }`}
                 >
                   {cat}
-                </button>
+                </Button>
               ))}
             </div>
-          </div>
+          </StickyToolbar>
 
           {/* 视频列表 */}
           <div className="divide-y divide-gray-800">
             {filteredVideos.map(video => (
-              <button
+              <Button
                 key={video.id}
+                variant="ghost"
                 onClick={() => setCurrentVideo(video)}
-                className={`w-full p-3 flex gap-3 hover:bg-gray-800/50 transition-colors text-left ${
-                  currentVideo.id === video.id ? 'bg-gray-800' : ''
+                className={`!w-full !h-auto !p-3 !justify-start !text-left gap-3 hover:!bg-gray-800/50 ${
+                  currentVideo.id === video.id ? '!bg-gray-800' : ''
                 }`}
               >
                 {/* 缩略图 */}
@@ -423,20 +447,20 @@ const VideoLearningPage: React.FC = () => {
                   }`}>
                     {video.title}
                   </h3>
-                  <p className="text-xs text-gray-500 mt-1">{video.titleZh}</p>
+                  <p className="text-xs text-gray-400 mt-1">{video.titleZh}</p>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className="text-xs text-gray-500">{formatViews(video.views)}</span>
-                    <span className="text-gray-600">•</span>
-                    <span className="text-xs px-1.5 py-0.5 bg-gray-800 text-gray-400 rounded">
+                    <span className="text-xs text-gray-400">{formatViews(video.views)}</span>
+                    <span className="text-gray-300">•</span>
+                    <span className="text-xs px-1.5 py-0.5 bg-gray-800 text-gray-300 rounded">
                       {video.category}
                     </span>
                   </div>
                 </div>
-              </button>
+              </Button>
             ))}
           </div>
         </div>
-      </div>
+      </PageContainer>
 
       <ShareSheet
         open={shareOpen}

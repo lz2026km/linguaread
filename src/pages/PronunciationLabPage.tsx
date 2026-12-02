@@ -144,7 +144,7 @@ const ShadowingScorePanel: React.FC<ShadowingScorePanelProps> = ({ words, darkMo
         <>
           <div className="flex flex-wrap gap-1.5 mb-3">
             {words.map((word) => (
-              <Button
+              <Button variant="ghost"
                 key={word}
                 onClick={() => {
                   setTargetWord(word);
@@ -166,7 +166,7 @@ const ShadowingScorePanel: React.FC<ShadowingScorePanelProps> = ({ words, darkMo
           </div>
 
           <div className="flex items-center gap-3 mb-3">
-            <Button
+            <Button variant="ghost"
               onClick={handleToggleRecording}
               className={`flex items-center gap-2 px-4 py-2 rounded-control text-sm font-medium text-white transition-colors ${
                 isRecording ? 'bg-red-500 hover:bg-red-600' : 'bg-indigo-600 hover:bg-indigo-700'
@@ -284,7 +284,7 @@ const PronunciationLabPage: React.FC = () => {
             </h3>
             <div className="grid grid-cols-2 xl:grid-cols-3 gap-2">
               {WORD_SETS.map((wordSet) => (
-                <Button
+                <Button variant="outline"
                   key={wordSet.id}
                   onClick={() => setSelectedSet(wordSet.id)}
                   className={`p-3 rounded-control text-left transition-all ${

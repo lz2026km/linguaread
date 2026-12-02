@@ -1,3 +1,5 @@
+import { shuffleArray } from '../../utils/dedupe';
+
 export { coreVocabulary } from './core-1000';
 export type { VocabularyEntry } from './core-1000';
 export { megaCoreVocabulary } from './mega-core';
@@ -45,6 +47,7 @@ import { coreVocabulary, VocabularyEntry } from './core-1000';
 import { megaCoreVocabulary } from './mega-core';
 import { megaCoreVocabulary2 } from './mega-core-2';
 import { withAssignedCefr } from './assignCefr';
+import { backfillVocabularyFrequency, rewriteTemplatedDefinition } from './vocabularyQualityFix';
 import { advancedVocabulary, AdvancedVocabularyEntry } from './advanced-2000';
 import { businessVocabulary } from './business-1000';
 import { academicVocabulary } from './academic-1000';
@@ -169,7 +172,9 @@ export function getAllVocabulary(): AllVocabularyEntry[] {
   }
   // 3) Repair legacy levels (missing levels and the invalid "senior" stage)
   // deterministically at aggregation time, so the source files stay untouched.
-  return withAssignedCefr(result);
+  return withAssignedCefr(result)
+    .map(backfillVocabularyFrequency)
+    .map(rewriteTemplatedDefinition);
 }
 
 export function getVocabularyByCategory(category: string): AllVocabularyEntry[] {
@@ -215,7 +220,7 @@ export function getVocabularyById(id: string): AllVocabularyEntry | undefined {
 
 export function getRandomVocabulary(count: number): AllVocabularyEntry[] {
   const all = getAllVocabulary();
-  const shuffled = [...all].sort(() => Math.random() - 0.5);
+  const shuffled = shuffleArray(all);
   return shuffled.slice(0, count);
 }
 

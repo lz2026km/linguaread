@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BookOpen, Clock } from 'lucide-react';
 import { Article } from '../../types';
+import { getCategoryIcon } from './categoryIcons';
 
 interface ArticleGridCardProps {
   article: Article;
@@ -26,24 +27,6 @@ const getLevelBadge = (level: string) => {
   }
 };
 
-const getCategoryEmoji = (category: string): string => {
-  const map: Record<string, string> = {
-    literature: '📖',
-    news: '📰',
-    science: '🔬',
-    essay: '✍️',
-    technology: '💻',
-    environment: '🌍',
-    culture: '🎭',
-    education: '🎓',
-    economy: '💰',
-    society: '👥',
-    history: '📜',
-    health: '🏥',
-  };
-  return map[category] || '📄';
-};
-
 export default function ArticleGridCard({
   article,
   progress = 0,
@@ -53,6 +36,7 @@ export default function ArticleGridCard({
   const navigate = useNavigate();
   const readingTime = Math.ceil(article.wordCount / 200);
   const levelBadge = getLevelBadge(article.level);
+  const CategoryIcon = getCategoryIcon(article.category);
 
   const handleClick = () => {
     if (onClick) {
@@ -71,7 +55,7 @@ export default function ArticleGridCard({
     >
       {/* Thumbnail */}
       <div className="relative h-32 bg-gradient-to-br from-indigo-100 to-violet-100 dark:from-indigo-900/30 dark:to-violet-900/30 flex items-center justify-center">
-        <span className="text-4xl opacity-60">{getCategoryEmoji(article.category)}</span>
+        <CategoryIcon className="w-10 h-10 text-indigo-500 dark:text-indigo-300 opacity-70" />
 
         {/* Level Badge */}
         <div

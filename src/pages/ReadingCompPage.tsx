@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -40,11 +40,23 @@ interface ComprehensionProgress {
 
 const WRONG_QUEUE_KEY = 'linguaread_reading_comp_wrong_queue';
 
+// Storage failures are reported to the page so they are visible instead of
+// silently degrading to empty progress data.
+let pendingStorageError = '';
+let storageErrorListeners: ((message: string) => void)[] = [];
+function reportStorageError(context: string, error: unknown): void {
+  console.error(`[ReadingCompPage] ${context}:`, error);
+  const message = '本地存储不可用，本次进度可能无法保存';
+  pendingStorageError = message;
+  storageErrorListeners.forEach((listener) => listener(message));
+}
+
 function loadAllProgress(): Record<string, ComprehensionProgress> {
   try {
     const raw = localStorage.getItem(COMPREHENSION_PROGRESS_KEY);
     return raw ? (JSON.parse(raw) as Record<string, ComprehensionProgress>) : {};
-  } catch {
+  } catch (error) {
+    reportStorageError('Could not load progress', error);
     return {};
   }
 }
@@ -53,7 +65,8 @@ function loadWrongQueue(): WrongEntry[] {
   try {
     const raw = localStorage.getItem(WRONG_QUEUE_KEY);
     return raw ? (JSON.parse(raw) as WrongEntry[]) : [];
-  } catch {
+  } catch (error) {
+    reportStorageError('Could not load wrong-answer queue', error);
     return [];
   }
 }
@@ -74,8 +87,8 @@ function scheduleWrongQuestion(passageId: string, questionId: string): void {
       });
     }
     localStorage.setItem(WRONG_QUEUE_KEY, JSON.stringify(queue));
-  } catch {
-    // storage unavailable
+  } catch (error) {
+    reportStorageError('Could not schedule wrong question', error);
   }
 }
 
@@ -102,7 +115,8 @@ function loadComprehensionProgress(passageId: string): ComprehensionProgress | n
     if (!raw) return null;
     const all = JSON.parse(raw) as Record<string, ComprehensionProgress>;
     return all[passageId] ?? null;
-  } catch {
+  } catch (error) {
+    reportStorageError('Could not load passage progress', error);
     return null;
   }
 }
@@ -124,8 +138,8 @@ function saveComprehensionProgress(passageId: string, entry: Partial<Comprehensi
       completedAt: new Date().toISOString(),
     };
     localStorage.setItem(COMPREHENSION_PROGRESS_KEY, JSON.stringify(all));
-  } catch {
-    // 存储不可用时忽略
+  } catch (error) {
+    reportStorageError('Could not save passage progress', error);
   }
 }
 
@@ -160,6 +174,19 @@ const ReadingCompPage: React.FC = () => {
   const [allProgress, setAllProgress] = useState<Record<string, ComprehensionProgress>>(() => loadAllProgress());
   const [wrongQueue, setWrongQueue] = useState<WrongEntry[]>(() => loadWrongQueue());
   const [showLineReference, setShowLineReference] = useState(false);
+  const [storageWarning, setStorageWarning] = useState(pendingStorageError);
+
+  useEffect(() => {
+    if (pendingStorageError) {
+      setStorageWarning(pendingStorageError);
+      pendingStorageError = '';
+    }
+    const listener = (message: string) => setStorageWarning(message);
+    storageErrorListeners.push(listener);
+    return () => {
+      storageErrorListeners = storageErrorListeners.filter((item) => item !== listener);
+    };
+  }, []);
 
   const basePassages = useMemo(
     () => getReadingComprehensionsByLevel(selectedLevel),
@@ -356,6 +383,11 @@ const ReadingCompPage: React.FC = () => {
         <Header title={activePassage.titleZh} />
       <PageContainer width="default">
         <div className="pt-20 pb-24 px-3 sm:px-4 xl:px-8 max-w-3xl mx-auto space-y-4">
+          {storageWarning && (
+            <p role="alert" className="rounded-lg bg-amber-50 dark:bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+              {storageWarning}
+            </p>
+          )}
           <div className="flex items-center justify-between">
             <Button variant="ghost" onClick={handleBack} className="flex items-center gap-2 text-sm text-indigo-500">
               <ArrowLeft className="w-4 h-4" /> Back
@@ -828,6 +860,11 @@ const ReadingCompPage: React.FC = () => {
     <div className={`min-h-screen ${bgClass}`}>
       <Header title="阅读理解" />
       <div className="pt-20 pb-24 px-3 sm:px-4 xl:px-8 max-w-4xl mx-auto space-y-4">
+        {storageWarning && (
+          <p role="alert" className="rounded-lg bg-amber-50 dark:bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+            {storageWarning}
+          </p>
+        )}
         <div className="flex items-center gap-3 mb-2">
           <div className="p-2 bg-indigo-100 dark:bg-indigo-900 rounded-control">
             <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />

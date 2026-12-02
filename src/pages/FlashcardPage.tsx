@@ -155,7 +155,7 @@ const FlashcardPage: React.FC = () => {
               description={t('flashcard.allCaughtUpHint', 'No cards due for review. Add more words to your deck or come back later.')}
             />
           ) : (
-            <Button
+            <Button variant="ghost"
               onClick={handleStartSession}
               size="lg"
               fullWidth

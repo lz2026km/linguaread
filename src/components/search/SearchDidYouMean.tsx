@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, ArrowRight } from 'lucide-react';
@@ -38,10 +39,10 @@ const SearchDidYouMean: React.FC<SearchDidYouMeanProps> = ({
               <AlertCircle className={`w-4 h-4 ${darkMode ? 'text-amber-400' : 'text-amber-600'}`} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className={`text-sm mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+              <p className={`text-sm mb-2 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'}`}>
                 No results for &quot;<span className="font-medium">{originalQuery}</span>&quot;
               </p>
-              <p className={`text-sm mb-3 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+              <p className={`text-sm mb-3 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
                 Did you mean:
               </p>
               <div className="flex flex-wrap gap-2">
@@ -64,17 +65,17 @@ const SearchDidYouMean: React.FC<SearchDidYouMeanProps> = ({
                 ))}
               </div>
             </div>
-            <button
+            <Button variant="ghost" size="sm"
               onClick={onDismiss}
               className={`p-1 rounded-full transition-colors ${
-                darkMode ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-100 text-gray-500'
+                darkMode ? 'hover:bg-gray-700 text-gray-600 dark:text-gray-300' : 'hover:bg-gray-100 text-gray-500'
               }`}
             >
               <span className="sr-only">Dismiss</span>
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
-            </button>
+            </Button>
           </div>
         </div>
       </motion.div>

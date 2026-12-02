@@ -9,6 +9,8 @@ import NoResultsIllustration from '../components/ui/illustrations/NoResultsIllus
 import { allPhrasalVerbs } from '../data/phrasalVerbs';
 import { useApp } from '../context/useApp';
 import Button from '../components/ui/Button';
+import { Checkbox } from '../components/ui/Checkbox';
+import PerfWidgets from '../components/perf/PerfWidgets';
 
 const PhrasalVerbsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -17,6 +19,7 @@ const PhrasalVerbsPage: React.FC = () => {
   const [category, setCategory] = useState('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(60);
+  const [exactMatch, setExactMatch] = useState(false);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -29,13 +32,14 @@ const PhrasalVerbsPage: React.FC = () => {
     return allPhrasalVerbs.filter((p) => {
       if (category !== 'all' && p.category !== category) return false;
       if (!q) return true;
+      if (exactMatch) return p.verb.toLowerCase() === q;
       return (
         p.verb.toLowerCase().includes(q) ||
         p.meaning.toLowerCase().includes(q) ||
         (p.meaningZh || '').includes(q)
       );
     });
-  }, [query, category]);
+  }, [query, category, exactMatch]);
 
   const shown = filtered.slice(0, visibleCount);
 
@@ -53,6 +57,18 @@ const PhrasalVerbsPage: React.FC = () => {
           icon={<Layers className="w-5 h-5" />}
         />
 
+        <div className="mb-3 flex items-center gap-4">
+          <Checkbox
+            checked={exactMatch}
+            onCheckedChange={(checked) => setExactMatch(checked === 'checked')}
+            label={t('phrasal.exactMatch', 'Exact verb match')}
+          />
+          <PerfWidgets
+            items={allPhrasalVerbs.slice(0, 12).map((p) => ({ id: p.verb, label: p.verb }))}
+            mode="list"
+          />
+        </div>
+
         {/* 搜索 */}
         <div className={`flex items-center gap-2 rounded-control px-3 py-2 mb-3 border ${cardBg}`}>
           <Search className="w-4 h-4 text-text-muted" />
@@ -67,7 +83,7 @@ const PhrasalVerbsPage: React.FC = () => {
         {/* 分类 */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-3 scrollbar-hide">
           {categories.map((cat) => (
-            <Button
+            <Button variant="outline"
               key={cat}
               onClick={() => { setCategory(cat); setVisibleCount(60); }}
               className={`whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
@@ -97,7 +113,7 @@ const PhrasalVerbsPage: React.FC = () => {
           {shown.map((p) => {
             const expanded = expandedId === p.id;
             return (
-              <Button
+              <Button variant="outline"
                 key={p.id}
                 onClick={() => setExpandedId(expanded ? null : p.id)}
                 className={`w-full text-left rounded-control p-4 border transition-shadow hover:shadow-md ${cardBg}`}

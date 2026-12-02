@@ -8,10 +8,11 @@ interface WizardProps { steps: Step[]; onComplete?: (data: Record<string, unknow
 
 const Wizard: React.FC<WizardProps> = ({ steps, onComplete }) => {
   const [currentStep, setCurrentStep] = useState(0);
-  const [data, setData] = useState<Record<string, unknown>>({});
   const isLast = currentStep === steps.length - 1;
 
-  const next = () => { if (isLast) { onComplete?.(data); } else setCurrentStep(currentStep + 1); };
+  // This wizard is display-only: steps provide their own content and controls,
+  // so there is no form data to collect. Keep the callback signature stable.
+  const next = () => { if (isLast) { onComplete?.({}); } else setCurrentStep(currentStep + 1); };
   const prev = () => { if (currentStep > 0) setCurrentStep(currentStep - 1); };
 
   return (

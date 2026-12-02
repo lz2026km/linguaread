@@ -1,3 +1,4 @@
+import Button from '../../ui/Button';
 import React, { useState, useEffect } from 'react';
 import { getSearchHistory, getHistoryStats, clearHistory, removeFromHistory, type SearchHistoryEntry } from '../../../services/search/advanced/searchHistory';
 import { getSearchPreferences, updateSearchPreferences, type SearchPreferences } from '../../../services/search/advanced/searchHistory';
@@ -47,24 +48,24 @@ export const SearchHistoryPanel: React.FC = () => {
   return (
     <div className="search-history-panel">
       <div className="panel-tabs">
-        <button
+        <Button variant="ghost" size="sm"
           className={`tab ${activeTab === 'history' ? 'active' : ''}`}
           onClick={() => setActiveTab('history')}
         >
           History
-        </button>
-        <button
+        </Button>
+        <Button variant="ghost" size="sm"
           className={`tab ${activeTab === 'stats' ? 'active' : ''}`}
           onClick={() => setActiveTab('stats')}
         >
           Statistics
-        </button>
-        <button
+        </Button>
+        <Button variant="ghost" size="sm"
           className={`tab ${activeTab === 'preferences' ? 'active' : ''}`}
           onClick={() => setActiveTab('preferences')}
         >
           Preferences
-        </button>
+        </Button>
       </div>
 
       {activeTab === 'history' && (
@@ -72,9 +73,9 @@ export const SearchHistoryPanel: React.FC = () => {
           <div className="history-header">
             <h3>Recent Searches</h3>
             {history.length > 0 && (
-              <button className="clear-btn" onClick={handleClearHistory}>
+              <Button variant="ghost" size="sm" className="clear-btn" onClick={handleClearHistory}>
                 Clear All
-              </button>
+              </Button>
             )}
           </div>
           {history.length === 0 ? (
@@ -90,13 +91,13 @@ export const SearchHistoryPanel: React.FC = () => {
                       {entry.resultCount > 0 && ` · ${entry.resultCount} results`}
                     </span>
                   </div>
-                  <button
+                  <Button variant="ghost" size="sm"
                     className="remove-btn"
                     onClick={() => handleRemoveEntry(entry.id)}
                     aria-label="Remove"
                   >
                     ×
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

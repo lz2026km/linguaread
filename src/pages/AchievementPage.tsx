@@ -6,6 +6,7 @@ import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
+import GamificationWidgets from '../components/gamification/GamificationWidgets';
 import Skeleton from '../components/skeletons/Skeleton';
 import { ACHIEVEMENTS, Achievement } from '../data/achievements';
 import {
@@ -211,6 +212,8 @@ const AchievementPage: React.FC = () => {
           icon={<Trophy />}
           count={t('achievement.count', '已解锁 ' + totalUnlocked + ' / ' + ACHIEVEMENTS.length)}
         />
+        <GamificationWidgets mode="achievements" />
+
         {/* 总体进度 */}
         <section className={`rounded-2xl p-5 shadow-sm border mb-5 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
           <div className="flex items-center justify-between mb-3">
@@ -218,7 +221,7 @@ const AchievementPage: React.FC = () => {
               <Trophy className="w-5 h-5 text-amber-500" />
               <h2 className={`font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>成就进度</h2>
             </div>
-            <span className={`text-sm font-medium ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            <span className={`text-sm font-medium ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
               {totalUnlocked} / {ACHIEVEMENTS.length}
             </span>
           </div>
@@ -231,7 +234,7 @@ const AchievementPage: React.FC = () => {
             />
           </div>
 
-          <p className={`text-sm mt-2 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+          <p className={`text-sm mt-2 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
             <Sparkles className="inline w-4 h-4 text-amber-500 mr-1" aria-hidden="true" />
             {t('achievement.encourage', '已解锁 ' + totalUnlocked + ' 个成就，继续加油！')}
           </p>
@@ -296,7 +299,7 @@ const AchievementPage: React.FC = () => {
                       ? 'bg-gray-700'
                       : 'bg-gray-100'
                   }`}>
-                    {unlocked ? achievement.icon : <Lock className="w-5 h-5 text-gray-400" />}
+                    {unlocked ? achievement.icon : <Lock className="w-5 h-5 text-gray-600 dark:text-gray-300" />}
                   </div>
 
                   {/* 内容 */}
@@ -304,7 +307,7 @@ const AchievementPage: React.FC = () => {
                     <h3 className={`font-semibold text-sm mb-1 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                       {achievement.titleZh}
                     </h3>
-                    <p className={`text-xs mb-2 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <p className={`text-xs mb-2 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
                       {achievement.descriptionZh}
                     </p>
 
@@ -332,14 +335,14 @@ const AchievementPage: React.FC = () => {
                             style={{ width: `${progress.percent}%` }}
                           />
                         </div>
-                        <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                        <span className={`text-xs ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
                           {progress.current >= 3600 ? `${Math.floor(progress.current / 3600)}h` : `${Math.floor(progress.current / 60)}m`} / {progress.target >= 3600 ? `${progress.target / 3600}h` : `${progress.target / 60}m`}
                         </span>
                       </div>
                     ) : (
                       <div className="flex items-center gap-1">
-                        <CheckCircle2 className={`w-3.5 h-3.5 ${unlocked ? 'text-green-500' : 'text-gray-400'}`} />
-                        <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                        <CheckCircle2 className={`w-3.5 h-3.5 ${unlocked ? 'text-green-500' : 'text-gray-600 dark:text-gray-300'}`} />
+                        <span className={`text-xs ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
                           {unlocked ? '已完成' : '未完成'}
                         </span>
                       </div>

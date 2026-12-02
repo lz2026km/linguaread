@@ -1,6 +1,6 @@
 import React, { useRef, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Loader2 } from 'lucide-react';
+import { Loader2 , Check, Download, Copy, Link2} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 
@@ -17,6 +17,12 @@ export const ShareCard: React.FC<ShareCardProps> = ({
 }) => {
   const { t } = useTranslation();
   const prefersReducedMotion = usePrefersReducedMotion();
+
+/** Read a design token for canvas painting (canvas cannot consume var() directly). */
+function cssVar(name: string, fallback: string): string {
+  if (typeof document === 'undefined') return fallback;
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
   const cardRef = useRef<HTMLDivElement>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [downloadComplete, setDownloadComplete] = useState(false);
@@ -36,9 +42,9 @@ export const ShareCard: React.FC<ShareCardProps> = ({
 
       // Background gradient
       const gradient = ctx.createLinearGradient(0, 0, width, height);
-      gradient.addColorStop(0, '#1e1b4b');
-      gradient.addColorStop(0.5, '#312e81');
-      gradient.addColorStop(1, '#1e1b4b');
+      gradient.addColorStop(0, cssVar('--brand-indigo', '#4f46e5'));
+      gradient.addColorStop(0.5, cssVar('--brand-violet', '#7c3aed'));
+      gradient.addColorStop(1, cssVar('--brand-indigo', '#4f46e5'));
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, width, height);
 
@@ -225,16 +231,12 @@ export const ShareCard: React.FC<ShareCardProps> = ({
             </>
           ) : downloadComplete ? (
             <>
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
+              <Check className="w-4 h-4" />
               {t('reader.downloaded')}
             </>
           ) : (
             <>
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
+              <Download className="w-4 h-4" />
               {t('reader.downloadPng')}
             </>
           )}
@@ -246,9 +248,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({
           onClick={handleCopyToClipboard}
           className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-text-muted hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
+          <Copy className="w-4 h-4" />
           {t('reader.copyImage')}
         </motion.button>
 
@@ -259,9 +259,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({
             onClick={handleShare}
             className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-text-muted hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-            </svg>
+            <Link2 className="w-4 h-4" />
             {t('reader.share')}
           </motion.button>
         )}

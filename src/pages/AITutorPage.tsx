@@ -10,7 +10,7 @@ import {
   scenarioCategories,
 } from '../services/ai/tutorScenarios';
 import { analyzeText } from '../services/ai/correctionEngine';
-import { createAIProvider, createConversationPrompt } from '../services/ai';
+import { createAIProvider, createConversationPrompt, type AIProviderConfig } from '../services/ai';
 import ScenarioCard from '../components/tutor/ScenarioCard';
 import ChatBubble from '../components/tutor/ChatBubble';
 import Header from '../components/Header';
@@ -56,6 +56,16 @@ type SpeechRecognitionCtor = new () => {
 };
 
 const STORAGE_KEY = 'linguaread-tutor-history';
+const AI_SETTINGS_KEY = 'linguaread_ai_settings';
+
+function loadAIConfig(): AIProviderConfig {
+  try {
+    const raw = localStorage.getItem(AI_SETTINGS_KEY);
+    return raw ? { ...(JSON.parse(raw) as AIProviderConfig) } : { type: 'mock' };
+  } catch {
+    return { type: 'mock' };
+  }
+}
 
 export default function AITutorPage() {
   const { t } = useTranslation();
@@ -102,8 +112,6 @@ export default function AITutorPage() {
     });
   }, []);
 
-  const aiProvider = useMemo(() => createAIProvider({ type: 'openai' }), []);
-
   const buildFallbackResponse = useCallback((userMessage: string, scenario: ConversationScenario): string => {
     const responses = [
       `That's a good attempt! In ${scenario.id} situations, people often say things differently. Let me suggest: "${userMessage.replace(/\bi\b/g, 'I')}". Can you try again with a slightly different phrasing?`,
@@ -136,16 +144,21 @@ export default function AITutorPage() {
 
     let aiResponseText: string;
     try {
+      // Reuse the provider configured on AISettingsPage; do not pretend a
+      // hard-coded OpenAI provider is connected when the user has no key.
+      const provider = createAIProvider(loadAIConfig());
       const prompt = createConversationPrompt(userText);
       const historyMessages = [...messages, userMessage]
         .slice(-10)
         .map(m => ({ role: m.isUser ? 'user' : 'assistant', content: m.text }));
-      const response = await aiProvider.sendMessage([
+      const response = await provider.sendMessage([
         { role: 'system', content: prompt.system },
         ...historyMessages,
         { role: 'user', content: prompt.user },
       ]);
-      aiResponseText = response.content;
+      aiResponseText = provider.isRealProvider
+        ? response.content
+        : `${response.content}\n（演示：当前使用 Mock 提供方，可在 AI 设置中配置真实模型）`;
     } catch {
       aiResponseText = buildFallbackResponse(userText, selectedScenario);
     }
@@ -159,7 +172,7 @@ export default function AITutorPage() {
     };
     setMessages(prev => [...prev, aiMessage]);
     setIsTyping(false);
-  }, [inputText, selectedScenario, messages, aiProvider, buildFallbackResponse]);
+  }, [inputText, selectedScenario, messages, buildFallbackResponse]);
 
   const handleScenarioSelect = useCallback((scenario: ConversationScenario) => {
     setSelectedScenario(scenario);
@@ -331,7 +344,7 @@ export default function AITutorPage() {
                       <h3 className="font-medium text-gray-800 dark:text-white">
                         {t(recommendedScenario.titleKey, recommendedScenario.id)}
                       </h3>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                      <p className="text-xs text-gray-500 dark:text-gray-300">
                         {t(recommendedScenario.descriptionKey, recommendedScenario.category)}
                       </p>
                       {recommendedPrompt && (
@@ -438,11 +451,11 @@ export default function AITutorPage() {
                   <h3 className="font-medium text-gray-800 dark:text-white">
                     {t(selectedScenario.titleKey)}
                   </h3>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-gray-500 dark:text-gray-300">
                     {selectedScenario.vocabularyHints.slice(0, 4).join(' • ')}
                   </p>
                 </div>
-                <div className="text-right text-xs text-gray-500 dark:text-gray-400">
+                <div className="text-right text-xs text-gray-500 dark:text-gray-300">
                   {messages.filter(m => m.isUser).length} messages
                 </div>
               </div>
@@ -534,7 +547,7 @@ export default function AITutorPage() {
                           <h3 className="font-medium text-gray-800 dark:text-white">
                             {scenario ? t(scenario.titleKey) : entry.scenarioId}
                           </h3>
-                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                          <p className="text-xs text-gray-500 dark:text-gray-300">
                             {new Date(entry.date).toLocaleDateString()} • {entry.messageCount} messages
                           </p>
                         </div>

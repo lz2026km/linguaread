@@ -9,6 +9,7 @@ import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
+import ProgressSteps from '../components/ui/ProgressSteps';
 import EmptyState from '../components/ui/EmptyState';
 import QuizSkeleton from '../components/skeletons/QuizSkeleton';
 import { getAllTestPreps, type TestPrep } from '../data/testPrep/toefl';
@@ -29,7 +30,7 @@ const TestPrepPage: React.FC = () => {
   const bgClass = darkMode ? 'bg-gray-900' : 'bg-gray-50';
   const cardBg = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100';
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondary = darkMode ? 'text-gray-400' : 'text-gray-500';
+  const textSecondary = darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500';
 
   const startSection = (section: TestPrep['sections'][0]) => {
     setActiveSection(section.id);
@@ -90,6 +91,12 @@ const TestPrepPage: React.FC = () => {
             actions={<Button variant="ghost" size="sm" onClick={handleBack} icon={<ArrowLeft className="w-4 h-4" />}>{t('common.back', '返回')}</Button>}
           />
 
+          <ProgressSteps
+            steps={selectedTest.sections.map((section) => section.nameZh)}
+            currentStep={Math.max(0, selectedTest.sections.findIndex((section) => section.id === activeSection))}
+            darkMode={darkMode}
+          />
+
           {!currentQuestion ? <QuizSkeleton /> : (
             <div className={`${cardBg} rounded-2xl p-4 border shadow-sm`}>
               <div className="flex items-center justify-between mb-3">
@@ -143,13 +150,13 @@ const TestPrepPage: React.FC = () => {
                   animate={{ opacity: 1, height: 'auto' }}
                   className="mt-4 p-3 rounded-xl bg-gray-50 dark:bg-gray-700/50"
                 >
-                  <p className="text-xs text-gray-600 dark:text-gray-400">{currentQuestion.explanation}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{currentQuestion.explanationZh}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">{currentQuestion.explanation}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-300 mt-1">{currentQuestion.explanationZh}</p>
                 </motion.div>
               )}
 
               {showResult && (
-                <Button onClick={handleNext} fullWidth className="mt-4">
+                <Button variant="ghost" onClick={handleNext} fullWidth className="mt-4">
                   {currentQ < questions.length - 1 ? t('testprep.nextQuestion', '下一题') : t('testprep.seeResults', '查看结果')}
                 </Button>
               )}
@@ -181,7 +188,7 @@ const TestPrepPage: React.FC = () => {
             <h3 className={`text-lg font-bold ${textPrimary} mb-1`}>{t('testprep.sectionComplete', '本节完成！')}</h3>
             <div className="text-4xl font-bold text-indigo-500 mb-2" aria-live="polite">{score}%</div>
             <p className={`text-sm ${textSecondary}`}>{correctCount} / {questions.length} {t('testprep.correctUnit', '正确')}</p>
-            <Button onClick={handleBack} className="mt-4">{t('testprep.backToSections', '返回章节列表')}</Button>
+            <Button variant="ghost" onClick={handleBack} className="mt-4">{t('testprep.backToSections', '返回章节列表')}</Button>
           </motion.div>
         </PageContainer>
       </div>
@@ -208,8 +215,8 @@ const TestPrepPage: React.FC = () => {
             <h2 className={`text-xl font-bold ${textPrimary}`}>{selectedTest.name}</h2>
             <p className={`text-sm ${textSecondary}`}>{selectedTest.descriptionZh}</p>
             <div className="flex gap-4 mt-3">
-              <span className="text-xs text-gray-500 dark:text-gray-400">{selectedTest.totalQuestions} {t('testprep.questionsUnit', '题')}</span>
-              <span className="text-xs text-gray-500 dark:text-gray-400">~{selectedTest.estimatedHours}h {t('testprep.prepUnit', '备考')}</span>
+              <span className="text-xs text-gray-500 dark:text-gray-300">{selectedTest.totalQuestions} {t('testprep.questionsUnit', '题')}</span>
+              <span className="text-xs text-gray-500 dark:text-gray-300">~{selectedTest.estimatedHours}h {t('testprep.prepUnit', '备考')}</span>
             </div>
           </div>
 
@@ -226,13 +233,13 @@ const TestPrepPage: React.FC = () => {
                     <h3 className={`font-semibold ${textPrimary}`}>{section.nameZh}</h3>
                     <p className={`text-sm ${textSecondary}`}>{section.descriptionZh}</p>
                     <div className="flex items-center gap-3 mt-1">
-                      <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                      <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-300">
                         <Clock className="w-3 h-3" /> {section.timeLimit} {t('testprep.minutes', '分钟')}
                       </span>
-                      <span className="text-xs text-gray-500 dark:text-gray-400">{section.questions.length} {t('testprep.questionsUnit', '题')}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-300">{section.questions.length} {t('testprep.questionsUnit', '题')}</span>
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                  <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-300" />
                 </div>
               </Button>
             ))}
@@ -277,16 +284,16 @@ const TestPrepPage: React.FC = () => {
                 <h3 className={`text-lg font-bold ${textPrimary}`}>{test.name}</h3>
                 <p className={`text-sm ${textSecondary}`}>{test.descriptionZh}</p>
                 <div className="flex items-center gap-4 mt-2">
-                  <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                  <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-300">
                     <Target className="w-3 h-3" /> {test.totalQuestions} {t('testprep.questionsUnit', '题')}
                   </span>
-                  <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                  <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-300">
                     <Clock className="w-3 h-3" /> ~{test.estimatedHours}h
                   </span>
                 </div>
                 <div className="flex gap-1 mt-2">
                   {test.sections.map(s => (
-                    <span key={s.id} className="px-2 py-0.5 text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded">
+                    <span key={s.id} className="px-2 py-0.5 text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded">
                       {s.nameZh}
                     </span>
                   ))}

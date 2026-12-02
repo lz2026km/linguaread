@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle, RotateCcw, GripVertical, ChevronRight } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { CheckCircle, RotateCcw } from 'lucide-react';
 import Button from '../ui/Button';
+import { shuffleArray } from '../../utils/dedupe';
 
 
 interface SentenceBuilderProps {
@@ -19,10 +20,9 @@ const SentenceBuilder: React.FC<SentenceBuilderProps> = ({
   darkMode = false,
   onComplete,
 }) => {
-  const [shuffledWords] = useState(() => [...words].sort(() => Math.random() - 0.5));
+  const [shuffledWords] = useState(() => shuffleArray(words));
   const [selectedWords, setSelectedWords] = useState<string[]>([]);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [draggedWord, setDraggedWord] = useState<string | null>(null);
 
   const availableWords = useMemo(() => {
     const used = selectedWords;
@@ -34,7 +34,6 @@ const SentenceBuilder: React.FC<SentenceBuilderProps> = ({
     });
   }, [shuffledWords, selectedWords]);
 
-  const correctWords = sentence.split(' ');
   const isCorrect = selectedWords.join(' ') === sentence;
 
   const handleSelect = (word: string) => {
@@ -56,11 +55,9 @@ const SentenceBuilder: React.FC<SentenceBuilderProps> = ({
   const handleReset = () => {
     setSelectedWords([]);
     setIsSubmitted(false);
-    setDraggedWord(null);
   };
 
   const bgClass = darkMode ? 'bg-gray-800' : 'bg-white';
-  const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
   const textSecondary = darkMode ? 'text-text-muted' : 'text-text-muted';
 
   return (

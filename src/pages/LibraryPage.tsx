@@ -1,3 +1,5 @@
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -6,8 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { LayoutGrid, List, BookOpen, Star } from 'lucide-react';
 import { collections } from '../data/collections/collections';
 import Header from '../components/Header';
-import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
+import StickyToolbar from '../components/ui/StickyToolbar';
 
 type ViewMode = 'grid' | 'list';
 type SortOption = 'newest' | 'popular' | 'difficulty';
@@ -83,8 +85,8 @@ export default function LibraryPage() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
       <Header title={t('library.pageTitle', '资源库')} />
       {/* Header */}
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 pt-20">
-        <div className="max-w-6xl 2xl:max-w-[1600px] mx-auto px-4 lg:px-6 xl:px-8 py-4">
+      <StickyToolbar label="资源库工具栏" className="pt-20 py-4">
+        <div className="max-w-6xl 2xl:max-w-[1600px] mx-auto w-full">
           <PageHeader
             title={t('library.title', 'Library')}
             subtitle={t('library.subtitle', 'Curated collections for your learning journey')}
@@ -133,13 +135,14 @@ export default function LibraryPage() {
             </select>
           </div>
         </div>
-      </div>
+      </StickyToolbar>
 
-      <div className="max-w-6xl 2xl:max-w-[1600px] mx-auto px-4 lg:px-6 xl:px-8 pt-6 pb-24">
+      <PageContainer width="wide">
+        
         {/* Category Tabs */}
         <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
           {categories.map(cat => (
-            <Button
+            <Button variant="soft"
               key={cat}
               onClick={() => setSelectedCategory(cat)}
               className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
@@ -156,7 +159,7 @@ export default function LibraryPage() {
         {/* Difficulty Filter */}
         <div className="flex gap-2 mb-6">
           {['all', 'beginner', 'intermediate', 'advanced'].map(diff => (
-            <Button
+            <Button variant="ghost"
               key={diff}
               onClick={() => setSelectedDifficulty(diff)}
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
@@ -171,7 +174,7 @@ export default function LibraryPage() {
         </div>
 
         {/* Results */}
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+        <p className="text-sm text-gray-500 dark:text-gray-300 mb-4">
           {filteredCollections.length} {t('library.collections', 'collections')}
         </p>
 
@@ -202,7 +205,7 @@ export default function LibraryPage() {
                   </span>
                 </div>
 
-                <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mb-3">{col.description}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-300 line-clamp-2 mb-3">{col.description}</p>
 
                 <div className="flex items-center justify-between text-xs text-gray-500">
                   <div className="flex items-center gap-3">
@@ -214,7 +217,7 @@ export default function LibraryPage() {
 
                 <div className="flex flex-wrap gap-1 mt-2">
                   {col.tags.slice(0, 3).map(tag => (
-                    <span key={tag} className="px-2 py-0.5 bg-gray-50 dark:bg-gray-800/50 rounded text-[10px] text-gray-500 dark:text-gray-400">
+                    <span key={tag} className="px-2 py-0.5 bg-gray-50 dark:bg-gray-800/50 rounded text-[10px] text-gray-500 dark:text-gray-300">
                       #{tag}
                     </span>
                   ))}
@@ -229,17 +232,17 @@ export default function LibraryPage() {
                     <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">{col.description}</p>
                     <div className="max-h-40 overflow-y-auto mb-3 space-y-1">
                       {col.items.map((item) => (
-                        <button
+                        <Button variant="ghost" size="sm"
                           key={item.id}
                           onClick={() => openItem(item.id, item.type)}
                           className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-left text-xs bg-gray-50 dark:bg-gray-900/50 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 text-gray-700 dark:text-gray-300"
                         >
                           <span className="truncate">{item.title}</span>
                           <span className="ml-2 shrink-0 text-indigo-500">{item.type}</span>
-                        </button>
+                        </Button>
                       ))}
                     </div>
-                    <Button
+                    <Button variant="ghost"
                       onClick={() => col.items[0] && openItem(col.items[0].id, col.items[0].type)}
                       className="w-full py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-500 transition-colors"
                     >
@@ -248,7 +251,7 @@ export default function LibraryPage() {
                   </motion.div>
                 )}
 
-                <Button
+                <Button variant="soft"
                   onClick={() => {
                     if (expandedCollection === col.id) setExpandedCollection(null);
                     else openCollection(col.id);
@@ -270,7 +273,7 @@ export default function LibraryPage() {
             action={{ label: t('library.reset', 'Reset filters'), onClick: () => { setSearchQuery(''); setSelectedCategory('all'); setSelectedDifficulty('all'); } }}
           />
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 }

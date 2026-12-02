@@ -52,10 +52,10 @@ const UserMenu: React.FC<UserMenuProps> = ({ isOpen, onClose }) => {
   const menuItems = [
     { icon: User, label: t('userMenu.profile'), action: () => handleNavigate('/settings') },
     { icon: Settings, label: t('userMenu.settings'), action: () => handleNavigate('/settings') },
-    { icon: Globe, label: t('userMenu.language'), action: () => {} },
+    { icon: Globe, label: t('userMenu.language'), action: () => handleNavigate('/settings/language') },
     { icon: darkMode ? Sun : Moon, label: t('userMenu.darkMode'), action: toggleDarkMode },
     { icon: Info, label: t('userMenu.about'), action: () => handleNavigate('/settings') },
-    { icon: LogIn, label: t('userMenu.signIn'), action: () => {} },
+    { icon: LogIn, label: t('userMenu.signIn'), action: () => handleNavigate('/login') },
   ];
 
   return (

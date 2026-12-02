@@ -64,11 +64,11 @@ const ClubCard: React.FC<ClubCardProps> = ({
         <h3 className={`font-bold mb-1 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
           {name}
         </h3>
-        <p className={`text-sm line-clamp-2 mb-3 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+        <p className={`text-sm line-clamp-2 mb-3 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
           {description}
         </p>
 
-        <div className="flex items-center gap-4 text-xs text-gray-400">
+        <div className="flex items-center gap-4 text-xs text-gray-600 dark:text-gray-300">
           <span className="flex items-center gap-1">
             <Users className="w-3 h-3" />
             {memberCount} 成员

@@ -1,3 +1,4 @@
+import Button from '../../ui/Button';
 import React, { useState } from 'react';
 import { useToast } from '../../ui/useToast';
 import { useShare } from '../../../hooks/useShare';
@@ -160,7 +161,7 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = ({
       )}
 
       <div className="result-actions">
-        <button
+        <Button variant="ghost" size="sm"
           type="button"
           className="action-btn"
           title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
@@ -168,8 +169,8 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = ({
           onClick={handleFavorite}
         >
           {isFavorite ? '★' : '☆'}
-        </button>
-        <button
+        </Button>
+        <Button variant="ghost" size="sm"
           type="button"
           className="action-btn"
           title="Add to flashcards"
@@ -177,15 +178,15 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = ({
           disabled={isSavingCard}
         >
           📋
-        </button>
-        <button
+        </Button>
+        <Button variant="ghost" size="sm"
           type="button"
           className="action-btn"
           title="Share"
           onClick={(e) => void handleShare(e)}
         >
           ↗
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -94,10 +94,10 @@ export default function ContactPage() {
           >
             <CheckCircle2 className="w-16 h-16 mx-auto mb-4 text-emerald-500" />
             <h2 className="text-2xl font-bold mb-2">{t('contact.success', 'Message Sent!')}</h2>
-            <p className="text-gray-500 dark:text-gray-400 mb-6">
+            <p className="text-gray-500 dark:text-gray-300 mb-6">
               {t('contact.successMessage', "We'll get back to you within 24 hours.")}
             </p>
-            <Button
+            <Button variant="ghost"
               onClick={() => { setSubmitted(false); setForm({ name: '', email: '', subject: '', category: 'General Inquiry', message: '' }); }}
             >
               {t('contact.sendAnother', 'Send Another Message')}
@@ -120,13 +120,13 @@ export default function ContactPage() {
             <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
               <Mail className="w-6 h-6 mb-2 text-indigo-500" />
               <h3 className="font-medium text-gray-800 dark:text-white mb-1">{t('contact.email', 'Email')}</h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400">support@linguaread.com</p>
+              <p className="text-sm text-gray-500 dark:text-gray-300">support@linguaread.com</p>
             </div>
 
             <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
               <MessageCircle className="w-6 h-6 mb-2 text-indigo-500" />
               <h3 className="font-medium text-gray-800 dark:text-white mb-1">{t('contact.chat', 'Live Chat')}</h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Available 24/7</p>
+              <p className="text-sm text-gray-500 dark:text-gray-300">Available 24/7</p>
             </div>
 
             <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
@@ -154,7 +154,7 @@ export default function ContactPage() {
             <form onSubmit={handleSubmit} className="p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm text-gray-500 dark:text-gray-400 mb-1 block">{t('contact.name', 'Name')} *</label>
+                  <label className="text-sm text-gray-500 dark:text-gray-300 mb-1 block">{t('contact.name', 'Name')} *</label>
                   <input
                     type="text"
                     value={form.name}
@@ -168,7 +168,7 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="text-sm text-gray-500 dark:text-gray-400 mb-1 block">{t('contact.email', 'Email')} *</label>
+                  <label className="text-sm text-gray-500 dark:text-gray-300 mb-1 block">{t('contact.email', 'Email')} *</label>
                   <input
                     type="email"
                     value={form.email}
@@ -184,7 +184,7 @@ export default function ContactPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm text-gray-500 dark:text-gray-400 mb-1 block">{t('contact.subject', 'Subject')} *</label>
+                  <label className="text-sm text-gray-500 dark:text-gray-300 mb-1 block">{t('contact.subject', 'Subject')} *</label>
                   <input
                     type="text"
                     value={form.subject}
@@ -198,7 +198,7 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="text-sm text-gray-500 dark:text-gray-400 mb-1 block">{t('contact.category', 'Category')}</label>
+                  <label className="text-sm text-gray-500 dark:text-gray-300 mb-1 block">{t('contact.category', 'Category')}</label>
                   <select
                     value={form.category}
                     onChange={(e) => handleChange('category', e.target.value)}
@@ -212,7 +212,7 @@ export default function ContactPage() {
               </div>
 
               <div>
-                <label className="text-sm text-gray-500 dark:text-gray-400 mb-1 block">{t('contact.message', 'Message')} *</label>
+                <label className="text-sm text-gray-500 dark:text-gray-300 mb-1 block">{t('contact.message', 'Message')} *</label>
                 <textarea
                   value={form.message}
                   onChange={(e) => handleChange('message', e.target.value)}
@@ -225,7 +225,7 @@ export default function ContactPage() {
                 {errors.message && <p className="text-xs text-red-500 dark:text-red-400 mt-1">{errors.message}</p>}
               </div>
 
-              <Button type="submit" size="lg" fullWidth>
+              <Button variant="ghost" type="submit" size="lg" fullWidth>
                 {t('contact.send', 'Send Message')}
               </Button>
             </form>

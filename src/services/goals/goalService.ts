@@ -67,7 +67,8 @@ export function getGoals(): Goal[] {
     if (saved) return JSON.parse(saved);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultGoals));
     return defaultGoals;
-  } catch {
+  } catch (error) {
+    console.error('[goalService] Could not read saved goals; using defaults:', error);
     return defaultGoals;
   }
 }

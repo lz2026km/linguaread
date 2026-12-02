@@ -1,6 +1,17 @@
-export interface Idiom { id: number; phrase: string; meaning: string; example: string; }
+import { BASE_IDIOM_CORPUS } from './idioms/baseIdiomCorpus';
 
-export const idioms: Idiom[] = [
+export interface Idiom {
+  id: number;
+  phrase: string;
+  meaning: string;
+  example: string;
+  /** Authored Chinese annotations; filled from baseIdiomCorpus at load time. */
+  meaningZh?: string;
+  exampleZh?: string;
+  category?: string;
+}
+
+const rawIdioms: Idiom[] = [
   { id: 1, phrase: "A blessing in disguise", meaning: "A good thing that seemed bad at first", example: "Losing my job was a blessing in disguise." },
   { id: 2, phrase: "A dime a dozen", meaning: "Very common, not special", example: "Apologies are a dime a dozen." },
   { id: 3, phrase: "A picture is worth a thousand words", meaning: "Images convey meaning better", example: "A picture is worth a thousand words." },
@@ -202,5 +213,14 @@ export const idioms: Idiom[] = [
   { id: 199, phrase: "It's not over till the fat lady sings", meaning: "Wait for the end", example: "It's not over till the fat lady sings." },
   { id: 200, phrase: "Let sleeping dogs lie", meaning: "Don't disturb a situation", example: "Let sleeping dogs lie." },
 ];
+
+// Backfill the 200 legacy entries with authored Chinese annotations and a
+// canonical category so the idioms pages can render translations and filters.
+export const idioms: Idiom[] = rawIdioms.map((idiom) => {
+  const annotation = BASE_IDIOM_CORPUS[idiom.id];
+  if (!annotation) return idiom;
+  const [meaningZh, exampleZh, category] = annotation;
+  return { ...idiom, meaningZh, exampleZh, category };
+});
 
 export default idioms;

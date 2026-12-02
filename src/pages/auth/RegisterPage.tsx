@@ -1,12 +1,13 @@
 import Button from '../../components/ui/Button';
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { UserPlus } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import { AuthLayout } from '../../components/auth/AuthLayout';
 import { useAuth } from '../../context/useAuth';
+import { useToast } from '../../components/ui/useToast';
 
 interface FormData {
   email: string;
@@ -39,6 +40,10 @@ export function RegisterPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { register, clearError, error } = useAuth();
+  const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+  // Landing links use /register?plan=pro. Preselect it so the choice is not lost.
+  const selectedPlan = searchParams.get('plan');
   const [currentStep, setCurrentStep] = useState<Step>('email');
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState<FormData>({
@@ -69,6 +74,8 @@ export function RegisterPage() {
         newErrors.password = t('auth.register.passwordRequired', 'Password is required');
       else if (formData.password.length < 8)
         newErrors.password = t('auth.register.passwordTooShort', 'Password must be at least 8 characters');
+      else if (getPasswordStrength(formData.password).score < 2)
+        newErrors.password = t('auth.register.passwordWeak', 'Use letters, numbers and at least 8 characters');
       if (formData.password !== formData.confirmPassword)
         newErrors.confirmPassword = t('auth.register.passwordMismatch', 'Passwords do not match');
     }
@@ -102,9 +109,16 @@ export function RegisterPage() {
         name: formData.name,
         language: formData.language,
       });
+      if (selectedPlan) {
+        localStorage.setItem('linguaread_selected_plan', selectedPlan);
+      }
       navigate('/verify-email');
-    } catch {
-      // Error handled by context
+    } catch (err) {
+      const message = err instanceof Error ? err.message : (err as { message?: string })?.message;
+      toast({
+        description: message || t('auth.register.error', '注册失败，请稍后重试'),
+        variant: 'error',
+      });
     } finally {
       setIsLoading(false);
     }
@@ -132,6 +146,12 @@ export function RegisterPage() {
             className="justify-center text-center !mb-6"
           />
 
+          {selectedPlan && (
+            <div role="status" className="mb-4 p-3 bg-indigo-50 dark:bg-indigo-500/10 rounded-lg text-sm text-indigo-700 dark:text-indigo-300">
+              {t('auth.register.planPreselected', '已为你选择套餐：{{plan}}（注册后可在订阅页完成开通）', { plan: selectedPlan })}
+            </div>
+          )}
+
           <div className="flex mb-8">
             {STEPS.map((s, i) => (
               <div key={s} className="flex-1 relative">
@@ -142,7 +162,7 @@ export function RegisterPage() {
                 />
                 <div
                   className={`absolute top-3 left-0 right-0 text-xs text-center ${
-                    i <= stepIndex ? 'text-indigo-600' : 'text-gray-400'
+                    i <= stepIndex ? 'text-indigo-600' : 'text-gray-600 dark:text-gray-300'
                   }`}
                 >
                   {t(`auth.register.steps.${s}`, s)}
@@ -271,7 +291,7 @@ export function RegisterPage() {
                       onChange={(e) => updateField('acceptTerms', e.target.checked)}
                       className="mt-1 h-4 w-4 text-indigo-600"
                     />
-                    <span className="text-sm text-gray-600 dark:text-gray-400">
+                    <span className="text-sm text-gray-600 dark:text-gray-300">
                       {t('auth.register.terms', 'I agree to the')}{' '}
                       <Link to="/terms" className="text-indigo-600 hover:underline">
                         {t('auth.register.termsLink', 'Terms of Service')}
@@ -290,14 +310,14 @@ export function RegisterPage() {
 
           <div className="flex gap-3 mt-8">
             {stepIndex > 0 && (
-              <Button
+              <Button variant="outline"
                 onClick={handleBack}
                 className="flex-1 py-3 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
               >
                 {t('auth.register.back', 'Back')}
               </Button>
             )}
-            <Button
+            <Button variant="ghost"
               onClick={currentStep === 'preferences' ? handleSubmit : handleNext}
               disabled={isLoading}
               className="flex-1 py-3 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
@@ -310,8 +330,12 @@ export function RegisterPage() {
             </Button>
           </div>
 
+          <p className="mt-4 text-center text-[11px] text-gray-400 dark:text-gray-500">
+            {t('auth.register.demoNote', '当前使用本地演示账户，数据仅保存在此浏览器中。')}
+          </p>
+
           <div className="mt-6 text-center">
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-gray-500 dark:text-gray-300">
               {t('auth.register.hasAccount', 'Already have an account?')}{' '}
               <Link to="/login" className="text-indigo-600 hover:underline font-medium">
                 {t('auth.register.signIn', 'Sign in')}

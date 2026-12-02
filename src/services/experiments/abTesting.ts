@@ -1,8 +1,10 @@
+import { trackEvent } from '../analytics/eventBus';
+
 interface ExperimentVariant {
   id: string;
   name: string;
   weight: number;
-  config?: Record<string, any>;
+  config?: Record<string, unknown>;
 }
 
 interface Experiment {
@@ -44,7 +46,11 @@ function getBucket(userId: string, experimentId: string): number {
 function loadExperiments(): Record<string, Experiment> {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? parsed as Record<string, Experiment>
+      : {};
   } catch {
     return {};
   }
@@ -91,6 +97,9 @@ function selectVariant(experiment: Experiment, userId: string): ExperimentVarian
 
 export function initExperiments(experiments: Experiment[], userId: string): void {
   const stored = loadExperiments();
+  // Keep experiments from previous sessions before applying the current list,
+  // so a reload does not silently drop persisted definitions.
+  Object.assign(activeExperiments, stored);
   userAssignments = loadAssignments();
 
   for (const exp of experiments) {
@@ -138,7 +147,7 @@ export function getVariant<T = string>(
 
 export function getVariantConfig(
   experimentId: string
-): Record<string, any> | undefined {
+): Record<string, unknown> | undefined {
   const assignment = userAssignments[experimentId];
   const experiment = activeExperiments[experimentId];
 
@@ -157,8 +166,15 @@ export function isInExperiment(experimentId: string): boolean {
 export function trackExperimentExposure(experimentId: string): void {
   const assignment = userAssignments[experimentId];
   if (!assignment) return;
-  // exposure tracked via analytics event bus (wired in Layout)
-  void assignment;
+  try {
+    trackEvent('experiment_exposure', {
+      experimentId,
+      variantId: assignment.variantId,
+      userId: assignment.userId,
+    });
+  } catch {
+    // Analytics must never break the experiment flow.
+  }
 }
 
 export function trackExperimentConversion(
@@ -167,9 +183,16 @@ export function trackExperimentConversion(
 ): void {
   const assignment = userAssignments[experimentId];
   if (!assignment) return;
-  // conversion tracked via analytics event bus (wired in feature flows)
-  void assignment;
-  void value;
+  try {
+    trackEvent('experiment_conversion', {
+      experimentId,
+      variantId: assignment.variantId,
+      userId: assignment.userId,
+      value: value ?? null,
+    });
+  } catch {
+    // Analytics must never break the experiment flow.
+  }
 }
 
 export function getAllAssignments(): UserAssignment[] {

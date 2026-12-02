@@ -42,7 +42,8 @@ export async function retryMiddleware<T>(
 
       if (attempt >= opts.maxRetries) break;
 
-      const httpStatus = (error as any)?.status ?? (error as any)?.response?.status;
+      const errorWithStatus = error as { status?: number; response?: { status?: number } } | null;
+      const httpStatus = errorWithStatus?.status ?? errorWithStatus?.response?.status;
       if (httpStatus && !shouldRetry(httpStatus, opts)) break;
 
       const delay = calculateDelay(attempt, opts);

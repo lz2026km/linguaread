@@ -1,3 +1,5 @@
+import { dedupeTranslationQuestions } from './generatorDedupe';
+
 export interface TranslationQuestion500 {
   id: string;
   source: string;
@@ -289,10 +291,10 @@ const _buildTranslationGroup = (startId: number, count: number): TranslationQues
   return result;
 };
 
-export const _allTranslation: TranslationQuestion500[] = [
+export const _allTranslation: TranslationQuestion500[] = dedupeTranslationQuestions([
   ...translationQuestions500,
   ..._buildTranslationGroup(601, 400),
-];
+]);
 
 export function getAllTranslationQuestions500(): TranslationQuestion500[] {
   return _allTranslation;

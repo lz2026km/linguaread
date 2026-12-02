@@ -285,7 +285,7 @@ const StudyGroupsPage: React.FC = () => {
           subtitle={t('studyGroups.subtitle', '找到同伴，一起坚持下去')}
           icon={<Users className="w-5 h-5" />}
           actions={
-            <Button onClick={() => setShowCreateModal(true)} size="sm" icon={<Plus className="w-4 h-4" />}>
+            <Button variant="ghost" onClick={() => setShowCreateModal(true)} size="sm" icon={<Plus className="w-4 h-4" />}>
               {t('studyGroups.create', '创建小组')}
             </Button>
           }
@@ -297,27 +297,27 @@ const StudyGroupsPage: React.FC = () => {
               <Users className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
             </div>
             <p className="text-xl font-bold text-gray-800 dark:text-gray-100">{joinedCount}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">我加入的小组</p>
+            <p className="text-xs text-gray-500 dark:text-gray-300">我加入的小组</p>
           </div>
           <div className="bg-white dark:bg-gray-800 rounded-xl p-3 shadow-sm border border-gray-100 dark:border-gray-700">
             <div className="w-8 h-8 bg-orange-100 dark:bg-orange-500/10 rounded-lg flex items-center justify-center mb-2">
               <Flame className="w-4 h-4 text-orange-500" />
             </div>
             <p className="text-xl font-bold text-gray-800 dark:text-gray-100">{activeCount}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">活跃小组</p>
+            <p className="text-xs text-gray-500 dark:text-gray-300">活跃小组</p>
           </div>
           <div className="bg-white dark:bg-gray-800 rounded-xl p-3 shadow-sm border border-gray-100 dark:border-gray-700">
             <div className="w-8 h-8 bg-green-100 dark:bg-green-500/10 rounded-lg flex items-center justify-center mb-2">
               <CalendarCheck className="w-4 h-4 text-green-600 dark:text-green-400" />
             </div>
             <p className="text-xl font-bold text-gray-800 dark:text-gray-100">{weeklyTotal.toLocaleString()}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">本周打卡</p>
+            <p className="text-xs text-gray-500 dark:text-gray-300">本周打卡</p>
           </div>
         </div>
 
         <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
           {CATEGORY_TABS.map(category => (
-            <Button
+            <Button variant="soft"
               key={category}
               onClick={() => setSelectedCategory(category)}
               className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors ${
@@ -359,7 +359,7 @@ const StudyGroupsPage: React.FC = () => {
                         {group.category}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-gray-500 dark:text-gray-300 mt-1 line-clamp-2 leading-relaxed">
                       {group.description}
                     </p>
                   </div>
@@ -374,13 +374,13 @@ const StudyGroupsPage: React.FC = () => {
                       {emoji}
                     </span>
                   ))}
-                  <span className="text-[10px] text-gray-500 dark:text-gray-400 ml-2">
+                  <span className="text-[10px] text-gray-500 dark:text-gray-300 ml-2">
                     等 {group.members.toLocaleString()} 人
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
-                  <div className="flex items-center gap-3 text-[11px] text-gray-500 dark:text-gray-400">
+                  <div className="flex items-center gap-3 text-[11px] text-gray-500 dark:text-gray-300">
                     <span className="flex items-center gap-1">
                       <Users className="w-3.5 h-3.5" />
                       人数 {group.members.toLocaleString()}
@@ -390,7 +390,7 @@ const StudyGroupsPage: React.FC = () => {
                       今日打卡 {group.todayCheckIns}
                     </span>
                   </div>
-                  <Button
+                  <Button variant="outline"
                     onClick={event => {
                       event.stopPropagation();
                       toggleJoin(group.id);
@@ -428,7 +428,7 @@ const StudyGroupsPage: React.FC = () => {
           />
           <div className="relative w-full sm:max-w-lg max-h-[88vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-t-3xl sm:rounded-3xl shadow-2xl">
             <div className="relative p-5 bg-gradient-to-br from-indigo-500 to-violet-600 sm:rounded-t-3xl">
-              <Button
+              <Button variant="ghost"
                 onClick={() => setSelectedGroup(null)}
                 aria-label="关闭"
                 className="absolute top-3 right-3 p-1.5 rounded-full bg-black/20 hover:bg-black/30 text-white"
@@ -454,17 +454,17 @@ const StudyGroupsPage: React.FC = () => {
                   <p className="text-base font-bold text-gray-800 dark:text-gray-100">
                     {selectedGroup.members.toLocaleString()}
                   </p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">成员人数</p>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-300 mt-0.5">成员人数</p>
                 </div>
                 <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl py-3">
                   <p className="text-base font-bold text-green-600 dark:text-green-400">
                     {selectedGroup.todayCheckIns}
                   </p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">今日打卡</p>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-300 mt-0.5">今日打卡</p>
                 </div>
                 <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl py-3">
                   <p className="text-base font-bold text-orange-500">{selectedGroup.weeklyCheckIns}</p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">本周打卡</p>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-300 mt-0.5">本周打卡</p>
                 </div>
               </div>
 
@@ -482,21 +482,21 @@ const StudyGroupsPage: React.FC = () => {
                           <span className="text-xs font-medium text-gray-700 dark:text-gray-200">
                             {record.emoji} {record.member}
                           </span>
-                          <span className="text-[10px] text-gray-500 dark:text-gray-400">{record.time}</span>
+                          <span className="text-[10px] text-gray-500 dark:text-gray-300">{record.time}</span>
                         </div>
                         <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{record.message}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 text-center">
+                  <p className="text-xs text-gray-500 dark:text-gray-300 bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 text-center">
                     暂无打卡记录，快来成为第一个打卡的人吧
                   </p>
                 )}
               </div>
 
               {joinedIds.includes(selectedGroup.id) ? (
-                <Button
+                <Button variant="outline"
                   onClick={() => {
                     toggleJoin(selectedGroup.id);
                     setSelectedGroup(null);
@@ -507,7 +507,7 @@ const StudyGroupsPage: React.FC = () => {
                   退出小组
                 </Button>
               ) : (
-                <Button
+                <Button variant="ghost"
                   onClick={() => toggleJoin(selectedGroup.id)}
                   className="w-full py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
                 >
@@ -532,11 +532,11 @@ const StudyGroupsPage: React.FC = () => {
           >
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold text-gray-800 dark:text-gray-100">创建学习小组</h2>
-              <Button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setShowCreateModal(false)}
                 aria-label="关闭"
-                className="p-1.5 rounded-full text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                className="p-1.5 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
               >
                 <X className="w-4 h-4" />
               </Button>
@@ -591,14 +591,14 @@ const StudyGroupsPage: React.FC = () => {
             </div>
 
             <div className="flex gap-3 mt-5">
-              <Button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setShowCreateModal(false)}
                 className="flex-1 py-2.5 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
               >
                 取消
               </Button>
-              <Button
+              <Button variant="ghost"
                 type="submit"
                 className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors"
               >

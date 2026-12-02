@@ -18,16 +18,13 @@ const LoadingSequence: React.FC<LoadingSequenceProps> = ({
 }) => {
   const { darkMode } = useApp();
   const [progress, setProgress] = useState(0);
-  const [phase, setPhase] = useState<'loading' | 'complete'>('loading');
 
   useEffect(() => {
     if (!isLoading) {
-      setPhase('complete');
       onComplete?.();
       return;
     }
 
-    setPhase('loading');
     setProgress(0);
 
     const interval = setInterval(() => {

@@ -15,6 +15,8 @@ import {
 import { addXp } from '../services/gamification/xp';
 import { addNotification } from '../services/notifications';
 import Button from '../components/ui/Button';
+import { useToast } from '../components/ui/useToast';
+import { checkIn, getStreakData, isCheckedIn } from '../utils/storage';
 
 interface DailyChallengeData {
   id: string;
@@ -41,14 +43,17 @@ interface StreakData {
 const DailyChallengePage: React.FC = () => {
   const { darkMode } = useApp();
   const { t } = useTranslation();
+  const { toast } = useToast();
 
-
-  const [streak, setStreak] = useState<StreakData>({
-    current: 7,
-    longest: 21,
-    todayChecked: false,
-    history: [],
-    insurance: 2,
+  const [streak, setStreak] = useState<StreakData>(() => {
+    const saved = getStreakData();
+    return {
+      current: saved.currentStreak ?? 0,
+      longest: saved.longestStreak ?? 0,
+      todayChecked: isCheckedIn(new Date().toISOString().split('T')[0]),
+      history: [],
+      insurance: getStreakInsurance().daysRemaining,
+    };
   });
 
   const [challenges] = useState<DailyChallengeData[]>([
@@ -75,10 +80,12 @@ const DailyChallengePage: React.FC = () => {
         daysRemaining: data.daysRemaining,
         totalUsed: data.totalUsed,
       });
-    } catch {
+    } catch (error) {
+      console.error('[DailyChallenge] Could not read insurance state:', error);
       setInsuranceMsg('连续保护状态读取失败');
+      toast({ description: '连续保护状态读取失败', variant: 'error' });
     }
-  }, []);
+  }, [toast]);
 
   useEffect(() => {
     loadInsurance();
@@ -89,10 +96,13 @@ const DailyChallengePage: React.FC = () => {
       const used = consumeStreakInsurance();
       loadInsurance();
       setInsuranceMsg(used ? '已使用一次连续保护，今日断签不会中断记录' : '暂无可用的连续保护次数');
-    } catch {
+    } catch (error) {
+      console.error('[DailyChallenge] Could not use insurance:', error);
       setInsuranceMsg('使用保护失败，请稍后重试');
+      toast({ description: '使用保护失败，请稍后重试', variant: 'error' });
+      loadInsurance(); // rollback optimistic state
     }
-  }, [loadInsurance]);
+  }, [loadInsurance, toast]);
 
   const totalProgress = useMemo(() => {
     const total = challenges.reduce((sum, c) => sum + c.target, 0);
@@ -106,6 +116,9 @@ const DailyChallengePage: React.FC = () => {
 
   const handleCheckIn = useCallback(() => {
     if (streak.todayChecked) return;
+    const previous = streak;
+    // Persist the check-in first; only then update the optimistic UI.
+    const recorded = checkIn();
     setStreak(prev => ({
       ...prev,
       todayChecked: true,
@@ -119,10 +132,15 @@ const DailyChallengePage: React.FC = () => {
         title: '签到成功',
         message: `连续签到 ${streak.current + 1} 天，获得 ${gained} XP`,
       });
-    } catch {
-      // 奖励发放失败时不影响签到状态
+    } catch (error) {
+      console.error('[DailyChallenge] Check-in reward failed:', error);
+      toast({ description: '签到成功，但经验值/通知记录失败', variant: 'warning' });
     }
-  }, [streak]);
+    if (!recorded) {
+      setStreak(previous); // rollback the optimistic UI
+      toast({ description: '签到记录失败，请稍后重试', variant: 'error' });
+    }
+  }, [streak, toast]);
 
   const handleClaimReward = useCallback(() => {
     if (dailyReward.claimed) return;
@@ -134,10 +152,12 @@ const DailyChallengePage: React.FC = () => {
         title: '奖励领取',
         message: `已领取每日奖励，获得 ${gained} XP`,
       });
-    } catch {
-      // 奖励发放失败时不影响领取状态
+    } catch (error) {
+      console.error('[DailyChallenge] Daily reward failed:', error);
+      toast({ description: '领取失败，经验值未入账，请重试', variant: 'error' });
+      setDailyReward(prev => ({ ...prev, claimed: false })); // rollback
     }
-  }, [dailyReward.claimed]);
+  }, [dailyReward.claimed, toast]);
 
   const getStreakColor = () => {
     if (streak.current >= 30) return 'from-yellow-400 to-amber-500';
@@ -312,7 +332,7 @@ const DailyChallengePage: React.FC = () => {
 
         <div className="space-y-3">
           <h3 className={`font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
-            今日任务
+            今日任务（演示数据，进度未接入真实学习记录）
           </h3>
 
           {challenges.map((challenge, index) => (

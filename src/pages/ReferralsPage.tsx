@@ -77,14 +77,17 @@ const ReferralsPage: React.FC = () => {
   const [activeShare, setActiveShare] = useState<string | null>(null);
 
   const progress = Math.min(100, Math.round((INVITED_COUNT / INVITE_TARGET) * 100));
-  const inviteUrl = `https://laoliu-english.com/invite/${REFERRAL_CODE}`;
+  // No real invite backend is wired up: use the app's own origin so the URL is
+  // at least resolvable, and label it as a demo in the UI.
+  const inviteUrl = `${window.location.origin}/register?ref=${encodeURIComponent(REFERRAL_CODE)}`;
 
   const copyToClipboard = async (text: string): Promise<boolean> => {
     try {
       if (!navigator.clipboard) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(text);
       return true;
-    } catch {
+    } catch (error) {
+      console.error('[Referrals] Copy failed:', error);
       toast({ description: t('referrals.copyFailed', '复制失败，请手动复制'), variant: 'error' });
       return false;
     }
@@ -128,6 +131,9 @@ const ReferralsPage: React.FC = () => {
       <Header title="邀请好友" />
 
       <PageContainer width="default">
+        <div role="status" className="mb-4 rounded-xl bg-amber-50 dark:bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+          {t('referrals.demoNotice', '演示页面：邀请码、好友记录与排行榜均为示例数据；邀请链接不会跳转到真实站点。')}
+        </div>
         <PageHeader title={t('referrals.title', '邀请好友')} subtitle={t('referrals.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
 
         <div className="rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-600 text-white p-5 sm:p-6 shadow-lg mb-5">
@@ -153,7 +159,7 @@ const ReferralsPage: React.FC = () => {
                 {REFERRAL_CODE}
               </span>
             </div>
-            <Button
+            <Button variant="ghost"
               onClick={handleCopyCode}
               className={`flex items-center gap-1.5 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                 copied
@@ -169,11 +175,11 @@ const ReferralsPage: React.FC = () => {
 
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm mb-5">
           <h2 className="font-semibold text-gray-800 dark:text-gray-100 mb-3">分享给好友</h2>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8 gap-2">
             {SHARE_OPTIONS.map((option) => {
               const isActive = activeShare === option.key;
               return (
-                <Button
+                <Button variant="outline"
                   key={option.key}
                   onClick={() => void handleShare(option)}
                   className={`flex flex-col items-center gap-1.5 py-3 rounded-xl border transition-colors ${
@@ -204,7 +210,7 @@ const ReferralsPage: React.FC = () => {
               <Users className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               <h2 className="font-semibold text-gray-800 dark:text-gray-100">邀请进度</h2>
             </div>
-            <span className="text-sm text-gray-500 dark:text-gray-400">
+            <span className="text-sm text-gray-500 dark:text-gray-300">
               已邀请 <span className="font-semibold text-indigo-600 dark:text-indigo-400">{INVITED_COUNT}</span> 人 / 目标 {INVITE_TARGET} 人
             </span>
           </div>
@@ -223,7 +229,7 @@ const ReferralsPage: React.FC = () => {
                   className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-semibold ${
                     milestone.done
                       ? 'bg-green-500 text-white'
-                      : 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
+                      : 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300'
                   }`}
                 >
                   {milestone.done ? <Check className="w-4 h-4" /> : milestone.count}
@@ -237,7 +243,7 @@ const ReferralsPage: React.FC = () => {
                   className={`text-xs px-2 py-0.5 rounded-full whitespace-nowrap ${
                     milestone.done
                       ? 'bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-300'
-                      : 'bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500'
+                      : 'bg-gray-100 text-gray-600 dark:text-gray-300 dark:bg-gray-700 dark:text-gray-500'
                   }`}
                 >
                   {milestone.done ? '已达成' : '未达成'}
@@ -259,7 +265,7 @@ const ReferralsPage: React.FC = () => {
                   {MEDALS[item.rank] ? (
                     <span className="text-xl">{MEDALS[item.rank]}</span>
                   ) : (
-                    <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700 text-xs text-gray-500 dark:text-gray-400">
+                    <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700 text-xs text-gray-500 dark:text-gray-300">
                       {item.rank}
                     </span>
                   )}
@@ -293,7 +299,7 @@ const ReferralsPage: React.FC = () => {
                   <p className="text-sm font-medium text-gray-800 dark:text-gray-100">
                     {record.name}
                   </p>
-                  <p className="text-xs text-gray-400 dark:text-gray-500">
+                  <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">
                     {record.date} 加入
                   </p>
                 </div>

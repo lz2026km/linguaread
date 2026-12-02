@@ -10,12 +10,14 @@ import { useState, useCallback, useEffect } from 'react';
 export function useLocalStorage<T>(
   key: string,
   defaultValue: T
-): [T, (value: T | ((prev: T) => T)) => void, () => void] {
+): [T, (value: T | ((prev: T) => T)) => void, () => void, string | null] {
+  const [error, setError] = useState<string | null>(null);
   const [storedValue, setStoredValue] = useState<T>(() => {
     try {
       const item = window.localStorage.getItem(`linguaread_${key}`);
       return item ? (JSON.parse(item) as T) : defaultValue;
-    } catch {
+    } catch (err) {
+      console.error(`[useLocalStorage] Could not read "${key}":`, err);
       return defaultValue;
     }
   });
@@ -28,8 +30,9 @@ export function useLocalStorage<T>(
           window.localStorage.setItem(`linguaread_${key}`, JSON.stringify(newValue));
           return newValue;
         });
-      } catch (error) {
-        console.error(`Error setting localStorage key "${key}":`, error);
+      } catch (err) {
+        console.error(`Error setting localStorage key "${key}":`, err);
+        setError(`保存 "${key}" 失败`);
       }
     },
     [key]
@@ -39,8 +42,9 @@ export function useLocalStorage<T>(
     try {
       window.localStorage.removeItem(`linguaread_${key}`);
       setStoredValue(defaultValue);
-    } catch (error) {
-      console.error(`Error removing localStorage key "${key}":`, error);
+    } catch (err) {
+      console.error(`Error removing localStorage key "${key}":`, err);
+      setError(`删除 "${key}" 失败`);
     }
   }, [key, defaultValue]);
 
@@ -50,8 +54,9 @@ export function useLocalStorage<T>(
       if (e.key === `linguaread_${key}` && e.newValue !== null) {
         try {
           setStoredValue(JSON.parse(e.newValue) as T);
-        } catch {
-          // ignore parse errors
+        } catch (err) {
+          console.error(`[useLocalStorage] Could not parse cross-tab update for "${key}":`, err);
+          setError(`同步 "${key}" 失败`);
         }
       }
     };
@@ -59,7 +64,7 @@ export function useLocalStorage<T>(
     return () => window.removeEventListener('storage', handleStorageChange);
   }, [key]);
 
-  return [storedValue, setValue, removeValue];
+  return [storedValue, setValue, removeValue, error];
 }
 
 export default useLocalStorage;

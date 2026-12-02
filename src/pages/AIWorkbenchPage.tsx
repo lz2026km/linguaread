@@ -1,3 +1,6 @@
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 import React, { useMemo, useState } from 'react';
 import { Bot, BookOpenText, MessagesSquare, Target, Wallet, Mic2, Filter } from 'lucide-react';
 import Header from '../components/Header';
@@ -26,6 +29,8 @@ import {
 import { analyzePronunciation, getPhoneticInfo, generatePronunciationQuiz } from '../services/ai/pronunciationAnalyzer';
 import { analyzeText, getCorrectionsBySeverity } from '../services/ai/correctionEngine';
 import { conversationScenarios, getScenariosByDifficulty } from '../services/ai/tutorScenarios';
+import { createAIProvider, type AIProviderConfig } from '../services/ai/index';
+import { useToast } from '../components/ui/useToast';
 
 type Tab = 'templates' | 'conversations' | 'adaptive' | 'usage' | 'ipa' | 'corrections';
 
@@ -38,6 +43,8 @@ const TABS: Array<{ id: Tab; label: string; icon: React.ElementType }> = [
   { id: 'corrections', label: '纠错', icon: Filter },
 ];
 
+// Demo skill graph used only by the adaptive-workbench preview. Real mastery
+// data comes from recordAttempt in the local adaptive engine.
 const DEMO_SKILLS: Skill[] = [
   { id: 'grammar-tenses', name: 'Tenses', nameZh: '时态', category: 'grammar', difficulty: 3, prerequisites: [] },
   { id: 'grammar-conditionals', name: 'Conditionals', nameZh: '虚拟语气', category: 'grammar', difficulty: 6, prerequisites: ['grammar-tenses'] },
@@ -62,6 +69,8 @@ const AIWorkbenchPage: React.FC = () => {
   const [correctionText, setCorrectionText] = useState('');
   const [severity, setSeverity] = useState<'all' | 'error' | 'warning' | 'suggestion'>('all');
   const [scenarioDifficulty, setScenarioDifficulty] = useState('all');
+  const [sending, setSending] = useState(false);
+  const { toast } = useToast();
 
   const mastery = useMemo(() => { void version; return getMasteryReport(); }, [version]);
   const usageStats = useMemo(() => { void version; return getUsageStats(); }, [version]);
@@ -82,18 +91,42 @@ const AIWorkbenchPage: React.FC = () => {
     setVersion(v => v + 1);
   };
 
-  const sendMessage = () => {
-    if (!message.trim()) return;
+  const sendMessage = async () => {
+    if (!message.trim() || sending) return;
+    const userText = message.trim();
     let conversation = activeConversation;
     if (!conversation) {
       conversation = createConversation(customSystem || selectedTemplate?.systemPrompt || '', 'AI 工作台会话');
     }
-    addTurn(conversation, 'user', message.trim());
-    addTurn(conversation, 'assistant', `已收到你的问题：「${message.trim()}」。可在 AI 设置中配置真实模型后获得完整回复。`);
-    saveConversation(conversation);
+    addTurn(conversation, 'user', userText);
     setActiveConversation(conversation);
     setMessage('');
-    refresh();
+    setSending(true);
+    try {
+      // Reuse the provider configured on AISettingsPage instead of echoing.
+      const raw = localStorage.getItem('linguaread_ai_settings');
+      const config: AIProviderConfig = raw
+        ? { ...(JSON.parse(raw) as AIProviderConfig) }
+        : { type: 'mock' };
+      const provider = createAIProvider(config);
+      const reply = await provider.sendMessage(
+        [{ role: 'system', content: customSystem || selectedTemplate?.systemPrompt || '' },
+         { role: 'user', content: userText }],
+        { maxTokens: 300 }
+      );
+      addTurn(conversation, 'assistant', provider.isRealProvider
+        ? reply.content
+        : `${reply.content}\n（演示：当前使用 Mock 提供方，可在 AI 设置中配置真实模型）`);
+    } catch (error) {
+      console.error('[AIWorkbench] AI request failed:', error);
+      addTurn(conversation, 'assistant', 'AI 服务暂不可用，请稍后重试或在 AI 设置中检查配置。');
+      toast({ description: 'AI 请求失败，已保留你的提问', variant: 'error' });
+    } finally {
+      saveConversation(conversation);
+      setActiveConversation({ ...conversation });
+      setSending(false);
+      refresh();
+    }
   };
 
   const panel = 'bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700';
@@ -102,23 +135,17 @@ const AIWorkbenchPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
       <Header showBack title="AI 工作台" />
-      <div className="pt-20 px-3 sm:px-4 max-w-5xl mx-auto space-y-5">
-        <div className="flex items-center gap-3">
-          <Bot className="w-7 h-7 text-indigo-600" />
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">AI 工作台</h1>
-            <p className="text-sm text-gray-500">提示词模板 · 会话 · 自适应掌握度 · 用量成本 · IPA · 纠错</p>
-          </div>
-        </div>
+      <PageContainer width="wide" className="space-y-5">
+        <PageHeader title="AI 工作台" subtitle="提示词模板 · 会话 · 自适应掌握度 · 用量成本 · IPA · 纠错" icon={<Bot className="w-5 h-5 text-indigo-600" />} />
 
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
           {TABS.map(item => {
             const Icon = item.icon;
             return (
-              <button key={item.id} onClick={() => setTab(item.id)}
+              <Button variant="ghost" size="sm" key={item.id} onClick={() => setTab(item.id)}
                 className={`flex items-center gap-1.5 whitespace-nowrap ${chip(tab === item.id)}`}>
                 <Icon className="w-3.5 h-3.5" />{item.label}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -128,13 +155,13 @@ const AIWorkbenchPage: React.FC = () => {
             <div className={`${panel} space-y-2 max-h-[520px] overflow-y-auto`}>
               <h2 className="font-semibold text-gray-800 dark:text-white">模板库（{PROMPT_TEMPLATES.length}）</h2>
               {PROMPT_TEMPLATES.map(template => (
-                <button key={template.id} onClick={() => {
+                <Button variant="outline" size="sm" key={template.id} onClick={() => {
                   setSelectedTemplate(template);
                   setCustomSystem(template.systemPrompt);
                 }} className={`w-full text-left rounded-xl p-3 border ${selectedTemplate?.id === template.id ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-900/20' : 'border-gray-100 dark:border-gray-700'}`}>
                   <p className="text-sm font-medium text-gray-800 dark:text-white">{template.name}</p>
                   <p className="text-xs text-gray-500 line-clamp-2">{template.systemPrompt}</p>
-                </button>
+                </Button>
               ))}
             </div>
             <div className={`${panel} space-y-3`}>
@@ -159,18 +186,18 @@ const AIWorkbenchPage: React.FC = () => {
             <div className={panel}>
               <div className="flex items-center justify-between mb-2">
                 <h2 className="font-semibold text-gray-800 dark:text-white">历史会话</h2>
-                <button onClick={() => { setActiveConversation(null); refresh(); }} className="text-xs text-indigo-600">新建</button>
+                <Button variant="soft" size="sm" onClick={() => { setActiveConversation(null); refresh(); }} className="text-xs text-indigo-600">新建</Button>
               </div>
               {conversations.length === 0 && <p className="text-xs text-gray-500 py-6 text-center">暂无保存的会话</p>}
               <div className="space-y-2 max-h-[480px] overflow-y-auto">
                 {conversations.map(summary => (
                   <div key={summary.id} className="flex items-center gap-1 rounded-lg border border-gray-100 dark:border-gray-700 p-2">
-                    <button onClick={() => setActiveConversation(loadConversation(summary.id))}
+                    <Button variant="ghost" size="sm" onClick={() => setActiveConversation(loadConversation(summary.id))}
                       className="flex-1 text-left">
                       <p className="text-sm text-gray-800 dark:text-white truncate">{summary.title}</p>
-                      <p className="text-[10px] text-gray-400">{summary.turnCount} 轮 · {new Date(summary.updatedAt).toLocaleDateString()}</p>
-                    </button>
-                    <button onClick={() => { deleteConversation(summary.id); refresh(); }} className="text-xs text-red-500">删</button>
+                      <p className="text-[10px] text-gray-600 dark:text-gray-300">{summary.turnCount} 轮 · {new Date(summary.updatedAt).toLocaleDateString()}</p>
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={() => { deleteConversation(summary.id); refresh(); }} className="text-xs text-red-500">删</Button>
                   </div>
                 ))}
               </div>
@@ -182,17 +209,17 @@ const AIWorkbenchPage: React.FC = () => {
               <div className="space-y-2 max-h-72 overflow-y-auto">
                 {(activeConversation?.turns || []).map((turn, i) => (
                   <div key={i} className={`rounded-xl p-3 text-sm ${turn.role === 'user' ? 'bg-indigo-50 dark:bg-indigo-900/20' : 'bg-gray-50 dark:bg-gray-700/50'}`}>
-                    <p className="text-[10px] text-gray-400 mb-1">{turn.role}</p>
+                    <p className="text-[10px] text-gray-600 dark:text-gray-300 mb-1">{turn.role}</p>
                     <p className="text-gray-800 dark:text-white">{turn.content}</p>
                   </div>
                 ))}
               </div>
               <div className="flex gap-2">
                 <input value={message} onChange={e => setMessage(e.target.value)}
-                  onKeyDown={e => { if (e.key === 'Enter') sendMessage(); }}
+                  onKeyDown={e => { if (e.key === 'Enter') void sendMessage(); }}
                   placeholder="发送消息…"
                   className="flex-1 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm" />
-                <button onClick={sendMessage} className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm">发送</button>
+                <Button variant="ghost" size="sm" onClick={() => void sendMessage()} disabled={sending} className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm disabled:opacity-50">{sending ? '发送中…' : '发送'}</Button>
               </div>
             </div>
           </div>
@@ -224,8 +251,11 @@ const AIWorkbenchPage: React.FC = () => {
             <div className={panel}>
               <div className="flex items-center justify-between">
                 <h2 className="font-semibold text-gray-800 dark:text-white">自适应选题</h2>
-                <button onClick={() => { resetAdaptiveState(); refresh(); }} className="text-xs text-red-500">重置状态</button>
+                <Button variant="ghost" size="sm" onClick={() => { resetAdaptiveState(); refresh(); }} className="text-xs text-red-500">重置状态</Button>
               </div>
+              <p className="mt-2 text-[11px] text-amber-600 dark:text-amber-400">
+                演示技能图：下方“答对/答错”仅用于预览自适应算法，不代表真实答题记录。
+              </p>
               {(() => {
                 const next = selectNextQuestion(DEMO_SKILLS);
                 return next ? (
@@ -234,10 +264,10 @@ const AIWorkbenchPage: React.FC = () => {
                       推荐技能：{DEMO_SKILLS.find(s => s.id === next.skillId)?.nameZh} · 难度 {next.difficulty}
                     </p>
                     <div className="mt-2 flex gap-2">
-                      <button onClick={() => { recordAttempt(next.skillId, true, 8000, next.difficulty); refresh(); }}
-                        className="px-3 py-1 rounded bg-green-600 text-white text-xs">答对</button>
-                      <button onClick={() => { recordAttempt(next.skillId, false, 20000, next.difficulty); refresh(); }}
-                        className="px-3 py-1 rounded bg-red-500 text-white text-xs">答错</button>
+                      <Button variant="ghost" size="sm" onClick={() => { recordAttempt(next.skillId, true, 8000, next.difficulty); refresh(); }}
+                        className="px-3 py-1 rounded bg-green-600 text-white text-xs">答对</Button>
+                      <Button variant="ghost" size="sm" onClick={() => { recordAttempt(next.skillId, false, 20000, next.difficulty); refresh(); }}
+                        className="px-3 py-1 rounded bg-red-500 text-white text-xs">答错</Button>
                     </div>
                   </div>
                 ) : <p className="text-xs text-gray-500 mt-2">暂无可用题目</p>;
@@ -251,7 +281,7 @@ const AIWorkbenchPage: React.FC = () => {
             <div className={panel}>
               <div className="flex items-center justify-between">
                 <h2 className="font-semibold text-gray-800 dark:text-white">AI 用量与成本</h2>
-                <button onClick={() => { clearUsage(); refresh(); }} className="text-xs text-red-500">清空记录</button>
+                <Button variant="ghost" size="sm" onClick={() => { clearUsage(); refresh(); }} className="text-xs text-red-500">清空记录</Button>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 text-center text-sm">
                 <div><p className="text-xl font-bold text-indigo-600">{usageStats.totalTokens}</p><p className="text-xs text-gray-500">总 Token</p></div>
@@ -282,9 +312,9 @@ const AIWorkbenchPage: React.FC = () => {
               <h2 className="font-semibold text-gray-800 dark:text-white mb-3">IPA 音标 drill</h2>
               <div className="flex flex-wrap gap-2">
                 {IPA_SAMPLES.map(symbol => (
-                  <button key={symbol} onClick={() => setSelectedIpa(symbol)} className={chip(selectedIpa === symbol)}>
+                  <Button variant="ghost" size="sm" key={symbol} onClick={() => setSelectedIpa(symbol)} className={chip(selectedIpa === symbol)}>
                     /{symbol}/
-                  </button>
+                  </Button>
                 ))}
               </div>
               {ipaInfo && (
@@ -306,7 +336,7 @@ const AIWorkbenchPage: React.FC = () => {
                     <p className="text-sm font-medium text-gray-800 dark:text-white">{question.word}</p>
                     <div className="flex flex-wrap gap-2 mt-2">
                       {question.options.map((option, optIndex) => (
-                        <button key={option}
+                        <Button variant="ghost" size="sm" key={option}
                           onClick={() => setIpaAnswers(prev => ({ ...prev, [index]: optIndex }))}
                           className={`px-3 py-1 rounded-full text-xs ${
                             ipaAnswers[index] === optIndex
@@ -314,7 +344,7 @@ const AIWorkbenchPage: React.FC = () => {
                               : chip(false)
                           }`}>
                           {option}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
@@ -333,7 +363,7 @@ const AIWorkbenchPage: React.FC = () => {
                 className="w-full h-28 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm" />
               <div className="flex flex-wrap gap-2 mt-2">
                 {(['all', 'error', 'warning', 'suggestion'] as const).map(level => (
-                  <button key={level} onClick={() => setSeverity(level)} className={chip(severity === level)}>{level}</button>
+                  <Button variant="ghost" size="sm" key={level} onClick={() => setSeverity(level)} className={chip(severity === level)}>{level}</Button>
                 ))}
               </div>
               <div className="mt-3 space-y-1">
@@ -349,7 +379,7 @@ const AIWorkbenchPage: React.FC = () => {
               <h3 className="font-semibold text-gray-800 dark:text-white mb-2">口语场景难度（{scenarios.length}）</h3>
               <div className="flex flex-wrap gap-2 mb-3">
                 {['all', 'beginner', 'intermediate', 'advanced'].map(level => (
-                  <button key={level} onClick={() => setScenarioDifficulty(level)} className={chip(scenarioDifficulty === level)}>{level}</button>
+                  <Button variant="ghost" size="sm" key={level} onClick={() => setScenarioDifficulty(level)} className={chip(scenarioDifficulty === level)}>{level}</Button>
                 ))}
               </div>
               <div className="grid sm:grid-cols-2 gap-2">
@@ -363,7 +393,7 @@ const AIWorkbenchPage: React.FC = () => {
             </div>
           </div>
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 };

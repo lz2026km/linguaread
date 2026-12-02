@@ -1,3 +1,8 @@
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import { ArticleProse } from '../components/ui/typography/Prose';
+import SkillTreePanel from '../components/path/SkillTreePanel';
 import React, { useMemo, useState } from 'react';
 import { Network, GitBranch, Layers, Route, Search, ChevronRight } from 'lucide-react';
 import Header from '../components/Header';
@@ -43,16 +48,14 @@ const KnowledgeGraphPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
       <Header showBack title="知识图谱" />
-      <div className="pt-20 px-3 sm:px-4 max-w-5xl mx-auto space-y-5">
-        <div className="flex items-center gap-3">
-          <Network className="w-7 h-7 text-indigo-600" />
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">知识图谱</h1>
-            <p className="text-sm text-gray-500">
-              {stats.entityCount} 个节点 · {stats.relationCount} 条关系 · {stats.clusters} 个知识簇
-            </p>
-          </div>
-        </div>
+      <PageContainer width="wide" className="space-y-5">
+        <PageHeader title="知识图谱" subtitle={`${stats.entityCount} 个节点 · ${stats.relationCount} 条关系 · ${stats.clusters} 个知识簇`} icon={<Network className="w-5 h-5 text-indigo-600" />} />
+
+        <ArticleProse>
+          Explore related concepts, find the shortest path between two ideas, and follow a
+          recommended learning sequence. The skill tree below mirrors this graph at a glance.
+        </ArticleProse>
+        <SkillTreePanel />
 
         {/* 路径查询 */}
         <section className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
@@ -99,7 +102,7 @@ const KnowledgeGraphPage: React.FC = () => {
               <div key={cluster.id} className="rounded-xl border border-gray-100 dark:border-gray-700 p-3">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-semibold text-gray-800 dark:text-white">{cluster.labelZh || cluster.label}</p>
-                  <span className="text-xs text-gray-400">{(cluster.coherence * 100).toFixed(0)}%</span>
+                  <span className="text-xs text-gray-600 dark:text-gray-300">{(cluster.coherence * 100).toFixed(0)}%</span>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
                   {cluster.entities.slice(0, 6).map(entityName).join(' · ')}
@@ -115,7 +118,7 @@ const KnowledgeGraphPage: React.FC = () => {
             <GitBranch className="w-4 h-4 text-emerald-500" />概念列表与学习顺序
           </h2>
           <div className="relative mb-3">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 dark:text-gray-300" />
             <input value={keyword} onChange={e => setKeyword(e.target.value)}
               placeholder="搜索概念…"
               className="w-full pl-9 pr-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm" />
@@ -129,7 +132,7 @@ const KnowledgeGraphPage: React.FC = () => {
                 {sequence.map((e, i) => (
                   <React.Fragment key={e.id}>
                     {i > 0 && <ChevronRight className="w-3 h-3" />}
-                    <button onClick={() => setSelected(e)} className="hover:underline">{e.nameZh || e.name}</button>
+                    <Button variant="ghost" size="sm" onClick={() => setSelected(e)} className="hover:underline">{e.nameZh || e.name}</Button>
                   </React.Fragment>
                 ))}
                 {sequence.length === 0 && <span>暂无前置概念</span>}
@@ -138,7 +141,7 @@ const KnowledgeGraphPage: React.FC = () => {
           )}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[420px] overflow-y-auto">
             {filtered.map(entity => (
-              <button key={entity.id} onClick={() => setSelected(entity)}
+              <Button variant="outline" size="sm" key={entity.id} onClick={() => setSelected(entity)}
                 className={`text-left rounded-xl p-3 border transition-colors ${
                   selected?.id === entity.id
                     ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-900/20'
@@ -146,12 +149,12 @@ const KnowledgeGraphPage: React.FC = () => {
                 }`}>
                 <p className="text-sm font-medium text-gray-800 dark:text-white">{entity.nameZh || entity.name}</p>
                 <p className="text-xs text-gray-500 line-clamp-2">{entity.descriptionZh || entity.description}</p>
-                <p className="text-[10px] text-gray-400 mt-1">{entity.type} · 权重 {entity.weight.toFixed(2)}</p>
-              </button>
+                <p className="text-[10px] text-gray-600 dark:text-gray-300 mt-1">{entity.type} · 权重 {entity.weight.toFixed(2)}</p>
+              </Button>
             ))}
           </div>
         </section>
-      </div>
+      </PageContainer>
     </div>
   );
 };

@@ -64,7 +64,12 @@ type ResponseInterceptor = {
 };
 
 function buildUrl(baseUrl: string, path: string, params?: Record<string, string | number | boolean | undefined>): string {
-  const url = new URL(path, baseUrl || undefined);
+  // `new URL(path, undefined)` throws. When no base is configured, resolve
+  // relative paths against the current origin (SSR: use a neutral fallback).
+  const fallbackBase = typeof window !== 'undefined' && window.location?.origin
+    ? window.location.origin
+    : 'http://localhost';
+  const url = new URL(path, baseUrl || fallbackBase);
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined) {

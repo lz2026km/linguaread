@@ -67,6 +67,11 @@ export interface AIProviderConfig {
 
 export interface AIProvider {
   sendMessage(messages: Array<{ role: string; content: string }>, options?: { temperature?: number; maxTokens?: number }): Promise<{ role: string; content: string; timestamp: string }>;
+  /**
+   * Capability flag: true only when a caller supplied an API key at runtime.
+   * False means the mock provider is in use and no network AI call is made.
+   */
+  readonly isRealProvider: boolean;
 }
 
 type TypedChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
@@ -78,21 +83,12 @@ function toTypedChatMessages(messages: Array<{ role: string; content: string }>)
   }));
 }
 
-function readEnv(key: string): string | undefined {
-  try {
-    const env = import.meta.env as unknown as Record<string, string | undefined>;
-    return env[key];
-  } catch {
-    return undefined;
-  }
-}
-
-function getEnvApiKey(type: AIProviderConfig['type']): string | undefined {
-  if (type === 'openai') return readEnv('VITE_OPENAI_API_KEY');
-  if (type === 'anthropic') return readEnv('VITE_ANTHROPIC_API_KEY');
-  if (type === 'azure') return readEnv('VITE_AZURE_OPENAI_API_KEY');
-  return undefined;
-}
+/**
+ * API keys are never read from `import.meta.env.VITE_*`: Vite inlines those
+ * values into the client bundle at build time, exposing them to every visitor.
+ * A key must be supplied by the caller at runtime (e.g. fetched from a server
+ * proxy or entered in settings); otherwise we deliberately fall back to mock.
+ */
 
 function buildRequester(
   type: AIProviderConfig['type'],
@@ -126,6 +122,7 @@ function buildRequester(
 function createMockAdapter(): AIProvider {
   const mock = createMockProvider();
   return {
+    isRealProvider: false,
     async sendMessage(messages, options) {
       const typed = toTypedChatMessages(messages)
         .filter(m => m.role !== 'system')
@@ -147,15 +144,21 @@ function createMockAdapter(): AIProvider {
 export function createAIProvider(config: AIProviderConfig): AIProvider {
   const requestedType = config.type ?? 'mock';
   const flagEnabled = isFeatureEnabled('ai.realProviders', true);
-  const apiKey = config.apiKey || getEnvApiKey(requestedType);
+  // Runtime-supplied key only. No build-time environment reads: VITE_* values
+  // are embedded in the bundle and must never hold secrets.
+  const apiKey = config.apiKey?.trim();
   const canUseReal = flagEnabled && requestedType !== 'mock' && !!apiKey;
 
   if (!canUseReal) {
+    if (import.meta.env.DEV && requestedType !== 'mock' && !apiKey) {
+      console.warn('[ai] No runtime API key supplied; using the mock provider.');
+    }
     return createMockAdapter();
   }
 
-  const requester = buildRequester(requestedType, apiKey, config);
+  const requester = buildRequester(requestedType, apiKey!, config);
   return {
+    isRealProvider: true,
     async sendMessage(messages) {
       const typed = toTypedChatMessages(messages);
       try {

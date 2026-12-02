@@ -5,6 +5,7 @@ import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
+import { shuffleArray } from '../utils/dedupe';
 
 interface GameQuestion {
   word: string;
@@ -91,7 +92,7 @@ const WordGamePage: React.FC = () => {
 
   // 打乱选项顺序
   const shuffleOptions = (options: string[]) => {
-    return [...options].sort(() => Math.random() - 0.5);
+    return shuffleArray(options);
   };
 
   // 开始游戏
@@ -212,7 +213,7 @@ const WordGamePage: React.FC = () => {
               }
 
               return (
-                <Button
+                <Button variant="outline"
                   key={index}
                   onClick={() => handleAnswer(option)}
                   disabled={showResult}
@@ -233,7 +234,7 @@ const WordGamePage: React.FC = () => {
           </div>
 
           {/* 重新开始按钮 */}
-          <Button
+          <Button variant="ghost"
             onClick={restartGame}
             className="w-full mt-6 py-3 bg-gray-100 text-gray-600 rounded-control hover:bg-gray-200 flex items-center justify-center gap-2"
           >
@@ -273,7 +274,7 @@ const WordGamePage: React.FC = () => {
               </div>
             </div>
 
-            <Button
+            <Button variant="ghost"
               onClick={() => startGame(selectedGame)}
               size="lg"
               fullWidth
@@ -306,7 +307,7 @@ const WordGamePage: React.FC = () => {
         {/* 游戏列表 */}
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 xl:gap-4">
           {learningMethods.map((method) => (
-            <Button
+            <Button variant="outline"
               key={method.id}
               onClick={() => startGame(method.id)}
               className="bg-white rounded-control p-4 shadow-e1 border border-gray-100 hover:border-indigo-300 hover:shadow-md transition-all text-left"

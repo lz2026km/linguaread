@@ -1,3 +1,6 @@
+import PageHeader from '../components/ui/PageHeader';
+import PageContainer from '../components/ui/PageContainer';
+import Button from '../components/ui/Button';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -37,7 +40,8 @@ const formatDate = (iso: string): string => {
   try {
     const d = new Date(iso);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  } catch {
+  } catch (error) {
+    console.error('[DataManagement] Invalid date:', error);
     return iso;
   }
 };
@@ -82,7 +86,12 @@ const DataManagementPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    try { initCloudBackup(); } catch { /* ignore */ }
+    try {
+      initCloudBackup();
+    } catch (error) {
+      console.error('[DataManagement] Cloud backup init failed:', error);
+      showMessage('err', '云备份服务不可用，本地数据管理仍可使用');
+    }
     setFavorites(getFavoriteWords());
     setBackups(listBackups());
     setStatus(getBackupStatus());
@@ -91,7 +100,7 @@ const DataManagementPage: React.FC = () => {
       setBackups(listBackups());
     });
     return off;
-  }, []);
+  }, [showMessage]);
 
   // 加载同步引擎状态（服务不可用时显示降级提示）
   const loadSyncStatus = useCallback(async () => {
@@ -99,7 +108,8 @@ const DataManagementPage: React.FC = () => {
       const s = await getSyncStatus();
       setSyncInfo({ lastSyncTime: s.lastSyncTime, pendingChanges: s.pendingChanges });
       setSyncUnavailable(false);
-    } catch {
+    } catch (error) {
+      console.error('[DataManagement] Sync status unavailable:', error);
       setSyncUnavailable(true);
     }
   }, []);
@@ -125,7 +135,8 @@ const DataManagementPage: React.FC = () => {
         if (key) total += (localStorage.getItem(key) || '').length * 2;
       }
       return total;
-    } catch {
+    } catch (error) {
+      console.error('[DataManagement] Could not measure storage:', error);
       return 0;
     }
   })();
@@ -141,7 +152,8 @@ const DataManagementPage: React.FC = () => {
     try {
       await triggerExport();
       showMessage('ok', '全量数据导出成功');
-    } catch {
+    } catch (error) {
+      console.error('[DataManagement] Export failed:', error);
       showMessage('err', '导出失败，请重试');
     }
   };
@@ -156,7 +168,8 @@ const DataManagementPage: React.FC = () => {
       else if (fmt === 'anki') exportToAnki(wordShape);
       else exportToTSV(wordShape);
       showMessage('ok', '导出成功');
-    } catch {
+    } catch (error) {
+      console.error('[DataManagement] Vocabulary export failed:', error);
       showMessage('err', '导出失败');
     }
   };
@@ -166,7 +179,8 @@ const DataManagementPage: React.FC = () => {
       const result = await importData(file);
       setImportResult(result);
       showMessage(result.success ? 'ok' : 'err', result.success ? '导入成功' : '导入失败，请检查文件格式');
-    } catch {
+    } catch (error) {
+      console.error('[DataManagement] Import failed:', error);
       showMessage('err', '导入失败，请检查文件格式');
     }
   };
@@ -187,6 +201,7 @@ const DataManagementPage: React.FC = () => {
       });
       setWordPreviewError('');
     } catch (e) {
+      console.error('[DataManagement] Word preview parse failed:', e);
       setWordPreview(null);
       setWordPreviewError(e instanceof Error ? e.message : '无法解析导入内容');
     }
@@ -213,7 +228,8 @@ const DataManagementPage: React.FC = () => {
       } else if (wordText.trim()) {
         runWordPreview(wordText, format);
       }
-    } catch {
+    } catch (error) {
+      console.error('[DataManagement] File read failed:', error);
       setWordPreview(null);
       setWordPreviewError('无法读取文件内容');
     }
@@ -228,6 +244,7 @@ const DataManagementPage: React.FC = () => {
       const content = await readFileAsText(file);
       runWordPreview(content, format);
     } catch (e) {
+      console.error('[DataManagement] Format detection failed:', e);
       setWordPreview(null);
       setWordPreviewError(e instanceof Error ? e.message : '无法检测文件格式');
     }
@@ -271,7 +288,8 @@ const DataManagementPage: React.FC = () => {
         });
       }
       showMessage('ok', `生词导入完成，新增 ${toImport.length} 个`);
-    } catch {
+    } catch (error) {
+      console.error('[DataManagement] Word import failed:', error);
       showMessage('err', '生词导入失败，请检查内容格式');
     } finally {
       setWordImporting(false);
@@ -311,7 +329,8 @@ const DataManagementPage: React.FC = () => {
       }
       await loadSyncStatus();
       setSyncUnavailable(false);
-    } catch {
+    } catch (error) {
+      console.error('[DataManagement] Sync failed:', error);
       setSyncUnavailable(true);
       showMessage('err', '同步服务暂不可用');
     } finally {
@@ -327,7 +346,8 @@ const DataManagementPage: React.FC = () => {
       setSyncInfo({ lastSyncTime: null, pendingChanges: 0 });
       setSyncUnavailable(false);
       showMessage('ok', '同步数据已重置');
-    } catch {
+    } catch (error) {
+      console.error('[DataManagement] Sync reset failed:', error);
       setSyncUnavailable(true);
       showMessage('err', '同步服务暂不可用');
     }
@@ -337,7 +357,8 @@ const DataManagementPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="数据管理" />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-5xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <PageContainer width="wide">
+        <PageHeader title="数据管理" subtitle="本地数据、导出与清理" icon={<Database className="w-5 h-5" />} />
         {/* 消息提示 */}
         {message && (
           <motion.div
@@ -369,7 +390,7 @@ const DataManagementPage: React.FC = () => {
                     <Icon className="w-4 h-4" />
                   </div>
                   <p className="text-xl font-bold text-gray-800 dark:text-gray-100">{s.value}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{s.label}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-300">{s.label}</p>
                 </div>
               );
             })}
@@ -388,7 +409,7 @@ const DataManagementPage: React.FC = () => {
                 style={{ width: Math.min(100, (storageSize / (5 * 1024 * 1024)) * 100) + '%' }}
               />
             </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1.5">浏览器上限约 5 MB</p>
+            <p className="text-xs text-gray-500 dark:text-gray-300 mt-1.5">浏览器上限约 5 MB</p>
           </div>
         </section>
 
@@ -399,38 +420,38 @@ const DataManagementPage: React.FC = () => {
             <h2 className="font-bold text-gray-800 dark:text-gray-100">导出数据</h2>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <button
+            <Button variant="outline" size="sm"
               onClick={handleExportFull}
               className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-100 dark:border-gray-700 text-left hover:border-indigo-300 dark:hover:border-indigo-600 transition-colors group"
             >
               <FileJson className="w-6 h-6 text-indigo-500 mb-2" />
               <p className="font-medium text-gray-800 dark:text-gray-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">完整备份 (JSON)</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">全部数据一键导出</p>
-            </button>
-            <button
+              <p className="text-xs text-gray-500 dark:text-gray-300 mt-0.5">全部数据一键导出</p>
+            </Button>
+            <Button variant="outline" size="sm"
               onClick={() => handleExport('csv')}
               className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-100 dark:border-gray-700 text-left hover:border-indigo-300 dark:hover:border-indigo-600 transition-colors group"
             >
               <FileSpreadsheet className="w-6 h-6 text-green-500 mb-2" />
               <p className="font-medium text-gray-800 dark:text-gray-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">生词 CSV</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Excel 可打开</p>
-            </button>
-            <button
+              <p className="text-xs text-gray-500 dark:text-gray-300 mt-0.5">Excel 可打开</p>
+            </Button>
+            <Button variant="outline" size="sm"
               onClick={() => handleExport('anki')}
               className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-100 dark:border-gray-700 text-left hover:border-indigo-300 dark:hover:border-indigo-600 transition-colors group"
             >
               <FileText className="w-6 h-6 text-indigo-500 mb-2" />
               <p className="font-medium text-gray-800 dark:text-gray-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Anki 卡片</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">导入 Anki 背诵</p>
-            </button>
-            <button
+              <p className="text-xs text-gray-500 dark:text-gray-300 mt-0.5">导入 Anki 背诵</p>
+            </Button>
+            <Button variant="outline" size="sm"
               onClick={() => handleExport('tsv')}
               className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-100 dark:border-gray-700 text-left hover:border-indigo-300 dark:hover:border-indigo-600 transition-colors group"
             >
               <FileSpreadsheet className="w-6 h-6 text-amber-500 mb-2" />
               <p className="font-medium text-gray-800 dark:text-gray-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">生词 TSV</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">制表符分隔格式</p>
-            </button>
+              <p className="text-xs text-gray-500 dark:text-gray-300 mt-0.5">制表符分隔格式</p>
+            </Button>
           </div>
         </section>
 
@@ -444,9 +465,9 @@ const DataManagementPage: React.FC = () => {
             onClick={() => fileInputRef.current?.click()}
             className="bg-white dark:bg-gray-800 rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-600 p-6 text-center cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-600 transition-colors"
           >
-            <Upload className="w-8 h-8 text-gray-300 dark:text-gray-500 mx-auto mb-2" />
+            <Upload className="w-8 h-8 text-gray-600 dark:text-gray-300 dark:text-gray-500 mx-auto mb-2" />
             <p className="text-sm text-gray-600 dark:text-gray-300">点击选择文件导入</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">支持 JSON / CSV / TSV 格式</p>
+            <p className="text-xs text-gray-500 dark:text-gray-300 mt-1">支持 JSON / CSV / TSV 格式</p>
             <input
               ref={fileInputRef}
               type="file"
@@ -477,7 +498,7 @@ const DataManagementPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <FileSpreadsheet className="w-4 h-4 text-indigo-500" />
                 <h3 className="font-medium text-sm text-gray-800 dark:text-gray-100">生词导入</h3>
-                <span className="text-xs text-gray-400 dark:text-gray-500">支持 {getSupportedFormats().join(' / ').toUpperCase()}</span>
+                <span className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">支持 {getSupportedFormats().join(' / ').toUpperCase()}</span>
               </div>
               <div className="flex items-center gap-2">
                 <select
@@ -489,12 +510,12 @@ const DataManagementPage: React.FC = () => {
                     <option key={f} value={f}>{f.toUpperCase()}</option>
                   ))}
                 </select>
-                <button
+                <Button variant="soft" size="sm"
                   onClick={() => wordFileInputRef.current?.click()}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
                 >
                   <Upload className="w-3.5 h-3.5" /> 选择文件
-                </button>
+                </Button>
                 <input
                   ref={wordFileInputRef}
                   type="file"
@@ -517,7 +538,7 @@ const DataManagementPage: React.FC = () => {
               placeholder={'word,definition,partOfSpeech,example\nabandon,放弃,verb,He abandoned the plan.'}
             />
             {wordFile && (
-              <p className="text-xs text-gray-400 dark:text-gray-500 mt-1.5">已选择文件：{wordFile.name}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500 mt-1.5">已选择文件：{wordFile.name}</p>
             )}
             {wordPreviewError && (
               <p className="text-xs text-red-500 dark:text-red-400 mt-2">{wordPreviewError}</p>
@@ -528,15 +549,15 @@ const DataManagementPage: React.FC = () => {
                 <div className="grid grid-cols-3 gap-2 mt-3 text-center">
                   <div className="rounded-lg bg-gray-50 dark:bg-gray-900/50 p-2">
                     <p className="text-sm font-bold text-gray-800 dark:text-gray-100">{wordPreview.format.toUpperCase()}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">检测格式</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-300 mt-0.5">检测格式</p>
                   </div>
                   <div className="rounded-lg bg-gray-50 dark:bg-gray-900/50 p-2">
                     <p className="text-sm font-bold text-gray-800 dark:text-gray-100">{wordPreview.valid}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">有效词数</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-300 mt-0.5">有效词数</p>
                   </div>
                   <div className="rounded-lg bg-gray-50 dark:bg-gray-900/50 p-2">
                     <p className="text-sm font-bold text-gray-800 dark:text-gray-100">{wordPreview.words.length}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">去重后数量</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-300 mt-0.5">去重后数量</p>
                   </div>
                 </div>
                 {(wordPreview.invalid.length > 0 || wordPreview.duplicates > 0) && (
@@ -547,17 +568,17 @@ const DataManagementPage: React.FC = () => {
                   </p>
                 )}
                 <div className="flex flex-wrap items-center justify-between gap-2 mt-3">
-                  <p className="text-xs text-gray-400 dark:text-gray-500 truncate">
+                  <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500 truncate">
                     预览：{wordPreview.words.slice(0, 3).map(w => w.word).join(' / ') || '—'}
                   </p>
-                  <button
+                  <Button variant="ghost" size="sm"
                     onClick={handleWordImport}
                     disabled={wordImporting || wordPreview.words.length === 0}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
                   >
                     <Upload className="w-3.5 h-3.5" />
                     {wordImporting ? '导入中...' : '导入生词'}
-                  </button>
+                  </Button>
                 </div>
               </>
             )}
@@ -567,7 +588,7 @@ const DataManagementPage: React.FC = () => {
                 <p className={wordImportResult.success ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'}>
                   {wordImportResult.success ? '导入完成' : '导入失败'}
                 </p>
-                <p className="text-gray-500 dark:text-gray-400 mt-1">
+                <p className="text-gray-500 dark:text-gray-300 mt-1">
                   已导入 {wordImportResult.imported} 个 · 重复 {wordImportResult.duplicates} 个 · 跳过 {wordImportResult.skipped} 个
                 </p>
                 {wordImportResult.errors.length > 0 && (
@@ -589,14 +610,14 @@ const DataManagementPage: React.FC = () => {
               <Cloud className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               <h2 className="font-bold text-gray-800 dark:text-gray-100">云备份</h2>
             </div>
-            <button
+            <Button variant="ghost" size="sm"
               onClick={handleCreateBackup}
               disabled={status?.isBackingUp || status?.isRestoring}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${status?.isBackingUp ? 'animate-spin' : ''}`} />
               {status?.isBackingUp ? '备份中...' : '创建备份'}
-            </button>
+            </Button>
           </div>
 
           {status?.progress !== undefined && (status?.isBackingUp || status?.isRestoring) && (
@@ -607,8 +628,8 @@ const DataManagementPage: React.FC = () => {
 
           {backups.length === 0 ? (
             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-8 text-center">
-              <Cloud className="w-8 h-8 text-gray-300 dark:text-gray-500 mx-auto mb-2" />
-              <p className="text-sm text-gray-500 dark:text-gray-400">暂无备份，点击右上角创建</p>
+              <Cloud className="w-8 h-8 text-gray-600 dark:text-gray-300 dark:text-gray-500 mx-auto mb-2" />
+              <p className="text-sm text-gray-500 dark:text-gray-300">暂无备份，点击右上角创建</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -616,28 +637,28 @@ const DataManagementPage: React.FC = () => {
                 <div key={b.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4 flex items-center justify-between">
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-gray-800 dark:text-gray-100 flex items-center gap-2">
-                      <Clock className="w-3.5 h-3.5 text-gray-400" />
+                      <Clock className="w-3.5 h-3.5 text-gray-600 dark:text-gray-300" />
                       {formatDate(b.timestamp)}
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                    <p className="text-xs text-gray-500 dark:text-gray-300 mt-0.5">
                       {formatBytes(b.size)} · v{b.version}
                       {b.dataTypes && b.dataTypes.length > 0 ? ` · ${b.dataTypes.length} 类数据` : ''}
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 flex-shrink-0">
-                    <button
+                    <Button variant="soft" size="sm"
                       onClick={() => handleRestore(b.id)}
                       className="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-400 transition-colors"
                     >
                       恢复
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="ghost" size="sm"
                       onClick={() => handleDelete(b.id)}
-                      className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
+                      className="p-1.5 rounded-lg text-gray-600 dark:text-gray-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
                       aria-label="删除备份"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -653,21 +674,21 @@ const DataManagementPage: React.FC = () => {
               <h2 className="font-bold text-gray-800 dark:text-gray-100">同步引擎</h2>
             </div>
             <div className="flex items-center gap-2">
-              <button
+              <Button variant="ghost" size="sm"
                 onClick={handleResetSync}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 dark:text-red-400 dark:bg-red-900/30 dark:hover:bg-red-900/50 transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 重置同步数据
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost" size="sm"
                 onClick={handleSyncNow}
                 disabled={syncing}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
                 {syncing ? '同步中...' : '立即同步'}
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -679,25 +700,25 @@ const DataManagementPage: React.FC = () => {
             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">上次同步时间</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-300">上次同步时间</p>
                   <p className="mt-0.5 text-sm font-medium text-gray-800 dark:text-gray-100">
                     {syncInfo?.lastSyncTime ? formatDate(syncInfo.lastSyncTime) : '暂无同步记录'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">待同步变更</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-300">待同步变更</p>
                   <p className="mt-0.5 text-sm font-medium text-gray-800 dark:text-gray-100">
                     {syncInfo?.pendingChanges ?? 0} 项
                   </p>
                 </div>
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
+              <p className="text-xs text-gray-500 dark:text-gray-300 mt-3">
                 同步引擎会将本地数据清单与增量备份保存在浏览器 IndexedDB 中，仅用于数据备份，不会上传到服务器。
               </p>
             </div>
           )}
         </section>
-      </div>
+      </PageContainer>
 
     </div>
   );

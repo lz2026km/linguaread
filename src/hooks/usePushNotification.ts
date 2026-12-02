@@ -62,12 +62,14 @@ const usePushNotification = (options: PushNotificationOptions = {}): UsePushNoti
         .then(sub => {
           setSubscription(sub);
         })
-        .catch(() => {
+        .catch((error) => {
           // Subscription lookup is best-effort; the UI shows "not subscribed".
+          console.error('[usePushNotification] Subscription lookup failed:', error);
           setSubscription(null);
         });
-    }).catch(() => {
-      // Service worker not available
+    }).catch((error) => {
+      console.error('[usePushNotification] Service worker unavailable:', error);
+      setSubscription(null);
     });
   }, [isSupported]);
 

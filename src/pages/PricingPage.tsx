@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Crown, ChevronDown } from 'lucide-react';
 import Header from '../components/Header';
+import PaymentBridge from '../components/payment/PaymentBridge';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import { useSubscription } from '../context/useSubscription';
@@ -109,6 +110,7 @@ export function PricingPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header showBack title={t('pricing.pageTitle', '价格方案')} />
+      <PaymentBridge />
       <PageContainer width="wide">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
           <PageHeader
@@ -116,23 +118,24 @@ export function PricingPage() {
             subtitle={t('pricing.subtitle', 'Choose the plan that fits your learning goals')}
             icon={<Crown className="w-5 h-5" />}
           />
+          <p className="mt-3 text-center text-xs font-medium text-amber-700 dark:text-amber-300">
+            沙箱模拟结账：不会产生真实扣款
+          </p>
         </motion.div>
 
         <div className="flex justify-center mb-12">
           <div className="bg-white dark:bg-gray-800 rounded-full p-1 shadow-lg flex">
             <Button
+              variant={!isYearly ? 'primary' : 'ghost'}
               onClick={() => setIsYearly(false)}
-              className={`px-6 py-2 rounded-full text-sm font-medium transition ${
-                !isYearly ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-400'
-              }`}
+              className="px-6 py-2 rounded-full text-sm font-medium transition"
             >
               {t('pricing.monthly', 'Monthly')}
             </Button>
             <Button
+              variant={isYearly ? 'primary' : 'ghost'}
               onClick={() => setIsYearly(true)}
-              className={`px-6 py-2 rounded-full text-sm font-medium transition ${
-                isYearly ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-400'
-              }`}
+              className="px-6 py-2 rounded-full text-sm font-medium transition"
             >
               {t('pricing.yearly', 'Yearly')}
               <span className="ml-1 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">
@@ -142,14 +145,14 @@ export function PricingPage() {
           </div>
         </div>
 
-        <p className="text-center text-xs text-gray-500 dark:text-gray-400 mb-4">
+        <p className="text-center text-xs text-gray-500 dark:text-gray-300 mb-4">
           当前为沙箱模拟支付模式，仅演示结账流程，不会产生真实扣款
         </p>
 
         {checkoutStatus && (
           <div
             role="status"
-            className="max-w-xl mx-auto mb-8 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-center text-sm text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300"
+            className="max-w-xl mx-auto mb-8 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-center text-sm text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300 xl:max-w-5xl 2xl:max-w-[1400px]"
           >
             {checkoutStatus}
           </div>
@@ -181,7 +184,7 @@ export function PricingPage() {
                 <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{plan.name}</h3>
                 <div className="mt-4 mb-6">
                   <span className="text-4xl font-bold text-gray-900 dark:text-white">${price.toFixed(2)}</span>
-                  <span className="text-gray-500 dark:text-gray-400">/{t('pricing.month', 'mo')}</span>
+                  <span className="text-gray-500 dark:text-gray-300">/{t('pricing.month', 'mo')}</span>
                   {isYearly && (
                     <p className="text-sm text-green-600 mt-1">
                       ${plan.yearlyPrice.toFixed(2)} {t('pricing.perYear', 'per year')}
@@ -198,7 +201,7 @@ export function PricingPage() {
                     </li>
                   ))}
                 </ul>
-                <Button
+                <Button variant="ghost"
                   onClick={() => handleUpgrade(plan.tier)}
                   disabled={isLoading || isProcessing || isCurrentPlan}
                   className={`w-full py-3 rounded-lg font-medium transition ${
@@ -248,7 +251,7 @@ export function PricingPage() {
                       exit={{ height: 0 }}
                       className="overflow-hidden"
                     >
-                      <p className="px-6 pb-4 text-gray-600 dark:text-gray-400">{item.a}</p>
+                      <p className="px-6 pb-4 text-gray-600 dark:text-gray-300">{item.a}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>

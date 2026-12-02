@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Clock, TrendingUp, X, Search } from 'lucide-react';
@@ -32,33 +33,33 @@ const SearchHistory: React.FC<SearchHistoryProps> = ({ onSearch }) => {
               <Clock className="h-4 w-4" />
               {isZh ? '最近搜索' : 'Recent Searches'}
             </h3>
-            <button
+            <Button variant="ghost" size="sm"
               onClick={handleClear}
-              className="text-xs text-gray-400 hover:text-red-500 transition-colors flex items-center gap-1"
+              className="text-xs text-gray-600 dark:text-gray-300 hover:text-red-500 transition-colors flex items-center gap-1"
             >
               <X className="h-3 w-3" />
               {isZh ? '清除全部' : 'Clear all'}
-            </button>
+            </Button>
           </div>
           <div className="flex flex-wrap gap-2">
             {localRecent.map((query, index) => (
-              <button
+              <Button variant="ghost" size="sm"
                 key={index}
                 onClick={() => onSearch(query)}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors group"
               >
-                <Clock className="h-3 w-3 text-gray-400 group-hover:text-indigo-500" />
+                <Clock className="h-3 w-3 text-gray-600 dark:text-gray-300 group-hover:text-indigo-500" />
                 <span>{query}</span>
-                <button
+                <Button variant="ghost" size="sm"
                   onClick={(e) => {
                     e.stopPropagation();
                     setLocalRecent(prev => prev.filter((_, i) => i !== index));
                   }}
-                  className="ml-1 opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 transition-opacity"
+                  className="ml-1 opacity-0 group-hover:opacity-100 text-gray-600 dark:text-gray-300 hover:text-red-500 transition-opacity"
                 >
                   <X className="h-3 w-3" />
-                </button>
-              </button>
+                </Button>
+              </Button>
             ))}
           </div>
         </div>
@@ -71,26 +72,26 @@ const SearchHistory: React.FC<SearchHistoryProps> = ({ onSearch }) => {
         </h3>
         <div className="flex flex-wrap gap-2">
           {popularSearches.map((query, index) => (
-            <button
+            <Button variant="soft" size="sm"
               key={index}
               onClick={() => onSearch(query)}
               className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
             >
               <TrendingUp className="h-3 w-3" />
               <span>{query}</span>
-            </button>
+            </Button>
           ))}
         </div>
       </div>
 
       <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
-        <button
+        <Button variant="soft" size="sm"
           onClick={() => onSearch('')}
           className="flex items-center gap-2 text-sm text-gray-500 hover:text-indigo-500 transition-colors"
         >
           <Search className="h-4 w-4" />
           {isZh ? '开始新搜索' : 'Start a new search'}
-        </button>
+        </Button>
       </div>
     </div>
   );

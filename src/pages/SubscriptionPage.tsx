@@ -107,7 +107,7 @@ export function SubscriptionPage() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-xl font-bold text-gray-900 dark:text-white">{currentPlan.name}</h2>
-            <p className="text-gray-500 dark:text-gray-400">{STATUS_LABELS[subscription.status] ?? subscription.status}</p>
+            <p className="text-gray-500 dark:text-gray-300">{STATUS_LABELS[subscription.status] ?? subscription.status}</p>
           </div>
           <span className={`px-3 py-1 rounded-full text-sm font-medium ${
             subscription.status === 'active' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' :
@@ -128,7 +128,7 @@ export function SubscriptionPage() {
             <p className="font-medium text-gray-900 dark:text-white">
               {new Date(subscription.currentPeriodEnd).toLocaleDateString()}
             </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-xs text-gray-500 dark:text-gray-300 mt-0.5">
               续费金额 ${renewalAmount.toFixed(2)}
             </p>
           </div>

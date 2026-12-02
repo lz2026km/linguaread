@@ -64,7 +64,7 @@ const SynonymsPage: React.FC = () => {
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-stone-900' : 'bg-stone-50'}`}>
       <Header />
-      <PageContainer width="wide">
+      <PageContainer className="xl:max-w-6xl 2xl:max-w-[1600px]" width="wide">
         <PageHeader
           title={t('synonyms.title', '同义词与反义词')}
           subtitle={t('synonyms.subtitle', '共 {{count}} 组词汇关系 · 含语义细微差别与例句', { count: deduped.length })}
@@ -83,7 +83,7 @@ const SynonymsPage: React.FC = () => {
 
         <div className="flex gap-2 overflow-x-auto pb-2 mb-3 scrollbar-hide">
           {levels.map((lv) => (
-            <Button
+            <Button variant="outline"
               key={lv}
               onClick={() => { setLevel(lv); setVisibleCount(60); }}
               className={`whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
@@ -112,7 +112,7 @@ const SynonymsPage: React.FC = () => {
               const key = `${w.word}-${w.level}`;
               const expanded = expandedWord === key;
               return (
-                <Button
+                <Button variant="outline"
                   key={key}
                   onClick={() => setExpandedWord(expanded ? null : key)}
                   className={`w-full text-left rounded-xl p-4 border transition-shadow hover:shadow-md ${cardBg}`}

@@ -5,7 +5,16 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { TrendingUp, Search, MousePointer, Clock, AlertCircle } from 'lucide-react';
 import { getSearchAnalyticsSummary, type SearchAnalyticsSummary } from '../../services/search/searchAnalytics';
 
-const COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#7c3aed', '#ec4899', '#06b6d4', '#f97316'];
+const COLORS = [
+  'var(--chart-indigo)',
+  'var(--chart-emerald)',
+  'var(--chart-yellow)',
+  'var(--chart-red-strong)',
+  'var(--brand-violet)',
+  'var(--chart-pink)',
+  'var(--chart-cyan)',
+  'var(--chart-orange)',
+];
 
 const SearchAnalyticsDashboard: React.FC = () => {
   const { i18n } = useTranslation();
@@ -53,7 +62,7 @@ const SearchAnalyticsDashboard: React.FC = () => {
   if (!analytics) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="text-gray-500 dark:text-gray-400">
+        <div className="text-gray-500 dark:text-gray-300">
           {isZh ? '加载中...' : 'Loading...'}
         </div>
       </div>
@@ -78,7 +87,7 @@ const SearchAnalyticsDashboard: React.FC = () => {
             >
               <div className="flex items-center gap-3 mb-2">
                 <stat.icon className={`h-5 w-5 text-${stat.color}-500`} />
-                <span className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</span>
+                <span className="text-sm text-gray-500 dark:text-gray-300">{stat.label}</span>
               </div>
               <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{stat.value}</p>
             </motion.div>
@@ -97,15 +106,15 @@ const SearchAnalyticsDashboard: React.FC = () => {
             </h3>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={barChartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                 <XAxis dataKey="name" tick={{ fontSize: 12 }} />
                 <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px' }}
-                  labelStyle={{ color: '#f3f4f6' }}
-                  itemStyle={{ color: '#93c5fd' }}
+                  contentStyle={{ backgroundColor: 'var(--surface)', border: 'none', borderRadius: '8px' }}
+                  labelStyle={{ color: 'var(--text-primary)' }}
+                  itemStyle={{ color: 'var(--chart-indigo-soft)' }}
                 />
-                <Bar dataKey="count" fill="#4f46e5" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="count" fill="var(--chart-indigo)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </motion.div>
@@ -121,14 +130,14 @@ const SearchAnalyticsDashboard: React.FC = () => {
             </h3>
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={trendData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                 <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={v => v.slice(5)} />
                 <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px' }}
-                  labelStyle={{ color: '#f3f4f6' }}
+                  contentStyle={{ backgroundColor: 'var(--surface)', border: 'none', borderRadius: '8px' }}
+                  labelStyle={{ color: 'var(--text-primary)' }}
                 />
-                <Line type="monotone" dataKey="count" stroke="#10b981" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="count" stroke="var(--chart-emerald)" strokeWidth={2} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </motion.div>
@@ -160,14 +169,14 @@ const SearchAnalyticsDashboard: React.FC = () => {
                   ))}
                 </Pie>
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px' }}
-                  labelStyle={{ color: '#f3f4f6' }}
+                  contentStyle={{ backgroundColor: 'var(--surface)', border: 'none', borderRadius: '8px' }}
+                  labelStyle={{ color: 'var(--text-primary)' }}
                 />
               </PieChart>
             </ResponsiveContainer>
             <div className="flex flex-wrap gap-2 mt-2 justify-center">
               {pieData.map((item, index) => (
-                <div key={index} className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-400">
+                <div key={index} className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-300">
                   <span className="w-2 h-2 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
                   {item.name}
                 </div>
@@ -186,7 +195,7 @@ const SearchAnalyticsDashboard: React.FC = () => {
               {isZh ? '无结果查询' : 'No Result Queries'}
             </h3>
             {analytics.noResultQueries.length === 0 ? (
-              <p className="text-gray-500 dark:text-gray-400 text-center py-8">
+              <p className="text-gray-500 dark:text-gray-300 text-center py-8">
                 {isZh ? '暂无无结果查询' : 'No queries without results'}
               </p>
             ) : (

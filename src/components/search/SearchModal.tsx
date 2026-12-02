@@ -1,3 +1,5 @@
+import { getSearchCategoryIcon } from './categoryIcons';
+import Button from '../ui/Button';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -11,19 +13,24 @@ interface SearchModalProps {
   onClose: () => void;
 }
 
-const CATEGORY_LABELS: Record<string, { en: string; zh: string; icon: string }> = {
-  article: { en: 'Articles', zh: '文章', icon: '📰' },
-  grammar: { en: 'Grammar', zh: '语法', icon: '📚' },
-  quiz: { en: 'Quiz', zh: '测试', icon: '🧠' },
-  exam: { en: 'Exams', zh: '考试', icon: '📝' },
-  vocabulary: { en: 'Vocabulary', zh: '词汇', icon: '🔤' },
-  idiom: { en: 'Idioms', zh: '习语', icon: '💬' },
-  quote: { en: 'Quotes', zh: '名言', icon: '✨' },
-  course: { en: 'Courses', zh: '课程', icon: '🎓' },
-  listening: { en: 'Listening', zh: '听力', icon: '🎧' },
-  reading: { en: 'Reading', zh: '阅读', icon: '📖' },
-  blog: { en: 'Blog', zh: '博客', icon: '✍️' },
-  tutor: { en: 'Tutors', zh: '导师', icon: '👨‍🏫' },
+const CategoryIcon: React.FC<{ type: string }> = ({ type }) => {
+  const Icon = getSearchCategoryIcon(type);
+  return <Icon className="w-5 h-5 text-indigo-500 dark:text-indigo-300" />;
+};
+
+const CATEGORY_LABELS: Record<string, { en: string; zh: string }> = {
+  article: { en: 'Articles', zh: '文章',  },
+  grammar: { en: 'Grammar', zh: '语法',  },
+  quiz: { en: 'Quiz', zh: '测试',  },
+  exam: { en: 'Exams', zh: '考试',  },
+  vocabulary: { en: 'Vocabulary', zh: '词汇',  },
+  idiom: { en: 'Idioms', zh: '习语',  },
+  quote: { en: 'Quotes', zh: '名言',  },
+  course: { en: 'Courses', zh: '课程',  },
+  listening: { en: 'Listening', zh: '听力',  },
+  reading: { en: 'Reading', zh: '阅读',  },
+  blog: { en: 'Blog', zh: '博客',  },
+  tutor: { en: 'Tutors', zh: '导师',  },
 };
 
 const overlayVariants = {
@@ -187,7 +194,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
               {loading ? (
                 <Loader2 className="h-5 w-5 text-indigo-500 animate-spin" />
               ) : (
-                <Search className="h-5 w-5 text-gray-400" />
+                <Search className="h-5 w-5 text-gray-600 dark:text-gray-300" />
               )}
               <input
                 ref={inputRef}
@@ -198,33 +205,33 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
                 placeholder={isZh ? '搜索文章、语法、词汇...' : 'Search articles, grammar, vocabulary...'}
                 className="flex-1 bg-transparent text-lg text-gray-900 dark:text-gray-100 placeholder-gray-400 outline-none"
               />
-              <kbd className="hidden sm:flex items-center gap-1 px-2 py-1 text-xs text-gray-400 bg-gray-100 dark:bg-gray-800 rounded">
+              <kbd className="hidden sm:flex items-center gap-1 px-2 py-1 text-xs text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded">
                 <Command className="h-3 w-3" />K
               </kbd>
-              <button onClick={onClose} className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
-                <X className="h-5 w-5 text-gray-400" />
-              </button>
+              <Button variant="ghost" size="sm" onClick={onClose} className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+                <X className="h-5 w-5 text-gray-600 dark:text-gray-300" />
+              </Button>
             </div>
 
             <div className="flex gap-1 px-4 py-2 border-b border-gray-100 dark:border-gray-800 overflow-x-auto">
-              <button
+              <Button variant="soft" size="sm"
                 onClick={() => setSelectedFilter(null)}
                 className={`px-3 py-1.5 text-sm rounded-full whitespace-nowrap transition-colors ${
                   !selectedFilter ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800'
                 }`}
               >
                 {isZh ? '全部' : 'All'}
-              </button>
+              </Button>
               {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
-                <button
+                <Button variant="soft" size="sm"
                   key={key}
                   onClick={() => setSelectedFilter(selectedFilter === key ? null : key)}
                   className={`px-3 py-1.5 text-sm rounded-full whitespace-nowrap transition-colors ${
                     selectedFilter === key ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800'
                   }`}
                 >
-                  {label.icon} {isZh ? label.zh : label.en}
-                </button>
+                  {isZh ? label.zh : label.en}
+                </Button>
               ))}
             </div>
 
@@ -234,44 +241,44 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
                   {recentSearches.length > 0 && (
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-300 flex items-center gap-1">
                           <Clock className="h-4 w-4" /> {isZh ? '最近搜索' : 'Recent'}
                         </h3>
-                        <button
+                        <Button variant="ghost" size="sm"
                           onClick={() => { clearRecentSearches(); setRecentSearches([]); }}
-                          className="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                          className="text-xs text-gray-600 dark:text-gray-300 hover:text-gray-600 dark:hover:text-gray-600"
                         >
                           {isZh ? '清除' : 'Clear'}
-                        </button>
+                        </Button>
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {recentSearches.map((s, i) => (
-                          <button
+                          <Button variant="ghost" size="sm"
                             key={i}
                             onClick={() => handleSuggestionClick(s)}
                             className="flex items-center gap-1 px-3 py-1.5 text-sm bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
                           >
                             <Clock className="h-3 w-3" />
                             {s}
-                          </button>
+                          </Button>
                         ))}
                       </div>
                     </div>
                   )}
                   <div>
-                    <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 flex items-center gap-1 mb-2">
+                    <h3 className="text-sm font-medium text-gray-500 dark:text-gray-300 flex items-center gap-1 mb-2">
                       <TrendingUp className="h-4 w-4" /> {isZh ? '热门搜索' : 'Trending'}
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {trendingSearches.map((s, i) => (
-                        <button
+                        <Button variant="soft" size="sm"
                           key={i}
                           onClick={() => handleSuggestionClick(s)}
                           className="flex items-center gap-1 px-3 py-1.5 text-sm bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
                         >
                           <TrendingUp className="h-3 w-3" />
                           {s}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
@@ -281,17 +288,17 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
               {query.trim() && suggestions.length > 0 && results.length === 0 && !loading && (
                 <div className="p-2">
                   {suggestions.map((s, i) => (
-                    <button
+                    <Button variant="ghost" size="sm"
                       key={i}
                       onClick={() => handleSuggestionClick(s)}
                       className={`w-full flex items-center gap-3 px-4 py-2.5 text-left rounded-lg transition-colors ${
                         selectedIndex === i ? 'bg-indigo-50 dark:bg-indigo-900/30' : 'hover:bg-gray-50 dark:hover:bg-gray-800'
                       }`}
                     >
-                      <Search className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                      <Search className="h-4 w-4 text-gray-600 dark:text-gray-300 flex-shrink-0" />
                       <span className="text-gray-700 dark:text-gray-300">{s}</span>
-                      <ArrowRight className="h-4 w-4 text-gray-300 ml-auto" />
-                    </button>
+                      <ArrowRight className="h-4 w-4 text-gray-600 dark:text-gray-300 ml-auto" />
+                    </Button>
                   ))}
                 </div>
               )}
@@ -299,14 +306,14 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
               {results.length > 0 && (
                 <div className="p-2">
                   {results.map((result, i) => (
-                    <button
+                    <Button variant="primary" size="sm"
                       key={result.entry.id}
                       onClick={() => handleResultClick(result)}
                       className={`w-full flex items-start gap-3 px-4 py-3 text-left rounded-lg transition-colors ${
                         selectedIndex === i ? 'bg-indigo-50 dark:bg-indigo-900/30' : 'hover:bg-gray-50 dark:hover:bg-gray-800'
                       }`}
                     >
-                      <span className="text-xl mt-0.5">{CATEGORY_LABELS[result.entry.type]?.icon || '📄'}</span>
+                      <span className="text-xl mt-0.5"><CategoryIcon type={result.entry.type} /></span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="font-medium text-gray-900 dark:text-gray-100 truncate">
@@ -316,24 +323,24 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
                             {CATEGORY_LABELS[result.entry.type]?.[isZh ? 'zh' : 'en']}
                           </span>
                         </div>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 truncate mt-0.5">
+                        <p className="text-sm text-gray-500 dark:text-gray-300 truncate mt-0.5">
                           {result.entry?.excerpt || result.excerpt}
                         </p>
                       </div>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               )}
 
               {query.trim() && !loading && results.length === 0 && suggestions.length === 0 && (
-                <div className="p-8 text-center text-gray-500 dark:text-gray-400">
+                <div className="p-8 text-center text-gray-500 dark:text-gray-300">
                   <Search className="h-12 w-12 mx-auto mb-3 opacity-30" />
                   <p>{isZh ? '未找到相关结果' : 'No results found'}</p>
                 </div>
               )}
             </div>
 
-            <div className="flex items-center justify-between px-4 py-2 border-t border-gray-100 dark:border-gray-800 text-xs text-gray-400">
+            <div className="flex items-center justify-between px-4 py-2 border-t border-gray-100 dark:border-gray-800 text-xs text-gray-600 dark:text-gray-300">
               <div className="flex items-center gap-3">
                 <span>↑↓ {isZh ? '导航' : 'Navigate'}</span>
                 <span>↵ {isZh ? '选择' : 'Select'}</span>

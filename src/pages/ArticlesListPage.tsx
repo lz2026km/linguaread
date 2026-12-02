@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Header from '../components/Header';
 import ArticleCard from '../components/ArticleCard';
+import ArticlesKit from '../components/articles/ArticlesKit';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
@@ -234,13 +235,8 @@ const ArticlesListPage: React.FC = () => {
               initial="hidden"
               animate="show"
               variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } } }}
-              className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4"
             >
-              {displayArticles.map((article) => (
-                <motion.div key={article.id} variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }}>
-                  <ArticleCard article={article} />
-                </motion.div>
-              ))}
+              <ArticlesKit articles={displayArticles} />
             </motion.div>
             {hasMoreArticles && (
               <div className="mt-5 flex justify-center">

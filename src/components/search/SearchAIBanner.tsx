@@ -59,7 +59,7 @@ const SearchAIBanner: React.FC<SearchAIBannerProps> = ({
             <span className={`text-sm font-medium ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
               AI Search
             </span>
-            <span className={`text-xs px-2 py-0.5 rounded-full ${darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-500'}`}>
+            <span className={`text-xs px-2 py-0.5 rounded-full ${darkMode ? 'bg-gray-700 text-gray-600 dark:text-gray-300' : 'bg-gray-100 text-gray-500'}`}>
               {intentLabel.zh}
             </span>
           </div>
@@ -74,7 +74,7 @@ const SearchAIBanner: React.FC<SearchAIBannerProps> = ({
                 onClick={() => onSuggestionClick(suggestion)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm transition-all ${
                   darkMode
-                    ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                    ? 'bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-600'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >

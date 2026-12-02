@@ -7,6 +7,7 @@ import { KeyRound } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import { AuthLayout } from '../../components/auth/AuthLayout';
 import { authService } from '../../services/auth/authService';
+import { useToast } from '../../components/ui/useToast';
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation();
@@ -14,6 +15,7 @@ export function ForgotPasswordPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSent, setIsSent] = useState(false);
   const [error, setError] = useState('');
+  const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,8 +28,15 @@ export function ForgotPasswordPage() {
     try {
       await authService.resetPassword(email);
       setIsSent(true);
-    } catch {
-      setError(t('auth.forgot.error', 'Something went wrong. Please try again.'));
+      toast({
+        description: t('auth.forgot.demoSuccess', '本地演示：重置请求已记录，不会发送真实邮件'),
+        variant: 'info',
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : (err as { message?: string })?.message;
+      const text = message || t('auth.forgot.error', 'Something went wrong. Please try again.');
+      setError(text);
+      toast({ description: text, variant: 'error' });
     } finally {
       setIsLoading(false);
     }
@@ -69,7 +78,7 @@ export function ForgotPasswordPage() {
                     placeholder="you@example.com"
                   />
                 </div>
-                <Button
+                <Button variant="ghost"
                   type="submit"
                   disabled={isLoading}
                   className="w-full py-3 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 font-medium"
@@ -92,10 +101,10 @@ export function ForgotPasswordPage() {
                 </svg>
               </div>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                {t('auth.forgot.sent.title', 'Email Sent')}
+                {t('auth.forgot.sent.title', '重置请求已记录（演示）')}
               </h2>
-              <p className="text-gray-500 dark:text-gray-400 mb-6">
-                {t('auth.forgot.sent.message', 'Check your inbox for the password reset link.')}
+              <p className="text-gray-500 dark:text-gray-300 mb-6">
+                {t('auth.forgot.sent.message', '这是本地演示，不会发送真实邮件；请在演示账户中使用已知密码登录。')}
               </p>
               <Button
                 onClick={() => {

@@ -140,13 +140,10 @@ export default function TutorProfilePage({ tutorId }: Props) {
         <div className="flex gap-1 mb-6 bg-white dark:bg-gray-800 p-1 rounded-control">
           {(['about', 'reviews', 'schedule'] as const).map(tab => (
             <Button
+              variant={activeTab === tab ? 'soft' : 'ghost'}
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${
-                activeTab === tab
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-text-muted hover:text-gray-900 dark:hover:text-white'
-              }`}
+              className="flex-1 py-2 rounded-lg text-sm font-medium transition-colors"
             >
               {t(`tutorProfile.tab.${tab}`, tab.charAt(0).toUpperCase() + tab.slice(1))}
             </Button>
@@ -244,7 +241,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
             <h3 className="text-lg font-semibold">{t('tutorProfile.selectDate', 'Select a Date')}</h3>
             <div className="flex gap-2 overflow-x-auto pb-2">
               {availableDates.map(date => (
-                <Button
+                <Button variant="ghost"
                   key={date}
                   onClick={() => { setSelectedDate(date); setSelectedSlot(null); }}
                   className={`px-4 py-2 rounded-lg text-sm whitespace-nowrap transition-colors ${
@@ -263,7 +260,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
                 <h3 className="text-lg font-semibold mt-4">{t('tutorProfile.selectTime', 'Select a Time')}</h3>
                 <div className="grid grid-cols-3 xl:grid-cols-4 md:grid-cols-4 gap-2">
                   {slotsForDate.map(slot => (
-                    <Button
+                    <Button variant="ghost"
                       key={slot.id}
                       onClick={() => setSelectedSlot(slot)}
                       className={`py-2 rounded-lg text-sm transition-colors ${
@@ -294,7 +291,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
                   </div>
                   <div className="text-right">
                     <p className="text-2xl font-bold xl:text-3xl text-emerald-400">${selectedSlot.price}</p>
-                    <Button
+                    <Button variant="ghost"
                       onClick={handleBook}
                       className="mt-2 px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 transition-colors"
                     >

@@ -46,7 +46,7 @@ const CollocationsPage: React.FC = () => {
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-stone-900' : 'bg-stone-50'}`}>
       <Header />
-      <PageContainer width="wide">
+      <PageContainer className="xl:max-w-6xl 2xl:max-w-[1600px]" width="wide">
         <PageHeader
           title={t('collocations.title', '搭配词库')}
           subtitle={t('collocations.subtitle', '共 {{count}} 组自然搭配 · 学术、商务与日常语境', { count: allCollocations.length })}
@@ -65,7 +65,7 @@ const CollocationsPage: React.FC = () => {
 
         <div className="flex gap-2 overflow-x-auto pb-2 mb-3 scrollbar-hide">
           {categories.map((cat) => (
-            <Button
+            <Button variant="outline"
               key={cat}
               onClick={() => { setCategory(cat); setVisibleCount(60); }}
               className={`whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
@@ -95,7 +95,7 @@ const CollocationsPage: React.FC = () => {
             {shown.map((c) => {
               const expanded = expandedId === c.id;
               return (
-                <Button
+                <Button variant="outline"
                   key={c.id}
                   onClick={() => setExpandedId(expanded ? null : c.id)}
                   className={`w-full text-left rounded-xl p-4 border transition-shadow hover:shadow-md ${cardBg}`}

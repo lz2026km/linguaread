@@ -1,8 +1,9 @@
 // Content workstream B: turn the 1,254 single-question pseudo-papers into
-// real, grouped practice papers at aggregation time. The originals are kept
-// (deleting them would break tests) but their question is moved to a group
-// anchor; folded items are flagged `isBundleItem` so the UI can hide them.
-// Questions are moved, never duplicated, so the total question count stays sane.
+// real, grouped practice papers at aggregation time. Each folded item's
+// question is moved to a group anchor; the now-empty shell is *not* exported
+// (the UI should never receive a zero-question paper). Questions are moved,
+// never duplicated, so the total question count stays sane. The legacy
+// `isBundleItem` flag remains available for callers that still check it.
 
 import type { ExamPaper } from '../exams';
 
@@ -54,9 +55,11 @@ export const enhanceExamPapers = (papers: ExamPaper[]): EnhancedExamPaper[] => {
     }
   });
 
-  return enhanced;
+  // Drop the shells emptied by grouping. Keeping them would expose 1,160
+  // zero-question papers to every consumer of `exams`.
+  return enhanced.filter((paper) => paper.questions.length > 0);
 };
 
 /** Papers the UI can present directly (folded standalone items hidden). */
 export const getPracticeExamPapers = (papers: ExamPaper[]): ExamPaper[] =>
-  papers.filter((paper) => !(paper as EnhancedExamPaper).isBundleItem);
+  papers.filter((paper) => !(paper as EnhancedExamPaper).isBundleItem && paper.questions.length > 0);

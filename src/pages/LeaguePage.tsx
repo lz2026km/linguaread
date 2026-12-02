@@ -175,12 +175,11 @@ const LeaguePage: React.FC = () => {
           <div className={`flex gap-1 p-1 rounded-control mb-4 ${darkMode ? 'bg-gray-800' : 'bg-gray-100'}`}>
             {(['weekly', 'monthly', 'alltime'] as const).map(tab => (
               <Button
+                variant={activeTab === tab ? 'soft' : 'ghost'}
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  activeTab === tab
-                    ? 'bg-white dark:bg-gray-700 shadow-e1 text-indigo-500'
-                    : darkMode ? 'text-text-muted' : 'text-text-muted'
+                  activeTab === tab ? 'shadow-e1' : ''
                 }`}
               >
                 {tab === 'weekly' ? '每周' : tab === 'monthly' ? '每月' : '总计'}

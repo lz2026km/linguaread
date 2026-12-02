@@ -1,10 +1,12 @@
+import EmptyState from '../components/ui/EmptyState';
 import { useMemo, useState } from 'react';
 import Header from '../components/Header';
-import { Play, Pause, Search, Clock, Eye, Heart, X } from 'lucide-react';
+import { Play, Search, Clock, Eye, Heart, X, Inbox, ExternalLink } from 'lucide-react';
 import { allMockVideos } from '../data/mockContent';
 import type { VideoItem } from '../data/mockVideos';
 import Button from '../components/ui/Button';
 import PageContainer from '../components/ui/PageContainer';
+import { Link } from 'react-router-dom';
 
 
 type Level = '初级' | '中级' | '高级';
@@ -242,7 +244,6 @@ const VideoLibraryPage = () => {
   const [selectedCategory, setSelectedCategory] = useState('全部');
   const [selectedLevel, setSelectedLevel] = useState<Level | '全部'>('全部');
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
 
   const filteredVideos = useMemo(() => ALL_VIDEOS.filter((video) => {
@@ -260,7 +261,6 @@ const VideoLibraryPage = () => {
 
   const openVideo = (video: Video) => {
     setSelectedVideo(video);
-    setIsPlaying(false);
   };
 
   const toggleFavorite = (id: string) => {
@@ -374,11 +374,7 @@ const VideoLibraryPage = () => {
           ))}
         </div>
 
-        {filteredVideos.length === 0 && (
-          <div className="text-center py-12 text-text-muted">
-            <p>未找到匹配的视频</p>
-          </div>
-        )}
+        <EmptyState icon={<Inbox />} title="未找到匹配的视频" size="sm" />
       </div>
 
       {/* 播放器弹窗 */}
@@ -391,24 +387,18 @@ const VideoLibraryPage = () => {
             className="w-full max-w-lg bg-white dark:bg-gray-800 rounded-card overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* 占位播放区域 */}
+            {/* This catalogue is demo content; no video file is bundled. Link to the real learning player. */}
             <div
-              className={`relative h-52 sm:h-64 bg-gradient-to-br ${selectedVideo.gradient} flex items-center justify-center`}
+              className={`relative h-52 sm:h-64 bg-gradient-to-br ${selectedVideo.gradient} flex flex-col items-center justify-center gap-3 text-white`}
             >
-              <Button variant="ghost"
-                onClick={() => setIsPlaying((prev) => !prev)}
-                aria-label={isPlaying ? '暂停' : '播放'}
-                className="w-16 h-16 rounded-full bg-white/25 backdrop-blur flex items-center justify-center hover:scale-105 transition-transform"
+              <Play className="w-12 h-12 opacity-90 fill-white" />
+              <p className="text-xs bg-black/50 px-3 py-1 rounded-md">演示目录：当前视频未提供可播放文件</p>
+              <Link
+                to="/video-learning"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/90 text-indigo-700 text-xs font-medium hover:bg-white"
               >
-                {isPlaying ? (
-                  <Pause className="w-8 h-8 text-white fill-white" />
-                ) : (
-                  <Play className="w-8 h-8 text-white fill-white ml-1" />
-                )}
-              </Button>
-              <span className="absolute bottom-3 left-3 px-2 py-0.5 rounded-md bg-black/50 text-white text-xs">
-                {isPlaying ? '正在播放...' : '点击播放'}
-              </span>
+                前往视频学习页 <ExternalLink className="w-3 h-3" />
+              </Link>
               <span className="absolute bottom-3 right-3 flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/50 text-white text-xs">
                 <Clock className="w-3 h-3" />
                 {selectedVideo.duration}

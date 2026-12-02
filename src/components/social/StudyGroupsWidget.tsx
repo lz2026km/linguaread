@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -141,18 +142,18 @@ export default function StudyGroupsWidget() {
           <Users className="w-5 h-5 text-indigo-500" />
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Study Groups</h2>
         </div>
-        <button
+        <Button variant="ghost" size="sm"
           onClick={() => setShowCreateModal(true)}
           className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded-xl transition-colors"
         >
           <Plus className="w-4 h-4" />
           Create
-        </button>
+        </Button>
       </div>
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 dark:text-gray-300" />
         <input
           type="text"
           placeholder="Search groups..."
@@ -183,14 +184,14 @@ export default function StudyGroupsWidget() {
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                <p className="text-xs text-gray-500 dark:text-gray-300 mt-0.5 truncate">
                   {group.description}
                 </p>
               </div>
-              <ChevronRight className="w-4 h-4 text-gray-300 dark:text-gray-600 shrink-0 mt-1" />
+              <ChevronRight className="w-4 h-4 text-gray-600 dark:text-gray-300 dark:text-gray-600 shrink-0 mt-1" />
             </div>
 
-            <div className="flex items-center justify-between text-xs text-gray-400 dark:text-gray-500">
+            <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">
               <span className="flex items-center gap-1">
                 <Users className="w-3 h-3" />
                 {group.memberCount}/{group.maxMembers}
@@ -239,14 +240,14 @@ export default function StudyGroupsWidget() {
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                     {selectedGroup.name}
                   </h3>
-                  <button
+                  <Button variant="ghost" size="sm"
                     onClick={() => setSelectedGroup(null)}
-                    className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                    className="p-1 text-gray-600 dark:text-gray-300 hover:text-gray-600 dark:hover:text-gray-600"
                   >
                     <X className="w-5 h-5" />
-                  </button>
+                  </Button>
                 </div>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                <p className="text-sm text-gray-500 dark:text-gray-300 mt-1">
                   {selectedGroup.description}
                 </p>
               </div>
@@ -271,7 +272,7 @@ export default function StudyGroupsWidget() {
                             <Crown className="w-3 h-3 text-amber-500" />
                           )}
                         </div>
-                        <div className="flex items-center gap-2 text-[10px] text-gray-400">
+                        <div className="flex items-center gap-2 text-[10px] text-gray-600 dark:text-gray-300">
                           <span>{member.xp} XP</span>
                           <span>·</span>
                           <span>{member.streak} day streak</span>
@@ -296,7 +297,7 @@ export default function StudyGroupsWidget() {
                           <span className="font-medium">{activity.user}</span>{' '}
                           {activity.action}
                         </p>
-                        <p className="text-[10px] text-gray-400 dark:text-gray-500">
+                        <p className="text-[10px] text-gray-600 dark:text-gray-300 dark:text-gray-500">
                           {activity.time}
                         </p>
                       </div>
@@ -308,19 +309,19 @@ export default function StudyGroupsWidget() {
               {/* Action */}
               <div className="p-4 border-t border-gray-200 dark:border-gray-700">
                 {selectedGroup.isJoined ? (
-                  <button
+                  <Button variant="ghost" size="sm"
                     onClick={() => toggleJoinGroup(selectedGroup.id)}
                     className="w-full px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                   >
                     Leave Group
-                  </button>
+                  </Button>
                 ) : (
-                  <button
+                  <Button variant="ghost" size="sm"
                     onClick={() => toggleJoinGroup(selectedGroup.id)}
                     className="w-full px-4 py-2.5 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded-xl transition-colors"
                   >
                     Join Group
-                  </button>
+                  </Button>
                 )}
               </div>
             </motion.div>
@@ -376,19 +377,19 @@ export default function StudyGroupsWidget() {
                   />
                 </div>
                 <div className="flex gap-3">
-                  <button
+                  <Button variant="ghost" size="sm"
                     onClick={() => setShowCreateModal(false)}
                     className="flex-1 px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                   >
                     Cancel
-                  </button>
-                  <button
+                  </Button>
+                  <Button variant="ghost" size="sm"
                     onClick={handleCreateGroup}
                     disabled={!newGroupName.trim()}
                     className="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 rounded-xl transition-colors"
                   >
                     Create
-                  </button>
+                  </Button>
                 </div>
               </div>
             </motion.div>

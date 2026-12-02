@@ -8,13 +8,22 @@ import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
-import { createAIProvider } from '../services/ai';
+import { createAIProvider, type AIProviderConfig } from '../services/ai';
 import { getMasteryReport } from '../services/ai/adaptiveEngine';
 import { getAvailableStories, type StoryTemplate } from '../services/ai/storyGenerator';
 import { getUsageStats, trackUsage, type UsageStats } from '../services/ai/usageTracker';
 import { useToast } from '../components/ui/useToast';
 
-const aiProvider = createAIProvider({ type: 'mock' });
+const AI_SETTINGS_KEY = 'linguaread_ai_settings';
+
+function loadAIConfig(): AIProviderConfig {
+  try {
+    const raw = localStorage.getItem(AI_SETTINGS_KEY);
+    return raw ? { ...(JSON.parse(raw) as AIProviderConfig) } : { type: 'mock' };
+  } catch {
+    return { type: 'mock' };
+  }
+}
 
 interface Message {
   id: string;
@@ -98,23 +107,29 @@ const AIAssistantPage: React.FC = () => {
     setInputText('');
     setIsLoading(true);
     try {
-      const response = await aiProvider.sendMessage([
+      // Reuse the provider configured on AISettingsPage instead of a fixed mock.
+      const config = loadAIConfig();
+      const provider = createAIProvider(config);
+      const response = await provider.sendMessage([
         ...messages.map(m => ({ role: m.role, content: m.content })),
         { role: 'user', content: userMessage.content }
       ]);
+      const replyContent = provider.isRealProvider
+        ? response.content
+        : `${response.content}\n（演示：当前使用 Mock 提供方，可在 AI 设置中配置真实模型）`;
       const aiResponse: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: response.content,
+        content: replyContent,
         timestamp: new Date(response.timestamp),
       };
       setMessages(prev => [...prev, aiResponse]);
       try {
         const inputTokens = Math.ceil(userMessage.content.length / 4);
-        const outputTokens = Math.ceil(response.content.length / 4);
+        const outputTokens = Math.ceil(replyContent.length / 4);
         trackUsage({
-          model: 'mock',
-          provider: 'mock',
+          model: config.model || 'mock',
+          provider: provider.isRealProvider ? config.type : 'mock',
           inputTokens,
           outputTokens,
           totalTokens: inputTokens + outputTokens,
@@ -282,7 +297,7 @@ const AIAssistantPage: React.FC = () => {
                         </Button>
                       </>
                     )}
-                    <span className={`text-xs ${message.role === 'user' ? 'text-white/60' : 'text-gray-400 dark:text-gray-500'} ml-auto`}>
+                    <span className={`text-xs ${message.role === 'user' ? 'text-white/85' : 'text-gray-600 dark:text-gray-300 dark:text-gray-500'} ml-auto`}>
                       {message.timestamp.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
@@ -299,7 +314,7 @@ const AIAssistantPage: React.FC = () => {
               className="flex justify-start"
             >
               <div className="bg-white rounded-2xl rounded-bl-md shadow-sm border border-gray-100 px-4 py-3 dark:bg-gray-800 dark:border-gray-700" role="status" aria-live="polite">
-                <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400">
+                <div className="flex items-center gap-3 text-gray-500 dark:text-gray-300">
                   <div className="flex gap-1">
                     <Skeleton className="w-2 h-2 rounded-full" />
                     <Skeleton className="w-2 h-2 rounded-full" />
@@ -326,7 +341,7 @@ const AIAssistantPage: React.FC = () => {
               <Sparkles className="w-4 h-4 text-white" />
             </div>
             <h2 className="text-base sm:text-lg font-bold text-gray-800 dark:text-gray-100">AI 能力中心</h2>
-            <span className="text-xs text-gray-400 dark:text-gray-500">自适应 · 创作 · 洞察</span>
+            <span className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">自适应 · 创作 · 洞察</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
@@ -340,7 +355,7 @@ const AIAssistantPage: React.FC = () => {
                 <>
                   <div className="flex items-end justify-between mb-2">
                     <span className="text-3xl font-bold text-indigo-600 dark:text-indigo-400">Lv.{recommendedDifficulty}</span>
-                    <span className="text-xs text-gray-500 dark:text-gray-400">推荐难度 / 10 · {getDifficultyLabel(recommendedDifficulty)}</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-300">推荐难度 / 10 · {getDifficultyLabel(recommendedDifficulty)}</span>
                   </div>
                   <div className="h-2 rounded-full bg-gray-100 dark:bg-gray-700 mb-3">
                     <div
@@ -351,28 +366,28 @@ const AIAssistantPage: React.FC = () => {
                   <div className="grid grid-cols-3 gap-2 mb-3 text-center">
                     <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/50">
                       <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{Math.round(masteryReport.overallMastery * 100)}%</p>
-                      <p className="text-xs text-gray-400 dark:text-gray-500">掌握度</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">掌握度</p>
                     </div>
                     <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/50">
                       <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{Math.round(masteryReport.accuracy * 100)}%</p>
-                      <p className="text-xs text-gray-400 dark:text-gray-500">正确率</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">正确率</p>
                     </div>
                     <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/50">
                       <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{masteryReport.learningVelocity.toFixed(1)}x</p>
-                      <p className="text-xs text-gray-400 dark:text-gray-500">学习速度</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">学习速度</p>
                     </div>
                   </div>
                   {masteryReport.recommendations.length > 0 ? (
                     <ul className="space-y-1.5">
                       {masteryReport.recommendations.slice(0, 3).map((recommendation, index) => (
-                        <li key={index} className="flex items-start gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                        <li key={index} className="flex items-start gap-1.5 text-xs text-gray-500 dark:text-gray-300">
                           <Lightbulb className="mt-0.5 w-3.5 h-3.5 flex-shrink-0 text-amber-500" />
                           <span>{recommendation}</span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-xs text-gray-400 dark:text-gray-500">暂无额外建议，继续练习即可获得个性化推荐。</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">暂无额外建议，继续练习即可获得个性化推荐。</p>
                   )}
                 </>
               ) : (
@@ -396,25 +411,25 @@ const AIAssistantPage: React.FC = () => {
                   <div className="grid grid-cols-2 gap-2 mb-3">
                     <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/50">
                       <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{formatNumber(usageStats.totalRequests)}</p>
-                      <p className="text-xs text-gray-400 dark:text-gray-500">累计请求</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">累计请求</p>
                     </div>
                     <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/50">
                       <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{formatNumber(usageStats.todayRequests)}</p>
-                      <p className="text-xs text-gray-400 dark:text-gray-500">今日请求</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">今日请求</p>
                     </div>
                     <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/50">
                       <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{formatNumber(usageStats.totalTokens)}</p>
-                      <p className="text-xs text-gray-400 dark:text-gray-500">累计 Token</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">累计 Token</p>
                     </div>
                     <div className="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/50">
                       <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{formatNumber(usageStats.todayTokens)}</p>
-                      <p className="text-xs text-gray-400 dark:text-gray-500">今日 Token</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">今日 Token</p>
                     </div>
                   </div>
                   {providerUsage.length > 0 && (
                     <div className="space-y-1.5">
                       {providerUsage.slice(0, 3).map(([provider, tokens]) => (
-                        <div key={provider} className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                        <div key={provider} className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-300">
                           <span className="capitalize">{provider}</span>
                           <span>{formatNumber(tokens)} tokens</span>
                         </div>
@@ -475,7 +490,7 @@ const AIAssistantPage: React.FC = () => {
                               {story.difficulty === 'easy' ? '简单' : story.difficulty === 'medium' ? '中等' : '困难'}
                             </span>
                           </div>
-                          <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">{story.descriptionZh}</p>
+                          <p className="mb-2 text-xs text-gray-500 dark:text-gray-300">{story.descriptionZh}</p>
                           {startNode && (
                             <p className="text-xs leading-relaxed text-gray-600 dark:text-gray-300">{startNode.text}</p>
                           )}
@@ -486,7 +501,7 @@ const AIAssistantPage: React.FC = () => {
                       );
                     })}
                     {storyMatches.length > 2 && (
-                      <p className="text-xs text-gray-400 dark:text-gray-500">还有 {storyMatches.length - 2} 个相关故事，可前往故事库继续体验。</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">还有 {storyMatches.length - 2} 个相关故事，可前往故事库继续体验。</p>
                     )}
                   </div>
                 ) : storyMatches ? (

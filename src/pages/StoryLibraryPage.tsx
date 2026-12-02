@@ -76,7 +76,7 @@ const StoryLibraryPage: React.FC = () => {
 
           <div className="flex gap-2 overflow-x-auto pb-2">
             {categories.map((cat) => (
-              <Button
+              <Button variant="ghost"
                 key={cat}
                 onClick={() => setFilter(cat)}
                 className={`px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-all ${

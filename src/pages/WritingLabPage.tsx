@@ -344,7 +344,7 @@ const WritingLabPage: React.FC = () => {
                 <p className="text-sm text-text-muted mb-3">
                   {exercise.promptZh}
                 </p>
-                <Button onClick={() => startWriting(exercise)} size="sm" className="w-full sm:w-auto">
+                <Button variant="ghost" onClick={() => startWriting(exercise)} size="sm" className="w-full sm:w-auto">
                   {t('writing.startWriting', '开始写作')}
                 </Button>
               </div>
@@ -473,7 +473,7 @@ const WritingLabPage: React.FC = () => {
                 />
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                  <Button
+                  <Button variant="ghost"
                     onClick={() => {
                       setDraft('');
                       setSubmitted(false);
@@ -556,7 +556,7 @@ const WritingLabPage: React.FC = () => {
                     <Button onClick={cancelWriting} variant="outline" size="sm" className="flex-1 sm:flex-none">
                       {t('common.cancel', '取消')}
                     </Button>
-                    <Button onClick={submitWriting} disabled={wordCount === 0 || checking} loading={checking} size="sm" className="flex-1 sm:flex-none">
+                    <Button variant="ghost" onClick={submitWriting} disabled={wordCount === 0 || checking} loading={checking} size="sm" className="flex-1 sm:flex-none">
                       {t('writing.submit', '提交')}
                     </Button>
                   </div>

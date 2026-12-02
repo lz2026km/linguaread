@@ -56,7 +56,8 @@ function loadQueue(): SyncItem[] {
   try {
     const raw = localStorage.getItem(config.storageKey);
     return raw ? JSON.parse(raw) : [];
-  } catch {
+  } catch (error) {
+    console.error('[SyncManager] Could not load queue:', error);
     return [];
   }
 }
@@ -64,8 +65,9 @@ function loadQueue(): SyncItem[] {
 function saveQueue(): void {
   try {
     localStorage.setItem(config.storageKey, JSON.stringify(syncQueue));
-  } catch {
-    // silent
+  } catch (error) {
+    console.error('[SyncManager] Could not persist queue:', error);
+    window.dispatchEvent(new CustomEvent('linguaread-service-error', { detail: { source: 'sync', message: '离线同步队列保存失败' } }));
   }
 }
 
@@ -137,8 +139,9 @@ async function processSyncQueue(): Promise<void> {
   saveQueue();
   try {
     localStorage.setItem(`${config.storageKey}_lastSync`, new Date().toISOString());
-  } catch {
+  } catch (error) {
     // Storage may be unavailable (private mode); sync itself still succeeded.
+    console.error('[SyncManager] Could not record last sync time:', error);
   }
   notifyListeners();
 

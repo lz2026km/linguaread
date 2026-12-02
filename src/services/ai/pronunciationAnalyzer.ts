@@ -1,3 +1,5 @@
+import { shuffleArray } from '../../utils/dedupe';
+
 export interface PhoneticSymbol {
   ipa: string;
   description: string;
@@ -256,13 +258,13 @@ export function generatePronunciationQuiz(words: string[]): Array<{
   const allWords = Object.keys(WORD_PHONETICS);
   return words.map(word => {
     const correct = WORD_PHONETICS[word.toLowerCase()] || `/${word}/`;
-    const wrongOptions = allWords
-      .filter(w => w !== word.toLowerCase())
-      .sort(() => Math.random() - 0.5)
+    const wrongOptions = shuffleArray(
+      allWords.filter(w => w !== word.toLowerCase())
+    )
       .slice(0, 3)
       .map(w => WORD_PHONETICS[w] || `/${w}/`);
 
-    const options = [correct, ...wrongOptions].sort(() => Math.random() - 0.5);
+    const options = shuffleArray([correct, ...wrongOptions]);
     const correctIndex = options.indexOf(correct);
 
     return { word, options, correctIndex };

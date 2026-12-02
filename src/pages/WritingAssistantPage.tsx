@@ -131,6 +131,9 @@ const WritingAssistantPage: React.FC = () => {
       <Header title="写作助手" />
       <PageContainer width="default">
         <PageHeader title={t('writingAssistant.title', '写作助手')} subtitle={t('writingAssistant.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
+        <p className="mb-4 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+          本地模拟批改：语法与评分规则在浏览器内运行，不调用真实 AI 服务
+        </p>
 
         {/* Writing Prompts */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
@@ -140,7 +143,7 @@ const WritingAssistantPage: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {WRITING_PROMPTS.map((p) => (
-              <Button
+              <Button variant="outline"
                 key={p.id}
                 onClick={() => handlePromptSelect(p.prompt)}
                 className={`p-3 rounded-xl border text-left transition-all btn-press ${
@@ -150,7 +153,7 @@ const WritingAssistantPage: React.FC = () => {
                 }`}
               >
                 <p className={`text-sm ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>{p.prompt}</p>
-                <span className="text-xs text-gray-400 mt-1 block">{p.level}</span>
+                <span className="text-xs text-gray-600 dark:text-gray-300 mt-1 block">{p.level}</span>
               </Button>
             ))}
           </div>
@@ -169,7 +172,7 @@ const WritingAssistantPage: React.FC = () => {
           <div className="flex justify-between items-center mt-2 gap-2">
             <span className="text-sm text-gray-500">{text.split(/\s+/).filter(Boolean).length} 词</span>
             <div className="flex items-center gap-2">
-              <Button
+              <Button variant="ghost"
                 onClick={handleAnalyze}
                 disabled={isAnalyzing || !text.trim()}
                 className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 btn-press"
@@ -177,7 +180,7 @@ const WritingAssistantPage: React.FC = () => {
                 {isAnalyzing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 {isAnalyzing ? '分析中...' : 'AI 分析'}
               </Button>
-              <Button
+              <Button variant="ghost"
                 onClick={handleSmartCheck}
                 disabled={isChecking || !text.trim()}
                 className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 btn-press"
@@ -217,7 +220,7 @@ const WritingAssistantPage: React.FC = () => {
               <div className="flex items-center gap-2 mb-2">
                 <AlertTriangle className="w-5 h-5 text-amber-500" />
                 <h3 className="font-semibold text-gray-800 dark:text-gray-100">语法问题</h3>
-                <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">
+                <span className="ml-auto text-sm text-gray-500 dark:text-gray-300">
                   语法得分 {grammarReport.score}
                 </span>
               </div>
@@ -235,12 +238,12 @@ const WritingAssistantPage: React.FC = () => {
                         <span className={`text-xs px-2 py-0.5 rounded-full ${SEVERITY_STYLES[issue.severity]}`}>
                           {ISSUE_TYPE_LABELS[issue.type] ?? issue.type}
                         </span>
-                        <span className="text-xs text-gray-400 dark:text-gray-500">
+                        <span className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">
                           位置 {issue.start}-{issue.end}
                         </span>
                       </div>
                       <p className="text-sm text-gray-700 dark:text-gray-200">{issue.messageZh}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                      <p className="text-xs text-gray-500 dark:text-gray-300 mt-0.5">
                         建议：
                         <span className="font-medium text-indigo-600 dark:text-indigo-400">
                           {issue.suggestion || '—'}
@@ -262,7 +265,7 @@ const WritingAssistantPage: React.FC = () => {
                 <div className="w-16 h-16 rounded-full bg-indigo-600 text-white flex items-center justify-center text-2xl font-bold flex-shrink-0">
                   {rubricScore.overall}
                 </div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">综合得分（满分 100）</p>
+                <p className="text-sm text-gray-500 dark:text-gray-300">综合得分（满分 100）</p>
               </div>
               <div className="space-y-3">
                 {CRITERIA.map(({ key, label }) => {
@@ -273,7 +276,7 @@ const WritingAssistantPage: React.FC = () => {
                         <span className="text-gray-600 dark:text-gray-300">{label}</span>
                         <span className="font-medium text-gray-800 dark:text-gray-100">
                           {criterion.score}
-                          <span className="text-gray-400 dark:text-gray-500 font-normal">/{criterion.maxScore}</span>
+                          <span className="text-gray-600 dark:text-gray-300 dark:text-gray-500 font-normal">/{criterion.maxScore}</span>
                         </span>
                       </div>
                       <div className="h-2 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">

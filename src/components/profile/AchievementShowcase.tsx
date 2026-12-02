@@ -26,7 +26,7 @@ const AchievementShowcase: React.FC<AchievementShowcaseProps> = ({
             成就
           </h3>
         </div>
-        <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+        <span className={`text-xs ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
           {unlockedCount}/{achievements.length}
         </span>
       </div>
@@ -55,12 +55,12 @@ const AchievementShowcase: React.FC<AchievementShowcaseProps> = ({
               {achievement.titleZh}
             </div>
             {achievement.unlocked && achievement.unlockedAt && (
-              <div className={`text-xs mt-1 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+              <div className={`text-xs mt-1 ${darkMode ? 'text-gray-500' : 'text-gray-600 dark:text-gray-300'}`}>
                 {new Date(achievement.unlockedAt).toLocaleDateString('zh-CN')}
               </div>
             )}
             {!achievement.unlocked && (
-              <div className={`text-xs mt-1 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+              <div className={`text-xs mt-1 ${darkMode ? 'text-gray-500' : 'text-gray-600 dark:text-gray-300'}`}>
                 {achievement.progress ?? 0}/{achievement.requirement}
               </div>
             )}

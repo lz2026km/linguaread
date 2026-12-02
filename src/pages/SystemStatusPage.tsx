@@ -147,10 +147,8 @@ const SystemStatusPage: React.FC = () => {
   };
 
   const handleApiTest = async () => {
-    if (!apiBaseUrl) {
-      setApiTestResult({ ok: false, message: 'API 层未配置', latency: 0 });
-      return;
-    }
+    // With no explicit VITE_API_BASE_URL the client resolves relative paths
+    // against window.location.origin, so the test can still run.
     setApiTesting(true);
     setApiTestResult(null);
     const started = performance.now();
@@ -270,6 +268,9 @@ const SystemStatusPage: React.FC = () => {
       <Header title="系统状态" />
 
       <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-5xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+        <p className="mb-4 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+          演示数据：API、通知与错误上报测试仅在本机模拟，不代表线上服务状态
+        </p>
         {/* 性能指标总览 */}
         <section className="mb-6">
           <div className="flex items-center justify-between mb-3">
@@ -465,7 +466,7 @@ const SystemStatusPage: React.FC = () => {
               <div className="flex items-center gap-2 rounded-lg bg-amber-50 dark:bg-amber-900/20 px-3 py-2">
                 <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0" />
                 <span className="text-xs text-amber-600 dark:text-amber-400">
-                  API 层未配置（未设置环境变量 VITE_API_BASE_URL），点击测试请求将提示未配置
+                  API 层未显式配置（未设置 VITE_API_BASE_URL），测试请求将使用当前站点地址（window.location.origin）
                 </span>
               </div>
             )}

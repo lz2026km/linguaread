@@ -237,8 +237,10 @@ const LiveTutorPage: React.FC = () => {
         }
       });
       setBookedTutors(map);
-    } catch {
+    } catch (error) {
+      console.error('[LiveTutor] Could not load bookings:', error);
       setBookedTutors({});
+      setToast('预约记录读取失败，请稍后刷新重试');
     }
   }, []);
 
@@ -267,8 +269,9 @@ const LiveTutorPage: React.FC = () => {
     if (existingBookingId) {
       try {
         cancelBooking(existingBookingId);
-      } catch {
-        // 服务不可用时仅更新本地状态
+      } catch (error) {
+        console.error('[LiveTutor] Could not cancel booking:', error);
+        setToast('取消预约服务不可用，仅更新了本地显示，请稍后重试');
       }
       setBookedTutors(prev => {
         const next = { ...prev };
@@ -287,11 +290,11 @@ const LiveTutorPage: React.FC = () => {
         setToast(`预约成功！${booking.date} ${booking.startTime}-${booking.endTime}`);
         return;
       }
-    } catch {
-      // 服务不可用时回退到本地预约状态
+    } catch (error) {
+      console.error('[LiveTutor] Booking service unavailable:', error);
     }
     setBookedTutors(prev => ({ ...prev, [tutor.id]: 'local-only' }));
-    setToast('预约成功！');
+    setToast('预约服务暂不可用，仅记录了本地预约状态，请稍后重试');
   };
 
   const onlineBadge = (online: boolean) =>
@@ -336,7 +339,7 @@ const LiveTutorPage: React.FC = () => {
         {/* 筛选标签 */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-5 scrollbar-hide">
           {FILTERS.map(item => (
-            <Button
+            <Button variant="outline"
               key={item}
               onClick={() => setFilter(item)}
               className={`px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors ${
@@ -412,7 +415,7 @@ const LiveTutorPage: React.FC = () => {
                 ))}
               </div>
 
-              <Button
+              <Button variant="ghost"
                 onClick={e => {
                   e.stopPropagation();
                   handleBook(tutor);
@@ -478,7 +481,7 @@ const LiveTutorPage: React.FC = () => {
                   </span>
                 </div>
               </div>
-              <Button
+              <Button variant="ghost"
                 onClick={() => setSelectedTutor(null)}
                 aria-label="关闭"
                 className="p-1.5 rounded-full text-text-muted hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-700"
@@ -547,7 +550,7 @@ const LiveTutorPage: React.FC = () => {
                 <p className="text-lg font-bold text-orange-500">¥{selectedTutor.price}</p>
                 <p className="text-2xs text-text-muted">/小时</p>
               </div>
-              <Button
+              <Button variant="ghost"
                 onClick={() => handleBook(selectedTutor)}
                 className={`flex-1 py-3 rounded-control text-sm font-semibold transition-colors ${
                   bookedTutors[selectedTutor.id]

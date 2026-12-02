@@ -9,6 +9,7 @@ import PageHeader from '../components/ui/PageHeader';
 import VoiceSelector from '../components/VoiceSelector';
 import HighContrastToggle from '../components/a11y/HighContrastToggle';
 import ScreenReaderToggle from '../components/settings/ScreenReaderToggle';
+import SettingsPanelsBridge from '../components/settings/SettingsPanelsBridge';
 import { initFeatureFlags, getAllFeatureFlags, setFeatureFlagOverride, isFeatureEnabled } from '../services/featureFlags/featureFlags';
 import { initExperiments, getAllAssignments } from '../services/experiments/abTesting';
 import { announce } from '../services/a11y/screenReader';
@@ -17,6 +18,19 @@ import { useToast } from '../components/ui/useToast';
 
 // 版本历史数据
 const versionHistory = [
+  {
+    version: '7.1.25',
+    date: '2026-09-16',
+    changes: [
+      '安全加固：API密钥移出客户端、XSS防护、PDF导出转义、URL协议校验',
+      '性能优化：首屏chunk拆分、语料懒加载、列表虚拟化、构建分包',
+      '交互修复：169项静默失败/假功能/深链/表单校验修复',
+      '内容质量：335项模板重写、去重、字段补全、CEFR再平衡、题型多样化',
+      'UI优化：297项隐形文字/裸按钮/对比度/页面壳修复',
+      '功能接线：86簇孤儿组件与100个服务API全部接入',
+      '版本号统一为v7.1.25',
+    ],
+  },
   {
     version: '7.1.24',
     date: '2026-09-15',
@@ -523,14 +537,17 @@ const SettingsPage: React.FC = () => {
     try {
       initFeatureFlags({ flags: {} });
       setFlags(getAllFeatureFlags());
-    } catch {
+    } catch (error) {
+      console.error('[Settings] Feature flag service unavailable:', error);
       setFlags({});
+      toast({ description: t('settings.flagsUnavailable', '功能开关服务不可用，正在显示默认配置'), variant: 'warning' });
     }
 
     try {
       initExperiments([], 'local');
       setAssignments(getAllAssignments());
-    } catch {
+    } catch (error) {
+      console.error('[Settings] Experiment service unavailable:', error);
       setAssignments([]);
       toast({ description: t('settings.experimentsUnavailable', 'Experiment service unavailable — showing default assignments'), variant: 'warning' });
     }
@@ -541,8 +558,12 @@ const SettingsPage: React.FC = () => {
       const next = !isFeatureEnabled(flag);
       setFeatureFlagOverride(flag, next);
       setFlags(getAllFeatureFlags());
-    } catch {
-      // 服务不可用时保持当前状态
+    } catch (error) {
+      console.error('[Settings] Could not override feature flag:', error);
+      toast({
+        description: t('settings.flagOverrideFailed', '功能开关更新失败，已保留原状态'),
+        variant: 'error',
+      });
     }
   };
 
@@ -550,7 +571,8 @@ const SettingsPage: React.FC = () => {
     try {
       announce('屏幕阅读器公告测试：无障碍功能运行正常。');
       setA11yStatus('已发送屏幕阅读器公告测试，请留意语音播报');
-    } catch {
+    } catch (error) {
+      console.error('[Settings] Screen reader announcement failed:', error);
       setA11yStatus('屏幕阅读器公告服务不可用');
     }
   };
@@ -558,6 +580,8 @@ const SettingsPage: React.FC = () => {
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header showBack title={t('settings.pageTitle', '设置')} />
+
+      <SettingsPanelsBridge />
 
       <PageContainer width="default">
         <PageHeader
@@ -567,7 +591,7 @@ const SettingsPage: React.FC = () => {
         />
         {/* 设置中心入口 */}
         <section className="mb-6">
-          <div className={`rounded-2xl shadow-sm border overflow-hidden ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-2xl shadow-sm border overflow-hidden ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
             <div className={`px-4 sm:px-6 pt-4 pb-2`}>
               <h3 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>设置中心</h3>
             </div>
@@ -587,14 +611,14 @@ const SettingsPage: React.FC = () => {
                   <Link
                     key={item.to}
                     to={item.to}
-                    className={`flex items-center gap-3 p-4 transition-colors ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-white hover:bg-indigo-50'}`}
+                    className={`flex items-center gap-3 p-4 transition-colors ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-surface hover:bg-indigo-50'}`}
                   >
                     <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${darkMode ? 'bg-indigo-900/60 text-indigo-400' : 'bg-indigo-50 text-indigo-600'}`}>
                       <Icon className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
                       <p className={`text-sm font-medium truncate ${darkMode ? 'text-gray-100' : 'text-gray-800'}`}>{item.label}</p>
-                      <p className={`text-xs truncate ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>{item.desc}</p>
+                      <p className={`text-xs truncate ${darkMode ? 'text-gray-500' : 'text-gray-600 dark:text-gray-300'}`}>{item.desc}</p>
                     </div>
                   </Link>
                 );
@@ -610,7 +634,7 @@ const SettingsPage: React.FC = () => {
 
         {/* 夜晚阅读模式 */}
         <section className="mb-6">
-          <div className={`rounded-2xl p-4 sm:p-6 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-2xl p-4 sm:p-6 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center">
                 {darkMode ? (
@@ -620,7 +644,7 @@ const SettingsPage: React.FC = () => {
                 )}
                 <h3 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>夜晚阅读模式</h3>
               </div>
-              <Button
+              <Button variant="ghost"
                 onClick={toggleDarkMode}
                 role="switch"
                 aria-checked={darkMode}
@@ -630,13 +654,13 @@ const SettingsPage: React.FC = () => {
                 }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform ${
                     darkMode ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
               </Button>
             </div>
-            <p className={`text-sm mt-2 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            <p className={`text-sm mt-2 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
               开启后在阅读时可获得更舒适的夜间阅读体验
             </p>
           </div>
@@ -644,8 +668,8 @@ const SettingsPage: React.FC = () => {
 
         {/* 高级设置 */}
         <section className="mb-6">
-          <div className={`rounded-2xl shadow-sm border overflow-hidden ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
-            <Button
+          <div className={`rounded-2xl shadow-sm border overflow-hidden ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
+            <Button variant="ghost"
               onClick={() => setShowAdvanced((prev) => !prev)}
               aria-expanded={showAdvanced}
               className="w-full flex items-center justify-between p-4 sm:p-6"
@@ -655,9 +679,9 @@ const SettingsPage: React.FC = () => {
                 <h3 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>高级设置</h3>
               </div>
               {showAdvanced ? (
-                <ChevronUp className={`w-5 h-5 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`} />
+                <ChevronUp className={`w-5 h-5 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`} />
               ) : (
-                <ChevronDown className={`w-5 h-5 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`} />
+                <ChevronDown className={`w-5 h-5 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`} />
               )}
             </Button>
 
@@ -665,9 +689,9 @@ const SettingsPage: React.FC = () => {
               <div className={`px-4 sm:px-6 pb-4 sm:pb-6 border-t ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
                 {/* 功能开关 */}
                 <div className="pt-4">
-                  <h4 className={`text-sm font-semibold mb-3 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>功能开关</h4>
+                  <h4 className={`text-sm font-semibold mb-3 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-700'}`}>功能开关</h4>
                   {Object.keys(flags).length === 0 ? (
-                    <p className={`text-sm py-3 text-center rounded-xl ${darkMode ? 'text-gray-400 bg-gray-700/50' : 'text-gray-500 bg-gray-50'}`}>
+                    <p className={`text-sm py-3 text-center rounded-xl ${darkMode ? 'text-gray-600 dark:text-gray-300 bg-gray-700/50' : 'text-gray-500 bg-gray-50'}`}>
                       暂无可用功能开关
                     </p>
                   ) : (
@@ -683,16 +707,16 @@ const SettingsPage: React.FC = () => {
                             >
                               <div className="min-w-0 pr-3">
                                 <p className={`text-sm font-medium truncate ${darkMode ? 'text-white' : 'text-gray-800'}`}>{name}</p>
-                                <p className={`text-xs truncate ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>当前值：{String(value)}</p>
+                                <p className={`text-xs truncate ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>当前值：{String(value)}</p>
                               </div>
-                              <Button
+                              <Button variant="ghost"
                                 onClick={() => handleFlagToggle(name)}
                                 role="switch"
                                 aria-checked={enabled}
                                 aria-label={`功能开关 ${name}`}
                                 className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${enabled ? 'bg-indigo-600' : darkMode ? 'bg-gray-600' : 'bg-gray-300'}`}
                               >
-                                <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${enabled ? 'translate-x-6' : 'translate-x-1'}`} />
+                                <span className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform ${enabled ? 'translate-x-6' : 'translate-x-1'}`} />
                               </Button>
                             </div>
                           );
@@ -703,9 +727,9 @@ const SettingsPage: React.FC = () => {
 
                 {/* 实验分组 */}
                 <div className="pt-5">
-                  <h4 className={`text-sm font-semibold mb-3 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>实验分组</h4>
+                  <h4 className={`text-sm font-semibold mb-3 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-700'}`}>实验分组</h4>
                   {assignments.length === 0 ? (
-                    <p className={`text-sm py-3 text-center rounded-xl ${darkMode ? 'text-gray-400 bg-gray-700/50' : 'text-gray-500 bg-gray-50'}`}>
+                    <p className={`text-sm py-3 text-center rounded-xl ${darkMode ? 'text-gray-600 dark:text-gray-300 bg-gray-700/50' : 'text-gray-500 bg-gray-50'}`}>
                       暂无实验分组数据
                     </p>
                   ) : (
@@ -719,7 +743,7 @@ const SettingsPage: React.FC = () => {
                             <p className={`text-sm font-medium truncate ${darkMode ? 'text-white' : 'text-gray-800'}`}>{item.experimentId}</p>
                             <span className="text-xs text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full shrink-0">{item.variantId}</span>
                           </div>
-                          <p className={`text-xs mt-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                          <p className={`text-xs mt-1 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
                             分配时间：{new Date(item.assignedAt).toLocaleString()}
                           </p>
                         </div>
@@ -734,12 +758,12 @@ const SettingsPage: React.FC = () => {
 
         {/* 无障碍 */}
         <section className="mb-6">
-          <div className={`rounded-2xl p-4 sm:p-6 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-2xl p-4 sm:p-6 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
             <div className="flex items-center">
               <Accessibility className={`w-5 h-5 mr-2 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
               <h3 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>无障碍</h3>
             </div>
-            <p className={`text-sm mt-2 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            <p className={`text-sm mt-2 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
               为屏幕阅读器用户提供语音公告支持，可开启高对比度模式提升可读性
             </p>
 
@@ -751,7 +775,7 @@ const SettingsPage: React.FC = () => {
 
               <ScreenReaderToggle />
 
-              <Button
+              <Button variant="ghost"
                 onClick={handleAnnounceTest}
                 className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2.5 transition-colors"
               >
@@ -760,7 +784,7 @@ const SettingsPage: React.FC = () => {
               </Button>
 
               {a11yStatus && (
-                <p role="status" className={`text-sm text-center ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                <p role="status" className={`text-sm text-center ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
                   {a11yStatus}
                 </p>
               )}
@@ -770,25 +794,25 @@ const SettingsPage: React.FC = () => {
 
         {/* 应用信息 */}
         <section className="mt-8">
-          <div className={`rounded-2xl p-6 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-2xl p-6 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
             <h3 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-800'} mb-4`}>关于应用</h3>
             <div className="space-y-3">
               <div
                 className={`flex justify-between items-center cursor-pointer hover:bg-gray-50 -mx-2 px-2 py-1 rounded-lg ${darkMode ? 'hover:bg-gray-700' : ''}`}
                 onClick={() => setShowVersionHistory(true)}
               >
-                <span className={darkMode ? 'text-gray-400' : 'text-gray-600'}>版本</span>
+                <span className={darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'}>版本</span>
                 <div className="flex items-center gap-2">
                   <span className={darkMode ? 'text-white font-medium' : 'text-gray-800 font-medium'}>{versionHistory[0].version}</span>
                   <span className="text-xs text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">查看历史</span>
                 </div>
               </div>
               <div className="flex justify-between items-center">
-                <span className={darkMode ? 'text-gray-400' : 'text-gray-600'}>功能</span>
+                <span className={darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'}>功能</span>
                 <span className={`${darkMode ? 'text-white' : 'text-gray-800'} font-medium text-right`}>双语阅读 + 单词测试 + 官方课程</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className={darkMode ? 'text-gray-400' : 'text-gray-600'}>软件所有人</span>
+                <span className={darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'}>软件所有人</span>
                 <span className={darkMode ? 'text-white font-medium' : 'text-gray-800 font-medium'}>LZ</span>
               </div>
             </div>
@@ -801,7 +825,7 @@ const SettingsPage: React.FC = () => {
             <h4 className={`font-medium mb-2 flex items-center gap-1.5 ${darkMode ? 'text-white' : 'text-amber-800'}`}>
               <Lightbulb className="w-4 h-4" />{t('settings.tips', '使用提示')}
             </h4>
-            <ul className={`text-sm space-y-1 ${darkMode ? 'text-gray-400' : 'text-amber-700'}`}>
+            <ul className={`text-sm space-y-1 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-amber-700'}`}>
               <li>• 点击单词可查看音标和释义</li>
               <li>• 点击喇叭图标可朗读文章</li>
               <li>• 单词测试时可设置自动播放读音</li>
@@ -814,7 +838,7 @@ const SettingsPage: React.FC = () => {
       {/* 版本历史弹窗 */}
       {showVersionHistory && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className={`rounded-2xl w-full max-w-md max-h-[80vh] overflow-hidden ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
+          <div className={`rounded-2xl w-full max-w-md max-h-[80vh] overflow-hidden ${darkMode ? 'bg-gray-800' : 'bg-surface'}`}>
             <div className="flex items-center justify-between p-4 border-b border-gray-700">
               <h3 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>版本历史</h3>
               <Button
@@ -833,9 +857,9 @@ const SettingsPage: React.FC = () => {
                   <div key={index} className={`p-4 rounded-xl border ${darkMode ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200'}`}>
                     <div className="flex justify-between items-center mb-2">
                       <h4 className={`font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>v{item.version}</h4>
-                      <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{item.date}</span>
+                      <span className={`text-xs ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>{item.date}</span>
                     </div>
-                    <ul className={`text-sm space-y-1 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <ul className={`text-sm space-y-1 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'}`}>
                       {item.changes.map((change, cIndex) => (
                         <li key={cIndex}>• {change}</li>
                       ))}

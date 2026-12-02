@@ -84,7 +84,9 @@ const ContinueReadingStrip: React.FC<ContinueReadingStripProps> = ({
                 <Clock className="w-3 h-3" />
                 {formatTimeAgo(item.lastReadAt)}
               </span>
-              <Button variant="ghost" className="flex items-center gap-1 px-2 py-0.5 text-2xs font-medium text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20 rounded-full group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/40 transition-colors">
+              <Button variant="ghost"
+                onClick={(e) => { e.stopPropagation(); navigate(`/articles/${item.articleId}`); }}
+                className="flex items-center gap-1 px-2 py-0.5 text-2xs font-medium text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20 rounded-full group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/40 transition-colors">
                 <Play className="w-2.5 h-2.5" />
                 Continue
               </Button>

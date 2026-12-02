@@ -210,5 +210,10 @@ export function lazyImport<T>(
   return lazy;
 }
 
-/** Shared unbiased shuffle lives in `./shuffle` (crypto-based Fisher-Yates). */
+/**
+ * Corrected (unbiased) shuffle: crypto-based Fisher-Yates from `./shuffle`.
+ * Use this everywhere instead of `arr.sort(() => Math.random() - 0.5)`, whose
+ * comparator is inconsistent and therefore biases the resulting order.
+ * Re-exported here so existing consumers of `dedupe.ts` can adopt it.
+ */
 export { shuffleArray } from './shuffle';

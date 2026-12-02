@@ -1,5 +1,5 @@
 import Button from '../../components/ui/Button';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Plug } from 'lucide-react';
@@ -74,6 +74,10 @@ const availableApps: ConnectedApp[] = [
   },
 ];
 
+// The available integrations are only local placeholders: the bundled OAuth
+// service returns fixture profiles, not real third-party authorizations.
+let appsLoadFailed = false;
+
 function loadApps(): ConnectedApp[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -86,8 +90,9 @@ function loadApps(): ConnectedApp[] {
         });
       }
     }
-  } catch {
-    // Fall back to the default app list if the stored data is corrupt.
+  } catch (error) {
+    console.error('[ConnectedApps] Corrupt saved app list, using defaults:', error);
+    appsLoadFailed = true;
   }
   return availableApps;
 }
@@ -98,6 +103,17 @@ export default function ConnectedAppsPage() {
   const [apps, setApps] = useState<ConnectedApp[]>(loadApps);
   const [syncingId, setSyncingId] = useState<string | null>(null);
 
+  // Surface corrupt saved data after mount instead of silently resetting.
+  useEffect(() => {
+    if (appsLoadFailed) {
+      appsLoadFailed = false;
+      toast({
+        description: t('settings.apps.loadError', '已保存的连接应用数据损坏，已恢复默认列表'),
+        variant: 'warning',
+      });
+    }
+  }, [toast, t]);
+
   const saveApps = (next: ConnectedApp[]) => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next.map(({ id, connected, lastSync }) => ({ id, connected, lastSync }))));
@@ -106,7 +122,14 @@ export default function ConnectedAppsPage() {
     }
   };
 
-  const toggleConnection = (appId: string) => {
+  const toggleConnection = (appId: string, appName: string) => {
+    // No real OAuth grant is performed here: the toggle only persists a local
+    // preference, so say so rather than implying a live integration.
+    toast({
+      title: t('settings.apps.demoTitle', '演示连接'),
+      description: t('settings.apps.demoDesc', '{{name}} 尚未接入真实授权，操作仅保存在本地。', { name: appName }),
+      variant: 'info',
+    });
     setApps((prev) => {
       const next = prev.map((app) => (
         app.id === appId
@@ -137,7 +160,7 @@ export default function ConnectedAppsPage() {
         saveApps(next);
         return next;
       });
-      toast({ description: t('settings.apps.syncSuccess', '{{name}} synced successfully', { name: appName }), variant: 'success' });
+      toast({ description: t('settings.apps.syncSuccess', '{{name}}：本地同步队列已完成（演示连接，未连接真实服务）', { name: appName }), variant: 'success' });
     } catch (error) {
       toast({
         description: error instanceof Error ? error.message : t('settings.apps.syncFailed', 'Sync failed. Please retry.'),
@@ -175,6 +198,9 @@ export default function ConnectedAppsPage() {
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <h3 className="font-medium text-gray-800 dark:text-white">{app.name}</h3>
+                  <span className="px-1.5 py-0.5 bg-amber-50 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 rounded text-[10px]">
+                    {t('settings.apps.demoBadge', '演示')}
+                  </span>
                   {app.connected && (
                     <span className="px-2 py-0.5 bg-emerald-50 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400 rounded text-[10px]">
                       Connected
@@ -182,25 +208,25 @@ export default function ConnectedAppsPage() {
                   )}
                 </div>
 
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">{app.description}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-300 mb-2">{app.description}</p>
 
                 <div className="flex flex-wrap gap-1 mb-3">
                   {app.permissions.map(perm => (
-                    <span key={perm} className="px-2 py-0.5 bg-gray-50 dark:bg-gray-800/50 rounded text-[10px] text-gray-500 dark:text-gray-400">
+                    <span key={perm} className="px-2 py-0.5 bg-gray-50 dark:bg-gray-800/50 rounded text-[10px] text-gray-500 dark:text-gray-300">
                       {perm}
                     </span>
                   ))}
                 </div>
 
                 {app.connected && app.lastSync && (
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-2">
+                  <p className="text-[10px] text-gray-500 dark:text-gray-300 mb-2">
                     Last synced: {new Date(app.lastSync).toLocaleDateString()}
                   </p>
                 )}
 
                 <div className="flex gap-2">
-                  <Button
-                    onClick={() => toggleConnection(app.id)}
+                  <Button variant="ghost"
+                    onClick={() => toggleConnection(app.id, app.name)}
                     className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                       app.connected
                         ? 'bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-600/20 dark:text-red-400 dark:hover:bg-red-600/30'
@@ -214,14 +240,14 @@ export default function ConnectedAppsPage() {
                   </Button>
 
                   {app.connected && (
-                    <Button
+                    <Button variant="ghost"
                       onClick={() => void handleSync(app.id, app.name)}
                       disabled={syncingId === app.id}
                       className="px-4 py-1.5 bg-gray-50 dark:bg-gray-800/50 text-gray-800 dark:text-white rounded-lg text-xs hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
                     >
                       {syncingId === app.id
                         ? t('settings.connectedApps.syncing', 'Syncing...')
-                        : t('settings.connectedApps.sync', 'Sync Now')}
+                        : t('settings.connectedApps.sync', '同步本地队列（演示）')}
                     </Button>
                   )}
                 </div>
@@ -232,7 +258,7 @@ export default function ConnectedAppsPage() {
 
         {/* Info */}
         <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700">
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-gray-500 dark:text-gray-300">
             {t('settings.connectedApps.info', 'Connected apps can only access the permissions you explicitly grant. You can disconnect any app at any time.')}
           </p>
         </div>

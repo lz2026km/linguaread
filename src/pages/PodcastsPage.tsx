@@ -1,5 +1,6 @@
+import EmptyState from '../components/ui/EmptyState';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Headphones, Play, Pause, Clock, X, HardDrive, CheckCircle2 } from 'lucide-react';
+import { Headphones, Play, Pause, Clock, X, HardDrive, CheckCircle2 , Inbox} from 'lucide-react';
 import Header from '../components/Header';
 import { getAudio, cacheAudio, getCacheSize } from '../services/audio/audioCache';
 import {
@@ -380,11 +381,7 @@ const PodcastsPage: React.FC = () => {
           })}
         </div>
 
-        {filtered.length === 0 && (
-          <div className="text-center py-12 text-text-muted">
-            <p>未找到匹配的节目</p>
-          </div>
-        )}
+        <EmptyState icon={<Inbox />} title="未找到匹配的节目" size="sm" />
       </div>
 
       {/* 内嵌播放器 */}

@@ -5,6 +5,7 @@ import { getAllQuizQuestions } from './quiz/index';
 import { megaQuizQuestions } from './mega-quiz';
 import { megaQuizQuestions2 } from './mega-quiz-2';
 import { withQuizMetadata, QuizQuestionMeta } from './quizExplanations';
+import { shuffleArray } from '../utils/dedupe';
 
 // 小学词汇测试题库
 const elementaryQuestions: QuizQuestion[] = [
@@ -460,7 +461,7 @@ export const getRandomQuestions = (count: number, level: string = 'all'): QuizQu
   let questions = getQuestionsByLevel(level);
 
   // 随机打乱数组
-  questions = [...questions].sort(() => Math.random() - 0.5);
+  questions = shuffleArray(questions);
 
   // 返回指定数量的题目
   return questions.slice(0, Math.min(count, questions.length));

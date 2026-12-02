@@ -198,7 +198,7 @@ export const Select: React.FC<SelectProps> = ({
             <div className="p-4 text-center text-sm text-text-muted">无结果</div>
           ) : (
             filteredOptions.map((option, index) => (
-              <Button variant="primary"
+              <Button variant="ghost"
                 key={option.value}
                 type="button"
                 onClick={() => {

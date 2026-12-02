@@ -1,3 +1,4 @@
+import Button from './Button';
 import React, { useState } from 'react';
 import { Check, Minus, Sparkles } from 'lucide-react';
 
@@ -69,7 +70,7 @@ const PricingTable: React.FC<PricingTableProps> = ({
             className="inline-flex items-center gap-1 rounded-chip surface-raised border border-default p-1 shadow-e1"
           >
             {(['monthly', 'annual'] as const).map((value) => (
-              <button
+              <Button variant="ghost" size="sm"
                 key={value}
                 type="button"
                 aria-pressed={period === value}
@@ -86,7 +87,7 @@ const PricingTable: React.FC<PricingTableProps> = ({
                     −{Math.round(annualDiscount * 100)}%
                   </span>
                 )}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -130,7 +131,7 @@ const PricingTable: React.FC<PricingTableProps> = ({
                   </li>
                 ))}
               </ul>
-              <button
+              <Button variant="outline" size="sm"
                 type="button"
                 onClick={() => onSelect?.(plan)}
                 className={`w-full py-3 rounded-control font-medium transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500 ${
@@ -140,7 +141,7 @@ const PricingTable: React.FC<PricingTableProps> = ({
                 }`}
               >
                 {plan.cta || (locale === 'zh' ? '选择方案' : 'Choose plan')}
-              </button>
+              </Button>
             </div>
           );
         })}

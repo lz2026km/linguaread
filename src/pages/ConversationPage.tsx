@@ -119,7 +119,7 @@ const ConversationPage: React.FC = () => {
                 </div>
               </div>
 
-              <Button onClick={() => setIsStarted(true)} size="lg" fullWidth>
+              <Button variant="ghost" onClick={() => setIsStarted(true)} size="lg" fullWidth>
                 {t('conversation.start', '开始对话')}
               </Button>
             </div>

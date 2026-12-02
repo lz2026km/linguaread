@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
+import StatsWidgets from '../components/analytics/StatsWidgets';
+import ServiceDiagnosticsPanel from '../components/analytics/ServiceDiagnosticsPanel';
+import ExperimentPreviewBridge from '../components/guides/ExperimentPreviewBridge';
 import ChartSkeleton from '../components/skeletons/ChartSkeleton';
 import {
   getTotalCheckInCount,
@@ -123,10 +126,13 @@ const StatsPage: React.FC = () => {
           icon={<BarChart3 className="w-5 h-5" />}
           actions={<span className="rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 px-3 py-1 text-xs font-medium">{t('stats.totalCheckIns', '累计打卡')} {totalCheckIns}</span>}
         />
+        <StatsWidgets />
+        <ServiceDiagnosticsPanel />
+        <ExperimentPreviewBridge />
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 xl:gap-6 items-start">
           <div className="space-y-4">
         {/* 打卡卡片 */}
-        <section className={`rounded-card p-5 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+        <section className={`rounded-card p-5 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-indigo-500" />
@@ -160,7 +166,7 @@ const StatsPage: React.FC = () => {
 
         {/* 统计概览 */}
         <section className="grid grid-cols-2 gap-3">
-          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
               <Clock className="w-4 h-4 text-amber-500" />
               <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>今日学习时长</span>
@@ -170,7 +176,7 @@ const StatsPage: React.FC = () => {
             </p>
           </div>
 
-          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
               <BookOpen className="w-4 h-4 text-green-500" />
               <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>累计阅读</span>
@@ -180,7 +186,7 @@ const StatsPage: React.FC = () => {
             </p>
           </div>
 
-          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
               <TrendingUp className="w-4 h-4 text-indigo-500" />
               <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>最长连续</span>
@@ -190,7 +196,7 @@ const StatsPage: React.FC = () => {
             </p>
           </div>
 
-          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
               <Trophy className="w-4 h-4 text-amber-500" />
               <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>{t('stats.unlocked', '已解锁成就')}</span>
@@ -205,7 +211,7 @@ const StatsPage: React.FC = () => {
 
           {/* 本周热力图 */}
         <div className="space-y-4">
-        <section className={`rounded-card p-5 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+        <section className={`rounded-card p-5 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-indigo-500" />
@@ -270,7 +276,7 @@ const StatsPage: React.FC = () => {
 
         {/* 最近解锁成就 */}
         {recentAchievements.length > 0 && (
-          <section className={`rounded-card p-5 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <section className={`rounded-card p-5 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
             <h2 className={`font-semibold mb-3 flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               <Trophy className="w-5 h-5 text-amber-500" />
               {t('stats.recentUnlocks', '最近解锁')}

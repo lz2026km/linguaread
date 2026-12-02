@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, MessageSquare, Send } from 'lucide-react';
@@ -23,7 +24,7 @@ const categories = [
 ];
 
 const severities = [
-  { id: 'low' as const, label: 'Low', color: 'text-gray-400' },
+  { id: 'low' as const, label: 'Low', color: 'text-gray-600 dark:text-gray-300' },
   { id: 'medium' as const, label: 'Medium', color: 'text-yellow-400' },
   { id: 'high' as const, label: 'High', color: 'text-orange-400' },
   { id: 'critical' as const, label: 'Critical', color: 'text-red-400' },
@@ -82,17 +83,17 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                 <MessageSquare className="w-5 h-5 text-indigo-400" />
                 <h2 className="text-lg font-semibold text-white">Send Feedback</h2>
               </div>
-              <button onClick={handleClose} className="p-1 hover:bg-white/10 rounded-lg transition-colors">
-                <X className="w-5 h-5 text-gray-400" />
-              </button>
+              <Button variant="ghost" size="sm" onClick={handleClose} className="p-1 hover:bg-white/10 rounded-lg transition-colors">
+                <X className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+              </Button>
             </div>
 
             <div className="p-4">
               {step === 'category' && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
-                  <p className="text-sm text-gray-400 mb-4">What type of feedback would you like to share?</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">What type of feedback would you like to share?</p>
                   {categories.map((cat) => (
-                    <button
+                    <Button variant="outline" size="sm"
                       key={cat.id}
                       onClick={() => {
                         setData((prev) => ({ ...prev, category: cat.id }));
@@ -107,42 +108,42 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                       <span className="text-2xl">{cat.icon}</span>
                       <div>
                         <div className="font-medium text-white">{cat.label}</div>
-                        <div className="text-xs text-gray-400">{cat.description}</div>
+                        <div className="text-xs text-gray-600 dark:text-gray-300">{cat.description}</div>
                       </div>
-                    </button>
+                    </Button>
                   ))}
                 </motion.div>
               )}
 
               {step === 'details' && (
                 <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
-                  <button onClick={() => setStep('category')} className="text-sm text-indigo-400 hover:text-indigo-300">
+                  <Button variant="soft" size="sm" onClick={() => setStep('category')} className="text-sm text-indigo-400 hover:text-indigo-300">
                     ← Back
-                  </button>
+                  </Button>
 
                   {data.category === 'bug' && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-1">Severity</label>
+                      <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Severity</label>
                       <div className="flex gap-2">
                         {severities.map((s) => (
-                          <button
+                          <Button variant="outline" size="sm"
                             key={s.id}
                             onClick={() => setData((prev) => ({ ...prev, severity: s.id }))}
                             className={`px-3 py-1.5 text-sm rounded-lg border transition-all ${
                               data.severity === s.id
                                 ? 'border-indigo-500 bg-indigo-500/10 text-white'
-                                : 'border-white/10 text-gray-400 hover:border-white/20'
+                                : 'border-white/10 text-gray-600 dark:text-gray-300 hover:border-white/20'
                             }`}
                           >
                             {s.label}
-                          </button>
+                          </Button>
                         ))}
                       </div>
                     </div>
                   )}
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-1">Title</label>
+                    <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Title</label>
                     <input
                       type="text"
                       value={data.title}
@@ -153,7 +154,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-1">Description</label>
+                    <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Description</label>
                     <textarea
                       value={data.description}
                       onChange={(e) => setData((prev) => ({ ...prev, description: e.target.value }))}
@@ -164,7 +165,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-1">Email (optional)</label>
+                    <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Email (optional)</label>
                     <input
                       type="email"
                       value={data.email}
@@ -174,7 +175,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                     />
                   </div>
 
-                  <button
+                  <Button variant="ghost" size="sm"
                     onClick={handleSubmit}
                     disabled={!data.title.trim() || !data.description.trim() || isSubmitting}
                     className="w-full flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded-xl font-medium transition-colors"
@@ -187,7 +188,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                         Submit Feedback
                       </>
                     )}
-                  </button>
+                  </Button>
                 </motion.div>
               )}
 
@@ -199,7 +200,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                 >
                   <div className="text-5xl mb-4">✅</div>
                   <h3 className="text-lg font-semibold text-white mb-2">Thank you!</h3>
-                  <p className="text-gray-400">Your feedback has been submitted successfully.</p>
+                  <p className="text-gray-600 dark:text-gray-300">Your feedback has been submitted successfully.</p>
                 </motion.div>
               )}
             </div>

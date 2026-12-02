@@ -1,6 +1,5 @@
-import React, { useState, useRef, useCallback } from 'react';
-import { motion } from 'framer-motion';
-import { Mic, MicOff, CheckCircle, XCircle, RotateCcw, Volume2 } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { CheckCircle, XCircle, RotateCcw, Volume2 } from 'lucide-react';
 import { useSpeechSynthesis } from '../../hooks/useSpeechSynthesis';
 import Button from '../ui/Button';
 
@@ -20,8 +19,7 @@ const DictationExercise: React.FC<DictationExerciseProps> = ({
 }) => {
   const [userInput, setUserInput] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [isListening, setIsListening] = useState(false);
-  const { speak, stop, isSpeaking } = useSpeechSynthesis();
+  const { speak, stop } = useSpeechSynthesis();
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const isCorrect = userInput.trim().toLowerCase() === sentence.toLowerCase();
@@ -44,7 +42,6 @@ const DictationExercise: React.FC<DictationExerciseProps> = ({
   };
 
   const bgClass = darkMode ? 'bg-gray-800' : 'bg-white';
-  const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
   const textSecondary = darkMode ? 'text-text-muted' : 'text-text-muted';
 
   return (

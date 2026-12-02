@@ -168,28 +168,16 @@
     --foreground: 210 40% 98%;
     --color-primary: var(--brand-indigo-dark);
   }
-  .dark body,
+  /* Only force the background via the semantic surface token. Text colour is
+     owned by the component's own text-* classes, never overridden here. */
   .dark .bg-white {
-    @apply bg-gray-800 text-gray-100;
+    background-color: var(--surface);
   }
   .dark .bg-gray-50 {
     @apply bg-gray-900 text-gray-100;
   }
   .dark .bg-gray-100 {
     @apply bg-gray-700 text-gray-100;
-  }
-  .dark .text-gray-800 {
-    @apply text-gray-100;
-  }
-  .dark .text-gray-600 {
-    @apply text-gray-300;
-  }
-  /* Raw declarations (not @apply) avoid Tailwind circular-dependency errors. */
-  .dark .text-gray-500 {
-    color: var(--text-secondary);
-  }
-  .dark .text-gray-400 {
-    color: var(--text-muted);
   }
   .dark .border-gray-100 {
     @apply border-gray-700;
@@ -199,12 +187,6 @@
   }
   .dark .shadow-sm {
     @apply shadow-gray-800;
-  }
-  .dark header {
-    @apply bg-gray-800/95 border-gray-700;
-  }
-  .dark nav {
-    @apply bg-gray-800 border-gray-700;
   }
   .dark .card {
     @apply bg-gray-800;

@@ -97,7 +97,10 @@ export function createBooking(
     const existing = getBookings();
     existing.push(booking);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
-  } catch { /* ignore */ }
+  } catch (error) {
+    console.error('[bookingService] Could not persist booking:', error);
+    window.dispatchEvent(new CustomEvent('linguaread-service-error', { detail: { source: 'booking', message: '预约未能保存，请重试' } }));
+  }
 
   return booking;
 }
@@ -106,7 +109,9 @@ export function getBookings(): Booking[] {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved ? JSON.parse(saved) : [];
-  } catch {
+  } catch (error) {
+    console.error('[bookingService] Could not load bookings:', error);
+    window.dispatchEvent(new CustomEvent('linguaread-service-error', { detail: { source: 'booking', message: '预约记录读取失败' } }));
     return [];
   }
 }
@@ -129,7 +134,9 @@ export function cancelBooking(bookingId: string): boolean {
       return true;
     }
     return false;
-  } catch {
+  } catch (error) {
+    console.error('[bookingService] Could not cancel booking:', error);
+    window.dispatchEvent(new CustomEvent('linguaread-service-error', { detail: { source: 'booking', message: '取消预约失败' } }));
     return false;
   }
 }

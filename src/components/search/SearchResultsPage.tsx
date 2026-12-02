@@ -1,3 +1,5 @@
+import { getSearchCategoryIcon } from './categoryIcons';
+import Button from '../ui/Button';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -7,19 +9,24 @@ import { search, type SearchResult, type SearchOptions } from '../../services/se
 import { Level } from '../../types';
 import SearchFilters from './SearchFilters';
 
-const CATEGORY_LABELS: Record<string, { en: string; zh: string; icon: string }> = {
-  article: { en: 'Articles', zh: '文章', icon: '📰' },
-  grammar: { en: 'Grammar', zh: '语法', icon: '📚' },
-  quiz: { en: 'Quiz', zh: '测试', icon: '🧠' },
-  exam: { en: 'Exams', zh: '考试', icon: '📝' },
-  vocabulary: { en: 'Vocabulary', zh: '词汇', icon: '🔤' },
-  idiom: { en: 'Idioms', zh: '习语', icon: '💬' },
-  quote: { en: 'Quotes', zh: '名言', icon: '✨' },
-  course: { en: 'Courses', zh: '课程', icon: '🎓' },
-  listening: { en: 'Listening', zh: '听力', icon: '🎧' },
-  reading: { en: 'Reading', zh: '阅读', icon: '📖' },
-  blog: { en: 'Blog', zh: '博客', icon: '✍️' },
-  tutor: { en: 'Tutors', zh: '导师', icon: '👨‍🏫' },
+const CategoryIcon: React.FC<{ type: string }> = ({ type }) => {
+  const Icon = getSearchCategoryIcon(type);
+  return <Icon className="w-5 h-5 text-indigo-500 dark:text-indigo-300" />;
+};
+
+const CATEGORY_LABELS: Record<string, { en: string; zh: string }> = {
+  article: { en: 'Articles', zh: '文章',  },
+  grammar: { en: 'Grammar', zh: '语法',  },
+  quiz: { en: 'Quiz', zh: '测试',  },
+  exam: { en: 'Exams', zh: '考试',  },
+  vocabulary: { en: 'Vocabulary', zh: '词汇',  },
+  idiom: { en: 'Idioms', zh: '习语',  },
+  quote: { en: 'Quotes', zh: '名言',  },
+  course: { en: 'Courses', zh: '课程',  },
+  listening: { en: 'Listening', zh: '听力',  },
+  reading: { en: 'Reading', zh: '阅读',  },
+  blog: { en: 'Blog', zh: '博客',  },
+  tutor: { en: 'Tutors', zh: '导师',  },
 };
 
 const ITEMS_PER_PAGE = 10;
@@ -114,7 +121,7 @@ const SearchResultsPage: React.FC = () => {
         <form onSubmit={handleSearch} className="mb-6">
           <div className="flex gap-3">
             <div className="flex-1 relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-600 dark:text-gray-300" />
               <input
                 ref={inputRef}
                 type="text"
@@ -124,22 +131,22 @@ const SearchResultsPage: React.FC = () => {
                 className="w-full pl-12 pr-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-lg"
               />
               {query && (
-                <button
+                <Button variant="ghost" size="sm"
                   type="button"
                   onClick={() => { setQuery(''); setResults([]); }}
                   className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full"
                 >
-                  <X className="h-4 w-4 text-gray-400" />
-                </button>
+                  <X className="h-4 w-4 text-gray-600 dark:text-gray-300" />
+                </Button>
               )}
             </div>
-            <button
+            <Button variant="outline" size="sm"
               type="button"
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-colors ${
                 showFilters || hasActiveFilters
                   ? 'bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-900/30 dark:border-indigo-800 dark:text-indigo-300'
-                  : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400'
+                  : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300'
               }`}
             >
               <SlidersHorizontal className="h-5 w-5" />
@@ -147,7 +154,7 @@ const SearchResultsPage: React.FC = () => {
               {hasActiveFilters && (
                 <span className="w-2 h-2 bg-indigo-500 rounded-full" />
               )}
-            </button>
+            </Button>
           </div>
         </form>
 
@@ -174,7 +181,7 @@ const SearchResultsPage: React.FC = () => {
           <div className="flex-1 min-w-0">
             {query.trim() && (
               <div className="flex items-center justify-between mb-4">
-                <p className="text-sm text-gray-500 dark:text-gray-400">
+                <p className="text-sm text-gray-500 dark:text-gray-300">
                   {loading ? (
                     isZh ? '搜索中...' : 'Searching...'
                   ) : (
@@ -185,12 +192,12 @@ const SearchResultsPage: React.FC = () => {
                   )}
                 </p>
                 {hasActiveFilters && (
-                  <button
+                  <Button variant="soft" size="sm"
                     onClick={clearFilters}
                     className="text-sm text-indigo-500 hover:text-indigo-700 dark:text-indigo-400"
                   >
                     {isZh ? '清除筛选' : 'Clear filters'}
-                  </button>
+                  </Button>
                 )}
               </div>
             )}
@@ -203,11 +210,11 @@ const SearchResultsPage: React.FC = () => {
 
             {!loading && query.trim() && results.length === 0 && (
               <div className="text-center py-20">
-                <Search className="h-16 w-16 mx-auto mb-4 text-gray-300 dark:text-gray-600" />
+                <Search className="h-16 w-16 mx-auto mb-4 text-gray-600 dark:text-gray-300 dark:text-gray-600" />
                 <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
                   {isZh ? '未找到结果' : 'No results found'}
                 </h3>
-                <p className="text-gray-500 dark:text-gray-400 max-w-md mx-auto">
+                <p className="text-gray-500 dark:text-gray-300 max-w-md mx-auto">
                   {isZh
                     ? '尝试使用不同的关键词或调整筛选条件'
                     : 'Try different keywords or adjust your filters'
@@ -218,11 +225,11 @@ const SearchResultsPage: React.FC = () => {
 
             {!loading && !query.trim() && (
               <div className="text-center py-20">
-                <Search className="h-16 w-16 mx-auto mb-4 text-gray-300 dark:text-gray-600" />
+                <Search className="h-16 w-16 mx-auto mb-4 text-gray-600 dark:text-gray-300 dark:text-gray-600" />
                 <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
                   {isZh ? '开始搜索' : 'Start searching'}
                 </h3>
-                <p className="text-gray-500 dark:text-gray-400">
+                <p className="text-gray-500 dark:text-gray-300">
                   {isZh
                     ? '输入关键词搜索文章、语法、词汇等内容'
                     : 'Enter keywords to search articles, grammar, vocabulary and more'
@@ -251,25 +258,25 @@ const SearchResultsPage: React.FC = () => {
                     className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                   >
                     <div className="flex items-start gap-4">
-                      <span className="text-2xl mt-1">{CATEGORY_LABELS[result.entry.type]?.icon || '📄'}</span>
+                      <span className="text-2xl mt-1"><CategoryIcon type={result.entry.type} /></span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
                           <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 truncate">
                             {result.entry.title}
                           </h3>
-                          <span className="text-xs px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 rounded-full flex-shrink-0">
+                          <span className="text-xs px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 rounded-full flex-shrink-0">
                             {CATEGORY_LABELS[result.entry.type]?.[isZh ? 'zh' : 'en']}
                           </span>
                         </div>
                         {result.entry.titleZh && result.entry.titleZh !== result.entry.title && (
-                          <p className="text-sm text-gray-500 dark:text-gray-400 mb-2 truncate">
+                          <p className="text-sm text-gray-500 dark:text-gray-300 mb-2 truncate">
                             {result.entry.titleZh}
                           </p>
                         )}
                         <p className="text-gray-600 dark:text-gray-300 text-sm line-clamp-2">
                           {result.entry?.excerpt || result.excerpt}
                         </p>
-                        <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
+                        <div className="flex items-center gap-3 mt-2 text-xs text-gray-600 dark:text-gray-300">
                           {result.entry?.level && result.entry.level !== 'all' && (
                             <span className="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded">
                               {result.entry.level}
@@ -286,18 +293,18 @@ const SearchResultsPage: React.FC = () => {
 
             {totalPages > 1 && (
               <div className="flex items-center justify-center gap-2 mt-8">
-                <button
+                <Button variant="outline" size="sm"
                   onClick={() => setPage(p => Math.max(1, p - 1))}
                   disabled={page === 1}
                   className="px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-gray-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-800"
                 >
                   {isZh ? '上一页' : 'Previous'}
-                </button>
+                </Button>
                 {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                   const pageNum = page <= 3 ? i + 1 : page + i - 2;
                   if (pageNum < 1 || pageNum > totalPages) return null;
                   return (
-                    <button
+                    <Button variant="outline" size="sm"
                       key={pageNum}
                       onClick={() => setPage(pageNum)}
                       className={`w-10 h-10 text-sm rounded-lg ${
@@ -307,16 +314,16 @@ const SearchResultsPage: React.FC = () => {
                       }`}
                     >
                       {pageNum}
-                    </button>
+                    </Button>
                   );
                 })}
-                <button
+                <Button variant="outline" size="sm"
                   onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
                   className="px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-gray-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-800"
                 >
                   {isZh ? '下一页' : 'Next'}
-                </button>
+                </Button>
               </div>
             )}
           </div>

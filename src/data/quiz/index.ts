@@ -6,6 +6,7 @@ import { advancedVocabQuiz } from './advanced-vocabulary';
 import { businessTermQuiz } from './business-terms';
 import { academicTermQuiz } from './academic-terms';
 import { QuizQuestion } from '../../types';
+import { shuffleArray } from '../../utils/dedupe';
 
 export function getAllQuizQuestions(): QuizQuestion[] {
   return [...advancedVocabQuiz, ...businessTermQuiz, ...academicTermQuiz];
@@ -21,7 +22,7 @@ export function getQuizById(id: string): QuizQuestion | undefined {
 
 export function getRandomQuizQuestions(count: number, level?: string): QuizQuestion[] {
   const questions = level ? getQuizByLevel(level) : getAllQuizQuestions();
-  const shuffled = [...questions].sort(() => Math.random() - 0.5);
+  const shuffled = shuffleArray(questions);
   return shuffled.slice(0, count);
 }
 

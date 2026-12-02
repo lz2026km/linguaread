@@ -7,7 +7,12 @@ import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
 import ExamRunnerSkeleton from '../components/skeletons/ExamRunnerSkeleton';
 import { exams, ExamPaper, ExamQuestion } from '../data/exams';
+import { getPracticeExamPapers } from '../data/exams/paperEnhancer';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
+
+// The raw `exams` array contains ~1,160 single-question bundle shells that
+// were folded into grouped practice papers. Show only usable papers.
+const practiceExams = getPracticeExamPapers(exams).filter(paper => paper.questions.length > 0);
 
 type ExamState = 'list' | 'playing' | 'result';
 
@@ -36,12 +41,12 @@ const ExamsPage: React.FC = () => {
   const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([]);
   const [expandedLevels, setExpandedLevels] = useState<string[]>(['elementary', 'junior', 'senior', 'university']);
 
-  // Group exams by level
+  // Group practice papers by level (bundle shells are hidden)
   const groupedExams = {
-    elementary: exams.filter(e => e.level === 'elementary'),
-    junior: exams.filter(e => e.level === 'junior'),
-    senior: exams.filter(e => e.level === 'senior'),
-    university: exams.filter(e => e.level === 'university'),
+    elementary: practiceExams.filter(e => e.level === 'elementary'),
+    junior: practiceExams.filter(e => e.level === 'junior'),
+    senior: practiceExams.filter(e => e.level === 'senior'),
+    university: practiceExams.filter(e => e.level === 'university'),
   };
 
   const levelNames: Record<string, string> = {
@@ -132,7 +137,7 @@ const ExamsPage: React.FC = () => {
             title={t('exams.title', '考试试卷')}
             subtitle={t('exams.subtitle', '按年级练习，巩固所学')}
             icon={<ListChecks />}
-            count={t('exams.count', '共 ' + exams.length + ' 套')}
+            count={t('exams.count', '共 ' + practiceExams.length + ' 套')}
           />
           {isLoading ? (
             <ExamRunnerSkeleton />

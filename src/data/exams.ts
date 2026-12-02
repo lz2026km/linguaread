@@ -6,6 +6,7 @@ import { expandedExams } from './exams/expanded-papers';
 import { megaExamPapers } from './mega-exams';
 import { megaExamPapers2 } from './mega-exams-2';
 import { enhanceExamPapers } from './exams/paperEnhancer';
+import { repairExamPapers } from './exams/examExplanationFix';
 export { megaOrphanExamPapers, MEGA_ORPHAN_EXAMS_VERSION } from './exams/mega-orphans';
 
 export interface ExamQuestion {
@@ -1058,7 +1059,7 @@ rawExams.push(...clozePapers, ...translationPapers, ...writingPapers);
 
 // Content workstream B: keep every original paper (tests rely on them), flag
 // single-question pseudo-papers, and expose grouped real practice papers.
-export const exams = enhanceExamPapers(rawExams);
+export const exams = enhanceExamPapers(repairExamPapers(rawExams));
 export { getPracticeExamPapers } from './exams/paperEnhancer';
 
 // 获取所有级别

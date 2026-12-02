@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, Volume2, RotateCcw, CheckCircle, XCircle, ChevronRight } from 'lucide-react';
+import { Volume2, RotateCcw, CheckCircle, XCircle, ChevronRight } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 import { analyzePronunciation, type PronunciationAnalysis } from '../../services/ai/pronunciationAnalyzer';
 import Button from './Button';
@@ -26,7 +26,6 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
   const [analysis, setAnalysis] = useState<PronunciationAnalysis | null>(null);
   const [showDetails, setShowDetails] = useState(false);
   const [attempts, setAttempts] = useState<Record<string, 'correct' | 'incorrect'>>({});
-  const [isListening, setIsListening] = useState(false);
 
   const currentWord = words[currentIndex];
 

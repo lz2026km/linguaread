@@ -2,6 +2,7 @@ import { expandedBlogPosts } from './expanded-posts';
 import { techBlogPosts } from './tech-deep-dives';
 import { megaBlogPosts } from './mega-posts';
 import { megaBlogPosts2 } from './mega-posts-2';
+import { enhanceBlogPosts } from './blogEnhancer';
 
 export interface BlogPost {
   id: string;
@@ -24,7 +25,9 @@ const expandedBlogPostsRenumbered: BlogPost[] = expandedBlogPosts.map((p) => ({
   id: `blog-${p.id}`,
 }));
 
-export const blogPosts: BlogPost[] = [
+// Source literals are kept intact; the exported list is normalised and
+// enriched by enhanceBlogPost (categories, images, dates, corpus paragraphs).
+const rawBlogPosts: BlogPost[] = [
   {
     id: 'post-1',
     title: '10 Tips for Mastering English Pronunciation',
@@ -290,6 +293,8 @@ export const blogPosts: BlogPost[] = [
   ...megaBlogPosts, // content workstream C: +60 full-length posts
   ...megaBlogPosts2, // content workstream C: +140 long-form posts
 ];
+
+export const blogPosts: BlogPost[] = enhanceBlogPosts(rawBlogPosts);
 
 export function getPostById(id: string): BlogPost | undefined {
   return blogPosts.find(p => p.id === id);

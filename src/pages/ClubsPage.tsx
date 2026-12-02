@@ -1,9 +1,9 @@
+import EmptyState from '../components/ui/EmptyState';
 import React, { useState, useMemo, useEffect } from 'react';
 import Header from '../components/Header';
 import {
   Search,
   Users,
-  ChevronRight,
   Flame,
   CheckCircle,
   BookOpen,
@@ -12,8 +12,7 @@ import {
   Star,
   Target,
   Zap,
-  Play,
-} from 'lucide-react';
+  Play, Inbox} from 'lucide-react';
 import { getClubs as getServiceClubs } from '../services/social/clubService';
 import type { Club as ServiceClub } from '../services/social/clubService';
 import ClubCard from '../components/clubs/ClubCard';
@@ -26,6 +25,9 @@ import { getLeagueTier } from '../components/leagues/leagueUtils';
 import { sanitizeText } from '../services/security/sanitize';
 import Button from '../components/ui/Button';
 import PageContainer from '../components/ui/PageContainer';
+import SocialWidgets from '../components/social/SocialWidgets';
+import PromotionModal from '../components/leagues/PromotionModal';
+import FeedbackModal from '../components/feedback/FeedbackModal';
 
 
 type ClubCategory = '英语角' | '阅读分享' | '考试备考' | '口语练习' | '写作交流';
@@ -294,11 +296,11 @@ const ClubPostInteractions: React.FC<{ postKey: string; baseLikes: number; clubI
   const [version, setVersion] = useState(0);
   const [draft, setDraft] = useState('');
   const comments = useMemo(
-    () => getCommentsByArticle(postKey).slice(0, 5),
+    () => { void version; return getCommentsByArticle(postKey).slice(0, 5); },
     [postKey, version]
   );
   const reactions = useMemo(
-    () => getParagraphReactions(postKey, 0),
+    () => { void version; return getParagraphReactions(postKey, 0); },
     [postKey, version]
   );
   const likeCount = baseLikes + (reactions.find(r => r.emoji === '👍')?.count ?? 0);
@@ -399,18 +401,43 @@ const ClubsPage: React.FC = () => {
   const previewMembers = (id: number) => MEMBER_POOL.slice(id % 3, (id % 3) + 5);
 
   const SelectedIcon = selectedClub?.icon;
+  const [showPromotion, setShowPromotion] = useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="学习俱乐部" />
       <PageContainer width="wide">
+      <div className="pt-20 pb-4 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => setShowPromotion(true)} className="px-3 py-1.5 text-sm rounded-control border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800">
+            League status
+          </button>
+          <button type="button" onClick={() => setShowFeedback(true)} className="px-3 py-1.5 text-sm rounded-control border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800">
+            Feedback
+          </button>
+        </div>
+        <PromotionModal
+          isOpen={showPromotion}
+          onClose={() => setShowPromotion(false)}
+          type="promotion"
+          fromTier="gold"
+          toTier="diamond"
+          rank={3}
+        />
+        <FeedbackModal isOpen={showFeedback} onClose={() => setShowFeedback(false)} />
+        <SocialWidgets articleId="clubs" mode="clubs" />
+      </div>
 
-      <div className="pt-20 pb-8 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
+      <div className="px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
         <div className="flex items-center gap-3 mb-6">
           <Users className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
           <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">学习俱乐部</h1>
           <span className="ml-auto text-sm text-text-muted">{clubs.length} 个俱乐部</span>
         </div>
+        <p className="mb-4 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+          演示数据：俱乐部、成员与活动均为本地示例内容
+        </p>
 
         {/* 搜索框 */}
         <div className="relative mb-4">
@@ -484,11 +511,7 @@ const ClubsPage: React.FC = () => {
           })}
         </div>
 
-        {filtered.length === 0 && (
-          <div className="text-center py-12 text-text-muted">
-            <p>没有找到匹配的俱乐部</p>
-          </div>
-        )}
+        <EmptyState icon={<Inbox />} title="没有找到匹配的俱乐部" size="sm" />
 
         {/* 俱乐部排行榜（由成员学习积分生成） */}
         <div className="mt-8 bg-white dark:bg-gray-800 rounded-card p-5 shadow-e1 border border-gray-100 dark:border-gray-700">
