@@ -24,7 +24,7 @@ const learningMethods: LearningMethod[] = [
     titleEn: 'Reading Original Books',
     description: '通过阅读英文原版书籍来提高词汇量和语感',
     icon: <BookOpen className="w-6 h-6" />,
-    color: 'bg-indigo-500',
+    color: 'bg-amber-500',
     tips: [
       '从简单的儿童读物开始',
       '遇到生词先尝试根据上下文猜意思',
@@ -43,7 +43,7 @@ const learningMethods: LearningMethod[] = [
     titleEn: 'Listening Practice',
     description: '通过听英语音频来提高听力理解能力',
     icon: <Headphones className="w-6 h-6" />,
-    color: 'bg-green-500',
+    color: 'bg-orange-500',
     tips: [
       '先听大意，再听细节',
       '可以选择带字幕的听力材料',
@@ -62,7 +62,7 @@ const learningMethods: LearningMethod[] = [
     titleEn: 'Speaking Practice',
     description: '通过模仿和跟读来提高口语表达',
     icon: <Mic className="w-6 h-6" />,
-    color: 'bg-violet-500',
+    color: 'bg-rose-500',
     tips: [
       '每天跟读5-10分钟',
       '录音对比自己的发音',
@@ -138,7 +138,7 @@ const learningMethods: LearningMethod[] = [
     titleEn: 'Language Exchange',
     description: '与母语者进行语言交换',
     icon: <Users className="w-6 h-6" />,
-    color: 'bg-teal-500',
+    color: 'bg-yellow-600',
     tips: [
       '找固定的语言伙伴',
       '提前准备好话题',
@@ -157,7 +157,7 @@ const learningMethods: LearningMethod[] = [
     titleEn: 'Using Dictionaries',
     description: '正确使用词典来扩展词汇量',
     icon: <Globe className="w-6 h-6" />,
-    color: 'bg-indigo-500',
+    color: 'bg-amber-500',
     tips: [
       '使用英英词典更好',
       '注意单词的多种含义',
@@ -181,19 +181,19 @@ const LearningMethodsPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
+    <div className="min-h-screen bg-gradient-to-b from-amber-50/70 via-orange-50/30 to-white">
       <Header title="英语学习方法" />
 
       <PageContainer width="default">
         <PageHeader title={t('learningMethods.title', '英语学习方法')} subtitle={t('learningMethods.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
 
         {/* 学习方法分类说明 */}
-        <div className="bg-white rounded-xl p-4 mb-4 shadow-sm border border-gray-100">
-          <div className="flex items-center gap-2 text-indigo-600">
+        <div className="bg-white rounded-xl p-4 mb-4 shadow-sm border border-amber-100">
+          <div className="flex items-center gap-2 text-amber-700">
             <GraduationCap className="w-5 h-5" />
             <span className="font-medium">八大英语学习方法</span>
           </div>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-gray-600 mt-1">
             结合多种学习方式，全面提升听说读写能力
           </p>
         </div>
@@ -208,7 +208,8 @@ const LearningMethodsPage: React.FC = () => {
               {/* 标题栏 */}
               <Button
                 onClick={() => toggleExpand(method.id)}
-                className="w-full p-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
+                variant="ghost"
+              className="w-full p-4 flex items-center justify-between hover:bg-amber-50 transition-colors text-left"
               >
                 <div className="flex items-center gap-3">
                   <div className={`w-10 h-10 ${method.color} rounded-lg flex items-center justify-center text-white`}>
@@ -216,13 +217,13 @@ const LearningMethodsPage: React.FC = () => {
                   </div>
                   <div className="text-left">
                     <h3 className="font-semibold text-gray-800">{method.title}</h3>
-                    <p className="text-xs text-gray-500">{method.titleEn}</p>
+                    <p className="text-xs text-gray-600">{method.titleEn}</p>
                   </div>
                 </div>
                 {expandedId === method.id ? (
-                  <ChevronUp className="w-5 h-5 text-gray-400" />
+                  <ChevronUp className="w-5 h-5 text-amber-500" />
                 ) : (
-                  <ChevronDown className="w-5 h-5 text-gray-400" />
+                  <ChevronDown className="w-5 h-5 text-amber-500" />
                 )}
               </Button>
 
@@ -237,7 +238,7 @@ const LearningMethodsPage: React.FC = () => {
                     <ul className="space-y-1">
                       {method.tips.map((tip, index) => (
                         <li key={index} className="text-xs text-gray-600 flex items-start gap-2">
-                          <span className="text-indigo-500">•</span>
+                          <span className="text-amber-600">•</span>
                           {tip}
                         </li>
                       ))}
@@ -251,7 +252,8 @@ const LearningMethodsPage: React.FC = () => {
                       {method.resources.map((resource, index) => (
                         <Button
                           key={index}
-                          className="px-3 py-1.5 bg-gray-100 text-gray-600 text-xs rounded-full hover:bg-gray-200 transition-colors"
+                          variant="soft"
+                          className="px-3 py-1.5 bg-amber-50 text-amber-800 text-xs rounded-full hover:bg-amber-100 transition-colors"
                         >
                           {resource.name}
                         </Button>
@@ -260,7 +262,7 @@ const LearningMethodsPage: React.FC = () => {
                   </div>
 
                   {/* 开始学习按钮 */}
-                  <Button className="w-full mt-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 flex items-center justify-center gap-2">
+                  <Button className="w-full mt-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-sm rounded-lg hover:from-amber-600 hover:to-orange-700 flex items-center justify-center gap-2">
                     <Play className="w-4 h-4" />
                     开始学习
                   </Button>
@@ -271,23 +273,23 @@ const LearningMethodsPage: React.FC = () => {
         </div>
 
         {/* 学习计划建议 */}
-        <div className="mt-6 bg-gradient-to-r from-green-500 to-teal-600 rounded-xl p-4 text-white">
+        <div className="mt-6 bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl p-4 text-white">
           <h3 className="font-semibold mb-3">📅 每日学习计划建议</h3>
           <div className="space-y-2 text-sm">
             <div className="flex items-center gap-2">
-              <span className="w-16 text-xs opacity-75">早晨:</span>
+              <span className="w-16 text-xs text-white opacity-90">早晨:</span>
               <span>听力训练 15分钟 + 单词复习 10分钟</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-16 text-xs opacity-75">上午:</span>
+              <span className="w-16 text-xs text-white opacity-90">上午:</span>
               <span>语法学习 20分钟 + 阅读 15分钟</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-16 text-xs opacity-75">下午:</span>
+              <span className="w-16 text-xs text-white opacity-90">下午:</span>
               <span>口语跟读 10分钟 + 写作练习 15分钟</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-16 text-xs opacity-75">晚上:</span>
+              <span className="w-16 text-xs text-white opacity-90">晚上:</span>
               <span>视频学习 15分钟 + 游戏巩固 10分钟</span>
             </div>
           </div>

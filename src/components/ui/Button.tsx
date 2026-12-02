@@ -1,5 +1,6 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
+import { twMerge } from 'tailwind-merge';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success' | 'soft';
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -52,7 +53,14 @@ const Button: React.FC<ButtonProps> = ({
   return (
     <button
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none ${variantClasses[variant]} ${sizeClasses[size]} ${iconSizeClasses[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={twMerge(
+        'inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none',
+        variantClasses[variant],
+        sizeClasses[size],
+        iconSizeClasses[size],
+        fullWidth ? 'w-full' : '',
+        className
+      )}
       {...rest}
     >
       {loading ? <Loader2 className="animate-spin" /> : icon}
