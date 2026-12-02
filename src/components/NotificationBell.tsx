@@ -43,7 +43,7 @@ export default function NotificationBell() {
           </span>
         )}
       </button>
-      <NotificationsCenter open={open} onClose={() => setOpen(false)} />
+      <NotificationsCenter open={open} onClose={() => setOpen(false)} showBadge={false} />
     </>
   );
 }

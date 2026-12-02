@@ -1335,7 +1335,7 @@ const ArticleReaderPage: React.FC = () => {
       <div className={`fixed top-14 right-0 z-30 w-full border-b px-3 py-2 backdrop-blur-sm ${darkMode ? 'border-gray-700 bg-gray-900/95' : 'border-gray-100 bg-white/95'}`}>
         <div className="flex items-center justify-end gap-2">
           <div className={`hidden items-center gap-1 rounded-full px-2 py-1 sm:flex ${darkMode ? 'bg-gray-700' : 'bg-gray-100'}`}>
-            <Search className="h-4 w-4 text-gray-400" />
+            <Search className="h-4 w-4 text-gray-500" />
             <input
               type="text"
               value={lookupWord}
@@ -1358,7 +1358,7 @@ const ArticleReaderPage: React.FC = () => {
             <button
               key={tool.id}
               onClick={tool.onClick}
-              className={`flex h-11 w-11 items-center justify-center rounded-full transition-all ${tool.active ? 'bg-indigo-500 text-white' : darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-400 hover:bg-gray-200'}`}
+              className={`flex h-11 w-11 items-center justify-center rounded-full transition-all ${tool.active ? 'bg-indigo-500 text-white' : darkMode ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
               title={tool.label}
               aria-label={tool.label}
               aria-pressed={tool.active}
@@ -1369,7 +1369,7 @@ const ArticleReaderPage: React.FC = () => {
           <div className="relative">
             <button
               onClick={() => setShowMoreTools((prev) => !prev)}
-              className={`flex h-11 w-11 items-center justify-center rounded-full transition-all ${showMoreTools ? 'bg-indigo-100 text-indigo-500' : darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-400 hover:bg-gray-200'}`}
+              className={`flex h-11 w-11 items-center justify-center rounded-full transition-all ${showMoreTools ? 'bg-indigo-100 text-indigo-500' : darkMode ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
               title="更多工具"
               aria-label="更多工具"
               aria-expanded={showMoreTools}
@@ -1426,7 +1426,7 @@ const ArticleReaderPage: React.FC = () => {
       </div>
 
       <div
-        id="article-content" className="pt-20 pb-8 px-3 sm:px-4 max-w-3xl mx-auto min-h-screen"
+        id="article-content" className="pt-32 pb-8 px-3 sm:px-4 max-w-3xl mx-auto min-h-screen"
         onMouseUp={handleTextSelection}
         onTouchEnd={handleTextSelection}
       >
