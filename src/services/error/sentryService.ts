@@ -19,7 +19,7 @@ interface SentryBreadCrumb {
   category: string;
   message: string;
   level: 'fatal' | 'error' | 'warning' | 'info' | 'debug';
-  data?: Record<string, any>;
+  data?: Record<string, unknown>;
   timestamp: number;
 }
 
@@ -36,7 +36,7 @@ function generateUUID(): string {
   });
 }
 
-function sendErrorReport(error: SentryError, extra?: Record<string, any>): void {
+function sendErrorReport(error: SentryError, extra?: Record<string, unknown>): void {
   if (!config?.dsn) return;
 
   const payload = {
@@ -101,38 +101,51 @@ function parseStackFrames(stack: string): { filename: string; lineno: number; co
   return frames;
 }
 
+// Named handlers make it possible to detach them during teardown/tests.
+function handleWindowError(event: ErrorEvent): void {
+  sendErrorReport({
+    message: event.message,
+    stack: event.error?.stack,
+    type: event.error?.name,
+    url: event.filename || undefined,
+    lineno: event.lineno,
+    colno: event.colno,
+  });
+}
+
+function handleUnhandledRejection(event: PromiseRejectionEvent): void {
+  const reason = event.reason;
+  sendErrorReport({
+    message: typeof reason === 'string' ? reason : reason?.message || 'Unhandled Promise Rejection',
+    stack: reason?.stack,
+    type: 'UnhandledPromiseRejection',
+  });
+}
+
 export function initSentry(sentryConfig: SentryConfig): void {
   if (initialized || typeof window === 'undefined') return;
 
   config = sentryConfig;
   initialized = true;
 
-  window.addEventListener('error', (event) => {
-    sendErrorReport({
-      message: event.message,
-      stack: event.error?.stack,
-      type: event.error?.name,
-      url: event.filename || undefined,
-      lineno: event.lineno,
-      colno: event.colno,
-    });
-  });
-
-  window.addEventListener('unhandledrejection', (event) => {
-    const reason = event.reason;
-    sendErrorReport({
-      message: typeof reason === 'string' ? reason : reason?.message || 'Unhandled Promise Rejection',
-      stack: reason?.stack,
-      type: 'UnhandledPromiseRejection',
-    });
-  });
+  window.addEventListener('error', handleWindowError);
+  window.addEventListener('unhandledrejection', handleUnhandledRejection);
 
   if (sentryConfig.debug) {
     console.log('[Sentry] Initialized for environment:', sentryConfig.environment);
   }
 }
 
-export function captureException(error: Error, extra?: Record<string, any>): void {
+/** Detach global listeners and reset state (useful for HMR and tests). */
+export function destroySentry(): void {
+  window.removeEventListener('error', handleWindowError);
+  window.removeEventListener('unhandledrejection', handleUnhandledRejection);
+  initialized = false;
+  config = null;
+  breadcrumbs.length = 0;
+}
+
+export function captureException(error: Error, extra?: Record<string, unknown>): void {
   sendErrorReport(
     {
       message: error.message,
@@ -151,7 +164,7 @@ export function addBreadcrumb(
   category: string,
   message: string,
   level: SentryBreadCrumb['level'] = 'info',
-  data?: Record<string, any>
+  data?: Record<string, unknown>
 ): void {
   breadcrumbs.push({
     category,
@@ -174,20 +187,21 @@ export function setTag(key: string, value: string): void {
   addBreadcrumb('tag', `${key}: ${value}`, 'info', { key, value });
 }
 
-export function setContext(key: string, value: Record<string, any>): void {
+export function setContext(key: string, value: Record<string, unknown>): void {
   addBreadcrumb('context', key, 'info', value);
 }
 
-export function withErrorBoundary<T extends (...args: any[]) => any>(
+export function withErrorBoundary<T extends (...args: never[]) => unknown>(
   fn: T,
   onError?: (error: Error) => void
 ): T {
-  return ((...args: any[]) => {
+  return ((...args: never[]) => {
     try {
       return fn(...args);
     } catch (error) {
       captureException(error as Error);
       onError?.(error as Error);
+      return undefined;
     }
   }) as T;
 }
@@ -198,6 +212,7 @@ export function flush(): Promise<void> {
 
 export default {
   initSentry,
+  destroySentry,
   captureException,
   captureMessage,
   addBreadcrumb,

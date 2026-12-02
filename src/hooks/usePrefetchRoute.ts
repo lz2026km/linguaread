@@ -5,7 +5,7 @@
 
 import { useRef, useCallback } from 'react';
 
-type RouteImport = () => Promise<any>;
+type RouteImport = () => Promise<unknown>;
 
 interface UsePrefetchRouteResult {
   onMouseEnter: () => void;

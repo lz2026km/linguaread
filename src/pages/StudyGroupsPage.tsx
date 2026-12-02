@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import Button from '../components/ui/Button';
 import React, { useMemo, useState } from 'react';
 import {
   Plus,
@@ -10,6 +12,9 @@ import {
   Check,
 } from 'lucide-react';
 import Header from '../components/Header';
+import PageHeader from '../components/ui/PageHeader';
+import PageContainer from '../components/ui/PageContainer';
+import EmptyState from '../components/ui/EmptyState';
 
 type GroupCategory = '每日打卡' | '考试互助' | '口语练习' | '阅读共读';
 
@@ -207,6 +212,7 @@ const SAMPLE_GROUPS: StudyGroup[] = [
 ];
 
 const StudyGroupsPage: React.FC = () => {
+  const { t } = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState<'全部' | GroupCategory>('全部');
   const [joinedIds, setJoinedIds] = useState<number[]>([1, 6, 9]);
   const [selectedGroup, setSelectedGroup] = useState<StudyGroup | null>(null);
@@ -261,22 +267,19 @@ const StudyGroupsPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header title="学习小组" />
+      <Header title={t('studyGroups.title', '学习小组')} />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100">学习小组</h1>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">找到同伴，一起坚持下去</p>
-          </div>
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            创建小组
-          </button>
-        </div>
+      <PageContainer width="wide">
+        <PageHeader
+          title={t('studyGroups.title', '学习小组')}
+          subtitle={t('studyGroups.subtitle', '找到同伴，一起坚持下去')}
+          icon={<Users className="w-5 h-5" />}
+          actions={
+            <Button onClick={() => setShowCreateModal(true)} size="sm" icon={<Plus className="w-4 h-4" />}>
+              {t('studyGroups.create', '创建小组')}
+            </Button>
+          }
+        />
 
         <div className="grid grid-cols-3 gap-3 mb-5">
           <div className="bg-white dark:bg-gray-800 rounded-xl p-3 shadow-sm border border-gray-100 dark:border-gray-700">
@@ -304,7 +307,7 @@ const StudyGroupsPage: React.FC = () => {
 
         <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
           {CATEGORY_TABS.map(category => (
-            <button
+            <Button
               key={category}
               onClick={() => setSelectedCategory(category)}
               className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors ${
@@ -314,7 +317,7 @@ const StudyGroupsPage: React.FC = () => {
               }`}
             >
               {category}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -377,7 +380,7 @@ const StudyGroupsPage: React.FC = () => {
                       今日打卡 {group.todayCheckIns}
                     </span>
                   </div>
-                  <button
+                  <Button
                     onClick={event => {
                       event.stopPropagation();
                       toggleJoin(group.id);
@@ -390,7 +393,7 @@ const StudyGroupsPage: React.FC = () => {
                   >
                     {joined ? <Check className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
                     {joined ? '已加入' : '加入'}
-                  </button>
+                  </Button>
                 </div>
               </div>
             );
@@ -398,11 +401,14 @@ const StudyGroupsPage: React.FC = () => {
         </div>
 
         {filteredGroups.length === 0 && (
-          <div className="text-center py-12 text-gray-500 dark:text-gray-400">
-            <p>该分类下还没有小组，快来创建第一个吧</p>
-          </div>
+          <EmptyState
+            icon={<Users className="w-12 h-12" />}
+            title={t('studyGroups.emptyTitle', '该分类下还没有小组')}
+            description={t('studyGroups.emptyDesc', '快来创建第一个小组吧')}
+            action={{ label: t('studyGroups.create', '创建小组'), onClick: () => setShowCreateModal(true) }}
+          />
         )}
-      </div>
+      </PageContainer>
 
       {selectedGroup && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
@@ -412,13 +418,13 @@ const StudyGroupsPage: React.FC = () => {
           />
           <div className="relative w-full sm:max-w-lg max-h-[88vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-t-3xl sm:rounded-3xl shadow-2xl">
             <div className="relative p-5 bg-gradient-to-br from-indigo-500 to-violet-600 sm:rounded-t-3xl">
-              <button
+              <Button
                 onClick={() => setSelectedGroup(null)}
                 aria-label="关闭"
                 className="absolute top-3 right-3 p-1.5 rounded-full bg-black/20 hover:bg-black/30 text-white"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </Button>
               <div className="flex items-center gap-3">
                 <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-3xl flex-shrink-0">
                   {selectedGroup.emoji}
@@ -480,7 +486,7 @@ const StudyGroupsPage: React.FC = () => {
               </div>
 
               {joinedIds.includes(selectedGroup.id) ? (
-                <button
+                <Button
                   onClick={() => {
                     toggleJoin(selectedGroup.id);
                     setSelectedGroup(null);
@@ -489,15 +495,15 @@ const StudyGroupsPage: React.FC = () => {
                 >
                   <LogOut className="w-4 h-4" />
                   退出小组
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button
                   onClick={() => toggleJoin(selectedGroup.id)}
                   className="w-full py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
                 >
                   <UserPlus className="w-4 h-4" />
                   加入小组
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -516,14 +522,14 @@ const StudyGroupsPage: React.FC = () => {
           >
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold text-gray-800 dark:text-gray-100">创建学习小组</h2>
-              <button
+              <Button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
                 aria-label="关闭"
                 className="p-1.5 rounded-full text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-4">
@@ -575,19 +581,19 @@ const StudyGroupsPage: React.FC = () => {
             </div>
 
             <div className="flex gap-3 mt-5">
-              <button
+              <Button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
                 className="flex-1 py-2.5 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
               >
                 取消
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
                 className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors"
               >
                 创建小组
-              </button>
+              </Button>
             </div>
           </form>
         </div>

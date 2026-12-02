@@ -1,24 +1,32 @@
-﻿import React from 'react';
+﻿import React, { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import {
-  Home, BookOpen, GraduationCap, PenTool, BookMarked, Library, Bot, Video,
-  Medal, Download, FileText, Settings, Heart, ChevronLeft, ChevronRight,
-  Trophy, BarChart3, Brain, Book, Mic, Flame, Target, Calendar, Users,
-  MessageCircle, CreditCard, User, HelpCircle, Headphones, Layers,
-  Gamepad2, Lightbulb, RotateCcw, Search, Award, LineChart, Quote,
-  Map, Globe, Sparkles, Info, Play, Film, Image, Gift, Database, Activity, Wrench
+  Activity, BookMarked, BookOpen, BookText, Bot, Brain, Calendar, ChevronDown,
+  ChevronLeft, ChevronRight, Circle, ClipboardCheck, ClipboardList, Coins,
+  Database, Download, FileText, Film, Flame, Gamepad2, Gift, Globe, GraduationCap,
+  Heart, HelpCircle, Home, Image, Info, Languages, Layers, Lightbulb, LineChart,
+  Library, ListChecks, Map, Medal, MessageCircle, MessageSquare, Mic, Moon,
+  Newspaper, PenLine, PenTool, PlayCircle, Puzzle, Quote, RotateCcw, Search,
+  Settings, ShoppingCart, Sparkles, Star, Sun, Target, Trophy, User, Users,
+  Video, Wrench, BarChart3, Award, type LucideIcon,
 } from 'lucide-react';
+import { routes, type RouteConfig } from '../routes/routesConfig';
 import { useApp } from '../context/useApp';
 
 interface NavItem {
   path: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: LucideIcon;
   label: string;
   badge?: number;
 }
 
 interface NavSection {
+  id: string;
   title: string;
+  icon: LucideIcon;
+  path: string;
   items: NavItem[];
 }
 
@@ -27,264 +35,419 @@ interface DesktopSidebarProps {
   onToggle: () => void;
 }
 
+type NavRoute = Pick<RouteConfig, 'path' | 'label' | 'labelZh' | 'icon'>;
+
+/** Icon registry for the icon strings used by routesConfig. */
+const ICON_BY_NAME: Record<string, LucideIcon> = {
+  home: Home,
+  'book-open': BookOpen,
+  book: BookOpen,
+  'book-marked': BookMarked,
+  'graduation-cap': GraduationCap,
+  'pen-tool': PenTool,
+  'clipboard-list': ClipboardList,
+  'file-text': FileText,
+  brain: Brain,
+  heart: Heart,
+  headphones: BookText,
+  mic: Mic,
+  quote: Quote,
+  languages: Languages,
+  lightbulb: Lightbulb,
+  wrench: Wrench,
+  bot: Bot,
+  'message-circle': MessageCircle,
+  'message-square': MessageSquare,
+  video: Video,
+  'play-circle': PlayCircle,
+  target: Target,
+  flame: Flame,
+  layers: Layers,
+  'gamepad-2': Gamepad2,
+  'rotate-ccw': RotateCcw,
+  download: Download,
+  'bar-chart-3': BarChart3,
+  'line-chart': LineChart,
+  medal: Medal,
+  trophy: Trophy,
+  award: Award,
+  calendar: Calendar,
+  film: Film,
+  image: Image,
+  users: Users,
+  user: User,
+  'shopping-cart': ShoppingCart,
+  gift: Gift,
+  'help-circle': HelpCircle,
+  info: Info,
+  globe: Globe,
+  map: Map,
+  database: Database,
+  activity: Activity,
+  search: Search,
+  settings: Settings,
+  library: Library,
+  sparkles: Sparkles,
+  bookmark: BookMarked,
+  network: Puzzle,
+  'file-bar-chart': BarChart3,
+  'clipboard-check': ClipboardCheck,
+  'alert-circle': Info,
+};
+
+/**
+ * Unique icon per path for routes whose icon string is reused (e.g. FileText ×5,
+ * trophy ×3, users ×3). This keeps collapsed-rail items distinguishable.
+ */
+const PATH_ICON_OVERRIDES: Record<string, LucideIcon> = {
+  '/articles': Newspaper,
+  '/reading-comp': BookText,
+  '/stories': BookMarked,
+  '/blog': FileText,
+  '/grammar': GraduationCap,
+  '/writing': PenLine,
+  '/writing-lab': PenLine,
+  '/ai-tutor': Bot,
+  '/live-tutor': Video,
+  '/video-learning': Video,
+  '/test-prep': ClipboardCheck,
+  '/exams': ClipboardCheck,
+  '/daily-challenge': Flame,
+  '/goals': Target,
+  '/analytics': LineChart,
+  '/league': Trophy,
+  '/tournament': Star,
+  '/library': Library,
+  '/books': BookOpen,
+  '/podcasts': MessageCircle,
+  '/clubs': Users,
+  '/study-groups': Users,
+  '/tutors': Users,
+  '/referrals': Gift,
+  '/listening': BookText,
+  '/pronunciation': Mic,
+  '/phrasal-verbs': Languages,
+  '/word-family': Puzzle,
+  '/learning-path': Map,
+  '/shop': ShoppingCart,
+  '/pricing': Coins,
+  '/system-status': Activity,
+  '/new-words': BookMarked,
+  '/review': RotateCcw,
+};
+
+/** Fallback IA if routesConfig is unavailable or has no sidebar-tagged routes. */
+const FALLBACK_ROUTES: NavRoute[] = [
+  { path: '/', label: 'Home', labelZh: '首页', icon: 'home' },
+  { path: '/articles', label: 'Articles', labelZh: '阅读', icon: 'book-open' },
+  { path: '/quiz', label: 'Quiz', labelZh: '测试', icon: 'brain' },
+  { path: '/vocabulary', label: 'Vocabulary', labelZh: '词汇', icon: 'bookmark' },
+  { path: '/settings', label: 'Settings', labelZh: '设置', icon: 'settings' },
+];
+
+interface SectionDefinition {
+  id: string;
+  titleZh: string;
+  titleEn: string;
+  icon: LucideIcon;
+  paths: string[];
+}
+
+/** ~8 curated primary sections; all other sidebar routes fall into "更多". */
+const SECTION_DEFINITIONS: SectionDefinition[] = [
+  {
+    id: 'study',
+    titleZh: '学习',
+    titleEn: 'Learn',
+    icon: BookOpen,
+    paths: ['/', '/articles', '/courses', '/grammar', '/quiz', '/vocabulary', '/listening',
+      '/reading-comp', '/speaking', '/writing', '/pronunciation', '/daily-quote',
+      '/idioms', '/learning-methods', '/reading-tools', '/phrasal-verbs'],
+  },
+  {
+    id: 'ai',
+    titleZh: 'AI 智能',
+    titleEn: 'AI Studio',
+    icon: Sparkles,
+    paths: ['/ai-assistant', '/ai-tutor', '/conversation', '/chat', '/live-tutor', '/live-lesson'],
+  },
+  {
+    id: 'practice',
+    titleZh: '练习与复习',
+    titleEn: 'Practice',
+    icon: ListChecks,
+    paths: ['/daily-quests', '/daily-challenge', '/challenges', '/flashcards', '/goals',
+      '/test-prep', '/exam-papers', '/exams', '/word-game'],
+  },
+  {
+    id: 'progress',
+    titleZh: '进度与分析',
+    titleEn: 'Progress',
+    icon: BarChart3,
+    paths: ['/stats', '/analytics', '/leaderboard', '/league', '/achievements', '/calendar', '/report'],
+  },
+  {
+    id: 'library',
+    titleZh: '内容库',
+    titleEn: 'Library',
+    icon: Library,
+    paths: ['/stories', '/library', '/books', '/video-learning', '/video-library',
+      '/podcasts', '/picture-dictionary', '/word-family', '/blog', '/tutors'],
+  },
+  {
+    id: 'collection',
+    titleZh: '我的收藏',
+    titleEn: 'My Collection',
+    icon: BookMarked,
+    paths: ['/new-words', '/wrong-answers', '/review', '/download'],
+  },
+  {
+    id: 'community',
+    titleZh: '社区',
+    titleEn: 'Community',
+    icon: Users,
+    paths: ['/guestbook', '/search', '/clubs', '/study-groups', '/tournament',
+      '/shop', '/referrals', '/profile'],
+  },
+  {
+    id: 'more',
+    titleZh: '更多',
+    titleEn: 'More',
+    icon: Settings,
+    paths: ['/pricing', '/help', '/about', '/culture', '/learning-path',
+      '/data-management', '/system-status'],
+  },
+];
+
+const iconForRoute = (route: NavRoute): LucideIcon =>
+  PATH_ICON_OVERRIDES[route.path] ?? ICON_BY_NAME[route.icon] ?? Circle;
+
 const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ collapsed, onToggle }) => {
   const location = useLocation();
+  const { t, i18n } = useTranslation();
   const { darkMode, toggleDarkMode, favorites } = useApp();
+  const [expanded, setExpanded] = useState<string[]>(['study']);
+
+  const isZh = (i18n?.language ?? 'zh-CN').startsWith('zh');
+  const translate = (key: string, fallback: string) =>
+    i18n?.isInitialized ? t(key, { defaultValue: fallback }) : fallback;
+
+  const sections = useMemo<NavSection[]>(() => {
+    const sidebarRoutes: NavRoute[] = routes
+      .filter((route) => route.showInSidebar && !route.path.includes(':'))
+      .map(({ path, label, labelZh, icon }) => ({ path, label, labelZh, icon }));
+    const source = sidebarRoutes.length > 0 ? sidebarRoutes : FALLBACK_ROUTES;
+    const claimed = new Set<string>();
+
+    const built = SECTION_DEFINITIONS.map((definition) => {
+      const items: NavItem[] = source
+        .filter((route) => {
+          if (claimed.has(route.path)) return false;
+          const match = definition.paths.some(
+            (prefix) => route.path === prefix || route.path.startsWith(`${prefix}/`)
+          );
+          if (match) claimed.add(route.path);
+          return match;
+        })
+        .map((route) => ({
+          path: route.path,
+          icon: iconForRoute(route),
+          label: isZh ? route.labelZh : route.label,
+          badge: route.path === '/vocabulary' && favorites.length > 0 ? favorites.length : undefined,
+        }));
+
+      return {
+        id: definition.id,
+        title: translate(`sidebar.${definition.id}`, isZh ? definition.titleZh : definition.titleEn),
+        icon: definition.icon,
+        path: items[0]?.path ?? '/',
+        items,
+      };
+    });
+
+    // Any sidebar route not claimed by a curated section goes to "More".
+    const leftovers = source.filter((route) => !claimed.has(route.path));
+    return built.map((section) =>
+      section.id === 'more'
+        ? {
+            ...section,
+            items: [
+              ...section.items,
+              ...leftovers.map((route) => ({
+                path: route.path,
+                icon: iconForRoute(route),
+                label: isZh ? route.labelZh : route.label,
+              })),
+            ],
+          }
+        : section
+    );
+    // Static definitions + locale/favorites are the only inputs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isZh, favorites.length, t]);
 
   const isActive = (path: string): boolean => {
     if (path === '/') return location.pathname === '/';
-    return location.pathname.startsWith(path);
+    return location.pathname === path || location.pathname.startsWith(`${path}/`);
   };
 
-  const navSections: NavSection[] = [
-    {
-      title: '学习',
-      items: [
-        { path: '/', icon: Home, label: '首页' },
-        { path: '/articles', icon: BookOpen, label: '阅读' },
-        { path: '/courses', icon: Library, label: '课程' },
-        { path: '/grammar', icon: GraduationCap, label: '语法' },
-        { path: '/quiz', icon: PenTool, label: '测试' },
-        { path: '/vocabulary', icon: Heart, label: '词汇', badge: favorites.length },
-        { path: '/listening', icon: Headphones, label: '听力' },
-        { path: '/reading-comp', icon: BookOpen, label: '阅读理解' },
-        { path: '/speaking', icon: Mic, label: '口语练习' },
-        { path: '/writing', icon: PenTool, label: '写作助手' },
-        { path: '/pronunciation', icon: Mic, label: '发音实验室' },
-        { path: '/daily-quote', icon: Quote, label: '每日谚语' },
-        { path: '/idioms', icon: Sparkles, label: '习语专题' },
-        { path: '/learning-methods', icon: Lightbulb, label: '学习方法' },
-        { path: '/reading-tools', icon: Wrench, label: '阅读工具' },
-      ],
-    },
-    {
-      title: 'AI 智能',
-      items: [
-        { path: '/ai-assistant', icon: Bot, label: 'AI助手' },
-        { path: '/ai-tutor', icon: GraduationCap, label: 'AI导师' },
-        { path: '/conversation', icon: MessageCircle, label: 'AI对话' },
-        { path: '/chat', icon: MessageCircle, label: '聊天' },
-        { path: '/live-tutor', icon: Video, label: '直播导师' },
-        { path: '/live-lesson', icon: Play, label: '直播课' },
-      ],
-    },
-    {
-      title: '练习与复习',
-      items: [
-        { path: '/daily-quests', icon: Target, label: '每日任务' },
-        { path: '/daily-challenge', icon: Flame, label: '每日挑战' },
-        { path: '/challenges', icon: Flame, label: '挑战' },
-        { path: '/flashcards', icon: Layers, label: '闪卡复习' },
-        { path: '/goals', icon: Target, label: '学习目标' },
-        { path: '/test-prep', icon: FileText, label: '考试准备' },
-        { path: '/exam-papers', icon: FileText, label: '试卷' },
-        { path: '/exams', icon: FileText, label: '在线考试' },
-        { path: '/word-game', icon: Gamepad2, label: '单词游戏' },
-      ],
-    },
-    {
-      title: '学习进度',
-      items: [
-        { path: '/stats', icon: BarChart3, label: '统计' },
-        { path: '/analytics', icon: LineChart, label: '学习分析' },
-        { path: '/leaderboard', icon: Medal, label: '排行榜' },
-        { path: '/league', icon: Trophy, label: '联赛' },
-        { path: '/achievements', icon: Award, label: '成就' },
-        { path: '/calendar', icon: Calendar, label: '学习日历' },
-        { path: '/report', icon: FileText, label: '学习报告' },
-      ],
-    },
-    {
-      title: '内容库',
-      items: [
-        { path: '/stories', icon: BookOpen, label: '故事图书馆' },
-        { path: '/library', icon: Library, label: '资源库' },
-        { path: '/books', icon: Book, label: '书籍' },
-        { path: '/video-learning', icon: Video, label: '视频学习' },
-        { path: '/video-library', icon: Film, label: '视频库' },
-        { path: '/podcasts', icon: Headphones, label: '播客' },
-        { path: '/picture-dictionary', icon: Image, label: '图片词典' },
-        { path: '/word-family', icon: Sparkles, label: '词族学习' },
-        { path: '/blog', icon: FileText, label: '博客' },
-        { path: '/tutors', icon: Users, label: '导师列表' },
-      ],
-    },
-    {
-      title: '我的收藏',
-      items: [
-        { path: '/new-words', icon: BookMarked, label: '生词本' },
-        { path: '/wrong-answers', icon: Brain, label: '错题本' },
-        { path: '/review', icon: RotateCcw, label: '复习中心' },
-        { path: '/download', icon: Download, label: '下载' },
-      ],
-    },
-    {
-      title: '社区与其他',
-      items: [
-        { path: '/guestbook', icon: MessageCircle, label: '留言板' },
-        { path: '/search', icon: Search, label: '搜索' },
-        { path: '/clubs', icon: Users, label: '学习俱乐部' },
-        { path: '/study-groups', icon: Users, label: '学习小组' },
-        { path: '/tournament', icon: Trophy, label: '锦标赛' },
-        { path: '/shop', icon: Gift, label: '积分商城' },
-        { path: '/referrals', icon: Gift, label: '邀请好友' },
-        { path: '/profile', icon: User, label: '个人资料' },
-        { path: '/pricing', icon: CreditCard, label: '价格方案' },
-        { path: '/help', icon: HelpCircle, label: '帮助中心' },
-        { path: '/about', icon: Info, label: '关于我们' },
-        { path: '/culture', icon: Globe, label: '文化探索' },
-        { path: '/learning-path', icon: Map, label: '学习路径' },
-        { path: '/data-management', icon: Database, label: '数据管理' },
-        { path: '/system-status', icon: Activity, label: '系统状态' },
-      ],
-    },
-  ];
+  const sectionActive = (section: NavSection) => section.items.some((item) => isActive(item.path));
+
+  const toggleSection = (id: string) => {
+    setExpanded((prev) =>
+      prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id]
+    );
+  };
 
   return (
-    <>
-      {/* Desktop Sidebar - hidden on mobile, visible on lg+ */}
-      <aside
-        className={`hidden lg:flex flex-col fixed left-0 top-0 h-full z-50 transition-all duration-300 ${
-          collapsed ? 'w-16' : 'w-56'
-        } ${
-          darkMode
-            ? 'bg-gray-900 border-r border-gray-700'
-            : 'bg-white border-r border-gray-200'
-        }`}
-      >
-        {/* Logo */}
-        <div className={`h-14 flex items-center justify-between px-3 border-b ${
-          darkMode ? 'border-gray-700' : 'border-gray-100'
-        }`}>
-          {!collapsed && (
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-lg flex items-center justify-center">
-                <BookOpen className="w-4 h-4 text-white" />
-              </div>
-              <span className={`font-bold text-base ${darkMode ? 'text-white' : 'text-gray-800'}`}>
-                老刘爱英语
-              </span>
+    <aside
+      className={`hidden lg:flex flex-col fixed left-0 top-0 h-full z-fixed transition-[width] duration-base ease-out w-[var(--sidebar-w)] surface border-r border-default`}
+    >
+      <div className="h-14 flex items-center justify-between px-3 border-b border-subtle flex-shrink-0">
+        {!collapsed && (
+          <div className="flex items-center space-x-2 min-w-0">
+            <div className="w-8 h-8 flex-shrink-0 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-control flex items-center justify-center shadow-e1">
+              <BookOpen className="w-4 h-4 text-white" />
             </div>
-          )}
-          <button
-            onClick={onToggle}
-            aria-label={collapsed ? '展开侧边栏' : '收起侧边栏'}
-            className={`p-1.5 rounded-lg transition-colors ${
-              darkMode
-                ? 'hover:bg-gray-700 text-gray-400'
-                : 'hover:bg-gray-100 text-gray-500'
-            }`}
-          >
-            {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-          </button>
-        </div>
+            <span className="font-bold text-base truncate text-text-primary">老刘爱英语</span>
+          </div>
+        )}
+        <button
+          onClick={onToggle}
+          aria-label={collapsed ? translate('sidebar.expand', '展开侧边栏') : translate('sidebar.collapse', '收起侧边栏')}
+          className="p-1.5 rounded-control text-muted hover:bg-surface-raised hover:text-text-primary transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500 flex-shrink-0"
+        >
+          {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+        </button>
+      </div>
 
-        {/* Nav Items */}
-        <nav className="flex-1 overflow-y-auto py-3 px-2">
-          {navSections.map((section) => (
-            <div key={section.title} className="mb-2">
-              {!collapsed && (
-                <p className={`px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider ${
-                  darkMode ? 'text-gray-500' : 'text-gray-400'
-                }`}>
-                  {section.title}
-                </p>
-              )}
-              {collapsed && (
-                <div className={`mx-2 my-2 border-t ${darkMode ? 'border-gray-700' : 'border-gray-100'}`} />
-              )}
-              {section.items.map((item) => {
-                const Icon = item.icon;
-                const active = isActive(item.path);
+      <nav aria-label={translate('nav.navigation', '导航')} className="flex-1 overflow-y-auto py-3 px-2 scrollbar-hide">
+        {sections.map((section) => {
+          const SectionIcon = section.icon;
+          const activeSection = sectionActive(section);
+          const open = !collapsed && expanded.includes(section.id);
 
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className={`flex items-center h-9 mb-0.5 rounded-lg transition-colors relative group ${
-                      collapsed ? 'justify-center px-2' : 'px-3'
-                    } ${
-                      active
-                        ? darkMode
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-indigo-50 text-indigo-600'
-                        : darkMode
-                          ? 'text-gray-400 hover:bg-gray-800 hover:text-white'
-                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+          return (
+            <div key={section.id} className="mb-0.5">
+              {collapsed ? (
+                <Link
+                  to={section.path}
+                  aria-label={section.title}
+                  aria-current={activeSection ? 'page' : undefined}
+                  className={`relative flex items-center justify-center h-10 rounded-control transition-colors duration-fast group ${
+                    activeSection
+                      ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300'
+                      : 'text-muted hover:bg-surface-raised hover:text-text-primary'
+                  }`}
+                >
+                  <SectionIcon className="w-5 h-5 flex-shrink-0" />
+                  <span className={`absolute left-full ml-2 px-2 py-1 rounded-control text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-events-none z-tooltip surface-raised shadow-e2 text-text-primary`}>
+                    {section.title}
+                  </span>
+                </Link>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => toggleSection(section.id)}
+                    aria-expanded={open}
+                    aria-controls={`sidebar-section-${section.id}`}
+                    className={`flex items-center w-full h-9 px-3 rounded-control transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                      activeSection
+                        ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300'
+                        : 'text-muted hover:bg-surface-raised hover:text-text-primary'
                     }`}
                   >
-                    <Icon className="w-4 h-4 flex-shrink-0" />
-                    {!collapsed && (
-                      <span className="ml-3 text-sm font-medium truncate">{item.label}</span>
+                    <SectionIcon className="w-4 h-4 flex-shrink-0" />
+                    <span className="ml-3 text-sm font-medium flex-1 text-left truncate">{section.title}</span>
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-fast ${open ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {open && (
+                      <motion.div
+                        id={`sidebar-section-${section.id}`}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.18, ease: 'easeOut' }}
+                        className="overflow-hidden"
+                      >
+                        <div className="py-0.5 pl-3 border-l border-subtle ml-4">
+                          {section.items.length === 0 && (
+                            <p className="px-2 py-1.5 text-xs text-muted">
+                              {translate('sidebar.empty', '暂无内容')}
+                            </p>
+                          )}
+                          {section.items.map((item) => {
+                            const Icon = item.icon;
+                            const active = isActive(item.path);
+                            return (
+                              <Link
+                                key={item.path}
+                                to={item.path}
+                                aria-current={active ? 'page' : undefined}
+                                className={`relative flex items-center h-8 px-2 mb-0.5 rounded-control transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                                  active
+                                    ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300 font-semibold'
+                                    : 'text-muted hover:bg-surface-raised hover:text-text-primary'
+                                }`}
+                              >
+                                <Icon className="w-3.5 h-3.5 flex-shrink-0" />
+                                <span className="ml-2.5 text-xs truncate">{item.label}</span>
+                                {item.badge !== undefined && item.badge > 0 && (
+                                  <span className="ml-auto px-1.5 text-[10px] font-semibold rounded-chip bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                                    {item.badge > 99 ? '99+' : item.badge}
+                                  </span>
+                                )}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </motion.div>
                     )}
-                    {item.badge !== undefined && item.badge > 0 && (
-                      <span className={`absolute top-1 ${collapsed ? 'right-1' : 'right-3'} w-2 h-2 bg-green-500 rounded-full`} />
-                    )}
-                    {/* Tooltip for collapsed state */}
-                    {collapsed && (
-                      <div className={`absolute left-full ml-2 px-2 py-1 rounded text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none z-50 ${
-                        darkMode ? 'bg-gray-700 text-white' : 'bg-gray-800 text-white'
-                      }`}>
-                        {item.label}
-                      </div>
-                    )}
-                  </Link>
-                );
-              })}
+                  </AnimatePresence>
+                </>
+              )}
             </div>
-          ))}
-        </nav>
+          );
+        })}
+      </nav>
 
-        {/* Footer: Settings + Dark Mode */}
-        <div className={`border-t px-2 py-3 space-y-1 ${
-          darkMode ? 'border-gray-700' : 'border-gray-100'
-        }`}>
-          {/* Dark Mode Toggle */}
-          <button
-            onClick={toggleDarkMode}
-            className={`flex items-center w-full h-10 rounded-lg transition-colors ${
-              collapsed ? 'justify-center px-2' : 'px-3'
-            } ${darkMode
-              ? 'text-gray-400 hover:bg-gray-800 hover:text-white'
-              : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-            }`}
-          >
-            {darkMode ? (
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-            ) : (
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-              </svg>
-            )}
-            {!collapsed && (
-              <span className="ml-3 text-sm font-medium">
-                {darkMode ? '浅色模式' : '深色模式'}
-              </span>
-            )}
-          </button>
+      <div className="flex-shrink-0 border-t border-subtle px-2 py-3 space-y-1">
+        <button
+          onClick={toggleDarkMode}
+          aria-label={darkMode
+            ? translate('header.lightMode', '切换到亮色模式')
+            : translate('header.darkMode', '切换到暗色模式')}
+          className={`flex items-center w-full h-10 rounded-control transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+            collapsed ? 'justify-center px-2' : 'px-3'
+          } text-muted hover:bg-surface-raised hover:text-text-primary`}
+        >
+          {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          {!collapsed && (
+            <span className="ml-3 text-sm font-medium">
+              {darkMode ? translate('header.lightModeShort', '浅色模式') : translate('header.darkModeShort', '深色模式')}
+            </span>
+          )}
+        </button>
 
-          {/* Settings */}
-          <Link
-            to="/settings"
-            className={`flex items-center w-full h-10 rounded-lg transition-colors ${
-              collapsed ? 'justify-center px-2' : 'px-3'
-            } ${isActive('/settings')
-              ? darkMode
-                ? 'bg-indigo-600 text-white'
-                : 'bg-indigo-50 text-indigo-600'
-              : darkMode
-                ? 'text-gray-400 hover:bg-gray-800 hover:text-white'
-                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-            }`}
-          >
-            <Settings className="w-5 h-5 flex-shrink-0" />
-            {!collapsed && <span className="ml-3 text-sm font-medium">设置</span>}
-          </Link>
-        </div>
-      </aside>
-    </>
+        <Link
+          to="/settings"
+          aria-label={translate('nav.settings', '设置')}
+          className={`flex items-center w-full h-10 rounded-control transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+            collapsed ? 'justify-center px-2' : 'px-3'
+          } ${
+            isActive('/settings')
+              ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300'
+              : 'text-muted hover:bg-surface-raised hover:text-text-primary'
+          }`}
+        >
+          <Settings className="w-5 h-5 flex-shrink-0" />
+          {!collapsed && <span className="ml-3 text-sm font-medium">{translate('nav.settings', '设置')}</span>}
+        </Link>
+      </div>
+    </aside>
   );
 };
 

@@ -120,6 +120,30 @@ export const colors = {
   },
 } as const;
 
+/** Semantic surface/text tokens. Prefer these over `darkMode ? x : y` ternaries. */
+export const semanticColors = {
+  surface: 'var(--surface)',
+  surfaceRaised: 'var(--surface-raised)',
+  textPrimary: 'var(--text-primary)',
+  textSecondary: 'var(--text-secondary)',
+  textMuted: 'var(--text-muted)',
+  borderDefault: 'var(--border-default)',
+  borderSubtle: 'var(--border-subtle)',
+  elevation: {
+    1: 'var(--elevation-1)',
+    2: 'var(--elevation-2)',
+    3: 'var(--elevation-3)',
+    4: 'var(--elevation-4)',
+  },
+} as const;
+
+/** Radius tokens: controls / cards / chips. */
+export const radius = {
+  control: 'var(--radius-control)',
+  card: 'var(--radius-card)',
+  chip: 'var(--radius-chip)',
+} as const;
+
 export type ColorToken = typeof colors;
 export type ColorScale = keyof typeof colors.primary;
 export type ColorGroup = keyof typeof colors;

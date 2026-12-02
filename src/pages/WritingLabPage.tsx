@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
+  CheckCircle2,
   ArrowLeft,
   BarChart3,
   BookOpen,
@@ -11,6 +13,11 @@ import {
   X,
 } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/skeletons/Skeleton';
 import WritingFeedbackPanel from '../components/ui/WritingFeedbackPanel';
 import { checkGrammar, getSuggestions } from '../services/writing/grammarChecker';
 import { scoreWriting, type WritingScore } from '../services/ai/writingRubric';
@@ -218,6 +225,7 @@ const countWords = (text: string): number => {
 };
 
 const WritingLabPage: React.FC = () => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<TabKey>('practice');
   const [activeExercise, setActiveExercise] = useState<WritingExercise | null>(null);
   const [draft, setDraft] = useState('');
@@ -226,6 +234,7 @@ const WritingLabPage: React.FC = () => {
   const [grammarReport, setGrammarReport] = useState<GrammarReport | null>(null);
   const [rubricScore, setRubricScore] = useState<WritingScore | null>(null);
   const [checkError, setCheckError] = useState('');
+  const [checking, setChecking] = useState(false);
 
   const wordCount = countWords(draft);
 
@@ -252,40 +261,57 @@ const WritingLabPage: React.FC = () => {
     setCheckError('');
     setGrammarReport(null);
     setRubricScore(null);
-    try {
-      setGrammarReport(checkGrammar(draft));
-      setRubricScore(scoreWriting(draft));
-    } catch {
-      setCheckError('批改服务暂不可用，请稍后重试');
-    }
-    setSubmitted(true);
+    setChecking(true);
+    setTimeout(() => {
+      try {
+        setGrammarReport(checkGrammar(draft));
+        setRubricScore(scoreWriting(draft));
+      } catch {
+        setCheckError(t('writing.checkError', '批改服务暂不可用，请稍后重试'));
+      }
+      setChecking(false);
+      setSubmitted(true);
+    }, 350);
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
-      <Header title="写作实验室" />
+      <Header title={t('writing.title', '写作实验室')} />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
-        <div className="flex bg-white dark:bg-gray-800 rounded-xl p-1 shadow-sm border border-gray-100 dark:border-gray-700 mb-5">
+      <PageContainer width="default">
+        <PageHeader
+          title={t('writing.title', '写作实验室')}
+          subtitle={t('writing.subtitle', '智能批改 · 范文参考 · 写作进阶')}
+          icon={<PenTool className="w-5 h-5" />}
+        />
+        <div className="flex bg-white dark:bg-gray-800 rounded-2xl p-1 shadow-sm border border-gray-100 dark:border-gray-700 mb-5" role="tablist" aria-label={t('writing.tabsLabel', '写作栏目')}>
           {TAB_ITEMS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
             return (
-              <button
+              <Button
                 key={tab.key}
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg transition-all ${
-                  isActive
-                    ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300'
-                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
-                }`}
+                variant={isActive ? 'soft' : 'ghost'}
+                size="sm"
+                icon={<Icon className="w-4 h-4" />}
+                className="flex-1 rounded-xl transition-all"
               >
-                <Icon className="w-4 h-4" />
-                <span className="text-sm font-medium">{tab.label}</span>
-              </button>
+                {tab.label}
+              </Button>
             );
           })}
         </div>
+
+        {checking && (
+          <div className="space-y-3 mb-5" aria-live="polite">
+            <Skeleton className="h-6 w-1/3" />
+            <Skeleton className="h-28 w-full rounded-xl" />
+            <Skeleton className="h-4 w-2/3" />
+          </div>
+        )}
 
         {activeTab === 'practice' && !activeExercise && (
           <div className="space-y-3">
@@ -318,12 +344,9 @@ const WritingLabPage: React.FC = () => {
                 <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
                   {exercise.promptZh}
                 </p>
-                <button
-                  onClick={() => startWriting(exercise)}
-                  className="w-full sm:w-auto px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors"
-                >
-                  开始写作
-                </button>
+                <Button onClick={() => startWriting(exercise)} size="sm" className="w-full sm:w-auto">
+                  {t('writing.startWriting', '开始写作')}
+                </Button>
               </div>
             ))}
           </div>
@@ -333,10 +356,10 @@ const WritingLabPage: React.FC = () => {
           <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
             {submitted ? (
               <div className="space-y-4">
-                <div className="text-center py-6">
-                  <div className="text-4xl mb-3">🎉</div>
+                <div className="text-center py-6" role="status" aria-live="polite">
+                  <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-indigo-500 dark:text-indigo-400" />
                   <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-1">
-                    提交成功，已完成智能批改
+                    {t('writing.submitSuccess', '提交成功，已完成智能批改')}
                   </h3>
                   <p className="text-sm text-gray-500 dark:text-gray-400">
                     下面是本次作文的语法检查与写作评分
@@ -450,7 +473,7 @@ const WritingLabPage: React.FC = () => {
                 />
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                  <button
+                  <Button
                     onClick={() => {
                       setDraft('');
                       setSubmitted(false);
@@ -458,16 +481,17 @@ const WritingLabPage: React.FC = () => {
                       setRubricScore(null);
                       setCheckError('');
                     }}
-                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors"
+                    className="w-full sm:w-auto"
                   >
-                    再写一篇
-                  </button>
-                  <button
+                    {t('writing.writeAnother', '再写一篇')}
+                  </Button>
+                  <Button
                     onClick={cancelWriting}
-                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    variant="outline"
+                    className="w-full sm:w-auto"
                   >
-                    返回练习列表
-                  </button>
+                    {t('writing.backToList', '返回练习列表')}
+                  </Button>
                 </div>
               </div>
             ) : (
@@ -493,13 +517,14 @@ const WritingLabPage: React.FC = () => {
                       {activeExercise.title}
                     </h2>
                   </div>
-                  <button
+                  <Button
                     onClick={cancelWriting}
-                    aria-label="取消写作"
-                    className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+                    aria-label={t('writing.cancelWriting', '取消写作')}
+                    variant="ghost"
+                    size="sm"
+                    icon={<X className="w-4 h-4" />}
+                    className="rounded-full !px-2 flex-shrink-0"
+                  />
                 </div>
 
                 <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800 mb-4">
@@ -528,19 +553,12 @@ const WritingLabPage: React.FC = () => {
                     词 · 要求 {activeExercise.wordRange} 词
                   </span>
                   <div className="flex items-center gap-2">
-                    <button
-                      onClick={cancelWriting}
-                      className="flex-1 sm:flex-none px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                    >
-                      取消
-                    </button>
-                    <button
-                      onClick={submitWriting}
-                      disabled={wordCount === 0}
-                      className="flex-1 sm:flex-none px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      提交
-                    </button>
+                    <Button onClick={cancelWriting} variant="outline" size="sm" className="flex-1 sm:flex-none">
+                      {t('common.cancel', '取消')}
+                    </Button>
+                    <Button onClick={submitWriting} disabled={wordCount === 0 || checking} loading={checking} size="sm" className="flex-1 sm:flex-none">
+                      {t('writing.submit', '提交')}
+                    </Button>
                   </div>
                 </div>
               </>
@@ -554,12 +572,13 @@ const WritingLabPage: React.FC = () => {
               精选 {MODEL_ESSAYS.length} 篇范文，点击查看全文与译文
             </p>
             {MODEL_ESSAYS.map((essay) => (
-              <button
+              <Button
                 key={essay.id}
                 onClick={() => setOpenEssay(essay)}
-                className="w-full text-left bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 shadow-sm hover:border-indigo-200 dark:hover:border-indigo-700 transition-colors"
+                variant="outline"
+                className="w-full h-auto justify-start p-4 text-left bg-white dark:bg-gray-800 rounded-2xl shadow-sm hover:!border-indigo-300 dark:hover:!border-indigo-700 transition-colors"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 w-full">
                   <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center flex-shrink-0">
                     <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
                   </div>
@@ -578,20 +597,22 @@ const WritingLabPage: React.FC = () => {
                   </div>
                   <ChevronRight className="w-5 h-5 text-gray-300 dark:text-gray-600 flex-shrink-0" />
                 </div>
-              </button>
+              </Button>
             ))}
           </div>
         )}
 
         {activeTab === 'models' && openEssay && (
           <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
-            <button
+            <Button
               onClick={() => setOpenEssay(null)}
-              className="flex items-center gap-1.5 text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 mb-4"
+              variant="ghost"
+              size="sm"
+              icon={<ArrowLeft className="w-4 h-4" />}
+              className="mb-4"
             >
-              <ArrowLeft className="w-4 h-4" />
-              返回范文列表
-            </button>
+              {t('writing.backToModels', '返回范文列表')}
+            </Button>
 
             <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100">
               {openEssay.title}
@@ -636,24 +657,14 @@ const WritingLabPage: React.FC = () => {
         )}
 
         {activeTab === 'mine' && (
-          <div className="flex flex-col items-center justify-center py-16">
-            <div className="text-5xl mb-4">📝</div>
-            <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-2">
-              还没有作文
-            </h3>
-            <p className="text-gray-500 dark:text-gray-400 text-sm text-center mb-6">
-              开始你的第一篇写作吧
-            </p>
-            <button
-              onClick={() => setActiveTab('practice')}
-              className="px-6 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors"
-            >
-              开始写作
-            </button>
-          </div>
+          <EmptyState
+            icon={<FileText className="w-12 h-12" />}
+            title={t('writing.noEssays', '还没有作文')}
+            description={t('writing.noEssaysDesc', '开始你的第一篇写作吧')}
+            action={{ label: t('writing.startWriting', '开始写作'), onClick: () => setActiveTab('practice') }}
+          />
         )}
-      </div>
-
+      </PageContainer>
     </div>
   );
 };

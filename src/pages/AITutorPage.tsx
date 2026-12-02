@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { History, Sparkles, MessageCircle, Mic, Send, RotateCw } from 'lucide-react';
 import {
   conversationScenarios,
   getScenarioById,
@@ -13,6 +14,11 @@ import { createAIProvider, createConversationPrompt } from '../services/ai';
 import ScenarioCard from '../components/tutor/ScenarioCard';
 import ChatBubble from '../components/tutor/ChatBubble';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/skeletons/Skeleton';
 import type { ConversationScenario } from '../services/ai/tutorScenarios';
 import type { Correction } from '../services/ai/correctionEngine';
 import { safeGet, safeSet } from '../utils/storage';
@@ -36,6 +42,19 @@ interface ConversationHistory {
 
 type View = 'selection' | 'chat' | 'history';
 
+type SpeechRecognitionEventLike = {
+  results: ArrayLike<ArrayLike<{ transcript: string }>>;
+};
+type SpeechRecognitionCtor = new () => {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: (event: SpeechRecognitionEventLike) => void;
+  onerror: () => void;
+  onend: () => void;
+  start: () => void;
+};
+
 const STORAGE_KEY = 'linguaread-tutor-history';
 
 export default function AITutorPage() {
@@ -49,6 +68,12 @@ export default function AITutorPage() {
   const [history, setHistory] = useState<ConversationHistory[]>([]);
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIsLoading(false));
+    return () => cancelAnimationFrame(id);
+  }, []);
   const [recommendedScenario, setRecommendedScenario] = useState<ConversationScenario | null>(() => {
     try {
       if (conversationScenarios.length === 0) return null;
@@ -178,12 +203,16 @@ export default function AITutorPage() {
     }
     setIsListening(prev => !prev);
     if (!isListening) {
-      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      const speechWindow = window as Window & {
+        SpeechRecognition?: SpeechRecognitionCtor;
+        webkitSpeechRecognition?: SpeechRecognitionCtor;
+      };
+      const SpeechRecognition = (speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition)!;
       const recognition = new SpeechRecognition();
       recognition.lang = 'en-US';
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event: SpeechRecognitionEventLike) => {
         const transcript = event.results[0][0].transcript;
         setInputText(prev => prev + (prev ? ' ' : '') + transcript);
         setIsListening(false);
@@ -239,45 +268,32 @@ export default function AITutorPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
-      <Header title="AI导师" />
-      {/* Header */}
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 pt-20">
-        <div className="max-w-6xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-500 bg-clip-text text-transparent">
-                {t('aiTutor.title', 'AI Tutor')}
-              </h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                {t('aiTutor.subtitle', 'Practice conversations with AI')}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
+      <Header title={t('aiTutor.pageTitle', 'AI导师')} />
+      <PageContainer width="wide">
+        <PageHeader
+          title={t('aiTutor.title', 'AI Tutor')}
+          subtitle={t('aiTutor.subtitle', 'Practice conversations with AI')}
+          icon={<MessageCircle />}
+          actions={
+            <>
+              <Button
                 onClick={() => setView('history')}
-                className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                  view === 'history'
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
-                }`}
+                variant={view === 'history' ? 'primary' : 'outline'}
+                size="sm"
+                icon={<History className="w-4 h-4" />}
               >
-                📜 {t('aiTutor.history', 'History')}
-              </button>
+                {t('aiTutor.history', 'History')}
+              </Button>
               {view === 'chat' && (
-                <button
-                  onClick={handleEndConversation}
-                  className="px-3 py-1.5 rounded-lg text-sm bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-600/20 dark:text-red-400 dark:hover:bg-red-600/30 transition-colors"
-                >
+                <Button onClick={handleEndConversation} variant="danger" size="sm">
                   {t('aiTutor.endSession', 'End Session')}
-                </button>
+                </Button>
               )}
-            </div>
-          </div>
-        </div>
-      </div>
+            </>
+          }
+        />
 
       {/* Content */}
-      <div className="max-w-6xl mx-auto px-4 pt-6 pb-24">
         <AnimatePresence mode="wait">
           {/* Scenario Selection */}
           {view === 'selection' && (
@@ -291,14 +307,17 @@ export default function AITutorPage() {
               <div className="mb-6 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-white">
-                    <span>✨</span> 推荐练习
+                    <Sparkles className="w-4 h-4 text-amber-500" aria-hidden="true" /> {t('aiTutor.recommended', '推荐练习')}
                   </h2>
-                  <button
+                  <Button
                     onClick={shuffleRecommended}
-                    className="rounded-lg bg-gray-50 dark:bg-gray-800/50 px-3 py-1 text-xs text-gray-600 dark:text-gray-300 transition-colors hover:bg-gray-100 dark:hover:bg-gray-700"
+                    variant="ghost"
+                    size="xs"
+                    className="!rounded-lg"
+                    icon={<RotateCw className="w-3.5 h-3.5" />}
                   >
-                    换个推荐
-                  </button>
+                    {t('aiTutor.shuffle', '换个推荐')}
+                  </Button>
                 </div>
                 {recommendedScenario ? (
                   <div className="flex flex-col gap-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 p-3 sm:flex-row sm:items-center">
@@ -316,32 +335,32 @@ export default function AITutorPage() {
                         {t(recommendedScenario.descriptionKey, recommendedScenario.category)}
                       </p>
                       {recommendedPrompt && (
-                        <p className="mt-1 truncate text-xs text-indigo-600 dark:text-indigo-300">💬 "{recommendedPrompt}"</p>
+                        <p className="mt-1 truncate text-xs text-indigo-600 dark:text-indigo-300"><MessageCircle className="inline w-3.5 h-3.5 mr-1" aria-hidden="true" />"{recommendedPrompt}"</p>
                       )}
                     </div>
-                    <button
+                    <Button
                       onClick={() => handleScenarioSelect(recommendedScenario)}
-                      className="flex-shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white transition-colors hover:bg-indigo-500"
+                      variant="primary"
+                      size="sm"
+                      className="flex-shrink-0"
                     >
-                      开始练习
-                    </button>
+                      {t('aiTutor.startPractice', '开始练习')}
+                    </Button>
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-500 dark:text-gray-400">暂无可用练习场景，请稍后再试。</p>
+                  <EmptyState size="sm" icon={<MessageCircle />} title={t('aiTutor.noScenarios', '暂无可用练习场景')} description={t('aiTutor.retryLater', '请稍后再试。')} />
                 )}
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {scenarioCategories.map((category) => (
-                    <button
+                    <Button
                       key={category.id}
                       onClick={() => setActiveCategory(category.id)}
-                      className={`rounded-full px-2.5 py-1 text-xs transition-colors ${
-                        activeCategory === category.id
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
-                      }`}
+                      variant={activeCategory === category.id ? 'primary' : 'outline'}
+                      size="xs"
+                      className="!rounded-full !h-auto !py-1 !px-2.5"
                     >
-                      {category.icon} {t(category.nameKey, category.id)} · {categoryCounts[category.id] ?? 0}
-                    </button>
+                      {t(category.nameKey, category.id)} · {categoryCounts[category.id] ?? 0}
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -360,36 +379,40 @@ export default function AITutorPage() {
               {/* Categories */}
               <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
                 {categories.map((cat) => (
-                  <button
+                  <Button
                     key={cat}
                     onClick={() => setActiveCategory(cat)}
-                    className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-                      activeCategory === cat
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
-                    }`}
+                    variant={activeCategory === cat ? 'primary' : 'outline'}
+                    size="sm"
+                    className="!rounded-full !h-auto !py-2 !px-4 whitespace-nowrap"
                   >
                     {cat === 'all' ? t('aiTutor.all', 'All') : t(`category.${cat}`, cat)}
-                  </button>
+                  </Button>
                 ))}
               </div>
 
               {/* Scenarios Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredScenarios.map((scenario) => (
-                  <ScenarioCard
-                    key={scenario.id}
-                    scenario={scenario}
-                    onSelect={handleScenarioSelect}
-                  />
-                ))}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4" aria-busy={isLoading}>
+                {isLoading
+                  ? Array.from({ length: 6 }).map((_, i) => (
+                      <div key={i} className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+                        <Skeleton className="w-12 h-12 rounded-lg mb-3" />
+                        <Skeleton className="h-4 w-3/4 mb-2" />
+                        <Skeleton className="h-3 w-full mb-2" />
+                        <Skeleton className="h-3 w-2/3" />
+                      </div>
+                    ))
+                  : filteredScenarios.map((scenario) => (
+                      <ScenarioCard
+                        key={scenario.id}
+                        scenario={scenario}
+                        onSelect={handleScenarioSelect}
+                      />
+                    ))}
               </div>
 
-              {filteredScenarios.length === 0 && (
-                <div className="text-center py-12 text-gray-500">
-                  <p className="text-4xl mb-4">🔍</p>
-                  <p>{t('aiTutor.noResults', 'No scenarios found')}</p>
-                </div>
+              {!isLoading && filteredScenarios.length === 0 && (
+                <EmptyState icon={<MessageCircle />} title={t('aiTutor.noResults', 'No scenarios found')} description={t('aiTutor.noResultsHint', '试试其他关键词或分类')} />
               )}
             </motion.div>
           )}
@@ -445,16 +468,14 @@ export default function AITutorPage() {
               {/* Input Area */}
               <div className="mt-4 p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
                 <div className="flex items-end gap-2">
-                  <button
+                  <Button
                     onClick={toggleVoiceInput}
-                    className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
-                      isListening
-                        ? 'bg-red-500 text-white animate-pulse'
-                        : 'bg-gray-50 dark:bg-gray-800/50 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
-                    }`}
+                    variant={isListening ? 'danger' : 'outline'}
+                    className="flex-shrink-0 !w-10 !px-0 !rounded-full"
+                    aria-label={t('aiTutor.voiceInput', '语音输入')}
                   >
-                    🎤
-                  </button>
+                    <Mic className="w-4 h-4" />
+                  </Button>
 
                   <textarea
                     ref={inputRef}
@@ -471,13 +492,15 @@ export default function AITutorPage() {
                     className="flex-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-800 dark:text-white placeholder-gray-500 resize-none focus:outline-none focus:border-indigo-500 transition-colors"
                   />
 
-                  <button
+                  <Button
                     onClick={handleSendMessage}
                     disabled={!inputText.trim()}
-                    className="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    variant="primary"
+                    className="flex-shrink-0 !w-10 !px-0 !rounded-full"
+                    aria-label={t('aiTutor.send', '发送消息')}
                   >
-                    ➤
-                  </button>
+                    <Send className="w-4 h-4" />
+                  </Button>
                 </div>
               </div>
             </motion.div>
@@ -496,10 +519,7 @@ export default function AITutorPage() {
               </h2>
 
               {history.length === 0 ? (
-                <div className="text-center py-12 text-gray-500">
-                  <p className="text-4xl mb-4">📜</p>
-                  <p>{t('aiTutor.noHistory', 'No conversations yet')}</p>
-                </div>
+                <EmptyState icon={<History />} title={t('aiTutor.noHistory', 'No conversations yet')} description={t('aiTutor.noHistoryHint', '开始一段对话后会显示在这里')} />
               ) : (
                 <div className="space-y-3">
                   {history.map((entry) => {
@@ -535,7 +555,7 @@ export default function AITutorPage() {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </PageContainer>
 
     </div>
   );

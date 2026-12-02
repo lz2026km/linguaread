@@ -3,6 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Phone, Video, Smile, Paperclip, Send, MessageCircle } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
 import {
   getContacts,
   getChats,
@@ -149,24 +153,27 @@ export default function ChatPage() {
   const selectedContact = selectedChat ? getContactForChat(selectedChat) : undefined;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white flex pt-20 pb-16 lg:pb-0">
-      <Header title="聊天" />
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
+      <Header title={t('chat.pageTitle', '聊天')} />
+      <PageContainer width="full" padded={false} className="!pt-20 !pb-0 flex min-h-screen">
       {/* Sidebar - Chat List */}
       <div className={`w-full md:w-80 border-r border-gray-200 dark:border-gray-700 flex flex-col ${selectedChatId ? 'hidden md:flex' : 'flex'}`}>
         <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-500 bg-clip-text text-transparent mb-3">
-            {t('chat.title', 'Messages')}
-          </h1>
+          <PageHeader title={t('chat.title', 'Messages')} icon={<MessageCircle />} />
           <input
             type="text"
             placeholder={t('chat.search', 'Search conversations...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500"
+            className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white text-sm placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:border-indigo-500"
+            aria-label={t('chat.search', '搜索会话')}
           />
         </div>
 
         <div className="flex-1 overflow-y-auto">
+          {filteredContacts.length === 0 && (
+            <EmptyState size="sm" icon={<MessageCircle />} title={t('chat.noContacts', '暂无联系人')} description={t('chat.noContactsHint', '试试其他搜索词')} />
+          )}
           {filteredContacts.map(contact => {
             const chat = chats.find(c =>
               c.type === 'direct' &&
@@ -176,11 +183,12 @@ export default function ChatPage() {
             const isSelected = selectedChatId === chat?.id;
 
             return (
-              <button
+              <Button
                 key={contact.id}
                 onClick={() => handleSelectContact(contact)}
-                className={`w-full p-3 flex items-center gap-3 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors ${
-                  isSelected ? 'bg-gray-100 dark:bg-gray-800' : ''
+                variant="ghost"
+                className={`!w-full !h-auto !p-3 !rounded-none !justify-start flex items-center gap-3 transition-colors ${
+                  isSelected ? '!bg-gray-100 dark:!bg-gray-800' : ''
                 }`}
               >
                 <div className="relative">
@@ -216,19 +224,16 @@ export default function ChatPage() {
                     {chat.unreadCount}
                   </span>
                 )}
-              </button>
+              </Button>
             );
           })}
         </div>
 
         {/* New Chat Button */}
         <div className="p-3 border-t border-gray-200 dark:border-gray-700">
-          <button
-            onClick={() => setShowContactList(true)}
-            className="w-full py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-medium hover:bg-indigo-500 transition-colors"
-          >
-            + {t('chat.newChat', 'New Chat')}
-          </button>
+          <Button onClick={() => setShowContactList(true)} fullWidth icon={<MessageCircle className="w-4 h-4" />}>
+            {t('chat.newChat', 'New Chat')}
+          </Button>
         </div>
       </div>
 
@@ -238,12 +243,15 @@ export default function ChatPage() {
           <>
             {/* Chat Header */}
             <div className="p-3 border-b border-gray-200 dark:border-gray-700 flex items-center gap-3">
-              <button
+              <Button
                 onClick={() => setSelectedChatId(null)}
-                className="md:hidden text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white"
+                variant="ghost"
+                size="sm"
+                className="md:hidden"
+                aria-label={t('common.back', '返回')}
               >
                 ←
-              </button>
+              </Button>
               <img
                 src={selectedContact.avatar}
                 alt={selectedContact.name}
@@ -255,8 +263,8 @@ export default function ChatPage() {
                   {selectedContact.status === 'online' ? 'Online' : `Last seen ${selectedContact.lastSeen ? new Date(selectedContact.lastSeen).toLocaleTimeString() : 'recently'}`}
                 </p>
               </div>
-              <button className="p-2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white"><Phone className="w-4 h-4" /></button>
-              <button className="p-2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white"><Video className="w-4 h-4" /></button>
+              <Button variant="ghost" size="sm" className="!px-2" aria-label={t('chat.call', '语音通话')}><Phone className="w-4 h-4" /></Button>
+              <Button variant="ghost" size="sm" className="!px-2" aria-label={t('chat.videoCall', '视频通话')}><Video className="w-4 h-4" /></Button>
             </div>
 
             {/* Messages */}
@@ -286,7 +294,7 @@ export default function ChatPage() {
             {/* Input */}
             <div className="p-3 border-t border-gray-200 dark:border-gray-700">
               <div className="flex items-center gap-2">
-                <button className="p-2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white"><Smile className="w-5 h-5" /></button>
+                <Button variant="ghost" size="sm" className="!px-2" aria-label={t('chat.emoji', '表情')}><Smile className="w-5 h-5" /></Button>
                 <input
                   type="text"
                   value={inputText}
@@ -295,25 +303,20 @@ export default function ChatPage() {
                   placeholder={t('chat.typeMessage', 'Type a message...')}
                   className="flex-1 px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500"
                 />
-                <button className="p-2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white"><Paperclip className="w-5 h-5" /></button>
-                <button
-                  onClick={handleSendMessage}
-                  disabled={!inputText.trim()}
-                  className="p-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 disabled:opacity-50 transition-colors"
-                >
+                <Button variant="ghost" size="sm" className="!px-2" aria-label={t('chat.attach', '附件')}><Paperclip className="w-5 h-5" /></Button>
+                <Button onClick={handleSendMessage} disabled={!inputText.trim()} className="!px-2.5" aria-label={t('chat.send', '发送')}>
                   <Send className="w-5 h-5" />
-                </button>
+                </Button>
               </div>
             </div>
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-gray-500">
-            <div className="text-center">
-              <MessageCircle className="w-14 h-14 mb-4 text-gray-300 dark:text-gray-700" />
-              <p className="text-lg font-medium">{t('chat.selectChat', 'Select a conversation')}</p>
-              <p className="text-sm">{t('chat.selectChatHint', 'Choose from your contacts to start chatting')}</p>
-            </div>
-          </div>
+          <EmptyState
+            className="flex-1"
+            icon={<MessageCircle />}
+            title={t('chat.selectChat', 'Select a conversation')}
+            description={t('chat.selectChatHint', 'Choose from your contacts to start chatting')}
+          />
         )}
       </div>
 
@@ -337,23 +340,25 @@ export default function ChatPage() {
               <h2 className="text-lg font-bold text-gray-800 dark:text-white mb-4">{t('chat.newChat', 'New Chat')}</h2>
               <div className="flex-1 overflow-y-auto space-y-2">
                 {contacts.map(contact => (
-                  <button
+                  <Button
                     key={contact.id}
                     onClick={() => handleSelectContact(contact)}
-                    className="w-full p-3 flex items-center gap-3 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-colors"
+                    variant="ghost"
+                    className="!w-full !h-auto !p-3 !rounded-xl !justify-start flex items-center gap-3"
                   >
                     <img src={contact.avatar} alt={contact.name} className="w-10 h-10 rounded-full" />
-                    <div className="text-left">
-                      <p className="font-medium text-gray-800 dark:text-white text-sm">{contact.name}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{contact.status}</p>
-                    </div>
-                  </button>
+                    <span className="text-left">
+                      <span className="block font-medium text-gray-800 dark:text-white text-sm">{contact.name}</span>
+                      <span className="block text-xs text-gray-500 dark:text-gray-400">{contact.status}</span>
+                    </span>
+                  </Button>
                 ))}
               </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
+      </PageContainer>
     </div>
   );
 }

@@ -43,6 +43,7 @@ import { getAllGreV7Exams } from './gre-v7';
 import { getAllCet6V7Exams } from './cet6-v7';
 import { getAllPteV7Exams } from './pte-v7';
 import { getAllMidSchoolV7Exams } from './mid-school-v7';
+import { megaOrphanExamPapers, MEGA_ORPHAN_EXAMS_VERSION } from './mega-orphans';
 
 export function getAllExamContentStats() {
   return {
@@ -177,6 +178,12 @@ export const examBanksAggregate = [
   ...universityFullExams,
   ...universitySet2Exams,
   ...universitySet3Exams,
+  ...megaOrphanExamPapers,
 ];
 
 export const EXAM_BANKS_AGGREGATE_VERSION = '1.0.0';
+// Content workstream C: 11 previously unwired datasets (954 items) mapped into ExamPaper shape.
+export { megaOrphanExamPapers, MEGA_ORPHAN_EXAMS_VERSION };
+
+// Included here so index-level consumers see the orphan banks too.
+// exams.ts pushes examBanksAggregate into the UI-facing exams array; no duplicate push is added there.

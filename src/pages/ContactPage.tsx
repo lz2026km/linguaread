@@ -3,6 +3,9 @@ import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Mail, MessageCircle, Smartphone, Twitter, Facebook, Instagram, Linkedin } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 
 interface FormData {
   name: string;
@@ -35,11 +38,11 @@ export default function ContactPage() {
 
   const validate = (): boolean => {
     const newErrors: Partial<Record<keyof FormData, string>> = {};
-    if (!form.name.trim()) newErrors.name = 'Name is required';
-    if (!form.email.trim()) newErrors.email = 'Email is required';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) newErrors.email = 'Invalid email';
-    if (!form.subject.trim()) newErrors.subject = 'Subject is required';
-    if (!form.message.trim()) newErrors.message = 'Message is required';
+    if (!form.name.trim()) newErrors.name = t('contact.errorName', 'Name is required');
+    if (!form.email.trim()) newErrors.email = t('contact.errorEmail', 'Email is required');
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) newErrors.email = t('contact.errorEmailInvalid', 'Invalid email');
+    if (!form.subject.trim()) newErrors.subject = t('contact.errorSubject', 'Subject is required');
+    if (!form.message.trim()) newErrors.message = t('contact.errorMessage', 'Message is required');
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -61,56 +64,60 @@ export default function ContactPage() {
   if (submitted) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center text-gray-800 dark:text-white">
-        <Header showBack title="联系我们" />
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center p-8 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 max-w-md"
-        >
-          <CheckCircle2 className="w-16 h-16 mx-auto mb-4 text-emerald-500" />
-          <h2 className="text-2xl font-bold mb-2">{t('contact.success', 'Message Sent!')}</h2>
-          <p className="text-gray-500 dark:text-gray-400 mb-6">
-            {t('contact.successMessage', "We'll get back to you within 24 hours.")}
-          </p>
-          <button
-            onClick={() => { setSubmitted(false); setForm({ name: '', email: '', subject: '', category: 'General Inquiry', message: '' }); }}
-            className="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition-colors"
+        <Header showBack title={t('contact.title', '联系我们')} />
+        <PageContainer width="narrow">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center p-8 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 max-w-md shadow-sm"
+            role="status"
+            aria-live="polite"
           >
-            {t('contact.sendAnother', 'Send Another Message')}
-          </button>
-        </motion.div>
+            <CheckCircle2 className="w-16 h-16 mx-auto mb-4 text-emerald-500" />
+            <h2 className="text-2xl font-bold mb-2">{t('contact.success', 'Message Sent!')}</h2>
+            <p className="text-gray-500 dark:text-gray-400 mb-6">
+              {t('contact.successMessage', "We'll get back to you within 24 hours.")}
+            </p>
+            <Button
+              onClick={() => { setSubmitted(false); setForm({ name: '', email: '', subject: '', category: 'General Inquiry', message: '' }); }}
+            >
+              {t('contact.sendAnother', 'Send Another Message')}
+            </Button>
+          </motion.div>
+        </PageContainer>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
-      <Header showBack title="联系我们" />
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
+      <Header showBack title={t('contact.title', '联系我们')} />
 
-      <div className="max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto px-4 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <PageContainer width="wide">
+        <PageHeader title={t('contact.heading', '联系我们')} subtitle={t('contact.subtitle', '有任何问题都欢迎留言')} icon={<Mail />} />
+        <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-3 gap-6">
           {/* Contact Info */}
           <div className="space-y-4">
-            <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
               <Mail className="w-6 h-6 mb-2 text-indigo-500" />
               <h3 className="font-medium text-gray-800 dark:text-white mb-1">{t('contact.email', 'Email')}</h3>
               <p className="text-sm text-gray-500 dark:text-gray-400">support@linguaread.com</p>
             </div>
 
-            <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
               <MessageCircle className="w-6 h-6 mb-2 text-indigo-500" />
               <h3 className="font-medium text-gray-800 dark:text-white mb-1">{t('contact.chat', 'Live Chat')}</h3>
               <p className="text-sm text-gray-500 dark:text-gray-400">Available 24/7</p>
             </div>
 
-            <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
               <Smartphone className="w-6 h-6 mb-2 text-indigo-500" />
               <h3 className="font-medium text-gray-800 dark:text-white mb-1">{t('contact.social', 'Social Media')}</h3>
               <div className="flex gap-3 mt-2">
-                <Twitter className="w-5 h-5 cursor-pointer hover:scale-110 transition-transform text-sky-500" />
-                <Facebook className="w-5 h-5 cursor-pointer hover:scale-110 transition-transform text-blue-600" />
-                <Instagram className="w-5 h-5 cursor-pointer hover:scale-110 transition-transform text-pink-500" />
-                <Linkedin className="w-5 h-5 cursor-pointer hover:scale-110 transition-transform text-blue-700" />
+                <Button variant="ghost" size="sm" className="!px-1.5" aria-label="Twitter" icon={<Twitter className="text-sky-500" />} />
+                <Button variant="ghost" size="sm" className="!px-1.5" aria-label="Facebook" icon={<Facebook className="text-indigo-600" />} />
+                <Button variant="ghost" size="sm" className="!px-1.5" aria-label="Instagram" icon={<Instagram className="text-pink-500" />} />
+                <Button variant="ghost" size="sm" className="!px-1.5" aria-label="LinkedIn" icon={<Linkedin className="text-indigo-700" />} />
               </div>
             </div>
           </div>
@@ -191,16 +198,13 @@ export default function ContactPage() {
                 {errors.message && <p className="text-xs text-red-500 dark:text-red-400 mt-1">{errors.message}</p>}
               </div>
 
-              <button
-                type="submit"
-                className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-500 transition-colors"
-              >
+              <Button type="submit" size="lg" fullWidth>
                 {t('contact.send', 'Send Message')}
-              </button>
+              </Button>
             </form>
           </div>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 }

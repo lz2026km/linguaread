@@ -5,9 +5,7 @@ import {
   Plus,
   Trash2,
   Edit3,
-  ArrowUp,
   Download,
-  Clock,
   ArrowUpDown,
   Check,
   X,
@@ -36,7 +34,7 @@ type SortMode = 'position' | 'date';
 
 export default function BookmarkManager({
   bookmarks,
-  currentArticleId,
+  currentArticleId: _currentArticleId,
   onAddBookmark,
   onRemoveBookmark,
   onRenameBookmark,

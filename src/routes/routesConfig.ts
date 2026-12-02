@@ -1,5 +1,6 @@
 ﻿import {
   HomePage,
+  LandingPage,
   ArticlesListPage,
   ArticleReaderPage,
   CoursesListPage,
@@ -92,6 +93,19 @@
   ReadingToolsPage,
   SearchInsightsPage,
   PhrasalVerbsPage,
+  KnowledgeGraphPage,
+  SavedSearchesPage,
+  ExperimentAdminPage,
+  OfflineReaderPage,
+  WritingWorkbenchPage,
+  SpeechLabPage,
+  ChangelogPage,
+  NotificationCenterPage,
+  OralPracticePage,
+  AISettingsPage,
+  AIWorkbenchPage,
+  StoryPlayerPage,
+  InfrastructurePage,
 } from './LazyPage';
 
 export interface RouteConfig {
@@ -107,6 +121,7 @@ export interface RouteConfig {
 
 export const routes: RouteConfig[] = [
   { path: '/', element: HomePage, label: 'Home', labelZh: '首页', icon: 'home', showInBottomNav: true, showInSidebar: true },
+  { path: '/landing', element: LandingPage, label: 'Landing', labelZh: '首页介绍', icon: 'sparkles' },
   { path: '/articles', element: ArticlesListPage, label: 'Articles', labelZh: '文章', icon: 'book-open', showInBottomNav: true, showInSidebar: true },
   { path: '/articles/:id', element: ArticleReaderPage, label: 'Article Reader', labelZh: '文章阅读', icon: 'file-text' },
   { path: '/courses', element: CoursesListPage, label: 'Courses', labelZh: '课程', icon: 'graduation-cap', showInSidebar: true },
@@ -206,4 +221,19 @@ export const routes: RouteConfig[] = [
   // ===== v7.1.21 =====
   { path: '/search/insights', element: SearchInsightsPage, label: 'Search Insights', labelZh: '搜索洞察', icon: 'line-chart' },
   { path: '/phrasal-verbs', element: PhrasalVerbsPage, label: 'Phrasal Verbs', labelZh: '短语动词', icon: 'layers', showInSidebar: true },
+  // ===== Feature workstream routes =====
+  { path: '/knowledge-graph', element: KnowledgeGraphPage, label: 'Knowledge Graph', labelZh: '知识图谱', icon: 'network', showInSidebar: true },
+  { path: '/saved-searches', element: SavedSearchesPage, label: 'Saved Searches', labelZh: '已保存搜索', icon: 'bookmark' },
+  { path: '/experiments', element: ExperimentAdminPage, label: 'Experiments', labelZh: '实验管理', icon: 'flask-conical' },
+  { path: '/offline-reader', element: OfflineReaderPage, label: 'Offline Reader', labelZh: '离线阅读', icon: 'book-open' },
+  { path: '/writing-workbench', element: WritingWorkbenchPage, label: 'Writing Workbench', labelZh: '写作工作台', icon: 'pen-tool' },
+  { path: '/speech-lab', element: SpeechLabPage, label: 'Speech Lab', labelZh: '语音实验室', icon: 'mic' },
+  { path: '/changelog', element: ChangelogPage, label: 'Changelog', labelZh: '更新日志', icon: 'tag' },
+  { path: '/notifications', element: NotificationCenterPage, label: 'Notifications', labelZh: '通知中心', icon: 'bell' },
+  { path: '/notification-settings', element: NotificationSettingsPage, label: 'Notification Settings', labelZh: '通知设置', icon: 'bell' },
+  { path: '/oral-practice', element: OralPracticePage, label: 'Oral Practice', labelZh: '口语情景', icon: 'message-circle', showInSidebar: true },
+  { path: '/ai-settings', element: AISettingsPage, label: 'AI Settings', labelZh: 'AI 设置', icon: 'settings' },
+  { path: '/ai-workbench', element: AIWorkbenchPage, label: 'AI Workbench', labelZh: 'AI 工作台', icon: 'bot', showInSidebar: true },
+  { path: '/story-player', element: StoryPlayerPage, label: 'Story Player', labelZh: '互动故事', icon: 'book-open' },
+  { path: '/infrastructure', element: InfrastructurePage, label: 'Infrastructure', labelZh: '基础设施', icon: 'server' },
 ];

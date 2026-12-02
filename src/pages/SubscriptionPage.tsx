@@ -1,8 +1,12 @@
+import Button from '../components/ui/Button';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { CreditCard } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
 import { useSubscription } from '../context/useSubscription';
 import { subscriptionManager } from '../services/payment/subscriptionManager';
 import { SubscriptionTier } from '../types/auth';
@@ -57,24 +61,21 @@ export function SubscriptionPage() {
 
   if (!subscription || !currentPlan) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
-        <Header showBack title="订阅管理" />
-        <div className="max-w-2xl mx-auto p-6 text-center">
-          <div className="text-left mb-2">
-            <BackButton fallback="/settings" />
-          </div>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-              {t('subscription.noPlan', 'No Active Subscription')}
-            </h1>
-            <p className="text-gray-500 dark:text-gray-400 mb-6">
-              {t('subscription.upgradePrompt', 'Upgrade to unlock premium features')}
-            </p>
-            <Link to="/pricing" className="px-6 py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <Header showBack title={t('subscription.pageTitle', '订阅管理')} />
+        <PageContainer width="default">
+          <PageHeader
+            title={t('subscription.noPlan', 'No Active Subscription')}
+            subtitle={t('subscription.upgradePrompt', 'Upgrade to unlock premium features')}
+            icon={<CreditCard className="w-5 h-5" />}
+            actions={<BackButton fallback="/settings" />}
+          />
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center py-10">
+            <Link to="/pricing" className="inline-flex h-12 items-center justify-center rounded-xl bg-indigo-600 px-6 text-base font-medium text-white shadow-sm transition-colors hover:bg-indigo-700">
               {t('subscription.viewPlans', 'View Plans')}
             </Link>
           </motion.div>
-        </div>
+        </PageContainer>
       </div>
     );
   }
@@ -87,17 +88,15 @@ export function SubscriptionPage() {
     subscription.billingCycle === 'yearly' ? currentPlan.yearlyPrice : currentPlan.monthlyPrice;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
-      <Header showBack title="订阅管理" />
-      <div className="max-w-2xl mx-auto p-6 space-y-6">
-        <div className="mb-2">
-          <BackButton fallback="/settings" />
-        </div>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
-            {t('subscription.title', 'Your Subscription')}
-          </h1>
-        </motion.div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <Header showBack title={t('subscription.pageTitle', '订阅管理')} />
+      <PageContainer width="default" className="space-y-6">
+        <PageHeader
+          title={t('subscription.title', 'Your Subscription')}
+          subtitle={t('subscription.subtitle', '管理你的套餐与支付方式')}
+          icon={<CreditCard className="w-5 h-5" />}
+          actions={<BackButton fallback="/settings" />}
+        />
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -149,21 +148,21 @@ export function SubscriptionPage() {
             {t('subscription.changePlan', 'Change Plan')}
           </Link>
           {subscription.tier !== 'free' && (
-            <button
+            <Button
               onClick={handleDowngrade}
               disabled={isLoading || isActing}
               className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
             >
               {t('subscription.downgrade', 'Downgrade')}
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             onClick={handleCancel}
             disabled={isLoading || isActing || subscription.status === 'canceled'}
             className="px-4 py-2 border border-red-300 text-red-600 rounded-lg text-sm font-medium hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50"
           >
             {t('subscription.cancel', 'Cancel Subscription')}
-          </button>
+          </Button>
         </div>
 
         {actionMessage && (
@@ -222,7 +221,7 @@ export function SubscriptionPage() {
           </div>
         </motion.div>
       )}
-      </div>
+      </PageContainer>
     </div>
   );
 }

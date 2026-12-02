@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Download, Trash2, Wifi, WifiOff, CheckCircle, FileText, BookOpen, Clock, HardDrive, Database, RefreshCw, CloudOff, Package } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Download, Trash2, Wifi, WifiOff, CheckCircle, FileText, BookOpen, Clock, HardDrive, Database, RefreshCw, CloudOff, Package, Lightbulb } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/skeletons/Skeleton';
 import { getDownloadBooks, deleteDownloadBook, BookDownload, getAvailableBooks } from '../utils/storage';
 import { getCacheStats, clearAllCache } from '../services/cache/articleCache';
 import { getSyncStatus, onSyncStatusChange, forceSyncNow } from '../services/offline/syncManager';
@@ -13,6 +19,7 @@ type AssetStats = ReturnType<ReturnType<typeof getAssetLoader>['getStats']>;
 const CORE_ASSET_PATHS = ['/', '/articles', '/courses', '/new-words'];
 
 const DownloadPage: React.FC = () => {
+  const { t } = useTranslation();
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [downloadedBooks, setDownloadedBooks] = useState<BookDownload[]>([]);
   const [availableBooks, setAvailableBooks] = useState<BookDownload[]>([]);
@@ -193,9 +200,9 @@ const DownloadPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
-      <Header showBack title="下载管理" />
-
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <Header showBack title={t('download.title', '下载管理')} />
+      <PageContainer width="default">
+        <PageHeader title={t('download.heading', '下载管理')} subtitle={t('download.subtitle', '离线内容一键管理')} icon={<Download />} />
         {/* 网络状态提示 */}
         <div className={`flex items-center justify-center gap-2 py-3 px-4 rounded-xl mb-6 ${
           isOnline
@@ -205,12 +212,12 @@ const DownloadPage: React.FC = () => {
           {isOnline ? (
             <>
               <Wifi className="w-4 h-4" />
-              <span className="text-sm font-medium">在线模式 - 可下载内容</span>
+              <span className="text-sm font-medium">{t('download.online', '在线模式 - 可下载内容')}</span>
             </>
           ) : (
             <>
               <WifiOff className="w-4 h-4" />
-              <span className="text-sm font-medium">离线模式 - 可阅读已下载内容</span>
+              <span className="text-sm font-medium">{t('download.offline', '离线模式 - 可阅读已下载内容')}</span>
             </>
           )}
         </div>
@@ -240,14 +247,9 @@ const DownloadPage: React.FC = () => {
               <Database className="w-5 h-5 text-indigo-500" />
               <span className="font-medium text-gray-800 dark:text-gray-100">文章缓存</span>
             </div>
-            <button
-              onClick={handleClearCache}
-              disabled={isClearingCache}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-red-500 border border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:opacity-50"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              {isClearingCache ? '清除中...' : '清除缓存'}
-            </button>
+            <Button onClick={handleClearCache} disabled={isClearingCache} variant="outline" size="sm" className="!text-red-500 !border-red-200 dark:!border-red-800 hover:!bg-red-50 dark:hover:!bg-red-900/20" icon={<Trash2 className="w-3.5 h-3.5" />}>
+              {isClearingCache ? t('download.clearing', '清除中...') : t('download.clearCache', '清除缓存')}
+            </Button>
           </div>
           {cacheError ? (
             <p className="text-sm text-amber-600 dark:text-amber-400">缓存服务暂不可用</p>
@@ -270,10 +272,10 @@ const DownloadPage: React.FC = () => {
               )}
             </>
           ) : (
-            <p className="text-sm text-gray-400 dark:text-gray-500">缓存统计加载中...</p>
+            <div className="grid grid-cols-2 gap-3" aria-busy="true"><Skeleton className="h-14 w-full rounded-xl" /><Skeleton className="h-14 w-full rounded-xl" /></div>
           )}
           {cacheMessage && (
-            <p className="text-xs text-green-600 dark:text-green-400 mt-2">{cacheMessage}</p>
+            <p className="text-xs text-green-600 dark:text-green-400 mt-2" role="status" aria-live="polite">{cacheMessage}</p>
           )}
         </div>
 
@@ -284,14 +286,9 @@ const DownloadPage: React.FC = () => {
               <Package className="w-5 h-5 text-indigo-500" />
               <span className="font-medium text-gray-800 dark:text-gray-100">资源加载</span>
             </div>
-            <button
-              onClick={handlePreloadAssets}
-              disabled={isPreloading}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition-colors disabled:opacity-50"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isPreloading ? 'animate-spin' : ''}`} />
-              {isPreloading ? '预加载中...' : '预加载核心资源'}
-            </button>
+            <Button onClick={handlePreloadAssets} disabled={isPreloading} size="sm" icon={<RefreshCw className={`w-3.5 h-3.5 ${isPreloading ? 'animate-spin' : ''}`} />}>
+              {isPreloading ? t('download.preloading', '预加载中...') : t('download.preload', '预加载核心资源')}
+            </Button>
           </div>
           {assetError ? (
             <p className="text-sm text-amber-600 dark:text-amber-400">资源加载服务不可用</p>
@@ -315,7 +312,7 @@ const DownloadPage: React.FC = () => {
               </div>
             </div>
           ) : (
-            <p className="text-sm text-gray-400 dark:text-gray-500">资源统计加载中...</p>
+            <div className="grid grid-cols-3 gap-3" aria-busy="true"><Skeleton className="h-14 w-full rounded-xl" /><Skeleton className="h-14 w-full rounded-xl" /><Skeleton className="h-14 w-full rounded-xl" /></div>
           )}
           {assetMessage && (
             <p className={`text-xs mt-2 ${assetError ? 'text-amber-600 dark:text-amber-400' : 'text-green-600 dark:text-green-400'}`}>
@@ -335,14 +332,9 @@ const DownloadPage: React.FC = () => {
               )}
               <span className="font-medium text-gray-800 dark:text-gray-100">离线同步</span>
             </div>
-            <button
-              onClick={handleForceSync}
-              disabled={isSyncingNow || !isOnline}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isSyncingNow ? 'animate-spin' : ''}`} />
-              {isSyncingNow ? '同步中...' : '立即同步'}
-            </button>
+            <Button onClick={handleForceSync} disabled={isSyncingNow || !isOnline} size="sm" icon={<RefreshCw className={`w-3.5 h-3.5 ${isSyncingNow ? 'animate-spin' : ''}`} />}>
+              {isSyncingNow ? t('download.syncing', '同步中...') : t('download.syncNow', '立即同步')}
+            </Button>
           </div>
           {syncError ? (
             <p className="text-sm text-amber-600 dark:text-amber-400">同步服务暂不可用</p>
@@ -369,51 +361,33 @@ const DownloadPage: React.FC = () => {
               </p>
             </>
           ) : (
-            <p className="text-sm text-gray-400 dark:text-gray-500">同步状态加载中...</p>
+            <div className="grid grid-cols-2 gap-3" aria-busy="true"><Skeleton className="h-14 w-full rounded-xl" /><Skeleton className="h-14 w-full rounded-xl" /></div>
           )}
           {syncMessage && (
-            <p className="text-xs text-green-600 dark:text-green-400 mt-2">{syncMessage}</p>
+            <p className="text-xs text-green-600 dark:text-green-400 mt-2" role="status" aria-live="polite">{syncMessage}</p>
           )}
         </div>
 
         {/* Tab切换 */}
-        <div className="flex bg-white dark:bg-gray-800 rounded-xl p-1 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
-          <button
-            onClick={() => setActiveTab('downloaded')}
-            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${
-              activeTab === 'downloaded'
-                ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300'
-                : 'text-gray-500 dark:text-gray-400'
-            }`}
-          >
-            已下载 ({downloadedBooks.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('available')}
-            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${
-              activeTab === 'available'
-                ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300'
-                : 'text-gray-500 dark:text-gray-400'
-            }`}
-          >
-            可下载 ({availableBooks.length})
-          </button>
+        <div className="flex bg-white dark:bg-gray-800 rounded-2xl p-1 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+          <Button onClick={() => setActiveTab('downloaded')} variant={activeTab === 'downloaded' ? 'soft' : 'ghost'} size="sm" className="flex-1 !rounded-xl">
+            {t('download.downloaded', '已下载')} ({downloadedBooks.length})
+          </Button>
+          <Button onClick={() => setActiveTab('available')} variant={activeTab === 'available' ? 'soft' : 'ghost'} size="sm" className="flex-1 !rounded-xl">
+            {t('download.available', '可下载')} ({availableBooks.length})
+          </Button>
         </div>
 
         {/* 已下载列表 */}
         {activeTab === 'downloaded' && (
           <div>
             {downloadedBooks.length === 0 ? (
-              <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700">
-                <BookOpen className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
-                <p className="text-gray-500 dark:text-gray-400 mb-2">暂无已下载内容</p>
-                <button
-                  onClick={() => setActiveTab('available')}
-                  className="text-indigo-600 text-sm font-medium hover:underline"
-                >
-                  去下载一些书吧
-                </button>
-              </div>
+              <EmptyState
+                icon={<BookOpen />}
+                title={t('download.noDownloads', '暂无已下载内容')}
+                description={t('download.noDownloadsHint', '去下载一些书，随时离线阅读')}
+                action={{ label: t('download.goDownload', '去下载'), onClick: () => setActiveTab('available') }}
+              />
             ) : (
               <div className="space-y-3">
                 {downloadedBooks.map((book) => (
@@ -444,15 +418,8 @@ const DownloadPage: React.FC = () => {
 
                     {/* 操作按钮 */}
                     <div className="flex flex-col gap-2">
-                      <button className="p-2 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-colors">
-                        <BookOpen className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(book.id)}
-                        className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <Button variant="ghost" size="sm" className="!px-2 !text-indigo-600 dark:!text-indigo-400" aria-label={t('download.read', '阅读')}><BookOpen className="w-4 h-4" /></Button>
+                      <Button onClick={() => handleDelete(book.id)} variant="ghost" size="sm" className="!px-2 !text-red-500" aria-label={t('common.delete', '删除')}><Trash2 className="w-4 h-4" /></Button>
                     </div>
                   </div>
                 ))}
@@ -461,17 +428,19 @@ const DownloadPage: React.FC = () => {
 
             {/* 清除全部按钮 */}
             {downloadedBooks.length > 0 && (
-              <button
+              <Button
                 onClick={() => {
-                  if (confirm('确定要删除所有已下载的书籍吗？')) {
+                  if (confirm(t('download.confirmDeleteAll', '确定要删除所有已下载的书籍吗？'))) {
                     downloadedBooks.forEach(b => deleteDownloadBook(b.id));
                     setDownloadedBooks([]);
                   }
                 }}
-                className="w-full mt-4 py-3 text-red-500 text-sm font-medium border border-red-200 dark:border-red-800 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                variant="outline"
+                fullWidth
+                className="mt-4 !text-red-500 !border-red-200 dark:!border-red-800 hover:!bg-red-50 dark:hover:!bg-red-900/20"
               >
-                清除全部已下载
-              </button>
+                {t('download.clearAll', '清除全部已下载')}
+              </Button>
             )}
           </div>
         )}
@@ -519,17 +488,9 @@ const DownloadPage: React.FC = () => {
                         <span className="text-xs">下载中</span>
                       </div>
                     ) : (
-                      <button
-                        onClick={() => handleDownload(book)}
-                        disabled={!isOnline}
-                        className={`p-2 rounded-lg transition-colors ${
-                          isOnline
-                            ? 'text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30'
-                            : 'text-gray-300 dark:text-gray-600 cursor-not-allowed'
-                        }`}
-                      >
+                      <Button onClick={() => handleDownload(book)} disabled={!isOnline} variant="ghost" size="sm" className="!px-2 !text-indigo-600 dark:!text-indigo-400" aria-label={t('download.downloadBook', '下载书籍')}>
                         <Download className="w-4 h-4" />
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -540,7 +501,7 @@ const DownloadPage: React.FC = () => {
 
         {/* 离线阅读说明 */}
         <div className="mt-6 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl p-4 border border-indigo-100 dark:border-indigo-800">
-          <h4 className="font-medium text-indigo-800 dark:text-indigo-200 mb-2">💡 离线阅读说明</h4>
+          <h4 className="font-medium text-indigo-800 dark:text-indigo-200 mb-2 flex items-center gap-2"><Lightbulb className="w-4 h-4" aria-hidden="true" />{t('download.offlineGuide', '离线阅读说明')}</h4>
           <ul className="text-sm text-indigo-600 dark:text-indigo-300 space-y-1">
             <li>• 下载的书籍会在本地存储，随时可阅读</li>
             <li>• 下载完成后即使离线也能继续阅读</li>
@@ -548,7 +509,7 @@ const DownloadPage: React.FC = () => {
             <li>• 建议在WiFi环境下下载大文件</li>
           </ul>
         </div>
-      </div>
+      </PageContainer>
 
     </div>
   );

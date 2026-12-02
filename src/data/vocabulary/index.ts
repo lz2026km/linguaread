@@ -1,5 +1,6 @@
 export { coreVocabulary } from './core-1000';
 export type { VocabularyEntry } from './core-1000';
+export { megaCoreVocabulary } from './mega-core';
 export { advancedVocabulary } from './advanced-2000';
 export type { AdvancedVocabularyEntry } from './advanced-2000';
 export { businessVocabulary } from './business-1000';
@@ -38,6 +39,7 @@ export { toeflAdvancedVocabulary } from './toefl-advanced';
 export { toeflEssentialVocab } from './toefl-essential';
 
 import { coreVocabulary, VocabularyEntry } from './core-1000';
+import { megaCoreVocabulary } from './mega-core';
 import { advancedVocabulary, AdvancedVocabularyEntry } from './advanced-2000';
 import { businessVocabulary } from './business-1000';
 import { academicVocabulary } from './academic-1000';
@@ -89,6 +91,7 @@ export type AllVocabularyEntry = VocabularyEntry | AdvancedVocabularyEntry | any
 export function getAllVocabulary(): AllVocabularyEntry[] {
   const merged: AllVocabularyEntry[] = [
     ...coreVocabulary,
+    ...megaCoreVocabulary,
     ...advancedVocabulary,
     ...businessVocabulary,
     ...businessAdvancedVocab,

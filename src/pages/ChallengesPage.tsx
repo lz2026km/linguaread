@@ -5,6 +5,12 @@ import Header from '../components/Header';
 import ChallengeCard from '../components/gamification/ChallengeCard';
 import type { Challenge } from '../types';
 import { getTotalXp } from '../services/gamification/xp';
+import {
+  generateDailyQuests,
+  generateWeeklyQuests,
+  getTotalXpFromQuests,
+} from '../services/quests/questService';
+import QuestCard from '../components/quests/QuestCard';
 
 const MOCK_CHALLENGES: Challenge[] = [
   {
@@ -113,6 +119,11 @@ export default function ChallengesPage() {
   const totalXp = getTotalXp();
   const totalCompleted = completedChallenges.length;
   const totalXpEarned = completedChallenges.reduce((sum, c) => sum + c.reward, 0);
+  const quests = useMemo(
+    () => [...generateDailyQuests(), ...generateWeeklyQuests()],
+    []
+  );
+  const questXp = getTotalXpFromQuests(quests);
 
   const tabs = [
     { id: 'active' as const, label: 'Active', count: activeChallenges.length },
@@ -293,6 +304,19 @@ export default function ChallengesPage() {
             )}
           </motion.div>
         </AnimatePresence>
+
+        {/* questService 每日 / 每周任务 */}
+        <div className="mt-8">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">每日 / 每周任务</h2>
+            <span className="text-xs text-gray-500">可获 {questXp} XP</span>
+          </div>
+          <div className="space-y-3">
+            {quests.map(quest => (
+              <QuestCard key={quest.id} quest={quest} />
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

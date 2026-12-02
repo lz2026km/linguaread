@@ -1,6 +1,12 @@
-import React, { useState } from 'react';
-import { ArrowLeft, ChevronRight, Eye, EyeOff, BookOpen, CheckCircle, XCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ChevronRight, Eye, EyeOff, BookOpen, CheckCircle, ListChecks, SearchX } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/skeletons/Skeleton';
 import { exams, ExamPaper, ExamQuestion } from '../data/exams';
 import { LEVELS } from '../types';
 
@@ -10,7 +16,7 @@ type LevelFilter = 'elementary' | 'junior' | 'senior' | 'university';
 const ChoiceQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: number }> = ({ q, showAnswer, index }) => {
   const letters = ['A', 'B', 'C', 'D'];
   return (
-    <div className="mb-5 p-4 bg-white rounded-xl border border-gray-100 shadow-sm">
+    <div className="mb-5 p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
       <p className="font-medium text-gray-800 mb-3">
         <span className="text-indigo-600 font-bold">{index}.</span> {q.question}
         {q.questionZh && <span className="text-gray-500 text-sm ml-2">（{q.questionZh}）</span>}
@@ -55,7 +61,7 @@ const ChoiceQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: nu
 // 填空题渲染
 const FillBlankQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: number }> = ({ q, showAnswer, index }) => {
   return (
-    <div className="mb-5 p-4 bg-white rounded-xl border border-gray-100 shadow-sm">
+    <div className="mb-5 p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
       <p className="font-medium text-gray-800 mb-3">
         <span className="text-indigo-600 font-bold">{index}.</span> {q.question}
         {q.questionZh && <span className="text-gray-500 text-sm ml-2">（{q.questionZh}）</span>}
@@ -102,6 +108,13 @@ const ExamPapersPage: React.FC = () => {
   const [levelFilter, setLevelFilter] = useState<LevelFilter>('elementary');
   const [selectedPaper, setSelectedPaper] = useState<ExamPaper | null>(null);
   const [showAllAnswers, setShowAllAnswers] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const { t } = useTranslation();
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIsLoading(false));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const filteredPapers = exams.filter(e => e.level === levelFilter);
 
@@ -153,75 +166,80 @@ const ExamPapersPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Header showBack={!!selectedPaper} title={selectedPaper ? selectedPaper.titleZh : '考试试卷集'} onBack={handleBack} />
 
-      <div className={`pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 mx-auto ${selectedPaper ? 'max-w-3xl' : 'max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px]'} ${selectedPaper ? '' : 'pt-20'}`}>
+      <PageContainer width={selectedPaper ? 'default' : 'wide'}>
         {!selectedPaper ? (
           <>
+            <PageHeader
+              title={t('examPapers.title', '考试试卷集')}
+              subtitle={t('examPapers.subtitle', '按年级浏览历年试卷')}
+              icon={<ListChecks />}
+              count={t('examPapers.count', '共 ' + exams.length + ' 套')}
+            />
             {/* 级别选择 */}
             <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
               {LEVELS.map(level => (
-                <button
+                <Button
                   key={level.id}
                   onClick={() => setLevelFilter(level.id as LevelFilter)}
-                  className={`flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all ${
-                    levelFilter === level.id
-                      ? `${level.color} text-white shadow-md`
-                      : 'bg-white text-gray-600 border border-gray-200'
-                  }`}
+                  variant={levelFilter === level.id ? 'primary' : 'outline'}
+                  size="sm"
+                  className="!rounded-full !h-auto !py-2 !px-4 flex-shrink-0"
                 >
-                  {level.name}
-                </button>
+                  {t('level.' + level.id, level.name)}
+                </Button>
               ))}
             </div>
 
             {/* 试卷列表 */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
-              {filteredPapers.map((paper, idx) => (
-                <button
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy={isLoading}>
+              {isLoading
+                ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)
+                : filteredPapers.map((paper, idx) => (
+                <Button
                   key={paper.id}
                   onClick={() => setSelectedPaper(paper)}
-                  className="w-full text-left bg-white rounded-xl p-4 border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
+                  variant="outline"
+                  className="!w-full !h-auto !p-4 !rounded-2xl !text-left flex-col !items-start shadow-sm hover:shadow-md"
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-lg ${levelColor} flex items-center justify-center text-white font-bold text-sm`}>
+                  <span className="flex items-center justify-between w-full">
+                    <span className="flex items-center gap-3">
+                      <span className={`w-10 h-10 rounded-lg ${levelColor} flex items-center justify-center text-white font-bold text-sm`}>
                         {idx + 1}
-                      </div>
-                      <div>
-                        <h3 className="font-semibold text-gray-800">{paper.titleZh}</h3>
-                        <p className="text-xs text-gray-500 mt-0.5">{paper.levelName} · {paper.questions.length}题</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-5 h-5 text-gray-400" />
-                  </div>
-                </button>
-              ))}
+                      </span>
+                      <span className="text-left">
+                        <span className="block font-semibold text-gray-800 dark:text-gray-100">{paper.titleZh}</span>
+                        <span className="block text-xs text-gray-500 dark:text-gray-400 mt-0.5">{paper.levelName} · {paper.questions.length}{t('examPapers.questionUnit', '题')}</span>
+                      </span>
+                    </span>
+                    <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                  </span>
+                </Button>
+                ))}
 
-              {filteredPapers.length === 0 && (
-                <div className="col-span-full text-center py-12 text-gray-400">
-                  <p className="text-sm">该级别暂无试卷</p>
-                </div>
+              {!isLoading && filteredPapers.length === 0 && (
+                <EmptyState className="col-span-full" icon={<SearchX />} title={t('examPapers.empty', '该级别暂无试卷')} description={t('examPapers.emptyHint', '试试切换其他级别')} />
               )}
             </div>
           </>
         ) : (
           <>
             {/* 试卷头部 */}
-            <div className="mb-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className={`text-xs px-2 py-1 rounded-full text-white ${levelColor}`}>{selectedPaper.levelName}</span>
-                <button
+            <PageHeader
+              title={selectedPaper.titleZh}
+              subtitle={`${selectedPaper.title} · ${t('examPapers.totalQuestions', '共 ' + selectedPaper.questions.length + ' 题')}`}
+              icon={<ListChecks />}
+              actions={
+                <Button
                   onClick={() => setShowAllAnswers(!showAllAnswers)}
-                  className={`flex items-center gap-1 text-sm px-3 py-1.5 rounded-full transition-all ${
-                    showAllAnswers ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
-                  }`}
+                  variant={showAllAnswers ? 'success' : 'outline'}
+                  size="sm"
+                  className="!rounded-full"
+                  icon={showAllAnswers ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 >
-                  {showAllAnswers ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  {showAllAnswers ? '隐藏答案' : '显示答案'}
-                </button>
-              </div>
-              <h1 className="text-xl font-bold text-gray-800">{selectedPaper.titleZh}</h1>
-              <p className="text-sm text-gray-500 mt-1">{selectedPaper.title} · 共{selectedPaper.questions.length}题</p>
-            </div>
+                  {showAllAnswers ? t('examPapers.hideAnswer', '隐藏答案') : t('examPapers.showAnswer', '显示答案')}
+                </Button>
+              }
+            />
 
             {/* 题目列表 */}
             <div>
@@ -257,21 +275,18 @@ const ExamPapersPage: React.FC = () => {
 
             {/* 底部操作 */}
             <div className="mt-6 flex justify-center">
-              <button
+              <Button
                 onClick={() => setShowAllAnswers(!showAllAnswers)}
-                className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all ${
-                  showAllAnswers
-                    ? 'bg-green-500 text-white hover:bg-green-600'
-                    : 'bg-indigo-500 text-white hover:bg-indigo-600'
-                }`}
+                variant={showAllAnswers ? 'success' : 'primary'}
+                size="lg"
+                icon={showAllAnswers ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               >
-                {showAllAnswers ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                {showAllAnswers ? '收起答案' : '显示全部答案'}
-              </button>
+                {showAllAnswers ? t('examPapers.collapseAll', '收起答案') : t('examPapers.showAll', '显示全部答案')}
+              </Button>
             </div>
           </>
         )}
-      </div>
+      </PageContainer>
 
     </div>
   );

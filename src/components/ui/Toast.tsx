@@ -69,7 +69,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast, dismiss, toasts }}>
       {children}
-      <div className="fixed bottom-20 sm:bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)]">
+      <div
+        role="region"
+        aria-live="polite"
+        aria-label="通知"
+        className="fixed bottom-20 sm:bottom-4 right-4 z-toast flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)]"
+      >
         <AnimatePresence mode="popLayout">
           {toasts.map((t) => (
             <ToastItem key={t.id} toast={t} onDismiss={dismiss} />
@@ -82,8 +87,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
 const variantConfig = {
   default: {
-    bg: 'bg-gray-800 dark:bg-gray-200',
-    text: 'text-white dark:text-gray-900',
+    bg: 'surface text-text-primary border border-default',
+    text: 'text-text-primary',
+    icon: <Info size={18} />,
+    progress: 'bg-indigo-500/50',
+  },
+  info: {
+    bg: 'bg-blue-600 dark:bg-blue-500',
+    text: 'text-white',
     icon: <Info size={18} />,
     progress: 'bg-white/30',
   },
@@ -162,7 +173,7 @@ const ToastItemBase: React.FC<ToastItemProps> = ({
       transition={{ duration: 0.2, ease: 'easeOut' }}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`relative overflow-hidden rounded-lg shadow-lg ${config.bg} ${config.text}`}
+      className={`relative overflow-hidden rounded-card shadow-e2 ${config.bg} ${config.text}`}
     >
       <div className="flex items-start gap-3 p-3">
         <span className="mt-0.5 shrink-0">{config.icon}</span>

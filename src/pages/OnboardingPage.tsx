@@ -8,6 +8,7 @@ import InterestsStep from '../components/onboarding/InterestsStep';
 import ScheduleStep from '../components/onboarding/ScheduleStep';
 import ReminderStep from '../components/onboarding/ReminderStep';
 import ReadyStep from '../components/onboarding/ReadyStep';
+import TourGuideLauncher from '../components/guides/TourGuideLauncher';
 import { saveOnboarding, type OnboardingData } from './onboardingStorage';
 
 const TOTAL_STEPS = 6;
@@ -40,6 +41,12 @@ const OnboardingPage: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =
   const [step, setStep] = useState(1);
   const [tourActive, setTourActive] = useState(false);
   const tourRef = useRef<TourEngine | null>(null);
+  const tourButtonsCleanupRef = useRef<(() => void) | null>(null);
+
+  const cleanupTourButtons = () => {
+    tourButtonsCleanupRef.current?.();
+    tourButtonsCleanupRef.current = null;
+  };
   const [data, setData] = useState<OnboardingData>({
     goal: '',
     level: '',
@@ -50,18 +57,44 @@ const OnboardingPage: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =
 
   const handleStartTour = () => {
     try {
+      cleanupTourButtons();
       tourRef.current?.skip();
       const engine = new TourEngine({
         steps: ONBOARDING_TOUR_STEPS,
-        onComplete: () => setTourActive(false),
-        onSkip: () => setTourActive(false),
+        onComplete: () => {
+          cleanupTourButtons();
+          setTourActive(false);
+        },
+        onSkip: () => {
+          cleanupTourButtons();
+          setTourActive(false);
+        },
         onStepChange: () => {
-          window.setTimeout(() => {
+          // TourEngine re-renders the tooltip on every step. Detach the
+          // previous step's listeners before attaching new ones so repeated
+          // steps/starts cannot stack duplicate handlers.
+          cleanupTourButtons();
+          const timeout = window.setTimeout(() => {
             const tooltip = document.querySelector('.tour-tooltip');
             if (!tooltip) return;
-            tooltip.querySelector('.tour-next')?.addEventListener('click', () => engine.next());
-            tooltip.querySelector('.tour-prev')?.addEventListener('click', () => engine.prev());
-            tooltip.querySelector('.tour-skip')?.addEventListener('click', () => engine.skip());
+
+            const nextButton = tooltip.querySelector('.tour-next');
+            const prevButton = tooltip.querySelector('.tour-prev');
+            const skipButton = tooltip.querySelector('.tour-skip');
+            const onNext = () => engine.next();
+            const onPrev = () => engine.prev();
+            const onSkip = () => engine.skip();
+
+            nextButton?.addEventListener('click', onNext);
+            prevButton?.addEventListener('click', onPrev);
+            skipButton?.addEventListener('click', onSkip);
+
+            tourButtonsCleanupRef.current = () => {
+              window.clearTimeout(timeout);
+              nextButton?.removeEventListener('click', onNext);
+              prevButton?.removeEventListener('click', onPrev);
+              skipButton?.removeEventListener('click', onSkip);
+            };
           }, 0);
         },
       });
@@ -75,11 +108,13 @@ const OnboardingPage: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =
 
   useEffect(() => {
     return () => {
+      cleanupTourButtons();
       try {
         tourRef.current?.skip();
       } catch {
         // ignore
       }
+      tourRef.current = null;
     };
   }, []);
 
@@ -214,6 +249,9 @@ const OnboardingPage: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =
             {step < TOTAL_STEPS && <ArrowRight size={18} />}
           </motion.button>
         </div>
+      </div>
+      <div className="flex justify-center pb-8">
+        <TourGuideLauncher autoStart={false} />
       </div>
     </div>
   );

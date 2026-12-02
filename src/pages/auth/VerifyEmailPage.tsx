@@ -1,7 +1,10 @@
+import Button from '../../components/ui/Button';
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import { MailCheck } from 'lucide-react';
+import PageHeader from '../../components/ui/PageHeader';
 import { AuthLayout } from '../../components/auth/AuthLayout';
 import { authService } from '../../services/auth/authService';
 
@@ -74,15 +77,15 @@ export function VerifyEmailPage() {
         className="w-full max-w-md mx-auto"
       >
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 text-center">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            {t('auth.verify.title', 'Verify Email')}
-          </h1>
-          <p className="text-gray-500 dark:text-gray-400 mb-8">
-            {t('auth.verify.subtitle', 'Enter the 6-digit code sent to your email')}
-          </p>
+          <PageHeader
+            title={t('auth.verify.title', 'Verify Email')}
+            subtitle={t('auth.verify.subtitle', 'Enter the 6-digit code sent to your email')}
+            icon={<MailCheck className="w-5 h-5" />}
+            className="justify-center text-center !mb-6"
+          />
 
           {error && (
-            <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 rounded-lg">
+            <div role="alert" aria-live="polite" className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 rounded-xl">
               <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
             </div>
           )}
@@ -111,9 +114,9 @@ export function VerifyEmailPage() {
 
           <div className="text-sm text-gray-500 dark:text-gray-400">
             {canResend ? (
-              <button onClick={handleResend} className="text-indigo-600 hover:underline">
+              <Button onClick={handleResend} className="text-indigo-600 hover:underline">
                 {t('auth.verify.resend', 'Resend Code')}
-              </button>
+              </Button>
             ) : (
               <span>
                 {t('auth.verify.resendIn', 'Resend code in')} {countdown}s

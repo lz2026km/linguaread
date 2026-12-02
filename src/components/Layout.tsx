@@ -1,5 +1,8 @@
 import React, { useEffect, useCallback, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import SEOProvider from './seo/SEOProvider';
 import DesktopSidebar from './DesktopSidebar';
 import SkipLink from './ui/SkipLink';
 import LiveRegion from './ui/LiveRegion';
@@ -24,6 +27,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const location = useLocation();
+  const { i18n } = useTranslation();
+
+  // Keep <html lang> in sync with the active i18n language.
+  useEffect(() => {
+    if (i18n?.language) document.documentElement.lang = i18n.language;
+  }, [i18n?.language]);
 
   useEffect(() => {
     document.documentElement.style.setProperty('--sidebar-w', sidebarCollapsed ? '4rem' : '14rem');
@@ -59,6 +68,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   }, [handleKeyDown]);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen flex">
       <SkipLink />
       <LiveRegion message="" />
@@ -77,12 +87,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         id="main-content"
         className="flex-1 min-w-0 lg:ml-[var(--sidebar-w)] transition-[margin] duration-300"
       >
-        {children}
+        <SEOProvider>{children}</SEOProvider>
       </main>
 
       <QuickActions />
       <BottomNav />
     </div>
+    </MotionConfig>
   );
 };
 

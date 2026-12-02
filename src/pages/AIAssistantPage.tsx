@@ -1,8 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Bot, User, BookOpen, Lightbulb, RefreshCw, Copy, Check, Volume2, Sparkles, Brain, BarChart3, BookMarked } from 'lucide-react';
+import { Send, Bot, User, BookOpen, Lightbulb, Copy, Check, Volume2, Sparkles, Brain, BarChart3, BookMarked } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
-import TypewriterText from '../components/ui/TypewriterText';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/skeletons/Skeleton';
 import { createAIProvider } from '../services/ai';
 import { getMasteryReport } from '../services/ai/adaptiveEngine';
 import { getAvailableStories, type StoryTemplate } from '../services/ai/storyGenerator';
@@ -41,6 +46,7 @@ function formatNumber(value: number): string {
 }
 
 const AIAssistantPage: React.FC = () => {
+  const { t } = useTranslation();
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
@@ -184,33 +190,29 @@ const AIAssistantPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header />
-      <div className="pt-16 pb-40 sm:pb-44 px-3 sm:px-4 max-w-2xl mx-auto">
+      <PageContainer width="narrow" className="!max-w-2xl pb-40 sm:pb-44">
         {/* Title */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
-          className="text-center py-4 sm:py-6"
-        >
-          <div className="inline-flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-violet-500 to-violet-600 rounded-full mb-3 shadow-lg">
-            <Bot className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
-          </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">AI 英语助手</h1>
-          <p className="text-gray-500 text-sm mt-1 dark:text-gray-400">智能问答，语法解析，学习指导</p>
-        </motion.div>
+        <PageHeader
+          title={t('ai.title', 'AI 英语助手')}
+          subtitle={t('ai.subtitle', '智能问答，语法解析，学习指导')}
+          icon={<Bot />}
+          className="pt-4 sm:pt-6"
+        />
 
         {/* Quick prompts */}
         <div className="flex flex-wrap gap-2 mb-4 justify-center">
           {aiPrompts.map(prompt => (
-            <button
+            <Button
               key={prompt.id}
               onClick={() => handlePromptClick(prompt.text)}
-              className="btn-press flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 bg-white rounded-full text-xs sm:text-sm text-gray-600 shadow-sm border border-gray-100 hover:border-indigo-300 hover:text-indigo-600 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:border-indigo-500 dark:hover:text-indigo-400"
-              aria-label={`快捷提问: ${prompt.text}`}
+              variant="outline"
+              size="sm"
+              className="!rounded-full !h-auto !py-1.5 !px-3 sm:!px-4 !text-xs sm:!text-sm shadow-sm"
+              icon={<prompt.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+              aria-label={t('ai.quickPrompt', '快捷提问: ' + prompt.text)}
             >
-              <prompt.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span>{prompt.text}</span>
-            </button>
+              {prompt.text}
+            </Button>
           ))}
         </div>
 
@@ -246,24 +248,28 @@ const AIAssistantPage: React.FC = () => {
                   }`}>
                     {message.role === 'assistant' && (
                       <>
-                        <button
+                        <Button
                           onClick={() => speakText(message.content)}
-                          className="btn-press p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-indigo-500 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-indigo-400"
-                          aria-label="朗读"
+                          variant="ghost"
+                          size="sm"
+                          className="!px-1.5 !rounded-lg"
+                          aria-label={t('ai.speak', '朗读')}
                         >
                           <Volume2 className="w-4 h-4" />
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           onClick={() => handleCopy(message.content, message.id)}
-                          className="btn-press p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-indigo-500 transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-indigo-400"
-                          aria-label="复制"
+                          variant="ghost"
+                          size="sm"
+                          className="!px-1.5 !rounded-lg"
+                          aria-label={t('ai.copy', '复制')}
                         >
                           {copiedId === message.id ? (
                             <Check className="w-4 h-4 text-green-500" />
                           ) : (
                             <Copy className="w-4 h-4" />
                           )}
-                        </button>
+                        </Button>
                       </>
                     )}
                     <span className={`text-xs ${message.role === 'user' ? 'text-white/60' : 'text-gray-400 dark:text-gray-500'} ml-auto`}>
@@ -282,10 +288,14 @@ const AIAssistantPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               className="flex justify-start"
             >
-              <div className="bg-white rounded-2xl rounded-bl-md shadow-sm border border-gray-100 px-4 py-3 dark:bg-gray-800 dark:border-gray-700">
-                <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span className="text-sm">AI 正在思考...</span>
+              <div className="bg-white rounded-2xl rounded-bl-md shadow-sm border border-gray-100 px-4 py-3 dark:bg-gray-800 dark:border-gray-700" role="status" aria-live="polite">
+                <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400">
+                  <div className="flex gap-1">
+                    <Skeleton className="w-2 h-2 rounded-full" />
+                    <Skeleton className="w-2 h-2 rounded-full" />
+                    <Skeleton className="w-2 h-2 rounded-full" />
+                  </div>
+                  <span className="text-sm">{t('ai.thinking', 'AI 正在思考...')}</span>
                 </div>
               </div>
             </motion.div>
@@ -356,10 +366,12 @@ const AIAssistantPage: React.FC = () => {
                   )}
                 </>
               ) : (
-                <div className="py-6 text-center">
-                  <p className="text-sm text-gray-400 dark:text-gray-500">暂无练习数据</p>
-                  <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">完成测验或练习后，这里会显示推荐的题目难度。</p>
-                </div>
+                <EmptyState
+                  size="sm"
+                  icon={<Brain />}
+                  title={t('ai.noPracticeData', '暂无练习数据')}
+                  description={t('ai.noPracticeHint', '完成测验或练习后，这里会显示推荐的题目难度。')}
+                />
               )}
             </div>
 
@@ -401,10 +413,12 @@ const AIAssistantPage: React.FC = () => {
                   )}
                 </>
               ) : (
-                <div className="py-6 text-center">
-                  <p className="text-sm text-gray-400 dark:text-gray-500">暂无用量记录</p>
-                  <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">使用 AI 服务后，这里会显示 Token 与请求统计。</p>
-                </div>
+                <EmptyState
+                  size="sm"
+                  icon={<BarChart3 />}
+                  title={t('ai.noUsage', '暂无用量记录')}
+                  description={t('ai.noUsageHint', '使用 AI 服务后，这里会显示 Token 与请求统计。')}
+                />
               )}
             </div>
 
@@ -429,13 +443,14 @@ const AIAssistantPage: React.FC = () => {
                   className="flex-1 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 placeholder-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:border-gray-700 dark:bg-gray-700/50 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-indigo-900/40"
                   aria-label="故事主题"
                 />
-                <button
+                <Button
                   onClick={handleGenerateStory}
-                  className="btn-press flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:shadow-md focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  variant="primary"
+                  size="sm"
+                  icon={<Sparkles className="h-4 w-4" />}
                 >
-                  <Sparkles className="h-4 w-4" />
-                  生成故事
-                </button>
+                  {t('ai.generateStory', '生成故事')}
+                </Button>
               </div>
               <div className="mt-3">
                 {storyMatches && storyMatches.length > 0 ? (
@@ -465,9 +480,19 @@ const AIAssistantPage: React.FC = () => {
                     )}
                   </div>
                 ) : storyMatches ? (
-                  <p className="text-sm text-gray-400 dark:text-gray-500">未找到相关的故事，请尝试其他主题（如：侦探、太空、鬼屋）。</p>
+                  <EmptyState
+                    size="sm"
+                    icon={<BookMarked />}
+                    title={t('ai.noStory', '未找到相关的故事')}
+                    description={t('ai.noStoryHint', '请尝试其他主题（如：侦探、太空、鬼屋）。')}
+                  />
                 ) : (
-                  <p className="text-sm text-gray-400 dark:text-gray-500">输入主题后点击“生成故事”，即可查看故事开头与分支。</p>
+                  <EmptyState
+                    size="sm"
+                    icon={<BookMarked />}
+                    title={t('ai.storyHintTitle', '发现故事创作')}
+                    description={t('ai.storyHint', '输入主题后点击“生成故事”，即可查看故事开头与分支。')}
+                  />
                 )}
               </div>
             </div>
@@ -490,21 +515,18 @@ const AIAssistantPage: React.FC = () => {
                 aria-label="输入英语学习问题"
               />
             </div>
-            <button
+            <Button
               onClick={handleSend}
               disabled={!inputText.trim() || isLoading}
-              className={`btn-press p-3 rounded-full transition-all focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                inputText.trim() && !isLoading
-                  ? 'bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-lg hover:shadow-xl'
-                  : 'bg-gray-100 text-gray-400 cursor-not-allowed dark:bg-gray-700 dark:text-gray-500'
-              }`}
-              aria-label="发送消息"
+              variant={inputText.trim() && !isLoading ? 'primary' : 'secondary'}
+              className="!rounded-full !px-3"
+              aria-label={t('ai.send', '发送消息')}
             >
               <Send className="w-5 h-5" />
-            </button>
+            </Button>
           </div>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 };

@@ -62,6 +62,17 @@ function safeArray<T>(arr: T[] | undefined | null): T[] {
   return Array.isArray(arr) ? arr : [];
 }
 
+/** 数据集合扩容后可能出现同类型重复 id，检索索引要求同类型内 id 唯一。 */
+function dedupeCorpus(entries: CorpusEntry[]): CorpusEntry[] {
+  const seen = new Set<string>();
+  return entries.filter(entry => {
+    const key = `${entry.type}:${entry.id}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 function buildArticleCorpus(): CorpusEntry[] {
   return safeArray(articles).map(a => ({
     id: `article-${a.id}`,
@@ -239,7 +250,7 @@ export function buildCorpus(): CorpusEntry[] {
 
   const localCache = loadCache();
   if (localCache) {
-    cachedCorpus = localCache;
+    cachedCorpus = dedupeCorpus(localCache);
     cacheTimestamp = Date.now();
     return cachedCorpus;
   }
@@ -268,11 +279,11 @@ export function buildCorpus(): CorpusEntry[] {
     }
   }
 
-  cachedCorpus = corpus;
+  cachedCorpus = dedupeCorpus(corpus);
   cacheTimestamp = Date.now();
-  persistCache(corpus);
+  persistCache(cachedCorpus);
 
-  return corpus;
+  return cachedCorpus;
 }
 
 export function invalidateCorpusCache(): void {

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useId, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 
@@ -13,6 +13,9 @@ interface SheetProps {
   className?: string;
   showClose?: boolean;
 }
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const sideVariants = {
   bottom: {
@@ -38,10 +41,10 @@ const sideVariants = {
 };
 
 const sideStyles: Record<SheetSide, string> = {
-  bottom: 'bottom-0 left-0 right-0 rounded-t-2xl max-h-[85vh]',
-  top: 'top-0 left-0 right-0 rounded-b-2xl max-h-[85vh]',
-  left: 'top-0 left-0 bottom-0 w-80 max-w-[85vw] rounded-r-2xl',
-  right: 'top-0 right-0 bottom-0 w-80 max-w-[85vw] rounded-l-2xl',
+  bottom: 'bottom-0 left-0 right-0 rounded-t-card max-h-[85vh]',
+  top: 'top-0 left-0 right-0 rounded-b-card max-h-[85vh]',
+  left: 'top-0 left-0 bottom-0 w-80 max-w-[85vw] rounded-r-card',
+  right: 'top-0 right-0 bottom-0 w-80 max-w-[85vw] rounded-l-card',
 };
 
 export const Sheet: React.FC<SheetProps> = ({
@@ -54,6 +57,8 @@ export const Sheet: React.FC<SheetProps> = ({
   showClose = true,
 }) => {
   const sheetRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const titleId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -66,12 +71,38 @@ export const Sheet: React.FC<SheetProps> = ({
 
   useEffect(() => {
     if (!open) return;
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+    previousFocusRef.current = document.activeElement as HTMLElement;
+    const timer = window.setTimeout(() => {
+      sheetRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      previousFocusRef.current?.focus();
     };
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [open, onClose]);
+  }, [open]);
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab' || !sheetRef.current) return;
+      const focusable = Array.from(sheetRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    },
+    [onClose]
+  );
 
   return (
     <AnimatePresence>
@@ -82,31 +113,34 @@ export const Sheet: React.FC<SheetProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-black/50 z-50"
+            className="fixed inset-0 bg-black/50 z-backdrop"
             onClick={onClose}
+            aria-hidden="true"
           />
 
           <motion.div
             ref={sheetRef}
             role="dialog"
             aria-modal="true"
-            aria-label={title}
+            aria-labelledby={title ? titleId : undefined}
+            aria-label={title ? undefined : '面板'}
+            onKeyDown={handleKeyDown}
             initial={sideVariants[side].initial}
             animate={sideVariants[side].animate}
             exit={sideVariants[side].exit}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className={`fixed z-50 bg-white dark:bg-gray-800 shadow-xl ${sideStyles[side]} ${className}`}
+            className={`fixed z-modal surface shadow-e3 ${sideStyles[side]} ${className}`}
           >
             {(title || showClose) && (
-              <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-subtle">
                 {title && (
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{title}</h2>
+                  <h2 id={titleId} className="text-lg font-semibold text-text-primary">{title}</h2>
                 )}
                 {showClose && (
                   <button
                     onClick={onClose}
                     aria-label="关闭"
-                    className="ml-auto p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300 transition-colors"
+                    className="ml-auto p-1.5 rounded-control text-muted hover:bg-surface-raised hover:text-text-primary transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500"
                   >
                     <X className="h-5 w-5" />
                   </button>

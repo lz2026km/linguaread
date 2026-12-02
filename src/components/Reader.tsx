@@ -1,18 +1,35 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Volume2, Eye, EyeOff, Type, AlignLeft, StickyNote, X, Edit2, Trash2, Plus, Highlighter, MessageSquare, Palette, Languages } from 'lucide-react';
+import {
+  Volume2, Eye, EyeOff, StickyNote, X, Edit2, Trash2, Plus, Highlighter, MessageSquare,
+  Languages, Settings2, Focus, Keyboard, CheckCircle2, Copy, Link2, RotateCcw,
+  Sparkles, Timer, Repeat2, Play, Pause, SkipBack, SkipForward,
+} from 'lucide-react';
 import { Article, VocabularyItem } from '../types';
-import { getTTSKaraokeService } from '../services/ttsKaraoke';
 import { getNotesByArticle, addNote, updateNote, deleteNote, Note, HighlightColor, HighlightType } from '../utils/storage';
 import { getVocabularyByArticleId } from '../data/vocabularyAnnotations';
 import { getGeneratedVocabularyAnnotation } from '../services/vocabularyAnnotationService';
 import { useApp } from '../context/useApp';
-
-// 可选的英文字体
-const fontFamilies = [
-  { id: 'serif', name: '衬线体', class: 'font-serif' },
-  { id: 'sans', name: '无衬线', class: 'font-sans' },
-  { id: 'mono', name: '等宽体', class: 'font-mono' },
-];
+import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
+import { useReaderTTS } from '../hooks/useReaderTTS';
+import { announce } from '../services/a11y/screenReader';
+import Slider from './ui/Slider';
+import VocabularyPopover from './reader/VocabularyPopover';
+import ReaderShortcutsSheet from './reader/ReaderShortcutsSheet';
+import ReaderProgressRail from './reader/ReaderProgressRail';
+import ShadowingRecorder from './reader/ShadowingRecorder';
+import HighlightColorPicker from './reader/HighlightColorPicker';
+import {
+  splitParagraphs, splitSentences, alignSentences, getClickTextOffset,
+  getParagraphOffsets, findSentenceForWord, mergeHighlightRanges,
+} from './reader/readerText';
+import {
+  DEFAULT_TYPOGRAPHY, FONT_OPTIONS, PRESETS, PRESET_LABELS,
+  loadTypography, saveTypography, loadPreset, savePreset,
+  loadArticleTypography, saveArticleTypography, clearArticleTypography,
+  loadWebfontUrl, saveWebfontUrl, ensureWebfont, resolveFontStack,
+  isArticleFinished, setArticleFinished,
+  type ReaderPreset, type ReaderTypography,
+} from './reader/readerSettings';
 
 // 高亮颜色配置
 const highlightColors: { color: HighlightColor; name: string; bgClass: string; style: React.CSSProperties }[] = [
@@ -40,82 +57,8 @@ const backgroundThemes: BackgroundTheme[] = [
   { id: 'luxury', name: '华丽', bgClass: 'bg-yellow-50', textClass: 'text-yellow-900' },
   { id: 'dark', name: '夜间模式', bgClass: 'bg-gray-900', textClass: 'text-gray-100' },
   { id: 'sepia', name: '护眼', bgClass: 'bg-[#f5ecd7]', textClass: 'text-[#5c4b37]' },
+  { id: 'high-contrast', name: '高对比度', bgClass: 'bg-black', textClass: 'text-yellow-200' },
 ];
-
-interface SentenceRange {
-  text: string;
-  start: number;
-  end: number;
-}
-
-// 按句子边界切分文本（中英文标点均可），保留每个句子的字符区间
-function splitSentences(text: string): SentenceRange[] {
-  const result: SentenceRange[] = [];
-  const regex = /[^.!?。！？]+[.!?。！？]+/g;
-  let match: RegExpExecArray | null;
-  let last = 0;
-
-  while ((match = regex.exec(text)) !== null) {
-    const raw = match[0];
-    const trimmed = raw.trim();
-    if (trimmed) {
-      const start = match.index + (raw.length - raw.trimStart().length);
-      result.push({ text: trimmed, start, end: start + trimmed.length });
-    }
-    last = match.index + raw.length;
-  }
-
-  const tail = text.slice(last);
-  const tailTrimmed = tail.trim();
-  if (tailTrimmed) {
-    const start = last + (tail.length - tail.trimStart().length);
-    result.push({ text: tailTrimmed, start, end: start + tailTrimmed.length });
-  }
-
-  return result;
-}
-
-// 按索引对齐英文与中文句子，容忍两侧数量不一致
-function alignSentences(enText: string, zhText: string): Array<{ en: string; zh?: string }> {
-  const en = splitSentences(enText).map((s) => s.text);
-  const zh = splitSentences(zhText).map((s) => s.text);
-  const length = Math.max(en.length, zh.length);
-  const aligned: Array<{ en: string; zh?: string }> = [];
-  for (let i = 0; i < length; i += 1) {
-    aligned.push({ en: en[i] ?? '', zh: zh[i] });
-  }
-  return aligned;
-}
-
-// 获取点击位置在段落纯文本中的字符偏移
-function getClickTextOffset(container: HTMLElement, x: number, y: number): number {
-  const doc = document as Document & {
-    caretRangeFromPoint?: (px: number, py: number) => Range | null;
-    caretPositionFromPoint?: (px: number, py: number) => { offsetNode: Node; offset: number } | null;
-  };
-
-  let range: Range | null = null;
-  if (typeof doc.caretRangeFromPoint === 'function') {
-    range = doc.caretRangeFromPoint(x, y);
-  } else if (typeof doc.caretPositionFromPoint === 'function') {
-    const position = doc.caretPositionFromPoint(x, y);
-    if (position) {
-      range = document.createRange();
-      range.setStart(position.offsetNode, position.offset);
-    }
-  }
-
-  if (!range || !container.contains(range.startContainer)) return -1;
-
-  try {
-    const pre = document.createRange();
-    pre.selectNodeContents(container);
-    pre.setEnd(range.startContainer, range.startOffset);
-    return pre.toString().length;
-  } catch {
-    return -1;
-  }
-}
 
 interface ReaderProps {
   article: Article;
@@ -129,6 +72,15 @@ interface ReaderProps {
   onBackgroundThemeChange?: (theme: string) => void;
   onFontSizeChange?: (size: number) => void;
   onFontFamilyChange?: (family: string) => void;
+  onLineHeightChange?: (value: number) => void;
+  onLetterSpacingChange?: (value: number) => void;
+  onContentWidthChange?: (value: number) => void;
+  focusMode?: boolean;
+  onFocusModeChange?: (value: boolean) => void;
+  activeParagraph?: number;
+  onActiveParagraphChange?: (index: number) => void;
+  onProgressChange?: (progress: number) => void;
+  onFinish?: () => void;
 }
 
 const Reader: React.FC<ReaderProps> = ({
@@ -143,23 +95,49 @@ const Reader: React.FC<ReaderProps> = ({
   onBackgroundThemeChange,
   onFontSizeChange,
   onFontFamilyChange,
+  onLineHeightChange,
+  onLetterSpacingChange,
+  onContentWidthChange,
+  focusMode: focusModeProp,
+  onFocusModeChange,
+  activeParagraph: activeParagraphProp,
+  onActiveParagraphChange,
+  onProgressChange,
+  onFinish,
 }) => {
-  const [showTranslation, setShowTranslation] = useState(true);
-  const [fontSize, setFontSize] = useState(fontSizeProp ?? 18);
-  const [fontFamily, setFontFamily] = useState(fontFamilyProp ?? 'serif');
+  const prefersReducedMotion = usePrefersReducedMotion();
   const { darkMode } = useApp();
+  const [showTranslation, setShowTranslation] = useState(true);
+  const [fontSize, setFontSize] = useState(fontSizeProp ?? loadTypography().fontSize);
+  const [fontFamily, setFontFamily] = useState(fontFamilyProp ?? 'serif');
   const [backgroundTheme, setBackgroundTheme] = useState(backgroundThemeProp ?? 'default');
-  const [showBgMenu, setShowBgMenu] = useState(false);
-  const karaokeService = useMemo(() => getTTSKaraokeService(), []);
-  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [preset, setPreset] = useState<ReaderPreset>(() => loadPreset());
+  const [webfontUrl, setWebfontUrl] = useState(() => loadWebfontUrl());
+  const [articleOverride, setArticleOverride] = useState(
+    () => loadArticleTypography(article.id) !== null
+  );
+  const [showSettings, setShowSettings] = useState(false);
+  const [showTtsPanel, setShowTtsPanel] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
+  const [focusModeLocal, setFocusModeLocal] = useState(false);
+  const [alignedBilingual, setAlignedBilingual] = useState(false);
+  const [finished, setFinished] = useState(() => isArticleFinished(article.id));
+  const [progress, setProgress] = useState(0);
+  const [visited, setVisited] = useState<number[]>([]);
+  const [activeParagraph, setActiveParagraph] = useState(0);
 
-  // 统一使用 ttsKaraoke 服务朗读全文
+  const isFocusMode = focusModeProp ?? focusModeLocal;
+  const currentParagraph = activeParagraphProp ?? activeParagraph;
+
+  // Single consolidated TTS hook (playback, voice, sleep timer, repeats).
+  const tts = useReaderTTS(article.contentEn);
+  const isSpeaking = tts.state.isPlaying;
+
   useEffect(() => {
-    const unsubscribe = karaokeService.onStateChange((state) => {
-      setIsSpeaking(state.isPlaying);
-    });
-    return unsubscribe;
-  }, [karaokeService]);
+    if (!isSpeaking || tts.state.currentWordIndex < 0) return;
+    const sentence = tts.sentences[tts.state.currentSentenceIndex];
+    if (sentence) announce(`正在朗读：${sentence.text}`, { timeout: 1200 });
+  }, [isSpeaking, tts.state.currentSentenceIndex, tts.state.currentWordIndex, tts.sentences]);
 
   // 词汇注释相关状态
   const [vocabCard, setVocabCard] = useState<{
@@ -194,7 +172,6 @@ const Reader: React.FC<ReaderProps> = ({
   const [highlightTarget, setHighlightTarget] = useState<{ paragraphIndex: number; type: HighlightType } | null>(null);
 
   const contentRef = useRef<HTMLDivElement>(null);
-  const bgMenuRef = useRef<HTMLDivElement>(null);
   const vocabCardRef = useRef<HTMLDivElement>(null);
   const sentenceCardRef = useRef<HTMLDivElement>(null);
   const vocabHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -207,15 +184,14 @@ const Reader: React.FC<ReaderProps> = ({
     [article.id, article.contentEn]
   );
 
-  // 段落切分：与 ArticleReaderPage 保持一致（优先空行分段，否则按单行分段）
-  const paragraphs = useMemo(() => {
-    const normalized = article.contentEn.replace(/\r\n/g, '\n');
-    const blocks = normalized.split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean);
-    if (blocks.length > 1) return blocks;
-    return normalized.split('\n').map((block) => block.trim()).filter(Boolean);
-  }, [article.contentEn]);
+  // 段落切分：与 ArticleReaderPage 使用同一个共享工具，保证锚点一致
+  const paragraphs = useMemo(() => splitParagraphs(article.contentEn), [article.contentEn]);
+  const paragraphOffsets = useMemo(
+    () => getParagraphOffsets(article.contentEn, paragraphs),
+    [article.contentEn, paragraphs]
+  );
 
-  // 英文/中文句子按索引对齐，用于句子级翻译
+  // 英文/中文句子按字符长度比例对齐，容忍两侧句子数量不一致
   const alignedSentences = useMemo(
     () => alignSentences(article.contentEn, article.contentZh),
     [article.contentEn, article.contentZh]
@@ -257,21 +233,102 @@ const Reader: React.FC<ReaderProps> = ({
     }
   }, [backgroundThemeProp]);
 
-  // 点击外部关闭背景菜单
+  // 同步全局夜间模式到阅读背景主题
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (bgMenuRef.current && !bgMenuRef.current.contains(event.target as Node)) {
-        setShowBgMenu(false);
+    if (darkMode && backgroundTheme === 'default' && backgroundThemeProp === undefined) {
+      setBackgroundTheme('dark');
+    }
+  }, [darkMode, backgroundTheme, backgroundThemeProp]);
+
+  // 阅读进度与当前段落（通过段落锚点实时计算，而非比例估算）
+  useEffect(() => {
+    const container = contentRef.current;
+    if (!container || paragraphs.length === 0) return;
+    const handleScroll = () => {
+      const rect = container.getBoundingClientRect();
+      if (rect.height <= 0) return;
+      const anchor = window.innerHeight * 0.35;
+      const ratio = Math.max(0, Math.min(1, (anchor - rect.top) / rect.height));
+      setProgress(ratio);
+      onProgressChange?.(ratio);
+      let current = 0;
+      paragraphs.forEach((_, index) => {
+        const node = document.getElementById(`article-paragraph-${index}`);
+        if (node && node.getBoundingClientRect().top <= anchor) current = index;
+      });
+      setActiveParagraph(current);
+      onActiveParagraphChange?.(current);
+      setVisited((prev) => (prev.includes(current) ? prev : [...prev, current]));
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [paragraphs, onProgressChange, onActiveParagraphChange]);
+
+  // 自动滚动正文到当前朗读句子所在段落
+  useEffect(() => {
+    if (!isSpeaking) return;
+    const sentence = tts.sentences[tts.state.currentSentenceIndex];
+    if (!sentence) return;
+    const start = sentence.start;
+    const index = paragraphOffsets.findIndex(
+      (offset, i) => start >= offset && start < offset + (paragraphs[i]?.length ?? 0)
+    );
+    if (index >= 0) {
+      const node = document.getElementById(`article-paragraph-${index}`);
+      node?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    }
+  }, [isSpeaking, tts.state.currentSentenceIndex, tts.sentences, paragraphOffsets, paragraphs, prefersReducedMotion]);
+
+  const jumpToParagraph = useCallback(
+    (index: number) => {
+      const clamped = Math.max(0, Math.min(paragraphs.length - 1, index));
+      const node = document.getElementById(`article-paragraph-${clamped}`);
+      node?.scrollIntoView({ block: 'start', behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      setActiveParagraph(clamped);
+      onActiveParagraphChange?.(clamped);
+    },
+    [paragraphs.length, onActiveParagraphChange, prefersReducedMotion]
+  );
+
+  const toggleFocusMode = useCallback(() => {
+    const next = !isFocusMode;
+    setFocusModeLocal(next);
+    onFocusModeChange?.(next);
+    announce(next ? '已开启专注模式' : '已退出专注模式');
+  }, [isFocusMode, onFocusModeChange]);
+
+  // 键盘快捷键
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === ' ' || key === 'spacebar') {
+        event.preventDefault();
+        tts.toggle();
+      } else if (key === 'f') {
+        toggleFocusMode();
+      } else if (key === 't') {
+        setShowTranslation((prev) => !prev);
+      } else if (key === 'n') {
+        setShowNotesPanel((prev) => !prev);
+      } else if (key === '?' || (key === '/' && event.shiftKey)) {
+        setShowShortcuts(true);
+      } else if (key === 'escape') {
+        if (isFocusMode) toggleFocusMode();
+        setShowSettings(false);
+        setShowShortcuts(false);
+      } else if (key === 'arrowleft') {
+        jumpToParagraph(Math.max(0, currentParagraph - 1));
+      } else if (key === 'arrowright') {
+        jumpToParagraph(Math.min(paragraphs.length - 1, currentParagraph + 1));
       }
     };
-
-    if (showBgMenu) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => {
-        document.removeEventListener('mousedown', handleClickOutside);
-      };
-    }
-  }, [showBgMenu]);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [tts, toggleFocusMode, isFocusMode, jumpToParagraph, currentParagraph, paragraphs.length]);
 
   // 点击外部关闭词汇卡片
   useEffect(() => {
@@ -346,8 +403,22 @@ const Reader: React.FC<ReaderProps> = ({
   // 获取当前背景主题
   const currentBgTheme = backgroundThemes.find(t => t.id === backgroundTheme) || backgroundThemes[0];
 
-  // 获取当前字体类名
-  const currentFontClass = fontFamilies.find(f => f.id === fontFamily)?.class || 'font-serif';
+  // 获取当前字体样式（包含易读体与自定义网页字体）
+  const currentFontClass = FONT_OPTIONS.find((f) => f.id === fontFamily)?.className ?? 'font-serif';
+  const fontStack = resolveFontStack(fontFamily, webfontUrl);
+  const bodyFontStyle: React.CSSProperties = fontStack ? { fontFamily: fontStack } : {};
+
+  /** True when this character offset is the word currently being spoken. */
+  const isKaraokeWordAt = (offset: number): boolean => {
+    if (!isSpeaking || tts.state.currentWordIndex < 0) return false;
+    const sentence = tts.sentences[tts.state.currentSentenceIndex];
+    if (!sentence || offset < sentence.start || offset >= sentence.end) return false;
+    const prefix = sentence.text.slice(0, Math.max(0, offset - sentence.start));
+    const wordIndex = prefix
+      .split(/(\s+)/)
+      .filter((token) => token && !/^\s+$/.test(token)).length;
+    return wordIndex === tts.state.currentWordIndex;
+  };
 
   // 监听文本选择（仅限文章正文区域）
   useEffect(() => {
@@ -401,7 +472,7 @@ const Reader: React.FC<ReaderProps> = ({
           y: rect.top - 10,
         });
         setShowHighlightMenu(true);
-      } catch (e) {
+      } catch {
         // 如果获取位置失败，使用默认位置
         setHighlightMenuPosition({
           x: window.innerWidth / 2,
@@ -416,18 +487,6 @@ const Reader: React.FC<ReaderProps> = ({
       document.removeEventListener('selectionchange', handleTextSelect);
     };
   }, []);
-
-  // 获取段落的纯文本（用于匹配高亮位置）
-  const getParagraphText = (paragraphIndex: number): string => {
-    return paragraphs[paragraphIndex] || '';
-  };
-
-  // 检查是否有高亮
-  const hasHighlight = (paragraphIndex: number, text: string) => {
-    return notes.some(
-      n => n.paragraphIndex === paragraphIndex && n.isHighlight && n.highlightText === text
-    );
-  };
 
   // 获取高亮颜色样式
   const getHighlightStyle = (color?: HighlightColor): React.CSSProperties => {
@@ -472,28 +531,23 @@ const Reader: React.FC<ReaderProps> = ({
       );
     }
 
-    // 检查这一段是否有高亮笔记
-    const paragraphHighlights = notes.filter(
-      n => n.paragraphIndex === paragraphIndex && n.isHighlight && n.highlightText
-    );
-
     // 英文文本按单词分割
     const words = text.split(/(\s+)/);
+    let runningOffset = paragraphOffsets[paragraphIndex] ?? 0;
 
     return (
-      <p className={`mb-6 ${currentFontClass}`} style={{ fontSize: `${fontSize}px` }}>
+      <p className={`mb-6 ${currentFontClass}`} style={{ ...bodyFontStyle, fontSize: `${fontSize}px` }}>
         {words.map((word, index) => {
           // 判断是否是纯单词（排除空格和标点）
           const isWord = /^[a-zA-Z]+$/.test(word);
-
-          // 检查这个单词是否在高亮文本中
-          const isHighlighted = paragraphHighlights.some(
-            h => h.highlightText && text.includes(h.highlightText)
-          );
+          const wordOffset = runningOffset;
+          runningOffset += word.length;
 
           if (!isWord) {
             return <span key={index}>{word}</span>;
           }
+
+          const karaokeActive = isKaraokeWordAt(wordOffset);
 
           return (
             <span
@@ -560,19 +614,41 @@ const Reader: React.FC<ReaderProps> = ({
                   setVocabCard(prev => ({ ...prev, show: false }));
                 }, 200);
               }}
+              onFocus={(event) => {
+                const lowerWord = word.toLowerCase();
+                const matchedVocab = vocabularyData?.vocabularies.find(v =>
+                  v.word.toLowerCase() === lowerWord ||
+                  v.word.toLowerCase().split(' ').includes(lowerWord)
+                );
+                if (matchedVocab) {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  setVocabCard({
+                    show: true,
+                    word,
+                    vocab: matchedVocab,
+                    position: { x: rect.left + rect.width / 2, y: rect.bottom + 8 },
+                  });
+                }
+              }}
+              tabIndex={vocabularyData?.vocabularies.some(v =>
+                v.word.toLowerCase() === word.toLowerCase() ||
+                v.word.toLowerCase().split(' ').includes(word.toLowerCase())
+              ) ? 0 : undefined}
               className={`cursor-pointer px-0.5 rounded transition-colors inline active:bg-amber-300 touch-manipulation ${
-                vocabularyData?.vocabularies.some(v => 
-                  v.word.toLowerCase() === word.toLowerCase() || 
-                  v.word.toLowerCase().split(' ').includes(word.toLowerCase())
-                )
-                  ? darkMode
-                    ? 'bg-indigo-900/50 text-yellow-300 border-b-2 border-indigo-400'
-                    : 'bg-indigo-100 text-indigo-700 border-b-2 border-indigo-400 font-semibold'
-                  : darkMode
-                    ? 'hover:bg-gray-700 hover:text-yellow-300'
-                    : 'hover:bg-amber-200 hover:text-indigo-800'
+                karaokeActive
+                  ? 'bg-indigo-500 text-white shadow-sm'
+                  : vocabularyData?.vocabularies.some(v =>
+                      v.word.toLowerCase() === word.toLowerCase() ||
+                      v.word.toLowerCase().split(' ').includes(word.toLowerCase())
+                    )
+                    ? darkMode
+                      ? 'bg-indigo-900/50 text-yellow-300 border-b-2 border-indigo-400'
+                      : 'bg-indigo-100 text-indigo-700 border-b-2 border-indigo-400 font-semibold'
+                    : darkMode
+                      ? 'hover:bg-gray-700 hover:text-yellow-300'
+                      : 'hover:bg-amber-200 hover:text-indigo-800'
               }`}
-              style={{ color: darkMode ? '#e5e7eb' : undefined }}
+              style={{ color: karaokeActive ? undefined : darkMode ? '#e5e7eb' : undefined }}
             >
               {word}
             </span>
@@ -582,193 +658,181 @@ const Reader: React.FC<ReaderProps> = ({
     );
   };
 
-  // 渲染带高亮的段落
+  // 渲染带高亮的段落（合并重叠高亮，并同步跟读词级高亮）
   const renderHighlightedContent = (text: string, paragraphIndex: number) => {
-    const paragraphHighlights = notes.filter(
-      n => n.paragraphIndex === paragraphIndex && n.isHighlight && n.highlightText
+    const baseOffset = paragraphOffsets[paragraphIndex] ?? 0;
+    const highlights = notes.filter(
+      (n) => n.paragraphIndex === paragraphIndex && n.isHighlight && n.highlightText
     );
+    if (highlights.length === 0) return renderInteractiveText(text, true, paragraphIndex);
 
-    if (paragraphHighlights.length === 0) {
-      return renderInteractiveText(text, true, paragraphIndex);
-    }
+    const ranges = mergeHighlightRanges(
+      highlights.map((note) => {
+        const start = Math.max(0, text.indexOf(note.highlightText || ''));
+        return { id: note.id, start, end: start + (note.highlightText?.length ?? 0), color: note.highlightColor };
+      })
+    ).filter((range) => range.end > range.start);
 
-    // 按位置排序高亮
-    const sortedHighlights = [...paragraphHighlights].sort((a, b) => {
-      const posA = text.indexOf(a.highlightText || '');
-      const posB = text.indexOf(b.highlightText || '');
-      return posA - posB;
-    });
+    if (ranges.length === 0) return renderInteractiveText(text, true, paragraphIndex);
+
+    const renderWords = (segment: string, segmentStart: number, keyPrefix: string) => {
+      let offset = segmentStart;
+      return segment.split(/(\s+)/).map((word, i) => {
+        const wordOffset = offset;
+        offset += word.length;
+        if (!/^[a-zA-Z]+$/.test(word)) return <span key={`${keyPrefix}-${i}`}>{word}</span>;
+        const karaokeActive = isKaraokeWordAt(wordOffset);
+        return (
+          <span
+            key={`${keyPrefix}-${i}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onWordClick(word, findSentenceForWord(text, word));
+            }}
+            className={`cursor-pointer px-0.5 rounded transition-colors inline active:bg-amber-300 ${
+              karaokeActive
+                ? 'bg-indigo-500 text-white'
+                : darkMode
+                  ? 'hover:bg-gray-700 hover:text-yellow-300'
+                  : 'hover:bg-amber-200 hover:text-indigo-800'
+            }`}
+          >
+            {word}
+          </span>
+        );
+      });
+    };
 
     const result: React.ReactNode[] = [];
     let lastEnd = 0;
-
-    sortedHighlights.forEach((highlight, idx) => {
-      const highlightText = highlight.highlightText || '';
-      const startPos = text.indexOf(highlightText, lastEnd);
-
-      if (startPos === -1) return;
-
-      // 添加高亮前的文本
-      if (startPos > lastEnd) {
-        const beforeText = text.slice(lastEnd, startPos);
+    ranges.forEach((range, idx) => {
+      if (range.start > lastEnd) {
         result.push(
-          <span key={`text-${idx}`} className={currentFontClass} style={{ fontSize: `${fontSize}px` }}>
-            {beforeText.split(/(\s+)/).map((word, i) => {
-              const isWord = /^[a-zA-Z]+$/.test(word);
-              if (!isWord) return <span key={i}>{word}</span>;
-              return (
-                <span
-                  key={i}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const sentences = text.split(/[.!?]+/);
-                    let sentence = '';
-                    let currentPos = 0;
-                    for (const sent of sentences) {
-                      const sentWithSpace = sent + '.';
-                      if (currentPos + sentWithSpace.length > text.indexOf(word, currentPos)) {
-                        sentence = sent.trim();
-                        break;
-                      }
-                      currentPos += sentWithSpace.length;
-                    }
-                    onWordClick(word, sentence);
-                  }}
-                  className={`cursor-pointer px-0.5 rounded transition-colors inline active:bg-amber-300 ${
-                    darkMode
-                      ? 'hover:bg-gray-700 hover:text-yellow-300'
-                      : 'hover:bg-amber-200 hover:text-indigo-800'
-                  }`}
-                >
-                  {word}
-                </span>
-              );
-            })}
+          <span key={`text-${idx}`} className={currentFontClass} style={{ ...bodyFontStyle, fontSize: `${fontSize}px` }}>
+            {renderWords(text.slice(lastEnd, range.start), baseOffset + lastEnd, `before-${idx}`)}
           </span>
         );
       }
-
-      // 添加高亮文本
+      const note = notes.find((candidate) => range.id.includes(candidate.id));
       result.push(
         <span
           key={`highlight-${idx}`}
-          className={`px-0.5 rounded cursor-pointer transition-colors ${
-            darkMode ? 'text-gray-800' : ''
-          }`}
-          style={getHighlightStyle(highlight.highlightColor)}
-          title={highlight.highlightComment || '点击查看笔记'}
-          aria-label={highlight.highlightComment || '点击查看笔记'}
-          onClick={(e) => {
-            e.stopPropagation();
-            // 点击高亮可以查看或编辑
-            setEditingNote(highlight);
-            setNoteContent(highlight.content);
-            setSelectedParagraph(highlight.paragraphIndex);
-            setShowNotesPanel(true);
+          className={`px-0.5 rounded cursor-pointer transition-colors ${darkMode ? 'text-gray-800' : ''}`}
+          style={{ ...getHighlightStyle(range.color as HighlightColor), ...bodyFontStyle, fontSize: `${fontSize}px` }}
+          title={note?.highlightComment || '点击查看笔记'}
+          aria-label={note?.highlightComment || '点击查看笔记'}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (note) {
+              setEditingNote(note);
+              setNoteContent(note.content);
+              setSelectedParagraph(note.paragraphIndex);
+              setShowNotesPanel(true);
+            }
           }}
         >
-          {highlightText}
+          {text.slice(range.start, range.end)}
         </span>
       );
-
-      lastEnd = startPos + highlightText.length;
+      lastEnd = range.end;
     });
-
-    // 添加剩余文本
     if (lastEnd < text.length) {
-      const remainingText = text.slice(lastEnd);
       result.push(
-        <span key="text-end" className={currentFontClass} style={{ fontSize: `${fontSize}px` }}>
-          {remainingText.split(/(\s+)/).map((word, i) => {
-            const isWord = /^[a-zA-Z]+$/.test(word);
-            if (!isWord) return <span key={i}>{word}</span>;
-            return (
-              <span
-                key={i}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const sentences = text.split(/[.!?]+/);
-                  let sentence = '';
-                  let currentPos = 0;
-                  for (const sent of sentences) {
-                    const sentWithSpace = sent + '.';
-                    if (currentPos + sentWithSpace.length > text.indexOf(word, currentPos)) {
-                      sentence = sent.trim();
-                      break;
-                    }
-                    currentPos += sentWithSpace.length;
-                  }
-                  onWordClick(word, sentence);
-                }}
-                className={`cursor-pointer px-0.5 rounded transition-colors inline active:bg-amber-300 ${
-                  darkMode
-                    ? 'hover:bg-gray-700 hover:text-yellow-300'
-                    : 'hover:bg-amber-200 hover:text-indigo-800'
-                }`}
-              >
-                {word}
-              </span>
-            );
-          })}
+        <span key="text-end" className={currentFontClass} style={{ ...bodyFontStyle, fontSize: `${fontSize}px` }}>
+          {renderWords(text.slice(lastEnd), baseOffset + lastEnd, 'end')}
         </span>
       );
     }
-
     return <>{result}</>;
   };
 
-  // 播放发音
-  const playAudio = () => {
-    if (isSpeaking) {
-      karaokeService.stop();
-    } else {
-      karaokeService.initialize(article.contentEn);
-      karaokeService.play();
+  const currentTypography: ReaderTypography = {
+    fontSize,
+    fontFamily,
+    lineHeight: lineHeightProp ?? DEFAULT_TYPOGRAPHY.lineHeight,
+    letterSpacing: letterSpacingProp ?? DEFAULT_TYPOGRAPHY.letterSpacing,
+    contentWidth: contentWidthProp ?? DEFAULT_TYPOGRAPHY.contentWidth,
+    theme: backgroundTheme,
+  };
+
+  /** Apply a typography change globally (and to this article when overridden). */
+  const updateTypography = (updates: Partial<ReaderTypography>) => {
+    const next: ReaderTypography = { ...currentTypography, ...updates };
+    if (updates.fontSize !== undefined) {
+      setFontSize(updates.fontSize);
+      onFontSizeChange?.(updates.fontSize);
     }
-  };
-
-  // 字体大小增加
-  const increaseFontSize = () => {
-    const next = Math.min(32, fontSize + 2);
-    if (onFontSizeChange) {
-      onFontSizeChange(next);
-    } else {
-      setFontSize(next);
+    if (updates.fontFamily !== undefined) {
+      setFontFamily(updates.fontFamily);
+      onFontFamilyChange?.(updates.fontFamily);
     }
-  };
-
-  // 字体大小减少
-  const decreaseFontSize = () => {
-    const next = Math.max(14, fontSize - 2);
-    if (onFontSizeChange) {
-      onFontSizeChange(next);
-    } else {
-      setFontSize(next);
+    if (updates.theme !== undefined) {
+      setBackgroundTheme(updates.theme);
+      onBackgroundThemeChange?.(updates.theme);
     }
+    if (updates.lineHeight !== undefined) onLineHeightChange?.(updates.lineHeight);
+    if (updates.letterSpacing !== undefined) onLetterSpacingChange?.(updates.letterSpacing);
+    if (updates.contentWidth !== undefined) onContentWidthChange?.(updates.contentWidth);
+    saveTypography(next);
+    if (articleOverride) saveArticleTypography(article.id, next);
+    setPreset('custom');
+    savePreset('custom');
   };
 
-  // 切换字体
-  const cycleFont = () => {
-    const currentIndex = fontFamilies.findIndex(f => f.id === fontFamily);
-    const nextIndex = (currentIndex + 1) % fontFamilies.length;
-    const next = fontFamilies[nextIndex].id;
-    if (onFontFamilyChange) {
-      onFontFamilyChange(next);
-    } else {
-      setFontFamily(next);
+  const applyPreset = (value: Exclude<ReaderPreset, 'custom'>) => {
+    const next = PRESETS[value];
+    setPreset(value);
+    savePreset(value);
+    updateTypography(next);
+    setPreset(value);
+    savePreset(value);
+    announce(`已应用${PRESET_LABELS[value]}预设`);
+  };
+
+  const resetToDefaults = () => {
+    setPreset('custom');
+    savePreset('custom');
+    clearArticleTypography(article.id);
+    setArticleOverride(false);
+    updateTypography(DEFAULT_TYPOGRAPHY);
+    setBackgroundTheme(darkMode ? 'dark' : 'default');
+    onBackgroundThemeChange?.(darkMode ? 'dark' : 'default');
+    announce('阅读设置已恢复默认');
+  };
+
+  const toggleArticleOverride = () => {
+    const next = !articleOverride;
+    setArticleOverride(next);
+    if (next) saveArticleTypography(article.id, currentTypography);
+    else clearArticleTypography(article.id);
+  };
+
+  const updateWebfont = (url: string) => {
+    setWebfontUrl(url);
+    saveWebfontUrl(url);
+    ensureWebfont(url);
+  };
+
+  const handleFinish = () => {
+    if (finished) return;
+    setFinished(true);
+    setArticleFinished(article.id);
+    onFinish?.();
+    announce('已标记为读完');
+  };
+
+  const copyParagraph = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
     }
-  };
-
-  const currentFontName = fontFamilies.find(f => f.id === fontFamily)?.name || '衬线体';
-
-  // 检查段落是否有笔记
-  const hasNote = (paragraphIndex: number) => {
-    return notes.some(n => n.paragraphIndex === paragraphIndex);
-  };
-
-  // 获取段落的笔记
-  const getNoteForParagraph = (paragraphIndex: number) => {
-    return notes.find(n => n.paragraphIndex === paragraphIndex);
+    announce('段落已复制');
   };
 
   // 添加笔记
@@ -834,147 +898,283 @@ const Reader: React.FC<ReaderProps> = ({
     <div className={`rounded-xl shadow-sm border overflow-hidden ${
       darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
     }`}>
-      {/* 工具栏 */}
-      <div className={`border-b px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between ${
+      {/* 精简工具栏：字体 / 主题 / A- A+ 已移入阅读设置面板 */}
+      <div className={`border-b px-3 sm:px-4 py-2 flex items-center justify-between gap-1 ${
         darkMode ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-100'
       }`}>
-        <div className="flex items-center space-x-1 sm:space-x-2">
+        <div className="flex items-center gap-1">
           <button
-            onClick={playAudio}
-            className={`p-2 sm:p-2.5 rounded-lg transition-colors active:scale-95 touch-manipulation ${
+            onClick={() => tts.toggle()}
+            className={`flex h-11 w-11 items-center justify-center rounded-lg transition-colors active:scale-95 touch-manipulation ${
               isSpeaking
-                ? 'bg-red-100 text-red-600 animate-pulse'
+                ? 'bg-red-100 text-red-600'
                 : darkMode
                   ? 'bg-indigo-900 text-indigo-300 hover:bg-indigo-800'
                   : 'bg-indigo-100 text-indigo-600 hover:bg-indigo-200'
             }`}
-            title={isSpeaking ? '停止朗读' : '朗读全文'}
-            aria-label={isSpeaking ? '停止朗读' : '朗读全文'}
+            title={isSpeaking ? '暂停朗读 (空格)' : '朗读全文 (空格)'}
+            aria-label={isSpeaking ? '暂停朗读' : '朗读全文'}
+            aria-pressed={isSpeaking}
           >
-            <Volume2 className="w-4 h-4" />
+            <Volume2 className="h-4 w-4" />
           </button>
           <button
-            onClick={() => setShowTranslation(!showTranslation)}
-            className={`p-2 sm:p-2.5 rounded-lg transition-colors active:scale-95 touch-manipulation ${
+            onClick={() => setShowTranslation((prev) => !prev)}
+            className={`flex h-11 w-11 items-center justify-center rounded-lg transition-colors ${
               darkMode ? 'bg-gray-600 text-gray-300 hover:bg-gray-500' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
-            title={showTranslation ? '隐藏翻译' : '显示翻译'}
+            title={showTranslation ? '隐藏翻译 (T)' : '显示翻译 (T)'}
             aria-label={showTranslation ? '隐藏翻译' : '显示翻译'}
+            aria-pressed={showTranslation}
           >
-            {showTranslation ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            {showTranslation ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
           <button
             onClick={() => setSentenceMode((prev) => !prev)}
-            className={`p-2 sm:p-2.5 rounded-lg transition-colors active:scale-95 touch-manipulation ${
-              sentenceMode
-                ? 'bg-indigo-100 text-indigo-600 hover:bg-indigo-200'
-                : darkMode
-                  ? 'bg-gray-600 text-gray-300 hover:bg-gray-500'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            className={`flex h-11 w-11 items-center justify-center rounded-lg transition-colors ${
+              sentenceMode ? 'bg-indigo-100 text-indigo-600' : darkMode ? 'bg-gray-600 text-gray-300' : 'bg-gray-100 text-gray-600'
             }`}
             title={sentenceMode ? '关闭句子翻译' : '开启句子翻译'}
             aria-label={sentenceMode ? '关闭句子翻译' : '开启句子翻译'}
             aria-pressed={sentenceMode}
           >
-            <Languages className="w-4 h-4" />
+            <Languages className="h-4 w-4" />
           </button>
-        </div>
-
-        <div className="flex items-center space-x-1 sm:space-x-2">
-          {/* 字体选择 */}
           <button
-            onClick={cycleFont}
-            className={`p-2 sm:p-2.5 rounded-lg transition-colors active:scale-95 touch-manipulation ${
+            onClick={() => setAlignedBilingual((prev) => !prev)}
+            className={`hidden h-10 w-10 items-center justify-center rounded-lg transition-colors sm:flex ${
+              alignedBilingual ? 'bg-indigo-100 text-indigo-600' : darkMode ? 'bg-gray-600 text-gray-300' : 'bg-gray-100 text-gray-600'
+            }`}
+            title="逐句对齐双语"
+            aria-label="逐句对齐双语"
+            aria-pressed={alignedBilingual}
+          >
+            <Sparkles className="h-4 w-4" />
+          </button>
+          <button
+            onClick={toggleFocusMode}
+            className={`flex h-11 w-11 items-center justify-center rounded-lg transition-colors ${
+              isFocusMode ? 'bg-indigo-600 text-white' : darkMode ? 'bg-gray-600 text-gray-300' : 'bg-gray-100 text-gray-600'
+            }`}
+            title="专注模式 (F)"
+            aria-label="专注模式"
+            aria-pressed={isFocusMode}
+          >
+            <Focus className="h-4 w-4" />
+          </button>
+          <button
+            onClick={() => setShowNotesPanel((prev) => !prev)}
+            className={`relative flex h-11 w-11 items-center justify-center rounded-lg transition-colors ${
               darkMode ? 'bg-gray-600 text-gray-300 hover:bg-gray-500' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
-            title={`字体: ${currentFontName}`}
-            aria-label={`字体: ${currentFontName}`}
-          >
-            <AlignLeft className="w-4 h-4" />
-          </button>
-
-          {/* 背景主题选择 */}
-          <div className="relative">
-            <button
-              onClick={() => setShowBgMenu(!showBgMenu)}
-              className={`p-2 sm:p-2.5 rounded-lg transition-colors active:scale-95 touch-manipulation ${
-                darkMode ? 'bg-gray-600 text-gray-300 hover:bg-gray-500' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-              title={`背景: ${currentBgTheme.name}`}
-              aria-label={`背景: ${currentBgTheme.name}`}
-            >
-              <Palette className="w-4 h-4" />
-            </button>
-            {/* 背景主题菜单 */}
-            {showBgMenu && (
-              <div
-                ref={bgMenuRef}
-                className={`absolute right-0 top-full mt-1 p-2 rounded-lg shadow-lg z-50 ${
-                  darkMode ? 'bg-gray-700 border border-gray-600' : 'bg-white border border-gray-200'
-                }`}
-              >
-                <div className="grid grid-cols-4 gap-2">
-                  {backgroundThemes.map((theme) => (
-                    <button
-                      key={theme.id}
-                      onClick={() => {
-                        setBackgroundTheme(theme.id);
-                        onBackgroundThemeChange?.(theme.id);
-                        setShowBgMenu(false);
-                      }}
-                      className={`w-8 h-8 rounded-lg border-2 transition-all ${
-                        theme.bgClass
-                      } ${backgroundTheme === theme.id ? 'border-indigo-500 scale-110' : 'border-transparent hover:border-gray-300'}`}
-                      title={theme.name}
-                      aria-label={theme.name}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* 笔记按钮 */}
-          <button
-            onClick={() => setShowNotesPanel(!showNotesPanel)}
-            className={`p-2 sm:p-2.5 rounded-lg transition-colors active:scale-95 touch-manipulation relative ${
-              darkMode ? 'bg-gray-600 text-gray-300 hover:bg-gray-500' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            } ${notes.length > 0 ? 'text-amber-500' : ''}`}
             title={`笔记 (${notes.length})`}
             aria-label={`笔记 (${notes.length})`}
           >
-            <StickyNote className="w-4 h-4" />
+            <StickyNote className="h-4 w-4" />
             {notes.length > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-amber-500 text-white text-xs rounded-full flex items-center justify-center">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] text-white">
                 {notes.length}
               </span>
             )}
           </button>
+        </div>
 
-          {/* 字体大小 */}
+        <div className="flex items-center gap-1">
           <button
-            onClick={decreaseFontSize}
-            className={`p-2 sm:p-2.5 rounded-lg transition-colors active:scale-95 touch-manipulation ${
-              darkMode ? 'bg-gray-600 text-gray-300 hover:bg-gray-500' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            onClick={() => setShowTtsPanel((prev) => !prev)}
+            className={`flex h-11 w-11 items-center justify-center rounded-lg transition-colors ${
+              showTtsPanel ? 'bg-indigo-100 text-indigo-600' : darkMode ? 'bg-gray-600 text-gray-300' : 'bg-gray-100 text-gray-600'
             }`}
-            title="减小字体"
-            aria-label="减小字体"
+            title="朗读设置"
+            aria-label="朗读设置"
           >
-            <Type className="w-4 h-4" />
+            <Timer className="h-4 w-4" />
           </button>
-          <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-400'} px-1 sm:px-2`}>{fontSize}px</span>
           <button
-            onClick={increaseFontSize}
-            className={`p-2 sm:p-2.5 rounded-lg transition-colors active:scale-95 touch-manipulation ${
-              darkMode ? 'bg-gray-600 text-gray-300 hover:bg-gray-500' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            onClick={() => setShowShortcuts(true)}
+            className={`hidden h-10 w-10 items-center justify-center rounded-lg transition-colors sm:flex ${
+              darkMode ? 'bg-gray-600 text-gray-300' : 'bg-gray-100 text-gray-600'
             }`}
-            title="增大字体"
-            aria-label="增大字体"
+            title="快捷键 (?)"
+            aria-label="快捷键"
           >
-            <Type className="w-5 h-5" />
+            <Keyboard className="h-4 w-4" />
+          </button>
+          <button
+            onClick={() => setShowSettings((prev) => !prev)}
+            className={`flex h-11 w-11 items-center justify-center rounded-lg transition-colors ${
+              showSettings ? 'bg-indigo-100 text-indigo-600' : darkMode ? 'bg-gray-600 text-gray-300' : 'bg-gray-100 text-gray-600'
+            }`}
+            title="阅读设置"
+            aria-label="阅读设置"
+          >
+            <Settings2 className="h-4 w-4" />
+          </button>
+          <button
+            onClick={handleFinish}
+            className={`flex h-11 w-11 items-center justify-center rounded-lg transition-colors ${
+              finished ? 'bg-green-100 text-green-600' : darkMode ? 'bg-gray-600 text-gray-300' : 'bg-gray-100 text-gray-600'
+            }`}
+            title={finished ? '已读完' : '标记为读完'}
+            aria-label={finished ? '已读完' : '标记为读完'}
+            aria-pressed={finished}
+          >
+            <CheckCircle2 className="h-4 w-4" />
           </button>
         </div>
       </div>
+
+      {/* 朗读设置面板 */}
+      {showTtsPanel && (
+        <div className={`border-b px-4 py-3 space-y-3 text-sm ${darkMode ? 'border-gray-600 bg-gray-700/60' : 'border-gray-100 bg-gray-50'}`}>
+          {tts.error && (
+            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600 dark:bg-red-900/30 dark:text-red-300">
+              {tts.error}
+              <button onClick={tts.clearError} className="ml-2 underline" aria-label="关闭错误提示">关闭</button>
+            </p>
+          )}
+          <div className="flex items-center gap-2">
+            <button onClick={tts.skipBackward} className="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-600" aria-label="上一句"><SkipBack className="h-4 w-4" /></button>
+            <button onClick={tts.toggle} className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500 text-white" aria-label={isSpeaking ? '暂停' : '播放'}>{isSpeaking ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</button>
+            <button onClick={tts.skipForward} className="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-600" aria-label="下一句"><SkipForward className="h-4 w-4" /></button>
+            <span className="text-xs text-gray-500">第 {tts.state.currentSentenceIndex + 1} / {tts.sentences.length} 句</span>
+          </div>
+          <ShadowingRecorder
+            referenceText={tts.sentences[tts.state.currentSentenceIndex]?.text ?? article.contentEn.slice(0, 200)}
+            darkMode={darkMode}
+          />
+          <label className="flex items-center gap-2 text-xs">
+            <span className="w-16 shrink-0">语速</span>
+            <div className="flex-1"><Slider value={[tts.settings.speed]} min={0.5} max={2} step={0.1} onValueChange={([value]) => tts.setSpeed(value)} /></div>
+            <span className="w-10 text-right tabular-nums">{tts.settings.speed.toFixed(1)}x</span>
+          </label>
+          <label className="flex items-center gap-2 text-xs">
+            <span className="w-16 shrink-0">语音</span>
+            <select
+              value={tts.settings.voiceURI}
+              onChange={(event) => tts.setVoice(event.target.value)}
+              className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs dark:border-gray-600 dark:bg-gray-700"
+              aria-label="选择朗读语音"
+            >
+              <option value="">系统默认</option>
+              {tts.voices.map((voice) => (
+                <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</option>
+              ))}
+            </select>
+          </label>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <label className="flex items-center gap-1">睡眠定时
+              <select value={tts.sleepMinutes} onChange={(e) => tts.setSleepTimer(Number(e.target.value))} className="rounded border border-gray-200 bg-white px-1 py-0.5 dark:border-gray-600 dark:bg-gray-700" aria-label="睡眠定时">
+                <option value={0}>关闭</option><option value={5}>5 分钟</option><option value={15}>15 分钟</option><option value={30}>30 分钟</option>
+              </select>
+            </label>
+            {tts.sleepRemainingSeconds > 0 && <span className="text-indigo-500">剩余 {Math.ceil(tts.sleepRemainingSeconds / 60)} 分钟</span>}
+            <button
+              onClick={() => tts.setSentenceLoop(tts.state.currentSentenceIndex, 3)}
+              className={`flex items-center gap-1 rounded px-2 py-1 ${tts.loopSentenceIndex !== null ? 'bg-indigo-500 text-white' : 'bg-gray-200 dark:bg-gray-600'}`}
+              aria-label="循环当前句三次"
+            >
+              <Repeat2 className="h-3.5 w-3.5" /> 循环当前句 ×3
+            </button>
+            <button
+              onClick={() => { tts.setRange(tts.state.currentSentenceIndex, Math.min(tts.sentences.length - 1, tts.state.currentSentenceIndex + 2)); }}
+              className={`rounded px-2 py-1 ${tts.rangeStart !== null ? 'bg-indigo-500 text-white' : 'bg-gray-200 dark:bg-gray-600'}`}
+              aria-label="设置 A-B 范围重复"
+            >
+              A-B 范围重复
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 阅读设置面板（字号滑块 / 字体 / 主题 / 预设 / 重置） */}
+      {showSettings && (
+        <div className={`border-b px-4 py-3 space-y-3 text-sm ${darkMode ? 'border-gray-600 bg-gray-700/60' : 'border-gray-100 bg-gray-50'}`}>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-gray-500">预设</span>
+            {(['study', 'skimming', 'immersion'] as const).map((value) => (
+              <button
+                key={value}
+                onClick={() => applyPreset(value)}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                  preset === value ? 'bg-indigo-600 text-white' : darkMode ? 'bg-gray-600 text-gray-200' : 'bg-gray-200 text-gray-700'
+                }`}
+                aria-label={`应用${PRESET_LABELS[value]}预设`}
+              >
+                {PRESET_LABELS[value]}
+              </button>
+            ))}
+            <span className="ml-auto rounded bg-gray-200 px-2 py-0.5 text-[10px] dark:bg-gray-600">{PRESET_LABELS[preset]}</span>
+          </div>
+          <label className="flex items-center gap-2 text-xs">
+            <span className="w-16 shrink-0">字号</span>
+            <div className="flex-1"><Slider value={[fontSize]} min={14} max={32} step={1} onValueChange={([value]) => updateTypography({ fontSize: value })} /></div>
+            <span className="w-10 text-right tabular-nums">{fontSize}px</span>
+          </label>
+          <label className="flex items-center gap-2 text-xs">
+            <span className="w-16 shrink-0">字体</span>
+            <select
+              value={fontFamily}
+              onChange={(event) => updateTypography({ fontFamily: event.target.value })}
+              className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs dark:border-gray-600 dark:bg-gray-700"
+              aria-label="选择正文字体"
+            >
+              {FONT_OPTIONS.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
+            </select>
+          </label>
+          <div className="flex items-center gap-2 text-xs">
+            <span className="w-16 shrink-0">背景</span>
+            <div className="flex flex-wrap gap-1.5">
+              {backgroundThemes.map((theme) => (
+                <button
+                  key={theme.id}
+                  onClick={() => updateTypography({ theme: theme.id })}
+                  className={`h-8 w-8 rounded-lg border-2 transition-all ${theme.bgClass} ${
+                    backgroundTheme === theme.id ? 'border-indigo-500 scale-105' : 'border-transparent hover:border-gray-300'
+                  }`}
+                  title={theme.name}
+                  aria-label={`背景主题：${theme.name}`}
+                />
+              ))}
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-xs">
+            <span className="w-16 shrink-0">行高</span>
+            <div className="flex-1"><Slider value={[lineHeightProp ?? 1.8]} min={1.4} max={2.2} step={0.1} onValueChange={([value]) => updateTypography({ lineHeight: value })} /></div>
+            <span className="w-10 text-right tabular-nums">{(lineHeightProp ?? 1.8).toFixed(1)}</span>
+          </label>
+          <label className="flex items-center gap-2 text-xs">
+            <span className="w-16 shrink-0">字间距</span>
+            <div className="flex-1"><Slider value={[letterSpacingProp ?? 0]} min={0} max={0.08} step={0.01} onValueChange={([value]) => updateTypography({ letterSpacing: value })} /></div>
+            <span className="w-10 text-right tabular-nums">{(letterSpacingProp ?? 0).toFixed(2)}</span>
+          </label>
+          <label className="flex items-center gap-2 text-xs">
+            <span className="w-16 shrink-0">宽度</span>
+            <div className="flex-1"><Slider value={[contentWidthProp ?? 720]} min={640} max={900} step={20} onValueChange={([value]) => updateTypography({ contentWidth: value })} /></div>
+            <span className="w-10 text-right tabular-nums">{contentWidthProp ?? 720}</span>
+          </label>
+          <label className="flex items-center gap-2 text-xs">
+            <span className="w-16 shrink-0">网页字体</span>
+            <input
+              type="url"
+              value={webfontUrl}
+              onChange={(event) => updateWebfont(event.target.value)}
+              placeholder="https://.../font.woff2"
+              className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs dark:border-gray-600 dark:bg-gray-700"
+              aria-label="自定义网页字体地址"
+            />
+          </label>
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <label className="flex items-center gap-1">
+              <input type="checkbox" checked={articleOverride} onChange={toggleArticleOverride} aria-label="仅应用到当前文章" />
+              仅应用到当前文章
+            </label>
+            <button onClick={resetToDefaults} className="flex items-center gap-1 rounded px-2 py-1 text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-600" aria-label="恢复默认设置">
+              <RotateCcw className="h-3.5 w-3.5" /> 恢复默认
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 高亮菜单 */}
       {showHighlightMenu && selectedText && (
@@ -990,19 +1190,8 @@ const Reader: React.FC<ReaderProps> = ({
             <Highlighter className="w-4 h-4 text-gray-500" />
             <span className="text-xs text-gray-500">选择颜色:</span>
           </div>
-          <div className="flex gap-1 mb-2">
-            {highlightColors.map((c) => (
-              <button
-                key={c.color}
-                onClick={() => setSelectedColor(c.color)}
-                className={`w-6 h-6 rounded border-2 transition-all ${
-                  selectedColor === c.color ? 'border-indigo-600 scale-110' : 'border-gray-300'
-                }`}
-                style={c.style}
-                title={c.name}
-                aria-label={c.name}
-              />
-            ))}
+          <div className="mb-2">
+            <HighlightColorPicker value={selectedColor} onChange={setSelectedColor} />
           </div>
           <input
             type="text"
@@ -1063,17 +1252,57 @@ const Reader: React.FC<ReaderProps> = ({
               <Plus className="w-4 h-4" />
             </button>
           </div>
-          <div className={currentFontClass}>
-            {paragraphs.map((paragraph, index) => (
-              <div
-                key={index}
-                id={`article-paragraph-${index}`}
-                data-paragraph-index={index}
-                onClick={(event) => handleParagraphClick(event, index)}
-              >
-                {renderHighlightedContent(paragraph, index)}
-              </div>
-            ))}
+          <div className={currentFontClass} style={bodyFontStyle}>
+            {paragraphs.map((paragraph, index) => {
+              const isActive = currentParagraph === index;
+              return (
+                <div
+                  key={index}
+                  id={`article-paragraph-${index}`}
+                  data-paragraph-index={index}
+                  className={`group relative rounded-lg px-2 py-1 transition-opacity ${
+                    isFocusMode && !isActive ? 'opacity-30 hover:opacity-70' : 'opacity-100'
+                  } ${prefersReducedMotion ? '' : 'duration-200'}`}
+                  onMouseEnter={() => {
+                    if (isFocusMode) {
+                      setActiveParagraph(index);
+                      onActiveParagraphChange?.(index);
+                    }
+                  }}
+                  onClick={(event) => handleParagraphClick(event, index)}
+                >
+                  {renderHighlightedContent(paragraph, index)}
+                  <div className="absolute -right-1 top-0 hidden items-center gap-0.5 group-hover:flex group-focus-within:flex">
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        void copyParagraph(paragraph);
+                      }}
+                      className="rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-indigo-500 dark:hover:bg-gray-600"
+                      title="复制段落"
+                      aria-label={`复制第 ${index + 1} 段`}
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        window.location.hash = `article-paragraph-${index}`;
+                        void navigator.clipboard?.writeText(`${window.location.origin}${window.location.pathname}#article-paragraph-${index}`);
+                        announce('段落链接已复制');
+                      }}
+                      className="rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-indigo-500 dark:hover:bg-gray-600"
+                      title="复制段落链接"
+                      aria-label={`复制第 ${index + 1} 段链接`}
+                    >
+                      <Link2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -1089,9 +1318,49 @@ const Reader: React.FC<ReaderProps> = ({
                 中文译文
               </span>
             </div>
-            <div className={`font-serif ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
-              {renderInteractiveText(article.contentZh, false, 0)}
-            </div>
+            {alignedBilingual ? (
+              <div className="space-y-3">
+                <p className="text-xs text-gray-400">以下译文按句子长度比例与原文对齐：</p>
+                {alignedSentences.map((pair, index) => (
+                  <div key={index} className={`rounded-lg p-2 ${darkMode ? 'bg-gray-700/50' : 'bg-gray-50'}`}>
+                    <p className={currentFontClass} style={{ ...bodyFontStyle, fontSize: `${Math.max(14, fontSize - 2)}px` }}>
+                      {pair.en}
+                    </p>
+                    <p className={`mt-1 text-sm ${darkMode ? 'text-indigo-300' : 'text-indigo-700'}`}>
+                      {pair.zh || '暂无对应译文'}
+                    </p>
+                    <div className="mt-1 flex gap-2">
+                      <button
+                        onClick={() => void navigator.clipboard?.writeText(`${pair.en}\n${pair.zh ?? ''}`)}
+                        className="text-[10px] text-gray-400 hover:text-indigo-500"
+                        aria-label={`复制第 ${index + 1} 句翻译`}
+                      >
+                        复制
+                      </button>
+                      <button
+                        onClick={() => {
+                          addNote({
+                            articleId: article.id,
+                            paragraphIndex: 0,
+                            content: `${pair.en}\n${pair.zh ?? ''}`,
+                          });
+                          setNotes(getNotesByArticle(article.id));
+                          announce('译文已保存为笔记');
+                        }}
+                        className="text-[10px] text-gray-400 hover:text-indigo-500"
+                        aria-label={`保存第 ${index + 1} 句翻译为笔记`}
+                      >
+                        存为笔记
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className={`font-serif ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                {renderInteractiveText(article.contentZh, false, 0)}
+              </div>
+            )}
           </div>
         )}
         </div>
@@ -1235,18 +1504,9 @@ const Reader: React.FC<ReaderProps> = ({
             }`}>
               {editingNote?.isHighlight && (
                 <div className="mb-3">
-                  <div className="flex items-center gap-2 mb-2">
+                  <div className="mb-2 flex items-center gap-2">
                     <span className="text-sm text-gray-500">高亮颜色:</span>
-                    {highlightColors.map((c) => (
-                      <button
-                        key={c.color}
-                        onClick={() => setSelectedColor(c.color)}
-                        className={`w-5 h-5 rounded border-2 transition-all ${
-                          selectedColor === c.color ? 'border-indigo-600 scale-110' : 'border-gray-300'
-                        }`}
-                        style={c.style}
-                      />
-                    ))}
+                    <HighlightColorPicker value={selectedColor} onChange={setSelectedColor} size="sm" />
                   </div>
                   <div className="flex items-center gap-2">
                     <MessageSquare className="w-4 h-4 text-gray-500" />
@@ -1297,39 +1557,18 @@ const Reader: React.FC<ReaderProps> = ({
         </div>
       )}
 
-      {/* 词汇注释悬浮卡片 */}
+      {/* 词汇注释悬浮卡片（含发音、词性/CEFR、收藏与 FSRS 复习） */}
       {vocabCard.show && vocabCard.vocab && (
-        <div
-          ref={vocabCardRef}
-          className="fixed z-50 bg-white rounded-xl shadow-xl border border-gray-200 p-4 max-w-xs"
-          style={{
-            left: vocabCard.position.x,
-            top: vocabCard.position.y,
-            transform: 'translateX(-50%)',
-          }}
-          onMouseEnter={() => setVocabCard(prev => ({ ...prev, show: true }))}
-          onMouseLeave={() => setVocabCard(prev => ({ ...prev, show: false }))}
-        >
-          <div className="flex items-start justify-between mb-2">
-            <div>
-              <h4 className="text-lg font-bold text-indigo-700">{vocabCard.vocab.word}</h4>
-              <p className="text-sm text-gray-500">{vocabCard.vocab.phonetic}</p>
-            </div>
-            <button
-              onClick={() => setVocabCard(prev => ({ ...prev, show: false }))}
-              className="p-1 rounded-full hover:bg-gray-100 text-gray-400"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <p className="text-sm text-gray-700 mb-2">{vocabCard.vocab.meaning}</p>
-          {vocabCard.vocab.example && (
-            <div className={`text-xs p-2 rounded-lg ${darkMode ? 'bg-gray-700 text-gray-300' : 'bg-indigo-50 text-indigo-700'}`}>
-              <span className="text-gray-400">例句：</span>
-              {vocabCard.vocab.example}
-            </div>
-          )}
-        </div>
+        <VocabularyPopover
+          word={vocabCard.word}
+          vocab={vocabCard.vocab}
+          articleTitle={article.title}
+          position={vocabCard.position}
+          darkMode={darkMode}
+          onClose={() => setVocabCard((prev) => ({ ...prev, show: false }))}
+          onOpenDictionary={(word) => onWordClick(word, findSentenceForWord(article.contentEn, word))}
+          onMessage={announce}
+        />
       )}
 
       {/* 句子翻译悬浮卡片 */}
@@ -1361,8 +1600,46 @@ const Reader: React.FC<ReaderProps> = ({
           <p className="mt-1.5 border-t border-gray-100 pt-1.5 text-sm text-indigo-700 dark:border-gray-700 dark:text-indigo-300">
             {sentenceCard.zh || '暂无对应译文'}
           </p>
+          {sentenceCard.zh && (
+            <div className="mt-2 flex gap-2">
+              <button
+                onClick={() => void navigator.clipboard?.writeText(`${sentenceCard.en}\n${sentenceCard.zh ?? ''}`)}
+                className="rounded p-1 text-gray-400 hover:text-indigo-500"
+                aria-label="复制句子翻译"
+              >
+                <Copy className="h-3.5 w-3.5" /> 复制
+              </button>
+              <button
+                onClick={() => {
+                  addNote({
+                    articleId: article.id,
+                    paragraphIndex: 0,
+                    content: `${sentenceCard.en}\n${sentenceCard.zh ?? ''}`,
+                  });
+                  setNotes(getNotesByArticle(article.id));
+                  announce('句子翻译已保存为笔记');
+                }}
+                className="rounded p-1 text-gray-400 hover:text-indigo-500"
+                aria-label="保存句子翻译为笔记"
+              >
+                <StickyNote className="h-3.5 w-3.5" /> 存为笔记
+              </button>
+            </div>
+          )}
         </div>
       )}
+
+      <ReaderShortcutsSheet open={showShortcuts} onClose={() => setShowShortcuts(false)} darkMode={darkMode} />
+
+      <ReaderProgressRail
+        progress={progress}
+        totalParagraphs={paragraphs.length}
+        currentParagraph={currentParagraph}
+        visitedParagraphs={visited}
+        onJump={jumpToParagraph}
+        darkMode={darkMode}
+        finished={finished}
+      />
     </div>
   );
 };

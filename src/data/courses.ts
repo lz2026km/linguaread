@@ -36,6 +36,7 @@ import { translationTechniquesUnits } from './courses/expanded/translation-techn
 import { travelEnglishUnits } from './courses/expanded/travel-english';
 import { universityExtraUnits } from './courses/expanded/university-extra';
 import { writingMasterUnits } from './courses/expanded/writing-master';
+import { megaCourseUnits } from './courses/mega-units';
 
 // ============================================================
 // 人教版小学英语 PEP（三年级起点）3-6年级共24个单元
@@ -3172,3 +3173,12 @@ export const courses: Course[] = [
     units: ieltsAcademicProUnits,
   },
 ];
+
+// Content workstream C: attach 100 rich units to existing courses.
+// The generated units carry source unit ids as courseId; reassign them to real courses.
+megaCourseUnits.forEach((unit, index) => {
+  const course = courses[index % courses.length];
+  if (course) {
+    course.units.push(unit as unknown as CourseUnit);
+  }
+});

@@ -1,8 +1,15 @@
 ﻿import React, { useState, useMemo, useEffect } from 'react';
 import { Filter, Search, Clock, X, ChevronRight, BookOpen } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Header from '../components/Header';
 import ArticleCard from '../components/ArticleCard';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/skeletons/Skeleton';
 import { LEVELS, CATEGORIES } from '../types';
 import { getArticlesByCategory } from '../data/articles';
 import { useApp } from '../context/useApp';
@@ -10,7 +17,9 @@ import { getReadingHistory, clearReadingHistory, ReadingHistoryItem } from '../u
 
 const ArticlesListPage: React.FC = () => {
   const { selectedLevel, setSelectedLevel } = useApp();
+  const { t } = useTranslation();
   const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState(() => searchParams.get('category') || 'all');
 
@@ -27,6 +36,11 @@ const ArticlesListPage: React.FC = () => {
   // 浏览历史状态
   const [showHistory, setShowHistory] = useState(false);
   const [readingHistory, setReadingHistory] = useState<ReadingHistoryItem[]>([]);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIsLoading(false));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   // 从 URL 同步级别（首页链接 /articles?level=xxx）
   useEffect(() => {
@@ -129,55 +143,56 @@ const ArticlesListPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Header title="文章列表" />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <PageContainer width="wide">
         {/* 搜索和历史按钮栏 */}
         <div className="mb-4 flex items-center gap-2">
-          <button
+          <Button
             onClick={() => setShowSearch(true)}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-gray-500 hover:bg-gray-50 transition-colors"
+            variant="outline"
+            className="flex-1 text-gray-500"
+            icon={<Search className="w-4 h-4" />}
+            aria-label={t('articles.searchArticles', '搜索文章')}
           >
-            <Search className="w-4 h-4" />
-            <span className="text-sm">搜索文章...</span>
-          </button>
-          <button
+            {t('articles.searchPlaceholder', '搜索文章...')}
+          </Button>
+          <Button
             onClick={loadReadingHistory}
-            className="px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-gray-500 hover:bg-gray-50 transition-colors flex items-center gap-2"
+            variant="outline"
+            className="text-gray-500"
+            icon={<Clock className="w-4 h-4" />}
+            aria-label={t('articles.history', '阅读历史')}
           >
-            <Clock className="w-4 h-4" />
-            <span className="text-sm hidden sm:inline">历史</span>
-          </button>
+            <span className="hidden sm:inline">{t('articles.historyShort', '历史')}</span>
+          </Button>
         </div>
 
         {/* 级别切换 */}
         <div className="mb-4">
           <div className="flex gap-2 p-1 bg-white border border-gray-200 rounded-xl">
             {LEVELS.map(level => (
-              <button
+              <Button
                 key={level.id}
                 onClick={() => setSelectedLevel(level.id as typeof selectedLevel)}
-                className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
-                  selectedLevel === level.id
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-gray-600 hover:bg-gray-100'
-                }`}
-                aria-label={`切换到${level.nameZh}`}
+                variant={selectedLevel === level.id ? 'primary' : 'ghost'}
+                size="sm"
+                className="flex-1 !h-auto !py-2 !rounded-lg !text-sm whitespace-nowrap"
+                aria-label={t('articles.switchLevel', '切换到' + level.nameZh)}
               >
                 <span aria-hidden="true">{level.icon}</span>
                 <span>{level.nameZh}</span>
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
         {/* 等级标题 */}
-        <div className="mb-5 sm:mb-6">
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-800 mb-1">
-            {currentLevel?.nameZh} - 阅读
-          </h1>
-          <p className="text-gray-500 text-sm">
-            共 {hasSearchCondition ? filteredArticles.length : articles.length} 篇文章
-          </p>
-        </div>
+        <PageHeader
+          title={`${currentLevel?.nameZh} - ${t('articles.reading', '阅读')}`}
+          subtitle={t('articles.bilingualReading', '精选双语文章，边读边学')}
+          icon={<BookOpen />}
+          count={t('articles.count', '共 ' + (hasSearchCondition ? filteredArticles.length : articles.length) + ' 篇')}
+          className="mb-5 sm:mb-6"
+        />
 
         {/* 分类筛选 */}
         <div className="mb-5 sm:mb-6">
@@ -187,52 +202,64 @@ const ArticlesListPage: React.FC = () => {
           </div>
           <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-hide">
             {CATEGORIES.map((category) => (
-              <button
+              <Button
                 key={category.id}
                 onClick={() => setSelectedCategory(category.id)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap flex-shrink-0 ${
-                  selectedCategory === category.id
-                    ? 'bg-indigo-600 text-white shadow-md'
-                    : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
-                }`}
+                variant={selectedCategory === category.id ? 'primary' : 'outline'}
+                size="sm"
+                className="!rounded-full !h-auto !py-2 !px-4 whitespace-nowrap flex-shrink-0"
               >
                 {category.name}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
         {/* 文章列表 */}
-        {baseArticles.length > 0 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy="true">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 shadow-sm">
+                <Skeleton className="h-40 w-full rounded-xl mb-3" />
+                <Skeleton className="h-5 w-3/4 mb-2" />
+                <Skeleton className="h-4 w-1/2" />
+              </div>
+            ))}
+          </div>
+        ) : baseArticles.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
+            <motion.div
+              initial="hidden"
+              animate="show"
+              variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } } }}
+              className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4"
+            >
               {displayArticles.map((article) => (
-                <ArticleCard key={article.id} article={article} />
+                <motion.div key={article.id} variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }}>
+                  <ArticleCard article={article} />
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
             {hasMoreArticles && (
               <div className="mt-5 flex justify-center">
-                <button
+                <Button
                   onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                  className="px-6 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50 transition-colors"
+                  variant="outline"
                 >
-                  加载更多（剩余 {baseArticles.length - visibleCount} 篇）
-                </button>
+                  {t('articles.loadMore', '加载更多（剩余 {{count}} 篇）').replace('{{count}}', String(baseArticles.length - visibleCount))}
+                </Button>
               </div>
             )}
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center py-16">
-            <BookOpen className="w-12 h-12 mb-4 text-gray-300" />
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">
-              {hasSearchCondition ? '未找到相关文章' : '暂无文章'}
-            </h3>
-            <p className="text-gray-500 text-sm">
-              {hasSearchCondition ? '试试调整搜索条件' : '该分类下还没有文章，敬请期待'}
-            </p>
-          </div>
+          <EmptyState
+            icon={<BookOpen />}
+            title={hasSearchCondition ? t('articles.noResults', '未找到相关文章') : t('articles.empty', '暂无文章')}
+            description={hasSearchCondition ? t('articles.adjustFilters', '试试调整搜索条件') : t('articles.comingSoon', '该分类下还没有文章，敬请期待')}
+            action={{ label: t('articles.resetFilters', '重置筛选'), onClick: handleCloseSearch }}
+          />
         )}
-      </div>
+      </PageContainer>
 
       {/* 搜索浮层 */}
       {showSearch && (
@@ -251,45 +278,44 @@ const ArticlesListPage: React.FC = () => {
                   autoFocus
                 />
                 {searchQuery && (
-                  <button onClick={() => setSearchQuery('')}>
-                    <X className="w-4 h-4 text-gray-400" />
-                  </button>
+                  <Button
+                    onClick={() => setSearchQuery('')}
+                    variant="ghost"
+                    size="sm"
+                    className="!px-1.5"
+                    aria-label={t('common.clear', '清除')}
+                  >
+                    <X className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                  </Button>
                 )}
               </div>
-              <button
-                onClick={handleCloseSearch}
-                className="px-4 py-2.5 text-gray-600 text-sm font-medium"
-              >
-                取消
-              </button>
+              <Button onClick={handleCloseSearch} variant="ghost" size="sm">
+                {t('common.cancel', '取消')}
+              </Button>
             </div>
 
             {/* 难度筛选 */}
             <div className="mb-4">
               <p className="text-sm text-gray-500 mb-2">难度筛选</p>
               <div className="flex flex-wrap gap-2">
-                <button
+                <Button
                   onClick={() => setSearchLevel('all')}
-                  className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                    searchLevel === 'all'
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-gray-100 text-gray-600'
-                  }`}
+                  variant={searchLevel === 'all' ? 'primary' : 'secondary'}
+                  size="sm"
+                  className="!rounded-lg"
                 >
-                  全部
-                </button>
+                  {t('common.all', '全部')}
+                </Button>
                 {LEVELS.map((level) => (
-                  <button
+                  <Button
                     key={level.id}
                     onClick={() => setSearchLevel(level.id)}
-                    className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                      searchLevel === level.id
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-gray-100 text-gray-600'
-                    }`}
+                    variant={searchLevel === level.id ? 'primary' : 'secondary'}
+                    size="sm"
+                    className="!rounded-lg"
                   >
                     {level.nameZh}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -298,28 +324,24 @@ const ArticlesListPage: React.FC = () => {
             <div className="mb-4">
               <p className="text-sm text-gray-500 mb-2">作者筛选</p>
               <div className="flex flex-wrap gap-2">
-                <button
+                <Button
                   onClick={() => setSearchAuthor('')}
-                  className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                    searchAuthor === ''
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-gray-100 text-gray-600'
-                  }`}
+                  variant={searchAuthor === '' ? 'primary' : 'secondary'}
+                  size="sm"
+                  className="!rounded-lg"
                 >
-                  全部
-                </button>
+                  {t('common.all', '全部')}
+                </Button>
                 {authors.slice(0, 8).map((author) => (
-                  <button
+                  <Button
                     key={author}
                     onClick={() => setSearchAuthor(author)}
-                    className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                      searchAuthor === author
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-gray-100 text-gray-600'
-                    }`}
+                    variant={searchAuthor === author ? 'primary' : 'secondary'}
+                    size="sm"
+                    className="!rounded-lg"
                   >
                     {author}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -336,10 +358,12 @@ const ArticlesListPage: React.FC = () => {
                   ))}
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center py-12">
-                  <Search className="w-10 h-10 mb-3 text-gray-400" />
-                  <p className="text-gray-500">未找到相关文章</p>
-                </div>
+                <EmptyState
+                  size="sm"
+                  icon={<Search />}
+                  title={t('articles.noResults', '未找到相关文章')}
+                  description={t('articles.tryOtherKeywords', '试试其他关键词')}
+                />
               )}
             </div>
           </div>
@@ -355,19 +379,18 @@ const ArticlesListPage: React.FC = () => {
               <h2 className="text-lg font-semibold text-gray-800">阅读历史</h2>
               <div className="flex items-center gap-2">
                 {readingHistory.length > 0 && (
-                  <button
+                  <Button
                     onClick={handleClearHistory}
-                    className="px-3 py-1.5 text-sm text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                    variant="ghost"
+                    size="sm"
+                    className="!text-red-500 hover:!bg-red-50 dark:hover:!bg-red-900/20"
                   >
-                    清除
-                  </button>
+                    {t('common.clear', '清除')}
+                  </Button>
                 )}
-                <button
-                  onClick={() => setShowHistory(false)}
-                  className="px-3 py-1.5 text-gray-600 text-sm"
-                >
-                  关闭
-                </button>
+                <Button onClick={() => setShowHistory(false)} variant="ghost" size="sm">
+                  {t('common.close', '关闭')}
+                </Button>
               </div>
             </div>
 
@@ -377,11 +400,20 @@ const ArticlesListPage: React.FC = () => {
                 {readingHistory.map((item) => (
                   <div
                     key={item.articleId}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => {
                       navigate(`/articles/${item.articleId}`);
                       setShowHistory(false);
                     }}
-                    className="flex items-center justify-between p-3 bg-gray-50 rounded-xl cursor-pointer hover:bg-gray-100 transition-colors"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        navigate(`/articles/${item.articleId}`);
+                        setShowHistory(false);
+                      }
+                    }}
+                    className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-2xl cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                   >
                     <div className="flex-1 min-w-0">
                       <h3 className="font-medium text-gray-800 truncate">{item.titleZh}</h3>
@@ -395,11 +427,12 @@ const ArticlesListPage: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center py-16">
-                <BookOpen className="w-12 h-12 mb-4 text-gray-300" />
-                <h3 className="text-lg font-semibold text-gray-700 mb-2">暂无阅读历史</h3>
-                <p className="text-gray-500 text-sm">开始阅读文章后会自动记录</p>
-              </div>
+              <EmptyState
+                icon={<Clock />}
+                title={t('articles.noHistory', '暂无阅读历史')}
+                description={t('articles.historyHint', '开始阅读文章后会自动记录')}
+                action={{ label: t('articles.browse', '浏览文章'), onClick: () => setShowHistory(false) }}
+              />
             )}
           </div>
         </div>

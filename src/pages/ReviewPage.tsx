@@ -1,11 +1,17 @@
+import Button from '../components/ui/Button';
 import React, { useState, useEffect, useRef } from 'react';
-import { Brain, CheckCircle, XCircle, ChevronLeft, Volume2, BookOpen, TrendingUp, CalendarClock, RefreshCw } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Brain, CheckCircle, XCircle, Volume2, BookOpen, TrendingUp, CalendarClock, RefreshCw } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import EmptyState from '../components/ui/EmptyState';
+import { Lightbulb } from 'lucide-react';
 import { ReviewRecord, EBBINGHAUS_INTERVALS } from '../types';
 import {
   getTodayReviewWords,
   updateReviewRecord,
-  deleteReviewRecord,
+
   getReviewRecordCount,
   getFavoriteWords,
 } from '../utils/storage';
@@ -97,6 +103,7 @@ const buildSrsOverview = (): SrsOverview => {
 };
 
 const ReviewPage: React.FC = () => {
+  const { t } = useTranslation();
   const [reviewWords, setReviewWords] = useState<ReviewRecord[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
@@ -191,10 +198,15 @@ const ReviewPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-indigo-50 to-white">
-      <Header title="艾宾浩斯复习" />
+    <div className="min-h-screen bg-gradient-to-b from-indigo-50 to-white dark:from-gray-900 dark:to-gray-800">
+      <Header title={t('review.title', '艾宾浩斯复习')} />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <PageContainer width="wide">
+        <PageHeader
+          title={t('review.title', '艾宾浩斯复习')}
+          subtitle={t('review.subtitle', '遵循记忆曲线，科学安排每一次复习')}
+          icon={<Brain className="w-5 h-5" />}
+        />
         {/* 进度卡片 */}
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-indigo-100 mb-6">
           <div className="flex items-center justify-between mb-3">
@@ -230,9 +242,9 @@ const ReviewPage: React.FC = () => {
         </div>
 
         {/* 艾宾浩斯说明 */}
-        <div className="bg-indigo-50 rounded-xl p-3 mb-6 border border-indigo-100">
-          <p className="text-xs text-indigo-700">
-            💡 艾宾浩斯记忆法：分别在1、2、4、7、15天后复习，科学对抗遗忘曲线
+        <div className="bg-indigo-50 dark:bg-indigo-900/20 rounded-xl p-3 mb-6 border border-indigo-100 dark:border-indigo-900/40">
+          <p className="text-xs text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+            <Lightbulb className="w-4 h-4 shrink-0" />{t('review.tip', '艾宾浩斯记忆法：分别在1、2、4、7、15天后复习，科学对抗遗忘曲线')}
           </p>
         </div>
 
@@ -243,13 +255,13 @@ const ReviewPage: React.FC = () => {
               <TrendingUp className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               <h3 className="font-semibold text-gray-800 dark:text-gray-100">记忆曲线</h3>
             </div>
-            <button
+            <Button
               onClick={handleRefreshSrs}
               className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-gray-700 transition-colors"
               title="刷新数据"
             >
               <RefreshCw className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
 
           <div className="grid grid-cols-3 gap-3 mb-5">
@@ -307,9 +319,12 @@ const ReviewPage: React.FC = () => {
               })}
             </div>
           ) : (
-            <p className="text-xs text-gray-400 dark:text-gray-500 text-center py-4">
-              暂无复习数据，收藏单词后即可生成曲线
-            </p>
+            <EmptyState
+              size="sm"
+              icon={<TrendingUp className="w-9 h-9" />}
+              title={t('review.noData', '暂无复习数据')}
+              description={t('review.noDataDesc', '收藏单词后即可生成记忆曲线')}
+            />
           )}
 
           {srsOverview.usingFavorites && (
@@ -339,12 +354,12 @@ const ReviewPage: React.FC = () => {
                 <div className="text-center mb-6">
                   <div className="flex items-center justify-center space-x-3 mb-2">
                     <h2 className="text-3xl font-bold text-gray-800">{currentWord.word}</h2>
-                    <button
+                    <Button
                       onClick={() => handleSpeak(currentWord.word)}
                       className="p-2 rounded-full hover:bg-indigo-50 text-indigo-600 transition-colors"
                     >
                       <Volume2 className="w-6 h-6" />
-                    </button>
+                    </Button>
                   </div>
                   {currentWord.phonetic && (
                     <p className="text-gray-500">{currentWord.phonetic}</p>
@@ -362,12 +377,12 @@ const ReviewPage: React.FC = () => {
                     <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mb-4">
                       <BookOpen className="w-8 h-8 text-indigo-400" />
                     </div>
-                    <button
+                    <Button
                       onClick={() => setShowAnswer(true)}
                       className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-colors"
                     >
                       显示释义
-                    </button>
+                    </Button>
                   </div>
                 ) : (
                   <div className="space-y-4 animate-fade-in">
@@ -413,7 +428,7 @@ const ReviewPage: React.FC = () => {
             {/* 操作按钮 */}
             {showAnswer && (
               <div className="flex justify-center space-x-6 mt-6 animate-fade-in">
-                <button
+                <Button
                   onClick={() => handleSwipe('left')}
                   className="flex flex-col items-center space-y-1 group"
                 >
@@ -421,8 +436,8 @@ const ReviewPage: React.FC = () => {
                     <XCircle className="w-7 h-7 text-red-600" />
                   </div>
                   <span className="text-xs text-red-600 font-medium">再记一次</span>
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => handleSwipe('right')}
                   className="flex flex-col items-center space-y-1 group"
                 >
@@ -430,7 +445,7 @@ const ReviewPage: React.FC = () => {
                     <CheckCircle className="w-7 h-7 text-green-600" />
                   </div>
                   <span className="text-xs text-green-600 font-medium">记住了</span>
-                </button>
+                </Button>
               </div>
             )}
 
@@ -486,8 +501,7 @@ const ReviewPage: React.FC = () => {
             </p>
           </div>
         )}
-      </div>
-
+      </PageContainer>
 
       <style>{`
         @keyframes fade-in {

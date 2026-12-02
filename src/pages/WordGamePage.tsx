@@ -1,6 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { Gamepad2, Volume2, CheckCircle, XCircle, RefreshCw, Star, Zap, Target, Brain } from 'lucide-react';
+import Button from '../components/ui/Button';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Gamepad2, Volume2, CheckCircle, XCircle, RefreshCw, Star, Zap, Target, Brain, Flame, Trophy, Lightbulb } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
 
 interface GameQuestion {
   word: string;
@@ -76,6 +80,7 @@ const learningMethods = [
 type GameType = 'spelling' | 'listening' | 'flashcard' | 'reaction' | 'target' | 'brain';
 
 const WordGamePage: React.FC = () => {
+  const { t } = useTranslation();
   const [selectedGame, setSelectedGame] = useState<GameType | null>(null);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [score, setScore] = useState(0);
@@ -159,9 +164,15 @@ const WordGamePage: React.FC = () => {
 
     return (
       <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
-        <Header title="单词小游戏" />
+        <Header title={t('wordGame.title', '单词小游戏')} />
 
-        <div className="pt-20 pb-24 px-4 max-w-2xl mx-auto">
+        <PageContainer width="default">
+          <PageHeader
+            title={t('wordGame.title', '单词小游戏')}
+            subtitle={t('wordGame.progressSubtitle', '边玩边学，轻松掌握单词')}
+            icon={<Gamepad2 className="w-5 h-5" />}
+            actions={<span className="rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 px-3 py-1 text-xs font-medium">{t('wordGame.score', '得分')} {score}</span>}
+          />
           {/* 游戏进度 */}
           <div className="bg-white rounded-xl p-4 mb-4 shadow-sm">
             <div className="flex justify-between items-center mb-2">
@@ -176,7 +187,7 @@ const WordGamePage: React.FC = () => {
             </div>
             {streak > 1 && (
               <div className="mt-2 text-center">
-                <span className="text-sm text-orange-500 font-medium">🔥 连击: {streak}</span>
+                <span className="inline-flex items-center gap-1 text-sm text-orange-500 font-medium"><Flame className="w-4 h-4 fill-current" /> {t('wordGame.streak', '连击')}: {streak}</span>
               </div>
             )}
           </div>
@@ -201,7 +212,7 @@ const WordGamePage: React.FC = () => {
               }
 
               return (
-                <button
+                <Button
                   key={index}
                   onClick={() => handleAnswer(option)}
                   disabled={showResult}
@@ -216,21 +227,20 @@ const WordGamePage: React.FC = () => {
                   {showResult && option === selectedAnswer && option !== question.correctAnswer && (
                     <XCircle className="inline-block ml-2 w-5 h-5 text-red-500" />
                   )}
-                </button>
+                </Button>
               );
             })}
           </div>
 
           {/* 重新开始按钮 */}
-          <button
+          <Button
             onClick={restartGame}
             className="w-full mt-6 py-3 bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 flex items-center justify-center gap-2"
           >
             <RefreshCw className="w-5 h-5" />
             重新开始
-          </button>
-        </div>
-
+          </Button>
+        </PageContainer>
       </div>
     );
   }
@@ -239,12 +249,16 @@ const WordGamePage: React.FC = () => {
   if (!gameStarted && selectedGame && score > 0) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
-        <Header title="游戏结束" />
+        <Header title={t('wordGame.resultTitle', '游戏结束')} />
 
-        <div className="pt-20 pb-24 px-4 max-w-2xl mx-auto">
-          <div className="bg-white rounded-xl p-8 shadow-sm text-center">
-            <div className="text-6xl mb-4">🎉</div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">游戏结束!</h2>
+        <PageContainer width="default">
+          <PageHeader
+            title={t('wordGame.resultTitle', '游戏结束')}
+            subtitle={t('wordGame.resultSubtitle', '每一次挑战都让你更进一步')}
+            icon={<Trophy className="w-5 h-5" />}
+          />
+          <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-sm text-center">
+            <Trophy className="w-14 h-14 mx-auto mb-4 text-amber-500" />
             <div className="text-5xl font-bold text-indigo-600 mb-2">{score}</div>
             <p className="text-gray-500 mb-6">最终得分</p>
 
@@ -259,23 +273,20 @@ const WordGamePage: React.FC = () => {
               </div>
             </div>
 
-            <button
+            <Button
               onClick={() => startGame(selectedGame)}
-              className="w-full py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 flex items-center justify-center gap-2"
+              size="lg"
+              fullWidth
+              icon={<RefreshCw className="w-5 h-5" />}
             >
-              <RefreshCw className="w-5 h-5" />
-              再玩一次
-            </button>
+              {t('wordGame.playAgain', '再玩一次')}
+            </Button>
 
-            <button
-              onClick={restartGame}
-              className="w-full mt-3 py-3 bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200"
-            >
-              返回游戏列表
-            </button>
+            <Button onClick={restartGame} variant="outline" size="lg" fullWidth className="mt-3">
+              {t('wordGame.backToList', '返回游戏列表')}
+            </Button>
           </div>
-        </div>
-
+        </PageContainer>
       </div>
     );
   }
@@ -283,24 +294,19 @@ const WordGamePage: React.FC = () => {
   // 游戏选择界面
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
-      <Header title="单词小游戏" />
+      <Header title={t('wordGame.title', '单词小游戏')} />
 
-      <div className="pt-20 pb-24 px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
-        {/* 说明 */}
-        <div className="bg-white rounded-xl p-4 mb-4 shadow-sm border border-gray-100">
-          <div className="flex items-center gap-2 text-indigo-600">
-            <Gamepad2 className="w-5 h-5" />
-            <span className="font-medium">趣味英语学习</span>
-          </div>
-          <p className="text-sm text-gray-500 mt-1">
-            选择你喜欢的小游戏，在快乐中学习英语
-          </p>
-        </div>
+      <PageContainer width="wide">
+        <PageHeader
+          title={t('wordGame.title', '单词小游戏')}
+          subtitle={t('wordGame.subtitle', '选择你喜欢的小游戏，在快乐中学习英语')}
+          icon={<Gamepad2 className="w-5 h-5" />}
+        />
 
         {/* 游戏列表 */}
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 xl:gap-4">
           {learningMethods.map((method) => (
-            <button
+            <Button
               key={method.id}
               onClick={() => startGame(method.id)}
               className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:border-indigo-300 hover:shadow-md transition-all text-left"
@@ -310,13 +316,13 @@ const WordGamePage: React.FC = () => {
               </div>
               <h3 className="font-semibold text-gray-800 mb-1">{method.title}</h3>
               <p className="text-xs text-gray-500">{method.description}</p>
-            </button>
+            </Button>
           ))}
         </div>
 
         {/* 学习技巧 */}
-        <div className="mt-6 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-xl p-4 text-white">
-          <h3 className="font-semibold mb-2">💡 学习小贴士</h3>
+        <div className="mt-6 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-2xl p-4 text-white shadow-sm">
+          <h3 className="font-semibold mb-2 flex items-center gap-1.5"><Lightbulb className="w-4 h-4" />{t('wordGame.tips', '学习小贴士')}</h3>
           <ul className="text-sm space-y-1 opacity-90">
             <li>• 每天坚持学习10个新单词</li>
             <li>• 复习比学习新单词更重要</li>
@@ -324,8 +330,7 @@ const WordGamePage: React.FC = () => {
             <li>• 把单词应用到实际句子中</li>
           </ul>
         </div>
-      </div>
-
+      </PageContainer>
     </div>
   );
 };

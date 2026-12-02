@@ -40,7 +40,7 @@ const contentVariants = {
 const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
   const { i18n } = useTranslation();
   const navigate = useNavigate();
-  const isZh = i18n.language.startsWith('zh');
+  const isZh = (i18n?.language ?? 'zh-CN').startsWith('zh');
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);

@@ -1,5 +1,10 @@
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import EmptyState from '../components/ui/EmptyState';
+import { useTranslation } from 'react-i18next';
+import Button from '../components/ui/Button';
 import React, { useState, useEffect } from 'react';
-import { AlertCircle, CheckCircle, Trash2, RefreshCw, Filter, X } from 'lucide-react';
+import { AlertCircle, CheckCircle, Trash2, RefreshCw, Filter, Sparkles, ClipboardList } from 'lucide-react';
 import Header from '../components/Header';
 import { WrongWord, WrongType, WRONG_TYPE_LABELS } from '../types';
 import {
@@ -12,6 +17,7 @@ import {
 } from '../utils/storage';
 
 const WrongBookPage: React.FC = () => {
+  const { t } = useTranslation();
   const [wrongWords, setWrongWords] = useState<WrongWord[]>([]);
   const [filterType, setFilterType] = useState<WrongType | 'all'>('all');
   const [showMastered, setShowMastered] = useState<boolean>(true);
@@ -68,7 +74,9 @@ const WrongBookPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Header title="错题本" />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <PageContainer width="wide">
+        <PageHeader title={t('wrongBook.title', '错题本')} subtitle={t('wrongBook.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
+
         {/* 统计卡片 */}
         <div className="grid grid-cols-3 gap-3 xl:gap-4 mb-5 sm:mb-6">
           <div className="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100">
@@ -108,7 +116,7 @@ const WrongBookPage: React.FC = () => {
               <span className="text-sm text-gray-600">筛选</span>
             </div>
             <div className="flex items-center space-x-2">
-              <button
+              <Button
                 onClick={() => setShowMastered(!showMastered)}
                 className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                   showMastered
@@ -117,11 +125,11 @@ const WrongBookPage: React.FC = () => {
                 }`}
               >
                 {showMastered ? '显示已掌握' : '隐藏已掌握'}
-              </button>
+              </Button>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button
+            <Button
               onClick={() => setFilterType('all')}
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 filterType === 'all'
@@ -130,11 +138,11 @@ const WrongBookPage: React.FC = () => {
               }`}
             >
               全部
-            </button>
+            </Button>
             {(Object.keys(WRONG_TYPE_LABELS) as WrongType[]).map((type) => {
               const label = getWrongTypeLabel(type);
               return (
-                <button
+                <Button
                   key={type}
                   onClick={() => setFilterType(type)}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex items-center space-x-1 ${
@@ -145,7 +153,7 @@ const WrongBookPage: React.FC = () => {
                 >
                   <span>{label.icon}</span>
                   <span>{label.nameZh}</span>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -154,13 +162,13 @@ const WrongBookPage: React.FC = () => {
         {/* 清空按钮 */}
         {wrongWords.length > 0 && (
           <div className="flex justify-end mb-4">
-            <button
+            <Button
               onClick={() => setShowClearConfirm(true)}
               className="flex items-center space-x-1 px-3 py-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
             >
               <Trash2 className="w-4 h-4" />
               <span className="text-sm">清空全部</span>
-            </button>
+            </Button>
           </div>
         )}
 
@@ -197,7 +205,7 @@ const WrongBookPage: React.FC = () => {
                       )}
                     </div>
                     <div className="flex items-center space-x-2">
-                      <button
+                      <Button
                         onClick={() => handleToggleMastered(word)}
                         className={`p-1.5 rounded-lg transition-colors ${
                           word.mastered
@@ -207,14 +215,14 @@ const WrongBookPage: React.FC = () => {
                         title={word.mastered ? '标记为未掌握' : '标记为已掌握'}
                       >
                         <CheckCircle className="w-5 h-5" />
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         onClick={() => handleDelete(word.id)}
                         className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
                         title="删除"
                       >
                         <Trash2 className="w-5 h-5" />
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
@@ -237,20 +245,18 @@ const WrongBookPage: React.FC = () => {
               );
             })
           ) : (
-            <div className="col-span-full flex flex-col items-center justify-center py-16">
-              <div className="text-5xl mb-4">📝</div>
-              <h3 className="text-lg font-semibold text-gray-700 mb-2">
-                {wrongWords.length === 0 ? '错题本为空' : '没有符合条件的错题'}
-              </h3>
-              <p className="text-gray-500 text-sm text-center">
-                {wrongWords.length === 0
-                  ? '在测试中答错的题目会自动添加到错题本'
-                  : '尝试调整筛选条件查看更多错题'}
-              </p>
+            <div className="col-span-full">
+              <EmptyState
+                icon={<ClipboardList className="w-12 h-12" />}
+                title={wrongWords.length === 0 ? t('wrongBook.emptyTitle', '错题本为空') : t('wrongBook.noMatch', '没有符合条件的错题')}
+                description={wrongWords.length === 0
+                  ? t('wrongBook.emptyDesc', '在测试中答错的题目会自动添加到错题本')
+                  : t('wrongBook.noMatchDesc', '尝试调整筛选条件查看更多错题')}
+              />
             </div>
           )}
         </div>
-      </div>
+      </PageContainer>
 
       {/* 清空确认弹窗 */}
       {showClearConfirm && (
@@ -261,18 +267,18 @@ const WrongBookPage: React.FC = () => {
               确定要清空所有错题吗？此操作不可撤销。
             </p>
             <div className="flex space-x-3">
-              <button
+              <Button
                 onClick={() => setShowClearConfirm(false)}
                 className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-medium hover:bg-gray-200 transition-colors"
               >
                 取消
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleClearAll}
                 className="flex-1 px-4 py-2 bg-red-600 text-white rounded-xl font-medium hover:bg-red-700 transition-colors"
               >
                 清空
-              </button>
+              </Button>
             </div>
           </div>
         </div>

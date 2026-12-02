@@ -41,7 +41,7 @@ const Modal: React.FC<ModalProps> = ({
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-modal flex items-center justify-center">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -59,7 +59,7 @@ const Modal: React.FC<ModalProps> = ({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className={`relative z-10 w-full rounded-xl bg-white shadow-xl dark:bg-gray-800 ${sizeClasses[size]} mx-4 overflow-hidden`}
+              className={`relative z-10 w-full rounded-card surface shadow-e3 ${sizeClasses[size]} mx-4 overflow-hidden`}
             >
               {(title || showClose) && (
                 <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-700">

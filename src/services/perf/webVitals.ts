@@ -260,18 +260,30 @@ export function measureTTFB(): void {
 
 // ===== Engagement Time Tracking =====
 
-export function onVisibilityChange(): void {
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      if (isPageVisible) {
-        totalEngagementTime += Date.now() - engagementStartTime;
-        isPageVisible = false;
-      }
-    } else {
-      engagementStartTime = Date.now();
-      isPageVisible = true;
+let visibilityCleanup: (() => void) | null = null;
+
+function handleVisibilityChange(): void {
+  if (document.hidden) {
+    if (isPageVisible) {
+      totalEngagementTime += Date.now() - engagementStartTime;
+      isPageVisible = false;
     }
-  });
+  } else {
+    engagementStartTime = Date.now();
+    isPageVisible = true;
+  }
+}
+
+/** Returns an unsubscribe function so callers can detach the listener. */
+export function onVisibilityChange(): () => void {
+  if (visibilityCleanup) return visibilityCleanup;
+
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+  visibilityCleanup = () => {
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+    visibilityCleanup = null;
+  };
+  return visibilityCleanup;
 }
 
 function getEngagementTime(): number {
@@ -320,6 +332,7 @@ export function disconnectWebVitals(): void {
   fidObserver = null;
   clsObserver = null;
   fcpObserver = null;
+  visibilityCleanup?.();
   metrics.clear();
 }
 

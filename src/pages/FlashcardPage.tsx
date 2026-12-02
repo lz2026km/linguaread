@@ -1,12 +1,18 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { RotateCcw, Trophy, Clock, Target, ChevronRight, ArrowLeft } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { Trophy, Target, PartyPopper, Layers3 } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/skeletons/Skeleton';
 import Flashcard from '../components/flashcard/Flashcard';
 import ReviewSession from '../components/flashcard/ReviewSession';
 import StatsPanel from '../components/flashcard/StatsPanel';
 import { Card, Grade } from '../services/srs/fsrs';
-import { getTodayDeck, recordReview, getDeckStats, loadSchedule } from '../services/srs/scheduler';
+import { getTodayDeck, recordReview, getDeckStats } from '../services/srs/scheduler';
 import ConfettiEffect from '../components/ui/ConfettiEffect';
 
 interface SessionRecord {
@@ -16,6 +22,7 @@ interface SessionRecord {
 }
 
 const FlashcardPage: React.FC = () => {
+  const { t } = useTranslation();
   const [cards, setCards] = useState<Card[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -30,10 +37,6 @@ const FlashcardPage: React.FC = () => {
   const deckStats = useMemo(() => {
     void refreshKey;
     return getDeckStats();
-  }, [refreshKey]);
-  const allCards = useMemo(() => {
-    void refreshKey;
-    return loadSchedule();
   }, [refreshKey]);
 
   const currentCard = cards[currentIndex];
@@ -109,71 +112,71 @@ const FlashcardPage: React.FC = () => {
   if (!sessionStarted) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800">
-        <Header title="Flashcard Review" showBack />
-        <div className="max-w-lg xl:max-w-2xl 2xl:max-w-3xl mx-auto px-4 py-6 pb-24">
+        <Header title={t('flashcard.title', '单词卡片复习')} showBack />
+        <PageContainer width="narrow" className="!max-w-xl">
+          <PageHeader title={t('flashcard.heading', '单词卡片复习')} subtitle={t('flashcard.subtitle', '间隔重复，高效记忆')} icon={<Layers3 />} />
           {/* Deck Stats */}
           <div className="grid grid-cols-2 gap-3 mb-6">
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm">
               <div className="flex items-center gap-2 text-indigo-600 mb-1">
                 <Target size={18} />
-                <span className="text-sm font-medium">Due Today</span>
+                <span className="text-sm font-medium">{t('flashcard.dueToday', '今日待复习')}</span>
               </div>
               <p className="text-3xl font-bold text-gray-800 dark:text-white">{deckStats.due}</p>
             </div>
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm">
               <div className="flex items-center gap-2 text-green-600 mb-1">
                 <Trophy size={18} />
-                <span className="text-sm font-medium">Mastered</span>
+                <span className="text-sm font-medium">{t('flashcard.mastered', '已掌握')}</span>
               </div>
               <p className="text-3xl font-bold text-gray-800 dark:text-white">{deckStats.mastered}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3 mb-6">
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-center shadow-sm">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl p-3 text-center shadow-sm">
               <p className="text-lg font-bold text-indigo-600">{deckStats.newCards}</p>
-              <p className="text-xs text-gray-500">New</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('flashcard.new', '新词')}</p>
             </div>
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-center shadow-sm">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl p-3 text-center shadow-sm">
               <p className="text-lg font-bold text-yellow-600">{deckStats.learning}</p>
-              <p className="text-xs text-gray-500">Learning</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('flashcard.learning', '学习中')}</p>
             </div>
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-center shadow-sm">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl p-3 text-center shadow-sm">
               <p className="text-lg font-bold text-green-600">{deckStats.review}</p>
-              <p className="text-xs text-gray-500">Review</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('flashcard.review', '复习中')}</p>
             </div>
           </div>
 
           {deckStats.due === 0 ? (
-            <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 text-center shadow-sm">
-              <div className="text-5xl mb-4">🎉</div>
-              <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">All caught up!</h3>
-              <p className="text-gray-500 dark:text-gray-400">
-                No cards due for review. Add more words to your deck or come back later.
-              </p>
-            </div>
+            <EmptyState
+              icon={<PartyPopper />}
+              title={t('flashcard.allCaughtUp', 'All caught up!')}
+              description={t('flashcard.allCaughtUpHint', 'No cards due for review. Add more words to your deck or come back later.')}
+            />
           ) : (
-            <motion.button
+            <Button
               onClick={handleStartSession}
-              className="w-full bg-indigo-600 text-white rounded-2xl py-4 text-lg font-semibold shadow-lg hover:bg-indigo-700 transition-colors"
-              whileTap={{ scale: 0.98 }}
+              size="lg"
+              fullWidth
+              className="!rounded-2xl !text-lg active:scale-[0.98]"
             >
-              Start Review ({deckStats.due} cards)
-            </motion.button>
+              {t('flashcard.startReview', '开始复习（' + deckStats.due + ' 张）')}
+            </Button>
           )}
-        </div>
+        </PageContainer>
       </div>
     );
   }
 
   if (sessionComplete) {
-    const avgRatingNum = typeof avgRating === 'string' ? parseFloat(avgRating) : avgRating;
     const avgRatingStr = typeof avgRating === 'string' ? avgRating : avgRating.toFixed(1);
     return (
       <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800">
-        <Header title="Session Complete" showBack />
+        <Header title={t('flashcard.sessionComplete', '复习完成')} showBack />
         <ConfettiEffect active={showConfetti} />
-        <div className="max-w-lg mx-auto px-4 py-6 pb-24">
+        <PageContainer width="narrow" className="!max-w-xl">
+          <PageHeader title={t('flashcard.sessionComplete', '复习完成')} subtitle={t('flashcard.niceWork', '继续保持！')} icon={<Trophy />} />
           <ReviewSession
             cardsReviewed={sessionRecords.length}
             accuracy={accuracy}
@@ -189,15 +192,16 @@ const FlashcardPage: React.FC = () => {
             avgRating={avgRatingStr}
             streak={0}
           />
-        </div>
+        </PageContainer>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800">
-      <Header title="Review" showBack />
-      <div className="max-w-lg mx-auto px-4 py-6 pb-24">
+      <Header title={t('flashcard.review', '复习')} showBack />
+      <PageContainer width="narrow" className="!max-w-xl">
+        <PageHeader title={t('flashcard.review', '复习')} subtitle={t('flashcard.progress', '进度 ' + Math.round(progress) + '%')} icon={<Layers3 />} />
         {/* Progress */}
         <div className="mb-6">
           <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
@@ -215,7 +219,7 @@ const FlashcardPage: React.FC = () => {
         </div>
 
         {/* Flashcard */}
-        {currentCard && (
+        {currentCard ? (
           <Flashcard
             card={currentCard}
             isFlipped={isFlipped}
@@ -223,6 +227,8 @@ const FlashcardPage: React.FC = () => {
             onSwipeLeft={handleSwipeLeft}
             onSwipeRight={handleSwipeRight}
           />
+        ) : (
+          <div aria-busy="true"><Skeleton className="h-64 w-full rounded-2xl" /></div>
         )}
 
         {/* Rating Buttons */}
@@ -233,25 +239,28 @@ const FlashcardPage: React.FC = () => {
             { grade: 3 as Grade, label: 'Good', color: 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400' },
             { grade: 4 as Grade, label: 'Easy', color: 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-400' },
           ]).map(({ grade, label, color }) => (
-            <motion.button
+            <Button
               key={grade}
               onClick={() => handleRate(grade)}
-              className={`py-3 rounded-xl font-medium text-sm transition-colors ${color}`}
-              whileTap={{ scale: 0.95 }}
+              variant="soft"
+              className={`!h-auto !py-3 !rounded-xl !text-sm active:scale-95 ${color}`}
+              aria-label={t('flashcard.grade', '评分 ' + label)}
             >
               {label}
-            </motion.button>
+            </Button>
           ))}
         </div>
 
         {/* Stop button */}
-        <button
+        <Button
           onClick={handleStopSession}
-          className="w-full mt-4 py-2 text-gray-500 text-sm hover:text-gray-700 dark:hover:text-gray-300"
+          variant="ghost"
+          fullWidth
+          className="mt-4 !text-gray-500 dark:!text-gray-400"
         >
-          End Session
-        </button>
-      </div>
+          {t('flashcard.endSession', 'End Session')}
+        </Button>
+      </PageContainer>
     </div>
   );
 };

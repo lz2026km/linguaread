@@ -24,23 +24,23 @@ const EmptyBookIllustration: React.FC<EmptyBookIllustrationProps> = ({
     <rect x="60" y="25" width="30" height="70" className="fill-gray-100" />
     <path
       d="M65 45 Q75 35 85 45"
-      stroke="#818cf8"
+      stroke="var(--brand-indigo-dark)"
       strokeWidth="2"
       strokeLinecap="round"
       className="fill-none"
     />
     <path
       d="M65 55 Q75 45 85 55"
-      stroke="#818cf8"
+      stroke="var(--brand-indigo-dark)"
       strokeWidth="2"
       strokeLinecap="round"
       className="fill-none"
     />
-    <path d="M55 30 Q58 26 61 30" stroke="#818cf8" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-    <path d="M52 34 Q58 28 64 34" stroke="#818cf8" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-    <line x1="35" y1="40" x2="55" y2="40" stroke="#d1d5db" strokeWidth="1.5" />
-    <line x1="35" y1="48" x2="50" y2="48" stroke="#d1d5db" strokeWidth="1.5" />
-    <line x1="35" y1="56" x2="53" y2="56" stroke="#d1d5db" strokeWidth="1.5" />
+    <path d="M55 30 Q58 26 61 30" stroke="var(--brand-indigo-dark)" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+    <path d="M52 34 Q58 28 64 34" stroke="var(--brand-indigo-dark)" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+    <line x1="35" y1="40" x2="55" y2="40" stroke="var(--border-default)" strokeWidth="1.5" />
+    <line x1="35" y1="48" x2="50" y2="48" stroke="var(--border-default)" strokeWidth="1.5" />
+    <line x1="35" y1="56" x2="53" y2="56" stroke="var(--border-default)" strokeWidth="1.5" />
   </svg>
 );
 

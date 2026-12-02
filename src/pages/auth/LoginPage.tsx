@@ -1,7 +1,10 @@
+import Button from '../../components/ui/Button';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import { LogIn } from 'lucide-react';
+import PageHeader from '../../components/ui/PageHeader';
 import { LoginForm } from '../../components/auth/LoginForm';
 import { SocialLoginButtons } from '../../components/auth/SocialLoginButtons';
 import { AuthLayout } from '../../components/auth/AuthLayout';
@@ -10,7 +13,7 @@ import { useAuth } from '../../context/useAuth';
 export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { login, loginWithOAuth, loginAsGuest, clearError, error } = useAuth();
+  const { login, loginWithOAuth, loginAsGuest, error } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async (email: string, password: string) => {
@@ -18,7 +21,7 @@ export function LoginPage() {
       setIsLoading(true);
       await login({ email, password });
       navigate('/');
-    } catch (err) {
+    } catch {
       // Error handled by context
     } finally {
       setIsLoading(false);
@@ -30,7 +33,7 @@ export function LoginPage() {
       setIsLoading(true);
       await loginWithOAuth(provider);
       navigate('/');
-    } catch (err) {
+    } catch {
       // Error handled by context
     } finally {
       setIsLoading(false);
@@ -51,15 +54,15 @@ export function LoginPage() {
         className="w-full max-w-md mx-auto"
       >
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
-          <h1 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-2">
-            {t('auth.login.title', 'Welcome Back')}
-          </h1>
-          <p className="text-center text-gray-500 dark:text-gray-400 mb-8">
-            {t('auth.login.subtitle', 'Sign in to continue your learning journey')}
-          </p>
+          <PageHeader
+            title={t('auth.login.title', 'Welcome Back')}
+            subtitle={t('auth.login.subtitle', 'Sign in to continue your learning journey')}
+            icon={<LogIn className="w-5 h-5" />}
+            className="justify-center text-center !mb-6"
+          />
 
           {error && (
-            <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg">
+            <div role="alert" aria-live="polite" className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl">
               <p className="text-sm text-red-600 dark:text-red-400">{error.message}</p>
             </div>
           )}
@@ -82,12 +85,14 @@ export function LoginPage() {
           <SocialLoginButtons onLogin={handleSocialLogin} isLoading={isLoading} />
 
           <div className="mt-4 text-center">
-            <button
+            <Button
               onClick={handleGuest}
+              variant="ghost"
+              size="sm"
               className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
             >
               {t('auth.login.guest', 'Continue as Guest')}
-            </button>
+            </Button>
           </div>
 
           <div className="mt-8 text-center">

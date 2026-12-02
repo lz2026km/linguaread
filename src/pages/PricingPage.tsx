@@ -1,7 +1,11 @@
+import Button from '../components/ui/Button';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Crown, ChevronDown } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
 import { useSubscription } from '../context/useSubscription';
 import { useAuth } from '../context/useAuth';
 import { SubscriptionTier } from '../types/auth';
@@ -103,29 +107,28 @@ export function PricingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20 pb-16 px-4">
-      <Header showBack title="价格方案" />
-      <div className="max-w-6xl mx-auto">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-            {t('pricing.title', 'Simple, transparent pricing')}
-          </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-            {t('pricing.subtitle', 'Choose the plan that fits your learning goals')}
-          </p>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <Header showBack title={t('pricing.pageTitle', '价格方案')} />
+      <PageContainer width="wide">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
+          <PageHeader
+            title={t('pricing.title', 'Simple, transparent pricing')}
+            subtitle={t('pricing.subtitle', 'Choose the plan that fits your learning goals')}
+            icon={<Crown className="w-5 h-5" />}
+          />
         </motion.div>
 
         <div className="flex justify-center mb-12">
           <div className="bg-white dark:bg-gray-800 rounded-full p-1 shadow-lg flex">
-            <button
+            <Button
               onClick={() => setIsYearly(false)}
               className={`px-6 py-2 rounded-full text-sm font-medium transition ${
                 !isYearly ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-400'
               }`}
             >
               {t('pricing.monthly', 'Monthly')}
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => setIsYearly(true)}
               className={`px-6 py-2 rounded-full text-sm font-medium transition ${
                 isYearly ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-400'
@@ -135,7 +138,7 @@ export function PricingPage() {
               <span className="ml-1 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">
                 -20%
               </span>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -195,7 +198,7 @@ export function PricingPage() {
                     </li>
                   ))}
                 </ul>
-                <button
+                <Button
                   onClick={() => handleUpgrade(plan.tier)}
                   disabled={isLoading || isProcessing || isCurrentPlan}
                   className={`w-full py-3 rounded-lg font-medium transition ${
@@ -211,7 +214,7 @@ export function PricingPage() {
                     : isProcessing
                       ? '处理中...'
                       : t('pricing.getStarted', 'Get Started')}
-                </button>
+                </Button>
               </motion.div>
             );
           })}
@@ -228,18 +231,15 @@ export function PricingPage() {
           <div className="space-y-4">
             {FAQ.map((item, index) => (
               <div key={index} className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
-                <button
+                <Button
                   onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                  className="w-full px-6 py-4 text-left flex justify-between items-center"
+                  aria-expanded={openFaq === index}
+                  variant="ghost"
+                  className="w-full h-auto px-6 py-4 justify-between rounded-xl"
+                  iconRight={<ChevronDown className={`w-5 h-5 text-gray-500 transition-transform ${openFaq === index ? 'rotate-180' : ''}`} />}
                 >
                   <span className="font-medium text-gray-900 dark:text-white">{item.q}</span>
-                  <svg
-                    className={`w-5 h-5 text-gray-500 transition-transform ${openFaq === index ? 'rotate-180' : ''}`}
-                    fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
+                </Button>
                 <AnimatePresence>
                   {openFaq === index && (
                     <motion.div
@@ -256,7 +256,7 @@ export function PricingPage() {
             ))}
           </div>
         </motion.div>
-      </div>
+      </PageContainer>
     </div>
   );
 }

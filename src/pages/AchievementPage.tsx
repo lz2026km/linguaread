@@ -1,12 +1,17 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { ArrowLeft, Trophy, Lock, CheckCircle2, BookOpen, PenTool, Flame, Compass, Star } from 'lucide-react';
+import { Trophy, Lock, CheckCircle2, BookOpen, PenTool, Flame, Compass, Star, Sparkles } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import Skeleton from '../components/skeletons/Skeleton';
 import { ACHIEVEMENTS, Achievement } from '../data/achievements';
 import {
   getUnlockedAchievements,
   isAchievementUnlocked,
   unlockAchievement,
-  getTotalCheckInCount,
   getReadArticlesCount,
   getReadingTime,
   getStreakData,
@@ -23,13 +28,18 @@ type Category = 'all' | 'reading' | 'quiz' | 'streak' | 'explore' | 'special';
 
 const AchievementPage: React.FC = () => {
   const { darkMode } = useApp();
+  const { t } = useTranslation();
   const [category, setCategory] = useState<Category>('all');
-  const [unlockedSet, setUnlockedSet] = useState<Set<string>>(new Set());
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIsLoading(false));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   // 加载已解锁成就
   useEffect(() => {
-    const unlocked = getUnlockedAchievements();
-    setUnlockedSet(new Set(unlocked.map(u => u.achievementId)));
+    getUnlockedAchievements();
   }, []);
 
   // 计算成就进度
@@ -89,8 +99,8 @@ const AchievementPage: React.FC = () => {
     if (id === 'reading_time_10h') return progressData.readingTime >= 36000;
     if (id === 'perfect_score') {
       // 检查是否有满分记录
-      const histories = JSON.parse(localStorage.getItem('linguaread_quiz_history') || '[]');
-      return histories.some((h: any) => h.correctAnswers === h.totalQuestions && h.totalQuestions > 0);
+      const histories = JSON.parse(localStorage.getItem('linguaread_quiz_history') || '[]') as Array<{ correctAnswers?: number; totalQuestions?: number }>;
+      return histories.some((h) => h.correctAnswers === h.totalQuestions && (h.totalQuestions ?? 0) > 0);
     }
 
     return false;
@@ -117,7 +127,8 @@ const AchievementPage: React.FC = () => {
         }
       }
       if (changed) {
-        setUnlockedSet(new Set(newlyUnlocked.map(a => a.id)));
+        // 解锁状态已持久化，重新渲染以刷新进度
+        setCategory((prev) => prev);
       }
     } catch {
       // 成就持久化失败时不影响页面渲染
@@ -191,9 +202,15 @@ const AchievementPage: React.FC = () => {
 
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
-      <Header showBack title="成就徽章" />
+      <Header showBack title={t('achievement.title', '成就徽章')} />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <PageContainer width="wide">
+        <PageHeader
+          title={t('achievement.title', '成就徽章')}
+          subtitle={t('achievement.subtitle', '解锁徽章，记录你的每一步成长')}
+          icon={<Trophy />}
+          count={t('achievement.count', '已解锁 ' + totalUnlocked + ' / ' + ACHIEVEMENTS.length)}
+        />
         {/* 总体进度 */}
         <section className={`rounded-2xl p-5 shadow-sm border mb-5 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
           <div className="flex items-center justify-between mb-3">
@@ -215,43 +232,52 @@ const AchievementPage: React.FC = () => {
           </div>
 
           <p className={`text-sm mt-2 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-            已解锁 {totalUnlocked} 个成就，继续加油！🎉
+            <Sparkles className="inline w-4 h-4 text-amber-500 mr-1" aria-hidden="true" />
+            {t('achievement.encourage', '已解锁 ' + totalUnlocked + ' 个成就，继续加油！')}
           </p>
         </section>
 
         {/* 分类标签 */}
         <section className="flex gap-2 mb-5 overflow-x-auto pb-2 -mx-3 px-3">
           {categories.map(cat => (
-            <button
+            <Button
               key={cat.id}
               onClick={() => setCategory(cat.id)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-full whitespace-nowrap transition-colors ${
-                category === cat.id
-                  ? 'bg-indigo-500 text-white'
-                  : darkMode
-                  ? 'bg-gray-800 text-gray-400 hover:bg-gray-700'
-                  : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
-              }`}
+              variant={category === cat.id ? 'primary' : 'outline'}
+              size="sm"
+              className="!rounded-full !h-auto !py-2 !px-3 whitespace-nowrap"
+              icon={cat.icon}
             >
-              {cat.icon}
-              <span className="text-sm font-medium">{cat.label}</span>
+              {cat.label}
               <span className={`text-xs ${category === cat.id ? 'opacity-75' : ''}`}>
                 {cat.id === 'all' ? categoryStats[cat.id] : `${ACHIEVEMENTS.filter(a => a.category === cat.id && checkUnlock(a)).length}/${categoryStats[cat.id]}`}
               </span>
-            </button>
+            </Button>
           ))}
         </section>
 
         {/* 成就列表 */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 xl:gap-4">
-          {filteredAchievements.map(achievement => {
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 xl:gap-4" aria-busy={isLoading}>
+          {isLoading ? (
+            Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="rounded-2xl p-4 border border-gray-100 dark:border-gray-700">
+                <div className="flex gap-3">
+                  <Skeleton className="w-12 h-12 rounded-xl flex-shrink-0" />
+                  <div className="flex-1 space-y-2"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-3 w-full" /><Skeleton className="h-1.5 w-full rounded-full" /></div>
+                </div>
+              </div>
+            ))
+          ) : filteredAchievements.map(achievement => {
             const unlocked = checkUnlock(achievement);
             const progress = getProgress(achievement);
 
             return (
-              <div
+              <motion.div
                 key={achievement.id}
-                className={`rounded-2xl p-4 border transition-all ${
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25 }}
+                className={`rounded-2xl p-4 border shadow-sm transition-all ${
                   unlocked
                     ? darkMode
                       ? 'bg-gray-800 border-amber-500/30'
@@ -325,14 +351,14 @@ const AchievementPage: React.FC = () => {
                 {unlocked && (
                   <div className="mt-3 flex items-center gap-1 text-xs text-amber-500">
                     <CheckCircle2 className="w-3.5 h-3.5 fill-current" />
-                    <span>已解锁</span>
+                    <span>{t('achievement.unlocked', '已解锁')}</span>
                   </div>
                 )}
-              </div>
+              </motion.div>
             );
           })}
         </section>
-      </div>
+      </PageContainer>
 
     </div>
   );

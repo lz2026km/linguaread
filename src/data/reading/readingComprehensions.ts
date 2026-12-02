@@ -6,6 +6,7 @@ import { businessCasesV7 } from './business-cases-v7';
 import { businessPassages } from './business-passages';
 import { culturalEssaysV7 } from './cultural-essays-v7';
 import { expandedReadingPassages } from './expanded-passages';
+import { megaReadingPassages } from './mega-passages';
 import { literaryPassages } from './literary-passages';
 import { professionalPassages50 } from './professional-passages-50';
 import { satStylePassages } from './sat-style';
@@ -369,6 +370,7 @@ export const readingComprehensions: ReadingComprehension[] = [
   ...businessCasesComprehensions,
   ...culturalEssaysComprehensions,
   ...scientificPapersComprehensions,
+  ...megaReadingPassages,
 ];
 
 const allReadingComprehensions: ReadingComprehension[] = readingComprehensions;

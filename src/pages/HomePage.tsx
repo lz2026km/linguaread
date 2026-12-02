@@ -1,9 +1,13 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, Clock, Library, BookOpen, GraduationCap, School, Calendar, Check, X, ChevronLeft, ChevronRight, FileText, ClipboardList, Gamepad2, Lightbulb, Globe, Bot, Video } from 'lucide-react';
+import { ArrowRight, Sparkles, Clock, Library, BookOpen, GraduationCap, School, Calendar, Check, X, ChevronLeft, ChevronRight, FileText, ClipboardList, Gamepad2, Lightbulb, Globe, Bot, Video, Pin } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
 import UpNextRecommendations from '../components/home/UpNextRecommendations';
 import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 import XpWidget from '../components/XpWidget';
 import { LEVELS, Level } from '../types';
 import { articles } from '../data/articles';
@@ -18,6 +22,7 @@ import { addXp } from '../services/gamification/xp';
 
 const HomePage: React.FC = () => {
   const { selectedLevel, setSelectedLevel, favorites, darkMode } = useApp();
+  const { t } = useTranslation();
   const [totalReadingTime, setTotalReadingTime] = useState(0);
 
   // 打卡相关状态
@@ -83,41 +88,55 @@ const HomePage: React.FC = () => {
       <Header />
 
       <PageContainer width="wide">
+        <PageHeader
+          title={t('home.welcome', '欢迎来到老刘爱英语')}
+          subtitle={t('home.subtitle', '选择您的学习级别，开始双语阅读之旅')}
+          icon={<Sparkles />}
+          actions={
+            <Button size="sm" variant="soft" icon={<Calendar />} onClick={() => setShowCheckIn(true)}>
+              {todayCheckedIn ? t('home.checkedIn', '已打卡') : t('home.checkIn', '打卡')}
+            </Button>
+          }
+          className="mb-4"
+        />
         {/* ① Hero 带：欢迎语 + 级别快捷切换 + 每日谚语 */}
         <section className="rounded-2xl p-6 xl:p-8 mb-4 xl:mb-5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 text-white shadow-lg">
           <div className="flex flex-col xl:flex-row xl:items-center gap-6 xl:gap-10">
             <div className="flex-1 min-w-0">
-              <h1 className="text-2xl xl:text-3xl font-bold mb-1.5">欢迎来到老刘爱英语</h1>
-              <p className="text-white/70 text-sm xl:text-base mb-5">选择您的学习级别，开始双语阅读之旅</p>
+              <h2 className="text-xl xl:text-2xl font-bold mb-1.5 text-white">{t('home.heroTitle', '每天进步一点点')}</h2>
+              <p className="text-white/70 text-sm xl:text-base mb-5">{t('home.heroSubtitle', '与全球学习者一起，开启双语阅读之旅')}</p>
               <div className="flex flex-wrap gap-2">
                 {LEVELS.map((level) => (
-                  <button
+                  <Button
                     key={level.id}
                     onClick={() => setSelectedLevel(level.id as Level)}
-                    className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+                    size="sm"
+                    variant="soft"
+                    className={`!h-auto !px-4 !py-2 !rounded-xl !text-sm !gap-1.5 transition-all ${
                       selectedLevel === level.id
-                        ? 'bg-white text-indigo-700 shadow-md'
-                        : 'bg-white/15 text-white hover:bg-white/25'
+                        ? '!bg-white !text-indigo-700 shadow-md'
+                        : '!bg-white/15 !text-white hover:!bg-white/25'
                     }`}
-                    aria-label={`选择${level.nameZh}`}
+                    aria-label={t('home.selectLevel', '选择' + level.nameZh)}
                   >
                     <span aria-hidden="true">{level.icon}</span>
                     <span>{level.nameZh}</span>
                     {selectedLevel === level.id && <Check className="w-3.5 h-3.5" />}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
             <div className="xl:w-[400px] flex-shrink-0 bg-white/10 backdrop-blur rounded-xl p-4 border border-white/15">
               <div className="flex items-center gap-2 mb-2">
                 <Sparkles className="w-4 h-4 text-yellow-300" />
-                <span className="text-xs font-medium text-white/80">每日谚语</span>
+                <span className="text-xs font-medium text-white/80">{t('home.dailyQuote', '每日谚语')}</span>
               </div>
               <p className="text-sm italic mb-1 leading-relaxed">"{todayQuote.text}"</p>
               <p className="text-xs text-white/60 text-right">— {todayQuote.author}</p>
               <div className="border-t border-white/15 mt-2 pt-2">
                 <p className="text-xs mb-0.5">
-                  📌 <span className="font-medium">习语：</span>{todayIdiom.phrase}
+                  <Pin className="inline w-3.5 h-3.5 text-yellow-300 mr-1" aria-hidden="true" />
+                  <span className="font-medium">{t('home.idiom', '习语：')}</span>{todayIdiom.phrase}
                 </p>
                 <p className="text-xs text-white/60">{todayIdiom.meaning}</p>
               </div>
@@ -129,7 +148,12 @@ const HomePage: React.FC = () => {
         <XpWidget className="mb-4 xl:mb-5" />
 
         {/* ② 指标条：累计时长 / 本月打卡 / 生词本 / 文章库 / 打卡按钮 */}
-        <section className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 xl:gap-4 mb-4 xl:mb-5">
+        <motion.section
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 xl:gap-4 mb-4 xl:mb-5"
+        >
           <div className={`${cardBgClass} rounded-xl p-4 shadow-sm border flex items-center gap-3`}>
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${darkMode ? 'bg-indigo-900/60 text-indigo-400' : 'bg-indigo-50 text-indigo-600'}`}>
               <Clock className="w-5 h-5" />
@@ -166,26 +190,23 @@ const HomePage: React.FC = () => {
               <p className={`text-xs ${textSecondaryClass}`}>文章库</p>
             </div>
           </Link>
-          <button
+          <Button
             onClick={() => setShowCheckIn(true)}
-            className={`rounded-xl p-4 shadow-sm flex items-center gap-3 col-span-2 sm:col-span-1 transition-colors text-left ${
-              todayCheckedIn
-                ? 'bg-green-600 text-white'
-                : 'bg-indigo-600 hover:bg-indigo-700 text-white'
-            }`}
+            variant={todayCheckedIn ? 'success' : 'primary'}
+            className="!h-auto !py-4 !rounded-2xl col-span-2 sm:col-span-1 !justify-start !text-left shadow-sm"
           >
-            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+            <span className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
               <Calendar className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-lg font-bold truncate">{todayCheckedIn ? '已打卡' : '打卡'}</p>
-              <p className="text-xs text-white/70">{todayCheckedIn ? '明天继续加油' : '立即打卡 +10 XP'}</p>
-            </div>
-          </button>
-        </section>
+            </span>
+            <span className="min-w-0 text-left">
+              <span className="block text-lg font-bold truncate">{todayCheckedIn ? t('home.checkedIn', '已打卡') : t('home.checkIn', '打卡')}</span>
+              <span className="block text-xs text-white/70">{todayCheckedIn ? t('home.tomorrow', '明天继续加油') : t('home.checkInXp', '立即打卡 +10 XP')}</span>
+            </span>
+          </Button>
+        </motion.section>
 
         {/* ③ 功能磁贴带：AI助手 / 单词游戏 / 视频学习 / 学习方法 */}
-        <section className="grid grid-cols-2 xl:grid-cols-4 gap-3 xl:gap-4 mb-4 xl:mb-5">
+        <section className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-4 gap-3 xl:gap-4 mb-4 xl:mb-5">
           <Link
             to="/ai-assistant"
             className={`${darkMode ? 'from-violet-900 to-indigo-900' : 'from-violet-500 to-indigo-600'} bg-gradient-to-br rounded-2xl p-4 xl:p-5 text-white hover:shadow-lg transition-shadow flex items-center gap-3`}
@@ -270,7 +291,7 @@ const HomePage: React.FC = () => {
                     }`}>
                       <item.icon className="w-4 h-4" />
                     </div>
-                    <span className={`text-xs font-semibold ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>第{item.step}步</span>
+                    <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">{t('home.step', '第')}{item.step}{t('home.stepUnit', '步')}</span>
                   </div>
                   <div className="min-w-0">
                     <p className={`text-sm font-medium ${textPrimaryClass} truncate`}>{item.label}</p>
@@ -426,17 +447,17 @@ const HomePage: React.FC = () => {
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               {[
-                { label: '小学', level: 'elementary', icon: '📖', color: darkMode ? 'bg-green-900/60 hover:bg-green-900 text-green-300' : 'bg-green-50 hover:bg-green-100 text-green-700', count: articles.filter(a => a.level === 'elementary').length },
-                { label: '初中', level: 'junior', icon: '📚', color: darkMode ? 'bg-indigo-900/60 hover:bg-indigo-900 text-indigo-300' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700', count: articles.filter(a => a.level === 'junior').length },
-                { label: '高中', level: 'senior', icon: '🎓', color: darkMode ? 'bg-violet-900/60 hover:bg-violet-900 text-violet-300' : 'bg-violet-50 hover:bg-violet-100 text-violet-700', count: articles.filter(a => a.level === 'senior').length },
-                { label: '大学', level: 'university', icon: '🎒', color: darkMode ? 'bg-amber-900/60 hover:bg-amber-900 text-amber-300' : 'bg-amber-50 hover:bg-amber-100 text-amber-700', count: articles.filter(a => a.level === 'university').length },
+                { label: t('level.elementary', '小学'), level: 'elementary', icon: BookOpen, color: darkMode ? 'bg-green-900/60 hover:bg-green-900 text-green-300' : 'bg-green-50 hover:bg-green-100 text-green-700', count: articles.filter(a => a.level === 'elementary').length },
+                { label: t('level.junior', '初中'), level: 'junior', icon: Library, color: darkMode ? 'bg-indigo-900/60 hover:bg-indigo-900 text-indigo-300' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700', count: articles.filter(a => a.level === 'junior').length },
+                { label: t('level.senior', '高中'), level: 'senior', icon: GraduationCap, color: darkMode ? 'bg-violet-900/60 hover:bg-violet-900 text-violet-300' : 'bg-violet-50 hover:bg-violet-100 text-violet-700', count: articles.filter(a => a.level === 'senior').length },
+                { label: t('level.university', '大学'), level: 'university', icon: School, color: darkMode ? 'bg-amber-900/60 hover:bg-amber-900 text-amber-300' : 'bg-amber-50 hover:bg-amber-100 text-amber-700', count: articles.filter(a => a.level === 'university').length },
               ].map((item) => (
                 <Link
                   key={item.level}
                   to={`/articles?level=${item.level}`}
                   className={`rounded-xl p-3 text-center transition-colors ${item.color}`}
                 >
-                  <div className="text-2xl mb-1">{item.icon}</div>
+                  <item.icon className="w-6 h-6 mx-auto mb-1" aria-hidden="true" />
                   <div className="text-sm font-medium">{item.label}</div>
                   <div className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{item.count}篇</div>
                 </Link>
@@ -457,7 +478,7 @@ const HomePage: React.FC = () => {
                 '用英语写日记，哪怕只有几句话',
               ].map((tip, i) => (
                 <div key={i} className={`flex items-start gap-2 text-xs xl:text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                  <span className="text-amber-500 mt-0.5">📌</span>
+                  <Pin className="w-3.5 h-3.5 text-amber-500 mt-0.5 flex-shrink-0" aria-hidden="true" />
                   <span>{tip}</span>
                 </div>
               ))}
@@ -484,11 +505,11 @@ const HomePage: React.FC = () => {
             {/* 打卡成功提示 */}
             {checkInSuccess && (
               <div className="absolute inset-0 z-10 bg-white/95 dark:bg-gray-800/95 flex items-center justify-center">
-                <div className="text-center">
+                <div className="text-center" role="status" aria-live="polite">
                   <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <Check className="w-8 h-8 text-green-500" />
                   </div>
-                  <p className="text-lg font-semibold text-gray-800 dark:text-gray-200">打卡成功！</p>
+                  <p className="text-lg font-semibold text-gray-800 dark:text-gray-200">{t('home.checkInSuccess', '打卡成功！')}</p>
                 </div>
               </div>
             )}
@@ -496,28 +517,30 @@ const HomePage: React.FC = () => {
             {/* 弹窗头部 */}
             <div className={`flex items-center justify-between p-4 border-b ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
               <h3 className={`text-lg font-semibold ${textPrimaryClass}`}>学习打卡</h3>
-              <button
+              <Button
                 onClick={() => setShowCheckIn(false)}
-                className={`p-1 ${darkMode ? 'text-gray-400 hover:text-gray-200' : 'text-gray-400 hover:text-gray-600'}`}
+                variant="ghost"
+                size="sm"
+                className="!px-1.5 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                aria-label={t('common.close', '关闭')}
               >
                 <X className="w-5 h-5" />
-              </button>
+              </Button>
             </div>
 
             {/* 打卡内容 */}
             <div className="p-4">
               {/* 打卡按钮 */}
-              <button
+              <Button
                 onClick={handleCheckIn}
                 disabled={todayCheckedIn}
-                className={`w-full py-3 rounded-xl font-medium mb-4 transition-colors ${
-                  todayCheckedIn
-                    ? darkMode ? 'bg-gray-700 text-gray-400 cursor-not-allowed' : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                    : 'bg-indigo-600 text-white hover:bg-indigo-700'
-                }`}
+                variant={todayCheckedIn ? 'secondary' : 'primary'}
+                size="lg"
+                fullWidth
+                className="mb-4"
               >
-                {todayCheckedIn ? '今日已打卡' : '立即打卡'}
-              </button>
+                {todayCheckedIn ? t('home.todayCheckedIn', '今日已打卡') : t('home.checkInNow', '立即打卡')}
+              </Button>
 
               {/* 统计信息 */}
               <div className="grid grid-cols-2 gap-3 mb-4">
@@ -533,7 +556,7 @@ const HomePage: React.FC = () => {
 
               {/* 月份选择 */}
               <div className="flex items-center justify-between mb-3">
-                <button
+                <Button
                   onClick={() => {
                     if (selectedMonth === 1) {
                       setSelectedMonth(12);
@@ -542,14 +565,17 @@ const HomePage: React.FC = () => {
                       setSelectedMonth(selectedMonth - 1);
                     }
                   }}
-                  className={`p-2 ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'} rounded-lg`}
+                  variant="ghost"
+                  size="sm"
+                  className="!px-2"
+                  aria-label={t('home.prevMonth', '上个月')}
                 >
-                  <ChevronLeft className="w-5 h-5 text-gray-600" />
-                </button>
+                  <ChevronLeft className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                </Button>
                 <span className={`font-medium ${textPrimaryClass}`}>
                   {selectedYear}年{selectedMonth}月
                 </span>
-                <button
+                <Button
                   onClick={() => {
                     if (selectedMonth === 12) {
                       setSelectedMonth(1);
@@ -558,10 +584,13 @@ const HomePage: React.FC = () => {
                       setSelectedMonth(selectedMonth + 1);
                     }
                   }}
-                  className={`p-2 ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'} rounded-lg`}
+                  variant="ghost"
+                  size="sm"
+                  className="!px-2"
+                  aria-label={t('home.nextMonth', '下个月')}
                 >
-                  <ChevronRight className="w-5 h-5 text-gray-600" />
-                </button>
+                  <ChevronRight className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                </Button>
               </div>
 
               {/* 日历 */}

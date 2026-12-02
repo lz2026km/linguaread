@@ -6,12 +6,75 @@
 
 @layer base {
   :root {
+    /* Radius scale: controls / cards / chips */
     --radius: 0.5rem;
-    --color-primary: #4f46e5;
+    --radius-control: 0.75rem;
+    --radius-card: 1rem;
+    --radius-chip: 9999px;
+
+    /* Brand palette (single source for indigo/violet accents) */
+    --brand-indigo: #4f46e5;
+    --brand-indigo-dark: #818cf8;
+    --brand-violet: #7c3aed;
+    --brand-accent: #8b5cf6;
+    --color-primary: var(--brand-indigo);
     --color-success: #22c55e;
     --color-warning: #f59e0b;
     --color-danger: #ef4444;
+
+    /* Semantic surfaces & text — pages should use these instead of dark ternaries */
+    --surface: #ffffff;
+    --surface-raised: #f9fafb;
+    --text-primary: #111827;
+    --text-secondary: #4b5563;
+    --text-muted: #4b5563; /* gray-600 for WCAG AA (never gray-400) */
+    --border-default: #e5e7eb;
+    --border-subtle: #f3f4f6;
+
+    /* Elevation scale */
+    --elevation-1: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --elevation-2: 0 4px 12px rgba(15, 23, 42, 0.08);
+    --elevation-3: 0 12px 28px rgba(15, 23, 42, 0.14);
+    --elevation-4: 0 24px 56px rgba(15, 23, 42, 0.2);
+
+    /* Spacing scale */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-7: 1.75rem;
+    --space-8: 2rem;
+
+    /* Motion durations */
+    --duration-fast: 150ms;
+    --duration-base: 300ms;
+    --duration-slow: 500ms;
+
+    /* Layout / z-index */
     --sidebar-w: 14rem;
+    --content-narrow: 48rem;
+    --content-default: 64rem;
+    --content-wide: 100rem;
+    --z-base: 0;
+    --z-dropdown: 1000;
+    --z-sticky: 1100;
+    --z-fixed: 1200;
+    --z-backdrop: 1300;
+    --z-modal: 1400;
+    --z-popover: 1500;
+    --z-tooltip: 1600;
+    --z-toast: 1700;
+
+    /* Misc tokens replacing hardcoded hex in this file */
+    --skeleton-base: #e5e7eb;
+    --skeleton-shine: #f3f4f6;
+    --scrollbar-thumb: #d1d5db;
+    --scrollbar-thumb-hover: #9ca3af;
+    --selection-bg: #c7d2fe;
+    --selection-text: #3730a3;
+
     --background: 0 0% 100%;
     --foreground: 222 47% 11%;
     --border: 214 32% 91%;
@@ -44,17 +107,37 @@
   }
 
   body {
-    @apply bg-gray-50 text-gray-800;
+    background-color: var(--surface-raised);
+    color: var(--text-primary);
   }
 
   .dark body,
   body.dark {
-    @apply bg-gray-900 text-gray-100;
+    background-color: var(--surface-raised);
+    color: var(--text-primary);
   }
   .dark {
+    --surface: #1f2937;
+    --surface-raised: #111827;
+    --text-primary: #f9fafb;
+    --text-secondary: #d1d5db;
+    --text-muted: #d1d5db; /* gray-300 */
+    --border-default: #374151;
+    --border-subtle: #1f2937;
+    --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --elevation-2: 0 4px 12px rgba(0, 0, 0, 0.45);
+    --elevation-3: 0 12px 28px rgba(0, 0, 0, 0.55);
+    --elevation-4: 0 24px 56px rgba(0, 0, 0, 0.65);
+    --skeleton-base: #374151;
+    --skeleton-shine: #4b5563;
+    --scrollbar-thumb: #4b5563;
+    --scrollbar-thumb-hover: #6b7280;
+    --selection-bg: var(--brand-indigo-dark);
+    --selection-text: #ffffff;
+
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
-    --color-primary: #818cf8;
+    --color-primary: var(--brand-indigo-dark);
   }
   .dark body,
   .dark .bg-white {
@@ -72,8 +155,12 @@
   .dark .text-gray-600 {
     @apply text-gray-300;
   }
+  /* Raw declarations (not @apply) avoid Tailwind circular-dependency errors. */
   .dark .text-gray-500 {
-    @apply text-gray-400;
+    color: var(--text-secondary);
+  }
+  .dark .text-gray-400 {
+    color: var(--text-muted);
   }
   .dark .border-gray-100 {
     @apply border-gray-700;
@@ -94,8 +181,8 @@
     @apply bg-gray-800;
   }
   .dark ::selection {
-    background: #4f46e5;
-    color: #fff;
+    background: var(--selection-bg);
+    color: var(--selection-text);
   }
 
   .font-serif {
@@ -113,23 +200,18 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .animate-fade-in-up,
-    .animate-fade-in,
-    .animate-slide-in-right,
-    .animate-slide-in-up,
-    .animate-slide-in-down,
-    .animate-scale-in,
-    .animate-shimmer,
-    .animate-pulse-ring,
-    .animate-bounce-in,
-    .animate-wiggle,
-    .animate-heart-beat,
-    .animate-float,
-    .animate-spin-slow {
+    /* Covers every Tailwind animate-* utility, custom keyframe and CSS transition. */
+    [class*='animate-'],
+    [class*='motion-'] {
       animation: none !important;
     }
-    * {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
@@ -152,15 +234,31 @@
   }
 
   .skeleton-bg {
-    background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+    background: linear-gradient(
+      90deg,
+      var(--skeleton-base) 25%,
+      var(--skeleton-shine) 50%,
+      var(--skeleton-base) 75%
+    );
     background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
+    animation: shimmer var(--duration-slow) infinite;
   }
 
-  .dark .skeleton-bg {
-    background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
-    background-size: 200% 100%;
+  /* Semantic surface helpers: prefer these over darkMode ? ... : ... ternaries. */
+  .surface {
+    background-color: var(--surface);
+    color: var(--text-primary);
   }
+
+  .surface-raised {
+    background-color: var(--surface-raised);
+    color: var(--text-primary);
+  }
+
+  .elev-1 { box-shadow: var(--elevation-1); }
+  .elev-2 { box-shadow: var(--elevation-2); }
+  .elev-3 { box-shadow: var(--elevation-3); }
+  .elev-4 { box-shadow: var(--elevation-4); }
 
   .btn-press {
     @apply transition-all duration-150 ease-out active:scale-95;
@@ -235,6 +333,27 @@
 }
 
 @layer utilities {
+  /* Visible-only-to-AT text; matches Tailwind's sr-only for explicit usage. */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  .text-muted {
+    color: var(--text-muted) !important;
+  }
+
+  .border-subtle {
+    border-color: var(--border-subtle);
+  }
+
   .no-select {
     user-select: none;
     -webkit-user-select: none;
@@ -348,15 +467,15 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 3px;
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-control);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+  background: var(--scrollbar-thumb-hover);
 }
 
 ::selection {
-  background: #c7d2fe;
-  color: #3730a3;
+  background: var(--selection-bg);
+  color: var(--selection-text);
 }

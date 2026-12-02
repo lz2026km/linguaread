@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Users,
@@ -89,18 +89,49 @@ const ACTIVITY_FEED = [
 ];
 
 export default function StudyGroupsWidget() {
-  const [groups] = useState(MOCK_GROUPS);
+  const [groups, setGroups] = useState(MOCK_GROUPS);
   const [selectedGroup, setSelectedGroup] = useState<StudyGroup | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newGroupName, setNewGroupName] = useState('');
+  const [newGroupDescription, setNewGroupDescription] = useState('');
 
   const filteredGroups = groups.filter(
     (g) => g.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleJoinGroup = useCallback((_groupId: string) => {
-    // no-op: joining handled by parent integration
-  }, []);
+  const toggleJoinGroup = useCallback((groupId: string) => {
+    const group = groups.find((g) => g.id === groupId);
+    if (!group) return;
+    const isJoined = !group.isJoined;
+    const updated: StudyGroup = {
+      ...group,
+      isJoined,
+      memberCount: Math.max(0, group.memberCount + (isJoined ? 1 : -1)),
+    };
+    setGroups((prev) => prev.map((g) => (g.id === groupId ? updated : g)));
+    setSelectedGroup((prev) => (prev?.id === groupId ? updated : prev));
+  }, [groups]);
+
+  const handleCreateGroup = useCallback(() => {
+    const name = newGroupName.trim();
+    if (!name) return;
+    setGroups((prev) => [{
+      id: `g_${Date.now()}`,
+      name,
+      description: newGroupDescription.trim(),
+      memberCount: 1,
+      maxMembers: 50,
+      challengeTitle: 'No challenge yet',
+      challengeProgress: 0,
+      challengeTarget: 1,
+      createdAt: new Date().toISOString().slice(0, 10),
+      isJoined: true,
+    }, ...prev]);
+    setNewGroupName('');
+    setNewGroupDescription('');
+    setShowCreateModal(false);
+  }, [newGroupName, newGroupDescription]);
 
   return (
     <div className="space-y-4">
@@ -277,12 +308,15 @@ export default function StudyGroupsWidget() {
               {/* Action */}
               <div className="p-4 border-t border-gray-200 dark:border-gray-700">
                 {selectedGroup.isJoined ? (
-                  <button className="w-full px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                  <button
+                    onClick={() => toggleJoinGroup(selectedGroup.id)}
+                    className="w-full px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                  >
                     Leave Group
                   </button>
                 ) : (
                   <button
-                    onClick={() => handleJoinGroup(selectedGroup.id)}
+                    onClick={() => toggleJoinGroup(selectedGroup.id)}
                     className="w-full px-4 py-2.5 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded-xl transition-colors"
                   >
                     Join Group
@@ -323,6 +357,8 @@ export default function StudyGroupsWidget() {
                   </label>
                   <input
                     type="text"
+                    value={newGroupName}
+                    onChange={(e) => setNewGroupName(e.target.value)}
                     placeholder="Enter group name..."
                     className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                   />
@@ -332,6 +368,8 @@ export default function StudyGroupsWidget() {
                     Description
                   </label>
                   <textarea
+                    value={newGroupDescription}
+                    onChange={(e) => setNewGroupDescription(e.target.value)}
                     placeholder="Describe your group..."
                     rows={3}
                     className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none"
@@ -345,8 +383,9 @@ export default function StudyGroupsWidget() {
                     Cancel
                   </button>
                   <button
-                    onClick={() => setShowCreateModal(false)}
-                    className="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded-xl transition-colors"
+                    onClick={handleCreateGroup}
+                    disabled={!newGroupName.trim()}
+                    className="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 rounded-xl transition-colors"
                   >
                     Create
                   </button>

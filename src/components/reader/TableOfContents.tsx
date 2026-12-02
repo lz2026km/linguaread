@@ -13,13 +13,17 @@ interface TableOfContentsProps {
   items: TOCItem[];
   activeId?: string;
   onItemClick?: (id: string) => void;
+  /** IDs of paragraphs that have been visited; rendered with a visited dot. */
+  visitedIds?: string[];
 }
 
 export const TableOfContents: React.FC<TableOfContentsProps> = ({
   items,
   activeId,
   onItemClick,
+  visitedIds,
 }) => {
+  const visited = new Set(visitedIds ?? []);
   const { t } = useTranslation();
   const prefersReducedMotion = usePrefersReducedMotion();
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -119,6 +123,9 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
                     <span className={`${item.level === 1 ? 'font-semibold' : ''}`}>
                       {item.label}
                     </span>
+                    {visited.has(item.id) && (
+                      <span className="ml-2 inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" title="已阅读" aria-label="已阅读" />
+                    )}
                   </button>
                 ))}
               </div>

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import {
   AreaChart,
   Area,
@@ -28,6 +28,11 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
 }
 
 export default function LearningVelocityChart({ data }: LearningVelocityChartProps) {
+  // Static gradient ids collide when several charts are mounted at once.
+  const idPrefix = useId().replace(/:/g, '');
+  const velocityGradientId = `${idPrefix}-velocity-gradient`;
+  const trendGradientId = `${idPrefix}-trend-gradient`;
+
   const trendData = useMemo(() => {
     if (data.length < 2) return data;
     const windowSize = Math.min(3, data.length);
@@ -84,11 +89,11 @@ export default function LearningVelocityChart({ data }: LearningVelocityChartPro
             margin={{ top: 8, right: 8, bottom: 0, left: -8 }}
           >
             <defs>
-              <linearGradient id="velocityGradient" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id={velocityGradientId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.3} />
                 <stop offset="95%" stopColor="#4f46e5" stopOpacity={0.02} />
               </linearGradient>
-              <linearGradient id="trendGradient" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id={trendGradientId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.15} />
                 <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.02} />
               </linearGradient>
@@ -129,7 +134,7 @@ export default function LearningVelocityChart({ data }: LearningVelocityChartPro
                 dataKey="trend"
                 stroke="#f59e0b"
                 strokeWidth={1.5}
-                fill="url(#trendGradient)"
+                fill={`url(#${trendGradientId})`}
                 dot={false}
               />
             )}
@@ -138,7 +143,7 @@ export default function LearningVelocityChart({ data }: LearningVelocityChartPro
               dataKey="wordsPerWeek"
               stroke="#4f46e5"
               strokeWidth={2}
-              fill="url(#velocityGradient)"
+              fill={`url(#${velocityGradientId})`}
               dot={{ r: 3, fill: '#4f46e5', stroke: '#fff', strokeWidth: 1.5 }}
               activeDot={{ r: 5, fill: '#4f46e5', stroke: '#fff', strokeWidth: 2 }}
             />

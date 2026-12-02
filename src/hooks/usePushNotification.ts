@@ -58,9 +58,14 @@ const usePushNotification = (options: PushNotificationOptions = {}): UsePushNoti
 
     navigator.serviceWorker?.ready.then(reg => {
       registrationRef.current = reg;
-      reg.pushManager.getSubscription().then(sub => {
-        setSubscription(sub);
-      });
+      reg.pushManager.getSubscription()
+        .then(sub => {
+          setSubscription(sub);
+        })
+        .catch(() => {
+          // Subscription lookup is best-effort; the UI shows "not subscribed".
+          setSubscription(null);
+        });
     }).catch(() => {
       // Service worker not available
     });
@@ -69,27 +74,31 @@ const usePushNotification = (options: PushNotificationOptions = {}): UsePushNoti
   useEffect(() => {
     if (!isSupported) return;
 
-    const handleNotification = (e: PushEvent) => {
-      onNotification?.((e as any).notification);
-    };
+    // One named handler for both notification delivery and clicks: the exact
+    // same function reference is used for addEventListener/removeEventListener.
+    const handleMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; notification?: Notification } | undefined;
+      if (!data) return;
 
-    const handleClick = (e: PushEvent) => {
-      ((e as any).notification as Notification)?.close();
-      onClick?.((e as any).notification);
-      if ((e as any).notification.data?.url) {
-        window.focus();
-        window.open((e as any).notification.data.url, '_blank');
+      if (data.type === 'notification') {
+        onNotification?.(data.notification as Notification);
+        return;
+      }
+      if (data.type === 'notificationclick') {
+        data.notification?.close();
+        onClick?.(data.notification as Notification);
+        const url = (data.notification as Notification | undefined)?.data?.url as string | undefined;
+        if (url) {
+          window.focus();
+          window.open(url, '_blank');
+        }
       }
     };
 
-    navigator.serviceWorker?.addEventListener('message', (e) => {
-      if (e.data?.type === 'notification') {
-        handleNotification(e as any);
-      }
-    });
+    navigator.serviceWorker?.addEventListener('message', handleMessage);
 
     return () => {
-      navigator.serviceWorker?.removeEventListener('message', handleNotification as any);
+      navigator.serviceWorker?.removeEventListener('message', handleMessage);
     };
   }, [isSupported, onNotification, onClick]);
 
@@ -100,7 +109,7 @@ const usePushNotification = (options: PushNotificationOptions = {}): UsePushNoti
       const result = await Notification.requestPermission();
       setPermission(result);
       return result;
-    } catch (err) {
+    } catch {
       setError('请求通知权限失败');
       return 'denied';
     }
@@ -134,7 +143,7 @@ const usePushNotification = (options: PushNotificationOptions = {}): UsePushNoti
       }
 
       return sub;
-    } catch (err) {
+    } catch {
       setError('订阅推送失败');
       return null;
     }

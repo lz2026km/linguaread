@@ -1,15 +1,16 @@
+import Button from '../components/ui/Button';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Home, Search, ArrowLeft, BookOpen, Compass } from 'lucide-react';
+import { Home, Search, ArrowLeft, BookOpen, Compass, CircleHelp, Settings } from 'lucide-react';
 
 const quickLinks = [
   { key: 'articles', path: '/articles', icon: BookOpen, color: 'from-indigo-500 to-indigo-600' },
   { key: 'grammar', path: '/grammar', icon: Compass, color: 'from-emerald-500 to-emerald-600' },
-  { key: 'quiz', path: '/quiz', icon: () => <span className="text-lg font-bold">?</span>, color: 'from-amber-500 to-amber-600' },
+  { key: 'quiz', path: '/quiz', icon: CircleHelp, color: 'from-amber-500 to-amber-600' },
   { key: 'courses', path: '/courses', icon: BookOpen, color: 'from-violet-500 to-violet-600' },
-  { key: 'settings', path: '/settings', icon: () => <span className="text-lg">⚙</span>, color: 'from-rose-500 to-rose-600' },
+  { key: 'settings', path: '/settings', icon: Settings, color: 'from-rose-500 to-rose-600' },
 ] as const;
 
 const container = {
@@ -45,9 +46,11 @@ export default function NotFoundPage() {
         animate="show"
         className="w-full max-w-lg flex flex-col items-center gap-6"
       >
+        <h1 className="sr-only">{t('notFound.title', '页面未找到')}</h1>
         <motion.button
           variants={item}
           onClick={() => navigate(-1)}
+          aria-label={t('common.back', '返回')}
           className="absolute top-6 left-6 flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -98,12 +101,12 @@ export default function NotFoundPage() {
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition-shadow"
             />
           </div>
-          <button
+          <Button
             type="submit"
             className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 text-white font-medium hover:from-indigo-600 hover:to-violet-600 transition-all shadow-lg shadow-violet-500/25"
           >
             <Search className="w-4 h-4" />
-          </button>
+          </Button>
         </motion.form>
 
         <motion.div variants={item} className="w-full max-w-md">

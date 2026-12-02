@@ -3,7 +3,6 @@ import { VoiceOption } from '../types';
 import { getVoiceSettings, saveVoiceSettings, defaultVoiceSettings } from '../utils/storage';
 
 export const useSpeechSynthesis = () => {
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [availableVoices, setAvailableVoices] = useState<VoiceOption[]>([]);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [voiceSettings, setVoiceSettings] = useState(defaultVoiceSettings);
@@ -13,7 +12,6 @@ export const useSpeechSynthesis = () => {
     const loadVoices = () => {
       if ('speechSynthesis' in window) {
         const voiceList = window.speechSynthesis.getVoices();
-        setVoices(voiceList);
 
         // 过滤出英文语音
         const englishVoices: VoiceOption[] = voiceList

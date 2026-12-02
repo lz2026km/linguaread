@@ -1,6 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Header from '../components/Header';
 import { Clock, Coins, Flame, Gift, Medal, Shield, Trophy, Users } from 'lucide-react';
+import {
+  getTotalXp,
+  getXpHistoryByDateRange,
+} from '../services/gamification/xp';
 
 type Tab = 'leaderboard' | 'rules' | 'prizes';
 
@@ -24,8 +28,6 @@ const PLAYERS: Player[] = [
   { rank: 9, avatar: '🐻', name: '阅读狂人', score: 7450, xp: 7700 },
   { rank: 10, avatar: '🐸', name: 'Frankie', score: 7180, xp: 7300 },
 ];
-
-const ME: Player = { rank: 47, avatar: '🐶', name: '老刘爱英语', score: 3260, xp: 4100 };
 
 const RULES: string[] = [
   '锦标赛每周一 00:00 重置，所有参赛者从零开始。',
@@ -139,6 +141,31 @@ const TournamentPage: React.FC = () => {
     return () => clearInterval(timer);
   }, []);
 
+  // 本周 XP / 累计 XP 驱动的真实排名
+  const { standings, me } = useMemo(() => {
+    const now = new Date();
+    const weekStart = new Date(now);
+    weekStart.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    weekStart.setHours(0, 0, 0, 0);
+    const weeklyXp = getXpHistoryByDateRange(weekStart.toISOString(), now.toISOString())
+      .reduce((sum, entry) => sum + entry.amount, 0);
+    const totalXp = getTotalXp();
+    const myScore = weeklyXp + Math.round(totalXp / 10);
+    const myEntry: Player = {
+      rank: 1,
+      avatar: '🐶',
+      name: '我',
+      score: myScore,
+      xp: totalXp,
+    };
+    const rows = [...PLAYERS, myEntry].sort((a, b) => b.score - a.score);
+    rows.forEach((row, i) => { row.rank = i + 1; });
+    return {
+      standings: rows.slice(0, 10),
+      me: rows.find(row => row.name === '我') ?? myEntry,
+    };
+  }, []);
+
   const days = Math.floor(timeLeft / 86400000);
   const hours = Math.floor((timeLeft % 86400000) / 3600000);
   const minutes = Math.floor((timeLeft % 3600000) / 60000);
@@ -242,8 +269,8 @@ const TournamentPage: React.FC = () => {
         {/* 排行榜 */}
         {tab === 'leaderboard' && (
           <div className="space-y-2">
-            {PLAYERS.map((player) => (
-              <PlayerRow key={player.rank} player={player} />
+            {standings.map((player) => (
+              <PlayerRow key={player.rank} player={player} isMe={player.name === '我'} />
             ))}
 
             <div className="flex items-center gap-3 py-2">
@@ -252,7 +279,7 @@ const TournamentPage: React.FC = () => {
               <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700" />
             </div>
 
-            <PlayerRow player={ME} isMe />
+            <PlayerRow player={me} isMe />
           </div>
         )}
 

@@ -23,7 +23,9 @@ const useAccessibility = (): AccessibilityState => {
   const [prefersDarkScheme, setPrefersDarkScheme] = useState(false);
   const [fontSize, setFontSizeState] = useState(16);
   const [lineHeight, setLineHeightState] = useState(1.6);
-  const [isScreenReader, setIsScreenReader] = useState(false);
+  // No reliable standard API exists for screen-reader detection; consumers use
+  // this flag to adjust announcements while we avoid a dead state setter.
+  const isScreenReader = false;
   const [isKeyboardUser, setIsKeyboardUser] = useState(false);
 
   useEffect(() => {

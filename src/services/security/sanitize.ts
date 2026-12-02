@@ -44,86 +44,71 @@ export function unescapeHtml(str: string): string {
   return el.textContent || '';
 }
 
+// A tag plus its attributes, with quoted values kept intact.  Unquoted
+// attribute values (including event handlers such as `onclick=alert(1)`) are
+// matched too, so they cannot slip past the sanitizer.
+const TAG_REGEX = /<\/?([a-zA-Z][a-zA-Z0-9]*)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+const ATTR_REGEX = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+
+const ATTR_ENTITIES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+function escapeAttribute(value: string): string {
+  // Do not escape '/': URLs must remain readable in href/src.
+  return value.replace(/[&<>"']/g, (char) => ATTR_ENTITIES[char]);
+}
+
+function sanitizeAttributes(tag: string, rawAttributes: string): string {
+  const allowed = ALLOWED_ATTRS[tag];
+  if (!allowed) return '';
+
+  let output = '';
+  for (const match of rawAttributes.matchAll(ATTR_REGEX)) {
+    const name = match[1].toLowerCase();
+    // Reject event-handler attributes regardless of quoting style.
+    if (/^on[a-z]+$/.test(name) || !allowed.has(name)) continue;
+
+    const value = match[2] ?? match[3] ?? match[4] ?? '';
+    const hasValue = match[2] !== undefined || match[3] !== undefined || match[4] !== undefined;
+    if (!hasValue) {
+      output += ` ${name}`;
+      continue;
+    }
+
+    if ((name === 'href' || name === 'src') && !sanitizeUrl(value)) continue;
+    output += ` ${name}="${escapeAttribute(value)}"`;
+  }
+  return output;
+}
+
 export function sanitize(input: string): string {
   if (typeof input !== 'string') return '';
 
   let result = '';
-  let inTag = false;
-  let inAttr = false;
-  let currentTag = '';
+  let lastIndex = 0;
 
-  for (let i = 0; i < input.length; i++) {
-    const char = input[i];
+  for (const match of input.matchAll(TAG_REGEX)) {
+    const index = match.index ?? 0;
+    result += escapeHtml(input.slice(lastIndex, index));
 
-    if (char === '<') {
-      const tagMatch = input.slice(i).match(/^<\/?([a-zA-Z][a-zA-Z0-9]*)\b/);
-      if (tagMatch) {
-        const tagName = tagMatch[1].toLowerCase();
-        if (ALLOWED_TAGS.has(tagName)) {
-          inTag = true;
-          currentTag = tagName;
-          result += char;
-          continue;
-        }
-      }
-      result += '&lt;';
-      continue;
+    const rawTag = match[0];
+    const tagName = match[1].toLowerCase();
+    if (!ALLOWED_TAGS.has(tagName)) {
+      result += escapeHtml(rawTag);
+    } else if (rawTag.startsWith('</')) {
+      result += `</${tagName}>`;
+    } else {
+      result += `<${tagName}${sanitizeAttributes(tagName, match[2])}>`;
     }
-
-    if (char === '>' && inTag) {
-      inTag = false;
-      inAttr = false;
-      currentTag = '';
-      result += char;
-      continue;
-    }
-
-    if (inTag) {
-      if (char === '=' || char === '"' || char === "'") {
-        inAttr = !inAttr;
-        result += char;
-        continue;
-      }
-
-      if (inAttr) {
-        result += char;
-        continue;
-      }
-
-      const rest = input.slice(i);
-      const attrMatch = rest.match(/^([a-zA-Z-]+)=/);
-      if (attrMatch) {
-        const attrName = attrMatch[1].toLowerCase();
-        const allowed = ALLOWED_ATTRS[currentTag];
-
-        if (allowed?.has(attrName)) {
-          i += attrMatch[0].length - 1;
-          const valueStart = input[i + 1];
-          const valueEnd = valueStart;
-          let j = i + 2;
-          while (j < input.length && input[j] !== valueEnd) j++;
-          const value = input.slice(i + 2, j);
-          i = j;
-
-          if (attrName === 'href' || attrName === 'src') {
-            const protocol = value.match(/^([a-z]+):/)?.[1];
-            if (protocol && !PROTOCOLS.includes(`${protocol}:`)) {
-              continue;
-            }
-          }
-
-          result += ` ${attrName}="${escapeHtml(value)}"`;
-          continue;
-        }
-      }
-
-      result += char;
-      continue;
-    }
-
-    result += char;
+    lastIndex = index + rawTag.length;
   }
 
+  result += escapeHtml(input.slice(lastIndex));
   return result;
 }
 
@@ -158,10 +143,27 @@ export function sanitizeContent(content: string): string {
     ''
   );
 
-  result = result.replace(/on\w+="[^"]*"/gi, '');
-  result = result.replace(/on\w+='[^']*'/gi, '');
+  // Strip event handlers with quoted, unquoted or whitespace-padded values.
+  result = result.replace(
+    /\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,
+    ''
+  );
 
   return result;
+}
+
+/**
+ * Serialise JSON for a `<script type="application/ld+json">` sink.
+ * Escaping `<` prevents a crafted value from closing the script element.
+ * Consumers (e.g. JsonLd) should use this instead of plain JSON.stringify.
+ */
+export function serializeJsonForScript(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
 }
 
 export default {
@@ -171,4 +173,5 @@ export default {
   sanitizeText,
   sanitizeUrl,
   sanitizeContent,
+  serializeJsonForScript,
 };

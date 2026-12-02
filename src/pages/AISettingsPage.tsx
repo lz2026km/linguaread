@@ -1,0 +1,150 @@
+import React, { useState } from 'react';
+import { Bot, KeyRound, ShieldCheck, CheckCircle2, AlertTriangle } from 'lucide-react';
+import Header from '../components/Header';
+import { createAIProvider, checkContent, type AIProviderConfig } from '../services/ai/index';
+
+const SETTINGS_KEY = 'linguaread_ai_settings';
+
+const DEFAULT_CONFIG: AIProviderConfig & { apiKey: string } = {
+  type: 'mock',
+  apiKey: '',
+  model: 'gpt-4o-mini',
+  baseUrl: '',
+};
+
+const MODELS: Record<string, string[]> = {
+  openai: ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo'],
+  anthropic: ['claude-3-5-sonnet', 'claude-3-haiku'],
+  azure: ['gpt-4', 'gpt-35-turbo'],
+  mock: ['mock-model'],
+};
+
+function loadConfig(): AIProviderConfig & { apiKey: string } {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+  } catch { /* ignore */ }
+  return DEFAULT_CONFIG;
+}
+
+const AISettingsPage: React.FC = () => {
+  const [config, setConfig] = useState(loadConfig);
+  const [safetyText, setSafetyText] = useState('');
+  const [message, setMessage] = useState('');
+  const [testing, setTesting] = useState(false);
+
+  const save = () => {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(config));
+      setMessage('AI 配置已保存到本地');
+    } catch {
+      setMessage('保存失败：本地存储不可用');
+    }
+  };
+
+  const testConnection = async () => {
+    setTesting(true);
+    setMessage('正在测试连接…');
+    try {
+      const provider = createAIProvider(config);
+      const reply = await provider.sendMessage([{ role: 'user', content: 'Say hello in one word.' }], { maxTokens: 16 });
+      setMessage(`连接成功：${reply.content.slice(0, 80)}`);
+    } catch (error) {
+      setMessage(`连接失败：${String(error)}`);
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  const safetyCheck = checkContent(safetyText);
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
+      <Header showBack title="AI 设置" />
+      <div className="pt-20 px-3 sm:px-4 max-w-3xl mx-auto space-y-5">
+        <div className="flex items-center gap-3">
+          <Bot className="w-7 h-7 text-indigo-600" />
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">AI 服务设置</h1>
+            <p className="text-sm text-gray-500">模型提供方、API Key 与内容安全</p>
+          </div>
+        </div>
+
+        {message && (
+          <p className={`rounded-lg p-3 text-sm ${message.includes('失败') ? 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300' : 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300'}`}>
+            {message}
+          </p>
+        )}
+
+        <section className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 space-y-3">
+          <h2 className="font-semibold text-gray-800 dark:text-white flex items-center gap-2">
+            <KeyRound className="w-4 h-4 text-amber-500" />提供方与模型
+          </h2>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <label className="text-xs text-gray-600 dark:text-gray-300">
+              提供方
+              <select value={config.type}
+                onChange={e => setConfig(prev => ({
+                  ...prev,
+                  type: e.target.value as AIProviderConfig['type'],
+                  model: MODELS[e.target.value]?.[0] || '',
+                }))}
+                className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm">
+                <option value="mock">Mock（本地演示）</option>
+                <option value="openai">OpenAI</option>
+                <option value="anthropic">Anthropic</option>
+                <option value="azure">Azure OpenAI</option>
+              </select>
+            </label>
+            <label className="text-xs text-gray-600 dark:text-gray-300">
+              模型
+              <select value={config.model}
+                onChange={e => setConfig(prev => ({ ...prev, model: e.target.value }))}
+                className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm">
+                {(MODELS[config.type] || []).map(model => <option key={model} value={model}>{model}</option>)}
+              </select>
+            </label>
+          </div>
+          <label className="block text-xs text-gray-600 dark:text-gray-300">
+            API Key（仅保存在本机 localStorage）
+            <input type="password" value={config.apiKey || ''}
+              onChange={e => setConfig(prev => ({ ...prev, apiKey: e.target.value }))}
+              placeholder="sk-..."
+              className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm" />
+          </label>
+          <label className="block text-xs text-gray-600 dark:text-gray-300">
+            Base URL / Endpoint（可选）
+            <input value={config.baseUrl || config.endpoint || ''}
+              onChange={e => setConfig(prev => ({ ...prev, baseUrl: e.target.value }))}
+              placeholder="https://api.example.com/v1"
+              className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm" />
+          </label>
+          <div className="flex gap-2 pt-1">
+            <button onClick={save} className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm">保存配置</button>
+            <button onClick={() => void testConnection()} disabled={testing}
+              className="px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-sm disabled:opacity-50">
+              {testing ? '测试中…' : '测试连接'}
+            </button>
+          </div>
+        </section>
+
+        <section className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+          <h2 className="font-semibold text-gray-800 dark:text-white flex items-center gap-2 mb-3">
+            <ShieldCheck className="w-4 h-4 text-emerald-500" />内容安全检查
+          </h2>
+          <textarea value={safetyText} onChange={e => setSafetyText(e.target.value)}
+            placeholder="输入待检测文本…"
+            className="w-full h-28 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm" />
+          {safetyText.trim() && (
+            <div className={`mt-2 flex items-center gap-2 text-sm ${safetyCheck.safe ? 'text-green-600' : 'text-red-600'}`}>
+              {safetyCheck.safe ? <CheckCircle2 className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
+              {safetyCheck.safe ? '内容安全' : `已拦截：${safetyCheck.reason || safetyCheck.category || '不合规内容'}`}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export default AISettingsPage;

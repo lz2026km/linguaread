@@ -7,6 +7,7 @@ import { idiomStories } from './idiom-stories';
 import { modernSlang500 } from './modern-slang-500';
 import { regionalBritish300 } from './regional-british-300';
 import { sportsIdioms } from './sports-idioms';
+import { megaIdioms } from './mega-idioms';
 
 export interface AggregatedIdiom {
   key: string;
@@ -44,6 +45,7 @@ const rawAggregatedIdioms: AggregatedIdiom[] = [
   ...normalize('slang', modernSlang500, () => 'slang'),
   ...normalize('brit', regionalBritish300, () => 'british'),
   ...normalize('sports', sportsIdioms, (e) => e.category || 'sports'),
+  ...normalize('mega', megaIdioms, (e) => e.category || 'common'),
 ];
 
 // 汇总 src/data/idioms/ 下此前未被引用的 9 个习语数据集，并按规范化短语去重
@@ -73,4 +75,4 @@ export const aggregatedIdioms: AggregatedIdiom[] = (() => {
   return result;
 })();
 
-export { academicIdioms300, businessIdioms, everydayIdioms500, expandedIdioms1000, expandedIdioms2000, idiomStories, modernSlang500, regionalBritish300, sportsIdioms };
+export { academicIdioms300, businessIdioms, everydayIdioms500, expandedIdioms1000, expandedIdioms2000, idiomStories, modernSlang500, regionalBritish300, sportsIdioms, megaIdioms };

@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { MessageSquare, Star, ThumbsUp, Send, Mail } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { MessageSquare, Star, ThumbsUp, Send, BookOpen, Palette, Brain, Zap, HeartHandshake } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 
 interface FeedbackItem {
   rating: number;
@@ -11,11 +15,11 @@ interface FeedbackItem {
 }
 
 const feedbackCategories = [
-  { id: 'general', label: 'General Feedback', icon: '💬' },
-  { id: 'content', label: 'Content Quality', icon: '📚' },
-  { id: 'ui', label: 'User Interface', icon: '🎨' },
-  { id: 'learning', label: 'Learning Experience', icon: '🧠' },
-  { id: 'performance', label: 'Performance', icon: '⚡' },
+  { id: 'general', label: 'General Feedback', icon: MessageSquare },
+  { id: 'content', label: 'Content Quality', icon: BookOpen },
+  { id: 'ui', label: 'User Interface', icon: Palette },
+  { id: 'learning', label: 'Learning Experience', icon: Brain },
+  { id: 'performance', label: 'Performance', icon: Zap },
 ];
 
 const recentFeedback = [
@@ -26,6 +30,7 @@ const recentFeedback = [
 ];
 
 export default function FeedbackPage() {
+  const { t } = useTranslation();
   const [feedback, setFeedback] = useState<FeedbackItem>({ rating: 0, category: '', message: '', email: '' });
   const [hoveredStar, setHoveredStar] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -40,19 +45,22 @@ export default function FeedbackPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
-      <Header showBack title="意见反馈" />
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
+      <Header showBack title={t('feedback.title', '意见反馈')} />
 
-      <div className="max-w-4xl mx-auto px-4 py-6 space-y-8">
+      <PageContainer width="default">
+        <PageHeader title={t('feedback.heading', '意见反馈')} subtitle={t('feedback.subtitle', '分享你的使用体验')} icon={<MessageSquare />} />
         {submitted ? (
           <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-16">
-            <div className="text-6xl mb-4">🙏</div>
-            <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">Thank You!</h2>
-            <p className="text-gray-500 dark:text-gray-400 mb-6">Your feedback helps us make LinguaRead better for everyone.</p>
-            <button onClick={() => { setSubmitted(false); setFeedback({ rating: 0, category: '', message: '', email: '' }); }} className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-medium transition-colors">Submit More Feedback</button>
+            <HeartHandshake className="w-16 h-16 mx-auto mb-4 text-indigo-500" aria-hidden="true" />
+            <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">{t('feedback.thanks', 'Thank You!')}</h2>
+            <p className="text-gray-500 dark:text-gray-400 mb-6" role="status" aria-live="polite">{t('feedback.thanksHint', 'Your feedback helps us make LinguaRead better for everyone.')}</p>
+            <Button onClick={() => { setSubmitted(false); setFeedback({ rating: 0, category: '', message: '', email: '' }); }}>
+              {t('feedback.submitMore', 'Submit More Feedback')}
+            </Button>
           </motion.div>
         ) : (
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-8">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
               <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 space-y-6">
                 <div>
@@ -61,9 +69,9 @@ export default function FeedbackPage() {
                   <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">How would you rate LinguaRead?</label>
                   <div className="flex items-center gap-1 mb-4">
                     {[1, 2, 3, 4, 5].map((star) => (
-                      <button key={star} type="button" onClick={() => setFeedback((prev) => ({ ...prev, rating: star }))} onMouseEnter={() => setHoveredStar(star)} onMouseLeave={() => setHoveredStar(0)} className="p-0.5 transition-transform hover:scale-110">
+                      <Button key={star} type="button" variant="ghost" size="sm" className="!px-0.5 transition-transform hover:scale-110" onClick={() => setFeedback((prev) => ({ ...prev, rating: star }))} onMouseEnter={() => setHoveredStar(star)} onMouseLeave={() => setHoveredStar(0)} aria-label={t('feedback.rateStar', '评分 ' + star + ' 星')}>
                         <Star className={`w-8 h-8 ${(hoveredStar || feedback.rating) >= star ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300 dark:text-gray-600'}`} />
-                      </button>
+                      </Button>
                     ))}
                     {feedback.rating > 0 && <span className="ml-2 text-sm text-gray-500 dark:text-gray-400">{feedback.rating}/5</span>}
                   </div>
@@ -73,9 +81,9 @@ export default function FeedbackPage() {
                   <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Category</label>
                   <div className="grid grid-cols-2 gap-2">
                     {feedbackCategories.map((cat) => (
-                      <button key={cat.id} type="button" onClick={() => setFeedback((prev) => ({ ...prev, category: cat.id }))} className={`flex items-center gap-2 p-2.5 rounded-lg border text-sm transition-all ${feedback.category === cat.id ? 'border-indigo-500 bg-indigo-500/10 text-gray-800 dark:text-white' : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600'}`}>
-                        <span>{cat.icon}</span> {cat.label}
-                      </button>
+                      <Button key={cat.id} type="button" variant={feedback.category === cat.id ? 'soft' : 'outline'} size="sm" className="!h-auto !py-2.5 !rounded-xl !justify-start" icon={<cat.icon className="w-4 h-4" />} onClick={() => setFeedback((prev) => ({ ...prev, category: cat.id }))}>
+                        {t('feedback.category.' + cat.id, cat.label)}
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -90,9 +98,9 @@ export default function FeedbackPage() {
                   <input type="email" value={feedback.email} onChange={(e) => setFeedback((prev) => ({ ...prev, email: e.target.value }))} placeholder="your@email.com" className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none" />
                 </div>
 
-                <button type="submit" disabled={isSubmitting || !feedback.message.trim() || feedback.rating === 0} className="w-full flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-700 dark:disabled:text-gray-500 text-white rounded-xl font-medium transition-colors">
-                  {isSubmitting ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <><Send className="w-4 h-4" /> Submit Feedback</>}
-                </button>
+                <Button type="submit" loading={isSubmitting} disabled={!feedback.message.trim() || feedback.rating === 0} size="lg" fullWidth icon={<Send className="w-4 h-4" />}>
+                  {t('feedback.submit', 'Submit Feedback')}
+                </Button>
               </form>
             </motion.div>
 
@@ -111,7 +119,9 @@ export default function FeedbackPage() {
                       <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{item.message}</p>
                       <div className="flex items-center justify-between text-xs text-gray-500">
                         <span>{item.date}</span>
-                        <button className="flex items-center gap-1 hover:text-indigo-400 transition-colors"><ThumbsUp className="w-3 h-3" /> {item.likes}</button>
+                        <Button variant="ghost" size="xs" className="!text-xs" icon={<ThumbsUp className="w-3 h-3" />} aria-label={t('feedback.like', '点赞')}>
+                          {item.likes}
+                        </Button>
                       </div>
                     </div>
                   ))}
@@ -120,7 +130,7 @@ export default function FeedbackPage() {
             </motion.div>
           </div>
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 }

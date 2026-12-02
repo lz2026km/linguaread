@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { MessageCircle, BookOpen, Volume2, PenTool, Globe } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 import ConversationSimulator from '../components/ui/ConversationSimulator';
 import { useApp } from '../context/useApp';
 
@@ -24,6 +28,7 @@ const LEVELS: Array<{ id: 'beginner' | 'intermediate' | 'advanced'; label: strin
 
 const ConversationPage: React.FC = () => {
   const { darkMode } = useApp();
+  const { t } = useTranslation();
   const [selectedTopic, setSelectedTopic] = useState<Topic>('general');
   const [selectedLevel, setSelectedLevel] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate');
   const [isStarted, setIsStarted] = useState(false);
@@ -31,37 +36,34 @@ const ConversationPage: React.FC = () => {
   if (isStarted) {
     return (
       <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
-        <Header showBack={true} title="AI Conversation" />
-        <div className="pt-20 pb-24 px-3 sm:px-4 max-w-2xl mx-auto h-[calc(100vh-8rem)]">
+        <Header showBack={true} title={t('conversation.title', 'AI 对话')} />
+        <PageContainer width="narrow" className="!max-w-2xl h-[calc(100vh-8rem)]">
+          <PageHeader title={t('conversation.heading', 'AI 对话练习')} icon={<MessageCircle />} />
           <ConversationSimulator
             topic={selectedTopic}
             userLevel={selectedLevel}
             onClose={() => setIsStarted(false)}
           />
-        </div>
+        </PageContainer>
       </div>
     );
   }
 
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
-      <Header showBack={true} title="Conversation Practice" />
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-2xl mx-auto">
+      <Header showBack={true} title={t('conversation.practiceTitle', '对话练习')} />
+      <PageContainer width="narrow" className="!max-w-2xl">
+        <PageHeader
+          title={t('conversation.heading', 'AI 对话练习')}
+          subtitle={t('conversation.subtitle', '与 AI 导师练习英语对话')}
+          icon={<MessageCircle />}
+        />
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="space-y-6"
         >
-          <div className={`rounded-2xl p-6 ${darkMode ? 'bg-gray-800' : 'bg-white'} border ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
-            <div className="text-center mb-6">
-              <MessageCircle className={`w-12 h-12 mx-auto mb-3 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
-              <h1 className={`text-2xl font-bold mb-2 ${darkMode ? 'text-gray-100' : 'text-gray-800'}`}>
-                AI 对话练习
-              </h1>
-              <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-                Practice English conversation with AI tutor
-              </p>
-            </div>
+          <div className={`rounded-2xl p-6 shadow-sm ${darkMode ? 'bg-gray-800' : 'bg-white'} border ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
 
             <div className="space-y-4">
               <div>
@@ -70,29 +72,28 @@ const ConversationPage: React.FC = () => {
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {TOPICS.map((topic) => (
-                    <button
+                    <Button
                       key={topic.id}
                       onClick={() => setSelectedTopic(topic.id)}
-                      className={`p-3 rounded-xl text-left transition-all ${
+                      variant="outline"
+                      className={`!h-auto !p-3 !rounded-xl !justify-start flex-col !items-start text-left transition-all ${
                         selectedTopic === topic.id
-                          ? 'ring-2 ring-indigo-500 ' + (darkMode ? 'bg-gray-700' : 'bg-gray-50')
-                          : darkMode
-                            ? 'bg-gray-700/50 hover:bg-gray-700'
-                            : 'bg-gray-50 hover:bg-gray-100'
+                          ? 'ring-2 ring-indigo-500 ' + (darkMode ? '!bg-gray-700' : '!bg-gray-50')
+                          : darkMode ? '!bg-gray-700/50 hover:!bg-gray-700' : '!bg-gray-50 hover:!bg-gray-100'
                       }`}
                     >
                       <div className="flex items-center gap-2">
                         <span className={topic.color}>{topic.icon}</span>
                         <div>
                           <p className={`text-sm font-medium ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
-                            {topic.labelZh}
+                            {t('conversation.topic.' + topic.id, topic.labelZh)}
                           </p>
                           <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
                             {topic.label}
                           </p>
                         </div>
                       </div>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -103,37 +104,28 @@ const ConversationPage: React.FC = () => {
                 </label>
                 <div className="flex gap-2">
                   {LEVELS.map((level) => (
-                    <button
+                    <Button
                       key={level.id}
                       onClick={() => setSelectedLevel(level.id)}
-                      className={`flex-1 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                        selectedLevel === level.id
-                          ? 'bg-indigo-500 text-white'
-                          : darkMode
-                            ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      variant={selectedLevel === level.id ? 'primary' : 'secondary'}
+                      size="sm"
+                      className={`flex-1 !h-auto !py-2.5 !rounded-xl !text-sm ${
+                        darkMode ? 'dark:bg-gray-700 dark:text-gray-300' : ''
                       }`}
                     >
-                      {level.labelZh}
-                    </button>
+                      {t('conversation.level.' + level.id, level.labelZh)}
+                    </Button>
                   ))}
                 </div>
               </div>
 
-              <button
-                onClick={() => setIsStarted(true)}
-                className={`w-full py-3 rounded-xl font-medium transition-all ${
-                  darkMode
-                    ? 'bg-indigo-600 text-white hover:bg-indigo-500'
-                    : 'bg-indigo-500 text-white hover:bg-indigo-600'
-                }`}
-              >
-                Start Conversation 开始对话
-              </button>
+              <Button onClick={() => setIsStarted(true)} size="lg" fullWidth>
+                {t('conversation.start', '开始对话')}
+              </Button>
             </div>
           </div>
 
-          <div className={`rounded-2xl p-4 ${darkMode ? 'bg-gray-800' : 'bg-white'} border ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+          <div className={`rounded-2xl p-4 shadow-sm ${darkMode ? 'bg-gray-800' : 'bg-white'} border ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
             <h3 className={`text-sm font-medium mb-3 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
               Features 功能
             </h3>
@@ -157,7 +149,7 @@ const ConversationPage: React.FC = () => {
             </ul>
           </div>
         </motion.div>
-      </div>
+      </PageContainer>
     </div>
   );
 };

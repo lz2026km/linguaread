@@ -1,7 +1,10 @@
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import { useTranslation } from 'react-i18next';
+import Button from '../components/ui/Button';
 import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, TrendingUp, TrendingDown, Minus, Info, ArrowUp, ArrowDown, Timer } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { TrendingUp, Info, ArrowUp, ArrowDown, Timer, Sparkles } from 'lucide-react';
 import { useApp } from '../context/useApp';
 import Header from '../components/Header';
 import LeagueTable from '../components/leagues/LeagueTable';
@@ -19,8 +22,8 @@ interface LeagueEntry {
 }
 
 const LeaguePage: React.FC = () => {
+  const { t } = useTranslation();
   const { darkMode } = useApp();
-  const navigate = useNavigate();
 
   const currentUserId = 'user-1';
   const currentXp = 1250;
@@ -71,7 +74,9 @@ const LeaguePage: React.FC = () => {
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header showBack title="联赛" />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <PageContainer width="default">
+        <PageHeader title={t('league.title', '联赛')} subtitle={t('league.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
+
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -169,7 +174,7 @@ const LeaguePage: React.FC = () => {
         >
           <div className={`flex gap-1 p-1 rounded-xl mb-4 ${darkMode ? 'bg-gray-800' : 'bg-gray-100'}`}>
             {(['weekly', 'monthly', 'alltime'] as const).map(tab => (
-              <button
+              <Button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -179,7 +184,7 @@ const LeaguePage: React.FC = () => {
                 }`}
               >
                 {tab === 'weekly' ? '每周' : tab === 'monthly' ? '每月' : '总计'}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -219,7 +224,7 @@ const LeaguePage: React.FC = () => {
             </li>
           </ul>
         </motion.div>
-      </div>
+      </PageContainer>
 
     </div>
   );

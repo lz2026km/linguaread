@@ -14,6 +14,7 @@ export const LazyPage: React.FC<{ children: React.ReactNode }> = ({ children }) 
 );
 
 export const HomePage = lazy(() => import('../pages/HomePage'));
+export const LandingPage = lazy(() => import('../pages/LandingPage'));
 export const ArticlesListPage = lazy(() => import('../pages/ArticlesListPage'));
 export const ArticleReaderPage = lazy(() => import('../pages/ArticleReaderPage'));
 export const VocabularyPage = lazy(() => import('../pages/VocabularyPage'));
@@ -116,5 +117,20 @@ export const NotificationSettingsPage = lazy(() => import('../pages/settings/Not
 // ===== v7.1.21 new pages =====
 export const SearchInsightsPage = lazy(() => import('../components/search/SearchInsightsPage'));
 export const PhrasalVerbsPage = lazy(() => import('../pages/PhrasalVerbsPage'));
+
+// ===== Feature workstream routes =====
+export const KnowledgeGraphPage = lazy(() => import('../pages/KnowledgeGraphPage'));
+export const SavedSearchesPage = lazy(() => import('../pages/SavedSearchesPage'));
+export const ExperimentAdminPage = lazy(() => import('../pages/ExperimentAdminPage'));
+export const OfflineReaderPage = lazy(() => import('../pages/OfflineReaderPage'));
+export const WritingWorkbenchPage = lazy(() => import('../pages/WritingWorkbenchPage'));
+export const SpeechLabPage = lazy(() => import('../pages/SpeechLabPage'));
+export const ChangelogPage = lazy(() => import('../components/guides/ChangelogPage'));
+export const NotificationCenterPage = lazy(() => import('../pages/NotificationCenterPage'));
+export const OralPracticePage = lazy(() => import('../pages/OralPracticePage'));
+export const AISettingsPage = lazy(() => import('../pages/AISettingsPage'));
+export const AIWorkbenchPage = lazy(() => import('../pages/AIWorkbenchPage'));
+export const StoryPlayerPage = lazy(() => import('../pages/StoryPlayerPage'));
+export const InfrastructurePage = lazy(() => import('../pages/InfrastructurePage'));
 
 export default LazyPage;

@@ -12,6 +12,7 @@ import { satExpandedReadingQuestions } from './sat-expanded';
 import { pteExpanded } from './pte-expanded';
 import { becExpanded } from './bec-expanded';
 import { caeExpanded } from './cae-expanded';
+import { megaTestPreps } from './mega-testprep';
 
 export interface TestQuestion {
   id: string;
@@ -448,5 +449,6 @@ export const getAllTestPreps = (): TestPrep[] => {
       totalQuestions: caeTotal,
       estimatedHours: 14,
     },
+    ...(megaTestPreps as unknown as TestPrep[]), // content workstream C: +200 questions across 7 exams
   ];
 };

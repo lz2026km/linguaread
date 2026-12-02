@@ -1,10 +1,15 @@
+import Button from '../components/ui/Button';
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
 import { BookOpen, Play, ArrowLeft, Star, Zap, Trophy } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import EmptyState from '../components/ui/EmptyState';
 import StoryModePlayer from '../components/ui/StoryModePlayer';
 import { useApp } from '../context/useApp';
-import { getAvailableStories, type StoryTemplate } from '../services/ai/storyGenerator';
+import { getAvailableStories } from '../services/ai/storyGenerator';
 
 const CATEGORY_COLORS: Record<string, string> = {
   mystery: 'bg-indigo-100 text-indigo-700',
@@ -15,6 +20,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 
 const StoryLibraryPage: React.FC = () => {
+  const { t } = useTranslation();
   const { darkMode } = useApp();
   const [selectedStoryId, setSelectedStoryId] = useState<string | null>(null);
   const [filter, setFilter] = useState<string>('all');
@@ -29,44 +35,47 @@ const StoryLibraryPage: React.FC = () => {
   if (selectedStoryId) {
     return (
       <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
-        <Header showBack={true} title="Story Mode" />
-        <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-2xl xl:max-w-3xl mx-auto">
-          <div className="mb-4">
-            <button
-              onClick={() => setSelectedStoryId(null)}
-              className={`flex items-center gap-1 text-sm ${darkMode ? 'text-gray-400 hover:text-gray-300' : 'text-gray-500 hover:text-gray-600'}`}
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Library
-            </button>
-          </div>
+        <Header showBack={true} title={t('story.playerTitle', '故事模式')} />
+        <PageContainer width="default">
+          <PageHeader
+            title={t('story.playerTitle', '故事模式')}
+            subtitle={t('story.playerSubtitle', '做出选择，改写故事结局')}
+            icon={<Play className="w-5 h-5" />}
+            actions={
+              <Button
+                onClick={() => setSelectedStoryId(null)}
+                variant="ghost"
+                size="sm"
+                icon={<ArrowLeft className="w-4 h-4" />}
+              >
+                {t('story.backToLibrary', '返回故事库')}
+              </Button>
+            }
+          />
           <StoryModePlayer storyId={selectedStoryId} onClose={() => setSelectedStoryId(null)} />
-        </div>
+        </PageContainer>
       </div>
     );
   }
 
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
-        <Header showBack={true} title="Story Library" />
-        <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+        <Header showBack={true} title={t('story.libraryTitle', '故事图书馆')} />
+        <PageContainer width="wide">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           className="space-y-6"
         >
-          <div className="text-center mb-6">
-            <BookOpen className={`w-12 h-12 mx-auto mb-3 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
-            <h1 className={`text-2xl font-bold mb-2 ${darkMode ? 'text-gray-100' : 'text-gray-800'}`}>
-              故事图书馆            </h1>
-            <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-              Choose an interactive story and make choices
-            </p>
-          </div>
+          <PageHeader
+            title={t('story.libraryTitle', '故事图书馆')}
+            subtitle={t('story.librarySubtitle', '选择一个互动故事，做出你的选择')}
+            icon={<BookOpen className="w-5 h-5" />}
+          />
 
           <div className="flex gap-2 overflow-x-auto pb-2">
             {categories.map((cat) => (
-              <button
+              <Button
                 key={cat}
                 onClick={() => setFilter(cat)}
                 className={`px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-all ${
@@ -78,7 +87,7 @@ const StoryLibraryPage: React.FC = () => {
                 }`}
               >
                 {cat === 'all' ? 'All' : cat}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -142,12 +151,12 @@ const StoryLibraryPage: React.FC = () => {
           </div>
 
           {filteredStories.length === 0 && (
-            <div className="text-center py-8">
-              <BookOpen className={`w-12 h-12 mx-auto mb-3 ${darkMode ? 'text-gray-600' : 'text-gray-300'}`} />
-              <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-                No stories found in this category
-              </p>
-            </div>
+            <EmptyState
+              icon={<BookOpen className="w-12 h-12" />}
+              title={t('story.noStories', 'No stories found in this category')}
+              description={t('story.noStoriesDesc', 'Try another category')}
+              action={{ label: t('story.allCategories', 'All categories'), onClick: () => setFilter('all') }}
+            />
           )}
 
           <div className={`rounded-2xl p-4 ${darkMode ? 'bg-gray-800' : 'bg-white'} border ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
@@ -170,7 +179,7 @@ const StoryLibraryPage: React.FC = () => {
             </ul>
           </div>
         </motion.div>
-      </div>
+        </PageContainer>
     </div>
   );
 };

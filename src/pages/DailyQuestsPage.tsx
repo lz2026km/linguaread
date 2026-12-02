@@ -1,9 +1,15 @@
-import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useMemo, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import {
-  Target, CheckCircle, Clock, Trophy, Flame, Calendar, ChevronRight,
+  Target, Clock, Trophy, Flame, Calendar,
 } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/skeletons/Skeleton';
 import QuestCard from '../components/quests/QuestCard';
 import {
   generateDailyQuests, generateWeeklyQuests, getQuestProgress, getTotalXpFromQuests,
@@ -15,8 +21,15 @@ import { useApp } from '../context/useApp';
 
 const DailyQuestsPage: React.FC = () => {
   const { darkMode } = useApp();
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'daily' | 'weekly'>('daily');
-  const [quests, setQuests] = useState<Quest[]>(() => generateDailyQuests());
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIsLoading(false));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const [, setQuests] = useState<Quest[]>(() => generateDailyQuests());
   const [completedToday, setCompletedToday] = useState(0);
 
   const dailyQuests = useMemo(() => generateDailyQuests(), []);
@@ -53,41 +66,38 @@ const DailyQuestsPage: React.FC = () => {
 
   return (
     <div className={`min-h-screen ${bgClass}`}>
-      <Header title="每日任务" />
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto space-y-4">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 bg-amber-100 dark:bg-amber-900 rounded-xl">
-            <Target className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-          </div>
-          <div>
-            <h1 className={`text-xl font-bold ${textPrimary}`}>Daily Quests</h1>
-            <p className={`text-sm ${textSecondary}`}>Complete tasks to earn XP</p>
-          </div>
-        </div>
+      <Header title={t('quests.title', '每日任务')} />
+      <PageContainer width="wide" className="space-y-4">
+        <PageHeader
+          title={t('quests.heading', '每日任务')}
+          subtitle={t('quests.subtitle', '完成任务获取 XP')}
+          icon={<Target />}
+          count={t('quests.count', completedToday + ' 项已完成')}
+        />
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3">
-          <div className={`${cardBg} rounded-xl p-3 border text-center`}>
+          <div className={`${cardBg} rounded-2xl p-3 border shadow-sm text-center`}>
             <Flame className="w-5 h-5 mx-auto mb-1 text-orange-500" />
             <p className={`text-lg font-bold ${textPrimary}`}>{completedToday}</p>
-            <p className={`text-xs ${textSecondary}`}>Completed</p>
+            <p className={`text-xs ${textSecondary}`}>{t('quests.completed', '已完成')}</p>
           </div>
-          <div className={`${cardBg} rounded-xl p-3 border text-center`}>
+          <div className={`${cardBg} rounded-2xl p-3 border shadow-sm text-center`}>
             <Target className="w-5 h-5 mx-auto mb-1 text-indigo-500" />
             <p className={`text-lg font-bold ${textPrimary}`}>{progress}%</p>
-            <p className={`text-xs ${textSecondary}`}>Progress</p>
+            <p className={`text-xs ${textSecondary}`}>{t('quests.progress', '进度')}</p>
           </div>
-          <div className={`${cardBg} rounded-xl p-3 border text-center`}>
+          <div className={`${cardBg} rounded-2xl p-3 border shadow-sm text-center`}>
             <Trophy className="w-5 h-5 mx-auto mb-1 text-amber-500" />
             <p className={`text-lg font-bold ${textPrimary}`}>{totalXp}</p>
-            <p className={`text-xs ${textSecondary}`}>XP Earned</p>
+            <p className={`text-xs ${textSecondary}`}>{t('quests.xpEarned', '获得 XP')}</p>
           </div>
         </div>
 
         {/* Progress bar */}
         <div className={`${cardBg} rounded-xl p-4 border`}>
           <div className="flex items-center justify-between mb-2">
-            <span className={`text-sm font-medium ${textPrimary}`}>Overall Progress</span>
+            <span className={`text-sm font-medium ${textPrimary}`}>{t('quests.overallProgress', '总进度')}</span>
             <span className={`text-sm ${textSecondary}`}>{progress}%</span>
           </div>
           <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
@@ -106,24 +116,26 @@ const DailyQuestsPage: React.FC = () => {
             { id: 'daily' as const, label: 'Daily', icon: Calendar },
             { id: 'weekly' as const, label: 'Weekly', icon: Clock },
           ].map(tab => (
-            <button
+            <Button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 flex items-center justify-center gap-1 py-2.5 text-sm font-medium rounded-lg transition-colors ${
-                activeTab === tab.id
-                  ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow'
-                  : 'text-gray-500 hover:text-gray-700'
-              }`}
+              variant={activeTab === tab.id ? 'soft' : 'ghost'}
+              size="sm"
+              className="flex-1 !rounded-lg"
+              icon={<tab.icon className="w-4 h-4" />}
             >
-              <tab.icon className="w-4 h-4" />
-              {tab.label}
-            </button>
+              {t('quests.tab.' + tab.id, tab.label)}
+            </Button>
           ))}
         </div>
 
         {/* Quest list */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
-          {currentQuests.map((quest, i) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy={isLoading}>
+          {isLoading
+            ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-2xl" />)
+            : currentQuests.length === 0
+              ? <EmptyState className="col-span-full" icon={<Target />} title={t('quests.empty', '暂无任务')} description={t('quests.emptyHint', '稍后再来看看吧')} />
+              : currentQuests.map((quest, i) => (
             <motion.div
               key={quest.id}
               initial={{ opacity: 0, y: 10 }}
@@ -136,9 +148,9 @@ const DailyQuestsPage: React.FC = () => {
                 darkMode={darkMode}
               />
             </motion.div>
-          ))}
+            ))}
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 };

@@ -1,5 +1,9 @@
 import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 import {
   ArrowLeft,
   Calendar,
@@ -307,6 +311,7 @@ const BulletList: React.FC<{ items: string[] }> = ({ items }) => (
 );
 
 const CultureExplorerPage: React.FC = () => {
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<Country | null>(null);
 
   const dailyFact = useMemo(() => {
@@ -317,19 +322,16 @@ const CultureExplorerPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header title="文化探索" />
-
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-4xl mx-auto">
+      <Header title={t('culture.title', '文化探索')} />
+      <PageContainer width="wide">
         {selected === null ? (
           <>
-            {/* 页面标题 */}
-            <div className="flex items-center gap-3 mb-5">
-              <Globe className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
-              <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">文化探索</h1>
-              <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">
-                {COUNTRIES.length} 个国家
-              </span>
-            </div>
+            <PageHeader
+              title={t('culture.heading', '文化探索')}
+              subtitle={t('culture.subtitle', '走近各国的风土人情')}
+              icon={<Globe />}
+              count={t('culture.count', COUNTRIES.length + ' 个国家')}
+            />
 
             {/* 每日文化小知识 */}
             <div className="mb-5 p-4 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border border-amber-100 dark:border-amber-800/50">
@@ -339,7 +341,7 @@ const CultureExplorerPage: React.FC = () => {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-amber-700 dark:text-amber-300 mb-1">
-                    每日文化小知识
+                    {t('culture.dailyFact', '每日文化小知识')}
                   </p>
                   <p className="text-sm text-amber-700/90 dark:text-amber-200/90 leading-relaxed">
                     {dailyFact}
@@ -349,16 +351,16 @@ const CultureExplorerPage: React.FC = () => {
             </div>
 
             {/* 国家卡片列表 */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
               {COUNTRIES.map((country) => (
-                <button
+                <Button
                   key={country.id}
-                  type="button"
                   onClick={() => {
                     setSelected(country);
                     window.scrollTo({ top: 0 });
                   }}
-                  className="text-left bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-700 transition-all active:scale-[0.99]"
+                  variant="outline"
+                  className="!w-full !h-auto !p-4 sm:!p-5 !rounded-2xl !text-left flex-col !items-start shadow-sm hover:shadow-md active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3 mb-3">
                     <span className="text-4xl leading-none">{country.flag}</span>
@@ -379,59 +381,53 @@ const CultureExplorerPage: React.FC = () => {
                     </p>
                   </div>
 
-                  <p className="mt-3 text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 rounded-lg p-2 leading-relaxed">
-                    💡 {country.funFact}
+                  <p className="mt-3 text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 rounded-xl p-2 leading-relaxed flex items-start gap-1.5">
+                    <Lightbulb className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    {country.funFact}
                   </p>
-                </button>
+                </Button>
               ))}
             </div>
           </>
         ) : (
           <>
             {/* 返回按钮 */}
-            <button
-              type="button"
-              onClick={() => setSelected(null)}
-              className="flex items-center gap-1 mb-4 px-3 py-1.5 rounded-full text-sm text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              返回国家列表
-            </button>
+            <Button onClick={() => setSelected(null)} variant="outline" size="sm" className="!rounded-full mb-4" icon={<ArrowLeft className="w-4 h-4" />}>
+              {t('culture.back', '返回国家列表')}
+            </Button>
 
             {/* 国家信息头部 */}
-            <div className="bg-gradient-to-r from-indigo-500 to-violet-600 rounded-xl p-5 mb-5 text-white shadow-sm">
-              <div className="flex items-center gap-4">
-                <span className="text-5xl leading-none">{selected.flag}</span>
-                <div className="min-w-0">
-                  <h1 className="text-xl font-bold">{selected.nameZh}</h1>
-                  <p className="text-sm text-white/80">{selected.nameEn}</p>
-                  <div className="mt-2 space-y-0.5 text-sm text-white/90">
-                    <p>首都：{selected.capital}</p>
-                    <p>人口：{selected.population}</p>
-                  </div>
-                </div>
+            <PageHeader
+              title={selected.nameZh}
+              subtitle={selected.nameEn}
+              icon={<span className="text-xl" aria-hidden="true">{selected.flag}</span>}
+            />
+            <div className="bg-gradient-to-r from-indigo-500 to-violet-600 rounded-2xl p-5 mb-5 text-white shadow-sm">
+              <div className="mt-2 space-y-0.5 text-sm text-white/90">
+                <p>{t('culture.capital', '首都：')}{selected.capital}</p>
+                <p>{t('culture.population', '人口：')}{selected.population}</p>
               </div>
             </div>
 
             {/* 详细内容 */}
             <div className="space-y-4">
-              <DetailSection icon={Landmark} title="文化特色">
+              <DetailSection icon={Landmark} title={t('culture.culture', '文化特色')}>
                 <BulletList items={selected.culture} />
               </DetailSection>
 
-              <DetailSection icon={Calendar} title="节日">
+              <DetailSection icon={Calendar} title={t('culture.holidays', '节日')}>
                 <BulletList items={selected.holidays} />
               </DetailSection>
 
-              <DetailSection icon={UtensilsCrossed} title="美食">
+              <DetailSection icon={UtensilsCrossed} title={t('culture.food', '美食')}>
                 <BulletList items={selected.food} />
               </DetailSection>
 
-              <DetailSection icon={Handshake} title="习俗">
+              <DetailSection icon={Handshake} title={t('culture.customs', '习俗')}>
                 <BulletList items={selected.customs} />
               </DetailSection>
 
-              <DetailSection icon={MessageCircle} title="常用表达">
+              <DetailSection icon={MessageCircle} title={t('culture.expressions', '常用表达')}>
                 <ul className="space-y-2">
                   {selected.expressions.map((expr) => (
                     <li
@@ -449,7 +445,7 @@ const CultureExplorerPage: React.FC = () => {
             </div>
           </>
         )}
-      </div>
+      </PageContainer>
 
     </div>
   );

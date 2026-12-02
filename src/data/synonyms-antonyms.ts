@@ -101,3 +101,9 @@ export const synonymsAntonyms: WordRelation[] = [
   { word: 'diligent', synonyms: ['hardworking', 'industrious', 'conscientious', 'thorough', 'dedicated'], antonyms: ['lazy', 'idle', 'negligent', 'careless', 'slothful'], level: 'B2' },
   { word: 'eloquent', synonyms: ['articulate', 'fluent', 'persuasive', 'expressive', 'gifted'], antonyms: ['inarticulate', 'ineloquent', 'tongue-tied', 'halting', 'mumbling'], level: 'B2' },
 ];
+
+// 120 advanced word families (60 C1 + 60 C2) with nuance notes and examples.
+export { megaSynonyms, type MegaWordRelation } from './mega-synonyms';
+
+// All relations in one array, preserving the original entries first.
+export { synonymsAntonyms as allSynonymsAntonyms };

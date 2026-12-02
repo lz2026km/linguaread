@@ -3,6 +3,7 @@ import Header from '../components/Header';
 import { Coins, Crown, Gift, CheckCircle } from 'lucide-react';
 import { getCoinService } from '../services/shop/coinService';
 import type { CoinTransaction } from '../services/shop/coinService';
+import { getCurrentLevel } from '../services/gamification/xp';
 
 type Rarity = '普通' | '稀有' | '史诗' | '传说';
 
@@ -165,6 +166,37 @@ const RARITY_STYLES: Record<Rarity, string> = {
 
 const FALLBACK_BALANCE = 1280;
 const SHOP_WALLET_KEY = 'linguaread_shop_wallet';
+const SHOP_INVENTORY_KEY = 'linguaread_shop_inventory';
+
+interface ShopInventory {
+  owned: string[];
+  stock: Record<string, number>;
+}
+
+const loadInventory = (): ShopInventory => {
+  try {
+    const raw = localStorage.getItem(SHOP_INVENTORY_KEY);
+    if (!raw) return { owned: [], stock: {} };
+    const parsed = JSON.parse(raw) as Partial<ShopInventory>;
+    return {
+      owned: Array.isArray(parsed.owned) ? parsed.owned : [],
+      stock: parsed.stock && typeof parsed.stock === 'object' ? parsed.stock : {},
+    };
+  } catch {
+    return { owned: [], stock: {} };
+  }
+};
+
+const saveInventory = (inventory: ShopInventory) => {
+  try {
+    localStorage.setItem(SHOP_INVENTORY_KEY, JSON.stringify(inventory));
+  } catch {
+    return;
+  }
+};
+
+const initialStock = (): Record<string, number> =>
+  Object.fromEntries(SHOP_ITEMS.map((item, index) => [item.id, 3 + ((index * 7) % 18)]));
 
 interface ShopWallet {
   credit: number;
@@ -197,10 +229,15 @@ const ShopPage = () => {
   const [serviceBalance, setServiceBalance] = useState(0);
   const [wallet, setWallet] = useState<ShopWallet>({ credit: 0, spent: 0 });
   const [serviceUnavailable, setServiceUnavailable] = useState(false);
-  const [level] = useState(12);
+  const [level, setLevel] = useState(1);
   const [checkedIn, setCheckedIn] = useState(false);
-  const [owned, setOwned] = useState<string[]>([]);
+  const [owned, setOwned] = useState<string[]>(() => loadInventory().owned);
+  const [stock, setStock] = useState<Record<string, number>>(() => {
+    const saved = loadInventory().stock;
+    return Object.keys(saved).length > 0 ? saved : initialStock();
+  });
   const [transactions, setTransactions] = useState<CoinTransaction[]>([]);
+  const [weeklyEarnings, setWeeklyEarnings] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState('全部');
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
@@ -222,7 +259,9 @@ const ShopPage = () => {
       setWallet(initialWallet);
       saveShopWallet(initialWallet);
       setCheckedIn(service.getDailyCount('daily_checkin') > 0);
-      setTransactions(service.getTransactions(6));
+      setTransactions(service.getTransactions(20));
+      setWeeklyEarnings(service.getWeeklyEarnings());
+      setLevel(getCurrentLevel());
       setServiceUnavailable(false);
     } catch {
       setServiceUnavailable(true);
@@ -267,7 +306,7 @@ const ShopPage = () => {
   };
 
   const handleBuy = (item: ShopItem) => {
-    if (owned.includes(item.id) || coins < item.price) return;
+    if (owned.includes(item.id) || coins < item.price || (stock[item.id] ?? 0) <= 0) return;
 
     let serviceHandled = false;
     try {
@@ -281,7 +320,7 @@ const ShopPage = () => {
         if (result.success) {
           serviceHandled = true;
           setServiceBalance(service.getBalance());
-          setTransactions(service.getTransactions(6));
+          setTransactions(service.getTransactions(20));
         }
       }
     } catch {
@@ -294,7 +333,11 @@ const ShopPage = () => {
       saveShopWallet(nextWallet);
     }
 
-    setOwned((prev) => [...prev, item.id]);
+    const nextOwned = [...owned, item.id];
+    const nextStock = { ...stock, [item.id]: Math.max(0, (stock[item.id] ?? 0) - 1) };
+    setOwned(nextOwned);
+    setStock(nextStock);
+    saveInventory({ owned: nextOwned, stock: nextStock });
     showToast(`成功兑换「${item.name}」！`);
   };
 
@@ -334,6 +377,9 @@ const ShopPage = () => {
             <Gift className="w-4 h-4" />
             {checkedIn ? '今日已签到' : '每日签到 +10 金币'}
           </button>
+          <p className="mt-2 text-center text-xs text-indigo-100/80">
+            本周获得 {weeklyEarnings} 金币 · 累计消费 {wallet.spent} 金币
+          </p>
           {serviceUnavailable && (
             <p className="mt-3 text-center text-xs text-indigo-100/90">
               金币服务暂不可用，已切换本地演示模式
@@ -398,14 +444,18 @@ const ShopPage = () => {
                     <Coins className="w-3.5 h-3.5" />
                     {item.price}
                   </span>
-                  {isOwned && (
+                  {isOwned ? (
                     <span className="text-xs text-green-600 dark:text-green-400">已入账</span>
+                  ) : (
+                    <span className={`text-[10px] ${(stock[item.id] ?? 0) > 0 ? 'text-gray-400' : 'text-red-500'}`}>
+                      库存 {stock[item.id] ?? 0}
+                    </span>
                   )}
                 </div>
 
                 <button
                   onClick={() => handleBuy(item)}
-                  disabled={disabled}
+                  disabled={disabled || (stock[item.id] ?? 0) <= 0}
                   className={`w-full py-2 rounded-lg text-xs font-semibold transition-colors ${
                     isOwned
                       ? 'bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-300 cursor-not-allowed'
@@ -414,7 +464,13 @@ const ShopPage = () => {
                         : 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed'
                   }`}
                 >
-                  {isOwned ? '已拥有' : canAfford ? '兑换' : '金币不足'}
+                  {isOwned
+                    ? '已拥有'
+                    : (stock[item.id] ?? 0) <= 0
+                      ? '已售罄'
+                      : canAfford
+                        ? '兑换'
+                        : '金币不足'}
                 </button>
               </div>
             );

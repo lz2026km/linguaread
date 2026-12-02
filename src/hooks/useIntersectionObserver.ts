@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, RefObject, RefCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, type RefCallback } from 'react';
 
 interface UseIntersectionObserverOptions extends IntersectionObserverInit {
   freezeOnceVisible?: boolean;

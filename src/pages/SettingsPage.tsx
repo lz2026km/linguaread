@@ -1,9 +1,14 @@
+import Button from '../components/ui/Button';
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { X, Moon, Sun, ChevronDown, ChevronUp, Settings2, Accessibility, Megaphone, User, Palette, Plug, Shield, HelpCircle, Languages, Bell } from 'lucide-react';
+import { X, Moon, Sun, ChevronDown, ChevronUp, Settings2, Accessibility, Megaphone, User, Palette, Plug, Shield, HelpCircle, Languages, Bell, Lightbulb, SlidersHorizontal } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
 import VoiceSelector from '../components/VoiceSelector';
 import HighContrastToggle from '../components/a11y/HighContrastToggle';
+import ScreenReaderToggle from '../components/settings/ScreenReaderToggle';
 import { initFeatureFlags, getAllFeatureFlags, setFeatureFlagOverride, isFeatureEnabled } from '../services/featureFlags/featureFlags';
 import { initExperiments, getAllAssignments } from '../services/experiments/abTesting';
 import { announce } from '../services/a11y/screenReader';
@@ -11,6 +16,19 @@ import { useApp } from '../context/useApp';
 
 // 版本历史数据
 const versionHistory = [
+  {
+    version: '7.1.23',
+    date: '2026-09-14',
+    changes: [
+      '超级升级：全量6077项升级落地（内容4968/UI790/阅读184/功能77/技术债58）',
+      '数据大扩充：新增2910项原创内容+接线1471项沉没数据+替换587项劣质内容',
+      'UI大境界：全站设计系统落地、按钮/骨架屏/空状态/a11y/i18n全量接入、所有页面商业化达标',
+      '阅读大境界：专注模式/TTS正文同步/交互式测评/学习分析/离线同步等184项优化',
+      '功能大展现：搜索套件/知识图谱/AI设置/静态页真实数据/新路由全部上线',
+      '工程治理：技术债清理、数据完整性修复、安全加固、测试覆盖补齐、性能优化',
+      '版本号统一为v7.1.23',
+    ],
+  },
   {
     version: '7.1.22',
     date: '2026-09-13',
@@ -479,7 +497,7 @@ type FlagMap = ReturnType<typeof getAllFeatureFlags>;
 type ExperimentAssignment = ReturnType<typeof getAllAssignments>[number];
 
 const SettingsPage: React.FC = () => {
-  const [showVoiceSettings, setShowVoiceSettings] = useState(true);
+  const { t } = useTranslation();
   const [showVersionHistory, setShowVersionHistory] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [flags, setFlags] = useState<FlagMap>({});
@@ -524,9 +542,14 @@ const SettingsPage: React.FC = () => {
 
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
-      <Header showBack title="设置" />
+      <Header showBack title={t('settings.pageTitle', '设置')} />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 max-w-3xl xl:max-w-4xl mx-auto">
+      <PageContainer width="default">
+        <PageHeader
+          title={t('settings.pageTitle', '设置')}
+          subtitle={t('settings.pageSubtitle', '个性化你的学习体验')}
+          icon={<SlidersHorizontal className="w-5 h-5" />}
+        />
         {/* 设置中心入口 */}
         <section className="mb-6">
           <div className={`rounded-2xl shadow-sm border overflow-hidden ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
@@ -582,9 +605,12 @@ const SettingsPage: React.FC = () => {
                 )}
                 <h3 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>夜晚阅读模式</h3>
               </div>
-              <button
+              <Button
                 onClick={toggleDarkMode}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                role="switch"
+                aria-checked={darkMode}
+                aria-label={t('settings.darkMode', '夜晚阅读模式')}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors !px-0 ${
                   darkMode ? 'bg-indigo-600' : 'bg-gray-300'
                 }`}
               >
@@ -593,7 +619,7 @@ const SettingsPage: React.FC = () => {
                     darkMode ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
-              </button>
+              </Button>
             </div>
             <p className={`text-sm mt-2 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
               开启后在阅读时可获得更舒适的夜间阅读体验
@@ -604,7 +630,7 @@ const SettingsPage: React.FC = () => {
         {/* 高级设置 */}
         <section className="mb-6">
           <div className={`rounded-2xl shadow-sm border overflow-hidden ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
-            <button
+            <Button
               onClick={() => setShowAdvanced((prev) => !prev)}
               aria-expanded={showAdvanced}
               className="w-full flex items-center justify-between p-4 sm:p-6"
@@ -618,7 +644,7 @@ const SettingsPage: React.FC = () => {
               ) : (
                 <ChevronDown className={`w-5 h-5 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`} />
               )}
-            </button>
+            </Button>
 
             {showAdvanced && (
               <div className={`px-4 sm:px-6 pb-4 sm:pb-6 border-t ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
@@ -644,7 +670,7 @@ const SettingsPage: React.FC = () => {
                                 <p className={`text-sm font-medium truncate ${darkMode ? 'text-white' : 'text-gray-800'}`}>{name}</p>
                                 <p className={`text-xs truncate ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>当前值：{String(value)}</p>
                               </div>
-                              <button
+                              <Button
                                 onClick={() => handleFlagToggle(name)}
                                 role="switch"
                                 aria-checked={enabled}
@@ -652,7 +678,7 @@ const SettingsPage: React.FC = () => {
                                 className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${enabled ? 'bg-indigo-600' : darkMode ? 'bg-gray-600' : 'bg-gray-300'}`}
                               >
                                 <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${enabled ? 'translate-x-6' : 'translate-x-1'}`} />
-                              </button>
+                              </Button>
                             </div>
                           );
                         })}
@@ -708,13 +734,15 @@ const SettingsPage: React.FC = () => {
                 <HighContrastToggle showLabel={false} />
               </div>
 
-              <button
+              <ScreenReaderToggle />
+
+              <Button
                 onClick={handleAnnounceTest}
                 className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2.5 transition-colors"
               >
                 <Megaphone className="w-4 h-4" />
                 屏幕阅读器公告测试
-              </button>
+              </Button>
 
               {a11yStatus && (
                 <p role="status" className={`text-sm text-center ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -755,7 +783,9 @@ const SettingsPage: React.FC = () => {
         {/* 使用提示 */}
         <section className="mt-6">
           <div className={`rounded-2xl p-4 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-amber-50 border-amber-100'}`}>
-            <h4 className={`font-medium mb-2 ${darkMode ? 'text-white' : 'text-amber-800'}`}>💡 使用提示</h4>
+            <h4 className={`font-medium mb-2 flex items-center gap-1.5 ${darkMode ? 'text-white' : 'text-amber-800'}`}>
+              <Lightbulb className="w-4 h-4" />{t('settings.tips', '使用提示')}
+            </h4>
             <ul className={`text-sm space-y-1 ${darkMode ? 'text-gray-400' : 'text-amber-700'}`}>
               <li>• 点击单词可查看音标和释义</li>
               <li>• 点击喇叭图标可朗读文章</li>
@@ -764,8 +794,7 @@ const SettingsPage: React.FC = () => {
             </ul>
           </div>
         </section>
-      </div>
-
+      </PageContainer>
 
       {/* 版本历史弹窗 */}
       {showVersionHistory && (
@@ -773,12 +802,15 @@ const SettingsPage: React.FC = () => {
           <div className={`rounded-2xl w-full max-w-md max-h-[80vh] overflow-hidden ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
             <div className="flex items-center justify-between p-4 border-b border-gray-700">
               <h3 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>版本历史</h3>
-              <button
+              <Button
                 onClick={() => setShowVersionHistory(false)}
-                className="p-2 text-gray-400 hover:text-gray-600"
+                aria-label={t('settings.closeVersionHistory', '关闭版本历史')}
+                variant="ghost"
+                size="sm"
+                className="!px-2"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </Button>
             </div>
             <div className="overflow-y-auto max-h-[calc(80vh-60px)] p-4">
               <div className="space-y-4">

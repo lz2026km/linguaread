@@ -14,12 +14,23 @@ interface NetworkState {
   saveData: boolean;
 }
 
+interface NetworkConnectionLike {
+  type?: string;
+  effectiveType?: string;
+  downlink?: number;
+  downlinkMax?: number;
+  rtt?: number;
+  saveData?: boolean;
+  addEventListener: (type: string, listener: () => void) => void;
+  removeEventListener: (type: string, listener: () => void) => void;
+}
+
 function getConnectionInfo(): Partial<NetworkState> {
   if (typeof navigator === 'undefined' || !('connection' in navigator)) {
     return {};
   }
 
-  const conn = (navigator as any).connection;
+  const conn = (navigator as Navigator & { connection?: NetworkConnectionLike }).connection;
   if (!conn) return {};
 
   return {
@@ -78,7 +89,7 @@ export function useNetworkState(): NetworkState {
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
-    const conn = (navigator as any).connection;
+    const conn = (navigator as Navigator & { connection?: NetworkConnectionLike }).connection;
     if (conn) {
       conn.addEventListener('change', updateConnection);
     }

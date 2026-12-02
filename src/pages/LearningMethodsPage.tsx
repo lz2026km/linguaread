@@ -1,5 +1,9 @@
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import { useTranslation } from 'react-i18next';
+import Button from '../components/ui/Button';
 import React, { useState } from 'react';
-import { BookOpen, Headphones, PenTool, Users, Video, Mic, Globe, GraduationCap, ChevronDown, ChevronUp, Play } from 'lucide-react';
+import { BookOpen, Headphones, PenTool, Users, Video, Mic, Globe, GraduationCap, ChevronDown, ChevronUp, Play, Sparkles } from 'lucide-react';
 import Header from '../components/Header';
 
 interface LearningMethod {
@@ -169,6 +173,7 @@ const learningMethods: LearningMethod[] = [
 ];
 
 const LearningMethodsPage: React.FC = () => {
+  const { t } = useTranslation();
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   const toggleExpand = (id: number) => {
@@ -179,7 +184,9 @@ const LearningMethodsPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
       <Header title="英语学习方法" />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-2xl mx-auto">
+      <PageContainer width="default">
+        <PageHeader title={t('learningMethods.title', '英语学习方法')} subtitle={t('learningMethods.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
+
         {/* 学习方法分类说明 */}
         <div className="bg-white rounded-xl p-4 mb-4 shadow-sm border border-gray-100">
           <div className="flex items-center gap-2 text-indigo-600">
@@ -199,7 +206,7 @@ const LearningMethodsPage: React.FC = () => {
               className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden"
             >
               {/* 标题栏 */}
-              <button
+              <Button
                 onClick={() => toggleExpand(method.id)}
                 className="w-full p-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
               >
@@ -217,7 +224,7 @@ const LearningMethodsPage: React.FC = () => {
                 ) : (
                   <ChevronDown className="w-5 h-5 text-gray-400" />
                 )}
-              </button>
+              </Button>
 
               {/* 展开内容 */}
               {expandedId === method.id && (
@@ -242,21 +249,21 @@ const LearningMethodsPage: React.FC = () => {
                     <h4 className="text-sm font-medium text-gray-800 mb-2">📚 推荐资源</h4>
                     <div className="flex flex-wrap gap-2">
                       {method.resources.map((resource, index) => (
-                        <button
+                        <Button
                           key={index}
                           className="px-3 py-1.5 bg-gray-100 text-gray-600 text-xs rounded-full hover:bg-gray-200 transition-colors"
                         >
                           {resource.name}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
 
                   {/* 开始学习按钮 */}
-                  <button className="w-full mt-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 flex items-center justify-center gap-2">
+                  <Button className="w-full mt-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 flex items-center justify-center gap-2">
                     <Play className="w-4 h-4" />
                     开始学习
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
@@ -285,7 +292,7 @@ const LearningMethodsPage: React.FC = () => {
             </div>
           </div>
         </div>
-      </div>
+      </PageContainer>
 
     </div>
   );

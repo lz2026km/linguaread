@@ -28,7 +28,7 @@ export function useThrottle<T>(value: T, interval: number): T {
   return throttledValue;
 }
 
-export function useThrottledCallback<T extends (...args: any[]) => any>(
+export function useThrottledCallback<T extends (...args: never[]) => unknown>(
   callback: T,
   interval: number
 ): (...args: Parameters<T>) => void {

@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Flame, Trophy, Zap, Clock, Calendar, Star, ArrowRight, CheckCircle, Target, Gift, TrendingUp, ShieldCheck } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { Flame, Star, CheckCircle, Target, Gift, ShieldCheck, Newspaper, BookOpen, Headphones, Check } from 'lucide-react';
+
 import { useApp } from '../context/useApp';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 import {
   getStreakInsurance,
   useStreakInsurance as consumeStreakInsurance,
@@ -36,7 +40,8 @@ interface StreakData {
 
 const DailyChallengePage: React.FC = () => {
   const { darkMode } = useApp();
-  const navigate = useNavigate();
+  const { t } = useTranslation();
+
 
   const [streak, setStreak] = useState<StreakData>({
     current: 7,
@@ -46,7 +51,7 @@ const DailyChallengePage: React.FC = () => {
     insurance: 2,
   });
 
-  const [challenges, setChallenges] = useState<DailyChallengeData[]>([
+  const [challenges] = useState<DailyChallengeData[]>([
     { id: '1', type: 'reading', title: 'Read 2 Articles', titleZh: '阅读2篇文章', description: 'Read any 2 articles to complete', descriptionZh: '阅读任意2篇文章即可完成', target: 2, progress: 1, reward: 50, completed: false, icon: '📰' },
     { id: '2', type: 'vocabulary', title: 'Learn 10 Words', titleZh: '学习10个单词', description: 'Add 10 new words to your vocabulary', descriptionZh: '添加10个新单词到词汇库', target: 10, progress: 6, reward: 30, completed: false, icon: '📖' },
     { id: '3', type: 'quiz', title: 'Complete a Quiz', titleZh: '完成一次测试', description: 'Score 80% or higher', descriptionZh: '得分80%以上', target: 1, progress: 0, reward: 40, completed: false, icon: '🎯' },
@@ -153,9 +158,14 @@ const DailyChallengePage: React.FC = () => {
 
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
-      <Header showBack title="每日挑战" />
-
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <Header showBack title={t('dailyChallenge.title', '每日挑战')} />
+      <PageContainer width="default">
+        <PageHeader
+          title={t('dailyChallenge.heading', '每日挑战')}
+          subtitle={t('dailyChallenge.subtitle', '完成任务，赢取奖励')}
+          icon={<Target />}
+          count={t('dailyChallenge.streak', '连续 ' + streak.current + ' 天')}
+        />
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -193,7 +203,7 @@ const DailyChallengePage: React.FC = () => {
                         : 'bg-white/10'
                     }`}
                   >
-                    {isActive ? '✅' : ['一', '二', '三', '四', '五', '六', '日'][i]}
+                    {isActive ? <Check className="w-4 h-4" aria-hidden="true" /> : t('dailyChallenge.weekday.' + i, ['一', '二', '三', '四', '五', '六', '日'][i])}
                   </motion.div>
                 );
               })}
@@ -204,17 +214,15 @@ const DailyChallengePage: React.FC = () => {
                 <Gift className="w-4 h-4" />
                 {streak.insurance}次保险可用
               </div>
-              <button
+              <Button
                 onClick={handleCheckIn}
                 disabled={streak.todayChecked}
-                className={`px-6 py-2 rounded-xl font-medium transition-all ${
-                  streak.todayChecked
-                    ? 'bg-white/20 text-white/60 cursor-not-allowed'
-                    : 'bg-white text-indigo-600 hover:bg-white/90 shadow-lg'
-                }`}
+                variant={streak.todayChecked ? 'secondary' : 'primary'}
+                size="sm"
+                className={streak.todayChecked ? '!bg-white/20 !text-white/60' : '!bg-white !text-indigo-600 hover:!bg-white/90 shadow-lg'}
               >
-                {streak.todayChecked ? '已签到' : '立即签到'}
-              </button>
+                {streak.todayChecked ? t('dailyChallenge.checkedIn', '已签到') : t('dailyChallenge.checkIn', '立即签到')}
+              </Button>
             </div>
           </div>
         </motion.div>
@@ -259,20 +267,12 @@ const DailyChallengePage: React.FC = () => {
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <p className={`text-xs flex-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-              {insuranceMsg ?? '断签时消耗一次保护，维持连续记录'}
+            <p className={`text-xs flex-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`} role="status" aria-live="polite">
+              {insuranceMsg ?? t('dailyChallenge.insuranceHint', '断签时消耗一次保护，维持连续记录')}
             </p>
-            <button
-              onClick={handleUseInsurance}
-              disabled={!insurance.hasInsurance}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                insurance.hasInsurance
-                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                  : 'bg-gray-200 dark:bg-gray-700 text-gray-500 cursor-not-allowed'
-              }`}
-            >
-              使用保护
-            </button>
+            <Button onClick={handleUseInsurance} disabled={!insurance.hasInsurance} variant={insurance.hasInsurance ? 'success' : 'secondary'} size="sm">
+              {t('dailyChallenge.useInsurance', '使用保护')}
+            </Button>
           </div>
         </motion.div>
 
@@ -321,14 +321,16 @@ const DailyChallengePage: React.FC = () => {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.15 + index * 0.05 }}
-              className={`rounded-xl p-4 border transition-colors ${
+              className={`rounded-2xl p-4 border shadow-sm transition-colors ${
                 challenge.completed
                   ? darkMode ? 'bg-green-900/20 border-green-800' : 'bg-green-50 border-green-200'
                   : darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="text-2xl">{challenge.icon}</div>
+                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center flex-shrink-0">
+                  {challenge.type === 'reading' ? <Newspaper className="w-5 h-5" /> : challenge.type === 'vocabulary' ? <BookOpen className="w-5 h-5" /> : challenge.type === 'quiz' ? <Target className="w-5 h-5" /> : <Headphones className="w-5 h-5" />}
+                </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className={`text-sm font-medium ${darkMode ? 'text-white' : 'text-gray-800'}`}>
@@ -389,20 +391,12 @@ const DailyChallengePage: React.FC = () => {
                 </p>
               </div>
             </div>
-            <button
-              onClick={handleClaimReward}
-              disabled={dailyReward.claimed}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                dailyReward.claimed
-                  ? 'bg-gray-200 dark:bg-gray-700 text-gray-500 cursor-not-allowed'
-                  : 'bg-yellow-500 text-white hover:bg-yellow-600'
-              }`}
-            >
-              {dailyReward.claimed ? '已领取' : '领取'}
-            </button>
+            <Button onClick={handleClaimReward} disabled={dailyReward.claimed} variant={dailyReward.claimed ? 'secondary' : 'primary'} size="sm">
+              {dailyReward.claimed ? t('dailyChallenge.claimed', '已领取') : t('dailyChallenge.claim', '领取')}
+            </Button>
           </div>
         </motion.div>
-      </div>
+      </PageContainer>
 
     </div>
   );

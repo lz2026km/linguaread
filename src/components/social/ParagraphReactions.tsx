@@ -1,14 +1,6 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
 import { safeGet, safeSet } from '../../utils/storage';
-
-interface Reaction {
-  emoji: string;
-  label: string;
-  count: number;
-  reacted: boolean;
-}
 
 interface ParagraphReaction {
   paragraphId: string;
@@ -36,8 +28,6 @@ const ParagraphReactions: React.FC<ParagraphReactionsProps> = ({
   paragraphId,
   currentUserId = 'local-user',
 }) => {
-  const { t } = useTranslation();
-
   const getStoredReactions = useCallback((): ParagraphReaction[] => {
     return safeGet<ParagraphReaction[]>(`${STORAGE_KEY}-${articleId}`, []);
   }, [articleId]);

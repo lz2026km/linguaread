@@ -1,7 +1,14 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { MessageSquare, Headphones, BookOpen, PenLine, NotebookPen, BookMarked, Flame, Plus, Target, CheckCircle, X } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/skeletons/Skeleton';
 import { getGoals, createGoal, deleteGoal, incrementGoalProgress, getCompletionRate } from '../services/goals/goalService';
 import type { Goal } from '../services/goals/goalService';
 
@@ -12,6 +19,12 @@ export default function GoalsPage() {
   const [goals, setGoals] = useState<Goal[]>(getGoals);
   const [activeType, setActiveType] = useState<GoalType>('all');
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIsLoading(false));
+    return () => cancelAnimationFrame(id);
+  }, []);
   const [newGoal, setNewGoal] = useState({
     title: '',
     description: '',
@@ -28,14 +41,14 @@ export default function GoalsPage() {
 
   const completionRate = getCompletionRate();
 
-  const categoryIcons: Record<string, string> = {
-    speaking: '🗣️',
-    listening: '🎧',
-    reading: '📖',
-    writing: '✍️',
-    vocabulary: '📝',
-    grammar: '📚',
-    streak: '🔥',
+  const categoryIcons: Record<string, ReactNode> = {
+    speaking: <MessageSquare className="w-5 h-5" />,
+    listening: <Headphones className="w-5 h-5" />,
+    reading: <BookOpen className="w-5 h-5" />,
+    writing: <PenLine className="w-5 h-5" />,
+    vocabulary: <NotebookPen className="w-5 h-5" />,
+    grammar: <BookMarked className="w-5 h-5" />,
+    streak: <Flame className="w-5 h-5" />,
   };
 
   const typeColors: Record<string, string> = {
@@ -76,96 +89,94 @@ export default function GoalsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
-      <Header title="学习目标" />
-      {/* Header */}
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 pt-20">
-        <div className="max-w-6xl mx-auto px-4 py-4">
+      <Header title={t('goals.pageTitle', '学习目标')} />
+      <PageContainer width="wide">
+        <PageHeader
+          title={t('goals.heading', 'My Goals')}
+          subtitle={t('goals.subtitle', 'Track and achieve your learning goals')}
+          icon={<Target />}
+          actions={
+            <Button onClick={() => setShowCreateModal(true)} size="sm" icon={<Plus className="w-4 h-4" />}>
+              {t('goals.newGoal', 'New Goal')}
+            </Button>
+          }
+        />
+          <div>
           <div className="flex items-center justify-between mb-4">
-            <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-500 bg-clip-text text-transparent">
-                {t('goals.title', 'My Goals')}
-              </h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                {t('goals.subtitle', 'Track and achieve your learning goals')}
-              </p>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200">{t('goals.overview', '目标概览')}</h2>
             </div>
-            <button
-              onClick={() => setShowCreateModal(true)}
-              className="px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition-colors text-sm font-medium"
-            >
-              + {t('goals.newGoal', 'New Goal')}
-            </button>
           </div>
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-3">
-            <div className="p-3 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div className="p-3 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
               <p className="text-xs text-gray-500 dark:text-gray-400">{t('goals.totalGoals', 'Total Goals')}</p>
               <p className="text-xl font-bold">{goals.length}</p>
             </div>
-            <div className="p-3 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div className="p-3 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
               <p className="text-xs text-gray-500 dark:text-gray-400">{t('goals.completed', 'Completed')}</p>
               <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{goals.filter(g => g.completed).length}</p>
             </div>
-            <div className="p-3 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div className="p-3 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
               <p className="text-xs text-gray-500 dark:text-gray-400">{t('goals.completionRate', 'Completion Rate')}</p>
               <p className="text-xl font-bold text-indigo-600 dark:text-indigo-400">{completionRate}%</p>
             </div>
           </div>
         </div>
-      </div>
-
-      <div className="max-w-6xl mx-auto px-4 py-6">
         {/* Type Filter */}
         <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
           {(['all', 'daily', 'weekly', 'monthly', 'custom'] as GoalType[]).map(type => (
-            <button
+            <Button
               key={type}
               onClick={() => setActiveType(type)}
-              className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-                activeType === type
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-              }`}
+              variant={activeType === type ? 'primary' : 'secondary'}
+              size="sm"
+              className="!rounded-full !h-auto !py-2 !px-4 whitespace-nowrap"
             >
               {type === 'all' ? t('goals.all', 'All') : t(`goals.type.${type}`, type)}
-            </button>
+            </Button>
           ))}
         </div>
 
         {/* Goals Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredGoals.map((goal) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" aria-busy={isLoading}>
+          {isLoading
+            ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-40 w-full rounded-2xl" />)
+            : filteredGoals.map((goal) => {
             const progress = goal.target > 0 ? (goal.current / goal.target) * 100 : 0;
 
             return (
               <motion.div
                 key={goal.id}
                 layout
-                className={`p-5 rounded-xl border shadow-sm ${
+                className={`p-5 rounded-2xl border shadow-sm transition-colors ${
                   goal.completed ? 'border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/5' : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800'
                 }`}
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${typeColors[goal.type]} flex items-center justify-center text-lg`}>
-                      {categoryIcons[goal.category]}
+                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${typeColors[goal.type]} flex items-center justify-center text-white`}>
+                      {categoryIcons[goal.category] || <Target className="w-5 h-5" />}
                     </div>
                     <div>
                       <h3 className={`font-semibold ${goal.completed ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-800 dark:text-white'}`}>
                         {goal.title}
-                        {goal.completed && ' ✓'}
+                        {goal.completed && <CheckCircle className="inline w-4 h-4 ml-1 text-emerald-500" aria-hidden="true" />}
                       </h3>
                       <p className="text-xs text-gray-500 dark:text-gray-400">{goal.description}</p>
                     </div>
                   </div>
 
-                  <button
+                  <Button
                     onClick={() => handleDelete(goal.id)}
-                    className="text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 text-sm"
+                    variant="ghost"
+                    size="sm"
+                    className="!px-1.5 !text-gray-500 hover:!text-red-500 dark:!text-gray-400"
+                    aria-label={t('goals.delete', '删除目标')}
                   >
-                    ✕
-                  </button>
+                    <X className="w-4 h-4" />
+                  </Button>
                 </div>
 
                 {/* Progress Bar */}
@@ -196,26 +207,30 @@ export default function GoalsPage() {
                   </span>
 
                   {!goal.completed && (
-                    <button
+                    <Button
                       onClick={() => handleIncrement(goal.id)}
-                      className="px-3 py-1.5 bg-indigo-50 text-indigo-600 dark:bg-indigo-600/20 dark:text-indigo-400 rounded-lg text-xs hover:bg-indigo-100 dark:hover:bg-indigo-600/30 transition-colors"
+                      variant="soft"
+                      size="xs"
+                      className="!rounded-lg"
                     >
                       +1 {goal.unit}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </motion.div>
             );
-          })}
+            })}
         </div>
 
-        {filteredGoals.length === 0 && (
-          <div className="text-center py-12 text-gray-500">
-            <p className="text-4xl mb-4">🎯</p>
-            <p>{t('goals.noGoals', 'No goals yet. Create your first goal!')}</p>
-          </div>
+        {!isLoading && filteredGoals.length === 0 && (
+          <EmptyState
+            icon={<Target />}
+            title={t('goals.noGoals', 'No goals yet. Create your first goal!')}
+            description={t('goals.noGoalsHint', '设定一个小目标，从今天开始')}
+            action={{ label: t('goals.newGoal', 'New Goal'), onClick: () => setShowCreateModal(true) }}
+          />
         )}
-      </div>
+      </PageContainer>
 
       {/* Create Goal Modal */}
       <AnimatePresence>
@@ -318,19 +333,12 @@ export default function GoalsPage() {
               </div>
 
               <div className="flex gap-3 mt-6">
-                <button
-                  onClick={() => setShowCreateModal(false)}
-                  className="flex-1 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-white rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
-                >
+                <Button onClick={() => setShowCreateModal(false)} variant="outline" size="lg" fullWidth>
                   {t('goals.cancel', 'Cancel')}
-                </button>
-                <button
-                  onClick={handleCreateGoal}
-                  disabled={!newGoal.title.trim()}
-                  className="flex-1 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 disabled:opacity-50 transition-colors"
-                >
+                </Button>
+                <Button onClick={handleCreateGoal} disabled={!newGoal.title.trim()} size="lg" fullWidth>
                   {t('goals.create', 'Create')}
-                </button>
+                </Button>
               </div>
             </motion.div>
           </motion.div>

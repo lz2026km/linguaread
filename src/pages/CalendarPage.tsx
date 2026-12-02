@@ -7,10 +7,6 @@ import { getCheckInRecords, getQuizHistory, getReadingHistory, safeGet, safeSet 
 
 const STORAGE_KEY = 'linguaread_calendar_events';
 
-function generateMockEvents(): CalendarEvent[] {
-  return [];
-}
-
 interface CalendarEvent {
   id: string;
   date: string;
@@ -21,73 +17,82 @@ interface CalendarEvent {
   description?: string;
 }
 
+/** 将真实学习记录（打卡 / 测验 / 阅读）映射为日历事件。 */
 function generateRealEvents(): CalendarEvent[] {
   const events: CalendarEvent[] = [];
-  const today = new Date();
-  
-  // Generate events from last 60 days
-  for (let i = 0; i < 60; i++) {
-    const date = new Date(today);
-    date.setDate(date.getDate() - i);
-    const dateStr = date.toISOString().split('T')[0];
-    
-    // Use deterministic logic based on day of week
-    const dayOfWeek = date.getDay();
-    const isWeekday = dayOfWeek >= 1 && dayOfWeek <= 5;
-    
-    // Every weekday has a practice event (90% completion rate based on day pattern)
-    if (isWeekday) {
-      const completed = (i + dayOfWeek) % 7 < 6;
-      events.push({
-        id: `streak-${i}`,
-        date: dateStr,
-        title: 'Daily Practice',
-        type: 'streak',
-        completed,
-      });
-    }
-    
-    // Weekend lessons (70% chance based on day)
-    if (!isWeekday && (i + dayOfWeek) % 3 !== 0) {
-      events.push({
-        id: `lesson-${i}`,
-        date: dateStr,
-        title: 'English Lesson',
-        type: 'lesson',
-        time: '10:00',
-        completed: (i + dayOfWeek) % 5 !== 0,
-      });
-    }
-    
-    // Monthly goals (first of month)
-    if (date.getDate() === 1) {
-      events.push({
-        id: `goal-${i}`,
-        date: dateStr,
-        title: 'Monthly Goal',
-        type: 'goal',
-        completed: i < 30,
-      });
-    }
-  }
-  
-  return events;
+
+  getCheckInRecords().forEach(record => {
+    events.push({
+      id: `checkin-${record.date}`,
+      date: record.date,
+      title: '每日打卡',
+      type: 'streak',
+      completed: true,
+      description: `打卡时间 ${new Date(record.checkedInAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`,
+    });
+  });
+
+  getQuizHistory().forEach(quiz => {
+    const date = quiz.date.slice(0, 10);
+    if (!date) return;
+    events.push({
+      id: `quiz-${quiz.id}`,
+      date,
+      title: `测验 ${quiz.correctAnswers}/${quiz.totalQuestions}`,
+      type: 'milestone',
+      completed: true,
+      description: `正确率 ${Math.round((quiz.correctAnswers / Math.max(1, quiz.totalQuestions)) * 100)}%`,
+    });
+  });
+
+  getReadingHistory().forEach(reading => {
+    const date = reading.readAt.slice(0, 10);
+    if (!date) return;
+    events.push({
+      id: `reading-${reading.articleId}-${date}`,
+      date,
+      title: `阅读 · ${reading.title || reading.titleZh}`,
+      type: 'lesson',
+      completed: true,
+      description: `${reading.level || ''} 级别文章`,
+    });
+  });
+
+  return events.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 function loadEvents(): CalendarEvent[] {
-  const saved = safeGet<CalendarEvent[]>(STORAGE_KEY, []);
-  if (saved && saved.length > 0) return saved;
-  const events = generateRealEvents();
-  safeSet(STORAGE_KEY, events);
-  return events;
+  const custom = safeGet<CalendarEvent[]>(STORAGE_KEY, []);
+  return [...generateRealEvents(), ...custom];
 }
 
 export default function CalendarPage() {
   const { t } = useTranslation();
-  const [events] = useState<CalendarEvent[]>(loadEvents);
+  const [events, setEvents] = useState<CalendarEvent[]>(loadEvents);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'month' | 'list'>('month');
+  const [newEventTitle, setNewEventTitle] = useState('');
+  const [newEventType, setNewEventType] = useState<CalendarEvent['type']>('goal');
+
+  const refreshEvents = () => setEvents(loadEvents());
+
+  const addEvent = () => {
+    const title = newEventTitle.trim();
+    const date = selectedDate || new Date().toISOString().split('T')[0];
+    if (!title) return;
+    const event: CalendarEvent = {
+      id: `custom-${Date.now()}`,
+      date,
+      title,
+      type: newEventType,
+      completed: false,
+    };
+    const custom = safeGet<CalendarEvent[]>(STORAGE_KEY, []);
+    safeSet(STORAGE_KEY, [...custom, event]);
+    setNewEventTitle('');
+    refreshEvents();
+  };
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -216,12 +221,37 @@ export default function CalendarPage() {
               </button>
             </div>
 
-            <MonthView
-              year={year}
-              month={month}
-              events={events}
-              onDateClick={setSelectedDate}
-            />
+            {viewMode === 'month' ? (
+              <MonthView
+                year={year}
+                month={month}
+                events={events}
+                onDateClick={setSelectedDate}
+              />
+            ) : (
+              <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-4 max-h-[520px] overflow-y-auto">
+                <h2 className="text-lg font-bold text-gray-800 dark:text-white mb-3">
+                  {year} 年 {month + 1} 月记录
+                </h2>
+                {events
+                  .filter(e => e.date.startsWith(`${year}-${String(month + 1).padStart(2, '0')}`))
+                  .map(event => (
+                    <button
+                      key={event.id}
+                      onClick={() => setSelectedDate(event.date)}
+                      className="w-full flex items-center gap-3 py-2 px-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-left"
+                    >
+                      <span>{eventTypeIcons[event.type]}</span>
+                      <span className="flex-1 text-sm text-gray-700 dark:text-gray-200">{event.title}</span>
+                      <span className="text-xs text-gray-400">{event.date}</span>
+                      {event.completed && <span className="text-emerald-500">✓</span>}
+                    </button>
+                  ))}
+                {events.filter(e => e.date.startsWith(`${year}-${String(month + 1).padStart(2, '0')}`)).length === 0 && (
+                  <p className="text-sm text-gray-400 text-center py-8">本月暂无学习记录</p>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Sidebar - Selected Date Details */}
@@ -283,6 +313,37 @@ export default function CalendarPage() {
                 </motion.div>
               )}
             </AnimatePresence>
+
+            {/* 添加自定义日程 */}
+            <div className="mt-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-4">
+              <h3 className="font-bold text-gray-800 dark:text-white mb-3">添加日程</h3>
+              <input
+                value={newEventTitle}
+                onChange={e => setNewEventTitle(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter') addEvent(); }}
+                placeholder={selectedDate ? `${selectedDate} 的计划…` : '计划标题（默认今天）'}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm mb-2"
+              />
+              <div className="flex gap-2">
+                <select
+                  value={newEventType}
+                  onChange={e => setNewEventType(e.target.value as CalendarEvent['type'])}
+                  className="px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm"
+                >
+                  <option value="goal">目标</option>
+                  <option value="lesson">课程</option>
+                  <option value="milestone">里程碑</option>
+                  <option value="streak">打卡</option>
+                </select>
+                <button
+                  onClick={addEvent}
+                  disabled={!newEventTitle.trim()}
+                  className="flex-1 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm disabled:opacity-50"
+                >
+                  添加
+                </button>
+              </div>
+            </div>
 
             {/* Upcoming */}
             <div className="mt-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-4">

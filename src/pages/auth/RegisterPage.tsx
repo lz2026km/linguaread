@@ -1,7 +1,10 @@
+import Button from '../../components/ui/Button';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
+import { UserPlus } from 'lucide-react';
+import PageHeader from '../../components/ui/PageHeader';
 import { AuthLayout } from '../../components/auth/AuthLayout';
 import { useAuth } from '../../context/useAuth';
 
@@ -122,12 +125,12 @@ export function RegisterPage() {
         className="w-full max-w-md mx-auto"
       >
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
-          <h1 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-2">
-            {t('auth.register.title', 'Create Account')}
-          </h1>
-          <p className="text-center text-gray-500 dark:text-gray-400 mb-6">
-            {t('auth.register.subtitle', 'Start your language learning journey today')}
-          </p>
+          <PageHeader
+            title={t('auth.register.title', 'Create Account')}
+            subtitle={t('auth.register.subtitle', 'Start your language learning journey today')}
+            icon={<UserPlus className="w-5 h-5" />}
+            className="justify-center text-center !mb-6"
+          />
 
           <div className="flex mb-8">
             {STEPS.map((s, i) => (
@@ -287,14 +290,14 @@ export function RegisterPage() {
 
           <div className="flex gap-3 mt-8">
             {stepIndex > 0 && (
-              <button
+              <Button
                 onClick={handleBack}
                 className="flex-1 py-3 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
               >
                 {t('auth.register.back', 'Back')}
-              </button>
+              </Button>
             )}
-            <button
+            <Button
               onClick={currentStep === 'preferences' ? handleSubmit : handleNext}
               disabled={isLoading}
               className="flex-1 py-3 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
@@ -304,7 +307,7 @@ export function RegisterPage() {
                   ? t('auth.register.creating', 'Creating...')
                   : t('auth.register.create', 'Create Account')
                 : t('auth.register.next', 'Next')}
-            </button>
+            </Button>
           </div>
 
           <div className="mt-6 text-center">

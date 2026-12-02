@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
-  BookOpen,
   Clock,
   Zap,
   Bookmark,
@@ -34,7 +33,7 @@ export default function ReadingProgressSidebar({
   notes,
   annotations,
   onJumpToParagraph,
-  onClose,
+  onClose: _onClose,
 }: ReadingProgressSidebarProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const progress = useMemo(

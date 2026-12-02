@@ -1,12 +1,14 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
-import { Calendar, TrendingUp, TrendingDown, Copy, Check, FileText, Clock, BookOpen, PenTool, Award, Target, Activity, BarChart3, CheckCircle2 } from 'lucide-react';
+﻿import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Calendar, TrendingUp, TrendingDown, Copy, Check, FileText, Clock, BookOpen, PenTool, Award, Target, Activity, BarChart3, CheckCircle2, type LucideIcon } from 'lucide-react';
 import Header from '../components/Header';
 import { useApp } from '../context/useApp';
-import { getQuizHistory, getReadingTime, formatReadingTime, getCheckInRecords } from '../utils/storage';
+import { getReadingTime, formatReadingTime, getCheckInRecords } from '../utils/storage';
 import { getReadingHistory } from '../utils/storage/readingHistory';
 import { getWrongWords } from '../utils/storage/wrongWords';
 import { getFavoriteWords } from '../utils/storage/favorites';
 import { LineChart, Line, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import ReportPdfExport from '../components/analytics/ReportPdfExport';
+import { aggregateQuizData, computeTrend } from '../services/analytics/aggregator';
 
 type ReportType = 'weekly' | 'monthly';
 
@@ -183,6 +185,25 @@ const ReportPage: React.FC = () => {
     generateReport();
   }, [reportType, quizHistory, readingHistory, favoriteWords, readingTimeSeconds]);
 
+  // analytics 服务：测验聚合 + 趋势判断
+  const quizInsights = useMemo(() => aggregateQuizData(quizHistory), [quizHistory]);
+  const trendLabel = (trend: ReturnType<typeof computeTrend>) =>
+    trend === 'up' ? '上升' : trend === 'down' ? '下降' : '持平';
+
+  const pdfStats = useMemo(() => ({
+    dateRange: {
+      start: reportData.period.split(' - ')[0] || '',
+      end: reportData.period.split(' - ')[1] || '',
+    },
+    articlesRead: reportData.articlesRead,
+    wordsLearned: reportData.newWords,
+    studyTimeMinutes: Math.round(reportData.totalReadingTime / 60),
+    streak: getCheckInRecords().length,
+    weeklyActivity: weeklyData.map(d => ({ week: d.day, count: d.测试 })),
+    vocabularyGrowth: weeklyData.map(d => ({ week: d.day, count: d.词汇学习 })),
+    achievements: [],
+  }), [reportData, weeklyData]);
+
   // 生成文本报告
   const generateTextReport = () => {
     const lines = [
@@ -207,12 +228,18 @@ const ReportPage: React.FC = () => {
     return lines.join('\n');
   };
 
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+  }, []);
+
   // 复制到剪贴板
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(generateTextReport());
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       console.error('Failed to copy:', err);
     }
@@ -226,7 +253,7 @@ const ReportPage: React.FC = () => {
     change,
     changeType
   }: {
-    icon: any;
+    icon: LucideIcon;
     label: string;
     value: number | string;
     unit?: string;
@@ -258,12 +285,25 @@ const ReportPage: React.FC = () => {
   );
 
   // 自定义tooltip样式
-  const CustomTooltip = ({ active, payload, label }: any) => {
+  interface TooltipEntry {
+    name?: string;
+    value?: string | number;
+    color?: string;
+  }
+  const CustomTooltip = ({
+    active,
+    payload,
+    label,
+  }: {
+    active?: boolean;
+    payload?: TooltipEntry[];
+    label?: string | number;
+  }) => {
     if (active && payload && payload.length) {
       return (
         <div className={`p-3 rounded-lg shadow-lg border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
           <p className={`font-medium mb-1 ${darkMode ? 'text-white' : 'text-gray-800'}`}>{label}</p>
-          {payload.map((entry: any, index: number) => (
+          {payload.map((entry, index: number) => (
             <p key={index} className="text-sm" style={{ color: entry.color }}>
               {entry.name}: {entry.value}分钟
             </p>
@@ -437,7 +477,7 @@ const ReportPage: React.FC = () => {
                   ))}
                 </Pie>
                 <Tooltip 
-                  formatter={(value: any) => [`${value}%`, '占比']}
+                  formatter={(value: number | string) => [`${value}%`, '占比']}
                   contentStyle={{
                     backgroundColor: darkMode ? '#1f2937' : '#ffffff',
                     border: darkMode ? '1px solid #374151' : '1px solid #e5e7eb',
@@ -524,6 +564,41 @@ const ReportPage: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* analytics 服务洞察 */}
+        <div className={`mb-4 rounded-xl p-4 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <h3 className={`text-sm font-semibold mb-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>测验深度分析</h3>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
+            <div>
+              <p className="text-lg font-bold text-indigo-600">{quizInsights.averageAccuracy}%</p>
+              <p className="text-gray-500">平均正确率</p>
+            </div>
+            <div>
+              <p className="text-lg font-bold text-green-600">{quizInsights.bestAccuracy}%</p>
+              <p className="text-gray-500">最佳成绩</p>
+            </div>
+            <div>
+              <p className="text-lg font-bold text-amber-600">{quizInsights.totalQuizzes}</p>
+              <p className="text-gray-500">测验次数</p>
+            </div>
+            <div>
+              <p className="text-lg font-bold text-violet-600">
+                {trendLabel(computeTrend(reportData.correctRate, reportData.comparedToLast.correctRate))}
+              </p>
+              <p className="text-gray-500">正确率趋势</p>
+            </div>
+          </div>
+          {quizInsights.weakWords.length > 0 && (
+            <p className={`mt-2 text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+              薄弱词：{quizInsights.weakWords.slice(0, 8).join('、')}
+            </p>
+          )}
+        </div>
+
+        {/* PDF 导出 */}
+        <div className="mb-4">
+          <ReportPdfExport stats={pdfStats} />
         </div>
 
         {/* 导出按钮 */}

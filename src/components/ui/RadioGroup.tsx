@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useId } from 'react';
 
 interface RadioGroupContextType {
   value: string;
@@ -31,7 +31,12 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
   children,
 }) => {
   const [internalValue, setInternalValue] = React.useState(defaultValue);
-  const currentValue = value ?? internalValue;
+  const generatedId = useId();
+  // `useId` is stable across renders and SSR; Math.random() names changed on
+  // every render and could break radio grouping after hydration.
+  const groupName = name || generatedId;
+  // A supplied value makes the group controlled; otherwise it owns its state.
+  const currentValue = value !== undefined ? value : internalValue;
 
   const handleChange = (newValue: string) => {
     setInternalValue(newValue);
@@ -44,7 +49,7 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
         value: currentValue,
         onValueChange: handleChange,
         disabled,
-        name: name || `radio-group-${Math.random().toString(36).slice(2, 9)}`,
+        name: groupName,
       }}
     >
       <div

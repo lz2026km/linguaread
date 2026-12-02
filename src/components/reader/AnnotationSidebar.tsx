@@ -10,10 +10,7 @@ import {
   CheckSquare,
   Square,
   X,
-  Tag,
-  Calendar,
   FileText,
-  ChevronDown,
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 

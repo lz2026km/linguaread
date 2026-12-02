@@ -1,8 +1,10 @@
 {
+  "id": "/",
   "name": "LinguaRead - 老刘爱英语",
   "short_name": "LinguaRead",
   "description": "双语阅读学习平台",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#4f46e5",

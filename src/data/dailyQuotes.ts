@@ -3,6 +3,7 @@ import { expandedQuotes2 } from './dailyQuotes/expanded-set-2';
 import { expandedQuotes3 } from './dailyQuotes/expanded-set-3';
 import { expandedQuotes4 } from './dailyQuotes/expanded-set-4';
 import { expandedQuotes5 } from './dailyQuotes/expanded-set-5';
+import { megaQuotes } from './dailyQuotes/mega-quotes';
 
 export interface DailyQuote { id: number; text: string; author: string; category: string; }
 
@@ -117,7 +118,7 @@ const allDailyQuotes: DailyQuote[] = [
 // 按规范化文本去重（大小写/空白不敏感），保留首次出现的条目。
 // 基础语录与 expanded 系列中的正确署名优先于后续集合中的重复条目。
 const seenQuoteTexts = new Set<string>();
-export const dailyQuotes: DailyQuote[] = allDailyQuotes.filter((q) => {
+export const dailyQuotes: DailyQuote[] = [...allDailyQuotes, ...megaQuotes].filter((q) => {
   const key = (q.text || '').replace(/\s+/g, ' ').trim().toLowerCase();
   if (!key) return true;
   if (seenQuoteTexts.has(key)) return false;

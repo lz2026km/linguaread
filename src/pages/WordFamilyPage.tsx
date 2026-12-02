@@ -1,5 +1,11 @@
-import React, { useMemo, useState } from 'react';
-import { BookOpen, ChevronDown, Lightbulb, Search, X } from 'lucide-react';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import EmptyState from '../components/ui/EmptyState';
+import VocabularySkeleton from '../components/skeletons/VocabularySkeleton';
+import { useTranslation } from 'react-i18next';
+import Button from '../components/ui/Button';
+import React, { useEffect, useMemo, useState } from 'react';
+import { BookOpen, ChevronDown, Lightbulb, Search, X, Sparkles } from 'lucide-react';
 import Header from '../components/Header';
 
 type RootCategory = '拉丁词根' | '希腊词根' | '前缀' | '后缀';
@@ -849,9 +855,16 @@ const ORIGIN_STYLES: Record<RootCategory, string> = {
 };
 
 const WordFamilyPage: React.FC = () => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<Category>('全部');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 200);
+    return () => clearTimeout(timer);
+  }, []);
 
   const filteredRoots = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -879,7 +892,9 @@ const WordFamilyPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header title="词族学习" />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
+      <PageContainer width="wide">
+        <PageHeader title={t('wordFamily.title', '词族学习')} subtitle={t('wordFamily.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
+
         <div className="flex items-start gap-3 p-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-lg mb-5">
           <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
             <Lightbulb className="w-5 h-5" />
@@ -905,7 +920,7 @@ const WordFamilyPage: React.FC = () => {
 
         <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
           {CATEGORIES.map((item) => (
-            <button
+            <Button
               key={item}
               onClick={() => setCategory(item)}
               className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors ${
@@ -915,7 +930,7 @@ const WordFamilyPage: React.FC = () => {
               }`}
             >
               {item}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -923,12 +938,13 @@ const WordFamilyPage: React.FC = () => {
           {keywordLabel(search, filteredRoots.length)}
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        {loading ? <VocabularySkeleton /> : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 xl:gap-4">
           {filteredRoots.map((root) => {
             const isExpanded = expandedId === root.id;
             return (
               <React.Fragment key={root.id}>
-                <button
+                <Button
                   onClick={() => toggleRoot(root.id)}
                   className={`text-left bg-white dark:bg-gray-800 rounded-2xl p-4 border shadow-sm transition-all ${
                     isExpanded
@@ -957,7 +973,7 @@ const WordFamilyPage: React.FC = () => {
                       衍生词 {root.words.length} 个
                     </span>
                   </div>
-                </button>
+                </Button>
 
                 {isExpanded && (
                   <div className="col-span-1 sm:col-span-2 xl:col-span-3 bg-white dark:bg-gray-800 rounded-2xl border border-indigo-100 dark:border-indigo-900 shadow-sm p-4 sm:p-5">
@@ -968,13 +984,13 @@ const WordFamilyPage: React.FC = () => {
                           {root.root} · {root.meaning}
                         </h3>
                       </div>
-                      <button
+                      <Button
                         onClick={() => setExpandedId(null)}
                         aria-label="收起详情"
                         className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors"
                       >
                         <X className="w-4 h-4" />
-                      </button>
+                      </Button>
                     </div>
 
                     <div className="space-y-3">
@@ -1012,13 +1028,17 @@ const WordFamilyPage: React.FC = () => {
             );
           })}
         </div>
-
-        {filteredRoots.length === 0 && (
-          <div className="text-center py-12 text-gray-500 dark:text-gray-400">
-            <p>未找到匹配的词根</p>
-          </div>
         )}
-      </div>
+
+        {!loading && filteredRoots.length === 0 && (
+          <EmptyState
+            icon={<Search className="w-12 h-12" />}
+            title={t('wordFamily.emptyTitle', '未找到匹配的词根')}
+            description={t('wordFamily.emptyDesc', '换个关键词或切换分类再试试')}
+            action={{ label: t('wordFamily.reset', '清空搜索'), onClick: () => setSearch('') }}
+          />
+        )}
+      </PageContainer>
 
     </div>
   );

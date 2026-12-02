@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, Info, X, AlertCircle } from 'lucide-react';
 
@@ -46,6 +46,8 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 }) => {
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
 
   const config = variantConfig[variant];
   const displayIcon = icon || config.icon;
@@ -97,8 +99,8 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             ref={dialogRef}
             role="alertdialog"
             aria-modal="true"
-            aria-labelledby="confirm-title"
-            aria-describedby="confirm-description"
+            aria-labelledby={titleId}
+            aria-describedby={descriptionId}
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -108,6 +110,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             {/* Close button */}
             <button
               onClick={() => onOpenChange(false)}
+              aria-label="关闭对话框"
               className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors z-10"
             >
               <X className="w-4 h-4" />
@@ -125,7 +128,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
               {/* Title */}
               <h2
-                id="confirm-title"
+                id={titleId}
                 className="text-lg font-semibold text-gray-900 dark:text-gray-100 text-center"
               >
                 {title}
@@ -133,7 +136,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
               {/* Description */}
               <p
-                id="confirm-description"
+                id={descriptionId}
                 className="mt-2 text-sm text-gray-500 dark:text-gray-400 text-center"
               >
                 {description}

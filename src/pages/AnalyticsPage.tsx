@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   BarChart3,
@@ -8,11 +8,7 @@ import {
   Target,
   Flame,
   TrendingUp,
-  Calendar,
   Download,
-  ChevronRight,
-  Users,
-  Award,
   Zap,
   Sparkles,
   Lightbulb,
@@ -20,6 +16,11 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import ChartSkeleton from '../components/skeletons/ChartSkeleton';
 import {
   aggregateReadingData,
   aggregateQuizData,
@@ -47,6 +48,8 @@ import {
 import GoalProgress from '../components/analytics/GoalProgress';
 import WeeklyComparisonChart from '../components/analytics/WeeklyComparisonChart';
 import StudyStreakWidget from '../components/analytics/StudyStreakWidget';
+import StudyHeatmapCard from '../components/analytics/StudyHeatmapCard';
+import ReportPdfExport from '../components/analytics/ReportPdfExport';
 import HeatmapCalendar from '../components/analytics/HeatmapCalendar';
 import RetentionCurve from '../components/analytics/RetentionCurve';
 import LearningVelocityChart from '../components/analytics/LearningVelocityChart';
@@ -117,7 +120,7 @@ export default function AnalyticsPage({
         .map((item) => ({
           articleId: item.articleId,
           date: item.readAt,
-          durationMinutes: Math.max(1, Math.round((item.wordCount || 0) / 200)),
+          durationMinutes: Math.max(1, Math.round(((item as { wordCount?: number }).wordCount || 0) / 200)),
           completed: true,
         }));
 
@@ -217,7 +220,7 @@ export default function AnalyticsPage({
       label: 'Articles Read',
       value: articlesRead.toString(),
       icon: BookOpen,
-      color: 'from-violet-500 to-violet-500',
+      color: 'from-violet-500 to-indigo-500',
       bgColor: 'bg-violet-50 dark:bg-violet-900/20',
       change: '+8%',
     },
@@ -254,43 +257,39 @@ export default function AnalyticsPage({
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
-      <Header showBack title="学习分析" />
-      <div className="max-w-5xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto px-4 lg:px-6 xl:px-8 py-6 space-y-6">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <Header showBack title={t('analytics.title', '学习分析')} />
+      <PageContainer width="wide" className="!pt-6 !pb-10 space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Analytics
-            </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-              Track your learning progress
-            </p>
-          </div>
-          <button
-            onClick={() => window.print()}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-          >
-            <Download className="w-4 h-4" />
-            Export
-          </button>
-        </div>
+        <PageHeader
+          title={t('analytics.heading', '学习分析')}
+          subtitle={t('analytics.subtitle', '跟踪你的学习进度')}
+          icon={<BarChart3 />}
+          actions={
+            <Button
+              onClick={() => window.print()}
+              variant="outline"
+              size="sm"
+              icon={<Download className="w-4 h-4" />}
+            >
+              {t('analytics.export', '导出')}
+            </Button>
+          }
+        />
 
         {/* Tabs */}
         <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 rounded-xl p-1 overflow-x-auto">
           {TABS.map((tab) => (
-            <button
+            <Button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg whitespace-nowrap transition-all ${
-                activeTab === tab.id
-                  ? 'bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
-              }`}
+              variant={activeTab === tab.id ? 'soft' : 'ghost'}
+              size="sm"
+              className="!rounded-lg whitespace-nowrap"
+              icon={<tab.icon className="w-4 h-4" />}
             >
-              <tab.icon className="w-4 h-4" />
               {tab.label}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -305,7 +304,7 @@ export default function AnalyticsPage({
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1 }}
-                  className={`p-4 rounded-xl ${stat.bgColor} border border-gray-100 dark:border-gray-700/50`}
+                  className={`p-4 rounded-2xl shadow-sm ${stat.bgColor} border border-gray-100 dark:border-gray-700/50`}
                 >
                   <div className="flex items-center justify-between mb-3">
                     <div className={`p-2 rounded-lg bg-gradient-to-br ${stat.color}`}>
@@ -390,9 +389,33 @@ export default function AnalyticsPage({
           </div>
         )}
 
+        {/* PDF 学习报告导出 */}
+        <div className="mt-6">
+          <ReportPdfExport
+            stats={{
+              dateRange: {
+                start: new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10),
+                end: new Date().toISOString().slice(0, 10),
+              },
+              articlesRead: aggregated?.reading.completedArticles ?? articlesRead,
+              wordsLearned: aggregated?.vocabulary.totalWords ?? wordsLearned,
+              studyTimeMinutes: aggregated?.reading.totalMinutes ?? Math.round(readingTime / 60),
+              streak: currentStreak,
+              weeklyActivity: aggregated
+                ? Object.entries(aggregated.reading.weeklyStats).map(([week, value]) => ({ week, count: value.articles }))
+                : [],
+              vocabularyGrowth: aggregated
+                ? Object.entries(aggregated.reading.weeklyStats).map(([week, value]) => ({ week, count: value.articles }))
+                : [],
+              achievements: [],
+            }}
+          />
+        </div>
+
         {/* Reading Tab */}
         {activeTab === 'reading' && (
           <div className="space-y-6">
+            <StudyHeatmapCard studyDays={streakDays} totalStudyDays={currentStreak} />
             <HeatmapCalendar data={{}} />
             <TimeOfDayChart data={[]} />
           </div>
@@ -426,18 +449,19 @@ export default function AnalyticsPage({
                 <Sparkles className="w-4 h-4 text-indigo-500" />
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-white">智能洞察</h3>
               </div>
-              <button
+              <Button
                 onClick={() => setRefreshKey((key) => key + 1)}
-                className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                variant="outline"
+                size="xs"
+                icon={<RefreshCw className="w-3.5 h-3.5" />}
               >
-                <RefreshCw className="w-3.5 h-3.5" />
-                刷新
-              </button>
+                {t('analytics.refresh', '刷新')}
+              </Button>
             </div>
 
             {insightsFailed && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-300">
-                部分洞察数据加载失败，已展示可用的统计数据。
+              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-300" role="status" aria-live="polite">
+                {t('analytics.partialFailure', '部分洞察数据加载失败，已展示可用的统计数据。')}
               </div>
             )}
 
@@ -471,9 +495,7 @@ export default function AnalyticsPage({
                 </div>
               </div>
             ) : (
-              <div className="rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
-                正在加载统计数据…
-              </div>
+              <div aria-busy="true"><ChartSkeleton /></div>
             )}
 
             <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
@@ -497,9 +519,12 @@ export default function AnalyticsPage({
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  暂无洞察，继续阅读和练习即可生成个性化建议。
-                </p>
+                <EmptyState
+                  size="sm"
+                  icon={<Lightbulb />}
+                  title={t('analytics.noInsights', '暂无洞察')}
+                  description={t('analytics.noInsightsHint', '继续阅读和练习即可生成个性化建议。')}
+                />
               )}
             </div>
 
@@ -616,12 +641,17 @@ export default function AnalyticsPage({
                   })}
                 </div>
               ) : (
-                <p className="text-sm text-gray-500 dark:text-gray-400">暂无事件记录。</p>
+                <EmptyState
+                  size="sm"
+                  icon={<Activity />}
+                  title={t('analytics.noEvents', '暂无事件记录')}
+                  description={t('analytics.noEventsHint', '开始学习后，事件会显示在这里。')}
+                />
               )}
             </div>
           </div>
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 }

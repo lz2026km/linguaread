@@ -1,7 +1,12 @@
-﻿import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Play, CheckCircle, XCircle, ArrowLeft, History, Volume2, ThumbsUp, Smile, Dumbbell, ClipboardList } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Play, CheckCircle, XCircle, History, Volume2, ThumbsUp, Smile, Dumbbell, ClipboardList, RotateCcw, Home, ListChecks } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import QuizSkeleton from '../components/skeletons/QuizSkeleton';
 import { QuizQuestion, QuizHistory } from '../types';
 import { getRandomQuestions } from '../data/quiz';
 import { useApp } from '../context/useApp';
@@ -13,9 +18,9 @@ import { addNotification } from '../services/notifications';
 type QuizState = 'setup' | 'playing' | 'result';
 
 const QuizPage: React.FC = () => {
-  const navigate = useNavigate();
+  const { t } = useTranslation();
   const { quizHistory, addToQuizHistory } = useApp();
-  const { speak, isSpeaking, voiceSettings } = useSpeechSynthesis();
+  const { speak, isSpeaking } = useSpeechSynthesis();
 
   const [quizState, setQuizState] = useState<QuizState>('setup');
   const [questionCount, setQuestionCount] = useState(20);
@@ -40,44 +45,33 @@ const QuizPage: React.FC = () => {
     setWrongWords([]);
     setQuizState('playing');
 
-    // 初始化第一题的打乱选项
     if (quizQuestions.length > 0) {
-      const shuffled = [...quizQuestions[0].options].sort(() => Math.random() - 0.5);
-      setShuffledOptions(shuffled);
+      setShuffledOptions([...quizQuestions[0].options].sort(() => Math.random() - 0.5));
     }
 
-    // 自动播放第一个单词的读音
     const settings = getVoiceSettings();
     if (settings.autoPlayInQuiz && quizQuestions.length > 0) {
-      setTimeout(() => {
-        speak(quizQuestions[0].word);
-      }, 500);
+      setTimeout(() => speak(quizQuestions[0].word), 500);
     }
   };
 
   // 播放单词读音
   const playWordAudio = () => {
-    if (currentQuestion) {
-      speak(currentQuestion.word);
-    }
+    if (currentQuestion) speak(currentQuestion.word);
   };
 
   // 当题目变化时，重新打乱选项（只执行一次）
   useEffect(() => {
     if (questions.length > 0 && currentIndex < questions.length) {
-      const currentQ = questions[currentIndex];
-      const shuffled = [...currentQ.options].sort(() => Math.random() - 0.5);
-      setShuffledOptions(shuffled);
+      setShuffledOptions([...questions[currentIndex].options].sort(() => Math.random() - 0.5));
     }
   }, [currentIndex, questions]);
 
   // 选择答案
   const handleSelectAnswer = (answer: string) => {
     if (isAnswered) return;
-
     setSelectedAnswer(answer);
     setIsAnswered(true);
-
     const currentQuestion = questions[currentIndex];
     if (answer === currentQuestion.correctAnswer) {
       setCorrectCount(prev => prev + 1);
@@ -93,18 +87,12 @@ const QuizPage: React.FC = () => {
       setCurrentIndex(nextIndex);
       setSelectedAnswer(null);
       setIsAnswered(false);
-
-      // 自动播放下一题的读音
       const settings = getVoiceSettings();
       if (settings.autoPlayInQuiz) {
-        setTimeout(() => {
-          speak(questions[nextIndex].word);
-        }, 300);
+        setTimeout(() => speak(questions[nextIndex].word), 300);
       }
     } else {
-      // 测试完成，保存历史
-      const finalCorrect =
-        correctCount + (selectedAnswer === questions[currentIndex].correctAnswer ? 1 : 0);
+      const finalCorrect = correctCount + (selectedAnswer === questions[currentIndex].correctAnswer ? 1 : 0);
       const history: QuizHistory = {
         id: Date.now().toString(),
         date: new Date().toISOString(),
@@ -114,16 +102,13 @@ const QuizPage: React.FC = () => {
       };
       addToQuizHistory(history);
       try {
-        const percentage =
-          questions.length > 0 ? Math.round((finalCorrect / questions.length) * 100) : 0;
+        const percentage = questions.length > 0 ? Math.round((finalCorrect / questions.length) * 100) : 0;
         let gained = addXp('completeQuiz').gained;
-        if (percentage === 100) {
-          gained += addXp('perfectQuiz').gained;
-        }
+        if (percentage === 100) gained += addXp('perfectQuiz').gained;
         addNotification({
           type: 'achievement',
-          title: '测试完成',
-          message: `本次正确率 ${percentage}%，获得 ${gained} XP`,
+          title: t('quiz.completeTitle', '测试完成'),
+          message: t('quiz.completeMsg', '本次正确率 {{p}}%，获得 {{xp}} XP', { p: percentage, xp: gained }),
         });
       } catch {
         // 奖励发放失败时不影响结果页
@@ -132,244 +117,182 @@ const QuizPage: React.FC = () => {
     }
   };
 
-  // 重新开始
   const handleRestart = () => {
     setQuizState('setup');
     setShowHistory(false);
   };
 
   const currentQuestion = questions[currentIndex];
-  // 使用state中打乱后的选项，避免重新渲染时抖动
 
   // 渲染设置页面
   if (quizState === 'setup') {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Header title="单词测试" />
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <Header title={t('quiz.title', '单词测试')} />
+        <PageContainer width="default">
+          <PageHeader
+            title={showHistory ? t('quiz.history', '测试历史') : t('quiz.title', '单词测试')}
+            subtitle={t('quiz.subtitle', '科学测评，精准定位薄弱词汇')}
+            icon={showHistory ? <History className="w-5 h-5" /> : <Dumbbell className="w-5 h-5" />}
+            actions={showHistory ? (
+              <Button variant="soft" size="sm" onClick={() => setShowHistory(false)}>{t('common.back', '返回')}</Button>
+            ) : quizHistory.length > 0 ? (
+              <Button variant="outline" size="sm" icon={<History className="w-4 h-4" />} onClick={() => setShowHistory(true)}>{t('quiz.viewHistory', '历史记录')}</Button>
+            ) : undefined}
+          />
 
-        <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
           {showHistory ? (
-            <div>
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-lg font-semibold text-gray-800">测试历史</h2>
-                <button
-                  onClick={() => setShowHistory(false)}
-                  className="text-indigo-600 hover:text-indigo-700 text-sm"
-                >
-                  返回
-                </button>
-              </div>
-
-              {quizHistory.length > 0 ? (
-                <div className="space-y-3">
-                  {quizHistory.map((history) => (
-                    <div key={history.id} className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-gray-500">
-                          {new Date(history.date).toLocaleDateString('zh-CN')}
-                        </span>
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          history.correctAnswers / history.totalQuestions >= 0.8
-                            ? 'bg-green-100 text-green-700'
-                            : history.correctAnswers / history.totalQuestions >= 0.6
-                            ? 'bg-yellow-100 text-yellow-700'
-                            : 'bg-red-100 text-red-700'
-                        }`}>
-                          {history.correctAnswers}/{history.totalQuestions}
-                        </span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-2">
-                        <div
-                          className="bg-indigo-600 h-2 rounded-full"
-                          style={{ width: `${(history.correctAnswers / history.totalQuestions) * 100}%` }}
-                        />
-                      </div>
+            quizHistory.length > 0 ? (
+              <div className="space-y-3">
+                {quizHistory.map((history) => (
+                  <div key={history.id} className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm text-gray-500 dark:text-gray-400">{new Date(history.date).toLocaleDateString('zh-CN')}</span>
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        history.correctAnswers / history.totalQuestions >= 0.8 ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                          : history.correctAnswers / history.totalQuestions >= 0.6 ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+                            : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                      }`}>
+                        {history.correctAnswers}/{history.totalQuestions}
+                      </span>
                     </div>
+                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                      <div className="bg-indigo-600 h-2 rounded-full transition-all duration-500" style={{ width: `${(history.correctAnswers / history.totalQuestions) * 100}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyState
+                icon={<ClipboardList className="w-12 h-12" />}
+                title={t('quiz.emptyHistory', '暂无测试记录')}
+                description={t('quiz.emptyHistoryDesc', '开始测试来查看您的历史记录')}
+                action={{ label: t('quiz.backToSetup', '返回设置'), onClick: () => setShowHistory(false) }}
+              />
+            )
+          ) : (
+            <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+              <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-6 text-center">{t('quiz.startTitle', '开始测试')}</h2>
+
+              {/* 选择题数 */}
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">{t('quiz.countLabel', '选择题目数量')}</label>
+                <div className="grid grid-cols-3 gap-3">
+                  {[20, 50, 100].map((count) => (
+                    <Button
+                      key={count}
+                      onClick={() => setQuestionCount(count)}
+                      variant={questionCount === count ? 'soft' : 'outline'}
+                      className={`flex-col h-auto py-4 border-2 transition-all ${questionCount === count ? '!border-indigo-500' : 'border-transparent hover:border-gray-300'}`}
+                    >
+                      <span className="text-2xl font-bold">{count}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">{t('quiz.questionsUnit', '道题')}</span>
+                    </Button>
                   ))}
                 </div>
-              ) : (
-                <div className="flex flex-col items-center justify-center py-16">
-                  <ClipboardList className="w-12 h-12 mb-4 text-gray-300" />
-                  <h3 className="text-lg font-semibold text-gray-700 mb-2">暂无测试记录</h3>
-                  <p className="text-gray-500 text-sm">开始测试来查看您的历史记录</p>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div>
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
-                <h2 className="text-xl font-bold text-gray-800 mb-6 text-center">开始测试</h2>
-
-                {/* 选择题数 */}
-                <div className="mb-6">
-                  <label className="block text-sm font-medium text-gray-700 mb-3">选择题目数量</label>
-                  <div className="grid grid-cols-3 gap-3">
-                    {[20, 50, 100].map((count) => (
-                      <button
-                        key={count}
-                        onClick={() => setQuestionCount(count)}
-                        className={`p-4 rounded-xl border-2 transition-all ${
-                          questionCount === count
-                            ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                            : 'border-gray-200 hover:border-gray-300'
-                        }`}
-                      >
-                        <div className="text-2xl font-bold">{count}</div>
-                        <div className="text-xs text-gray-500">道题</div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* 选择难度 */}
-                <div className="mb-8">
-                  <label className="block text-sm font-medium text-gray-700 mb-3">选择难度</label>
-                  <div className="grid grid-cols-4 gap-2">
-                    {[
-                      { id: 'all', name: '全部' },
-                      { id: 'elementary', name: '小学' },
-                      { id: 'junior', name: '初中' },
-                      { id: 'senior', name: '高中' },
-                    ].map((l) => (
-                      <button
-                        key={l.id}
-                        onClick={() => setLevel(l.id)}
-                        className={`py-2 px-3 rounded-lg text-sm font-medium transition-all ${
-                          level === l.id
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                        }`}
-                      >
-                        {l.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* 开始按钮 */}
-                <button
-                  onClick={startQuiz}
-                  className="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:shadow-lg transition-all flex items-center justify-center space-x-2"
-                >
-                  <Play className="w-5 h-5" />
-                  <span>开始测试</span>
-                </button>
               </div>
 
-              {/* 历史记录按钮 */}
-              {quizHistory.length > 0 && (
-                <button
-                  onClick={() => setShowHistory(true)}
-                  className="w-full py-3 bg-white border border-gray-200 text-gray-600 rounded-xl font-medium hover:bg-gray-50 transition-all flex items-center justify-center space-x-2"
-                >
-                  <History className="w-5 h-5" />
-                  <span>查看历史记录</span>
-                </button>
-              )}
+              {/* 选择难度 */}
+              <div className="mb-8">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">{t('quiz.levelLabel', '选择难度')}</label>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  {[
+                    { id: 'all', name: t('quiz.levelAll', '全部') },
+                    { id: 'elementary', name: t('quiz.levelElementary', '小学') },
+                    { id: 'junior', name: t('quiz.levelJunior', '初中') },
+                    { id: 'senior', name: t('quiz.levelSenior', '高中') },
+                  ].map((l) => (
+                    <Button key={l.id} onClick={() => setLevel(l.id)} variant={level === l.id ? 'primary' : 'outline'} size="sm" className="transition-all">{l.name}</Button>
+                  ))}
+                </div>
+              </div>
+
+              <Button onClick={startQuiz} size="lg" fullWidth icon={<Play className="w-5 h-5" />} className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 hover:shadow-lg">
+                {t('quiz.start', '开始测试')}
+              </Button>
             </div>
           )}
-        </div>
-
+        </PageContainer>
       </div>
     );
   }
 
   // 渲染测试页面
-  if (quizState === 'playing' && currentQuestion) {
+  if (quizState === 'playing') {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
         <Header showBack title={`${currentIndex + 1}/${questions.length}`} onBack={handleRestart} />
-
-        <div className="pt-16 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
-          {/* 进度条 */}
-          <div className="mb-6">
-            <div className="w-full bg-gray-200 rounded-full h-2">
-              <div
-                className="bg-indigo-600 h-2 rounded-full transition-all duration-300"
-                style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }}
+        <PageContainer width="default">
+          {!currentQuestion ? <QuizSkeleton /> : (
+            <>
+              <PageHeader
+                title={`${currentIndex + 1}/${questions.length}`}
+                subtitle={t('quiz.progressSubtitle', '选择最符合的答案')}
+                icon={<ListChecks className="w-5 h-5" />}
               />
-            </div>
-          </div>
+              {/* 进度条 */}
+              <div className="mb-6">
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                  <div className="bg-indigo-600 h-2 rounded-full transition-all duration-300" style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }} />
+                </div>
+              </div>
 
-          {/* 单词卡片 */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
-            <div className="text-center">
-              <div className="text-4xl font-bold text-gray-800 mb-2">{currentQuestion.word}</div>
-              {currentQuestion.phonetic && (
-                <div className="text-lg text-gray-500">{currentQuestion.phonetic}</div>
+              {/* 单词卡片 */}
+              <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+                <div className="text-center">
+                  <div className="text-4xl font-bold text-gray-800 dark:text-gray-100 mb-2">{currentQuestion.word}</div>
+                  {currentQuestion.phonetic && <div className="text-lg text-gray-500 dark:text-gray-400">{currentQuestion.phonetic}</div>}
+                </div>
+                <div className="flex justify-center mt-4">
+                  <Button
+                    onClick={playWordAudio}
+                    variant="soft"
+                    size="lg"
+                    className={`rounded-full !px-4 ${isSpeaking ? 'animate-pulse' : ''}`}
+                    aria-label={t('quiz.playAudio', '播放读音')}
+                    title={t('quiz.playAudio', '播放读音')}
+                    icon={<Volume2 className="w-6 h-6" />}
+                  />
+                </div>
+              </div>
+
+              {/* 选项 */}
+              <div className="space-y-3">
+                {shuffledOptions.map((option, index) => {
+                  const isSelected = selectedAnswer === option;
+                  const isCorrect = option === currentQuestion.correctAnswer;
+                  let optionClass = 'w-full justify-start h-auto min-h-14 p-4 border-2 transition-all ';
+                  if (!isAnswered) {
+                    optionClass += isSelected ? '!border-indigo-500 !bg-indigo-50 dark:!bg-indigo-900/30 !text-indigo-700' : '!border-gray-200 hover:!border-indigo-300 !bg-white dark:!bg-gray-800';
+                  } else if (isCorrect) {
+                    optionClass += '!border-green-500 !bg-green-50 dark:!bg-green-900/30 !text-green-700';
+                  } else if (isSelected) {
+                    optionClass += '!border-red-500 !bg-red-50 dark:!bg-red-900/30 !text-red-700';
+                  } else {
+                    optionClass += '!border-gray-200 !bg-gray-50 !text-gray-400';
+                  }
+                  return (
+                    <Button key={index} onClick={() => handleSelectAnswer(option)} disabled={isAnswered} variant="outline" className={optionClass}>
+                      <span className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-sm font-bold shrink-0">
+                        {String.fromCharCode(65 + index)}
+                      </span>
+                      <span className="flex-1 text-left">{option}</span>
+                      {isAnswered && isCorrect && <CheckCircle className="w-5 h-5 ml-auto text-green-500 shrink-0" />}
+                      {isAnswered && isSelected && !isCorrect && <XCircle className="w-5 h-5 ml-auto text-red-500 shrink-0" />}
+                    </Button>
+                  );
+                })}
+              </div>
+
+              {/* 下一题按钮 */}
+              {isAnswered && (
+                <Button onClick={handleNext} size="lg" fullWidth className="mt-6">
+                  {currentIndex < questions.length - 1 ? t('quiz.next', '下一题') : t('quiz.seeResult', '查看结果')}
+                </Button>
               )}
-            </div>
-            {/* 音频播放按钮 */}
-            <div className="flex justify-center mt-4">
-              <button
-                onClick={playWordAudio}
-                className={`p-3 rounded-full transition-all ${
-                  isSpeaking
-                    ? 'bg-indigo-100 text-indigo-600 animate-pulse'
-                    : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100'
-                }`}
-                title="播放读音"
-              >
-                <Volume2 className="w-6 h-6" />
-              </button>
-            </div>
-          </div>
-
-          {/* 选项 */}
-          <div className="space-y-3">
-            {shuffledOptions.map((option, index) => {
-              const isSelected = selectedAnswer === option;
-              const isCorrect = option === currentQuestion.correctAnswer;
-
-              let buttonClass = 'w-full p-4 rounded-xl text-left font-medium transition-all border-2 ';
-              if (!isAnswered) {
-                buttonClass += isSelected
-                  ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                  : 'border-gray-200 hover:border-gray-300 bg-white';
-              } else {
-                if (isCorrect) {
-                  buttonClass += 'border-green-500 bg-green-50 text-green-700';
-                } else if (isSelected && !isCorrect) {
-                  buttonClass += 'border-red-500 bg-red-50 text-red-700';
-                } else {
-                  buttonClass += 'border-gray-200 bg-gray-50 text-gray-400';
-                }
-              }
-
-              return (
-                <button
-                  key={index}
-                  onClick={() => handleSelectAnswer(option)}
-                  disabled={isAnswered}
-                  className={buttonClass}
-                >
-                  <div className="flex items-center space-x-3">
-                    <span className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-bold">
-                      {String.fromCharCode(65 + index)}
-                    </span>
-                    <span>{option}</span>
-                    {isAnswered && isCorrect && (
-                      <CheckCircle className="w-5 h-5 ml-auto text-green-500" />
-                    )}
-                    {isAnswered && isSelected && !isCorrect && (
-                      <XCircle className="w-5 h-5 ml-auto text-red-500" />
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* 下一题按钮 */}
-          {isAnswered && (
-            <button
-              onClick={handleNext}
-              className="w-full mt-6 py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-all"
-            >
-              {currentIndex < questions.length - 1 ? '下一题' : '查看结果'}
-            </button>
+            </>
           )}
-        </div>
+        </PageContainer>
       </div>
     );
   }
@@ -380,54 +303,43 @@ const QuizPage: React.FC = () => {
     const percentage = Math.round((score / questions.length) * 100);
 
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Header title="测试结果" />
-
-        <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <Header title={t('quiz.resultTitle', '测试结果')} />
+        <PageContainer width="default">
+          <PageHeader
+            title={t('quiz.resultTitle', '测试结果')}
+            subtitle={t('quiz.resultSubtitle', '每一次测试都是进步的见证')}
+            icon={<ListChecks className="w-5 h-5" />}
+          />
+          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 text-center">
             {/* 分数 */}
             <div className="mb-6">
-              <div className={`text-5xl font-bold mb-2 ${
-                percentage >= 80 ? 'text-green-500' :
-                percentage >= 60 ? 'text-yellow-500' : 'text-red-500'
-              }`}>
+              <div className={`text-5xl font-bold mb-2 ${percentage >= 80 ? 'text-green-500' : percentage >= 60 ? 'text-amber-500' : 'text-red-500'}`}>
                 {score}/{questions.length}
               </div>
-              <div className="text-gray-500">正确率{percentage}%</div>
+              <div className="text-gray-500 dark:text-gray-400" aria-live="polite">{t('quiz.accuracy', '正确率')}{percentage}%</div>
             </div>
 
             {/* 评价 */}
             <div className="mb-8">
               {percentage >= 80 && (
-                <ThumbsUp className="w-8 h-8 mx-auto mb-2 text-green-500" />
+                <><ThumbsUp className="w-8 h-8 mx-auto mb-2 text-green-500" /><div className="text-green-600 dark:text-green-400 font-medium">{t('quiz.praiseHigh', '太棒了！继续保持！')}</div></>
               )}
-              {percentage >= 80 && <div className="text-green-600 font-medium">太棒了！继续保持！</div>}
               {percentage >= 60 && percentage < 80 && (
-                <>
-                  <Smile className="w-8 h-8 mx-auto mb-2 text-yellow-500" />
-                  <div className="text-yellow-600 font-medium">不错哦！再接再厉！</div>
-                </>
+                <><Smile className="w-8 h-8 mx-auto mb-2 text-amber-500" /><div className="text-amber-600 dark:text-amber-400 font-medium">{t('quiz.praiseMid', '不错哦！再接再厉！')}</div></>
               )}
               {percentage < 60 && (
-                <>
-                  <Dumbbell className="w-8 h-8 mx-auto mb-2 text-red-500" />
-                  <div className="text-red-600 font-medium">需要加油！多背单词！</div>
-                </>
+                <><Dumbbell className="w-8 h-8 mx-auto mb-2 text-red-500" /><div className="text-red-600 dark:text-red-400 font-medium">{t('quiz.praiseLow', '需要加油！多背单词！')}</div></>
               )}
             </div>
 
             {/* 错词列表 */}
             {wrongWords.length > 0 && (
               <div className="mb-8 text-left">
-                <h3 className="text-sm font-medium text-gray-700 mb-3">错误单词：</h3>
+                <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">{t('quiz.wrongWords', '错误单词')}：</h3>
                 <div className="flex flex-wrap gap-2">
                   {wrongWords.map((word, index) => (
-                    <span
-                      key={index}
-                      className="px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm"
-                    >
-                      {word}
-                    </span>
+                    <span key={index} className="px-3 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-full text-sm">{word}</span>
                   ))}
                 </div>
               </div>
@@ -435,22 +347,11 @@ const QuizPage: React.FC = () => {
 
             {/* 按钮 */}
             <div className="space-y-3">
-              <button
-                onClick={startQuiz}
-                className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-all"
-              >
-                再测一次
-              </button>
-              <button
-                onClick={handleRestart}
-                className="w-full py-3 bg-white border border-gray-200 text-gray-600 rounded-xl font-medium hover:bg-gray-50 transition-all"
-              >
-                返回首页
-              </button>
+              <Button onClick={startQuiz} size="lg" fullWidth icon={<RotateCcw className="w-5 h-5" />}>{t('quiz.retest', '再测一次')}</Button>
+              <Button onClick={handleRestart} size="lg" fullWidth variant="outline" icon={<Home className="w-5 h-5" />}>{t('quiz.backHome', '返回首页')}</Button>
             </div>
           </div>
-        </div>
-
+        </PageContainer>
       </div>
     );
   }

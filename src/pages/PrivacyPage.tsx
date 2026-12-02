@@ -1,6 +1,9 @@
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { Shield } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
 
 const sections = [
   { title: 'Privacy Policy', content: 'At LinguaRead, we take your privacy seriously. This policy describes how we collect, use, and protect your personal information.' },
@@ -21,9 +24,14 @@ export default function PrivacyPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
-      <Header showBack title="隐私政策" />
+      <Header showBack title={t('privacy.pageTitle', '隐私政策')} />
 
-      <div className="max-w-3xl mx-auto px-4 py-6">
+      <PageContainer width="narrow">
+        <PageHeader
+          title={t('privacy.title', 'Privacy Policy')}
+          subtitle={t('privacy.subtitle', '我们如何收集、使用与保护你的信息')}
+          icon={<Shield className="w-5 h-5" />}
+        />
         <div className="space-y-8">
           {sections.map((section, i) => (
             <motion.div
@@ -38,12 +46,12 @@ export default function PrivacyPage() {
           ))}
         </div>
 
-        <div className="mt-12 p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 text-center">
+        <div className="mt-12 p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 text-center">
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Questions? <a href="/contact" className="text-indigo-600 dark:text-indigo-400 hover:underline">Contact us</a>
+            {t('privacy.questions', 'Questions?')} <a href="/contact" className="text-indigo-600 dark:text-indigo-400 hover:underline">{t('privacy.contact', 'Contact us')}</a>
           </p>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 }

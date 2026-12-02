@@ -15,6 +15,11 @@ import {
   type SearchAnalyticsSummary,
 } from '../../services/search/searchAnalytics';
 import { getTrendingStats } from '../../services/search/trendingSearches';
+import {
+  getUserInterests,
+  getSuggestedTopics,
+  getPersonalizationStats,
+} from '../../services/search/searchPersonalization';
 
 interface SearchInsightsPageProps {
   isZh?: boolean;
@@ -351,6 +356,33 @@ const SearchInsightsPage: React.FC<SearchInsightsPageProps> = ({ isZh = false })
             </div>
           </motion.div>
         </div>
+
+        {/* 个性化洞察面板（searchPersonalization） */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="mt-6 rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4"
+        >
+          <h3 className="text-sm font-semibold text-gray-800 dark:text-white mb-3 flex items-center gap-2">
+            <Hash className="w-4 h-4 text-violet-500" />
+            {isZh ? '个性化洞察' : 'Personalization Insights'}
+          </h3>
+          <div className="grid sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <p className="font-medium text-gray-700 dark:text-gray-200">{isZh ? '兴趣标签' : 'Interests'}</p>
+              <p className="text-gray-500 mt-1">{getUserInterests().slice(0, 8).join(' · ') || (isZh ? '暂无' : 'None')}</p>
+            </div>
+            <div>
+              <p className="font-medium text-gray-700 dark:text-gray-200">{isZh ? '推荐主题' : 'Suggested topics'}</p>
+              <p className="text-gray-500 mt-1">{getSuggestedTopics().slice(0, 8).join(' · ') || (isZh ? '暂无' : 'None')}</p>
+            </div>
+            <div>
+              <p className="font-medium text-gray-700 dark:text-gray-200">{isZh ? '画像统计' : 'Profile stats'}</p>
+              <p className="text-gray-500 mt-1">{JSON.stringify(getPersonalizationStats()).slice(0, 140)}</p>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </div>
   );

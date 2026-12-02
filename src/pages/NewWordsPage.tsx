@@ -1,11 +1,25 @@
-﻿import React from 'react';
-import { Trash2, BookOpen, Calendar, Lightbulb, Star } from 'lucide-react';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import { useTranslation } from 'react-i18next';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import EmptyState from '../components/ui/EmptyState';
+import VocabularySkeleton from '../components/skeletons/VocabularySkeleton';
+import { BookOpen, Calendar, Lightbulb, Sparkles } from 'lucide-react';
 import Header from '../components/Header';
 import VocabularyList from '../components/VocabularyList';
 import { useApp } from '../context/useApp';
 
 const NewWordsPage: React.FC = () => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const { favorites, removeFromFavorites } = useApp();
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 200);
+    return () => clearTimeout(timer);
+  }, []);
 
   // 今日新增单词
   const todayCount = favorites.filter(f => {
@@ -21,7 +35,9 @@ const NewWordsPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Header title="生词词本" />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <PageContainer width="wide">
+        <PageHeader title={t('newWords.title', '生词词本')} subtitle={t('newWords.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
+
         {/* 统计卡片 */}
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 xl:gap-4 mb-5 sm:mb-6">
           <div className="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 xl:col-span-2">
@@ -54,20 +70,19 @@ const NewWordsPage: React.FC = () => {
         )}
 
         {/* 生词列表 */}
-        {favorites.length > 0 ? (
+        {loading ? (
+          <VocabularySkeleton />
+        ) : favorites.length > 0 ? (
           <VocabularyList favorites={favorites} onDelete={handleDeleteWord} />
         ) : (
-          <div className="flex flex-col items-center justify-center py-16">
-            <BookOpen className="w-12 h-12 mb-4 text-gray-300" />
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">生词本为空</h3>
-            <p className="text-gray-500 text-sm text-center">
-              在阅读英文文章时<br />
-              点击不认识的单词<br />
-              点击 <Star className="w-3.5 h-3.5 inline text-amber-500" /> 添加为生词
-            </p>
-          </div>
+          <EmptyState
+            icon={<BookOpen className="w-12 h-12" />}
+            title={t('newWords.emptyTitle', '生词本为空')}
+            description={t('newWords.emptyDesc', '阅读文章时点击不认识的单词，即可加入生词本')}
+            action={{ label: t('newWords.goRead', '去阅读'), onClick: () => navigate('/articles') }}
+          />
         )}
-      </div>
+      </PageContainer>
 
     </div>
   );

@@ -1,7 +1,8 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link, Copy, Check, Twitter, Facebook, Mail, MessageCircle, X } from 'lucide-react';
+import { Copy, Check, Twitter, Facebook, Mail, MessageCircle, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { sanitizeUrl } from '../../services/security/sanitize';
 
 interface ShareSheetProps {
   open: boolean;
@@ -11,15 +12,24 @@ interface ShareSheetProps {
   description?: string;
 }
 
-const generateQRCode = (data: string): string => {
+interface QRModule {
+  x: number;
+  y: number;
+  size: number;
+}
+
+/** Build QR placeholder modules as data, never as an HTML string. */
+const generateQRModules = (data: string): QRModule[] => {
   const size = 128;
   const moduleCount = 25;
   const cellSize = size / moduleCount;
 
-  let modules = '';
+  const modules: QRModule[] = [];
+  // Only a validated URL is hashed; untrusted markup cannot reach the DOM.
+  const safeData = sanitizeUrl(data) || '';
   let seed = 0;
-  for (let i = 0; i < data.length; i++) {
-    seed = ((seed << 5) - seed + data.charCodeAt(i)) | 0;
+  for (let i = 0; i < safeData.length; i++) {
+    seed = ((seed << 5) - seed + safeData.charCodeAt(i)) | 0;
   }
   const pseudoRandom = () => {
     seed = (seed * 16807 + 0) % 2147483647;
@@ -48,23 +58,33 @@ const generateQRCode = (data: string): string => {
       }
 
       if (filled) {
-        modules += `<rect x="${col * cellSize}" y="${row * cellSize}" width="${cellSize}" height="${cellSize}" fill="#000"/>`;
+        modules.push({ x: col * cellSize, y: row * cellSize, size: cellSize });
       }
     }
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><rect width="${size}" height="${size}" fill="#fff"/>${modules}</svg>`;
+  return modules;
 };
 
 const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, description }) => {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+  }, []);
+
+  const markCopied = useCallback(() => {
+    setCopied(true);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
+  }, []);
 
   const handleCopyLink = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      markCopied();
     } catch {
       const input = document.createElement('input');
       input.value = url;
@@ -72,10 +92,9 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
       input.select();
       document.execCommand('copy');
       document.body.removeChild(input);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      markCopied();
     }
-  }, [url]);
+  }, [url, markCopied]);
 
   const shareOnTwitter = useCallback(() => {
     const text = encodeURIComponent(`${title} ${url}`);
@@ -96,7 +115,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
     navigator.clipboard.writeText(url);
   }, [url]);
 
-  const qrCode = generateQRCode(url);
+  const qrModules = useMemo(() => generateQRModules(url), [url]);
 
   return (
     <AnimatePresence>
@@ -192,10 +211,26 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
             </button>
 
             <div className="mt-4 flex justify-center">
-              <div
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 128 128"
+                width={128}
+                height={128}
+                aria-label="Share link QR code"
                 className="p-2 bg-white rounded-lg"
-                dangerouslySetInnerHTML={{ __html: qrCode }}
-              />
+              >
+                <rect width={128} height={128} fill="#fff" />
+                {qrModules.map((module, index) => (
+                  <rect
+                    key={index}
+                    x={module.x}
+                    y={module.y}
+                    width={module.size}
+                    height={module.size}
+                    fill="#000"
+                  />
+                ))}
+              </svg>
             </div>
           </motion.div>
         </div>

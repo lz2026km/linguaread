@@ -1,13 +1,26 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
-import { dailyQuotes, DailyQuote } from '../data/dailyQuotes';
-import { Search, Quote } from 'lucide-react';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/skeletons/Skeleton';
+import { dailyQuotes } from '../data/dailyQuotes';
+import { Search, Quote, SearchX } from 'lucide-react';
 
 const CATEGORIES = ['All', 'Wisdom', 'Courage', 'Life', 'Motivation', 'Philosophy', 'Knowledge', 'Creativity', 'Change', 'Strength', 'Forgiveness', 'Actions', 'Perseverance', 'Success', 'Happiness'];
 
 const DailyQuotePage: React.FC = () => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIsLoading(false));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const filtered = useMemo(() => {
     return dailyQuotes.filter(q => {
@@ -22,19 +35,21 @@ const DailyQuotePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header />
-      <div className="pt-20 pb-8 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
-        <div className="flex items-center gap-3 mb-6">
-          <Quote className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">每日谚语</h1>
-          <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">{dailyQuotes.length} 条</span>
-        </div>
+      <PageContainer width="wide">
+        <PageHeader
+          title={t('dailyQuote.title', '每日谚语')}
+          subtitle={t('dailyQuote.subtitle', '发现值得回味的句子')}
+          icon={<Quote />}
+          count={t('dailyQuote.count', dailyQuotes.length + ' 条')}
+        />
 
         {/* 搜索框 */}
         <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-gray-400" />
           <input
             type="text"
-            placeholder="搜索谚语或作者..."
+            aria-label={t('dailyQuote.search', '搜索谚语或作者')}
+            placeholder={t('dailyQuote.searchPlaceholder', '搜索谚语或作者...')}
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -44,31 +59,35 @@ const DailyQuotePage: React.FC = () => {
         {/* 分类筛选 */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
           {CATEGORIES.map(cat => (
-            <button
+            <Button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors ${
-                selectedCategory === cat
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-indigo-100 dark:hover:bg-gray-600'
-              }`}
+              variant={selectedCategory === cat ? 'primary' : 'secondary'}
+              size="xs"
+              className="!rounded-full !h-auto !py-1 !px-3 whitespace-nowrap"
             >
-              {cat === 'All' ? '全部' : cat}
-            </button>
+              {cat === 'All' ? t('common.all', '全部') : cat}
+            </Button>
           ))}
         </div>
 
         {/* 结果统计 */}
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-          {filtered.length === dailyQuotes.length ? '全部谚语' : `找到 ${filtered.length} 条`}
+          {filtered.length === dailyQuotes.length ? t('dailyQuote.allQuotes', '全部谚语') : t('dailyQuote.found', '找到 ' + filtered.length + ' 条')}
         </p>
 
         {/* 谚语列表 */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
-          {filtered.map((quote) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy={isLoading}>
+          {isLoading
+            ? Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+                  <div className="flex gap-3"><Skeleton className="w-10 h-10 rounded-full flex-shrink-0" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/2" /></div></div>
+                </div>
+              ))
+            : filtered.map((quote) => (
             <div
               key={quote.id}
-              className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700"
+              className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 transition-colors hover:border-indigo-300 dark:hover:border-indigo-600"
             >
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center flex-shrink-0">
@@ -95,15 +114,13 @@ const DailyQuotePage: React.FC = () => {
                 </div>
               </div>
             </div>
-          ))}
+            ))}
         </div>
 
-        {filtered.length === 0 && (
-          <div className="text-center py-12 text-gray-400 dark:text-gray-500">
-            <p>未找到匹配的谚语</p>
-          </div>
+        {!isLoading && filtered.length === 0 && (
+          <EmptyState icon={<SearchX />} title={t('dailyQuote.noResults', '未找到匹配的谚语')} description={t('dailyQuote.noResultsHint', '试试其他关键词或分类')} />
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 };

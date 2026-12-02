@@ -1,7 +1,11 @@
+import Button from '../../components/ui/Button';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { Plug } from 'lucide-react';
 import Header from '../../components/Header';
+import PageContainer from '../../components/ui/PageContainer';
+import PageHeader from '../../components/ui/PageHeader';
 
 interface ConnectedApp {
   id: string;
@@ -86,9 +90,14 @@ export default function ConnectedAppsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
-      <Header showBack title="连接应用" />
+      <Header showBack title={t('settings.appsPageTitle', '连接应用')} />
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+      <PageContainer width="default" className="space-y-4">
+        <PageHeader
+          title={t('settings.apps.title', 'Connected Apps')}
+          subtitle={t('settings.apps.subtitle', '共 {{count}} 个已连接应用', { count: connectedCount })}
+          icon={<Plug className="w-5 h-5" />}
+        />
         {apps.map(app => (
           <motion.div
             key={app.id}
@@ -128,7 +137,7 @@ export default function ConnectedAppsPage() {
                 )}
 
                 <div className="flex gap-2">
-                  <button
+                  <Button
                     onClick={() => toggleConnection(app.id)}
                     className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                       app.connected
@@ -140,12 +149,12 @@ export default function ConnectedAppsPage() {
                       ? t('settings.connectedApps.disconnect', 'Disconnect')
                       : t('settings.connectedApps.connect', 'Connect')
                     }
-                  </button>
+                  </Button>
 
                   {app.connected && (
-                    <button className="px-4 py-1.5 bg-gray-50 dark:bg-gray-800/50 text-gray-800 dark:text-white rounded-lg text-xs hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <Button className="px-4 py-1.5 bg-gray-50 dark:bg-gray-800/50 text-gray-800 dark:text-white rounded-lg text-xs hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                       {t('settings.connectedApps.sync', 'Sync Now')}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -154,12 +163,12 @@ export default function ConnectedAppsPage() {
         ))}
 
         {/* Info */}
-        <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+        <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700">
           <p className="text-xs text-gray-500 dark:text-gray-400">
             {t('settings.connectedApps.info', 'Connected apps can only access the permissions you explicitly grant. You can disconnect any app at any time.')}
           </p>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 }

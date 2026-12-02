@@ -1,7 +1,11 @@
+import Button from '../../components/ui/Button';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { Bell } from 'lucide-react';
 import Header from '../../components/Header';
+import PageContainer from '../../components/ui/PageContainer';
+import PageHeader from '../../components/ui/PageHeader';
 
 interface NotificationSetting {
   id: string;
@@ -33,9 +37,14 @@ export default function NotificationSettingsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
-      <Header showBack title="通知设置" />
+      <Header showBack title={t('settings.notificationsPageTitle', '通知设置')} />
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
+      <PageContainer width="default" className="space-y-6">
+        <PageHeader
+          title={t('settings.notifications.title', 'Notification Settings')}
+          subtitle={t('settings.notifications.subtitle', '按需开启提醒，专注你的学习节奏')}
+          icon={<Bell className="w-5 h-5" />}
+        />
         {/* Notification Settings */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
           {settings.map(setting => (
@@ -44,9 +53,12 @@ export default function NotificationSettingsPage() {
                 <p className="font-medium text-gray-800 dark:text-white text-sm">{setting.label}</p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">{setting.description}</p>
               </div>
-              <button
+              <Button
                 onClick={() => toggleSetting(setting.id)}
-                className={`w-12 h-6 rounded-full transition-colors flex-shrink-0 ${
+                role="switch"
+                aria-checked={setting.enabled}
+                aria-label={setting.label}
+                className={`w-12 h-6 !px-0 rounded-full transition-colors flex-shrink-0 ${
                   setting.enabled ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'
                 }`}
               >
@@ -54,7 +66,7 @@ export default function NotificationSettingsPage() {
                   animate={{ x: setting.enabled ? 24 : 2 }}
                   className="w-5 h-5 bg-white rounded-full"
                 />
-              </button>
+              </Button>
             </div>
           ))}
         </div>
@@ -66,15 +78,18 @@ export default function NotificationSettingsPage() {
               <p className="font-medium text-gray-800 dark:text-white">{t('settings.notifications.quietHours', 'Quiet Hours')}</p>
               <p className="text-xs text-gray-500 dark:text-gray-400">{t('settings.notifications.quietHoursDesc', 'Pause notifications during specific hours')}</p>
             </div>
-            <button
+            <Button
               onClick={() => setQuietHoursEnabled(!quietHoursEnabled)}
-              className={`w-12 h-6 rounded-full transition-colors ${quietHoursEnabled ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'}`}
+              role="switch"
+              aria-checked={quietHoursEnabled}
+              aria-label={t('settings.notifications.quietHours', 'Quiet Hours')}
+              className={`w-12 h-6 !px-0 rounded-full transition-colors ${quietHoursEnabled ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'}`}
             >
               <motion.div
                 animate={{ x: quietHoursEnabled ? 24 : 2 }}
                 className="w-5 h-5 bg-white rounded-full"
               />
-            </button>
+            </Button>
           </div>
 
           {quietHoursEnabled && (
@@ -106,10 +121,10 @@ export default function NotificationSettingsPage() {
         </div>
 
         {/* Save */}
-        <button className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-500 transition-colors">
+        <Button size="lg" fullWidth className="rounded-xl">
           {t('settings.notifications.save', 'Save Changes')}
-        </button>
-      </div>
+        </Button>
+      </PageContainer>
     </div>
   );
 }

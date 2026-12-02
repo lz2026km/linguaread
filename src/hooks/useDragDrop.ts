@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, type DragEventHandler } from 'react';
 
 interface DragDropState {
   isDragActive: boolean;
@@ -75,7 +75,8 @@ export function useDragDrop(options: UseDragDropOptions = {}) {
 
   const processFiles = useCallback(
     (fileList: FileList) => {
-      const files = Array.from(fileList);
+      const allFiles = Array.from(fileList);
+      const files = multiple ? allFiles : allFiles.slice(0, 1);
       const validFiles: File[] = [];
       const errors: string[] = [];
 
@@ -103,7 +104,7 @@ export function useDragDrop(options: UseDragDropOptions = {}) {
         onDrop?.(validFiles);
       }
     },
-    [accept, maxFiles, maxSize, onDrop, onError]
+    [accept, maxFiles, maxSize, multiple, onDrop, onError]
   );
 
   const handleDragEnter = useCallback(
@@ -191,10 +192,10 @@ export function useDragDrop(options: UseDragDropOptions = {}) {
     reset,
     processFiles,
     getRootProps: () => ({
-      onDragEnter: handleDragEnter as any,
-      onDragLeave: handleDragLeave as any,
-      onDragOver: handleDragOver as any,
-      onDrop: handleDrop as any,
+      onDragEnter: handleDragEnter as unknown as DragEventHandler<HTMLElement>,
+      onDragLeave: handleDragLeave as unknown as DragEventHandler<HTMLElement>,
+      onDragOver: handleDragOver as unknown as DragEventHandler<HTMLElement>,
+      onDrop: handleDrop as unknown as DragEventHandler<HTMLElement>,
     }),
   };
 }

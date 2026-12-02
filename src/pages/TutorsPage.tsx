@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import Button from '../components/ui/Button';
+import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +7,9 @@ import { BadgeCheck, Star, Search, X } from 'lucide-react';
 import { mockTutors, filterTutors } from '../data/tutors/mockTutors';
 import type { TutorProfile } from '../data/tutors/mockTutors';
 import Header from '../components/Header';
+import PageHeader from '../components/ui/PageHeader';
+import EmptyState from '../components/ui/EmptyState';
+import TutorSkeleton from '../components/skeletons/TutorSkeleton';
 
 type SortOption = 'rating' | 'price' | 'experience' | 'students';
 
@@ -17,6 +21,12 @@ export default function TutorsPage() {
   const [sortBy, setSortBy] = useState<SortOption>('rating');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTutor, setSelectedTutor] = useState<TutorProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 250);
+    return () => clearTimeout(timer);
+  }, []);
 
   const allSpecializations = useMemo(() => {
     const specs = new Set<string>();
@@ -56,20 +66,19 @@ export default function TutorsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
-      <Header title="导师列表" />
+      <Header title={t('tutors.pageTitle', '导师列表')} />
       {/* Header */}
       <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 pt-20">
-        <div className="max-w-6xl mx-auto px-4 py-4">
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-500 bg-clip-text text-transparent">
-            {t('tutors.title', 'Browse Tutors')}
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-            {t('tutors.subtitle', 'Find the perfect tutor for your learning journey')}
-          </p>
+        <div className="max-w-5xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto px-4 lg:px-6 xl:px-8 py-4">
+          <PageHeader
+            title={t('tutors.title', 'Browse Tutors')}
+            subtitle={t('tutors.subtitle', 'Find the perfect tutor for your learning journey')}
+            icon={<BadgeCheck className="w-5 h-5" />}
+          />
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 pt-6 pb-24">
+      <div className="max-w-5xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto px-4 lg:px-6 xl:px-8 pt-6 pb-24">
         {/* Filters */}
         <div className="mb-6 space-y-4">
           <div className="flex flex-col md:flex-row gap-4">
@@ -93,7 +102,7 @@ export default function TutorsPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <button
+            <Button
               onClick={() => setSelectedSpecialization('all')}
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 selectedSpecialization === 'all'
@@ -102,9 +111,9 @@ export default function TutorsPage() {
               }`}
             >
               {t('tutors.all', 'All')}
-            </button>
+            </Button>
             {allSpecializations.slice(0, 10).map(spec => (
-              <button
+              <Button
                 key={spec}
                 onClick={() => setSelectedSpecialization(spec)}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
@@ -114,7 +123,7 @@ export default function TutorsPage() {
                 }`}
               >
                 {spec}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -155,13 +164,16 @@ export default function TutorsPage() {
         </p>
 
         {/* Tutor Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 xl:gap-6">
           {filteredTutors.map((tutor) => (
             <motion.div
               key={tutor.id}
               whileHover={{ y: -4 }}
               onClick={() => setSelectedTutor(tutor)}
-              className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 cursor-pointer hover:border-indigo-500/50 transition-all"
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedTutor(tutor); } }}
+              className="p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 cursor-pointer hover:border-indigo-500/50 hover:shadow-md transition-all"
             >
               <div className="flex items-start gap-3">
                 <div className="relative">
@@ -221,11 +233,13 @@ export default function TutorsPage() {
           ))}
         </div>
 
-        {filteredTutors.length === 0 && (
-          <div className="text-center py-12 text-gray-500">
-            <Search className="w-10 h-10 mx-auto mb-4 text-gray-400" />
-            <p>{t('tutors.noResults', 'No tutors match your filters')}</p>
-          </div>
+        {loading ? <TutorSkeleton /> : filteredTutors.length === 0 && (
+          <EmptyState
+            icon={<Search className="w-12 h-12" />}
+            title={t('tutors.noResults', 'No tutors match your filters')}
+            description={t('tutors.noResultsDesc', 'Adjust your filters to see more tutors')}
+            action={{ label: t('tutors.reset', 'Reset filters'), onClick: () => { setSearchQuery(''); setSelectedSpecialization('all'); setMaxPrice(50); setMinRating(0); } }}
+          />
         )}
       </div>
 
@@ -260,12 +274,12 @@ export default function TutorsPage() {
                     <span className="text-gray-500">({selectedTutor.reviewCount} reviews)</span>
                   </div>
                 </div>
-                <button
+                <Button
                   onClick={() => setSelectedTutor(null)}
                   className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
                 >
                   <X className="w-5 h-5" />
-                </button>
+                </Button>
               </div>
 
               <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{selectedTutor.bio}</p>

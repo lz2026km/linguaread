@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Moon, Sun, Settings, Download, Home, BookOpen, GraduationCap, Brain, Bookmark, Clock, ArrowRight, Hash, Sparkles, X, ChevronDown } from 'lucide-react';
+import { Search, Moon, Sun, Settings, Download, Home, BookOpen, GraduationCap, Brain, Bookmark, Clock, ArrowRight, Hash, Sparkles } from 'lucide-react';
 import { Command } from 'cmdk';
 import { useApp } from '../context/useApp';
 import { search, addRecentSearch, getRecentSearches, clearRecentSearches } from '../services/search';
@@ -69,11 +69,6 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const isZh = i18n?.language?.startsWith('zh') ?? true;
-
-  const trendingSearches = useMemo(() => isZh
-    ? ['现在完成时', '英语语法', '每日一句', '高考词汇']
-    : ['Present Perfect', 'English Grammar', 'Word of the Day', 'Vocabulary']
-  , [isZh]);
 
   useEffect(() => {
     if (open) {
@@ -162,31 +157,21 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
             animate="visible"
             exit="exit"
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className={`relative z-50 w-full max-w-xl mx-4 rounded-2xl shadow-2xl overflow-hidden border ${
-              darkMode
-                ? 'bg-gray-800 border-gray-700 shadow-black/50'
-                : 'bg-white border-gray-200 shadow-gray-300/30'
-            }`}
+            className="relative z-50 w-full max-w-xl mx-4 rounded-card surface shadow-e3 overflow-hidden border border-default"
           >
             <Command loop shouldFilter={false}>
-              <div className={`flex items-center gap-3 px-4 border-b ${
-                darkMode ? 'border-gray-700' : 'border-gray-200'
-              }`}>
-                <Search className={`w-5 h-5 shrink-0 ${darkMode ? 'text-gray-400' : 'text-gray-400'}`} />
+              <div className="flex items-center gap-3 px-4 border-b border-default">
+                <Search className="w-5 h-5 shrink-0 text-muted" />
                 <Command.Input
                   ref={inputRef}
                   value={query}
                   onValueChange={setQuery}
                   placeholder={t('commandPalette.placeholder')}
-                  className={`flex-1 h-12 bg-transparent text-sm outline-none placeholder-gray-400 ${
-                    darkMode ? 'text-white' : 'text-gray-800'
-                  }`}
+                  className="flex-1 h-12 bg-transparent text-sm outline-none text-text-primary placeholder:text-muted"
                 />
                 <button
                   onClick={onClose}
-                  className={`shrink-0 p-1 rounded-md text-xs ${
-                    darkMode ? 'text-gray-400 hover:bg-gray-700' : 'text-gray-400 hover:bg-gray-100'
-                  }`}
+                  className="shrink-0 p-1 rounded-control text-xs text-muted hover:bg-surface-raised"
                 >
                   <kbd className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-600 font-mono text-[10px]">ESC</kbd>
                 </button>

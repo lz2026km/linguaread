@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useId, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   BookMarked,
@@ -7,8 +7,6 @@ import {
   Share2,
   Heart,
   Eye,
-  Trash2,
-  Edit3,
   X,
   ExternalLink,
 } from 'lucide-react';
@@ -84,6 +82,16 @@ export default function ReadingListsWidget() {
   const [selectedList, setSelectedList] = useState<ReadingList | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'discover' | 'my'>('discover');
+  const [newListName, setNewListName] = useState('');
+  const [newListDescription, setNewListDescription] = useState('');
+  const [newListPublic, setNewListPublic] = useState(true);
+  const [shareFeedback, setShareFeedback] = useState('');
+  const shareTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const publicCheckboxId = useId();
+
+  useEffect(() => () => {
+    if (shareTimerRef.current) clearTimeout(shareTimerRef.current);
+  }, []);
 
   const filteredLists = lists.filter((list) => {
     const matchesSearch = list.name.toLowerCase().includes(searchQuery.toLowerCase());
@@ -101,9 +109,41 @@ export default function ReadingListsWidget() {
     );
   }, []);
 
-  const handleShare = useCallback((_listId: string) => {
-    // no-op: sharing handled by parent integration
+  const flashShareFeedback = useCallback((message: string) => {
+    setShareFeedback(message);
+    if (shareTimerRef.current) clearTimeout(shareTimerRef.current);
+    shareTimerRef.current = setTimeout(() => setShareFeedback(''), 2000);
   }, []);
+
+  const handleShare = useCallback((listId: string) => {
+    const shareUrl = `${window.location.origin}/reading-lists/${listId}`;
+    navigator.clipboard?.writeText(shareUrl)
+      .then(() => flashShareFeedback('链接已复制'))
+      .catch(() => flashShareFeedback('复制失败，请手动复制链接'));
+  }, [flashShareFeedback]);
+
+  const handleCreateList = useCallback(() => {
+    const name = newListName.trim();
+    if (!name) return;
+    const list: ReadingList = {
+      id: `l_${Date.now()}`,
+      name,
+      description: newListDescription.trim(),
+      articleCount: 0,
+      author: 'Me',
+      followers: 0,
+      isPublic: newListPublic,
+      isFollowed: false,
+      createdAt: new Date().toISOString().slice(0, 10),
+      articles: [],
+    };
+    setLists((prev) => [list, ...prev]);
+    setActiveTab('my');
+    setShowCreateModal(false);
+    setNewListName('');
+    setNewListDescription('');
+    setNewListPublic(true);
+  }, [newListName, newListDescription, newListPublic]);
 
   return (
     <div className="space-y-4">
@@ -121,6 +161,10 @@ export default function ReadingListsWidget() {
           New List
         </button>
       </div>
+
+      {shareFeedback && (
+        <p role="status" className="text-xs text-indigo-600 dark:text-indigo-400">{shareFeedback}</p>
+      )}
 
       {/* Tabs */}
       <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 rounded-xl p-1">
@@ -237,6 +281,69 @@ export default function ReadingListsWidget() {
         ))}
       </div>
 
+      {/* List Detail Modal */}
+      <AnimatePresence>
+        {selectedList && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          >
+            <div
+              className="absolute inset-0 bg-black/50"
+              onClick={() => setSelectedList(null)}
+            />
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              role="dialog"
+              aria-modal="true"
+              className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{selectedList.name}</h3>
+                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{selectedList.description}</p>
+                </div>
+                <button
+                  onClick={() => setSelectedList(null)}
+                  aria-label="关闭"
+                  className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <p className="mt-3 text-xs text-gray-400">
+                {selectedList.articleCount} articles · {selectedList.followers} followers
+              </p>
+              {selectedList.articles.length > 0 && (
+                <ul className="mt-4 space-y-2 border-t border-gray-100 dark:border-gray-700 pt-3">
+                  {selectedList.articles.map((article) => (
+                    <li key={article.id} className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
+                      <ExternalLink className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{article.title}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {selectedList.author === 'Me' && (
+                <button
+                  onClick={() => {
+                    setLists((prev) => prev.filter((l) => l.id !== selectedList.id));
+                    setSelectedList(null);
+                  }}
+                  className="mt-5 w-full px-4 py-2 text-sm font-medium text-red-600 bg-red-50 dark:bg-red-900/20 rounded-xl"
+                >
+                  删除书单
+                </button>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Create Modal */}
       <AnimatePresence>
         {showCreateModal && (
@@ -274,6 +381,8 @@ export default function ReadingListsWidget() {
                   </label>
                   <input
                     type="text"
+                    value={newListName}
+                    onChange={(e) => setNewListName(e.target.value)}
                     placeholder="Enter list name..."
                     className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                   />
@@ -283,14 +392,22 @@ export default function ReadingListsWidget() {
                     Description
                   </label>
                   <textarea
+                    value={newListDescription}
+                    onChange={(e) => setNewListDescription(e.target.value)}
                     placeholder="Describe your list..."
                     rows={3}
                     className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none"
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <input type="checkbox" id="public" className="rounded" />
-                  <label htmlFor="public" className="text-sm text-gray-600 dark:text-gray-300">
+                  <input
+                    type="checkbox"
+                    id={publicCheckboxId}
+                    checked={newListPublic}
+                    onChange={(e) => setNewListPublic(e.target.checked)}
+                    className="rounded"
+                  />
+                  <label htmlFor={publicCheckboxId} className="text-sm text-gray-600 dark:text-gray-300">
                     Make this list public
                   </label>
                 </div>
@@ -302,8 +419,9 @@ export default function ReadingListsWidget() {
                     Cancel
                   </button>
                   <button
-                    onClick={() => setShowCreateModal(false)}
-                    className="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded-xl transition-colors"
+                    onClick={handleCreateList}
+                    disabled={!newListName.trim()}
+                    className="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 rounded-xl transition-colors"
                   >
                     Create
                   </button>

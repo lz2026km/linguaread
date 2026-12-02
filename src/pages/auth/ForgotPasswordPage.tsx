@@ -1,7 +1,10 @@
+import Button from '../../components/ui/Button';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import { KeyRound } from 'lucide-react';
+import PageHeader from '../../components/ui/PageHeader';
 import { AuthLayout } from '../../components/auth/AuthLayout';
 import { authService } from '../../services/auth/authService';
 
@@ -40,15 +43,15 @@ export function ForgotPasswordPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
           {!isSent ? (
             <>
-              <h1 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-2">
-                {t('auth.forgot.title', 'Reset Password')}
-              </h1>
-              <p className="text-center text-gray-500 dark:text-gray-400 mb-8">
-                {t('auth.forgot.subtitle', "Enter your email and we'll send you a reset link")}
-              </p>
+              <PageHeader
+                title={t('auth.forgot.title', 'Reset Password')}
+                subtitle={t('auth.forgot.subtitle', "Enter your email and we'll send you a reset link")}
+                icon={<KeyRound className="w-5 h-5" />}
+                className="justify-center text-center !mb-6"
+              />
 
               {error && (
-                <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 rounded-lg">
+                <div role="alert" aria-live="polite" className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 rounded-xl">
                   <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
                 </div>
               )}
@@ -66,7 +69,7 @@ export function ForgotPasswordPage() {
                     placeholder="you@example.com"
                   />
                 </div>
-                <button
+                <Button
                   type="submit"
                   disabled={isLoading}
                   className="w-full py-3 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 font-medium"
@@ -74,7 +77,7 @@ export function ForgotPasswordPage() {
                   {isLoading
                     ? t('auth.forgot.sending', 'Sending...')
                     : t('auth.forgot.send', 'Send Reset Link')}
-                </button>
+                </Button>
               </form>
             </>
           ) : (
@@ -94,7 +97,7 @@ export function ForgotPasswordPage() {
               <p className="text-gray-500 dark:text-gray-400 mb-6">
                 {t('auth.forgot.sent.message', 'Check your inbox for the password reset link.')}
               </p>
-              <button
+              <Button
                 onClick={() => {
                   setIsSent(false);
                   setEmail('');
@@ -102,7 +105,7 @@ export function ForgotPasswordPage() {
                 className="text-indigo-600 hover:underline"
               >
                 {t('auth.forgot.sent.tryAgain', 'Try a different email')}
-              </button>
+              </Button>
             </motion.div>
           )}
 

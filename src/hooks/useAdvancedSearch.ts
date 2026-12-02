@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { searchMultilingual, type MultilingualResult } from '../services/search/advanced/multilingualSearch';
 import { getSearchSuggestions, type SuggestionItem } from '../services/search/advanced/searchSuggestions';
-import { addToHistory, type SearchHistoryEntry } from '../services/search/advanced/searchHistory';
+import { addToHistory } from '../services/search/advanced/searchHistory';
 
 interface UseAdvancedSearchOptions {
   debounceMs?: number;

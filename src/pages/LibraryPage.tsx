@@ -1,10 +1,12 @@
+import Button from '../components/ui/Button';
 import { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { LayoutGrid, List, BookOpen, Star } from 'lucide-react';
 import { collections } from '../data/collections/collections';
-import type { Collection } from '../data/collections/collections';
 import Header from '../components/Header';
+import PageHeader from '../components/ui/PageHeader';
+import EmptyState from '../components/ui/EmptyState';
 
 type ViewMode = 'grid' | 'list';
 type SortOption = 'newest' | 'popular' | 'difficulty';
@@ -54,35 +56,37 @@ export default function LibraryPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
-      <Header title="资源库" />
+      <Header title={t('library.pageTitle', '资源库')} />
       {/* Header */}
       <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 pt-20">
         <div className="max-w-6xl 2xl:max-w-[1600px] mx-auto px-4 lg:px-6 xl:px-8 py-4">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-500 bg-clip-text text-transparent">
-                {t('library.title', 'Library')}
-              </h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                {t('library.subtitle', 'Curated collections for your learning journey')}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setViewMode('grid')}
-                className={`p-2 rounded-lg ${viewMode === 'grid' ? 'bg-indigo-600 text-white' : 'bg-gray-50 dark:bg-gray-800/50 text-gray-500 dark:text-gray-400'}`}
-              >
-                <LayoutGrid className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => setViewMode('list')}
-                className={`p-2 rounded-lg ${viewMode === 'list' ? 'bg-indigo-600 text-white' : 'bg-gray-50 dark:bg-gray-800/50 text-gray-500 dark:text-gray-400'}`}
-              >
-                <List className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
+          <PageHeader
+            title={t('library.title', 'Library')}
+            subtitle={t('library.subtitle', 'Curated collections for your learning journey')}
+            icon={<BookOpen className="w-5 h-5" />}
+            actions={
+              <>
+                <Button
+                  onClick={() => setViewMode('grid')}
+                  aria-label={t('library.gridView', '网格视图')}
+                  aria-pressed={viewMode === 'grid'}
+                  variant={viewMode === 'grid' ? 'primary' : 'ghost'}
+                  size="sm"
+                  className="!px-2"
+                  icon={<LayoutGrid className="w-4 h-4" />}
+                />
+                <Button
+                  onClick={() => setViewMode('list')}
+                  aria-label={t('library.listView', '列表视图')}
+                  aria-pressed={viewMode === 'list'}
+                  variant={viewMode === 'list' ? 'primary' : 'ghost'}
+                  size="sm"
+                  className="!px-2"
+                  icon={<List className="w-4 h-4" />}
+                />
+              </>
+            }
+          />
 
           {/* Search & Filters */}
           <div className="flex flex-col md:flex-row gap-3">
@@ -110,7 +114,7 @@ export default function LibraryPage() {
         {/* Category Tabs */}
         <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
           {categories.map(cat => (
-            <button
+            <Button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
               className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
@@ -120,14 +124,14 @@ export default function LibraryPage() {
               }`}
             >
               {cat === 'all' ? t('library.all', 'All') : cat}
-            </button>
+            </Button>
           ))}
         </div>
 
         {/* Difficulty Filter */}
         <div className="flex gap-2 mb-6">
           {['all', 'beginner', 'intermediate', 'advanced'].map(diff => (
-            <button
+            <Button
               key={diff}
               onClick={() => setSelectedDifficulty(diff)}
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
@@ -137,7 +141,7 @@ export default function LibraryPage() {
               }`}
             >
               {diff === 'all' ? t('library.allDifficulties', 'All Levels') : t(`difficulty.${diff}`, diff)}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -198,31 +202,32 @@ export default function LibraryPage() {
                     className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700"
                   >
                     <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">{col.description}</p>
-                    <button className="w-full py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-500 transition-colors">
+                    <Button className="w-full py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-500 transition-colors">
                       {t('library.startCollection', 'Start Collection')}
-                    </button>
+                    </Button>
                   </motion.div>
                 )}
 
-                <button
+                <Button
                   onClick={() => setExpandedCollection(expandedCollection === col.id ? null : col.id)}
                   className="mt-2 text-xs text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
                 >
                   {expandedCollection === col.id ? t('library.showLess', 'Show less') : t('library.showMore', 'Show more')}
-                </button>
+                </Button>
               </div>
             </motion.div>
           ))}
         </div>
 
         {filteredCollections.length === 0 && (
-          <div className="text-center py-12 text-gray-500">
-            <BookOpen className="w-10 h-10 mx-auto mb-4 text-gray-400" />
-            <p>{t('library.noResults', 'No collections found')}</p>
-          </div>
+          <EmptyState
+            icon={<BookOpen className="w-12 h-12" />}
+            title={t('library.noResults', 'No collections found')}
+            description={t('library.noResultsDesc', 'Try a different keyword or filter')}
+            action={{ label: t('library.reset', 'Reset filters'), onClick: () => { setSearchQuery(''); setSelectedCategory('all'); setSelectedDifficulty('all'); } }}
+          />
         )}
       </div>
-
     </div>
   );
 }

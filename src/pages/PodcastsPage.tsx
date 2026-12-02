@@ -2,6 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Headphones, Play, Pause, Clock, X, HardDrive, CheckCircle2 } from 'lucide-react';
 import Header from '../components/Header';
 import { getAudio, cacheAudio, getCacheSize } from '../services/audio/audioCache';
+import {
+  trackListening,
+  getListeningStreak,
+  getMostListenedCategories,
+  getListeningHistory,
+} from '../services/audio/audioAnalytics';
+import { allPodcastShows } from '../data/podcasts/index';
+import type { PodcastShow } from '../data/podcasts/podcast-shows';
 
 const CATEGORIES = ['全部', '新闻', '故事', '访谈', '文化', '科技', '商业'] as const;
 const LEVELS = ['全部', '初级', '中级', '高级'] as const;
@@ -56,9 +64,43 @@ const formatTime = (totalSeconds: number): string => {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 };
 
+const SHOW_COVERS: Record<string, string> = {
+  News: '📰',
+  Education: '🎓',
+  Science: '🔬',
+  Business: '💼',
+  Entertainment: '🎭',
+  'Language Learning': '🗣️',
+};
+
+const difficultyToLevel = (difficulty: string): Level => {
+  if (difficulty === 'beginner') return '初级';
+  if (difficulty === 'advanced') return '高级';
+  return '中级';
+};
+
+const showToEpisode = (show: PodcastShow): PodcastEpisode => ({
+  id: show.id,
+  cover: SHOW_COVERS[show.category] ?? '🎙️',
+  title: show.title,
+  titleZh: show.titleZh,
+  host: show.host,
+  duration: `${Math.max(1, Math.round(show.averageDuration))}:00`,
+  level: difficultyToLevel(show.difficulty),
+  category: (CATEGORIES.includes(show.categoryZh as Category)
+    ? show.categoryZh
+    : show.category === 'Language Learning' || show.category === 'Education'
+      ? '文化'
+      : '新闻') as Category,
+});
+
 const PodcastsPage: React.FC = () => {
   const [category, setCategory] = useState<CategoryFilter>('全部');
   const [level, setLevel] = useState<LevelFilter>('全部');
+  const [episodes, setEpisodes] = useState<PodcastEpisode[]>(EPISODES);
+  const [listeningStreak, setListeningStreak] = useState(0);
+  const [topCategories, setTopCategories] = useState<Array<{ category: string; count: number }>>([]);
+  const [historyCount, setHistoryCount] = useState(0);
   const [activeEpisode, setActiveEpisode] = useState<PodcastEpisode | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -92,6 +134,23 @@ const PodcastsPage: React.FC = () => {
     };
   }, []);
 
+  // 合并数据层播客节目库（podcast-shows / allPodcastShows）
+  useEffect(() => {
+    const shows: PodcastShow[] = allPodcastShows;
+    const showEpisodes = shows.map(showToEpisode);
+    setEpisodes([...EPISODES, ...showEpisodes]);
+  }, []);
+
+  const refreshListeningAnalytics = () => {
+    setListeningStreak(getListeningStreak());
+    setTopCategories(getMostListenedCategories().slice(0, 3));
+    setHistoryCount(getListeningHistory(30).length);
+  };
+
+  useEffect(() => {
+    refreshListeningAnalytics();
+  }, []);
+
   // 播放时缓存节目音频元数据
   const cacheEpisodeAudio = async (episode: PodcastEpisode) => {
     try {
@@ -123,12 +182,12 @@ const PodcastsPage: React.FC = () => {
 
   const filtered = useMemo(
     () =>
-      EPISODES.filter(
+      episodes.filter(
         (ep) =>
           (category === '全部' || ep.category === category) &&
           (level === '全部' || ep.level === level)
       ),
-    [category, level]
+    [category, level, episodes]
   );
 
   useEffect(() => {
@@ -152,6 +211,8 @@ const PodcastsPage: React.FC = () => {
     setActiveEpisode(episode);
     setProgress(0);
     setIsPlaying(true);
+    trackListening(episode.titleZh, episode.category);
+    refreshListeningAnalytics();
     void cacheEpisodeAudio(episode);
   };
 
@@ -172,7 +233,25 @@ const PodcastsPage: React.FC = () => {
         <div className="flex items-center gap-3 mb-6">
           <Headphones className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
           <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">英语播客</h1>
-          <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">{EPISODES.length} 期节目</span>
+          <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">{episodes.length} 期节目</span>
+        </div>
+
+        {/* 收听统计（audioAnalytics） */}
+        <div className="mb-5 grid grid-cols-3 gap-3">
+          <div className="rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-3 text-center">
+            <p className="text-lg font-bold text-indigo-600">{listeningStreak}</p>
+            <p className="text-[10px] text-gray-500">连续收听天数</p>
+          </div>
+          <div className="rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-3 text-center">
+            <p className="text-lg font-bold text-indigo-600">{historyCount}</p>
+            <p className="text-[10px] text-gray-500">近 30 天收听</p>
+          </div>
+          <div className="rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-3 text-center">
+            <p className="text-sm font-bold text-indigo-600 truncate">
+              {topCategories.map(c => c.category).join(' / ') || '暂无'}
+            </p>
+            <p className="text-[10px] text-gray-500">常听分类</p>
+          </div>
         </div>
 
         {/* 分类筛选 */}

@@ -1,14 +1,17 @@
+import Button from '../../components/ui/Button';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import { UserRound } from 'lucide-react';
 import Header from '../../components/Header';
-import { useAuth } from '../../context/useAuth';
+import PageContainer from '../../components/ui/PageContainer';
+import PageHeader from '../../components/ui/PageHeader';
 import { authService } from '../../services/auth/authService';
 import BackButton from '../../components/ui/BackButton';
 
 export function AccountSettingsPage() {
   const { t } = useTranslation();
-  const { user, updateProfile } = useAuth();
+
   const [activeTab, setActiveTab] = useState<'email' | 'password' | '2fa' | 'danger'>('email');
   const [currentEmail, setCurrentEmail] = useState('');
   const [newEmail, setNewEmail] = useState('');
@@ -61,19 +64,20 @@ export function AccountSettingsPage() {
   ];
 
   return (
-    <div className="max-w-2xl mx-auto p-6 pt-20">
-      <Header showBack title="账户设置" />
-      <div className="mb-2">
-        <BackButton fallback="/settings" />
-      </div>
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">
-          {t('settings.title', 'Account Settings')}
-        </h1>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <Header showBack title={t('settings.accountPageTitle', '账户设置')} />
+      <PageContainer width="default">
+        <PageHeader
+          title={t('settings.title', 'Account Settings')}
+          subtitle={t('settings.accountSubtitle', '管理邮箱、密码与安全设置')}
+          icon={<UserRound className="w-5 h-5" />}
+          actions={<BackButton fallback="/settings" />}
+        />
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
 
         <div className="flex gap-2 mb-6 overflow-x-auto">
           {tabs.map((tab) => (
-            <button
+            <Button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2 rounded-lg text-sm whitespace-nowrap ${
@@ -83,12 +87,12 @@ export function AccountSettingsPage() {
               }`}
             >
               {tab.label}
-            </button>
+            </Button>
           ))}
         </div>
 
         {message.text && (
-          <div className={`p-3 rounded-lg mb-4 ${
+          <div role="status" aria-live="polite" className={`p-3 rounded-lg mb-4 ${
             message.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
           }`}>
             {message.text}
@@ -109,10 +113,10 @@ export function AccountSettingsPage() {
                 <input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)}
                   className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
               </div>
-              <button onClick={handleChangeEmail} disabled={isLoading}
+              <Button onClick={handleChangeEmail} disabled={isLoading}
                 className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50">
                 {isLoading ? t('common.saving', 'Saving...') : t('common.save', 'Save')}
-              </button>
+              </Button>
             </div>
           )}
 
@@ -134,10 +138,10 @@ export function AccountSettingsPage() {
                 <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
                   className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
               </div>
-              <button onClick={handleChangePassword} disabled={isLoading}
+              <Button onClick={handleChangePassword} disabled={isLoading}
                 className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50">
                 {isLoading ? t('common.saving', 'Saving...') : t('common.save', 'Save')}
-              </button>
+              </Button>
             </div>
           )}
 
@@ -160,19 +164,19 @@ export function AccountSettingsPage() {
                 <h3 className="font-medium text-gray-900 dark:text-white">{t('settings.danger.deleteAccount', 'Delete Account')}</h3>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t('settings.danger.deleteWarning', 'This action cannot be undone. All your data will be permanently deleted.')}</p>
                 {!showDeleteConfirm ? (
-                  <button onClick={() => setShowDeleteConfirm(true)}
+                  <Button onClick={() => setShowDeleteConfirm(true)}
                     className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">
                     {t('settings.danger.deleteButton', 'Delete My Account')}
-                  </button>
+                  </Button>
                 ) : (
                   <div className="mt-3 flex gap-2">
-                    <button onClick={() => setShowDeleteConfirm(false)}
+                    <Button onClick={() => setShowDeleteConfirm(false)}
                       className="px-4 py-2 border border-gray-300 dark:border-gray-600 dark:text-gray-300 rounded-lg text-sm">
                       {t('common.cancel', 'Cancel')}
-                    </button>
-                    <button className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">
+                    </Button>
+                    <Button className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">
                       {t('settings.danger.confirmDelete', 'Yes, Delete Everything')}
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -180,6 +184,7 @@ export function AccountSettingsPage() {
           )}
         </div>
       </motion.div>
+      </PageContainer>
     </div>
   );
 }

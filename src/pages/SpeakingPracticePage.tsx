@@ -1,6 +1,10 @@
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import { useTranslation } from 'react-i18next';
+import Button from '../components/ui/Button';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, RotateCcw, Volume2, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, RotateCcw, Volume2, Sparkles } from 'lucide-react';
 import Header from '../components/Header';
 import AudioWaveform from '../components/speech/AudioWaveform';
 import RecordButton from '../components/speech/RecordButton';
@@ -12,9 +16,9 @@ import {
 import {
   scorePronunciation,
   PronunciationScore,
-  FluencyMetrics,
+
 } from '../services/speech/pronunciationScorer';
-import { AudioRecorder, formatDuration } from '../services/speech/audioRecorder';
+import { AudioRecorder } from '../services/speech/audioRecorder';
 import { getPronunciationStats, trackPronunciation } from '../services/audio/audioAnalytics';
 
 interface SentenceItem {
@@ -47,6 +51,7 @@ const SENTENCES: SentenceItem[] = [
 ];
 
 const SpeakingPracticePage: React.FC = () => {
+  const { t } = useTranslation();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -254,16 +259,18 @@ const SpeakingPracticePage: React.FC = () => {
   };
 
   const sentenceAttempts = attempts.filter((a) => a.sentenceId === currentSentence.id);
-  const lastAttempt = sentenceAttempts[0];
+  const _lastAttempt = sentenceAttempts[0];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800">
       <Header title="Speaking Practice" showBack />
-      <div className="max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto px-4 pt-20 pb-24">
+      <PageContainer width="wide">
+        <PageHeader title={t('speakingPractice.title', 'Speaking Practice')} subtitle={t('speakingPractice.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
+
         {/* Category Filter */}
         <div className="flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-hide">
           {categories.map((cat) => (
-            <button
+            <Button
               key={cat}
               onClick={() => {
                 setSelectedCategory(cat);
@@ -278,7 +285,7 @@ const SpeakingPracticePage: React.FC = () => {
               }`}
             >
               {cat}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -338,7 +345,7 @@ const SpeakingPracticePage: React.FC = () => {
             <p className="text-sm text-gray-500 dark:text-gray-400">
               Category: {currentSentence.category}
             </p>
-            <button
+            <Button
               onClick={() => {
                 const utterance = new SpeechSynthesisUtterance(currentSentence.text);
                 utterance.lang = 'en-US';
@@ -347,7 +354,7 @@ const SpeakingPracticePage: React.FC = () => {
               className="mt-3 flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800"
             >
               <Volume2 size={16} /> Listen
-            </button>
+            </Button>
           </motion.div>
         </AnimatePresence>
 
@@ -361,18 +368,23 @@ const SpeakingPracticePage: React.FC = () => {
           </div>
           <div className="flex flex-col items-center">
             <AudioWaveform isActive={isRecording} color="#6366f1" />
+            {isRecording && (
+              <div className="mt-2 h-1.5 w-32 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden" aria-hidden="true">
+                <div className="h-full rounded-full bg-indigo-500 transition-[width] duration-100" style={{ width: `${Math.min(100, inputLevel * 100)}%` }} />
+              </div>
+            )}
             <div className="mt-4 flex items-center gap-4">
-              <button onClick={handlePrevious} className="p-2 rounded-full bg-gray-100 dark:bg-gray-700">
+              <Button onClick={handlePrevious} className="p-2 rounded-full bg-gray-100 dark:bg-gray-700">
                 <ArrowLeft size={20} />
-              </button>
+              </Button>
               <RecordButton
                 isRecording={isRecording}
                 isProcessing={isProcessing || !speechSupported}
                 onClick={handleRecord}
               />
-              <button onClick={handleNext} className="p-2 rounded-full bg-gray-100 dark:bg-gray-700">
+              <Button onClick={handleNext} className="p-2 rounded-full bg-gray-100 dark:bg-gray-700">
                 <ArrowRight size={20} />
-              </button>
+              </Button>
             </div>
             {isRecording && (
               <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
@@ -417,19 +429,19 @@ const SpeakingPracticePage: React.FC = () => {
               </p>
               <div className="flex justify-center gap-3 mt-4">
                 {audioUrl && (
-                  <button
+                  <Button
                     onClick={handlePlayAudio}
                     className="flex items-center gap-1 px-4 py-2 bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 rounded-xl text-sm"
                   >
                     <Volume2 size={16} /> Play
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
                   onClick={handleRetry}
                   className="flex items-center gap-1 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl text-sm"
                 >
                   <RotateCcw size={16} /> Retry
-                </button>
+                </Button>
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
                 <div className="bg-white dark:bg-gray-800 rounded-lg p-2">
@@ -480,7 +492,7 @@ const SpeakingPracticePage: React.FC = () => {
             </div>
           </div>
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 };

@@ -1,6 +1,10 @@
-﻿import React, { useState } from 'react';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import { useTranslation } from 'react-i18next';
+import Button from '../components/ui/Button';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Send, BookOpen, Lightbulb, RefreshCw, ShieldCheck, AlertTriangle, BarChart3 } from 'lucide-react';
+import { Send, BookOpen, Lightbulb, RefreshCw, ShieldCheck, AlertTriangle, BarChart3, Sparkles } from 'lucide-react';
 import Header from '../components/Header';
 import { useApp } from '../context/useApp';
 import { useToast } from '../components/ui/useToast';
@@ -43,6 +47,7 @@ const WRITING_PROMPTS = [
 ];
 
 const WritingAssistantPage: React.FC = () => {
+  const { t } = useTranslation();
   const { darkMode } = useApp();
   const { toast } = useToast();
   const [text, setText] = useState('');
@@ -102,7 +107,9 @@ const WritingAssistantPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="写作助手" />
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <PageContainer width="default">
+        <PageHeader title={t('writingAssistant.title', '写作助手')} subtitle={t('writingAssistant.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
+
         {/* Writing Prompts */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <div className="flex items-center gap-2 mb-3">
@@ -111,7 +118,7 @@ const WritingAssistantPage: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {WRITING_PROMPTS.map((p) => (
-              <button
+              <Button
                 key={p.id}
                 onClick={() => handlePromptSelect(p.prompt)}
                 className={`p-3 rounded-xl border text-left transition-all btn-press ${
@@ -122,7 +129,7 @@ const WritingAssistantPage: React.FC = () => {
               >
                 <p className={`text-sm ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>{p.prompt}</p>
                 <span className="text-xs text-gray-400 mt-1 block">{p.level}</span>
-              </button>
+              </Button>
             ))}
           </div>
         </motion.div>
@@ -140,22 +147,22 @@ const WritingAssistantPage: React.FC = () => {
           <div className="flex justify-between items-center mt-2 gap-2">
             <span className="text-sm text-gray-500">{text.split(/\s+/).filter(Boolean).length} 词</span>
             <div className="flex items-center gap-2">
-              <button
+              <Button
                 onClick={handleAnalyze}
                 disabled={isAnalyzing || !text.trim()}
                 className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 btn-press"
               >
                 {isAnalyzing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 {isAnalyzing ? '分析中...' : 'AI 分析'}
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSmartCheck}
                 disabled={isChecking || !text.trim()}
                 className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 btn-press"
               >
                 {isChecking ? <RefreshCw className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
                 {isChecking ? '批改中...' : '智能批改'}
-              </button>
+              </Button>
             </div>
           </div>
         </motion.div>
@@ -282,7 +289,7 @@ const WritingAssistantPage: React.FC = () => {
             </div>
           </motion.div>
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 };

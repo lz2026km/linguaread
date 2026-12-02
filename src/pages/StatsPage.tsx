@@ -1,9 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ArrowLeft, Calendar, Flame, Clock, TrendingUp, BookOpen, Target, CheckCircle2 } from 'lucide-react';
+import { Calendar, Flame, Clock, TrendingUp, BookOpen, Target, CheckCircle2, BarChart3, Trophy, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import ChartSkeleton from '../components/skeletons/ChartSkeleton';
 import {
   getTotalCheckInCount,
-  getCheckInRecords,
+
   getCheckInDatesByMonth,
   getReadingTime,
   formatReadingTime,
@@ -22,7 +27,9 @@ import StreakCalendar from '../components/gamification/StreakCalendar';
 import { getXpHistory } from '../services/gamification/xp';
 
 const StatsPage: React.FC = () => {
+  const { t } = useTranslation();
   const { darkMode } = useApp();
+  const [loading, setLoading] = useState(true);
   const [checkInSuccess, setCheckInSuccess] = useState(false);
   const [todayChecked, setTodayChecked] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -47,6 +54,7 @@ const StatsPage: React.FC = () => {
     } catch {
       setXpHistory([]);
     }
+    setLoading(false);
   }, []);
 
   // 打卡操作
@@ -106,9 +114,15 @@ const StatsPage: React.FC = () => {
 
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
-      <Header showBack title="学习统计" />
+      <Header showBack title={t('stats.title', '学习统计')} />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto space-y-4">
+      <PageContainer width="wide" className="space-y-4">
+        <PageHeader
+          title={t('stats.title', '学习统计')}
+          subtitle={t('stats.subtitle', '记录每一次进步，坚持就是胜利')}
+          icon={<BarChart3 className="w-5 h-5" />}
+          actions={<span className="rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 px-3 py-1 text-xs font-medium">{t('stats.totalCheckIns', '累计打卡')} {totalCheckIns}</span>}
+        />
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 xl:gap-6 items-start">
           <div className="space-y-4">
         {/* 打卡卡片 */}
@@ -116,7 +130,7 @@ const StatsPage: React.FC = () => {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-indigo-500" />
-              <h2 className={`font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>今日打卡</h2>
+              <h2 className={`font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>{t('stats.todayCheckIn', '今日打卡')}</h2>
             </div>
             {streakData.currentStreak > 0 && (
               <div className="flex items-center gap-1 text-orange-500">
@@ -126,32 +140,18 @@ const StatsPage: React.FC = () => {
             )}
           </div>
 
-          <button
+          <Button
             onClick={handleCheckIn}
             disabled={todayChecked}
-            className={`w-full py-4 rounded-xl font-medium text-lg transition-all duration-300 flex items-center justify-center gap-2 ${
-              todayChecked
-                ? darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-400'
-                : 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white hover:from-indigo-600 hover:to-violet-600 active:scale-95'
-            }`}
+            size="lg"
+            fullWidth
+            variant={todayChecked ? 'outline' : 'primary'}
+            icon={todayChecked || checkInSuccess ? <CheckCircle2 className="w-5 h-5" /> : <Target className="w-5 h-5" />}
+            className={`text-lg transition-all duration-300 active:scale-[0.98] ${checkInSuccess ? 'bg-violet-600 hover:bg-violet-700' : ''}`}
           >
-            {todayChecked ? (
-              <>
-                <CheckCircle2 className="w-5 h-5" />
-                已打卡
-              </>
-            ) : checkInSuccess ? (
-              <>
-                <CheckCircle2 className="w-5 h-5" />
-                打卡成功！
-              </>
-            ) : (
-              <>
-                <Target className="w-5 h-5" />
-                点击打卡
-              </>
-            )}
-          </button>
+            {todayChecked ? t('stats.checkedIn', '已打卡') : checkInSuccess ? t('stats.checkInSuccess', '打卡成功！') : t('stats.checkIn', '点击打卡')}
+          </Button>
+          <div aria-live="polite" className="sr-only">{checkInSuccess ? t('stats.checkInSuccess', '打卡成功！') : ''}</div>
 
           <p className={`text-center text-sm mt-3 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
             累计打卡 <span className="font-semibold text-indigo-500">{totalCheckIns}</span> 天
@@ -192,8 +192,8 @@ const StatsPage: React.FC = () => {
 
           <div className={`rounded-2xl p-4 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-lg">🏅</span>
-              <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>已解锁成就</span>
+              <Trophy className="w-4 h-4 text-amber-500" />
+              <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{t('stats.unlocked', '已解锁成就')}</span>
             </div>
             <p className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               {unlockedCount}/{ACHIEVEMENTS.length}
@@ -209,18 +209,14 @@ const StatsPage: React.FC = () => {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-indigo-500" />
-              <h2 className={`font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>本月打卡日历</h2>
+              <h2 className={`font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>{t('stats.calendar', '本月打卡日历')}</h2>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={prevMonth} className={`p-1.5 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}>
-                <span className={darkMode ? 'text-white' : 'text-gray-600'}>◀</span>
-              </button>
+              <Button onClick={prevMonth} variant="ghost" size="sm" aria-label={t('stats.prevMonth', '上个月')} icon={<ChevronLeft className="w-4 h-4" />} />
               <span className={`text-sm font-medium min-w-[80px] text-center ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                 {monthName}
               </span>
-              <button onClick={nextMonth} className={`p-1.5 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}>
-                <span className={darkMode ? 'text-white' : 'text-gray-600'}>▶</span>
-              </button>
+              <Button onClick={nextMonth} variant="ghost" size="sm" aria-label={t('stats.nextMonth', '下个月')} icon={<ChevronRight className="w-4 h-4" />} />
             </div>
           </div>
 
@@ -266,7 +262,7 @@ const StatsPage: React.FC = () => {
           </div>
         </section>
 
-        <XpHistoryChart history={xpHistory} />
+        {loading ? <ChartSkeleton /> : <XpHistoryChart history={xpHistory} />}
         <StreakCalendar currentStreak={streakData.currentStreak} />
         </div>
 
@@ -275,8 +271,9 @@ const StatsPage: React.FC = () => {
         {/* 最近解锁成就 */}
         {recentAchievements.length > 0 && (
           <section className={`rounded-2xl p-5 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
-            <h2 className={`font-semibold mb-3 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
-              🏆 最近解锁
+            <h2 className={`font-semibold mb-3 flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+              <Trophy className="w-5 h-5 text-amber-500" />
+              {t('stats.recentUnlocks', '最近解锁')}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 xl:gap-3">
               {recentAchievements.map(achievement => achievement && (
@@ -291,8 +288,7 @@ const StatsPage: React.FC = () => {
             </div>
           </section>
         )}
-      </div>
-
+      </PageContainer>
     </div>
   );
 };

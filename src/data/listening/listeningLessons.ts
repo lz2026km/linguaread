@@ -14,6 +14,7 @@ import { intermediateListeningLessons } from './intermediate-30';
 import { intermediateAdvancedListening30 } from './intermediate-advanced-30';
 import { lecturesReal } from './lectures-real';
 import { podcastsReal } from './podcasts-real';
+import { megaListeningLessons } from './mega-lessons';
 
 export interface ComprehensionQuestion {
   id: string;
@@ -51,6 +52,7 @@ export interface ListeningLesson {
 }
 
 export const listeningLessons: ListeningLesson[] = [
+  ...megaListeningLessons,
   // ===== BEGINNER =====
   {
     id: 'b001',

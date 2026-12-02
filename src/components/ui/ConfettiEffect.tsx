@@ -1,11 +1,21 @@
 import React, { useEffect, useRef } from 'react';
+import { colors } from '../../utils/tokens/colors';
 
 interface ConfettiEffectProps {
   active: boolean;
   onComplete?: () => void;
 }
 
-const COLORS = ['#f44336', '#e91e63', '#9c27b0', '#3f51b5', '#2196f3', '#4caf50', '#ffeb3b', '#ff9800'];
+const COLORS = [
+  colors.danger[500],
+  colors.accent[500],
+  colors.secondary[600],
+  colors.primary[600],
+  colors.primary[400],
+  colors.success[500],
+  colors.warning[400],
+  colors.warning[500],
+];
 const PIECE_COUNT = 40;
 
 function createPieces() {

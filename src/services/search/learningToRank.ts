@@ -353,6 +353,13 @@ export function getUserProfile(): UserProfile {
   return loadProfile();
 }
 
+/** 使用已收集的点击反馈重新训练排序模型，供设置/诊断界面显式触发。 */
+export function retrainLTRModel(): LTRModel {
+  const model = trainModel(loadClickData());
+  saveModel(model);
+  return model;
+}
+
 export function getFeatureImportance(model: LTRModel): Array<{ feature: string; weight: number }> {
   return Object.entries(model.featureWeights)
     .map(([feature, weight]) => ({ feature, weight }))

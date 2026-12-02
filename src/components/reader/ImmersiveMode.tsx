@@ -7,12 +7,15 @@ interface ImmersiveModeProps {
   active: boolean;
   onExit: () => void;
   children: React.ReactNode;
+  /** Optional reader background theme so immersive mode honors it. */
+  backgroundClass?: string;
 }
 
 export const ImmersiveMode: React.FC<ImmersiveModeProps> = ({
   active,
   onExit,
   children,
+  backgroundClass,
 }) => {
   const { t } = useTranslation();
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -84,7 +87,9 @@ export const ImmersiveMode: React.FC<ImmersiveModeProps> = ({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
-        className="fixed inset-0 z-[100] bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 overflow-auto"
+        className={`fixed inset-0 z-[100] overflow-auto ${
+          backgroundClass ?? 'bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900'
+        }`}
         onClick={handleContentClick}
       >
         {/* Minimal Toolbar */}

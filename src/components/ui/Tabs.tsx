@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useId, useRef, useEffect } from 'react';
 
 interface Tab {
   id: string;
@@ -16,6 +16,7 @@ interface TabsProps {
 const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onTabChange, children }) => {
   const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const indicatorRef = useRef<HTMLDivElement>(null);
+  const baseId = useId();
 
   useEffect(() => {
     const activeButton = tabRefs.current.get(activeTab);
@@ -50,8 +51,8 @@ const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onTabChange, children }) =
 
   return (
     <div>
-      <div className="relative border-b border-gray-200 dark:border-gray-700">
-        <div className="flex gap-1 overflow-x-auto scrollbar-hide" role="tablist">
+      <div className="relative border-b border-subtle">
+        <div className="flex gap-1 overflow-x-auto scrollbar-hide" role="tablist" aria-label="标签页">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -59,6 +60,8 @@ const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onTabChange, children }) =
                 if (el) tabRefs.current.set(tab.id, el);
               }}
               role="tab"
+              id={`${baseId}-tab-${tab.id}`}
+              aria-controls={`${baseId}-panel-${tab.id}`}
               aria-selected={activeTab === tab.id}
               tabIndex={activeTab === tab.id ? 0 : -1}
               onClick={() => onTabChange(tab.id)}
@@ -79,7 +82,13 @@ const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onTabChange, children }) =
           className="absolute bottom-0 h-0.5 bg-indigo-600 dark:bg-indigo-400 transition-all duration-200"
         />
       </div>
-      <div role="tabpanel" className="py-4">
+      <div
+        role="tabpanel"
+        id={`${baseId}-panel-${activeTab}`}
+        aria-labelledby={`${baseId}-tab-${activeTab}`}
+        tabIndex={0}
+        className="py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      >
         {children}
       </div>
     </div>

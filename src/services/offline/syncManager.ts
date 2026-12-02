@@ -9,7 +9,7 @@ interface SyncItem {
   id: string;
   action: 'create' | 'update' | 'delete';
   endpoint: string;
-  data?: any;
+  data?: unknown;
   timestamp: number;
   retries: number;
   status: 'pending' | 'syncing' | 'failed';
@@ -39,6 +39,18 @@ let isSyncing = false;
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 let listeners: SyncListener[] = [];
 let abortController: AbortController | null = null;
+let initialized = false;
+
+// Named handlers are required so destroySyncManager can detach the exact
+// same functions that initSyncManager registered.
+function handleOnline(): void {
+  notifyListeners();
+  processSyncQueue();
+}
+
+function handleOffline(): void {
+  notifyListeners();
+}
 
 function loadQueue(): SyncItem[] {
   try {
@@ -123,6 +135,11 @@ async function processSyncQueue(): Promise<void> {
 
   isSyncing = false;
   saveQueue();
+  try {
+    localStorage.setItem(`${config.storageKey}_lastSync`, new Date().toISOString());
+  } catch {
+    // Storage may be unavailable (private mode); sync itself still succeeded.
+  }
   notifyListeners();
 
   if (syncQueue.some((item) => item.status === 'pending')) {
@@ -135,21 +152,23 @@ export function initSyncManager(userConfig?: Partial<SyncConfig>): void {
     config = { ...DEFAULT_CONFIG, ...userConfig };
   }
 
+  // Re-initialisation must not accumulate duplicate window listeners.
+  if (initialized) {
+    window.removeEventListener('online', handleOnline);
+    window.removeEventListener('offline', handleOffline);
+  }
+
   syncQueue = loadQueue();
+  window.addEventListener('online', handleOnline);
+  window.addEventListener('offline', handleOffline);
+  initialized = true;
   notifyListeners();
-
-  window.addEventListener('online', () => {
-    notifyListeners();
-    processSyncQueue();
-  });
-
-  window.addEventListener('offline', notifyListeners);
 }
 
 export function addToSyncQueue(
   action: 'create' | 'update' | 'delete',
   endpoint: string,
-  data?: any
+  data?: unknown
 ): string {
   const id = `sync_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
@@ -228,10 +247,17 @@ export function getSyncStatus(): SyncStatus {
 }
 
 export function destroySyncManager(): void {
-  if (retryTimer) clearTimeout(retryTimer);
+  if (retryTimer) {
+    clearTimeout(retryTimer);
+    retryTimer = null;
+  }
   abortController?.abort();
-  window.removeEventListener('online', () => processSyncQueue());
-  window.removeEventListener('offline', notifyListeners);
+  abortController = null;
+  window.removeEventListener('online', handleOnline);
+  window.removeEventListener('offline', handleOffline);
+  listeners = [];
+  isSyncing = false;
+  initialized = false;
 }
 
 export default {

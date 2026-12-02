@@ -1,11 +1,16 @@
+import Button from '../components/ui/Button';
 import React, { useMemo, useState } from 'react';
-import { Search, Layers, ChevronDown, ChevronUp } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Search, Layers, ChevronDown, ChevronUp, ListFilter } from 'lucide-react';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import EmptyState from '../components/ui/EmptyState';
 import { allPhrasalVerbs } from '../data/phrasalVerbs';
 import { useApp } from '../context/useApp';
 
 const PhrasalVerbsPage: React.FC = () => {
+  const { t } = useTranslation();
   const { darkMode } = useApp();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
@@ -40,16 +45,12 @@ const PhrasalVerbsPage: React.FC = () => {
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header />
-      <PageContainer>
-        <div className="mb-5">
-          <div className="flex items-center gap-2">
-            <Layers className="w-6 h-6 text-indigo-600" />
-            <h1 className={`text-xl font-bold ${textPrimary}`}>短语动词</h1>
-          </div>
-          <p className={`text-sm mt-1 ${textSecondary}`}>
-            共 {allPhrasalVerbs.length} 个高频短语动词 · 适合口语与写作提分
-          </p>
-        </div>
+      <PageContainer width="wide">
+        <PageHeader
+          title={t('phrasal.title', '短语动词')}
+          subtitle={t('phrasal.subtitle', '共 {{count}} 个高频短语动词 · 适合口语与写作提分', { count: allPhrasalVerbs.length })}
+          icon={<Layers className="w-5 h-5" />}
+        />
 
         {/* 搜索 */}
         <div className={`flex items-center gap-2 rounded-xl px-3 py-2 mb-3 border ${cardBg}`}>
@@ -65,7 +66,7 @@ const PhrasalVerbsPage: React.FC = () => {
         {/* 分类 */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-3 scrollbar-hide">
           {categories.map((cat) => (
-            <button
+            <Button
               key={cat}
               onClick={() => { setCategory(cat); setVisibleCount(60); }}
               className={`whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
@@ -77,17 +78,25 @@ const PhrasalVerbsPage: React.FC = () => {
               }`}
             >
               {cat === 'all' ? '全部' : cat}
-            </button>
+            </Button>
           ))}
         </div>
 
-        <p className={`text-xs mb-3 ${textSecondary}`}>匹配 {filtered.length} 条</p>
+        <p className={`text-xs mb-3 ${textSecondary}`}>{t('phrasal.matchCount', '匹配 {{count}} 条', { count: filtered.length })}</p>
 
+        {filtered.length === 0 ? (
+          <EmptyState
+            icon={<ListFilter className="w-12 h-12" />}
+            title={t('phrasal.emptyTitle', '没有匹配的短语动词')}
+            description={t('phrasal.emptyDesc', '试试更换关键词或分类筛选')}
+            action={{ label: t('phrasal.reset', '重置筛选'), onClick: () => { setQuery(''); setCategory('all'); } }}
+          />
+        ) : (
         <div className="space-y-2">
           {shown.map((p) => {
             const expanded = expandedId === p.id;
             return (
-              <button
+              <Button
                 key={p.id}
                 onClick={() => setExpandedId(expanded ? null : p.id)}
                 className={`w-full text-left rounded-xl p-4 border transition-shadow hover:shadow-md ${cardBg}`}
@@ -113,18 +122,22 @@ const PhrasalVerbsPage: React.FC = () => {
                     </div>
                   </div>
                 )}
-              </button>
+              </Button>
             );
           })}
         </div>
+        )}
 
         {visibleCount < filtered.length && (
-          <button
+          <Button
             onClick={() => setVisibleCount((c) => c + 60)}
-            className="w-full mt-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition-colors"
+            variant="soft"
+            size="lg"
+            fullWidth
+            className="mt-4"
           >
-            加载更多（剩余 {filtered.length - visibleCount} 条）
-          </button>
+            {t('phrasal.loadMore', '加载更多（剩余 {{count}} 条）', { count: filtered.length - visibleCount })}
+          </Button>
         )}
       </PageContainer>
     </div>

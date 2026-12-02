@@ -1,6 +1,30 @@
 let swRegistration: ServiceWorkerRegistration | null = null;
 let updateAvailable = false;
 let updateCallback: (() => void) | null = null;
+let installingWorker: ServiceWorker | null = null;
+
+type SyncCapableRegistration = ServiceWorkerRegistration & {
+  sync?: { register: (tag: string) => Promise<void> };
+};
+
+function handleUpdateFound(): void {
+  const newWorker = swRegistration?.installing;
+  if (!newWorker) return;
+
+  newWorker.addEventListener('statechange', () => {
+    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+      updateAvailable = true;
+      showUpdatePrompt();
+    }
+  });
+}
+
+function handleInstallingStateChange(event: Event): void {
+  const worker = event.target as ServiceWorker;
+  if (worker.state === 'activated') {
+    notifyClients('sw-activated');
+  }
+}
 
 export async function registerSW(): Promise<ServiceWorkerRegistration | null> {
   if (!('serviceWorker' in navigator)) {
@@ -9,33 +33,32 @@ export async function registerSW(): Promise<ServiceWorkerRegistration | null> {
   }
 
   try {
+    // Detach stale listeners if registerSW is called more than once (HMR).
+    unregisterSWListeners();
     swRegistration = await navigator.serviceWorker.register('/sw.js');
-    swRegistration.addEventListener('updatefound', () => {
-      const newWorker = swRegistration?.installing;
-      if (!newWorker) return;
+    swRegistration.addEventListener('updatefound', handleUpdateFound);
 
-      newWorker.addEventListener('statechange', () => {
-        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-          updateAvailable = true;
-          showUpdatePrompt();
-        }
-      });
-    });
-
-    if (swRegistration.installing) {
-      swRegistration.installing.addEventListener('statechange', (event) => {
-        const worker = event.target as ServiceWorker;
-        if (worker.state === 'activated') {
-          notifyClients('sw-activated');
-        }
-      });
-    }
+    installingWorker = swRegistration.installing;
+    installingWorker?.addEventListener('statechange', handleInstallingStateChange);
 
     return swRegistration;
   } catch (err) {
     console.error('SW registration failed:', err);
     return null;
   }
+}
+
+function unregisterSWListeners(): void {
+  swRegistration?.removeEventListener('updatefound', handleUpdateFound);
+  installingWorker?.removeEventListener('statechange', handleInstallingStateChange);
+  installingWorker = null;
+}
+
+/** Detach registration listeners and release the registration reference. */
+export function destroySW(): void {
+  unregisterSWListeners();
+  updateCallback = null;
+  swRegistration = null;
 }
 
 export async function checkForUpdates(): Promise<boolean> {
@@ -70,17 +93,28 @@ function notifyClients(type: string): void {
   swRegistration.active.postMessage(type);
 }
 
+/**
+ * Subscribe to push notifications.  A VAPID key is mandatory: passing
+ * `undefined` as `applicationServerKey` throws in Chromium and silently
+ * produces unusable subscriptions elsewhere.  Callers without a key should
+ * use `usePushNotification` instead.
+ */
 export async function subscribePush(): Promise<PushSubscription | null> {
-  if (!swRegistration) return null;
+  const applicationServerKey = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
+  if (!swRegistration || !applicationServerKey) {
+    if (import.meta.env.DEV && !applicationServerKey) {
+      console.warn('[pwa] VITE_VAPID_PUBLIC_KEY is not configured; push subscription skipped');
+    }
+    return null;
+  }
   try {
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') return null;
 
-    const subscription = await swRegistration.pushManager.subscribe({
+    return await swRegistration.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: undefined,
+      applicationServerKey,
     });
-    return subscription;
   } catch {
     return null;
   }
@@ -96,20 +130,46 @@ export async function unsubscribePush(): Promise<void> {
   }
 }
 
-export async function addToSyncQueue(data: Record<string, unknown>): Promise<void> {
+/** Metadata stored in the Cache API so the SW can replay the original request. */
+export interface QueuedSyncRequest {
+  url: string;
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  headers?: Record<string, string>;
+  body?: string;
+  queuedAt: number;
+}
+
+export async function addToSyncQueue(
+  data: QueuedSyncRequest | Record<string, unknown>
+): Promise<void> {
   if (!('caches' in window)) return;
+
+  const request: QueuedSyncRequest =
+    'url' in data && typeof data.url === 'string'
+      ? (data as QueuedSyncRequest)
+      : {
+          url: '/api/sync',
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+          queuedAt: Date.now(),
+        };
+
   try {
     const cache = await caches.open('lingua-sync-queue');
-    const response = new Response(JSON.stringify(data), {
+    // Unique key; the *payload* carries the real URL/method so replay does not
+    // issue a meaningless GET to /sync-<timestamp>.
+    const response = new Response(JSON.stringify(request), {
       headers: { 'Content-Type': 'application/json' },
     });
-    await cache.put(`/sync-${Date.now()}`, response);
+    await cache.put(`/sync-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, response);
 
-    if (swRegistration && 'sync' in swRegistration) {
-      await (swRegistration as any).sync.register('lingua-sync-queue');
+    const sync = (swRegistration as SyncCapableRegistration | null)?.sync;
+    if (sync) {
+      await sync.register('lingua-sync-queue');
     }
   } catch {
-    // Fallback: try later
+    // Fallback: the offline syncManager queue will retry later.
   }
 }
 

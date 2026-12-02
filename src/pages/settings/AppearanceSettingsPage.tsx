@@ -1,8 +1,12 @@
+import Button from '../../components/ui/Button';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Moon, Sun, Monitor, type LucideIcon } from 'lucide-react';
 import Header from '../../components/Header';
+import PageContainer from '../../components/ui/PageContainer';
+import PageHeader from '../../components/ui/PageHeader';
+import { Palette } from 'lucide-react';
 
 type Theme = 'dark' | 'light' | 'system';
 type AccentColor = 'blue' | 'purple' | 'emerald' | 'amber' | 'rose';
@@ -38,9 +42,14 @@ export default function AppearanceSettingsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
-      <Header showBack title="外观设置" />
+      <Header showBack title={t('settings.appearancePageTitle', '外观设置')} />
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
+      <PageContainer width="default" className="space-y-6">
+        <PageHeader
+          title={t('settings.appearance.titlePage', 'Appearance')}
+          subtitle={t('settings.appearance.subtitle', '打造最舒适的学习界面')}
+          icon={<Palette className="w-5 h-5" />}
+        />
         {/* Theme */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
           <h3 className="font-semibold text-gray-800 dark:text-white mb-3">{t('settings.appearance.theme', 'Theme')}</h3>
@@ -72,8 +81,10 @@ export default function AppearanceSettingsPage() {
                 key={c.id}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setAccentColor(c.id)}
+                aria-label={c.label}
+                aria-pressed={accentColor === c.id}
                 className={`w-12 h-12 rounded-full transition-all ${
-                  accentColor === c.id ? 'ring-2 ring-gray-800 ring-offset-2 ring-offset-white dark:ring-white dark:ring-offset-gray-900' : ''
+                  accentColor === c.id ? 'ring-2 ring-indigo-500 ring-offset-2 ring-offset-white dark:ring-offset-gray-900' : ''
                 }`}
                 style={{ backgroundColor: c.color }}
               />
@@ -110,15 +121,18 @@ export default function AppearanceSettingsPage() {
               <p className="font-medium text-gray-800 dark:text-white">{t('settings.appearance.animations', 'Animations')}</p>
               <p className="text-xs text-gray-500 dark:text-gray-400">{t('settings.appearance.animationsDesc', 'Enable smooth transitions and animations')}</p>
             </div>
-            <button
+            <Button
               onClick={() => setAnimations(!animations)}
-              className={`w-12 h-6 rounded-full transition-colors ${animations ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'}`}
+              role="switch"
+              aria-checked={animations}
+              aria-label={t('settings.appearance.animations', 'Animations')}
+              className={`w-12 h-6 !px-0 rounded-full transition-colors ${animations ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'}`}
             >
               <motion.div
                 animate={{ x: animations ? 24 : 2 }}
                 className="w-5 h-5 bg-white rounded-full"
               />
-            </button>
+            </Button>
           </div>
 
           <div className="flex items-center justify-between">
@@ -126,23 +140,26 @@ export default function AppearanceSettingsPage() {
               <p className="font-medium text-gray-800 dark:text-white">{t('settings.appearance.compactMode', 'Compact Mode')}</p>
               <p className="text-xs text-gray-500 dark:text-gray-400">{t('settings.appearance.compactModeDesc', 'Reduce spacing for more content on screen')}</p>
             </div>
-            <button
+            <Button
               onClick={() => setCompactMode(!compactMode)}
-              className={`w-12 h-6 rounded-full transition-colors ${compactMode ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'}`}
+              role="switch"
+              aria-checked={compactMode}
+              aria-label={t('settings.appearance.compactMode', 'Compact Mode')}
+              className={`w-12 h-6 !px-0 rounded-full transition-colors ${compactMode ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'}`}
             >
               <motion.div
                 animate={{ x: compactMode ? 24 : 2 }}
                 className="w-5 h-5 bg-white rounded-full"
               />
-            </button>
+            </Button>
           </div>
         </div>
 
         {/* Save */}
-        <button className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-500 transition-colors">
+        <Button size="lg" fullWidth>
           {t('settings.appearance.save', 'Save Changes')}
-        </button>
-      </div>
+        </Button>
+      </PageContainer>
     </div>
   );
 }

@@ -7,7 +7,7 @@ export interface ToastOptions {
   id?: string;
   title?: string;
   description: string;
-  variant?: 'default' | 'success' | 'error' | 'warning';
+  variant?: 'default' | 'info' | 'success' | 'error' | 'warning';
   duration?: number;
   action?: ToastAction;
 }

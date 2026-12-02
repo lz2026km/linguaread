@@ -1,14 +1,21 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import {
   ClipboardList, Clock, Target, ChevronRight, ArrowLeft,
-  CheckCircle, XCircle, Trophy, RotateCcw, BookOpen,
+  CheckCircle, XCircle, Trophy, GraduationCap,
 } from 'lucide-react';
 import Header from '../components/Header';
-import { getAllTestPreps, type TestPrep, type TestQuestion } from '../data/testPrep/toefl';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import QuizSkeleton from '../components/skeletons/QuizSkeleton';
+import { getAllTestPreps, type TestPrep } from '../data/testPrep/toefl';
 import { useApp } from '../context/useApp';
 
 const TestPrepPage: React.FC = () => {
+  const { t } = useTranslation();
   const { darkMode } = useApp();
   const [selectedTest, setSelectedTest] = useState<TestPrep | null>(null);
   const [activeSection, setActiveSection] = useState<string | null>(null);
@@ -75,13 +82,16 @@ const TestPrepPage: React.FC = () => {
     return (
       <div className={`min-h-screen ${bgClass}`}>
         <Header title={`${selectedTest.nameZh} - ${currentSection?.nameZh}`} />
-        <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-3xl xl:max-w-4xl mx-auto space-y-4">
-          <button onClick={handleBack} className="flex items-center gap-2 text-sm text-indigo-500">
-            <ArrowLeft className="w-4 h-4" /> Back
-          </button>
+        <PageContainer width="default" className="space-y-4">
+          <PageHeader
+            title={currentSection?.nameZh || selectedTest.nameZh}
+            subtitle={`${selectedTest.nameZh} · ${t('testprep.progress', '第 {{n}} 题 / 共 {{total}} 题', { n: currentQ + 1, total: questions.length })}`}
+            icon={<ClipboardList className="w-5 h-5" />}
+            actions={<Button variant="ghost" size="sm" onClick={handleBack} icon={<ArrowLeft className="w-4 h-4" />}>{t('common.back', '返回')}</Button>}
+          />
 
-          {currentQuestion && (
-            <div className={`${cardBg} rounded-xl p-4 border`}>
+          {!currentQuestion ? <QuizSkeleton /> : (
+            <div className={`${cardBg} rounded-2xl p-4 border shadow-sm`}>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
                   Q{currentQ + 1} / {questions.length}
@@ -111,17 +121,18 @@ const TestPrepPage: React.FC = () => {
                     style = 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20';
                   }
                   return (
-                    <button
+                    <Button
                       key={i}
                       onClick={() => handleAnswer(i)}
                       disabled={showResult}
-                      className={`w-full text-left p-3 rounded-xl border text-sm transition-all ${style}`}
+                      variant="outline"
+                      className={`w-full justify-start h-auto p-3 text-left text-sm transition-all !border-2 ${style}`}
                     >
                       <span className="font-medium mr-2">{String.fromCharCode(65 + i)}.</span>
-                      {opt}
-                      {showResult && isCorrect && <CheckCircle className="inline w-4 h-4 text-green-500 ml-2" />}
-                      {showResult && isSelected && !isCorrect && <XCircle className="inline w-4 h-4 text-red-500 ml-2" />}
-                    </button>
+                      <span className="flex-1">{opt}</span>
+                      {showResult && isCorrect && <CheckCircle className="w-4 h-4 text-green-500 ml-2 shrink-0" />}
+                      {showResult && isSelected && !isCorrect && <XCircle className="w-4 h-4 text-red-500 ml-2 shrink-0" />}
+                    </Button>
                   );
                 })}
               </div>
@@ -138,16 +149,13 @@ const TestPrepPage: React.FC = () => {
               )}
 
               {showResult && (
-                <button
-                  onClick={handleNext}
-                  className="mt-4 w-full py-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 text-sm font-medium"
-                >
-                  {currentQ < questions.length - 1 ? 'Next Question' : 'See Results'}
-                </button>
+                <Button onClick={handleNext} fullWidth className="mt-4">
+                  {currentQ < questions.length - 1 ? t('testprep.nextQuestion', '下一题') : t('testprep.seeResults', '查看结果')}
+                </Button>
               )}
             </div>
           )}
-        </div>
+        </PageContainer>
       </div>
     );
   }
@@ -156,28 +164,26 @@ const TestPrepPage: React.FC = () => {
   if (isComplete && selectedTest) {
     return (
       <div className={`min-h-screen ${bgClass}`}>
-        <Header title="Test Results" />
-        <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-3xl xl:max-w-4xl mx-auto space-y-4">
-          <button onClick={handleBack} className="flex items-center gap-2 text-sm text-indigo-500">
-            <ArrowLeft className="w-4 h-4" /> Back
-          </button>
+        <Header title={t('testprep.resultTitle', '测试结果')} />
+        <PageContainer width="default" className="space-y-4">
+          <PageHeader
+            title={t('testprep.resultTitle', '测试结果')}
+            subtitle={t('testprep.resultSubtitle', '看看这一部分的掌握情况')}
+            icon={<Trophy className="w-5 h-5" />}
+            actions={<Button variant="ghost" size="sm" onClick={handleBack} icon={<ArrowLeft className="w-4 h-4" />}>{t('common.back', '返回')}</Button>}
+          />
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className={`${cardBg} rounded-xl p-6 border text-center`}
+            className={`${cardBg} rounded-2xl p-6 border shadow-sm text-center`}
           >
             <Trophy className="w-12 h-12 mx-auto mb-3 text-amber-500" />
-            <h3 className={`text-lg font-bold ${textPrimary} mb-1`}>Section Complete!</h3>
-            <div className="text-4xl font-bold text-indigo-500 mb-2">{score}%</div>
-            <p className={`text-sm ${textSecondary}`}>{correctCount} / {questions.length} correct</p>
-            <button
-              onClick={handleBack}
-              className="mt-4 px-6 py-2 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 text-sm font-medium"
-            >
-              Back to Sections
-            </button>
+            <h3 className={`text-lg font-bold ${textPrimary} mb-1`}>{t('testprep.sectionComplete', '本节完成！')}</h3>
+            <div className="text-4xl font-bold text-indigo-500 mb-2" aria-live="polite">{score}%</div>
+            <p className={`text-sm ${textSecondary}`}>{correctCount} / {questions.length} {t('testprep.correctUnit', '正确')}</p>
+            <Button onClick={handleBack} className="mt-4">{t('testprep.backToSections', '返回章节列表')}</Button>
           </motion.div>
-        </div>
+        </PageContainer>
       </div>
     );
   }
@@ -187,47 +193,51 @@ const TestPrepPage: React.FC = () => {
     return (
       <div className={`min-h-screen ${bgClass}`}>
         <Header title={selectedTest.nameZh} />
-        <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-3xl xl:max-w-4xl mx-auto space-y-4">
-          <button onClick={handleBack} className="flex items-center gap-2 text-sm text-indigo-500">
-            <ArrowLeft className="w-4 h-4" /> Back to Tests
-          </button>
+        <PageContainer width="default" className="space-y-4">
+          <PageHeader
+            title={selectedTest.name}
+            subtitle={selectedTest.descriptionZh}
+            icon={<GraduationCap className="w-5 h-5" />}
+            actions={<Button variant="ghost" size="sm" onClick={handleBack} icon={<ArrowLeft className="w-4 h-4" />}>{t('testprep.backToTests', '返回考试列表')}</Button>}
+          />
 
-          <div className={`${cardBg} rounded-xl p-4 border`}>
+          <div className={`${cardBg} rounded-2xl p-4 border shadow-sm`}>
             <div className={`h-24 rounded-xl bg-gradient-to-r ${selectedTest.color} mb-4 flex items-center justify-center`}>
               <span className="text-4xl">{selectedTest.icon}</span>
             </div>
             <h2 className={`text-xl font-bold ${textPrimary}`}>{selectedTest.name}</h2>
             <p className={`text-sm ${textSecondary}`}>{selectedTest.descriptionZh}</p>
             <div className="flex gap-4 mt-3">
-              <span className="text-xs text-gray-400">{selectedTest.totalQuestions} questions</span>
-              <span className="text-xs text-gray-400">~{selectedTest.estimatedHours}h prep</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">{selectedTest.totalQuestions} {t('testprep.questionsUnit', '题')}</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">~{selectedTest.estimatedHours}h {t('testprep.prepUnit', '备考')}</span>
             </div>
           </div>
 
           <div className="space-y-3">
             {selectedTest.sections.map(section => (
-              <button
+              <Button
                 key={section.id}
                 onClick={() => startSection(section)}
-                className={`w-full text-left ${cardBg} rounded-xl p-4 border hover:shadow-md transition-all`}
+                variant="outline"
+                className={`w-full h-auto justify-start p-4 text-left ${cardBg} rounded-2xl shadow-sm hover:shadow-md transition-all`}
               >
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className={`font-semibold ${textPrimary}`}>{section.nameZh}</h3>
                     <p className={`text-sm ${textSecondary}`}>{section.descriptionZh}</p>
                     <div className="flex items-center gap-3 mt-1">
-                      <span className="flex items-center gap-1 text-xs text-gray-400">
-                        <Clock className="w-3 h-3" /> {section.timeLimit} min
+                      <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                        <Clock className="w-3 h-3" /> {section.timeLimit} {t('testprep.minutes', '分钟')}
                       </span>
-                      <span className="text-xs text-gray-400">{section.questions.length} questions</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">{section.questions.length} {t('testprep.questionsUnit', '题')}</span>
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-gray-400" />
+                  <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-400" />
                 </div>
-              </button>
+              </Button>
             ))}
           </div>
-        </div>
+        </PageContainer>
       </div>
     );
   }
@@ -235,18 +245,21 @@ const TestPrepPage: React.FC = () => {
   // Main test list
   return (
     <div className={`min-h-screen ${bgClass}`}>
-      <Header title="考试准备" />
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto space-y-4">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 bg-orange-100 dark:bg-orange-900 rounded-xl">
-            <ClipboardList className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-          </div>
-          <div>
-            <h1 className={`text-xl font-bold ${textPrimary}`}>Test Preparation</h1>
-            <p className={`text-sm ${textSecondary}`}>TOEFL, IELTS, GRE, SAT</p>
-          </div>
-        </div>
+      <Header title={t('testprep.title', '考试准备')} />
+      <PageContainer width="wide" className="space-y-4">
+        <PageHeader
+          title={t('testprep.titleEn', 'Test Preparation')}
+          subtitle={t('testprep.subtitle', 'TOEFL / IELTS / GRE / SAT 全真模拟')}
+          icon={<GraduationCap className="w-5 h-5" />}
+        />
 
+        {allTests.length === 0 ? (
+          <EmptyState
+            icon={<ClipboardList className="w-12 h-12" />}
+            title={t('testprep.emptyTitle', '暂无备考资料')}
+            description={t('testprep.emptyDesc', '更多考试资料正在整理中，敬请期待')}
+          />
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
           {allTests.map((test, i) => (
             <motion.button
@@ -255,7 +268,7 @@ const TestPrepPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
               onClick={() => setSelectedTest(test)}
-              className={`text-left ${cardBg} rounded-xl border overflow-hidden hover:shadow-lg transition-all`}
+              className={`text-left ${cardBg} rounded-2xl border shadow-sm overflow-hidden hover:shadow-lg transition-all`}
             >
               <div className={`h-20 bg-gradient-to-r ${test.color} flex items-center justify-center`}>
                 <span className="text-3xl">{test.icon}</span>
@@ -264,10 +277,10 @@ const TestPrepPage: React.FC = () => {
                 <h3 className={`text-lg font-bold ${textPrimary}`}>{test.name}</h3>
                 <p className={`text-sm ${textSecondary}`}>{test.descriptionZh}</p>
                 <div className="flex items-center gap-4 mt-2">
-                  <span className="flex items-center gap-1 text-xs text-gray-400">
-                    <Target className="w-3 h-3" /> {test.totalQuestions} questions
+                  <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                    <Target className="w-3 h-3" /> {test.totalQuestions} {t('testprep.questionsUnit', '题')}
                   </span>
-                  <span className="flex items-center gap-1 text-xs text-gray-400">
+                  <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                     <Clock className="w-3 h-3" /> ~{test.estimatedHours}h
                   </span>
                 </div>
@@ -282,7 +295,8 @@ const TestPrepPage: React.FC = () => {
             </motion.button>
           ))}
         </div>
-      </div>
+        )}
+      </PageContainer>
     </div>
   );
 };

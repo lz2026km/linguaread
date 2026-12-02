@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import { SubscriptionProvider } from './context/SubscriptionContext';
 import { ToastProvider } from './components/ui/Toast';
 import Layout from './components/Layout';
+import RuntimeIntegrations from './components/analytics/RuntimeIntegrations';
 import { LazyPage } from './routes/LazyPage';
 import { routes } from './routes/routesConfig';
 import { lazy, Suspense } from 'react';
@@ -25,6 +26,7 @@ function App() {
       <AuthProvider>
         <SubscriptionProvider>
           <AppProvider>
+            <RuntimeIntegrations />
             <ToastProvider>
               <Layout>
                 <Suspense fallback={<LoadingFallback />}>

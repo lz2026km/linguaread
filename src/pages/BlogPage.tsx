@@ -1,7 +1,13 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { FilePenLine, X, SearchX } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/skeletons/Skeleton';
 import { blogPosts, getFeaturedPosts, searchPosts } from '../data/blog/posts';
 import type { BlogPost } from '../data/blog/posts';
 
@@ -10,6 +16,12 @@ export default function BlogPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIsLoading(false));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const categories = useMemo(() => {
     const cats = new Set(blogPosts.map(p => p.category));
@@ -28,20 +40,13 @@ export default function BlogPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
-      <Header title="博客" />
-      {/* Header */}
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 pt-20">
-        <div className="max-w-6xl mx-auto px-4 py-4">
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-500 bg-clip-text text-transparent">
-            {t('blog.title', 'Blog')}
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-            {t('blog.subtitle', 'Tips, insights, and resources for language learners')}
-          </p>
-        </div>
-      </div>
-
-      <div className="max-w-6xl mx-auto px-4 py-6">
+      <Header title={t('blog.pageTitle', '博客')} />
+      <PageContainer width="wide">
+        <PageHeader
+          title={t('blog.title', 'Blog')}
+          subtitle={t('blog.subtitle', 'Tips, insights, and resources for language learners')}
+          icon={<FilePenLine />}
+        />
         {/* Featured Posts */}
         {featuredPosts.length > 0 && !searchQuery && selectedCategory === 'all' && (
           <div className="mb-8">
@@ -51,8 +56,11 @@ export default function BlogPage() {
                 <motion.div
                   key={post.id}
                   whileHover={{ y: -4 }}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedPost(post); } }}
                   onClick={() => setSelectedPost(post)}
-                  className="p-5 bg-gradient-to-br from-indigo-500/10 to-violet-500/10 rounded-2xl border border-indigo-500/20 cursor-pointer"
+                  className="p-5 bg-gradient-to-br from-indigo-500/10 to-violet-500/10 rounded-2xl border border-indigo-500/20 cursor-pointer transition-colors hover:border-indigo-400"
                 >
                   <div className="text-3xl mb-3">{post.authorAvatar}</div>
                   <h3 className="font-bold text-gray-800 dark:text-white mb-2 line-clamp-2">{post.title}</h3>
@@ -79,29 +87,39 @@ export default function BlogPage() {
 
           <div className="flex gap-2 overflow-x-auto pb-2">
             {categories.map(cat => (
-              <button
+              <Button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
-                  selectedCategory === cat
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-                }`}
+                variant={selectedCategory === cat ? 'primary' : 'secondary'}
+                size="xs"
+                className="!rounded-full !h-auto !py-1.5 !px-3 whitespace-nowrap"
               >
                 {cat === 'all' ? t('blog.all', 'All') : cat}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
         {/* Posts Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredPosts.map((post) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4" aria-busy={isLoading}>
+          {isLoading
+            ? Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="p-5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                  <Skeleton className="w-10 h-10 rounded-full mb-3" />
+                  <Skeleton className="h-5 w-3/4 mb-2" />
+                  <Skeleton className="h-3 w-full mb-1" />
+                  <Skeleton className="h-3 w-2/3" />
+                </div>
+              ))
+            : filteredPosts.map((post) => (
             <motion.div
               key={post.id}
               whileHover={{ y: -4 }}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedPost(post); } }}
               onClick={() => setSelectedPost(post)}
-              className="p-5 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm cursor-pointer hover:border-indigo-500/30 transition-all"
+              className="p-5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm cursor-pointer hover:border-indigo-500/30 transition-colors"
             >
               <div className="flex items-center gap-2 mb-3">
                 <span className="text-2xl">{post.authorAvatar}</span>
@@ -129,16 +147,13 @@ export default function BlogPage() {
                 ))}
               </div>
             </motion.div>
-          ))}
+            ))}
         </div>
 
-        {filteredPosts.length === 0 && (
-          <div className="text-center py-12 text-gray-500">
-            <p className="text-4xl mb-4">📝</p>
-            <p>{t('blog.noResults', 'No articles found')}</p>
-          </div>
+        {!isLoading && filteredPosts.length === 0 && (
+          <EmptyState icon={<SearchX />} title={t('blog.noResults', 'No articles found')} description={t('blog.noResultsHint', '试试其他关键词或分类')} />
         )}
-      </div>
+      </PageContainer>
 
       {/* Post Detail Modal */}
       {selectedPost && (
@@ -164,7 +179,9 @@ export default function BlogPage() {
                   </p>
                 </div>
               </div>
-              <button onClick={() => setSelectedPost(null)} className="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white">✕</button>
+              <Button onClick={() => setSelectedPost(null)} variant="ghost" size="sm" className="!px-1.5" aria-label={t('common.close', '关闭')}>
+                <X className="w-5 h-5" />
+              </Button>
             </div>
 
             <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">{selectedPost.title}</h2>

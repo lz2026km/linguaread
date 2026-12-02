@@ -1,6 +1,9 @@
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { FileText } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
 
 const sections = [
   { title: 'Terms of Service', content: 'Welcome to LinguaRead. By using our service, you agree to these terms. Please read them carefully.' },
@@ -20,9 +23,14 @@ export default function TermsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
-      <Header showBack title="服务条款" />
+      <Header showBack title={t('terms.pageTitle', '服务条款')} />
 
-      <div className="max-w-3xl mx-auto px-4 py-6">
+      <PageContainer width="narrow">
+        <PageHeader
+          title={t('terms.title', 'Terms of Service')}
+          subtitle={t('terms.subtitle', '使用本服务前请仔细阅读以下条款')}
+          icon={<FileText className="w-5 h-5" />}
+        />
         <div className="space-y-8">
           {sections.map((section, i) => (
             <motion.div
@@ -37,12 +45,12 @@ export default function TermsPage() {
           ))}
         </div>
 
-        <div className="mt-12 p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 text-center">
+        <div className="mt-12 p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 text-center">
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Questions? <a href="/contact" className="text-indigo-600 dark:text-indigo-400 hover:underline">Contact us</a>
+            {t('terms.questions', 'Questions?')} <a href="/contact" className="text-indigo-600 dark:text-indigo-400 hover:underline">{t('terms.contact', 'Contact us')}</a>
           </p>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 }

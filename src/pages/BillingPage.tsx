@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import { CreditCard, FileText, Plus } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/skeletons/Skeleton';
 import { useSubscription } from '../context/useSubscription';
 import { stripeService } from '../services/payment/stripeService';
 import BackButton from '../components/ui/BackButton';
@@ -69,22 +75,23 @@ export function BillingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
-      <Header showBack title="账单" />
-      <div className="max-w-2xl mx-auto p-6 space-y-6">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <Header showBack title={t('billing.pageTitle', '账单')} />
+      <PageContainer width="default" className="!max-w-3xl !pt-6 space-y-6">
         <div className="mb-2">
           <BackButton fallback="/subscription" />
         </div>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
-            {t('billing.title', 'Billing & Payments')}
-          </h1>
-        </motion.div>
+        <PageHeader
+          title={t('billing.title', 'Billing & Payments')}
+          subtitle={t('billing.subtitle', '管理支付方式与账单记录')}
+          icon={<CreditCard />}
+        />
 
       {statusMessage && (
         <div
           role="status"
-          className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300"
+          aria-live="polite"
+          className="rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300"
         >
           {statusMessage}
         </div>
@@ -102,24 +109,28 @@ export function BillingPage() {
           </h2>
           <div className="flex items-center gap-3">
             {paymentMethods.length > 0 && (
-              <button
+              <Button
                 onClick={handleTestCheckout}
                 disabled={isProcessing}
-                className="text-sm text-emerald-600 dark:text-emerald-400 hover:underline disabled:opacity-50"
+                variant="ghost"
+                size="sm"
+                className="!text-emerald-600 dark:!text-emerald-400"
               >
-                模拟支付测试
-              </button>
+                {t('billing.testPayment', '模拟支付测试')}
+              </Button>
             )}
-            <button
+            <Button
               onClick={() => setShowAddForm(!showAddForm)}
-              className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline"
+              variant="soft"
+              size="sm"
+              icon={<Plus className="w-4 h-4" />}
             >
-              {t('billing.addNew', '+ Add New')}
-            </button>
+              {t('billing.addNew', 'Add New')}
+            </Button>
           </div>
         </div>
-        <p className="text-xs text-gray-400 dark:text-gray-500 mb-4">
-          Stripe 沙箱模式：可模拟支付验证，配置密钥后启用真实支付
+        <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+          {t('billing.sandboxHint', 'Stripe 沙箱模式：可模拟支付验证，配置密钥后启用真实支付')}
         </p>
 
         {showAddForm && (
@@ -153,23 +164,29 @@ export function BillingPage() {
               </select>
             </div>
             <div className="flex gap-2">
-              <button onClick={handleAdd} disabled={isLoading || isProcessing || !newCard.last4}
-                className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm disabled:opacity-50">
+              <Button onClick={handleAdd} disabled={isLoading || isProcessing || !newCard.last4} size="sm">
                 {t('common.save', 'Save')}
-              </button>
-              <button onClick={() => setShowAddForm(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg text-sm">
+              </Button>
+              <Button onClick={() => setShowAddForm(false)} variant="outline" size="sm">
                 {t('common.cancel', 'Cancel')}
-              </button>
+              </Button>
             </div>
           </div>
         )}
 
         <div className="space-y-3">
-          {paymentMethods.length === 0 ? (
-            <p className="text-gray-500 dark:text-gray-400 text-center py-4">
-              {t('billing.noMethods', 'No payment methods added yet')}
-            </p>
+          {isLoading ? (
+            <div className="space-y-3" aria-busy="true">
+              {[0, 1].map((i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}
+            </div>
+          ) : paymentMethods.length === 0 ? (
+            <EmptyState
+              size="sm"
+              icon={<CreditCard />}
+              title={t('billing.noMethods', 'No payment methods added yet')}
+              description={t('billing.noMethodsHint', '添加支付方式以管理订阅')}
+              action={{ label: t('billing.addNew', 'Add New'), onClick: () => setShowAddForm(true) }}
+            />
           ) : (
             paymentMethods.map((method) => (
               <div key={method.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
@@ -191,15 +208,13 @@ export function BillingPage() {
                 </div>
                 <div className="flex gap-2">
                   {!method.isDefault && (
-                    <button onClick={() => handleSetDefault(method.id)}
-                      className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">
+                    <Button onClick={() => handleSetDefault(method.id)} variant="ghost" size="xs">
                       {t('billing.setDefault', 'Set Default')}
-                    </button>
+                    </Button>
                   )}
-                  <button onClick={() => handleRemove(method.id)}
-                    className="text-xs text-red-600 dark:text-red-400 hover:underline">
+                  <Button onClick={() => handleRemove(method.id)} variant="ghost" size="xs" className="!text-red-600 dark:!text-red-400">
                     {t('billing.remove', 'Remove')}
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))
@@ -217,9 +232,7 @@ export function BillingPage() {
           {t('billing.invoices', 'Invoice History')}
         </h2>
         {invoices.length === 0 ? (
-          <p className="text-gray-500 dark:text-gray-400 text-center py-4">
-            {t('billing.noInvoices', 'No invoices yet')}
-          </p>
+          <EmptyState size="sm" icon={<FileText />} title={t('billing.noInvoices', 'No invoices yet')} description={t('billing.noInvoicesHint', '订阅后账单会显示在这里')} />
         ) : (
           <div className="space-y-2">
             {invoices.map((invoice) => (
@@ -239,7 +252,7 @@ export function BillingPage() {
           </div>
         )}
       </motion.div>
-      </div>
+      </PageContainer>
     </div>
   );
 }

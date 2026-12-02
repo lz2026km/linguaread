@@ -13,7 +13,7 @@ const ProgressRing: React.FC<ProgressRingProps> = ({
   progress,
   size = 80,
   strokeWidth = 6,
-  color = '#4f46e5',
+  color = 'var(--brand-indigo)',
   showLabel = true,
 }) => {
   const radius = (size - strokeWidth) / 2;

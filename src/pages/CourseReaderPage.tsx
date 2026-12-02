@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, Bookmark, BookmarkCheck, Settings, X, Type, AlignLeft } from 'lucide-react';
 import { getCourseById, getUnitById } from '../data/courses';
 import {
@@ -12,6 +13,9 @@ import {
 } from '../utils/storage';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 import { useApp } from '../context/useApp';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import PageContainer from '../components/ui/PageContainer';
 
 // 可选的英文字体
 const fontFamilies = [
@@ -26,6 +30,7 @@ const CourseReaderPage: React.FC = () => {
   const contentRef = useRef<HTMLDivElement>(null);
   const { speak } = useSpeechSynthesis();
   const { darkMode } = useApp();
+  const { t } = useTranslation();
 
   const [showSettings, setShowSettings] = useState(false);
   const [showTranslation, setShowTranslation] = useState(true);
@@ -162,16 +167,12 @@ const CourseReaderPage: React.FC = () => {
   if (!course || !unit) {
     return (
       <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
-        <div className="pt-12 px-4">
-          <button onClick={() => navigate('/courses')} className={`flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-600'} mb-4`}>
-            <ArrowLeft className="w-5 h-5 mr-1" />
-            返回
-          </button>
-          <div className="text-center py-16">
-            <div className="text-5xl mb-4">📚</div>
-            <h3 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-700'} mb-2`}>内容不存在</h3>
-          </div>
-        </div>
+        <PageContainer width="narrow">
+          <Button onClick={() => navigate('/courses')} variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
+            {t('common.back', '返回')}
+          </Button>
+          <EmptyState title={t('reader.notFound', '内容不存在')} description={t('reader.notFoundHint', '请返回课程目录选择其他单元')} />
+        </PageContainer>
       </div>
     );
   }
@@ -181,22 +182,22 @@ const CourseReaderPage: React.FC = () => {
       {/* 顶部导航 */}
       <div className={`fixed top-0 left-0 right-0 z-40 border-b ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
         <div className="pt-10 px-4 pb-3 flex items-center justify-between">
-          <button onClick={() => navigate(`/courses/${courseId}`)} className={`flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+          <Button onClick={() => navigate(`/courses/${courseId}`)} variant="ghost" size="sm" className="!px-2" aria-label={t('reader.backToCourse', '返回课程目录')}>
             <ArrowLeft className="w-5 h-5" />
-          </button>
+          </Button>
           <div className="flex-1 text-center mx-4">
-            <h1 className={`text-sm font-medium truncate ${darkMode ? 'text-white' : 'text-gray-800'}`}>{unit.titleZh}</h1>
-            <p className={`text-xs truncate ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{unit.title}</p>
+            <span className={`block text-sm font-medium truncate ${darkMode ? 'text-white' : 'text-gray-800'}`}>{unit.titleZh}</span>
+            <span className={`block text-xs truncate ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{unit.title}</span>
           </div>
-          <button onClick={() => setShowSettings(true)} className={`p-2 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+          <Button onClick={() => setShowSettings(true)} variant="ghost" size="sm" className="!px-2" aria-label={t('reader.settings', '阅读设置')}>
             <Settings className="w-5 h-5" />
-          </button>
+          </Button>
         </div>
 
         {/* 进度条 */}
         <div className="px-4 pb-3">
           <div className={`flex items-center justify-between text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'} mb-1`}>
-            <span>阅读进度</span>
+            <span>{t('reader.progress', '阅读进度')}</span>
             <span>{readProgress}%</span>
           </div>
           <div className={`h-1.5 rounded-full overflow-hidden ${darkMode ? 'bg-gray-700' : 'bg-gray-100'}`}>
@@ -212,9 +213,9 @@ const CourseReaderPage: React.FC = () => {
       <div
         ref={contentRef}
         onScroll={handleScroll}
-        className="flex-1 pt-28 pb-24 px-4 overflow-y-auto"
+        className="flex-1 overflow-y-auto"
       >
-        <div className="max-w-2xl mx-auto">
+        <PageContainer width="narrow" className="!pt-28 !pb-24">
           {/* 标题 */}
           <div className="mb-6">
             <h1 className={`text-2xl font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>{unit.titleZh}</h1>
@@ -225,12 +226,15 @@ const CourseReaderPage: React.FC = () => {
           <div className="mb-6">
             <div className="flex items-center justify-between mb-3">
               <span className={`text-sm font-medium ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>English</span>
-              <button
+              <Button
                 onClick={() => speak(unit.contentEn)}
-                className={`p-2 rounded-lg ${darkMode ? 'text-indigo-400 hover:bg-gray-700' : 'text-indigo-600 hover:bg-indigo-50'}`}
+                variant="ghost"
+                size="sm"
+                className="!px-2"
+                aria-label={t('reader.readAloud', '朗读全文')}
               >
                 <Volume2 className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
             <div className="prose prose-lg max-w-none">
               {unit.contentEn.split('\n\n').map((paragraph, pIndex) => (
@@ -238,12 +242,15 @@ const CourseReaderPage: React.FC = () => {
                   {paragraph.split(' ').map((word, wIndex) => (
                     <span
                       key={wIndex}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => handleSpeakWord(word.replace(/[.,!?;:]/g, ''))}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSpeakWord(word.replace(/[.,!?;:]/g, '')); } }}
                       className={`cursor-pointer rounded px-0.5 transition-colors ${
                         darkMode
                           ? 'hover:bg-gray-700 hover:text-yellow-300'
                           : 'hover:text-indigo-600 hover:bg-indigo-50'
                       }`}
-                      onClick={() => handleSpeakWord(word.replace(/[.,!?;:]/g, ''))}
                     >
                       {word}{' '}
                     </span>
@@ -256,7 +263,7 @@ const CourseReaderPage: React.FC = () => {
           {/* 中文翻译 */}
           {showTranslation && (
             <div className={`mb-6 pt-6 border-t ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
-              <span className={`text-sm font-medium mb-3 block ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>中文译文</span>
+              <span className={`text-sm font-medium mb-3 block ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{t('reader.translation', '中文译文')}</span>
               <div className="prose prose-lg max-w-none">
                 {unit.contentZh.split('\n\n').map((paragraph, pIndex) => (
                   <p key={pIndex} className={`mb-4 leading-relaxed ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
@@ -269,36 +276,14 @@ const CourseReaderPage: React.FC = () => {
 
           {/* 单元导航 */}
           <div className={`flex items-center justify-between pt-6 mt-6 border-t ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
-            <button
-              onClick={() => navigateToUnit('prev')}
-              disabled={!prevUnit}
-              className={`flex items-center gap-1 px-3 py-2 rounded-lg ${
-                prevUnit
-                  ? darkMode
-                    ? 'text-gray-300 hover:bg-gray-700'
-                    : 'text-gray-600 hover:bg-gray-100'
-                  : 'text-gray-300 cursor-not-allowed'
-              }`}
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="text-sm">上一单元</span>
-            </button>
-            <button
-              onClick={() => navigateToUnit('next')}
-              disabled={!nextUnit}
-              className={`flex items-center gap-1 px-3 py-2 rounded-lg ${
-                nextUnit
-                  ? darkMode
-                    ? 'text-indigo-400 hover:bg-gray-700'
-                    : 'text-indigo-600 hover:bg-indigo-50'
-                  : 'text-gray-300 cursor-not-allowed'
-              }`}
-            >
-              <span className="text-sm">下一单元</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
+            <Button onClick={() => navigateToUnit('prev')} disabled={!prevUnit} variant="outline" size="sm" icon={<ChevronLeft className="w-4 h-4" />}>
+              {t('reader.prevUnit', '上一单元')}
+            </Button>
+            <Button onClick={() => navigateToUnit('next')} disabled={!nextUnit} variant="soft" size="sm" iconRight={<ChevronRight className="w-4 h-4" />}>
+              {t('reader.nextUnit', '下一单元')}
+            </Button>
           </div>
-        </div>
+        </PageContainer>
       </div>
 
       {/* 底部工具栏 */}
@@ -306,69 +291,32 @@ const CourseReaderPage: React.FC = () => {
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           {/* 字体设置 */}
           <div className="flex items-center gap-1">
-            <button
-              onClick={cycleFont}
-              className={`p-2 rounded-lg ${darkMode ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-600 hover:bg-gray-100'}`}
-              title={`字体: ${currentFontName}`}
-            >
+            <Button onClick={cycleFont} variant="ghost" size="sm" className="!px-2" aria-label={t('reader.fontFamily', '字体: ' + currentFontName)} title={t('reader.fontFamily', '字体: ' + currentFontName)}>
               <AlignLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={decreaseFontSize}
-              className={`p-2 rounded-lg ${darkMode ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-600 hover:bg-gray-100'}`}
-              title="减小字体"
-            >
+            </Button>
+            <Button onClick={decreaseFontSize} variant="ghost" size="sm" className="!px-2" aria-label={t('reader.shrinkText', '减小字体')} title={t('reader.shrinkText', '减小字体')}>
               <Type className="w-4 h-4" />
-            </button>
-            <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-400'} px-1`}>{fontSize}px</span>
-            <button
-              onClick={increaseFontSize}
-              className={`p-2 rounded-lg ${darkMode ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-600 hover:bg-gray-100'}`}
-              title="增大字体"
-            >
+            </Button>
+            <span className="text-xs text-gray-500 dark:text-gray-400 px-1">{fontSize}px</span>
+            <Button onClick={increaseFontSize} variant="ghost" size="sm" className="!px-2" aria-label={t('reader.enlargeText', '增大字体')} title={t('reader.enlargeText', '增大字体')}>
               <Type className="w-5 h-5" />
-            </button>
+            </Button>
           </div>
 
-          <button
-            onClick={() => setShowTranslation(!showTranslation)}
-            className={`px-3 py-1.5 text-sm rounded-lg ${darkMode ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-600 hover:bg-gray-100'}`}
-          >
-            {showTranslation ? '隐藏译文' : '显示译文'}
-          </button>
-          <button
+          <Button onClick={() => setShowTranslation(!showTranslation)} variant="ghost" size="sm">
+            {showTranslation ? t('reader.hideTranslation', '隐藏译文') : t('reader.showTranslation', '显示译文')}
+          </Button>
+          <Button
             onClick={toggleBookmark}
-            className={`flex items-center gap-1 px-3 py-1.5 rounded-lg ${
-              isBookmarked
-                ? darkMode
-                  ? 'text-amber-400 bg-amber-900/30'
-                  : 'text-amber-600 bg-amber-50'
-                : darkMode
-                  ? 'text-gray-300 hover:bg-gray-700'
-                  : 'text-gray-600 hover:bg-gray-100'
-            }`}
+            variant={isBookmarked ? 'soft' : 'ghost'}
+            size="sm"
+            icon={isBookmarked ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
           >
-            {isBookmarked ? (
-              <>
-                <BookmarkCheck className="w-4 h-4" />
-                <span className="text-sm">已书签</span>
-              </>
-            ) : (
-              <>
-                <Bookmark className="w-4 h-4" />
-                <span className="text-sm">书签</span>
-              </>
-            )}
-          </button>
-          <button
-            onClick={() => speak(unit.contentEn)}
-            className={`flex items-center gap-1 px-3 py-1.5 rounded-lg ${
-              darkMode ? 'text-indigo-400 hover:bg-gray-700' : 'text-indigo-600 hover:bg-indigo-50'
-            }`}
-          >
-            <Volume2 className="w-4 h-4" />
-            <span className="text-sm">朗读</span>
-          </button>
+            {isBookmarked ? t('reader.bookmarked', '已书签') : t('reader.bookmark', '书签')}
+          </Button>
+          <Button onClick={() => speak(unit.contentEn)} variant="ghost" size="sm" icon={<Volume2 className="w-4 h-4" />}>
+            {t('reader.readAloudShort', '朗读')}
+          </Button>
         </div>
       </div>
 
@@ -377,39 +325,34 @@ const CourseReaderPage: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-black/50 flex items-end">
           <div className={`rounded-t-2xl w-full p-4 max-w-2xl mx-auto ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>阅读设置</h3>
-              <button onClick={() => setShowSettings(false)} className="p-2 text-gray-400">
+              <h3 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>{t('reader.settings', '阅读设置')}</h3>
+              <Button onClick={() => setShowSettings(false)} variant="ghost" size="sm" className="!px-2" aria-label={t('common.close', '关闭')}>
                 <X className="w-5 h-5" />
-              </button>
+              </Button>
             </div>
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className={darkMode ? 'text-gray-300' : 'text-gray-600'}>显示中文译文</span>
-                <button
+                <span className={darkMode ? 'text-gray-300' : 'text-gray-600'}>{t('reader.showTranslation', '显示译文')}</span>
+                <Button
                   onClick={() => setShowTranslation(!showTranslation)}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                    showTranslation ? 'bg-indigo-600' : 'bg-gray-300'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      showTranslation ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
+                  variant={showTranslation ? 'primary' : 'secondary'}
+                  size="sm"
+                  className="!rounded-full !h-6 !w-11 !px-0"
+                  aria-label={t('reader.toggleTranslation', '切换中文译文')}
+                  aria-pressed={showTranslation}
+                />
               </div>
               <div className="pt-4 border-t border-gray-700">
-                <button
+                <Button
                   onClick={() => {
                     navigate(`/courses/${courseId}`);
                     setShowSettings(false);
                   }}
-                  className={`w-full py-3 text-center rounded-lg ${
-                    darkMode ? 'text-indigo-400 hover:bg-gray-700' : 'text-indigo-600 hover:bg-indigo-50'
-                  }`}
+                  variant="soft"
+                  fullWidth
                 >
-                  返回课程目录
-                </button>
+                  {t('reader.backToCourse', '返回课程目录')}
+                </Button>
               </div>
             </div>
           </div>

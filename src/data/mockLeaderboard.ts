@@ -1,3 +1,6 @@
+// Content workstream C: +30 users
+import { megaLeaderboardUsers } from './mega-leaderboard';
+
 export interface LeaderboardUser {
   rank: number;
   nickname: string;
@@ -65,3 +68,6 @@ export const wrongWordsLeaderboard: LeaderboardUser[] = [
   { rank: 14, nickname: "慢慢来比较快", score: 30, avatar: "🐢", studyDays: 170, level: "elementary" },
   { rank: 15, nickname: "万事开头难", score: 5, avatar: "🌱", studyDays: 160, level: "elementary" },
 ];
+
+// Content workstream C: append new users to the overall ranking.
+totalLeaderboard.push(...(megaLeaderboardUsers as unknown as LeaderboardUser[]));

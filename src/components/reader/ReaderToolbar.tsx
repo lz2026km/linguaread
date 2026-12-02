@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
+import Slider from '../ui/Slider';
 
 interface ReaderToolbarProps {
   fontSize: number;
@@ -65,12 +66,6 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const cycleFontFamily = () => {
-    const currentIndex = fontFamilies.findIndex((f) => f.name === fontFamily);
-    const nextIndex = (currentIndex + 1) % fontFamilies.length;
-    onFontFamilyChange(fontFamilies[nextIndex].name);
-  };
-
   const buttonClass = `
     p-2 rounded-lg transition-all duration-150 
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2
@@ -95,25 +90,21 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
         darkMode ? 'bg-gray-800 border border-gray-700' : 'bg-white border border-gray-200'
       }`}
     >
-      {/* Font Size Controls */}
-      <div className="flex items-center gap-1">
-        <button
-          onClick={() => onFontSizeChange(Math.max(12, fontSize - 2))}
-          className={buttonClass}
-          aria-label={t('reader.decreaseFontSize')}
-        >
-          A-
-        </button>
-        <span className={`text-sm font-medium min-w-[3rem] text-center ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+      {/* Font Size Slider（替代重复的 A-/A+ 按钮） */}
+      <div className="flex min-w-[9rem] flex-1 items-center gap-2">
+        <span className={`text-xs ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>字号</span>
+        <div className="flex-1">
+          <Slider
+            value={[fontSize]}
+            min={14}
+            max={32}
+            step={1}
+            onValueChange={([value]) => onFontSizeChange(value)}
+          />
+        </div>
+        <span className={`min-w-[2.5rem] text-right text-xs tabular-nums ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
           {fontSize}px
         </span>
-        <button
-          onClick={() => onFontSizeChange(Math.min(32, fontSize + 2))}
-          className={buttonClass}
-          aria-label={t('reader.increaseFontSize')}
-        >
-          A+
-        </button>
       </div>
 
       <div className={`w-px h-6 ${darkMode ? 'bg-gray-600' : 'bg-gray-300'}`} />

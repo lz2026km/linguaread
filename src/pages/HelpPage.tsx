@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { CircleHelp, ChevronDown, SearchX } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
 
 interface FAQItem {
   id: string;
@@ -42,15 +47,17 @@ export default function HelpPage() {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
-      <Header showBack title="帮助中心" />
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
+      <Header showBack title={t('help.pageTitle', '帮助中心')} />
 
-      <div className="max-w-4xl mx-auto px-4 py-6">
+      <PageContainer width="default">
+        <PageHeader title={t('help.heading', '帮助中心')} subtitle={t('help.subtitle', '查找常见问题与解答')} icon={<CircleHelp />} />
         {/* Search */}
         <div className="mb-6">
           <input
             type="text"
-            placeholder={t('help.search', 'Search for help...')}
+            aria-label={t('help.search', '搜索帮助')}
+            placeholder={t('help.searchPlaceholder', 'Search for help...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500 text-lg"
@@ -59,24 +66,13 @@ export default function HelpPage() {
 
         {/* Categories */}
         <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
-          <button
-            onClick={() => setActiveCategory('all')}
-            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-              activeCategory === 'all' ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
-            }`}
-          >
+          <Button onClick={() => setActiveCategory('all')} variant={activeCategory === 'all' ? 'primary' : 'secondary'} size="sm" className="!rounded-full !h-auto !py-2 !px-4 whitespace-nowrap">
             {t('help.all', 'All')}
-          </button>
+          </Button>
           {categories.map(cat => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-                activeCategory === cat ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
-              }`}
-            >
-              {cat}
-            </button>
+            <Button key={cat} onClick={() => setActiveCategory(cat)} variant={activeCategory === cat ? 'primary' : 'secondary'} size="sm" className="!rounded-full !h-auto !py-2 !px-4 whitespace-nowrap">
+              {t('help.category.' + cat, cat)}
+            </Button>
           ))}
         </div>
 
@@ -85,20 +81,22 @@ export default function HelpPage() {
           {filteredFAQs.map(faq => (
             <motion.div
               key={faq.id}
-              className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden"
+              className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden"
             >
-              <button
+              <Button
                 onClick={() => setExpandedId(expandedId === faq.id ? null : faq.id)}
-                className="w-full p-4 text-left flex items-center justify-between"
+                variant="ghost"
+                className="!w-full !h-auto !p-4 !rounded-none !text-left flex items-center justify-between"
+                aria-expanded={expandedId === faq.id}
               >
                 <span className="font-medium text-gray-800 dark:text-white">{faq.question}</span>
                 <motion.span
                   animate={{ rotate: expandedId === faq.id ? 180 : 0 }}
                   className="text-gray-500 dark:text-gray-400"
                 >
-                  ▼
+                  <ChevronDown className="w-4 h-4" />
                 </motion.span>
-              </button>
+              </Button>
 
               <AnimatePresence>
                 {expandedId === faq.id && (
@@ -117,10 +115,7 @@ export default function HelpPage() {
         </div>
 
         {filteredFAQs.length === 0 && (
-          <div className="text-center py-12 text-gray-500 dark:text-gray-400">
-            <p className="text-4xl mb-4">🔍</p>
-            <p>{t('help.noResults', 'No results found')}</p>
-          </div>
+          <EmptyState icon={<SearchX />} title={t('help.noResults', 'No results found')} description={t('help.noResultsHint', '试试其他关键词或分类')} />
         )}
 
         {/* Contact Section */}
@@ -138,7 +133,7 @@ export default function HelpPage() {
             {t('help.contactUs', 'Contact Us')}
           </a>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 }

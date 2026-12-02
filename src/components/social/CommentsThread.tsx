@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Heart, MessageCircle, ChevronDown, Send } from 'lucide-react';
+import { Heart, MessageCircle, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Avatar from '../ui/Avatar';
 import { safeGet, safeSet } from '../../utils/storage';

@@ -1,7 +1,10 @@
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { Globe2, Brain, Users, BarChart3, MessageCircle } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
 
 const team = [
   { name: 'Sarah Chen', role: 'CEO & Founder', avatar: '👩‍💼' },
@@ -13,10 +16,10 @@ const team = [
 ];
 
 const values = [
-  { icon: '🌍', title: 'Global Access', description: 'Making quality language education available to everyone, everywhere.' },
-  { icon: '🧠', title: 'AI-Powered', description: 'Leveraging cutting-edge AI for personalized learning experiences.' },
-  { icon: '🤝', title: 'Community', description: 'Building a supportive community of learners and educators.' },
-  { icon: '📊', title: 'Evidence-Based', description: 'Using proven methods backed by language acquisition research.' },
+  { icon: Globe2, title: 'Global Access', description: 'Making quality language education available to everyone, everywhere.' },
+  { icon: Brain, title: 'AI-Powered', description: 'Leveraging cutting-edge AI for personalized learning experiences.' },
+  { icon: Users, title: 'Community', description: 'Building a supportive community of learners and educators.' },
+  { icon: BarChart3, title: 'Evidence-Based', description: 'Using proven methods backed by language acquisition research.' },
 ];
 
 const stats = [
@@ -30,17 +33,22 @@ export default function AboutPage() {
   const { t } = useTranslation();
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
-      <Header showBack title="关于我们" />
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
+      <Header showBack title={t('about.pageTitle', '关于我们')} />
 
-      <div className="max-w-4xl mx-auto px-4 py-6 space-y-12">
+      <PageContainer width="default" className="py-6 space-y-12">
+        <PageHeader
+          title={t('about.pageTitle', '关于我们')}
+          subtitle={t('about.pageSubtitle', '了解我们的使命与团队')}
+          icon={<MessageCircle />}
+        />
         {/* Hero */}
         <motion.section
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="text-center py-12"
         >
-          <div className="text-6xl mb-6">🗣️</div>
+          <MessageCircle className="w-14 h-14 mx-auto mb-6 text-indigo-500 dark:text-indigo-400" aria-hidden="true" />
           <h2 className="text-3xl font-bold mb-4">
             {t('about.heroTitle', 'Learn Languages Naturally')}
           </h2>
@@ -57,7 +65,7 @@ export default function AboutPage() {
           className="grid grid-cols-2 md:grid-cols-4 gap-4"
         >
           {stats.map((stat, i) => (
-            <div key={i} className="p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 text-center">
+            <div key={i} className="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 text-center">
               <div className="text-3xl font-bold text-indigo-600 dark:text-indigo-400 mb-1">{stat.value}</div>
               <div className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</div>
             </div>
@@ -69,7 +77,7 @@ export default function AboutPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="p-8 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700"
+          className="p-8 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700"
         >
           <h2 className="text-2xl font-bold mb-4">{t('about.mission', 'Our Mission')}</h2>
           <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
@@ -84,10 +92,10 @@ export default function AboutPage() {
           transition={{ delay: 0.3 }}
         >
           <h2 className="text-2xl font-bold mb-6">{t('about.values', 'Our Values')}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             {values.map((value, i) => (
-              <div key={i} className="p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700">
-                <div className="text-3xl mb-3">{value.icon}</div>
+              <div key={i} className="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 transition-colors hover:border-indigo-300 dark:hover:border-indigo-600">
+                <value.icon className="w-8 h-8 mb-3 text-indigo-500 dark:text-indigo-400" aria-hidden="true" />
                 <h3 className="font-semibold text-gray-800 dark:text-white mb-2">{value.title}</h3>
                 <p className="text-sm text-gray-500 dark:text-gray-400">{value.description}</p>
               </div>
@@ -102,9 +110,9 @@ export default function AboutPage() {
           transition={{ delay: 0.4 }}
         >
           <h2 className="text-2xl font-bold mb-6">{t('about.team', 'Our Team')}</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
             {team.map((member, i) => (
-              <div key={i} className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 text-center">
+              <div key={i} className="p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 text-center">
                 <div className="text-4xl mb-3">{member.avatar}</div>
                 <h3 className="font-medium text-gray-800 dark:text-white">{member.name}</h3>
                 <p className="text-xs text-gray-500 dark:text-gray-400">{member.role}</p>
@@ -123,12 +131,12 @@ export default function AboutPage() {
           <h2 className="text-2xl font-bold mb-4">{t('about.cta', 'Ready to Start Learning?')}</h2>
           <Link
             to="/register"
-            className="inline-block px-8 py-4 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-500 transition-colors"
+            className="inline-block px-8 py-4 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-colors shadow-sm"
           >
             {t('about.getStarted', 'Get Started Free')}
           </Link>
         </motion.section>
-      </div>
+      </PageContainer>
     </div>
   );
 }

@@ -1,7 +1,11 @@
+import Button from '../../components/ui/Button';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { Languages } from 'lucide-react';
 import Header from '../../components/Header';
+import PageContainer from '../../components/ui/PageContainer';
+import PageHeader from '../../components/ui/PageHeader';
 
 const languages = [
   { code: 'en', name: 'English', nativeName: 'English', flag: '🇺🇸' },
@@ -30,9 +34,14 @@ export default function LanguageSettingsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
-      <Header showBack title="语言设置" />
+      <Header showBack title={t('settings.languagePageTitle', '语言设置')} />
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
+      <PageContainer width="default" className="space-y-6">
+        <PageHeader
+          title={t('settings.language.title', 'Language Settings')}
+          subtitle={t('settings.language.subtitle', '选择界面语言与目标学习语言')}
+          icon={<Languages className="w-5 h-5" />}
+        />
         {/* UI Language */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
           <h3 className="font-semibold text-gray-800 dark:text-white mb-1">{t('settings.language.uiLanguage', 'App Language')}</h3>
@@ -88,10 +97,10 @@ export default function LanguageSettingsPage() {
         </div>
 
         {/* Save */}
-        <button className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-500 transition-colors">
+        <Button size="lg" fullWidth className="rounded-xl">
           {t('settings.language.save', 'Save Changes')}
-        </button>
-      </div>
+        </Button>
+      </PageContainer>
     </div>
   );
 }

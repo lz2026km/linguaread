@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Volume2, VolumeX, Maximize, SkipBack, SkipForward, Heart, Share2, MessageCircle, Bookmark, X, RefreshCw, Wifi, WifiOff } from 'lucide-react';
 import Header from '../components/Header';
+import { videoList } from '../data/mockVideos';
 
 interface Video {
   id: string;
@@ -15,81 +16,28 @@ interface Video {
   category: string;
 }
 
-// 模拟英文学习视频数据
-const sampleVideos: Video[] = [
-  {
-    id: '1',
-    title: 'Daily English Conversation',
-    titleZh: '日常英语对话',
-    description: 'Learn common everyday English phrases and expressions used in daily life. Perfect for beginners.',
-    duration: '3:45',
-    thumbnail: 'https://images.unsplash.com/photo-1544531586-fde5298cdd40?w=400&h=600&fit=crop',
-    videoUrl: 'https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4',
-    views: 12500,
-    likes: 890,
-    category: '口语',
-  },
-  {
-    id: '2',
-    title: 'English Grammar Tips',
-    titleZh: '英语语法技巧',
-    description: 'Master the most common English grammar rules with simple explanations and examples.',
-    duration: '5:20',
-    thumbnail: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=400&h=600&fit=crop',
-    videoUrl: 'https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4',
-    views: 9800,
-    likes: 720,
-    category: '语法',
-  },
-  {
-    id: '3',
-    title: 'Business English Vocabulary',
-    titleZh: '商务英语词汇',
-    description: 'Essential business English words and phrases for professional settings and workplace communication.',
-    duration: '4:30',
-    thumbnail: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=400&h=600&fit=crop',
-    videoUrl: 'https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4',
-    views: 15600,
-    likes: 1100,
-    category: '商务',
-  },
-  {
-    id: '4',
-    title: 'American Accent Training',
-    titleZh: '美式口音训练',
-    description: 'Practice speaking with an American accent. Learn the sounds and intonation patterns.',
-    duration: '6:15',
-    thumbnail: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=400&h=600&fit=crop',
-    videoUrl: 'https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4',
-    views: 22400,
-    likes: 1680,
-    category: '口语',
-  },
-  {
-    id: '5',
-    title: 'IELTS Speaking Practice',
-    titleZh: '雅思口语练习',
-    description: 'Prepare for IELTS speaking test with these common topics and model answers.',
-    duration: '8:00',
-    thumbnail: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=400&h=600&fit=crop',
-    videoUrl: 'https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4',
-    views: 18900,
-    likes: 1340,
-    category: '考试',
-  },
-  {
-    id: '6',
-    title: 'English Idioms Explained',
-    titleZh: '英语习语讲解',
-    description: 'Learn popular English idioms and phrases used by native speakers.',
-    duration: '4:50',
-    thumbnail: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400&h=600&fit=crop',
-    videoUrl: 'https://sample-videos.com/video123/mp4/720/big_buck_bunny_720p_1mb.mp4',
-    views: 11200,
-    likes: 850,
-    category: '词汇',
-  },
-];
+const CATEGORY_ZH: Record<string, string> = {
+  speaking: '口语',
+  grammar: '语法',
+  business: '商务',
+  exam: '考试',
+  vocabulary: '词汇',
+  culture: '文化',
+};
+
+// 视频数据来自 data/mockVideos（allMockVideos / videoList）
+const sampleVideos: Video[] = videoList.map(item => ({
+  id: item.id,
+  title: item.title,
+  titleZh: item.titleZh,
+  description: item.description,
+  duration: `${Math.floor(item.duration / 60)}:${String(item.duration % 60).padStart(2, '0')}`,
+  thumbnail: item.thumbnail,
+  videoUrl: item.videoUrl,
+  views: item.views,
+  likes: Math.round(item.views / 12),
+  category: CATEGORY_ZH[item.category] ?? item.category,
+}));
 
 const VideoLearningPage: React.FC = () => {
   const [currentVideo, setCurrentVideo] = useState<Video>(sampleVideos[0]);
@@ -103,7 +51,7 @@ const VideoLearningPage: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
 
-  const categories = ['全部', '口语', '语法', '商务', '考试', '词汇'];
+  const categories = ['全部', '口语', '语法', '商务', '考试', '词汇', '文化'];
 
   const filteredVideos = selectedCategory === '全部'
     ? sampleVideos

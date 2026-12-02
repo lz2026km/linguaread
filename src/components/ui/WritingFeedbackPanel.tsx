@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle, AlertTriangle, TrendingUp, RotateCcw, ChevronDown, ChevronUp } from 'lucide-react';
+import { CheckCircle, AlertTriangle, RotateCcw, ChevronDown, ChevronUp } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 import { scoreWriting, type WritingScore } from '../../services/ai/writingRubric';
 
@@ -118,13 +118,13 @@ const WritingFeedbackPanel: React.FC<WritingFeedbackPanelProps> = ({ text, onRes
                     <circle
                       cx="50" cy="50" r="45"
                       fill="none"
-                      stroke={darkMode ? '#374151' : '#E5E7EB'}
+                      stroke="var(--border-default)"
                       strokeWidth="8"
                     />
                     <circle
                       cx="50" cy="50" r="45"
                       fill="none"
-                      stroke={score.overall >= 80 ? '#10B981' : score.overall >= 60 ? '#F59E0B' : '#EF4444'}
+                      stroke={score.overall >= 80 ? 'var(--color-success)' : score.overall >= 60 ? 'var(--color-warning)' : 'var(--color-danger)'}
                       strokeWidth="8"
                       strokeLinecap="round"
                       strokeDasharray={getScoreRing(score.overall).circumference}

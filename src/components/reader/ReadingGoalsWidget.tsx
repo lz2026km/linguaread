@@ -8,7 +8,6 @@ import {
   Flame,
   Edit3,
   Save,
-  X,
   Check,
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
@@ -133,7 +132,7 @@ export default function ReadingGoalsWidget({ goals, onEditGoals }: ReadingGoalsW
 
       {/* Goals */}
       <div className="space-y-3">
-        {goalStats.map((goal, i) => (
+        {goalStats.map((goal, _i) => (
           <motion.div
             key={goal.key}
             initial={prefersReducedMotion ? false : { opacity: 0, x: -10 }}

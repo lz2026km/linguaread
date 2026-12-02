@@ -11,6 +11,15 @@ import { advancedConditionalsV7 } from './grammar/advanced-conditionals-v7';
 import { discourseMarkersV7 } from './grammar/discourse-markers-v7';
 import { nominalizationV7 } from './grammar/nominalization-v7';
 import type { GrammarLessonV7 } from './grammar/advanced-conditionals-v7';
+import { megaGrammar } from './grammar/mega-grammar';
+
+// GrammarItem lives in src/types; augment it here so answer-keyed exercises
+// added by the mega-grammar set survive every mapping step.
+declare module '../types' {
+  interface GrammarItem {
+    exercises?: Array<{ prompt: string; answer: string }>;
+  }
+}
 
 // V7 语法课程使用独立结构（explanation / {english,chinese}[]），映射为 GrammarItem
 const toGrammarItemsV7 = (lessons: GrammarLessonV7[], category: string): GrammarItem[] =>
@@ -10507,6 +10516,8 @@ kill two birds with one stone（一石二鸟）`,
   ...discourseMarkersItems,
 
   ...nominalizationItems,
+
+  ...megaGrammar,
 ];
 
 // 获取语法数据（按等级和分类筛选）

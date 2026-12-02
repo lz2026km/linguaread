@@ -2,11 +2,24 @@ import React from 'react';
 import { AreaChart as ReAreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 interface DataPoint { name: string; value: number; [key: string]: string | number; }
-interface AreaChartProps { data: DataPoint[]; areas: { key: string; color: string; name: string }[]; title?: string; height?: number; stacked?: boolean; }
+interface AreaChartProps {
+  data: DataPoint[];
+  areas: { key: string; color: string; name: string }[];
+  title?: string;
+  height?: number;
+  stacked?: boolean;
+  className?: string;
+}
 
-const AreaChart: React.FC<AreaChartProps> = ({ data, areas, title, height = 300, stacked = false }) => (
-  <div className="w-full">
-    {title && <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">{title}</h3>}
+const tooltipStyle = {
+  borderRadius: 12,
+  border: '1px solid var(--border-default)',
+  boxShadow: 'var(--elevation-2)',
+};
+
+const AreaChart: React.FC<AreaChartProps> = ({ data, areas, title, height = 300, stacked = false, className = '' }) => (
+  <div className={`w-full rounded-card surface p-4 shadow-e1 ${className}`} role="img" aria-label={title || '面积图'}>
+    {title && <h3 className="text-lg font-semibold text-text-primary mb-4">{title}</h3>}
     <ResponsiveContainer width="100%" height={height}>
       <ReAreaChart data={data} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
         <defs>
@@ -17,10 +30,10 @@ const AreaChart: React.FC<AreaChartProps> = ({ data, areas, title, height = 300,
             </linearGradient>
           ))}
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-        <XAxis dataKey="name" stroke="#9ca3af" fontSize={12} />
-        <YAxis stroke="#9ca3af" fontSize={12} />
-        <Tooltip contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
+        <XAxis dataKey="name" stroke="var(--text-muted)" fontSize={12} />
+        <YAxis stroke="var(--text-muted)" fontSize={12} />
+        <Tooltip contentStyle={tooltipStyle} />
         <Legend />
         {areas.map((area) => (
           <Area key={area.key} type="monotone" dataKey={area.key} stackId={stacked ? '1' : undefined} stroke={area.color} fill={`url(#grad-${area.key})`} name={area.name} />

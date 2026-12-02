@@ -131,14 +131,16 @@ export interface StorageMigration {
   migrate: () => void;
 }
 
-const MIGRATION_KEY = 'linguaread_storage_version';
+// Prefix is added by getStorageItem/setStorageItem, so full key is
+// `linguaread_storage_version`.
+const MIGRATION_KEY = 'storage_version';
 const CURRENT_VERSION = 7;
 
 /**
  * Get the current storage version.
  */
 export function getStorageVersion(): number {
-  return getStorageItem<number>('storage_version', CURRENT_VERSION);
+  return getStorageItem<number>(MIGRATION_KEY, CURRENT_VERSION);
 }
 
 /**
@@ -221,8 +223,9 @@ export function mergeStorageData(
     if (Array.isArray(existingValue) && Array.isArray(value)) {
       const combined = [...existingValue, ...value];
       const seen = new Set<string>();
-      merged[key] = combined.filter((item: any) => {
-        const id = item?.id || JSON.stringify(item);
+      merged[key] = combined.filter((item: unknown) => {
+        const record = item as { id?: unknown } | null;
+        const id = String(record?.id ?? JSON.stringify(item));
         if (seen.has(id)) return false;
         seen.add(id);
         return true;

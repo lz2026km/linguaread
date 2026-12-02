@@ -1,6 +1,11 @@
+import { useTranslation } from 'react-i18next';
+import Button from '../components/ui/Button';
 import React, { useMemo, useState } from 'react';
-import { Search, Volume2, X } from 'lucide-react';
+import { Search, Volume2, X, Images } from 'lucide-react';
 import Header from '../components/Header';
+import PageHeader from '../components/ui/PageHeader';
+import PageContainer from '../components/ui/PageContainer';
+import EmptyState from '../components/ui/EmptyState';
 
 const THEME_NAMES = ['动物', '食物', '交通', '家居', '职业', '自然', '运动', '服装'] as const;
 type ThemeName = (typeof THEME_NAMES)[number];
@@ -129,6 +134,7 @@ const DICTIONARY: Record<ThemeName, DictionaryWord[]> = {
 };
 
 const PictureDictionaryPage: React.FC = () => {
+  const { t } = useTranslation();
   const [theme, setTheme] = useState<ThemeName>('动物');
   const [search, setSearch] = useState('');
   const [detail, setDetail] = useState<DisplayWord | null>(null);
@@ -159,22 +165,22 @@ const PictureDictionaryPage: React.FC = () => {
   const totalCount = THEME_NAMES.reduce((sum, name) => sum + DICTIONARY[name].length, 0);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50/50 to-white dark:from-gray-900 dark:to-gray-800">
-      <Header title="图片词典" />
+    <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
+      <Header title={t('picture.title', '图片词典')} />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-4xl mx-auto">
-        <div className="flex items-center gap-3 mb-6">
-          <span className="text-2xl">🖼️</span>
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">图片词典</h1>
-          <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">{totalCount} 个单词</span>
-        </div>
+      <PageContainer width="wide">
+        <PageHeader
+          title={t('picture.title', '图片词典')}
+          subtitle={t('picture.subtitle', '共 {{count}} 个单词，看图学词更轻松', { count: totalCount })}
+          icon={<Images className="w-5 h-5" />}
+        />
 
         {/* 搜索框 */}
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
             type="text"
-            placeholder="搜索单词或中文释义..."
+            placeholder={t('picture.searchPlaceholder', '搜索单词或中文释义...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -184,7 +190,7 @@ const PictureDictionaryPage: React.FC = () => {
         {/* 主题分类 */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
           {THEME_NAMES.map((name) => (
-            <button
+            <Button
               key={name}
               onClick={() => {
                 setTheme(name);
@@ -198,7 +204,7 @@ const PictureDictionaryPage: React.FC = () => {
             >
               <span>{THEME_EMOJI[name]}</span>
               {name}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -209,7 +215,7 @@ const PictureDictionaryPage: React.FC = () => {
         </p>
 
         {/* 单词卡片 */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 xl:gap-4">
           {words.map((item) => (
             <div
               key={`${item.theme}-${item.word}`}
@@ -235,7 +241,7 @@ const PictureDictionaryPage: React.FC = () => {
                   {item.theme}
                 </span>
               )}
-              <button
+              <Button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -245,17 +251,20 @@ const PictureDictionaryPage: React.FC = () => {
                 className="mt-2 w-8 h-8 rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-colors"
               >
                 <Volume2 className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
           ))}
         </div>
 
         {words.length === 0 && (
-          <div className="text-center py-12 text-gray-400 dark:text-gray-500">
-            <p>未找到匹配的单词</p>
-          </div>
+          <EmptyState
+            icon={<Search className="w-12 h-12" />}
+            title={t('picture.emptyTitle', '未找到匹配的单词')}
+            description={t('picture.emptyDesc', '换个关键词或切换主题再试试')}
+            action={{ label: t('picture.reset', '清空搜索'), onClick: () => setSearch('') }}
+          />
         )}
-      </div>
+      </PageContainer>
 
       {/* 单词详情弹窗 */}
       {detail && (
@@ -267,25 +276,25 @@ const PictureDictionaryPage: React.FC = () => {
             className="relative w-full max-w-sm bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <button
+            <Button
               onClick={() => setDetail(null)}
               aria-label="关闭"
               className="absolute top-3 right-3 p-1.5 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             >
               <X className="w-4 h-4" />
-            </button>
+            </Button>
             <div className="flex flex-col items-center text-center">
               <span className="text-6xl mb-3">{detail.emoji}</span>
               <div className="flex items-center gap-2">
                 <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100">{detail.word}</h2>
-                <button
+                <Button
                   type="button"
                   onClick={() => speak(detail.word)}
                   aria-label={`朗读 ${detail.word}`}
                   className="w-8 h-8 rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-colors"
                 >
                   <Volume2 className="w-4 h-4" />
-                </button>
+                </Button>
               </div>
               <p className="text-sm font-mono text-gray-400 dark:text-gray-500 mt-1">{detail.phonetic}</p>
               <p className="text-base text-gray-600 dark:text-gray-300 mt-2">{detail.zh}</p>

@@ -1,4 +1,5 @@
 import { collectionsExpanded } from './collections-expanded';
+import { megaCollections } from './mega-collections';
 
 export interface CollectionItem {
   id: string;
@@ -476,6 +477,7 @@ export const collections: Collection[] = [
     items: [{id:"e626",title:"The History of Space Exploration",type:"article",duration:3,difficulty:"intermediate"},{id:"e627",title:"The Economics of Sustainable Development",type:"article",duration:3,difficulty:"intermediate"},{id:"e629",title:"Understanding Artificial Intelligence",type:"article",duration:3,difficulty:"intermediate"},{id:"la-edu-1",title:"The Online Education Revolution: Transforming Learning for the Digital Age",type:"article",duration:12,difficulty:"advanced"},{id:"la-edu-2",title:"Educational Inequality Worldwide: Roots and Remedies",type:"article",duration:11,difficulty:"advanced"},{id:"lv8-16",title:"Youth and Political Participation",type:"article",duration:8,difficulty:"intermediate"},{id:"lv8-22",title:"The Future of Urban Transportation",type:"article",duration:9,difficulty:"intermediate"},{id:"v7-cul-2",title:"Urban Planning for the Future",type:"article",duration:16,difficulty:"intermediate"},{id:"v7-cul-3",title:"Education System Reform",type:"article",duration:16,difficulty:"intermediate"},{id:"v7-env-8",title:"AI Ethics Framework",type:"article",duration:16,difficulty:"intermediate"}],
   },
   ...collectionsExpanded,
+  ...(megaCollections as unknown as Collection[]), // +50 curated collections
 ];
 
 export function getCollectionById(id: string): Collection | undefined {

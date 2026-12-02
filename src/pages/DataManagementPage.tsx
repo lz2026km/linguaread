@@ -70,9 +70,15 @@ const DataManagementPage: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const wordFileInputRef = useRef<HTMLInputElement>(null);
 
+  const messageTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (messageTimerRef.current) clearTimeout(messageTimerRef.current);
+  }, []);
+
   const showMessage = useCallback((type: 'ok' | 'err', text: string) => {
     setMessage({ type, text });
-    setTimeout(() => setMessage(null), 3000);
+    if (messageTimerRef.current) clearTimeout(messageTimerRef.current);
+    messageTimerRef.current = setTimeout(() => setMessage(null), 3000);
   }, []);
 
   useEffect(() => {

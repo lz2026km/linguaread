@@ -1,7 +1,11 @@
+import Button from '../../components/ui/Button';
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { Database, CheckCircle2 } from 'lucide-react';
 import Header from '../../components/Header';
+import PageContainer from '../../components/ui/PageContainer';
+import PageHeader from '../../components/ui/PageHeader';
 
 export default function DataSettingsPage() {
   const { t } = useTranslation();
@@ -70,30 +74,38 @@ export default function DataSettingsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
-      <Header showBack title="数据与隐私" />
+      <Header showBack title={t('settings.dataPageTitle', '数据与隐私')} />
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
+      <PageContainer width="default" className="space-y-6">
+        <PageHeader
+          title={t('settings.data.title', 'Data & Privacy')}
+          subtitle={t('settings.data.subtitle', '导出、导入与管理你的学习数据')}
+          icon={<Database className="w-5 h-5" />}
+        />
         {/* Export Data */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
           <h3 className="font-semibold text-gray-800 dark:text-white mb-1">{t('settings.data.export', 'Export Your Data')}</h3>
           <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
             {t('settings.data.exportDesc', 'Download a copy of all your learning data, progress, and settings.')}
           </p>
-          <button
+          <Button
             onClick={handleExport}
             disabled={exporting}
             className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-500 disabled:opacity-50 transition-colors"
           >
             {exporting ? t('settings.data.exporting', 'Exporting...') : t('settings.data.exportButton', 'Export Data')}
-          </button>
+          </Button>
 
           {exportComplete && (
             <motion.p
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-sm text-emerald-600 dark:text-emerald-400 mt-2"
+              role="status"
+              aria-live="polite"
+              className="flex items-center gap-1.5 text-sm text-emerald-600 dark:text-emerald-400 mt-2"
             >
-              ✓ {t('settings.data.exportSuccess', 'Export complete! Check your downloads.')}
+              <CheckCircle2 className="w-4 h-4" />
+              {t('settings.data.exportSuccess', 'Export complete! Check your downloads.')}
             </motion.p>
           )}
         </div>
@@ -104,12 +116,12 @@ export default function DataSettingsPage() {
           <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
             {t('settings.data.importDesc', 'Restore your data from a previously exported file.')}
           </p>
-          <button
+          <Button
             onClick={handleImport}
             className="w-full py-3 bg-gray-50 dark:bg-gray-800/50 text-gray-800 dark:text-white rounded-xl font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
           >
             {t('settings.data.importButton', 'Import Data')}
-          </button>
+          </Button>
         </div>
 
         {/* Stored Data */}
@@ -139,12 +151,12 @@ export default function DataSettingsPage() {
           </p>
 
           {!showDeleteConfirm ? (
-            <button
+            <Button
               onClick={() => setShowDeleteConfirm(true)}
               className="w-full py-3 bg-red-100 text-red-600 dark:bg-red-600/20 dark:text-red-400 rounded-xl font-medium hover:bg-red-200 dark:hover:bg-red-600/30 transition-colors"
             >
               {t('settings.data.deleteAccount', 'Delete Account')}
-            </button>
+            </Button>
           ) : (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
@@ -162,24 +174,24 @@ export default function DataSettingsPage() {
                 placeholder="DELETE"
               />
               <div className="flex gap-3">
-                <button
+                <Button
                   onClick={() => { setShowDeleteConfirm(false); setDeleteConfirmText(''); }}
                   className="flex-1 py-2.5 bg-white dark:bg-gray-800/50 text-gray-800 dark:text-white border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                 >
                   {t('settings.data.cancel', 'Cancel')}
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={handleDeleteAccount}
                   disabled={deleteConfirmText !== 'DELETE'}
                   className="flex-1 py-2.5 bg-red-600 text-white rounded-xl hover:bg-red-500 disabled:opacity-50 transition-colors"
                 >
                   {t('settings.data.confirmButton', 'Delete Forever')}
-                </button>
+                </Button>
               </div>
             </motion.div>
           )}
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 }

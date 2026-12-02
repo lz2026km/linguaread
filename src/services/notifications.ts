@@ -77,6 +77,18 @@ export function getUnreadCount(): number {
 
 let reminderTimer: ReturnType<typeof setTimeout> | null = null;
 
+/** Cancel a pending daily reminder (e.g. when notifications are disabled). */
+export function cancelDailyReminder(): void {
+  if (reminderTimer) {
+    clearTimeout(reminderTimer);
+    reminderTimer = null;
+  }
+}
+
+export function isDailyReminderScheduled(): boolean {
+  return reminderTimer !== null;
+}
+
 export function scheduleDailyReminder(hour: number, minute: number): void {
   if (reminderTimer) clearTimeout(reminderTimer);
 
@@ -89,6 +101,7 @@ export function scheduleDailyReminder(hour: number, minute: number): void {
 
   const delay = target.getTime() - now.getTime();
   reminderTimer = setTimeout(() => {
+    reminderTimer = null;
     addNotification({
       type: 'reminder',
       title: '每日学习提醒',

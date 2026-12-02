@@ -1,23 +1,98 @@
-import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useMemo, useCallback } from 'react';
+import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
-  BookOpen, Clock, CheckCircle, ChevronRight, Filter, ArrowLeft, Trophy,
+  BookOpen, Clock, CheckCircle, ChevronRight, ArrowLeft, Trophy, RotateCcw,
+  Lightbulb, Pause, Play, Link2, Sparkles,
 } from 'lucide-react';
 import Header from '../components/Header';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
 import {
   readingComprehensions, getReadingComprehensionsByLevel, READING_LEVELS,
   type ReadingComprehension,
 } from '../data/reading/readingComprehensions';
+import { articles } from '../data/articles';
 import { useApp } from '../context/useApp';
 
 const COMPREHENSION_PROGRESS_KEY = 'linguaread_reading_comprehension_progress';
+
+interface ScoreEntry {
+  score: number;
+  date: string;
+}
+
+interface WrongEntry {
+  passageId: string;
+  questionId: string;
+  dueAt: string;
+  times: number;
+}
 
 interface ComprehensionProgress {
   fillScore?: number;
   matchScore?: number;
   mcqScore?: number;
+  history?: ScoreEntry[];
   completedAt: string;
+}
+
+const WRONG_QUEUE_KEY = 'linguaread_reading_comp_wrong_queue';
+
+function loadAllProgress(): Record<string, ComprehensionProgress> {
+  try {
+    const raw = localStorage.getItem(COMPREHENSION_PROGRESS_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, ComprehensionProgress>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function loadWrongQueue(): WrongEntry[] {
+  try {
+    const raw = localStorage.getItem(WRONG_QUEUE_KEY);
+    return raw ? (JSON.parse(raw) as WrongEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function scheduleWrongQuestion(passageId: string, questionId: string): void {
+  try {
+    const queue = loadWrongQueue();
+    const existing = queue.find((entry) => entry.passageId === passageId && entry.questionId === questionId);
+    if (existing) {
+      existing.times += 1;
+      existing.dueAt = new Date(Date.now() + existing.times * 24 * 3600_000).toISOString();
+    } else {
+      queue.push({
+        passageId,
+        questionId,
+        dueAt: new Date(Date.now() + 24 * 3600_000).toISOString(),
+        times: 1,
+      });
+    }
+    localStorage.setItem(WRONG_QUEUE_KEY, JSON.stringify(queue));
+  } catch {
+    // storage unavailable
+  }
+}
+
+/** Deterministic per-question option shuffle so the order stays stable. */
+function shuffledIndices(seed: string, length: number): number[] {
+  const indices = Array.from({ length }, (_, index) => index);
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  // Fisher-Yates with a seeded LCG
+  for (let i = indices.length - 1; i > 0; i -= 1) {
+    hash = (Math.imul(hash, 1664525) + 1013904223) >>> 0;
+    const j = hash % (i + 1);
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  return indices;
 }
 
 function loadComprehensionProgress(passageId: string): ComprehensionProgress | null {
@@ -35,9 +110,16 @@ function saveComprehensionProgress(passageId: string, entry: Partial<Comprehensi
   try {
     const raw = localStorage.getItem(COMPREHENSION_PROGRESS_KEY);
     const all = raw ? (JSON.parse(raw) as Record<string, ComprehensionProgress>) : {};
+    const previous = all[passageId];
+    const score = entry.mcqScore ?? previous?.mcqScore;
+    const history = [...(previous?.history ?? [])];
+    if (typeof score === 'number') {
+      history.push({ score, date: new Date().toISOString() });
+    }
     all[passageId] = {
-      ...all[passageId],
+      ...previous,
       ...entry,
+      history: history.slice(-12),
       completedAt: new Date().toISOString(),
     };
     localStorage.setItem(COMPREHENSION_PROGRESS_KEY, JSON.stringify(all));
@@ -69,11 +151,27 @@ const ReadingCompPage: React.FC = () => {
   const [matchAssignments, setMatchAssignments] = useState<Record<string, string>>({});
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [matchChecked, setMatchChecked] = useState(false);
+  const [showChinese, setShowChinese] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const [questionElapsed, setQuestionElapsed] = useState(0);
+  const [quizPaused, setQuizPaused] = useState(false);
+  const [reviewOnly, setReviewOnly] = useState(false);
+  const [allProgress, setAllProgress] = useState<Record<string, ComprehensionProgress>>(() => loadAllProgress());
+  const [wrongQueue, setWrongQueue] = useState<WrongEntry[]>(() => loadWrongQueue());
+  const [showLineReference, setShowLineReference] = useState(false);
 
-  const filteredPassages = useMemo(
+  const basePassages = useMemo(
     () => getReadingComprehensionsByLevel(selectedLevel),
     [selectedLevel]
   );
+
+  const filteredPassages = useMemo(() => {
+    if (!reviewOnly) return basePassages;
+    const dueIds = new Set(wrongQueue.filter((entry) => new Date(entry.dueAt) <= new Date()).map((e) => e.passageId));
+    const due = basePassages.filter((passage) => dueIds.has(passage.id));
+    const fresh = basePassages.filter((passage) => !dueIds.has(passage.id) && !allProgress[passage.id]);
+    return [...due, ...fresh];
+  }, [basePassages, reviewOnly, wrongQueue, allProgress]);
 
   const bgClass = darkMode ? 'bg-gray-900' : 'bg-gray-50';
   const cardBg = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100';
@@ -96,7 +194,12 @@ const ReadingCompPage: React.FC = () => {
     setMatchAssignments({});
     setSelectedLeft(null);
     setMatchChecked(false);
+    setShowHint(false);
+    setQuestionElapsed(0);
+    setQuizPaused(false);
+    setShowLineReference(false);
     setSavedProgress(loadComprehensionProgress(passage.id));
+    setAllProgress(loadAllProgress());
   };
 
   const handleAnswer = (index: number) => {
@@ -106,27 +209,19 @@ const ReadingCompPage: React.FC = () => {
     const newAnswers = [...answers];
     newAnswers[currentQuestionIndex] = index;
     setAnswers(newAnswers);
+    const question = activePassage?.questions[currentQuestionIndex];
+    if (activePassage && question && index !== question.correctAnswer) {
+      scheduleWrongQuestion(activePassage.id, question.id);
+      setWrongQueue(loadWrongQueue());
+    }
   };
 
-  const handleNext = () => {
-    if (activePassage && currentQuestionIndex < activePassage.questions.length - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1);
-      setSelectedAnswer(null);
-      setShowResult(false);
-      setShowReference(false);
-    } else {
-      setTimerActive(false);
-      setIsComplete(true);
-      if (activePassage) {
-        const gradable = activePassage.questions.filter((q) => q.options.length > 0);
-        const correct = activePassage.questions.filter(
-          (q, i) => q.options.length > 0 && answers[i] === q.correctAnswer
-        ).length;
-        const mcqScore = gradable.length > 0 ? Math.round((correct / gradable.length) * 100) : 0;
-        saveComprehensionProgress(activePassage.id, { mcqScore });
-        setSavedProgress(loadComprehensionProgress(activePassage.id));
-      }
-    }
+  const retryQuestion = () => {
+    setShowResult(false);
+    setShowReference(false);
+    setSelectedAnswer(null);
+    setShowHint(false);
+    setQuestionElapsed(0);
   };
 
   const handleBack = () => {
@@ -146,11 +241,39 @@ const ReadingCompPage: React.FC = () => {
 
   React.useEffect(() => {
     let interval: ReturnType<typeof setInterval> | null = null;
-    if (timerActive && !isComplete) {
-      interval = setInterval(() => setElapsedTime(e => e + 1), 1000);
+    if (timerActive && !isComplete && !quizPaused) {
+      interval = setInterval(() => {
+        setElapsedTime((e) => e + 1);
+        setQuestionElapsed((e) => e + 1);
+      }, 1000);
     }
     return () => { if (interval) clearInterval(interval); };
-  }, [timerActive, isComplete]);
+  }, [timerActive, isComplete, quizPaused]);
+
+  const handleNext = useCallback(() => {
+    if (activePassage && currentQuestionIndex < activePassage.questions.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+      setSelectedAnswer(null);
+      setShowResult(false);
+      setShowReference(false);
+      setShowHint(false);
+      setQuestionElapsed(0);
+      setShowLineReference(false);
+    } else {
+      setTimerActive(false);
+      setIsComplete(true);
+      if (activePassage) {
+        const gradable = activePassage.questions.filter((q) => q.options.length > 0);
+        const correct = activePassage.questions.filter(
+          (q, i) => q.options.length > 0 && answers[i] === q.correctAnswer
+        ).length;
+        const mcqScore = gradable.length > 0 ? Math.round((correct / gradable.length) * 100) : 0;
+        saveComprehensionProgress(activePassage.id, { mcqScore });
+        setSavedProgress(loadComprehensionProgress(activePassage.id));
+        setAllProgress(loadAllProgress());
+      }
+    }
+  }, [activePassage, currentQuestionIndex, answers]);
 
   if (activePassage) {
     const questions = activePassage.questions;
@@ -208,7 +331,24 @@ const ReadingCompPage: React.FC = () => {
         matchScore: matchTotal > 0 ? Math.round((matchCorrect / matchTotal) * 100) : 0,
       });
       setSavedProgress(loadComprehensionProgress(activePassage.id));
+      setAllProgress(loadAllProgress());
     };
+
+    const currentQuestion = questions[currentQuestionIndex];
+    const optionOrder = currentQuestion
+      ? shuffledIndices(`${activePassage.id}-${currentQuestion.id}`, currentQuestion.options.length)
+      : [];
+    const linkedArticle = articles.find(
+      (article) => article.titleZh === activePassage.titleZh || article.title === activePassage.title
+    );
+    const lineReference = (() => {
+      if (!currentQuestion) return '';
+      const keyword = currentQuestion.options[currentQuestion.correctAnswer] ?? '';
+      const word = keyword.split(/\s+/).find((token) => token.length > 4) ?? '';
+      const sentences = activePassage.passage.split(/(?<=[.!?])\s+/);
+      return sentences.find((sentence) => word && sentence.toLowerCase().includes(word.toLowerCase())) ?? sentences[0] ?? '';
+    })();
+    const scoreHistory = savedProgress?.history ?? [];
 
     return (
       <div className={`min-h-screen ${bgClass}`}>
@@ -218,14 +358,62 @@ const ReadingCompPage: React.FC = () => {
             <button onClick={handleBack} className="flex items-center gap-2 text-sm text-indigo-500">
               <ArrowLeft className="w-4 h-4" /> Back
             </button>
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <Clock className="w-4 h-4" /> {formatTime(elapsedTime)}
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-gray-400">本题 {formatTime(questionElapsed)}</span>
+              <span className="flex items-center gap-1 text-sm text-gray-500">
+                <Clock className="h-4 w-4" /> {formatTime(elapsedTime)}
+              </span>
+              <Button
+                variant="ghost"
+                size="xs"
+                icon={quizPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                onClick={() => setQuizPaused((prev) => !prev)}
+                aria-label={quizPaused ? '继续答题' : '暂停答题'}
+              >
+                {quizPaused ? '继续' : '暂停'}
+              </Button>
+              <Button
+                variant={showChinese ? 'primary' : 'ghost'}
+                size="xs"
+                onClick={() => setShowChinese((prev) => !prev)}
+                aria-label="切换中文题目"
+              >
+                中/EN
+              </Button>
             </div>
           </div>
 
           {/* Passage */}
           <div className={`${cardBg} rounded-xl p-4 border`}>
-            <h2 className={`text-lg font-bold ${textPrimary} mb-3`}>{activePassage.title}</h2>
+            <div className="mb-3 flex items-start justify-between gap-2">
+              <h2 className={`text-lg font-bold ${textPrimary}`}>{activePassage.title}</h2>
+              {linkedArticle && (
+                <Button
+                  variant="soft"
+                  size="xs"
+                  icon={<Link2 className="h-3.5 w-3.5" />}
+                  onClick={() => navigate(`/articles/${linkedArticle.id}`)}
+                  aria-label="在阅读器中打开原文"
+                >
+                  阅读原文
+                </Button>
+              )}
+            </div>
+            {scoreHistory.length >= 2 && (
+              <div className="mb-2 flex items-center gap-2">
+                <span className="text-[10px] text-gray-400">成绩趋势</span>
+                <svg viewBox="0 0 100 24" className="h-6 w-28" role="img" aria-label="成绩趋势图">
+                  <polyline
+                    fill="none"
+                    stroke="#6366f1"
+                    strokeWidth="2"
+                    points={scoreHistory
+                      .map((entry, index) => `${(index / Math.max(1, scoreHistory.length - 1)) * 100},${24 - entry.score * 0.22}`)
+                      .join(' ')}
+                  />
+                </svg>
+              </div>
+            )}
             {savedProgress && (
               <p className={`text-xs mb-2 ${textSecondary}`}>
                 已保存：{savedProgress.mcqScore !== undefined ? `选择 ${savedProgress.mcqScore}% · ` : ''}
@@ -307,15 +495,35 @@ const ReadingCompPage: React.FC = () => {
                   ))}
                 </div>
               </div>
-              <p className={`text-sm font-medium ${textPrimary} mb-4`}>
-                {questions[currentQuestionIndex].question}
-              </p>
-              {questions[currentQuestionIndex].options.length > 0 ? (
+              <div className={`mb-4 flex items-start justify-between gap-2 ${showChinese ? 'flex-row-reverse' : ''}`}>
+                <p className={`text-sm font-medium ${textPrimary}`}>
+                  {showChinese && currentQuestion.questionZh ? currentQuestion.questionZh : currentQuestion.question}
+                </p>
+                {!showResult && currentQuestion.explanation && (
+                  <Button
+                    variant="soft"
+                    size="xs"
+                    icon={<Lightbulb className="h-3.5 w-3.5" />}
+                    onClick={() => setShowHint((prev) => !prev)}
+                    aria-label="显示提示"
+                  >
+                    {showHint ? '隐藏提示' : '提示'}
+                  </Button>
+                )}
+              </div>
+              {showHint && !showResult && (
+                <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">
+                  💡 {(showChinese && currentQuestion.explanationZh ? currentQuestion.explanationZh : currentQuestion.explanation).split(/[。.]/)[0]}…
+                </p>
+              )}
+              {currentQuestion.options.length > 0 ? (
                 <>
                   <div className="space-y-2">
-                    {questions[currentQuestionIndex].options.map((opt, i) => {
-                      const isSelected = selectedAnswer === i;
-                      const isCorrect = i === questions[currentQuestionIndex].correctAnswer;
+                    {optionOrder.map((originalIndex, displayIndex) => {
+                      const opt = currentQuestion.options[originalIndex];
+                      const optZh = currentQuestion.optionsZh?.[originalIndex];
+                      const isSelected = selectedAnswer === originalIndex;
+                      const isCorrect = originalIndex === currentQuestion.correctAnswer;
                       let style = '';
                       if (showResult) {
                         if (isCorrect) style = 'border-green-500 bg-green-50 dark:bg-green-900/20';
@@ -326,32 +534,52 @@ const ReadingCompPage: React.FC = () => {
                       }
                       return (
                         <button
-                          key={i}
-                          onClick={() => handleAnswer(i)}
+                          key={originalIndex}
+                          onClick={() => handleAnswer(originalIndex)}
                           disabled={showResult}
-                          className={`w-full text-left p-3 rounded-xl border border-gray-200 dark:border-gray-700 text-sm transition-all ${style}`}
+                          className={`w-full rounded-xl border border-gray-200 p-3 text-left text-sm transition-all dark:border-gray-700 ${style}`}
                         >
-                          <span className="font-medium mr-2">{String.fromCharCode(65 + i)}.</span>
-                          {opt}
-                          {showResult && isCorrect && <CheckCircle className="inline w-4 h-4 text-green-500 ml-2" />}
+                          <span className="mr-2 font-medium">{String.fromCharCode(65 + displayIndex)}.</span>
+                          {showChinese && optZh ? optZh : opt}
+                          {showResult && isCorrect && <CheckCircle className="ml-2 inline h-4 w-4 text-green-500" />}
                         </button>
                       );
                     })}
                   </div>
                   {showResult && (
-                    <div className="mt-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-700/50">
+                    <div className="mt-3 rounded-xl bg-gray-50 p-3 dark:bg-gray-700/50">
                       <p className="text-xs text-gray-600 dark:text-gray-400">
-                        {questions[currentQuestionIndex].explanation}
+                        {showChinese && currentQuestion.explanationZh
+                          ? currentQuestion.explanationZh
+                          : currentQuestion.explanation}
                       </p>
+                      {lineReference && (
+                        <>
+                          <button
+                            onClick={() => setShowLineReference((prev) => !prev)}
+                            className="mt-2 text-[11px] font-medium text-indigo-500"
+                            aria-label="查看原文依据"
+                          >
+                            {showLineReference ? '收起原文依据' : '查看原文依据（定位到文章句子）'}
+                          </button>
+                          {showLineReference && (
+                            <p className="mt-1 border-l-2 border-indigo-400 pl-2 text-xs italic text-gray-500">
+                              “{lineReference}”
+                            </p>
+                          )}
+                        </>
+                      )}
                     </div>
                   )}
                   {showResult && (
-                    <button
-                      onClick={handleNext}
-                      className="mt-4 w-full py-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 text-sm font-medium"
-                    >
-                      {currentQuestionIndex < questions.length - 1 ? 'Next Question' : 'See Results'}
-                    </button>
+                    <div className="mt-3 flex gap-2">
+                      <Button variant="outline" size="sm" icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={retryQuestion}>
+                        重做本题
+                      </Button>
+                      <Button variant="primary" size="sm" fullWidth onClick={handleNext}>
+                        {currentQuestionIndex < questions.length - 1 ? '下一题' : '查看结果'}
+                      </Button>
+                    </div>
                   )}
                 </>
               ) : (
@@ -441,9 +669,14 @@ const ReadingCompPage: React.FC = () => {
                             </div>
                           )}
                           {fillChecked && (
-                            <p className={`text-xs mt-2 ${isCorrect ? 'text-green-600' : 'text-red-500'}`}>
-                              {isCorrect ? 'Correct' : `Answer: ${fb.correctAnswer}`}
-                            </p>
+                            <div className="mt-2 text-xs">
+                              <p className={isCorrect ? 'text-green-600' : 'text-red-500'}>
+                                {isCorrect ? 'Correct' : `Answer: ${fb.correctAnswer}`}
+                              </p>
+                              <p className="mt-1 text-gray-500 dark:text-gray-400">
+                                {showChinese && fb.explanationZh ? fb.explanationZh : fb.explanation}
+                              </p>
+                            </div>
                           )}
                         </div>
                       );
@@ -617,6 +850,30 @@ const ReadingCompPage: React.FC = () => {
           ))}
         </div>
 
+        <div className="flex items-center gap-2">
+          <Button
+            variant={reviewOnly ? 'primary' : 'outline'}
+            size="sm"
+            icon={<RotateCcw className="h-3.5 w-3.5" />}
+            onClick={() => setReviewOnly((prev) => !prev)}
+            aria-label="切换错题复习模式"
+          >
+            错题复习（{wrongQueue.filter((entry) => new Date(entry.dueAt) <= new Date()).length}）
+          </Button>
+          {reviewOnly && (
+            <span className="text-xs text-gray-400">已混合到期错题与未练习的新篇章</span>
+          )}
+        </div>
+
+        {filteredPassages.length === 0 && (
+          <EmptyState
+            icon={<Sparkles className="h-8 w-8" />}
+            title="暂无符合条件的篇章"
+            description="关闭错题复习或切换其他级别试试。"
+            size="sm"
+          />
+        )}
+
         <div className="space-y-3">
           {filteredPassages.map((passage, i) => (
             <motion.button
@@ -648,6 +905,17 @@ const ReadingCompPage: React.FC = () => {
                     </span>
                     <span className="text-xs text-gray-400">{passage.wordCount} words</span>
                     <span className="text-xs text-gray-400">{passage.questions.length} questions</span>
+                    {allProgress[passage.id] && (
+                      <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+                        <CheckCircle className="h-3 w-3" />
+                        已完成 {allProgress[passage.id].mcqScore ?? 0}%
+                      </span>
+                    )}
+                    {wrongQueue.some((entry) => entry.passageId === passage.id && new Date(entry.dueAt) <= new Date()) && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                        待复习
+                      </span>
+                    )}
                   </div>
                 </div>
                 <ChevronRight className="w-5 h-5 text-gray-400 mt-1" />

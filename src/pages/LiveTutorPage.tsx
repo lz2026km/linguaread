@@ -1,6 +1,10 @@
+import { useTranslation } from 'react-i18next';
+import Button from '../components/ui/Button';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Search, Star, Clock, Users, X, GraduationCap, MessageCircle } from 'lucide-react';
+import { Search, Star, Clock, Users, X, GraduationCap, MessageCircle, Radio, Headphones } from 'lucide-react';
 import Header from '../components/Header';
+import PageHeader from '../components/ui/PageHeader';
+import PageContainer from '../components/ui/PageContainer';
 import {
   getBookingsByStudent,
   createBooking,
@@ -216,6 +220,7 @@ const TUTORS: Tutor[] = [
 ];
 
 const LiveTutorPage: React.FC = () => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('全部');
   const [selectedTutor, setSelectedTutor] = useState<Tutor | null>(null);
@@ -301,16 +306,21 @@ const LiveTutorPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header title="直播导师" />
+      <Header title={t('liveTutor.title', '直播导师')} />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
+      <PageContainer width="wide">
+        <PageHeader
+          title={t('liveTutor.title', '直播导师')}
+          subtitle={t('liveTutor.subtitle', '1 对 1 在线直播授课，随时随地开口说英语')}
+          icon={<Radio className="w-5 h-5" />}
+        />
         {/* 顶部横幅 */}
         <div className="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-5 mb-5 shadow-lg">
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-2xl">🎧</span>
-            <h1 className="text-xl font-bold text-white">找一位专属外教</h1>
+            <Headphones className="w-6 h-6 text-white" />
+            <h2 className="text-xl font-bold text-white">{t('liveTutor.banner', '找一位专属外教')}</h2>
           </div>
-          <p className="text-sm text-indigo-100 mb-4">1 对 1 在线直播授课，随时随地开口说英语</p>
+          <p className="text-sm text-indigo-100 mb-4">{t('liveTutor.bannerDesc', '与外教实时互动，快速提升口语流利度')}</p>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
@@ -326,7 +336,7 @@ const LiveTutorPage: React.FC = () => {
         {/* 筛选标签 */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-5 scrollbar-hide">
           {FILTERS.map(item => (
-            <button
+            <Button
               key={item}
               onClick={() => setFilter(item)}
               className={`px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors ${
@@ -336,7 +346,7 @@ const LiveTutorPage: React.FC = () => {
               }`}
             >
               {item}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -402,7 +412,7 @@ const LiveTutorPage: React.FC = () => {
                 ))}
               </div>
 
-              <button
+              <Button
                 onClick={e => {
                   e.stopPropagation();
                   handleBook(tutor);
@@ -414,7 +424,7 @@ const LiveTutorPage: React.FC = () => {
                 }`}
               >
                 {bookedTutors[tutor.id] ? '已预约' : '立即预约'}
-              </button>
+              </Button>
             </div>
           ))}
         </div>
@@ -425,7 +435,7 @@ const LiveTutorPage: React.FC = () => {
             <p className="text-sm">没有找到符合条件的导师</p>
           </div>
         )}
-      </div>
+      </PageContainer>
 
       {/* 导师详情弹窗 */}
       {selectedTutor && (
@@ -468,13 +478,13 @@ const LiveTutorPage: React.FC = () => {
                   </span>
                 </div>
               </div>
-              <button
+              <Button
                 onClick={() => setSelectedTutor(null)}
                 aria-label="关闭"
                 className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-700"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </Button>
             </div>
 
             <div className="mb-4">
@@ -537,7 +547,7 @@ const LiveTutorPage: React.FC = () => {
                 <p className="text-lg font-bold text-orange-500">¥{selectedTutor.price}</p>
                 <p className="text-[10px] text-gray-500 dark:text-gray-400">/小时</p>
               </div>
-              <button
+              <Button
                 onClick={() => handleBook(selectedTutor)}
                 className={`flex-1 py-3 rounded-xl text-sm font-semibold transition-colors ${
                   bookedTutors[selectedTutor.id]
@@ -546,7 +556,7 @@ const LiveTutorPage: React.FC = () => {
                 }`}
               >
                 {bookedTutors[selectedTutor.id] ? '已预约' : '立即预约'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

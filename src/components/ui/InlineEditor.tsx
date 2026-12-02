@@ -1,5 +1,4 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { Check, X } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 

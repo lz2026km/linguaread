@@ -1,8 +1,13 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Clock, ChevronRight } from 'lucide-react';
+import { BookOpen, Clock, ChevronRight, Library } from 'lucide-react';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Skeleton from '../components/skeletons/Skeleton';
+import EmptyState from '../components/ui/EmptyState';
 import { courses } from '../data/courses';
 import { LEVELS } from '../types';
 import { getCourseOverallProgress, getLastStudiedUnit } from '../utils/storage';
@@ -18,31 +23,56 @@ const itemFade = {
 
 const CoursesListPage: React.FC = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIsLoading(false));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const getLevelInfo = (level: string) => LEVELS.find(l => l.id === level);
   const handleCourseClick = (courseId: string) => navigate(`/courses/${courseId}`);
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header title="官方课程" />
+      <Header title={t('courses.title', '官方课程')} />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <PageContainer width="wide">
+        <PageHeader
+          title={t('courses.heading', '英语官方课程')}
+          subtitle={t('courses.subtitle', '系统学习，循序渐进')}
+          icon={<Library />}
+          count={t('courses.count', '共 ' + courses.length + ' 门')}
+        />
         {/* 课程简介 */}
         <motion.div
-          className="mb-6 p-4 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-2xl text-white"
+          className="mb-6 p-4 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-2xl text-white shadow-sm"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <h2 className="text-lg font-semibold mb-2">英语官方课程</h2>
           <p className="text-sm text-white/80">
-            涵盖{courses.length}门课程，{courses.reduce((s, c) => s + c.units.length, 0)}个教学单元
+            {t('courses.intro', '涵盖 {{courses}} 门课程，{{units}} 个教学单元')
+              .replace('{{courses}}', String(courses.length))
+              .replace('{{units}}', String(courses.reduce((s, c) => s + c.units.length, 0)))}
           </p>
         </motion.div>
 
         {/* 课程列表 */}
-        <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" variants={stagger} initial="hidden" animate="visible">
-          {courses.map((course) => {
+        <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" variants={stagger} initial="hidden" animate="visible" aria-busy={isLoading}>
+          {isLoading ? (
+            Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 shadow-sm">
+                <Skeleton className="h-2 w-full rounded-full mb-4" />
+                <Skeleton className="h-5 w-3/4 mb-2" />
+                <Skeleton className="h-4 w-1/2 mb-4" />
+                <Skeleton className="h-2 w-full rounded-full" />
+              </div>
+            ))
+          ) : courses.length === 0 ? (
+            <EmptyState className="col-span-full" icon={<BookOpen />} title={t('courses.empty', '暂无课程')} description={t('courses.emptyHint', '课程即将上线，敬请期待')} />
+          ) : courses.map((course) => {
             const levelInfo = getLevelInfo(course.level);
             const progress = getCourseOverallProgress(course.id, course.units.length);
             const lastUnitId = getLastStudiedUnit(course.id);
@@ -51,8 +81,11 @@ const CoursesListPage: React.FC = () => {
               <motion.div
                 key={course.id}
                 variants={itemFade}
+                role="button"
+                tabIndex={0}
                 onClick={() => handleCourseClick(course.id)}
-                className="card-hover bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden cursor-pointer"
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCourseClick(course.id); } }}
+                className="card-hover bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden cursor-pointer transition-colors hover:border-indigo-300"
               >
                 <div className={`h-2 bg-gradient-to-r ${course.coverColor}`} />
                 <div className="p-4">
@@ -60,12 +93,12 @@ const CoursesListPage: React.FC = () => {
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">{levelInfo?.nameZh}</span>
-                        <span className="text-xs text-gray-400">{course.grade}</span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">{course.grade}</span>
                       </div>
                       <h3 className="text-lg font-semibold text-gray-800">{course.titleZh}</h3>
                       <p className="text-sm text-gray-500">{course.title}</p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-gray-400" />
+                    <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-400" />
                   </div>
 
                   <div className="mt-3">
@@ -99,7 +132,7 @@ const CoursesListPage: React.FC = () => {
             );
           })}
         </motion.div>
-      </div>
+      </PageContainer>
 
     </div>
   );

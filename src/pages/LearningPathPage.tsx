@@ -1,6 +1,10 @@
+import Button from '../components/ui/Button';
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
 import {
   Lock,
   CheckCircle,
@@ -140,6 +144,7 @@ const SKILL_LABELS_ZH: Record<string, string> = {
 };
 
 const LearningPathPage: React.FC = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [skillGaps, setSkillGaps] = useState<SkillGap[]>([]);
@@ -218,9 +223,14 @@ const LearningPathPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header title="学习路径" />
+      <Header title={t('learningPath.title', '学习路径')} />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <PageContainer width="default">
+        <PageHeader
+          title={t('learningPath.title', '学习路径')}
+          subtitle={t('learningPath.subtitle', '根据你的学习数据定制专属成长路线')}
+          icon={<Target className="w-5 h-5" />}
+        />
         {/* 总体进度 */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
           <div className="flex items-center justify-between mb-3">
@@ -374,7 +384,7 @@ const LearningPathPage: React.FC = () => {
                     )}
                   </div>
 
-                  <button
+                  <Button
                     type="button"
                     disabled={isLocked}
                     onClick={() => handleStageClick(stage)}
@@ -451,7 +461,7 @@ const LearningPathPage: React.FC = () => {
                         </span>
                       )}
                     </div>
-                  </button>
+                  </Button>
                 </div>
               );
             })}
@@ -487,8 +497,7 @@ const LearningPathPage: React.FC = () => {
             })}
           </div>
         </section>
-      </div>
-
+      </PageContainer>
     </div>
   );
 };

@@ -1,5 +1,6 @@
 // 成就定义数据
 import { achievementsExpanded } from './achievements-expanded';
+import { megaAchievements } from './achievements-mega';
 
 export interface Achievement {
   id: string;
@@ -231,7 +232,7 @@ const achievementsExpandedUnique: Achievement[] = achievementsExpanded.map((a) =
   baseAchievementIds.has(a.id) ? { ...a, id: `${a.id}_expanded` } : a,
 );
 
-export const ACHIEVEMENTS: Achievement[] = [...baseAchievements, ...achievementsExpandedUnique];
+export const ACHIEVEMENTS: Achievement[] = [...baseAchievements, ...achievementsExpandedUnique, ...megaAchievements]; // +30 from content workstream C
 
 // 获取成就分类
 export const getAchievementsByCategory = (category: Achievement['category']): Achievement[] => {

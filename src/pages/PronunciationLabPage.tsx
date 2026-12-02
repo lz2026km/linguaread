@@ -1,7 +1,11 @@
+import { useTranslation } from 'react-i18next';
+import Button from '../components/ui/Button';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Volume2, BookOpen, Target, TrendingUp, Mic, Square } from 'lucide-react';
+import { Volume2, Target, TrendingUp, Mic, Square } from 'lucide-react';
 import Header from '../components/Header';
+import PageHeader from '../components/ui/PageHeader';
+import PageContainer from '../components/ui/PageContainer';
 import PronunciationLab from '../components/ui/PronunciationLab';
 import { useApp } from '../context/useApp';
 import {
@@ -140,7 +144,7 @@ const ShadowingScorePanel: React.FC<ShadowingScorePanelProps> = ({ words, darkMo
         <>
           <div className="flex flex-wrap gap-1.5 mb-3">
             {words.map((word) => (
-              <button
+              <Button
                 key={word}
                 onClick={() => {
                   setTargetWord(word);
@@ -157,12 +161,12 @@ const ShadowingScorePanel: React.FC<ShadowingScorePanelProps> = ({ words, darkMo
                 }`}
               >
                 {word}
-              </button>
+              </Button>
             ))}
           </div>
 
           <div className="flex items-center gap-3 mb-3">
-            <button
+            <Button
               onClick={handleToggleRecording}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white transition-colors ${
                 isRecording ? 'bg-red-500 hover:bg-red-600' : 'bg-indigo-600 hover:bg-indigo-700'
@@ -170,7 +174,7 @@ const ShadowingScorePanel: React.FC<ShadowingScorePanelProps> = ({ words, darkMo
             >
               {isRecording ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               {isRecording ? '停止录音' : '开始跟读'}
-            </button>
+            </Button>
             <span className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
               目标词：<span className="font-medium">{targetWord}</span>
             </span>
@@ -253,6 +257,7 @@ const WORD_SETS: Array<{ id: string; label: string; labelZh: string; words: stri
 ];
 
 const PronunciationLabPage: React.FC = () => {
+  const { t } = useTranslation();
   const { darkMode } = useApp();
   const [selectedSet, setSelectedSet] = useState(WORD_SETS[0].id);
 
@@ -261,20 +266,17 @@ const PronunciationLabPage: React.FC = () => {
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header showBack={true} title="Pronunciation Lab" />
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-2xl mx-auto">
+      <PageContainer width="default">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           className="space-y-6"
         >
-          <div className="text-center mb-6">
-            <Volume2 className={`w-12 h-12 mx-auto mb-3 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
-            <h1 className={`text-2xl font-bold mb-2 ${darkMode ? 'text-gray-100' : 'text-gray-800'}`}>
-              发音实验室            </h1>
-            <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-              Practice pronunciation with IPA transcription and tips
-            </p>
-          </div>
+          <PageHeader
+            title={t('pronunciation.title', '发音实验室')}
+            subtitle={t('pronunciation.subtitle', '借助音标与技巧练习地道发音')}
+            icon={<Volume2 className="w-5 h-5" />}
+          />
 
           <div className="space-y-3">
             <h3 className={`text-sm font-medium ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
@@ -282,7 +284,7 @@ const PronunciationLabPage: React.FC = () => {
             </h3>
             <div className="grid grid-cols-2 gap-2">
               {WORD_SETS.map((wordSet) => (
-                <button
+                <Button
                   key={wordSet.id}
                   onClick={() => setSelectedSet(wordSet.id)}
                   className={`p-3 rounded-xl text-left transition-all ${
@@ -299,7 +301,7 @@ const PronunciationLabPage: React.FC = () => {
                   <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
                     {wordSet.words.length} words
                   </p>
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -327,7 +329,7 @@ const PronunciationLabPage: React.FC = () => {
             </ul>
           </div>
         </motion.div>
-      </div>
+      </PageContainer>
     </div>
   );
 };

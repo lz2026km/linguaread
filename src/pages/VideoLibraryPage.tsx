@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Header from '../components/Header';
 import { Play, Pause, Search, Clock, Eye, Heart, X } from 'lucide-react';
+import { allMockVideos } from '../data/mockContent';
+import type { VideoItem } from '../data/mockVideos';
 
 type Level = '初级' | '中级' | '高级';
 
@@ -197,6 +199,41 @@ const formatViews = (views: number) => {
   return views >= 10000 ? `${(views / 10000).toFixed(1)}万` : `${views}`;
 };
 
+const DATA_CATEGORY_ZH: Record<string, string> = {
+  speaking: '口语',
+  grammar: '语法',
+  business: '商务',
+  exam: '考试',
+  vocabulary: '词汇',
+  culture: '文化',
+};
+
+const DATA_GRADIENTS = [
+  'from-sky-400 to-indigo-500',
+  'from-violet-400 to-purple-600',
+  'from-emerald-400 to-teal-600',
+  'from-amber-400 to-orange-600',
+];
+
+const fromDataVideo = (item: VideoItem, index: number): Video => ({
+  id: item.id,
+  title: item.title,
+  titleZh: item.titleZh,
+  description: item.description,
+  duration: `${Math.floor(item.duration / 60)}:${String(item.duration % 60).padStart(2, '0')}`,
+  views: item.views,
+  level: item.level === 'beginner' || item.level === 'elementary'
+    ? '初级'
+    : item.level === 'advanced' || item.level === 'university'
+      ? '高级'
+      : '中级',
+  category: DATA_CATEGORY_ZH[item.category] ?? item.category,
+  gradient: DATA_GRADIENTS[index % DATA_GRADIENTS.length],
+});
+
+const ALL_VIDEOS: Video[] = [...VIDEOS, ...allMockVideos.map(fromDataVideo)];
+const ALL_CATEGORIES = [...CATEGORIES, ...Array.from(new Set(allMockVideos.map(v => DATA_CATEGORY_ZH[v.category] ?? v.category)))];
+
 const VideoLibraryPage = () => {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('全部');
@@ -205,16 +242,18 @@ const VideoLibraryPage = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
 
-  const filteredVideos = VIDEOS.filter((video) => {
+  const filteredVideos = useMemo(() => ALL_VIDEOS.filter((video) => {
     const keyword = search.trim().toLowerCase();
     const matchSearch =
       keyword === '' ||
       video.title.toLowerCase().includes(keyword) ||
-      video.titleZh.includes(search.trim());
+      video.titleZh.includes(search.trim()) ||
+      video.description.toLowerCase().includes(keyword) ||
+      video.category.includes(search.trim());
     const matchCategory = selectedCategory === '全部' || video.category === selectedCategory;
     const matchLevel = selectedLevel === '全部' || video.level === selectedLevel;
     return matchSearch && matchCategory && matchLevel;
-  });
+  }), [search, selectedCategory, selectedLevel]);
 
   const openVideo = (video: Video) => {
     setSelectedVideo(video);
@@ -246,7 +285,7 @@ const VideoLibraryPage = () => {
 
         {/* 分类筛选 */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-3 scrollbar-hide">
-          {CATEGORIES.map((cat) => (
+          {ALL_CATEGORIES.map((cat) => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
@@ -280,8 +319,8 @@ const VideoLibraryPage = () => {
 
         {/* 结果统计 */}
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-          {filteredVideos.length === VIDEOS.length
-            ? `共 ${VIDEOS.length} 个视频`
+          {filteredVideos.length === ALL_VIDEOS.length
+            ? `共 ${ALL_VIDEOS.length} 个视频`
             : `找到 ${filteredVideos.length} 个视频`}
         </p>
 

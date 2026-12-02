@@ -3,6 +3,8 @@ import { examsExpansion1 } from './exams-expansion-1';
 import { examsExpansion2 } from './exams-expansion-2';
 import { examBanksAggregate, clozeTests500, translationQuestions500, writingPrompts500 } from './exams/index';
 import { expandedExams } from './exams/expanded-papers';
+import { megaExamPapers } from './mega-exams';
+export { megaOrphanExamPapers, MEGA_ORPHAN_EXAMS_VERSION } from './exams/mega-orphans';
 
 export interface ExamQuestion {
   id: string;
@@ -956,9 +958,11 @@ exams.push(
   },
 );
 
+exams.push(...megaExamPapers); // content workstream C: +120 new exam papers
 exams.push(...examsExpansion1);
 exams.push(...examsExpansion2);
 
+// 11 个此前未接入的数据集已通过 index.ts 的 examBanksAggregate 汇入 exams（954 项），并在此显式导出。
 // 已编写但此前未被引用的试卷库（v7 系列 + 各学段完整/套卷）
 exams.push(...(examBanksAggregate as unknown as ExamPaper[]));
 

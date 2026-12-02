@@ -5,8 +5,12 @@ import {
   Trash2,
   BookOpen,
   Clock,
+  Download,
+  Repeat2,
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
+import { downloadFile } from '../../services/annotations';
+import { getTodayDeck } from '../../services/srs/scheduler';
 export interface WordLookupItem {
   id: string;
   word: string;
@@ -30,6 +34,8 @@ export default function WordLookupHistory({
   const prefersReducedMotion = usePrefersReducedMotion();
   const [searchQuery, setSearchQuery] = useState('');
   const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [showReview, setShowReview] = useState(false);
+  const dueCards = useMemo(() => (showReview ? getTodayDeck(20) : []), [showReview]);
 
   const filteredHistory = useMemo(() => {
     if (!searchQuery) return history;
@@ -76,14 +82,35 @@ export default function WordLookupHistory({
             {history.length}
           </span>
         </div>
-        {history.length > 0 && (
+        <div className="flex items-center gap-1">
           <button
-            onClick={() => setShowClearConfirm(true)}
-            className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            onClick={() => setShowReview((prev) => !prev)}
+            className="flex items-center gap-1 rounded-lg px-1.5 py-1 text-[10px] font-medium text-indigo-500 hover:bg-indigo-50 dark:hover:bg-gray-700"
+            title="查看今日复习队列"
+            aria-label="查看今日复习队列"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Repeat2 className="h-3.5 w-3.5" /> 复习
           </button>
-        )}
+          {history.length > 0 && (
+            <button
+              onClick={() => downloadFile(JSON.stringify(history, null, 2), 'linguaread-lookup-history.json', 'application/json')}
+              className="p-1.5 text-gray-400 hover:text-indigo-500 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              title="导出查词历史"
+              aria-label="导出查词历史"
+            >
+              <Download className="w-3.5 h-3.5" />
+            </button>
+          )}
+          {history.length > 0 && (
+            <button
+              onClick={() => setShowClearConfirm(true)}
+              className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              aria-label="清空查词历史"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Search */}
@@ -99,6 +126,30 @@ export default function WordLookupHistory({
           />
         </div>
       </div>
+
+      {/* FSRS 今日复习队列 */}
+      {showReview && (
+        <div className="border-b border-gray-100 px-4 py-3 dark:border-gray-700/50">
+          <p className="mb-2 text-[10px] font-medium uppercase tracking-wider text-gray-400">
+            今日待复习（{dueCards.length}）
+          </p>
+          {dueCards.length === 0 ? (
+            <p className="text-xs text-gray-400">今日暂无到期卡片</p>
+          ) : (
+            <div className="flex flex-wrap gap-1.5">
+              {dueCards.map((card) => (
+                <button
+                  key={card.id}
+                  onClick={() => onSelectWord?.(card.word)}
+                  className="rounded-full bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-300"
+                >
+                  {card.word}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* History List */}
       <div className="flex-1 overflow-y-auto">

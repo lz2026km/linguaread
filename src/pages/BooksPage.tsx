@@ -1,44 +1,59 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Download, Book, Trash2, Clock, User, FileText, HardDrive, Plus } from 'lucide-react';
 import Header from '../components/Header';
 import { getAvailableBooks, getDownloadBooks, addDownloadBook, deleteDownloadBook, BookDownload } from '../utils/storage';
+import { cacheArticle, removeCachedArticle, getCachedArticleCount } from '../services/cache/articleCache';
 
 const BooksPage: React.FC = () => {
   const [availableBooks, setAvailableBooks] = useState<BookDownload[]>([]);
   const [downloadedBooks, setDownloadedBooks] = useState<BookDownload[]>([]);
   const [showDownloaded, setShowDownloaded] = useState(false);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [cachedCount, setCachedCount] = useState(0);
+  const [newBook, setNewBook] = useState({ title: '', author: '', description: '', fileSize: '' });
 
-  useEffect(() => {
+  const refresh = () => {
     setAvailableBooks(getAvailableBooks());
     setDownloadedBooks(getDownloadBooks());
-  }, []);
-
-  // 添加自定义书籍
-  const handleAddCustomBook = () => {
-    const title = prompt('请输入书籍标题:');
-    if (!title) return;
-
-    const author = prompt('请输入作者:') || '未知作者';
-    const description = prompt('请输入书籍描述:') || '';
-    const fileSize = prompt('请输入文件大小 (如 1.5 MB):') || '未知';
-
-    const newBook = addDownloadBook({
-      title,
-      author,
-      description,
-      url: '',
-      fileSize,
-      category: '自定义',
-    });
-
-    setDownloadedBooks(getDownloadBooks());
-    alert('书籍添加成功！');
+    void getCachedArticleCount().then(setCachedCount).catch(() => setCachedCount(0));
   };
 
-  // 下载书籍（模拟）
-  const handleDownload = (book: BookDownload) => {
-    // 实际应用中，这里会调用真实的下载接口
-    // 目前只是添加到下载记录
+  useEffect(() => {
+    refresh();
+  }, []);
+
+  // 添加自定义书籍（内联表单，替代 prompt）
+  const handleAddCustomBook = () => {
+    const title = newBook.title.trim();
+    if (!title) return;
+    addDownloadBook({
+      title,
+      author: newBook.author.trim() || '未知作者',
+      description: newBook.description.trim(),
+      url: '',
+      fileSize: newBook.fileSize.trim() || '未知',
+      category: '自定义',
+    });
+    setNewBook({ title: '', author: '', description: '', fileSize: '' });
+    setShowAddForm(false);
+    refresh();
+  };
+
+  // 下载书籍：写入 IndexedDB 供离线阅读器使用
+  const handleDownload = async (book: BookDownload) => {
+    try {
+      await cacheArticle({
+        id: book.id,
+        title: book.title,
+        titleZh: book.title,
+        content: book.description || book.title,
+        level: book.category || 'book',
+        cachedAt: Date.now(),
+      });
+    } catch {
+      // IndexedDB 不可用时仍保留本地下载记录
+    }
     addDownloadBook({
       title: book.title,
       author: book.author,
@@ -47,14 +62,14 @@ const BooksPage: React.FC = () => {
       fileSize: book.fileSize,
       category: book.category,
     });
-    setDownloadedBooks(getDownloadBooks());
-    alert(`"${book.title}" 已添加到下载列表！`);
+    refresh();
   };
 
   // 删除下载的书籍
   const handleDelete = (bookId: string) => {
     deleteDownloadBook(bookId);
-    setDownloadedBooks(getDownloadBooks());
+    void removeCachedArticle(bookId).catch(() => undefined);
+    refresh();
   };
 
   // 检查是否已下载
@@ -74,7 +89,7 @@ const BooksPage: React.FC = () => {
             <span className="font-medium">英文原版书籍</span>
           </div>
           <p className="text-sm text-gray-500 mt-1">
-            精选经典英文原版书籍，支持双语对照阅读
+            精选经典英文原版书籍，下载后可在离线阅读器中阅读 · 已缓存 {cachedCount} 篇
           </p>
         </div>
 
@@ -157,14 +172,50 @@ const BooksPage: React.FC = () => {
         {/* 已下载书籍列表 */}
         {showDownloaded && (
           <div className="space-y-3">
-            {/* 添加自定义书籍按钮 */}
+            {/* 添加自定义书籍（内联表单） */}
             <button
-              onClick={handleAddCustomBook}
+              onClick={() => setShowAddForm(v => !v)}
               className="w-full py-3 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-indigo-500 hover:text-indigo-600 transition-colors flex items-center justify-center gap-2"
             >
               <Plus className="w-5 h-5" />
-              添加自定义书籍
+              {showAddForm ? '收起表单' : '添加自定义书籍'}
             </button>
+
+            {showAddForm && (
+              <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 space-y-2">
+                <input
+                  value={newBook.title}
+                  onChange={e => setNewBook(prev => ({ ...prev, title: e.target.value }))}
+                  placeholder="书籍标题 *"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
+                />
+                <input
+                  value={newBook.author}
+                  onChange={e => setNewBook(prev => ({ ...prev, author: e.target.value }))}
+                  placeholder="作者"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
+                />
+                <input
+                  value={newBook.description}
+                  onChange={e => setNewBook(prev => ({ ...prev, description: e.target.value }))}
+                  placeholder="简介（将作为离线阅读内容）"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
+                />
+                <input
+                  value={newBook.fileSize}
+                  onChange={e => setNewBook(prev => ({ ...prev, fileSize: e.target.value }))}
+                  placeholder="文件大小，如 1.5 MB"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
+                />
+                <button
+                  onClick={handleAddCustomBook}
+                  disabled={!newBook.title.trim()}
+                  className="w-full py-2 rounded-lg bg-indigo-600 text-white text-sm disabled:opacity-50"
+                >
+                  添加到书架并缓存
+                </button>
+              </div>
+            )}
 
             {downloadedBooks.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
@@ -197,6 +248,13 @@ const BooksPage: React.FC = () => {
                         <Clock className="w-3 h-3 inline mr-1" />
                         {book.fileSize}
                       </span>
+                      <Link
+                        to={`/offline-reader?id=${encodeURIComponent(book.id)}`}
+                        className="flex items-center gap-1 px-3 py-1.5 text-indigo-600 text-sm rounded-lg hover:bg-indigo-50 transition-colors"
+                      >
+                        <Book className="w-4 h-4" />
+                        离线阅读
+                      </Link>
                       <button
                         onClick={() => handleDelete(book.id)}
                         className="flex items-center gap-1 px-3 py-1.5 text-red-500 text-sm rounded-lg hover:bg-red-50 transition-colors"

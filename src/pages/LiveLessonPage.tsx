@@ -1,6 +1,13 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Play, Clock, Users, CalendarDays } from 'lucide-react';
 import Header from '../components/Header';
+import {
+  createBooking,
+  cancelBooking,
+  getBookings,
+  type Booking,
+  type TimeSlot,
+} from '../services/live/bookingService';
 
 interface LiveNow {
   id: string;
@@ -82,6 +89,19 @@ const LiveLessonPage: React.FC = () => {
   const [filter, setFilter] = useState<LessonFilter>('全部');
   const [reserved, setReserved] = useState<string[]>([]);
   const [joined, setJoined] = useState<string[]>([]);
+  const [myBookings, setMyBookings] = useState<Booking[]>([]);
+
+  const lessonBookingKey = (lessonId: string) => `live-lesson:${lessonId}`;
+
+  const refreshBookings = () => {
+    const all = getBookings().filter(b => b.notes?.startsWith('live-lesson:'));
+    setMyBookings(all);
+    setReserved(all.filter(b => b.status !== 'cancelled').map(b => (b.notes || '').slice('live-lesson:'.length)));
+  };
+
+  useEffect(() => {
+    refreshBookings();
+  }, []);
 
   const days = useMemo(() => {
     const today = new Date();
@@ -99,8 +119,32 @@ const LiveLessonPage: React.FC = () => {
     );
   }, [selectedDay, filter]);
 
-  const toggleReserve = (id: string) => {
-    setReserved(prev => (prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]));
+  const toggleReserve = (lesson: Lesson) => {
+    const existing = myBookings.find(
+      b => b.notes === lessonBookingKey(lesson.id) && b.status !== 'cancelled'
+    );
+    if (existing) {
+      cancelBooking(existing.id);
+      setReserved(prev => prev.filter(item => item !== lesson.id));
+      setMyBookings(prev => prev.filter(b => b.id !== existing.id));
+      return;
+    }
+    const date = new Date();
+    date.setDate(date.getDate() + lesson.dayOffset);
+    const slot: TimeSlot = {
+      id: `live-slot-${lesson.id}`,
+      tutorId: 'live-lesson',
+      date: date.toISOString().split('T')[0],
+      startTime: lesson.time,
+      endTime: lesson.time,
+      isAvailable: true,
+      isBooked: false,
+      price: lesson.type === '免费' ? 0 : 30,
+      currency: 'CNY',
+    };
+    createBooking('live-lesson', 'me', slot, lessonBookingKey(lesson.id));
+    setReserved(prev => [...prev, lesson.id]);
+    refreshBookings();
   };
 
   const toggleJoin = (id: string) => {
@@ -255,7 +299,7 @@ const LiveLessonPage: React.FC = () => {
                   </div>
                 </div>
                 <button
-                  onClick={() => toggleReserve(lesson.id)}
+                  onClick={() => toggleReserve(lesson)}
                   disabled={lesson.seatsLeft === 0}
                   className={`flex-shrink-0 px-4 py-2 rounded-xl text-xs font-medium transition-colors ${
                     lesson.seatsLeft === 0
@@ -277,6 +321,33 @@ const LiveLessonPage: React.FC = () => {
             <p className="text-3xl mb-2">🗓️</p>
             <p className="text-sm">当天暂无符合筛选条件的课程</p>
           </div>
+        )}
+
+        {/* 我的直播课预约（bookingService） */}
+        {myBookings.length > 0 && (
+          <section className="mt-8 bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+            <h2 className="text-base font-semibold text-gray-800 dark:text-gray-100 mb-3 flex items-center gap-2">
+              <CalendarDays className="w-4 h-4 text-indigo-500" />我的预约
+            </h2>
+            <div className="space-y-2">
+              {myBookings.map(booking => (
+                <div key={booking.id} className="flex items-center justify-between text-sm">
+                  <span className="text-gray-700 dark:text-gray-200">
+                    {booking.date} {booking.startTime} · {LESSONS.find(l => lessonBookingKey(l.id) === booking.notes)?.title ?? '直播课'}
+                  </span>
+                  <button
+                    onClick={() => {
+                      cancelBooking(booking.id);
+                      refreshBookings();
+                    }}
+                    className="text-xs text-red-500 hover:underline"
+                  >
+                    取消
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
         )}
       </div>
 

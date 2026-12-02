@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BookOpen, Highlighter, Quote, Wrench } from 'lucide-react';
 import Header from '../components/Header';
@@ -63,6 +63,12 @@ interface ProgressAnnotation {
 
 const GOALS_TARGETS_KEY = 'linguaread_reading_goal_targets';
 const AVG_WORDS_PER_PARAGRAPH = 50;
+
+/** Older history records still carry wordCount; the current type omits it. */
+function historyWordCount(item: ReadingHistoryItem): number {
+  const value = (item as ReadingHistoryItem & { wordCount?: unknown }).wordCount;
+  return typeof value === 'number' ? value : 0;
+}
 
 const DEFAULT_GOAL_TARGETS: GoalTargets = {
   dailyReading: 30,
@@ -132,9 +138,15 @@ const ReadingToolsPage: React.FC = () => {
   const [showProgress, setShowProgress] = useState(true);
   const [notice, setNotice] = useState('');
 
+  const noticeTimerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current);
+  }, []);
+
   const showNotice = useCallback((text: string) => {
     setNotice(text);
-    window.setTimeout(() => setNotice(''), 3000);
+    if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = window.setTimeout(() => setNotice(''), 3000) as unknown as number;
   }, []);
 
   // 汇总所有本地数据（每处存储调用均有 try/catch 兜底）
@@ -223,7 +235,7 @@ const ReadingToolsPage: React.FC = () => {
         }))
       );
 
-      const totalWords = history.reduce((sum, item) => sum + (item.wordCount || 0), 0);
+      const totalWords = history.reduce((sum, item) => sum + historyWordCount(item), 0);
       const minutes = seconds / 60;
       setWordsPerMinute(minutes > 0.5 ? Math.min(600, Math.round(totalWords / minutes)) : 0);
     } else {
@@ -330,7 +342,7 @@ const ReadingToolsPage: React.FC = () => {
   );
 
   const totalParagraphs = recentArticle
-    ? Math.max(1, Math.round((recentArticle.wordCount || 0) / AVG_WORDS_PER_PARAGRAPH))
+    ? Math.max(1, Math.round(historyWordCount(recentArticle) / AVG_WORDS_PER_PARAGRAPH))
     : 0;
 
   const currentParagraph = useMemo(() => {

@@ -1,5 +1,9 @@
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import { useTranslation } from 'react-i18next';
+import Button from '../components/ui/Button';
 import React, { useState } from 'react';
-import { Check, Copy, Gift, Trophy, Users } from 'lucide-react';
+import { Check, Copy, Gift, Trophy, Users, Sparkles } from 'lucide-react';
 import Header from '../components/Header';
 
 const REFERRAL_CODE = 'LZ2026ABC';
@@ -64,6 +68,7 @@ const RECORDS: ReferralRecord[] = [
 ];
 
 const ReferralsPage: React.FC = () => {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const [activeShare, setActiveShare] = useState<string | null>(null);
 
@@ -93,7 +98,9 @@ const ReferralsPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header title="邀请好友" />
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <PageContainer width="default">
+        <PageHeader title={t('referrals.title', '邀请好友')} subtitle={t('referrals.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
+
         <div className="rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-600 text-white p-5 sm:p-6 shadow-lg mb-5">
           <div className="flex items-center gap-4">
             <div className="text-4xl sm:text-5xl">🎁</div>
@@ -117,7 +124,7 @@ const ReferralsPage: React.FC = () => {
                 {REFERRAL_CODE}
               </span>
             </div>
-            <button
+            <Button
               onClick={handleCopyCode}
               className={`flex items-center gap-1.5 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                 copied
@@ -127,7 +134,7 @@ const ReferralsPage: React.FC = () => {
             >
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               {copied ? '已复制' : '复制'}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -137,7 +144,7 @@ const ReferralsPage: React.FC = () => {
             {SHARE_OPTIONS.map((option) => {
               const isActive = activeShare === option.key;
               return (
-                <button
+                <Button
                   key={option.key}
                   onClick={() => handleShare(option)}
                   className={`flex flex-col items-center gap-1.5 py-3 rounded-xl border transition-colors ${
@@ -156,7 +163,7 @@ const ReferralsPage: React.FC = () => {
                   >
                     {isActive ? option.copiedLabel : option.label}
                   </span>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -268,8 +275,7 @@ const ReferralsPage: React.FC = () => {
             ))}
           </div>
         </div>
-      </div>
-
+      </PageContainer>
     </div>
   );
 };

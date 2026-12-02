@@ -1,12 +1,18 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/skeletons/Skeleton';
 import { idioms } from '../data/idioms';
 import { idiomsV7 } from '../data/idioms-v7';
 import { idiomsExpansion1 } from '../data/idioms-expansion-1';
 import { idiomsExpansion2 } from '../data/idioms-expansion-2';
 import { aggregatedIdioms } from '../data/idioms/index';
-import { Search, BookOpen, Languages } from 'lucide-react';
+import { Search, Languages, SearchX } from 'lucide-react';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -128,8 +134,15 @@ const allIdioms: DisplayIdiom[] = (() => {
 const categoryIds = ['all', ...Array.from(new Set(allIdioms.map(i => i.category))).filter(c => CATEGORY_LABELS[c])];
 
 const IdiomsPage: React.FC = () => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIsLoading(false));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
@@ -146,18 +159,18 @@ const IdiomsPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
-      <Header title="英语习语" />
-      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={0}
-          className="flex items-center gap-3 mb-6">
-          <Languages className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">英语习语</h1>
-          <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">{allIdioms.length} 条</span>
-        </motion.div>
+      <Header title={t('idioms.title', '英语习语')} />
+      <PageContainer width="wide">
+        <PageHeader
+          title={t('idioms.heading', '英语习语')}
+          subtitle={t('idioms.subtitle', '掌握地道表达')}
+          icon={<Languages />}
+          count={t('idioms.count', allIdioms.length + ' 条')}
+        />
 
         <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={1} className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input type="text" placeholder="搜索习语（支持中英文）..." value={search} onChange={e => setSearch(e.target.value)}
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-gray-400" />
+          <input type="text" placeholder={t('idioms.searchPlaceholder', '搜索习语（支持中英文）...')} value={search} onChange={e => setSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
             aria-label="搜索习语" />
         </motion.div>
@@ -165,22 +178,30 @@ const IdiomsPage: React.FC = () => {
         <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={2}
           className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
           {categoryIds.map(catId => (
-            <button key={catId} onClick={() => setSelectedCategory(catId)}
-              className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors btn-press focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none ${selectedCategory === catId ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-indigo-100'}`}
-              aria-label={`筛选${CATEGORY_LABELS[catId] || catId}`}>
-              {CATEGORY_LABELS[catId] || catId}
-            </button>
+            <Button key={catId} onClick={() => setSelectedCategory(catId)}
+              variant={selectedCategory === catId ? 'primary' : 'secondary'}
+              size="xs"
+              className="!rounded-full !h-auto !py-1 !px-3 whitespace-nowrap"
+              aria-label={t('idioms.filter', '筛选' + (CATEGORY_LABELS[catId] || catId))}>
+              {t('idioms.category.' + catId, CATEGORY_LABELS[catId] || catId)}
+            </Button>
           ))}
         </motion.div>
 
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-          {filtered.length === allIdioms.length ? `全部习语 · ${allIdioms.length} 条` : `找到 ${filtered.length} 条相关习语`}
+          {filtered.length === allIdioms.length ? t('idioms.all', '全部习语 · ' + allIdioms.length + ' 条') : t('idioms.found', '找到 ' + filtered.length + ' 条相关习语')}
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
-          {filtered.map((idiom, idx) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy={isLoading}>
+          {isLoading
+            ? Array.from({ length: 9 }).map((_, i) => (
+                <div key={i} className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+                  <div className="flex gap-3"><Skeleton className="w-8 h-8 rounded-full flex-shrink-0" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-1/2" /></div></div>
+                </div>
+              ))
+            : filtered.map((idiom, idx) => (
             <motion.div key={idiom.key} initial="hidden" animate="visible" variants={fadeUp} custom={Math.min(idx, 20)}
-              className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 card-hover">
+              className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 card-hover transition-colors hover:border-indigo-300">
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900 flex items-center justify-center flex-shrink-0 mt-0.5">
                   <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{idx + 1}</span>
@@ -191,23 +212,20 @@ const IdiomsPage: React.FC = () => {
                   {idiom.meaningZh && (
                     <p className="text-sm text-indigo-500 dark:text-indigo-400 mb-1">{idiom.meaningZh}</p>
                   )}
-                  <p className="text-xs text-gray-400 dark:text-gray-500 italic mt-1">"{idiom.example}"</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 italic mt-1">"{idiom.example}"</p>
                   {idiom.exampleZh && (
-                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{idiom.exampleZh}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{idiom.exampleZh}</p>
                   )}
                 </div>
               </div>
             </motion.div>
-          ))}
+            ))}
         </div>
 
-        {filtered.length === 0 && (
-          <div className="text-center py-16">
-            <BookOpen className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-400 dark:text-gray-500">未找到匹配的习语</p>
-          </div>
+        {!isLoading && filtered.length === 0 && (
+          <EmptyState icon={<SearchX />} title={t('idioms.noResults', '未找到匹配的习语')} description={t('idioms.noResultsHint', '试试其他关键词或分类')} />
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 };

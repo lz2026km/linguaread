@@ -1,5 +1,11 @@
 import type { ReactNode } from 'react';
 
+/**
+ * Icon policy: EmptyState icons must be lucide React components, never raw
+ * emoji or hand-written SVG. For emoji that comes from data, wrap it with
+ * `EmojiIcon` before passing it here. Illustrations are reserved for the
+ * dedicated `illustration` slot.
+ */
 interface EmptyStateProps {
   icon?: ReactNode;
   title: string;
@@ -53,15 +59,15 @@ const EmptyState: React.FC<EmptyStateProps> = ({
       {illustration ? (
         <div className="mb-4">{illustration}</div>
       ) : icon ? (
-        <div className={`${iconSizes[size]} text-gray-400 dark:text-gray-500`}>{icon}</div>
+        <div className={`${iconSizes[size]} text-muted [&>svg]:w-12 [&>svg]:h-12`}>{icon}</div>
       ) : null}
 
-      <h3 className={`${titleSizes[size]} font-semibold text-gray-900 dark:text-gray-100`}>
+      <h3 className={`${titleSizes[size]} font-semibold text-text-primary`}>
         {title}
       </h3>
 
       {description && (
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-sm">{description}</p>
+        <p className="text-sm text-muted mt-1 max-w-sm">{description}</p>
       )}
 
       {(action || secondaryAction) && (
@@ -71,8 +77,8 @@ const EmptyState: React.FC<EmptyStateProps> = ({
               onClick={action.onClick}
               className={
                 action.variant === 'secondary'
-                  ? 'px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors'
-                  : 'px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700 transition-colors'
+                  ? 'px-4 py-2 text-sm font-medium rounded-control surface border border-default text-text-secondary hover:bg-surface-raised transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500'
+                  : 'px-4 py-2 text-sm font-medium rounded-control bg-indigo-600 text-white hover:bg-indigo-700 shadow-e1 transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500'
               }
             >
               {action.label}
@@ -81,7 +87,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
           {secondaryAction && (
             <button
               onClick={secondaryAction.onClick}
-              className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors"
+              className="px-4 py-2 text-sm font-medium rounded-control text-muted hover:text-text-primary transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500"
             >
               {secondaryAction.label}
             </button>

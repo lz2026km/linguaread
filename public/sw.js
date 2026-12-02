@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v9';
+const CACHE_VERSION = 'v10';
 const STATIC_CACHE = `lingua-static-${CACHE_VERSION}`;
 const API_CACHE = `lingua-api-${CACHE_VERSION}`;
 const SYNC_QUEUE = 'lingua-sync-queue';
@@ -28,7 +28,14 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== STATIC_CACHE && key !== API_CACHE)
+          // Only prune our own outdated caches; never delete the pending
+          // offline write queue (nor caches owned by other apps on origin).
+          .filter((key) =>
+            key.startsWith('lingua-') &&
+            key !== STATIC_CACHE &&
+            key !== API_CACHE &&
+            key !== SYNC_QUEUE
+          )
           .map((key) => caches.delete(key))
       )
     )
@@ -77,13 +84,19 @@ async function networkFirst(request) {
 
 async function staleWhileRevalidate(request) {
   const cached = await caches.match(request);
-  const fetchPromise = fetch(request).then((response) => {
-    if (response.ok) {
-      const cache = caches.open(STATIC_CACHE);
-      cache.then((c) => c.put(request, response.clone()));
-    }
-    return response;
-  }).catch(() => cached);
+  const fetchPromise = fetch(request)
+    .then(async (response) => {
+      if (response.ok) {
+        try {
+          const cache = await caches.open(STATIC_CACHE);
+          await cache.put(request, response.clone());
+        } catch {
+          // Cache quota/availability issues must not break the response.
+        }
+      }
+      return response;
+    })
+    .catch(() => cached);
 
   return cached || fetchPromise;
 }
@@ -103,11 +116,19 @@ self.addEventListener('sync', (event) => {
 async function processSyncQueue() {
   try {
     const cache = await caches.open(SYNC_QUEUE);
-    const requests = await cache.keys();
-    for (const request of requests) {
+    const entries = await cache.keys();
+    for (const entry of entries) {
       try {
-        await fetch(request);
-        await cache.delete(request);
+        const replay = await buildReplayRequest(entry, cache);
+        if (!replay) {
+          // Legacy entry without metadata: drop it instead of replaying the
+          // placeholder GET /sync-<timestamp> URL.
+          await cache.delete(entry);
+          continue;
+        }
+        const response = await fetch(replay);
+        if (!response.ok) continue; // retry on next sync event
+        await cache.delete(entry);
       } catch {
         // Retry on next sync
       }
@@ -117,10 +138,51 @@ async function processSyncQueue() {
   }
 }
 
+async function buildReplayRequest(entry, cache) {
+  let metadata = null;
+  try {
+    const stored = await cache.match(entry);
+    if (stored) metadata = await stored.json();
+  } catch {
+    return null;
+  }
+
+  const url = metadata && typeof metadata.url === 'string' ? metadata.url : null;
+  if (!url) return null;
+
+  const init = {
+    method: metadata.method || 'POST',
+    headers: metadata.headers || {},
+  };
+  if (metadata.body && init.method !== 'GET' && init.method !== 'HEAD') {
+    init.body = metadata.body;
+  }
+  return new Request(new URL(url, self.location.origin).href, init);
+}
+
 self.addEventListener('push', (event) => {
-  const data = event.data?.json() || { title: 'LinguaRead', body: '您有新的学习提醒' };
+  let data = { title: 'LinguaRead', body: '您有新的学习提醒', url: '/' };
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      if (parsed && typeof parsed === 'object') {
+        data = { ...data, ...parsed };
+      } else {
+        const text = event.data.text();
+        if (text) data.body = text;
+      }
+    } catch {
+      // Payload is not JSON (or was already consumed); fall back to the text.
+      try {
+        const text = event.data.text();
+        if (text) data.body = text;
+      } catch {
+        // Keep the default notification.
+      }
+    }
+  }
   event.waitUntil(
-    self.registration.showNotification(data.title, {
+    self.registration.showNotification(data.title || 'LinguaRead', {
       body: data.body,
       icon: '/icon-192.png',
       badge: '/icon-192.png',

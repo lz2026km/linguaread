@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronDown, ChevronRight, Volume2, CheckCircle, XCircle, BookOpen } from 'lucide-react';
+import { ChevronDown, ChevronRight, Volume2, CheckCircle, XCircle, BookOpen, ListChecks, Trophy, ThumbsUp } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
+import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
+import ExamRunnerSkeleton from '../components/skeletons/ExamRunnerSkeleton';
 import { exams, ExamPaper, ExamQuestion } from '../data/exams';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 
@@ -13,7 +18,14 @@ interface WrongAnswer {
 }
 
 const ExamsPage: React.FC = () => {
-  const { speak, isSpeaking } = useSpeechSynthesis();
+  const { speak } = useSpeechSynthesis();
+  const { t } = useTranslation();
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIsLoading(false));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const [examState, setExamState] = useState<ExamState>('list');
   const [currentPaper, setCurrentPaper] = useState<ExamPaper | null>(null);
@@ -115,46 +127,62 @@ const ExamsPage: React.FC = () => {
       <div className="min-h-screen bg-gray-50">
         <Header title="考试试卷" showBack={false} />
 
-        <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+        <PageContainer width="narrow">
+          <PageHeader
+            title={t('exams.title', '考试试卷')}
+            subtitle={t('exams.subtitle', '按年级练习，巩固所学')}
+            icon={<ListChecks />}
+            count={t('exams.count', '共 ' + exams.length + ' 套')}
+          />
+          {isLoading ? (
+            <ExamRunnerSkeleton />
+          ) : (
+          <div className="space-y-3">
           {Object.entries(groupedExams).map(([level, papers]) => (
             <div key={level} className="mb-4">
               {/* Level Header */}
-              <button
+              <Button
                 onClick={() => toggleLevel(level)}
-                className="w-full flex items-center justify-between p-4 bg-white rounded-xl shadow-sm border border-gray-100 mb-2"
+                variant="ghost"
+                className="!w-full !h-auto !p-4 !rounded-2xl !bg-white !text-gray-800 dark:!bg-gray-800 dark:!text-gray-100 shadow-sm border border-gray-100 dark:border-gray-700 mb-2 flex items-center justify-between"
+                aria-expanded={expandedLevels.includes(level)}
+                aria-label={t('exams.toggleLevel', '展开或收起年级')}
               >
-                <div className="flex items-center space-x-3">
-                  <BookOpen className="w-5 h-5 text-indigo-600" />
-                  <span className="font-semibold text-gray-800">{levelNames[level]}</span>
-                  <span className="text-sm text-gray-500">({papers.length}套试卷)</span>
-                </div>
+                <span className="flex items-center space-x-3">
+                  <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                  <span className="font-semibold">{levelNames[level]}</span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">({papers.length}{t('exams.papersUnit', '套试卷')})</span>
+                </span>
                 {expandedLevels.includes(level) ? (
-                  <ChevronDown className="w-5 h-5 text-gray-400" />
+                  <ChevronDown className="w-5 h-5 text-gray-500 dark:text-gray-400" />
                 ) : (
-                  <ChevronRight className="w-5 h-5 text-gray-400" />
+                  <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-400" />
                 )}
-              </button>
+              </Button>
 
               {/* Papers List */}
               {expandedLevels.includes(level) && (
                 <div className="space-y-2 pl-4">
                   {papers.map((paper) => (
-                    <button
+                    <Button
                       key={paper.id}
                       onClick={() => startExam(paper)}
-                      className="w-full p-4 bg-white rounded-xl shadow-sm border border-gray-100 text-left hover:border-indigo-300 hover:bg-indigo-50 transition-all"
+                      variant="outline"
+                      className="!w-full !h-auto !p-4 !rounded-2xl !text-left flex-col !items-start"
                     >
-                      <div className="font-medium text-gray-800">{paper.titleZh}</div>
-                      <div className="text-sm text-gray-500 mt-1">
-                        {paper.questions.length} 道题
-                      </div>
-                    </button>
+                      <span className="font-medium text-gray-800 dark:text-gray-100">{paper.titleZh}</span>
+                      <span className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                        {paper.questions.length} {t('exams.questionsUnit', '道题')}
+                      </span>
+                    </Button>
                   ))}
                 </div>
               )}
             </div>
           ))}
-        </div>
+          </div>
+          )}
+        </PageContainer>
 
       </div>
     );
@@ -175,7 +203,12 @@ const ExamsPage: React.FC = () => {
           onBack={handleBackToList}
         />
 
-        <div className="pt-16 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+        <PageContainer width="narrow">
+          <PageHeader
+            title={currentPaper.titleZh}
+            subtitle={`${currentIndex + 1} / ${currentPaper.questions.length}`}
+            icon={<ListChecks />}
+          />
           {/* Progress bar */}
           <div className="mb-6">
             <div className="w-full bg-gray-200 rounded-full h-2">
@@ -195,17 +228,15 @@ const ExamsPage: React.FC = () => {
 
             {/* Audio button */}
             <div className="flex justify-center mb-4">
-              <button
+              <Button
                 onClick={playQuestionAudio}
-                className={`p-3 rounded-full transition-all ${
-                  isSpeaking
-                    ? 'bg-indigo-100 text-indigo-600 animate-pulse'
-                    : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100'
-                }`}
-                title="播放朗读"
+                variant="soft"
+                className="!rounded-full !px-3"
+                aria-label={t('exams.playAudio', '播放朗读')}
+                title={t('exams.playAudio', '播放朗读')}
               >
                 <Volume2 className="w-6 h-6" />
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -215,26 +246,27 @@ const ExamsPage: React.FC = () => {
               const isSelected = selectedIndex === index;
               const isCorrect = index === currentQuestion.correctAnswer;
 
-              let buttonClass = 'w-full p-4 rounded-xl text-left font-medium transition-all border-2 ';
+              let buttonClass = '!w-full !h-auto !p-4 !rounded-2xl !text-left !font-medium border-2 ';
               if (!isAnswered) {
                 buttonClass += isSelected
-                  ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                  : 'border-gray-200 hover:border-gray-300 bg-white';
+                  ? '!border-indigo-500 !bg-indigo-50 !text-indigo-700'
+                  : '!border-gray-200 hover:!border-indigo-300 !bg-white';
               } else {
                 if (isCorrect) {
-                  buttonClass += 'border-green-500 bg-green-50 text-green-700';
+                  buttonClass += '!border-green-500 !bg-green-50 !text-green-700';
                 } else if (isSelected && !isCorrect) {
-                  buttonClass += 'border-red-500 bg-red-50 text-red-700';
+                  buttonClass += '!border-red-500 !bg-red-50 !text-red-700';
                 } else {
-                  buttonClass += 'border-gray-200 bg-gray-50 text-gray-400';
+                  buttonClass += '!border-gray-200 !bg-gray-50 !text-gray-500';
                 }
               }
 
               return (
-                <button
+                <Button
                   key={index}
                   onClick={() => handleSelectAnswer(index)}
                   disabled={isAnswered}
+                  variant="outline"
                   className={buttonClass}
                 >
                   <div className="flex items-center space-x-3">
@@ -249,21 +281,24 @@ const ExamsPage: React.FC = () => {
                       <XCircle className="w-5 h-5 ml-auto text-red-500" />
                     )}
                   </div>
-                </button>
+                </Button>
               );
             })}
           </div>
 
           {/* Next button */}
           {isAnswered && (
-            <button
+            <Button
               onClick={handleNext}
-              className="w-full mt-6 py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-all"
+              variant="primary"
+              size="lg"
+              fullWidth
+              className="mt-6"
             >
-              {currentIndex < currentPaper.questions.length - 1 ? '下一题' : '查看结果'}
-            </button>
+              {currentIndex < currentPaper.questions.length - 1 ? t('exams.next', '下一题') : t('exams.viewResult', '查看结果')}
+            </Button>
           )}
-        </div>
+        </PageContainer>
       </div>
     );
   }
@@ -276,7 +311,12 @@ const ExamsPage: React.FC = () => {
       <div className="min-h-screen bg-gray-50">
         <Header title="考试结果" showBack onBack={handleBackToList} />
 
-        <div className="pt-16 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+        <PageContainer width="narrow">
+          <PageHeader
+            title={t('exams.result', '考试结果')}
+            subtitle={currentPaper.titleZh}
+            icon={<Trophy />}
+          />
           {/* Score Card */}
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-center mb-6">
             <div className={`text-5xl font-bold mb-2 ${
@@ -288,23 +328,23 @@ const ExamsPage: React.FC = () => {
             <div className="text-gray-500">正确率 {percentage}%</div>
 
             {/* Feedback */}
-            <div className="mt-4">
+            <div className="mt-4" role="status" aria-live="polite">
               {percentage >= 80 && (
                 <>
-                  <div className="text-2xl mb-2">🎉</div>
-                  <div className="text-green-600 font-medium">太棒了！继续保持！</div>
+                  <Trophy className="w-8 h-8 mx-auto mb-2 text-amber-500" aria-hidden="true" />
+                  <div className="text-green-600 dark:text-green-400 font-medium">{t('exams.great', '太棒了！继续保持！')}</div>
                 </>
               )}
               {percentage >= 60 && percentage < 80 && (
                 <>
-                  <div className="text-2xl mb-2">💪</div>
-                  <div className="text-yellow-600 font-medium">不错哦！再接再厉！</div>
+                  <ThumbsUp className="w-8 h-8 mx-auto mb-2 text-indigo-500" aria-hidden="true" />
+                  <div className="text-amber-600 dark:text-amber-400 font-medium">{t('exams.good', '不错哦！再接再厉！')}</div>
                 </>
               )}
               {percentage < 60 && (
                 <>
-                  <div className="text-2xl mb-2">📚</div>
-                  <div className="text-red-600 font-medium">需要加油！多练习！</div>
+                  <BookOpen className="w-8 h-8 mx-auto mb-2 text-violet-500" aria-hidden="true" />
+                  <div className="text-red-600 dark:text-red-400 font-medium">{t('exams.keepGoing', '需要加油！多练习！')}</div>
                 </>
               )}
             </div>
@@ -340,20 +380,14 @@ const ExamsPage: React.FC = () => {
 
           {/* Buttons */}
           <div className="space-y-3">
-            <button
-              onClick={() => startExam(currentPaper)}
-              className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-all"
-            >
-              再测一次
-            </button>
-            <button
-              onClick={handleBackToList}
-              className="w-full py-3 bg-white border border-gray-200 text-gray-600 rounded-xl font-medium hover:bg-gray-50 transition-all"
-            >
-              返回试卷列表
-            </button>
+            <Button onClick={() => startExam(currentPaper)} variant="primary" size="lg" fullWidth>
+              {t('exams.retry', '再测一次')}
+            </Button>
+            <Button onClick={handleBackToList} variant="outline" size="lg" fullWidth>
+              {t('exams.backToList', '返回试卷列表')}
+            </Button>
           </div>
-        </div>
+        </PageContainer>
 
       </div>
     );

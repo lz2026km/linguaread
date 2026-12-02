@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Search,
   SearchX,
@@ -48,7 +49,11 @@ import { trackSearch, getTopInterests } from '../services/search/personalizedRan
 import { getAutocompleteSuggestions, getTopicClusters } from '../services/search/advanced/aiSuggestions';
 import { correctSpelling } from '../services/search/advanced/advancedSpellCorrector';
 import { fuzzyMatch } from '../services/search/advanced/fuzzyMatch';
-import { getSupportedModalities, type ModalityType } from '../services/search/advanced/multimodalSearch';
+import {
+  getSupportedModalities,
+  multimodalSearch,
+  type ModalityType,
+} from '../services/search/advanced/multimodalSearch';
 import { getUserContext, suggestFocusAreas, computeContextualRelevance } from '../services/search/advanced/contextualSearch';
 import { search as coreSearch, getSearchAnalytics } from '../services/search/index';
 import type { SearchAnalyticsSummary, SearchResult as EngineSearchResult } from '../services/search/index';
@@ -79,6 +84,10 @@ import {
 } from '../services/search/spellCorrector';
 import { fuzzyMatch as rootFuzzyMatch } from '../services/search/fuzzySearch';
 import type { CorpusEntry } from '../services/search/corpus';
+import SearchKitWorkspace from '../components/search/SearchKitWorkspace';
+import SearchModal from '../components/search/SearchModal';
+import SearchVoiceButton from '../components/search/SearchVoiceButton';
+import { getSavedSearchCount } from '../components/search/savedSearchStorage';
 
 type ResultType =
   | 'article'
@@ -597,6 +606,10 @@ const SearchPage: React.FC = () => {
   const [orchestrated, setOrchestrated] = useState<OrchestratedSearchResponse | null>(null);
   const [orchestrating, setOrchestrating] = useState(false);
   const [orchestratorError, setOrchestratorError] = useState('');
+  const [kitOpen, setKitOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [searchParams] = useSearchParams();
+  const [mediaSummary, setMediaSummary] = useState('');
   const vectorInitRef = useRef(false);
   const vectorDocsRef = useRef<IndexedVectorDoc[]>([]);
   const orchestratorReadyRef = useRef(false);
@@ -1215,6 +1228,18 @@ const SearchPage: React.FC = () => {
     inputRef.current?.focus();
   };
 
+  // 支持 /search?q=xxx 深链（SavedSearchesPage / 外部入口）
+  const appliedUrlQueryRef = useRef(false);
+  useEffect(() => {
+    if (appliedUrlQueryRef.current) return;
+    const fromUrl = searchParams.get('q');
+    if (fromUrl && fromUrl.trim()) {
+      appliedUrlQueryRef.current = true;
+      applyQuery(fromUrl);
+      setKitOpen(true);
+    }
+  }, [searchParams]);
+
   const clearSearch = () => {
     setQuery('');
     setSelectedResult(null);
@@ -1475,8 +1500,41 @@ const SearchPage: React.FC = () => {
               );
             })}
           </div>
+          <div className={`mt-2 flex flex-wrap items-center gap-2 ${subTextClass}`}>
+            <label className="cursor-pointer px-2.5 py-1 rounded-full text-xs border border-current/20 hover:border-indigo-400">
+              上传图片 / 音频
+              <input
+                type="file"
+                accept="image/*,audio/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const isImage = file.type.startsWith('image/');
+                  const dataUrl = await new Promise<string>((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(String(reader.result || ''));
+                    reader.readAsDataURL(file);
+                  });
+                  try {
+                    const result = await multimodalSearch({
+                      text: query || file.name,
+                      modality: isImage ? 'image' : 'audio',
+                      ...(isImage ? { imageData: dataUrl } : { audioData: dataUrl }),
+                    });
+                    setMediaSummary(
+                      `${isImage ? '图片' : '音频'}「${file.name}」分析完成：${result.totalMatches} 个匹配 · 置信度 ${(result.confidence * 100).toFixed(0)}%`
+                    );
+                  } catch {
+                    setMediaSummary(`${file.name} 分析失败，请重试`);
+                  }
+                }}
+              />
+            </label>
+            {mediaSummary && <span className="text-xs text-indigo-600 dark:text-indigo-300">{mediaSummary}</span>}
+          </div>
           <p className={`text-xs mt-2 ${subTextClass}`}>
-            文本检索已生效；图片/音频/视频/语音检索需先上传素材，multimodalSearch 接口已就绪，暂未接入上传入口。
+            文本检索已生效；上传素材后可通过 multimodalSearch 提取视觉 / 音频特征参与检索。
           </p>
         </div>
 
@@ -1849,6 +1907,42 @@ const SearchPage: React.FC = () => {
             </span>
           )}
         </div>
+
+        {/* 搜索组件套件入口 */}
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <button
+            onClick={() => setKitOpen(v => !v)}
+            aria-pressed={kitOpen}
+            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+              kitOpen
+                ? darkMode
+                  ? 'bg-indigo-900 border-indigo-700 text-indigo-300'
+                  : 'bg-indigo-100 border-indigo-200 text-indigo-700'
+                : darkMode
+                  ? 'bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700'
+                  : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            <Zap className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
+            搜索工具箱 {kitOpen ? '· 已展开' : ''}
+          </button>
+          <button
+            onClick={() => setModalOpen(true)}
+            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+              darkMode ? 'bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            <Search className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />快速搜索弹窗
+          </button>
+          <SearchVoiceButton onResult={applyQuery} />
+          <a href="/saved-searches" className={`px-3 py-1.5 rounded-full text-xs ${chipClass}`}>
+            已保存搜索 ({getSavedSearchCount()})
+          </a>
+        </div>
+
+        {kitOpen && (
+          <SearchKitWorkspace query={query} onQueryChange={applyQuery} />
+        )}
 
         {/* 全文引擎状态与统计 */}
         {engineMode && query.trim() && (
@@ -2246,6 +2340,7 @@ const SearchPage: React.FC = () => {
           </div>
         )}
       </div>
+      <SearchModal open={modalOpen} onClose={() => setModalOpen(false)} />
     </div>
   );
 };
