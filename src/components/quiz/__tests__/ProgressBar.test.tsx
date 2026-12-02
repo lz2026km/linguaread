@@ -14,7 +14,7 @@ describe('ProgressBar', () => {
 
   it('applies correct width percentage', () => {
     const { container } = render(<ProgressBar current={5} total={20} />);
-    const bar = container.querySelector('.h-full.bg-blue-500');
+    const bar = container.querySelector('.h-full.bg-indigo-500');
     expect(bar).toHaveStyle({ width: '25%' });
   });
 });

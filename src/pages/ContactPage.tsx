@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import BackButton from '../components/ui/BackButton';
+import { CheckCircle2, Mail, MessageCircle, Smartphone, Twitter, Facebook, Instagram, Linkedin } from 'lucide-react';
+import Header from '../components/Header';
 
 interface FormData {
   name: string;
@@ -60,19 +61,20 @@ export default function ContactPage() {
   if (submitted) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center text-gray-800 dark:text-white">
+        <Header showBack title="联系我们" />
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           className="text-center p-8 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 max-w-md"
         >
-          <div className="text-6xl mb-4">✅</div>
+          <CheckCircle2 className="w-16 h-16 mx-auto mb-4 text-emerald-500" />
           <h2 className="text-2xl font-bold mb-2">{t('contact.success', 'Message Sent!')}</h2>
           <p className="text-gray-500 dark:text-gray-400 mb-6">
             {t('contact.successMessage', "We'll get back to you within 24 hours.")}
           </p>
           <button
             onClick={() => { setSubmitted(false); setForm({ name: '', email: '', subject: '', category: 'General Inquiry', message: '' }); }}
-            className="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-500 transition-colors"
+            className="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition-colors"
           >
             {t('contact.sendAnother', 'Send Another Message')}
           </button>
@@ -82,44 +84,33 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
-      {/* Header */}
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-4xl mx-auto px-4 py-4">
-          <BackButton fallback="/help" iconOnly className="mb-1 -ml-1" />
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-500 bg-clip-text text-transparent">
-            {t('contact.title', 'Contact Us')}
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-            {t('contact.subtitle', "We'd love to hear from you")}
-          </p>
-        </div>
-      </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
+      <Header showBack title="联系我们" />
 
-      <div className="max-w-4xl mx-auto px-4 py-6">
+      <div className="max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto px-4 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Contact Info */}
           <div className="space-y-4">
             <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-              <div className="text-2xl mb-2">📧</div>
+              <Mail className="w-6 h-6 mb-2 text-indigo-500" />
               <h3 className="font-medium text-gray-800 dark:text-white mb-1">{t('contact.email', 'Email')}</h3>
               <p className="text-sm text-gray-500 dark:text-gray-400">support@linguaread.com</p>
             </div>
 
             <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-              <div className="text-2xl mb-2">💬</div>
+              <MessageCircle className="w-6 h-6 mb-2 text-indigo-500" />
               <h3 className="font-medium text-gray-800 dark:text-white mb-1">{t('contact.chat', 'Live Chat')}</h3>
               <p className="text-sm text-gray-500 dark:text-gray-400">Available 24/7</p>
             </div>
 
             <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-              <div className="text-2xl mb-2">📱</div>
+              <Smartphone className="w-6 h-6 mb-2 text-indigo-500" />
               <h3 className="font-medium text-gray-800 dark:text-white mb-1">{t('contact.social', 'Social Media')}</h3>
               <div className="flex gap-3 mt-2">
-                <span className="text-xl cursor-pointer hover:scale-110 transition-transform">🐦</span>
-                <span className="text-xl cursor-pointer hover:scale-110 transition-transform">📘</span>
-                <span className="text-xl cursor-pointer hover:scale-110 transition-transform">📸</span>
-                <span className="text-xl cursor-pointer hover:scale-110 transition-transform">💼</span>
+                <Twitter className="w-5 h-5 cursor-pointer hover:scale-110 transition-transform text-sky-500" />
+                <Facebook className="w-5 h-5 cursor-pointer hover:scale-110 transition-transform text-blue-600" />
+                <Instagram className="w-5 h-5 cursor-pointer hover:scale-110 transition-transform text-pink-500" />
+                <Linkedin className="w-5 h-5 cursor-pointer hover:scale-110 transition-transform text-blue-700" />
               </div>
             </div>
           </div>
@@ -134,7 +125,7 @@ export default function ContactPage() {
                     type="text"
                     value={form.name}
                     onChange={(e) => handleChange('name', e.target.value)}
-                    className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-blue-500 ${
+                    className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500 ${
                       errors.name ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'
                     }`}
                     placeholder="Your name"
@@ -148,7 +139,7 @@ export default function ContactPage() {
                     type="email"
                     value={form.email}
                     onChange={(e) => handleChange('email', e.target.value)}
-                    className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-blue-500 ${
+                    className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500 ${
                       errors.email ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'
                     }`}
                     placeholder="your@email.com"
@@ -164,7 +155,7 @@ export default function ContactPage() {
                     type="text"
                     value={form.subject}
                     onChange={(e) => handleChange('subject', e.target.value)}
-                    className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-blue-500 ${
+                    className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500 ${
                       errors.subject ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'
                     }`}
                     placeholder="How can we help?"
@@ -177,7 +168,7 @@ export default function ContactPage() {
                   <select
                     value={form.category}
                     onChange={(e) => handleChange('category', e.target.value)}
-                    className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white focus:outline-none focus:border-blue-500"
+                    className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white focus:outline-none focus:border-indigo-500"
                   >
                     {categories.map(cat => (
                       <option key={cat} value={cat}>{cat}</option>
@@ -192,7 +183,7 @@ export default function ContactPage() {
                   value={form.message}
                   onChange={(e) => handleChange('message', e.target.value)}
                   rows={5}
-                  className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-blue-500 resize-none ${
+                  className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500 resize-none ${
                     errors.message ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'
                   }`}
                   placeholder="Tell us more..."
@@ -202,7 +193,7 @@ export default function ContactPage() {
 
               <button
                 type="submit"
-                className="w-full py-3 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-500 transition-colors"
+                className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-500 transition-colors"
               >
                 {t('contact.send', 'Send Message')}
               </button>

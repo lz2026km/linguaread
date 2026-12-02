@@ -14,4 +14,6 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-registerSW()
+if (import.meta.env.PROD) {
+  registerSW()
+}

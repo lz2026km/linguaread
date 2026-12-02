@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpen, ChevronDown, Lightbulb, Search, X } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 
 type RootCategory = '拉丁词根' | '希腊词根' | '前缀' | '后缀';
 
@@ -843,8 +842,8 @@ const keywordLabel = (search: string, count: number): string => {
 };
 
 const ORIGIN_STYLES: Record<RootCategory, string> = {
-  拉丁词根: 'bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300',
-  希腊词根: 'bg-purple-100 text-purple-600 dark:bg-purple-900/40 dark:text-purple-300',
+  拉丁词根: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300',
+  希腊词根: 'bg-violet-100 text-violet-600 dark:bg-violet-900/40 dark:text-violet-300',
   前缀: 'bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300',
   后缀: 'bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-300',
 };
@@ -880,8 +879,8 @@ const WordFamilyPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header title="词族学习" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
-        <div className="flex items-start gap-3 p-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg mb-5">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
+        <div className="flex items-start gap-3 p-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-lg mb-5">
           <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
             <Lightbulb className="w-5 h-5" />
           </div>
@@ -924,7 +923,7 @@ const WordFamilyPage: React.FC = () => {
           {keywordLabel(search, filteredRoots.length)}
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           {filteredRoots.map((root) => {
             const isExpanded = expandedId === root.id;
             return (
@@ -954,14 +953,14 @@ const WordFamilyPage: React.FC = () => {
                     >
                       {root.origin}
                     </span>
-                    <span className="text-xs text-gray-400 dark:text-gray-500">
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
                       衍生词 {root.words.length} 个
                     </span>
                   </div>
                 </button>
 
                 {isExpanded && (
-                  <div className="col-span-1 sm:col-span-2 bg-white dark:bg-gray-800 rounded-2xl border border-indigo-100 dark:border-indigo-900 shadow-sm p-4 sm:p-5">
+                  <div className="col-span-1 sm:col-span-2 xl:col-span-3 bg-white dark:bg-gray-800 rounded-2xl border border-indigo-100 dark:border-indigo-900 shadow-sm p-4 sm:p-5">
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-2 min-w-0">
                         <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400 flex-shrink-0" />
@@ -991,7 +990,7 @@ const WordFamilyPage: React.FC = () => {
                             <span className="text-xs px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">
                               {item.pos}
                             </span>
-                            <span className="text-xs text-gray-400 dark:text-gray-500">
+                            <span className="text-xs text-gray-500 dark:text-gray-400">
                               {item.phonetic}
                             </span>
                           </div>
@@ -1015,13 +1014,12 @@ const WordFamilyPage: React.FC = () => {
         </div>
 
         {filteredRoots.length === 0 && (
-          <div className="text-center py-12 text-gray-400 dark:text-gray-500">
+          <div className="text-center py-12 text-gray-500 dark:text-gray-400">
             <p>未找到匹配的词根</p>
           </div>
         )}
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

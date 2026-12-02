@@ -29,8 +29,8 @@ export function PricingCard({
 
   const tierColors: Record<SubscriptionTier, string> = {
     free: 'from-gray-400 to-gray-500',
-    plus: 'from-blue-500 to-blue-600',
-    pro: 'from-purple-500 to-purple-600',
+    plus: 'from-indigo-500 to-indigo-600',
+    pro: 'from-violet-500 to-violet-600',
     max: 'from-amber-500 to-orange-600',
   };
 
@@ -38,12 +38,12 @@ export function PricingCard({
     <motion.div
       whileHover={{ y: -4 }}
       className={`relative bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 flex flex-col ${
-        isPopular ? 'ring-2 ring-purple-500' : ''
+        isPopular ? 'ring-2 ring-violet-500' : ''
       }`}
     >
       {isPopular && (
         <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-          <span className="bg-purple-600 text-white px-3 py-1 rounded-full text-xs font-medium">
+          <span className="bg-violet-600 text-white px-3 py-1 rounded-full text-xs font-medium">
             {t('pricing.mostPopular', 'Most Popular')}
           </span>
         </div>
@@ -74,7 +74,7 @@ export function PricingCard({
           isCurrent
             ? 'bg-gray-100 dark:bg-gray-700 text-gray-500 cursor-default'
             : isPopular
-            ? 'bg-purple-600 text-white hover:bg-purple-700'
+            ? 'bg-violet-600 text-white hover:bg-violet-700'
             : 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:opacity-90'
         } disabled:opacity-50`}
       >

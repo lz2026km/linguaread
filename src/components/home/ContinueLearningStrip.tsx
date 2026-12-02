@@ -121,8 +121,8 @@ const ContinueLearningStrip: React.FC<ContinueLearningStripProps> = ({ items }) 
               <div className="flex items-center gap-2 mb-2">
                 <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                   item.type === 'course'
-                    ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400'
-                    : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+                    ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400'
+                    : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400'
                 }`}>
                   {item.type === 'course' ? (lang === 'zh-CN' ? '课程' : 'Course') : (lang === 'zh-CN' ? '文章' : 'Article')}
                 </span>
@@ -138,7 +138,7 @@ const ContinueLearningStrip: React.FC<ContinueLearningStripProps> = ({ items }) 
                 darkMode ? 'bg-gray-700' : 'bg-gray-100'
               }`}>
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500"
                   style={{ width: `${item.progress}%` }}
                 />
               </div>
@@ -162,7 +162,7 @@ const ContinueLearningStrip: React.FC<ContinueLearningStripProps> = ({ items }) 
                 : 'bg-gray-50 border-gray-100 text-indigo-600 hover:bg-indigo-50'
             }`}>
               <Play className="w-3 h-3" fill="currentColor" />
-              {lang === 'zh-CN' ? '缁х画' : 'Continue'}
+              {lang === 'zh-CN' ? '继续' : 'Continue'}
             </div>
           </motion.div>
         ))}

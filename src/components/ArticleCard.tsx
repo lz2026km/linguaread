@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, Clock, BarChart } from 'lucide-react';
 import { Article } from '../types';
+import { getCachedReadingProgress } from '../services/cache/articleCache';
 
 interface ArticleCardProps {
   article: Article;
@@ -9,7 +10,7 @@ interface ArticleCardProps {
 
 const getDifficultyColor = (difficulty: number): string => {
   if (difficulty <= 1) return 'bg-green-100 text-green-700';
-  if (difficulty <= 2) return 'bg-blue-100 text-blue-700';
+  if (difficulty <= 2) return 'bg-indigo-100 text-indigo-700';
   if (difficulty <= 3) return 'bg-yellow-100 text-yellow-700';
   return 'bg-red-100 text-red-700';
 };
@@ -33,19 +34,37 @@ const getCategoryIcon = (category: string): string => {
 
 const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
   const navigate = useNavigate();
+  const hasNavigatedRef = useRef(false);
+  const [readProgress, setReadProgress] = useState<number | null>(null);
 
-  const handleClick = (e: React.MouseEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    let cancelled = false;
+    void getCachedReadingProgress(article.id).then((progress) => {
+      if (!cancelled) {
+        setReadProgress(progress && progress.readPercentage > 0.02 ? progress.readPercentage : null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [article.id]);
+
+  const handleNavigate = () => {
+    if (hasNavigatedRef.current) return;
+    hasNavigatedRef.current = true;
     navigate(`/articles/${article.id}`);
   };
 
   return (
     <div
-      onClick={handleClick}
+      onClick={(e) => {
+        e.preventDefault();
+        handleNavigate();
+      }}
       onTouchEnd={(e) => {
         // 防止触摸设备上的默认行为
         e.preventDefault();
-        navigate(`/articles/${article.id}`);
+        handleNavigate();
       }}
       className="block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg hover:border-indigo-200 transition-all duration-300 group active:scale-[0.99] cursor-pointer"
     >
@@ -58,6 +77,12 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
               {getDifficultyText(article.difficulty)}
             </span>
           </div>
+          {readProgress !== null && (
+            <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-100 text-emerald-700">
+              <BookOpen className="w-3 h-3" />
+              已读 {Math.round(readProgress * 100)}%
+            </span>
+          )}
         </div>
 
         {/* 标题 */}
@@ -81,6 +106,16 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
           </div>
         </div>
       </div>
+
+      {/* 阅读进度条 */}
+      {readProgress !== null && (
+        <div className="h-1 bg-gray-100">
+          <div
+            className="h-full bg-emerald-500 transition-all"
+            style={{ width: `${Math.round(readProgress * 100)}%` }}
+          />
+        </div>
+      )}
 
       {/* 底部箭头 */}
       <div className="px-4 sm:px-5 py-2 sm:py-3 bg-gray-50 flex items-center justify-between group-hover:bg-indigo-50 transition-colors">

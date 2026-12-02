@@ -79,7 +79,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
           >
             <div className="flex items-center justify-between p-4 border-b border-white/10">
               <div className="flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-blue-400" />
+                <MessageSquare className="w-5 h-5 text-indigo-400" />
                 <h2 className="text-lg font-semibold text-white">Send Feedback</h2>
               </div>
               <button onClick={handleClose} className="p-1 hover:bg-white/10 rounded-lg transition-colors">
@@ -100,7 +100,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                       }}
                       className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all text-left ${
                         data.category === cat.id
-                          ? 'border-blue-500 bg-blue-500/10'
+                          ? 'border-indigo-500 bg-indigo-500/10'
                           : 'border-white/10 hover:border-white/20 hover:bg-white/5'
                       }`}
                     >
@@ -116,7 +116,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
 
               {step === 'details' && (
                 <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
-                  <button onClick={() => setStep('category')} className="text-sm text-blue-400 hover:text-blue-300">
+                  <button onClick={() => setStep('category')} className="text-sm text-indigo-400 hover:text-indigo-300">
                     ← Back
                   </button>
 
@@ -130,7 +130,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                             onClick={() => setData((prev) => ({ ...prev, severity: s.id }))}
                             className={`px-3 py-1.5 text-sm rounded-lg border transition-all ${
                               data.severity === s.id
-                                ? 'border-blue-500 bg-blue-500/10 text-white'
+                                ? 'border-indigo-500 bg-indigo-500/10 text-white'
                                 : 'border-white/10 text-gray-400 hover:border-white/20'
                             }`}
                           >
@@ -148,7 +148,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                       value={data.title}
                       onChange={(e) => setData((prev) => ({ ...prev, title: e.target.value }))}
                       placeholder="Brief summary of your feedback"
-                      className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
+                      className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:border-indigo-500 focus:outline-none"
                     />
                   </div>
 
@@ -159,7 +159,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                       onChange={(e) => setData((prev) => ({ ...prev, description: e.target.value }))}
                       placeholder="Please describe in detail..."
                       rows={4}
-                      className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none resize-none"
+                      className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:border-indigo-500 focus:outline-none resize-none"
                     />
                   </div>
 
@@ -170,14 +170,14 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                       value={data.email}
                       onChange={(e) => setData((prev) => ({ ...prev, email: e.target.value }))}
                       placeholder="your@email.com"
-                      className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
+                      className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:border-indigo-500 focus:outline-none"
                     />
                   </div>
 
                   <button
                     onClick={handleSubmit}
                     disabled={!data.title.trim() || !data.description.trim() || isSubmitting}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded-xl font-medium transition-colors"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded-xl font-medium transition-colors"
                   >
                     {isSubmitting ? (
                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />

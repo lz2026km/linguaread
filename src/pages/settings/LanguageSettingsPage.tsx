@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import BackButton from '../../components/ui/BackButton';
+import Header from '../../components/Header';
 
 const languages = [
   { code: 'en', name: 'English', nativeName: 'English', flag: '🇺🇸' },
@@ -29,15 +29,8 @@ export default function LanguageSettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-2xl mx-auto px-4 py-4">
-          <BackButton fallback="/settings" />
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-            {t('settings.language.title', 'Language Settings')}
-          </h1>
-        </div>
-      </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
+      <Header showBack title="语言设置" />
 
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
         {/* UI Language */}
@@ -53,7 +46,7 @@ export default function LanguageSettingsPage() {
                 onClick={() => handleUILanguageChange(lang.code)}
                 className={`p-3 rounded-xl flex items-center gap-3 transition-colors ${
                   uiLanguage === lang.code
-                    ? 'bg-blue-50 dark:bg-blue-600/20 border border-blue-500/50'
+                    ? 'bg-indigo-50 dark:bg-indigo-600/20 border border-indigo-500/50'
                     : 'bg-white dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
                 }`}
               >
@@ -95,7 +88,7 @@ export default function LanguageSettingsPage() {
         </div>
 
         {/* Save */}
-        <button className="w-full py-3 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-500 transition-colors">
+        <button className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-500 transition-colors">
           {t('settings.language.save', 'Save Changes')}
         </button>
       </div>

@@ -1,9 +1,8 @@
-﻿import React, { useState, useMemo } from 'react';
-import { Filter, Search, Clock, X, ChevronRight } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+﻿import React, { useState, useMemo, useEffect } from 'react';
+import { Filter, Search, Clock, X, ChevronRight, BookOpen } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import Header from '../components/Header';
 import ArticleCard from '../components/ArticleCard';
-import BottomNav from '../components/BottomNav';
 import { LEVELS, CATEGORIES } from '../types';
 import { getArticlesByCategory } from '../data/articles';
 import { useApp } from '../context/useApp';
@@ -12,31 +11,62 @@ import { getReadingHistory, clearReadingHistory, ReadingHistoryItem } from '../u
 const ArticlesListPage: React.FC = () => {
   const { selectedLevel, setSelectedLevel } = useApp();
   const navigate = useNavigate();
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedCategory, setSelectedCategory] = useState(() => searchParams.get('category') || 'all');
 
   // 搜索状态
   const [showSearch, setShowSearch] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '');
   const [searchLevel, setSearchLevel] = useState('all');
   const [searchAuthor, setSearchAuthor] = useState('');
+
+  // 分页：每次展示的文章数量
+  const PAGE_SIZE = 12;
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   // 浏览历史状态
   const [showHistory, setShowHistory] = useState(false);
   const [readingHistory, setReadingHistory] = useState<ReadingHistoryItem[]>([]);
 
+  // 从 URL 同步级别（首页链接 /articles?level=xxx）
+  useEffect(() => {
+    const urlLevel = searchParams.get('level');
+    const valid = ['elementary', 'junior', 'senior', 'university'];
+    if (urlLevel && valid.includes(urlLevel) && urlLevel !== selectedLevel) {
+      setSelectedLevel(urlLevel as typeof selectedLevel);
+    }
+  }, [searchParams, setSelectedLevel, selectedLevel]);
+
+  // 同步筛选状态到 URL（读取与写入双向）
+  useEffect(() => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (selectedLevel) next.set('level', selectedLevel);
+      else next.delete('level');
+      if (selectedCategory && selectedCategory !== 'all') next.set('category', selectedCategory);
+      else next.delete('category');
+      if (searchQuery.trim()) next.set('q', searchQuery.trim());
+      else next.delete('q');
+      return next.toString() === prev.toString() ? prev : next;
+    }, { replace: true });
+  }, [selectedLevel, selectedCategory, searchQuery, setSearchParams]);
+
+  // 筛选条件变化时重置分页
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [selectedLevel, selectedCategory, searchQuery, searchAuthor, searchLevel]);
+
+  // 搜索面板选择的难度优先于全局级别，避免二者冲突导致空结果
+  const effectiveLevel = searchLevel !== 'all' ? searchLevel : selectedLevel;
+
   // 获取当前等级的文章
   const articles = useMemo(() => {
-    return getArticlesByCategory(selectedCategory, selectedLevel);
-  }, [selectedCategory, selectedLevel]);
+    return getArticlesByCategory(selectedCategory, effectiveLevel);
+  }, [selectedCategory, effectiveLevel]);
 
   // 搜索过滤后的文章
   const filteredArticles = useMemo(() => {
     let result = articles;
-
-    // 按难度筛选
-    if (searchLevel !== 'all') {
-      result = result.filter(article => article.level === searchLevel);
-    }
 
     // 按文章名搜索
     if (searchQuery.trim()) {
@@ -56,7 +86,7 @@ const ArticlesListPage: React.FC = () => {
     }
 
     return result;
-  }, [articles, searchQuery, searchLevel, searchAuthor]);
+  }, [articles, searchQuery, searchAuthor]);
 
   // 加载阅读历史
   const loadReadingHistory = () => {
@@ -90,11 +120,16 @@ const ArticlesListPage: React.FC = () => {
   // 判断是否有搜索条件
   const hasSearchCondition = searchQuery.trim() || searchLevel !== 'all' || searchAuthor.trim();
 
+  // 当前需要展示的文章与分页状态
+  const baseArticles = hasSearchCondition ? filteredArticles : articles;
+  const displayArticles = baseArticles.slice(0, visibleCount);
+  const hasMoreArticles = baseArticles.length > visibleCount;
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Header title="文章列表" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 搜索和历史按钮栏 */}
         <div className="mb-4 flex items-center gap-2">
           <button
@@ -168,15 +203,27 @@ const ArticlesListPage: React.FC = () => {
         </div>
 
         {/* 文章列表 */}
-        {(hasSearchCondition ? filteredArticles : articles).length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
-            {(hasSearchCondition ? filteredArticles : articles).map((article) => (
-              <ArticleCard key={article.id} article={article} />
-            ))}
-          </div>
+        {baseArticles.length > 0 ? (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
+              {displayArticles.map((article) => (
+                <ArticleCard key={article.id} article={article} />
+              ))}
+            </div>
+            {hasMoreArticles && (
+              <div className="mt-5 flex justify-center">
+                <button
+                  onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                  className="px-6 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50 transition-colors"
+                >
+                  加载更多（剩余 {baseArticles.length - visibleCount} 篇）
+                </button>
+              </div>
+            )}
+          </>
         ) : (
           <div className="flex flex-col items-center justify-center py-16">
-            <div className="text-5xl mb-4">📚</div>
+            <BookOpen className="w-12 h-12 mb-4 text-gray-300" />
             <h3 className="text-lg font-semibold text-gray-700 mb-2">
               {hasSearchCondition ? '未找到相关文章' : '暂无文章'}
             </h3>
@@ -185,7 +232,7 @@ const ArticlesListPage: React.FC = () => {
             </p>
           </div>
         )}
-      </main>
+      </div>
 
       {/* 搜索浮层 */}
       {showSearch && (
@@ -290,7 +337,7 @@ const ArticlesListPage: React.FC = () => {
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-12">
-                  <div className="text-4xl mb-3">🔍</div>
+                  <Search className="w-10 h-10 mb-3 text-gray-400" />
                   <p className="text-gray-500">未找到相关文章</p>
                 </div>
               )}
@@ -339,7 +386,7 @@ const ArticlesListPage: React.FC = () => {
                     <div className="flex-1 min-w-0">
                       <h3 className="font-medium text-gray-800 truncate">{item.titleZh}</h3>
                       <p className="text-sm text-gray-500 truncate">{item.title}</p>
-                      <p className="text-xs text-gray-400 mt-1">
+                      <p className="text-xs text-gray-500 mt-1">
                         {item.author} · {new Date(item.readAt).toLocaleDateString('zh-CN')}
                       </p>
                     </div>
@@ -349,7 +396,7 @@ const ArticlesListPage: React.FC = () => {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-16">
-                <div className="text-5xl mb-4">📖</div>
+                <BookOpen className="w-12 h-12 mb-4 text-gray-300" />
                 <h3 className="text-lg font-semibold text-gray-700 mb-2">暂无阅读历史</h3>
                 <p className="text-gray-500 text-sm">开始阅读文章后会自动记录</p>
               </div>
@@ -358,7 +405,6 @@ const ArticlesListPage: React.FC = () => {
         </div>
       )}
 
-      <BottomNav />
     </div>
   );
 };

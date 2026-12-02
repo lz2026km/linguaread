@@ -66,7 +66,6 @@ export function startObserving(): void {
 
     observer.observe({ type: 'longtask', buffered: true });
     isObserving = true;
-    console.log('[LongTask] Observer started');
   } catch (error) {
     console.warn('[LongTask] Failed to start observer:', error);
   }
@@ -79,7 +78,6 @@ export function stopObserving(): void {
     observer?.disconnect();
     observer = null;
     isObserving = false;
-    console.log('[LongTask] Observer stopped');
   } catch (error) {
     console.warn('[LongTask] Failed to stop observer:', error);
   }

@@ -22,7 +22,7 @@ const DailyQuotePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header />
-      <main className="pt-20 pb-8 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <div className="pt-20 pb-8 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         <div className="flex items-center gap-3 mb-6">
           <Quote className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
           <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">每日谚语</h1>
@@ -71,7 +71,7 @@ const DailyQuotePage: React.FC = () => {
               className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm border border-gray-100 dark:border-gray-700"
             >
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center flex-shrink-0">
                   <Quote className="w-5 h-5 text-white" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -83,7 +83,7 @@ const DailyQuotePage: React.FC = () => {
                       — {quote.author}
                     </span>
                     <span className={`px-2 py-0.5 rounded-full text-xs ${
-                      quote.category === 'Wisdom' ? 'bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-300' :
+                      quote.category === 'Wisdom' ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900 dark:text-indigo-300' :
                       quote.category === 'Courage' ? 'bg-red-100 text-red-600 dark:bg-red-900 dark:text-red-300' :
                       quote.category === 'Life' ? 'bg-green-100 text-green-600 dark:bg-green-900 dark:text-green-300' :
                       quote.category === 'Motivation' ? 'bg-orange-100 text-orange-600 dark:bg-orange-900 dark:text-orange-300' :
@@ -103,7 +103,7 @@ const DailyQuotePage: React.FC = () => {
             <p>未找到匹配的谚语</p>
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 };

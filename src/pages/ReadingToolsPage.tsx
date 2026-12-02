@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BookOpen, Highlighter, Quote, Wrench } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import BackButton from '../components/ui/BackButton';
@@ -75,8 +74,8 @@ const DEFAULT_GOAL_TARGETS: GoalTargets = {
 // 中文高亮分类：重点 / 生词 / 佳句 / 疑问
 const HIGHLIGHT_CATEGORIES: Category[] = [
   { id: 'important', label: '重点', color: '#EF4444', icon: '⭐', isDefault: true },
-  { id: 'vocab', label: '生词', color: '#3B82F6', icon: '📖', isDefault: true },
-  { id: 'quote', label: '佳句', color: '#8B5CF6', icon: '💬', isDefault: true },
+  { id: 'vocab', label: '生词', color: '#4f46e5', icon: '📖', isDefault: true },
+  { id: 'quote', label: '佳句', color: '#7c3aed', icon: '💬', isDefault: true },
   { id: 'question', label: '疑问', color: '#F59E0B', icon: '❓', isDefault: true },
 ];
 
@@ -268,7 +267,7 @@ const ReadingToolsPage: React.FC = () => {
   const handleUpdateAnnotation = useCallback(
     (id: string, data: Partial<AnnotationItem>) => {
       try {
-        updateNote(id, data.text ?? '', undefined, data.note);
+        updateNote(id, data.text ?? '', undefined, data.note, data.text);
       } catch {
         showNotice('更新标注失败，请稍后重试');
       }
@@ -512,7 +511,6 @@ const ReadingToolsPage: React.FC = () => {
         </div>
       )}
 
-      <BottomNav />
     </div>
   );
 };

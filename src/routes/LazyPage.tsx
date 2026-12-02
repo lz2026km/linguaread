@@ -113,4 +113,8 @@ export const DataSettingsPage = lazy(() => import('../pages/settings/DataSetting
 export const LanguageSettingsPage = lazy(() => import('../pages/settings/LanguageSettingsPage'));
 export const NotificationSettingsPage = lazy(() => import('../pages/settings/NotificationSettingsPage'));
 
+// ===== v7.1.21 new pages =====
+export const SearchInsightsPage = lazy(() => import('../components/search/SearchInsightsPage'));
+export const PhrasalVerbsPage = lazy(() => import('../pages/PhrasalVerbsPage'));
+
 export default LazyPage;

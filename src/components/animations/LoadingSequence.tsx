@@ -75,7 +75,7 @@ const LoadingSequence: React.FC<LoadingSequenceProps> = ({
                   transition={{ duration: 1.5, repeat: Infinity }}
                   className="text-2xl"
                 >
-                  馃摉
+                  📚
                 </motion.span>
               </div>
             </div>
@@ -104,7 +104,7 @@ const LoadingSequence: React.FC<LoadingSequenceProps> = ({
                 darkMode ? 'bg-gray-700' : 'bg-gray-200'
               }`}>
                 <motion.div
-                  className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"
+                  className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full"
                   initial={{ width: 0 }}
                   animate={{ width: `${progress}%` }}
                   transition={{ duration: 0.3 }}

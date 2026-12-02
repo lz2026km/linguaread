@@ -102,7 +102,7 @@ export default function QuizResult({
         </button>
         <button
           onClick={onRetry}
-          className="flex-1 flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-xl font-medium transition-colors"
+          className="flex-1 flex items-center justify-center gap-2 bg-indigo-500 hover:bg-indigo-600 text-white py-3 rounded-xl font-medium transition-colors"
         >
           <RotateCcw size={16} />
           重新测试

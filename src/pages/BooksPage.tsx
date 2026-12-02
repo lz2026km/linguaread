@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Download, Book, Trash2, Clock, User, FileText, HardDrive, Plus } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { getAvailableBooks, getDownloadBooks, addDownloadBook, deleteDownloadBook, BookDownload } from '../utils/storage';
 
 const BooksPage: React.FC = () => {
@@ -67,7 +66,7 @@ const BooksPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
       <Header title="英文书籍下载" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 说明 */}
         <div className="bg-white rounded-xl p-4 mb-4 shadow-sm border border-gray-100">
           <div className="flex items-center gap-2 text-indigo-600">
@@ -217,9 +216,8 @@ const BooksPage: React.FC = () => {
             )}
           </div>
         )}
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

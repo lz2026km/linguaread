@@ -4,7 +4,7 @@ import { PieChart as RePieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer
 interface DataPoint { name: string; value: number; color?: string; }
 interface PieChartProps { data: DataPoint[]; title?: string; height?: number; innerRadius?: number; outerRadius?: number; }
 
-const DEFAULT_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'];
+const DEFAULT_COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#7c3aed', '#ec4899', '#06b6d4', '#84cc16'];
 
 const PieChartComponent: React.FC<PieChartProps> = ({ data, title, height = 300, innerRadius = 60, outerRadius = 100 }) => (
   <div className="w-full">

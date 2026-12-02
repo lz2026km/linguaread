@@ -21,8 +21,10 @@ import { Article, FavoriteArticle, Bookmark as BookmarkType } from '../types';
 import { useApp } from '../context/useApp';
 import { addReadingTime, addReadingHistory, getNotesByArticle, safeGet, safeSet, Note } from '../utils/storage';
 import { getWordLookupHistory, clearWordLookupHistory } from '../services/wordLookup';
+import { cacheReadingProgress, getCachedReadingProgress } from '../services/cache/articleCache';
+import { addXp } from '../services/gamification/xp';
 import type { WordLookupItem } from '../services/wordLookup';
-import { getTTSGaraokeService } from '../services/ttsKaraoke';
+import { getTTSKaraokeService } from '../services/ttsKaraoke';
 import type { PlaybackState, Sentence } from '../services/ttsKaraoke';
 import {
   getCommentsByArticle,
@@ -56,9 +58,9 @@ const SOCIAL_CURRENT_USER = 'You';
 const READER_BACKGROUND_THEMES = [
   { id: 'default', name: '默认', bgClass: 'bg-white' },
   { id: 'warm', name: '温暖', bgClass: 'bg-amber-50' },
-  { id: 'cool', name: '清爽', bgClass: 'bg-blue-50' },
+  { id: 'cool', name: '清爽', bgClass: 'bg-indigo-50' },
   { id: 'nature', name: '自然', bgClass: 'bg-green-50' },
-  { id: 'elegant', name: '优雅', bgClass: 'bg-purple-50' },
+  { id: 'elegant', name: '优雅', bgClass: 'bg-violet-50' },
   { id: 'luxury', name: '华丽', bgClass: 'bg-yellow-50' },
   { id: 'dark', name: '夜间', bgClass: 'bg-gray-900' },
   { id: 'sepia', name: '护眼', bgClass: 'bg-[#f5ecd7]' },
@@ -68,8 +70,57 @@ function clampNumber(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
+// 阅读设置统一使用 linguaread_reader_* 键；首次读取时从旧键迁移
+function migrateReaderSetting(newKey: string, legacyKeys: string[], fallback: string): string {
+  try {
+    const current = localStorage.getItem(newKey);
+    if (current !== null && current !== '') return current;
+    for (const legacy of legacyKeys) {
+      const value = localStorage.getItem(legacy);
+      if (value !== null && value !== '') {
+        localStorage.setItem(newKey, value);
+        return value;
+      }
+    }
+  } catch {
+    // 存储不可用时忽略
+  }
+  return fallback;
+}
+
 function generateSocialId(prefix: string): string {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
+}
+
+// 阅读器浮层的基础无障碍行为：打开时聚焦、Esc 关闭、关闭后恢复焦点
+function useDialogAccessibility(active: boolean, onClose: () => void) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (!active) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const node = containerRef.current;
+    const focusable = node?.querySelector<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    (focusable ?? node)?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        onCloseRef.current();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previouslyFocused?.focus?.();
+    };
+  }, [active]);
+
+  return containerRef;
 }
 
 // 以下 fallback 函数在服务抛错时直接读写 localStorage，保证阅读器不崩溃
@@ -243,26 +294,28 @@ const ArticleReaderPage: React.FC = () => {
   const [showReaderSettings, setShowReaderSettings] = useState<boolean>(false);
   const [showBackgroundMenu, setShowBackgroundMenu] = useState<boolean>(false);
   const [readerFontSize, setReaderFontSize] = useState<number>(() => {
-    try {
-      const saved = Number(localStorage.getItem('linguaread_reader_font_size'));
-      return saved >= 14 && saved <= 24 ? saved : 18;
-    } catch {
-      return 18;
-    }
+    const saved = Number(
+      migrateReaderSetting('linguaread_reader_font_size', ['linguaread_font_size'], '')
+    );
+    return saved >= 14 && saved <= 32 ? saved : 18;
   });
-  const [readerFontFamily, setReaderFontFamily] = useState<string>(() => {
-    try {
-      return localStorage.getItem('linguaread_reader_font_family') || 'serif';
-    } catch {
-      return 'serif';
-    }
+  const [readerFontFamily, setReaderFontFamily] = useState<string>(() =>
+    migrateReaderSetting('linguaread_reader_font_family', ['linguaread_font_family'], 'serif')
+  );
+  const [readerBackgroundTheme, setReaderBackgroundTheme] = useState<string>(() =>
+    migrateReaderSetting('linguaread_reader_background_theme', ['linguaread_background_theme'], 'default')
+  );
+  const [readerLineHeight, setReaderLineHeight] = useState<number>(() => {
+    const saved = Number(migrateReaderSetting('linguaread_reader_line_height', [], ''));
+    return saved >= 1.4 && saved <= 2.2 ? saved : 1.8;
   });
-  const [readerBackgroundTheme, setReaderBackgroundTheme] = useState<string>(() => {
-    try {
-      return localStorage.getItem('linguaread_reader_background_theme') || 'default';
-    } catch {
-      return 'default';
-    }
+  const [readerLetterSpacing, setReaderLetterSpacing] = useState<number>(() => {
+    const saved = Number(migrateReaderSetting('linguaread_reader_letter_spacing', [], ''));
+    return saved >= 0 && saved <= 0.08 ? saved : 0;
+  });
+  const [readerContentWidth, setReaderContentWidth] = useState<number>(() => {
+    const saved = Number(migrateReaderSetting('linguaread_reader_content_width', [], ''));
+    return saved >= 640 && saved <= 900 ? saved : 720;
   });
   // 目录（TableOfContents）
   const [showToc, setShowToc] = useState<boolean>(false);
@@ -283,7 +336,18 @@ const ArticleReaderPage: React.FC = () => {
   const [showReadAlong, setShowReadAlong] = useState<boolean>(false);
   // 阅读器提示
   const [readerMessage, setReaderMessage] = useState<string>('');
+  const [actionToast, setActionToast] = useState<string>('');
   const readerContentRef = useRef<HTMLDivElement>(null);
+  const readProgressRef = useRef<number>(0);
+  const restoredArticleRef = useRef<string | null>(null);
+  const tocDialogRef = useDialogAccessibility(showToc, () => setShowToc(false));
+  const translationDialogRef = useDialogAccessibility(showTranslationPanel, () =>
+    setShowTranslationPanel(false)
+  );
+  const bookmarkDialogRef = useDialogAccessibility(showBookmarkManager, () =>
+    setShowBookmarkManager(false)
+  );
+  const notesDialogRef = useDialogAccessibility(showNotesList, () => setShowNotesList(false));
 
   // 加载自定义书签名称（存储不可用时回退为空对象）
   useEffect(() => {
@@ -325,6 +389,11 @@ const ArticleReaderPage: React.FC = () => {
         const readingSeconds = Math.floor((Date.now() - startTimeRef.current) / 1000);
         if (readingSeconds > 5) { // 只记录超过5秒的阅读
           addReadingTime(readingSeconds);
+          try {
+            addXp('readArticle');
+          } catch {
+            // 经验服务不可用时忽略
+          }
         }
       }
     };
@@ -334,7 +403,7 @@ const ArticleReaderPage: React.FC = () => {
   useEffect(() => {
     return () => {
       try {
-        const service = getTTSGaraokeService();
+        const service = getTTSKaraokeService();
         service.stop();
         service.destroy();
       } catch {
@@ -392,6 +461,7 @@ const ArticleReaderPage: React.FC = () => {
       const scrolled = clampNumber(anchor - rect.top, 0, rect.height);
       const ratio = scrolled / rect.height;
       setReadProgress(ratio);
+      readProgressRef.current = ratio;
       setCurrentParagraph(
         clampNumber(Math.floor(ratio * paragraphs.length), 0, paragraphs.length - 1)
       );
@@ -400,6 +470,29 @@ const ArticleReaderPage: React.FC = () => {
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, [article, paragraphs.length, immersive]);
+
+  // 阅读进度持久化：滚动时（节流）与离开时写入本地缓存
+  useEffect(() => {
+    if (!article) return;
+    let lastSaved = 0;
+    const save = () => {
+      const now = Date.now();
+      if (now - lastSaved < 4000) return;
+      lastSaved = now;
+      void cacheReadingProgress(article.id, {
+        scrollPosition: window.scrollY,
+        readPercentage: readProgressRef.current,
+      });
+    };
+    window.addEventListener('scroll', save, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', save);
+      void cacheReadingProgress(article.id, {
+        scrollPosition: window.scrollY,
+        readPercentage: readProgressRef.current,
+      });
+    };
+  }, [article]);
 
   // 滚动到指定段落（阅读器为单块文本，按比例定位）
   const scrollToParagraph = useCallback((index: number) => {
@@ -423,10 +516,36 @@ const ArticleReaderPage: React.FC = () => {
     window.setTimeout(() => setReaderMessage(''), 3000);
   };
 
+  const showActionToast = (text: string) => {
+    setActionToast(text);
+    window.setTimeout(() => setActionToast(''), 2000);
+  };
+
+  // 断点续读：恢复上次阅读进度
+  useEffect(() => {
+    if (!article || restoredArticleRef.current === article.id) return;
+    restoredArticleRef.current = article.id;
+    let cancelled = false;
+    let resumeTimer: number | null = null;
+    void getCachedReadingProgress(article.id).then((p) => {
+      if (cancelled || !p || p.readPercentage <= 0.03) return;
+      const pct = clampNumber(p.readPercentage, 0, 1);
+      resumeTimer = window.setTimeout(() => {
+        const index = Math.round(pct * Math.max(0, paragraphs.length - 1));
+        scrollToParagraph(index);
+        showReaderMessage('已恢复上次阅读进度');
+      }, 350);
+    });
+    return () => {
+      cancelled = true;
+      if (resumeTimer) clearTimeout(resumeTimer);
+    };
+  }, [article, paragraphs.length, scrollToParagraph]);
+
   // 阅读设置：字号（14-24px）与字体
   const handleReaderFontSizeChange = (size: number) => {
     if (!Number.isFinite(size)) return;
-    const clamped = clampNumber(size, 14, 24);
+    const clamped = clampNumber(size, 14, 32);
     setReaderFontSize(clamped);
     try {
       localStorage.setItem('linguaread_reader_font_size', String(clamped));
@@ -453,22 +572,49 @@ const ArticleReaderPage: React.FC = () => {
     }
   };
 
-  // 夜间模式：同步全局状态与 Reader 内部状态
-  const handleToggleNightMode = () => {
-    const next = !darkMode;
-    toggleDarkMode();
+  const handleReaderLineHeightChange = (value: number) => {
+    if (!Number.isFinite(value)) return;
+    const clamped = clampNumber(value, 1.4, 2.2);
+    setReaderLineHeight(clamped);
     try {
-      window.dispatchEvent(new CustomEvent('nightModeChange', { detail: next }));
+      localStorage.setItem('linguaread_reader_line_height', String(clamped));
     } catch {
-      // 事件不可用时忽略
+      // 存储不可用时忽略
     }
+  };
+
+  const handleReaderLetterSpacingChange = (value: number) => {
+    if (!Number.isFinite(value)) return;
+    const clamped = clampNumber(value, 0, 0.08);
+    setReaderLetterSpacing(clamped);
+    try {
+      localStorage.setItem('linguaread_reader_letter_spacing', String(clamped));
+    } catch {
+      // 存储不可用时忽略
+    }
+  };
+
+  const handleReaderContentWidthChange = (value: number) => {
+    if (!Number.isFinite(value)) return;
+    const clamped = clampNumber(value, 640, 900);
+    setReaderContentWidth(clamped);
+    try {
+      localStorage.setItem('linguaread_reader_content_width', String(clamped));
+    } catch {
+      // 存储不可用时忽略
+    }
+  };
+
+  // 夜间模式切换
+  const handleToggleNightMode = () => {
+    toggleDarkMode();
   };
 
   // 逐句跟读：与跟读模式互斥，避免同时占用语音合成
   const handleToggleReadAlong = () => {
     if (!showReadAlong) {
       try {
-        const service = getTTSGaraokeService();
+        const service = getTTSKaraokeService();
         service.stop();
         service.destroy();
       } catch {
@@ -666,7 +812,7 @@ const ArticleReaderPage: React.FC = () => {
   // 切换跟读模式
   const handleToggleKaraoke = () => {
     try {
-      const service = getTTSGaraokeService();
+      const service = getTTSKaraokeService();
       if (karaokeEnabled) {
         service.stop();
         service.destroy();
@@ -700,7 +846,7 @@ const ArticleReaderPage: React.FC = () => {
   // 跟读播放/暂停
   const handleKaraokePlayPause = () => {
     try {
-      getTTSGaraokeService().togglePlayPause();
+      getTTSKaraokeService().togglePlayPause();
     } catch {
       showKaraokeError('跟读服务暂不可用');
     }
@@ -709,7 +855,7 @@ const ArticleReaderPage: React.FC = () => {
   // 跟读上一句
   const handleKaraokePrev = () => {
     try {
-      getTTSGaraokeService().skipBackward();
+      getTTSKaraokeService().skipBackward();
     } catch {
       showKaraokeError('跟读服务暂不可用');
     }
@@ -718,7 +864,7 @@ const ArticleReaderPage: React.FC = () => {
   // 跟读下一句
   const handleKaraokeNext = () => {
     try {
-      getTTSGaraokeService().skipForward();
+      getTTSKaraokeService().skipForward();
     } catch {
       showKaraokeError('跟读服务暂不可用');
     }
@@ -729,6 +875,7 @@ const ArticleReaderPage: React.FC = () => {
 
     if (isFavorited) {
       removeFromFavoriteArticles(article.id);
+      showActionToast('已取消收藏');
     } else {
       const favoriteArticle: FavoriteArticle = {
         id: Date.now().toString(),
@@ -740,6 +887,7 @@ const ArticleReaderPage: React.FC = () => {
         createdAt: new Date().toISOString(),
       };
       addToFavoriteArticles(favoriteArticle);
+      showActionToast('已收藏到我的收藏');
     }
   };
 
@@ -751,10 +899,11 @@ const ArticleReaderPage: React.FC = () => {
       articleId: article.id,
       articleTitle: article.title,
       articleTitleZh: article.titleZh,
-      position: 0,
+      position: currentParagraph,
       createdAt: new Date().toISOString(),
     };
     addToBookmarks(bookmark);
+    showActionToast('已添加书签');
   };
 
   // 当前文章的书签
@@ -824,12 +973,7 @@ const ArticleReaderPage: React.FC = () => {
   const handleManagerJump = (position: number) => {
     setShowBookmarkManager(false);
     window.setTimeout(() => {
-      const element = document.getElementById(`article-paragraph-${position}`);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      scrollToParagraph(position);
     }, 120);
   };
 
@@ -964,6 +1108,7 @@ const ArticleReaderPage: React.FC = () => {
                 liked ? 'text-red-500' : 'text-gray-400 hover:text-red-400'
               }`}
               title={liked ? '取消点赞' : '点赞'}
+              aria-label={liked ? '取消点赞' : '点赞'}
             >
               <Heart className={`w-3.5 h-3.5 ${liked ? 'fill-current' : ''}`} />
               <span>{comment.likes > 0 ? comment.likes : '赞'}</span>
@@ -1022,6 +1167,7 @@ const ArticleReaderPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <Header showBack title={article.titleZh} />
+      aria-label={article.titleZh}
 
       {/* 操作按钮 */}
       <div className="fixed top-14 right-0 z-30 bg-white/95 backdrop-blur-sm border-b border-gray-100 py-2 px-3 flex flex-wrap justify-end items-center gap-2 max-w-[calc(100vw-0.5rem)] md:top-14">
@@ -1050,6 +1196,7 @@ const ArticleReaderPage: React.FC = () => {
                 : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
           }`}
           title={karaokeEnabled ? '关闭跟读模式' : '跟读模式'}
+          aria-label={karaokeEnabled ? '关闭跟读模式' : '跟读模式'}
         >
           <Mic className="w-5 h-5" />
         </button>
@@ -1063,6 +1210,7 @@ const ArticleReaderPage: React.FC = () => {
                 : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
           }`}
           title="查词历史"
+          aria-label="查词历史"
         >
           <BookOpen className="w-5 h-5" />
         </button>
@@ -1074,6 +1222,7 @@ const ArticleReaderPage: React.FC = () => {
               : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
           }`}
           title={isFavorited ? '取消收藏' : '收藏文章'}
+          aria-label={isFavorited ? '取消收藏' : '收藏文章'}
         >
           {isFavorited ? (
             <Heart className="w-5 h-5 fill-current" />
@@ -1089,6 +1238,7 @@ const ArticleReaderPage: React.FC = () => {
               : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
           }`}
           title={hasBookmark ? '已添加书签' : '添加书签'}
+          aria-label={hasBookmark ? '已添加书签' : '添加书签'}
         >
           {hasBookmark ? (
             <Bookmark className="w-5 h-5 fill-current" />
@@ -1106,6 +1256,7 @@ const ArticleReaderPage: React.FC = () => {
                 : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
           }`}
           title={showBilingual ? '退出双语分栏' : '双语分栏'}
+          aria-label={showBilingual ? '退出双语分栏' : '双语分栏'}
         >
           <Columns2 className="w-5 h-5" />
         </button>
@@ -1117,6 +1268,7 @@ const ArticleReaderPage: React.FC = () => {
               : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
           }`}
           title="生成分享卡片"
+          aria-label="生成分享卡片"
         >
           <Share2 className="w-5 h-5" />
         </button>
@@ -1130,6 +1282,7 @@ const ArticleReaderPage: React.FC = () => {
                 : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
           }`}
           title="书签管理"
+          aria-label="书签管理"
         >
           <BookMarked className="w-5 h-5" />
           {articleBookmarks.length > 0 && (
@@ -1148,6 +1301,7 @@ const ArticleReaderPage: React.FC = () => {
                 : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
           }`}
           title="阅读设置"
+          aria-label="阅读设置"
         >
           <Settings className="w-5 h-5" />
         </button>
@@ -1161,6 +1315,7 @@ const ArticleReaderPage: React.FC = () => {
                 : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
           }`}
           title="目录"
+          aria-label="目录"
         >
           <List className="w-5 h-5" />
         </button>
@@ -1174,6 +1329,7 @@ const ArticleReaderPage: React.FC = () => {
                 : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
           }`}
           title="全文翻译"
+          aria-label="全文翻译"
         >
           <Languages className="w-5 h-5" />
         </button>
@@ -1187,6 +1343,7 @@ const ArticleReaderPage: React.FC = () => {
                 : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
           }`}
           title={immersive ? '退出沉浸阅读' : '沉浸阅读'}
+          aria-label={immersive ? '退出沉浸阅读' : '沉浸阅读'}
         >
           <Maximize2 className="w-5 h-5" />
         </button>
@@ -1200,6 +1357,7 @@ const ArticleReaderPage: React.FC = () => {
                 : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
           }`}
           title="阅读统计"
+          aria-label="阅读统计"
         >
           <BarChart3 className="w-5 h-5" />
         </button>
@@ -1213,6 +1371,7 @@ const ArticleReaderPage: React.FC = () => {
                 : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
           }`}
           title="段落导航"
+          aria-label="段落导航"
         >
           <Rows3 className="w-5 h-5" />
         </button>
@@ -1226,12 +1385,13 @@ const ArticleReaderPage: React.FC = () => {
                 : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
           }`}
           title={showReadAlong ? '关闭逐句跟读' : '逐句跟读'}
+          aria-label={showReadAlong ? '关闭逐句跟读' : '逐句跟读'}
         >
           <Headphones className="w-5 h-5" />
         </button>
       </div>
 
-      <main
+      <div
         className="pt-44 md:pt-28 pb-8 px-3 sm:px-4 max-w-3xl mx-auto min-h-screen"
         onMouseUp={handleTextSelection}
         onTouchEnd={handleTextSelection}
@@ -1260,6 +1420,7 @@ const ArticleReaderPage: React.FC = () => {
                     darkMode ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-500 hover:bg-gray-100'
                   }`}
                   title="上一句"
+                  aria-label="上一句"
                 >
                   <SkipBack className="w-4 h-4" />
                 </button>
@@ -1267,6 +1428,7 @@ const ArticleReaderPage: React.FC = () => {
                   onClick={handleKaraokePlayPause}
                   className="p-1.5 rounded-full bg-indigo-500 text-white hover:bg-indigo-600 transition-colors"
                   title={karaokeState.isPlaying ? '暂停' : '播放'}
+                  aria-label={karaokeState.isPlaying ? '暂停' : '播放'}
                 >
                   {karaokeState.isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                 </button>
@@ -1276,6 +1438,7 @@ const ArticleReaderPage: React.FC = () => {
                     darkMode ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-500 hover:bg-gray-100'
                   }`}
                   title="下一句"
+                  aria-label="下一句"
                 >
                   <SkipForward className="w-4 h-4" />
                 </button>
@@ -1285,6 +1448,7 @@ const ArticleReaderPage: React.FC = () => {
                     darkMode ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-500 hover:bg-gray-100'
                   }`}
                   title="退出跟读模式"
+                  aria-label="退出跟读模式"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1294,7 +1458,7 @@ const ArticleReaderPage: React.FC = () => {
               <p className="text-base leading-relaxed">{renderKaraokeSentence()}</p>
               <div className={`mt-3 h-1.5 rounded-full overflow-hidden ${darkMode ? 'bg-gray-700' : 'bg-gray-200'}`}>
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all"
+                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all"
                   style={{ width: `${karaokeState.progress}%` }}
                 />
               </div>
@@ -1325,6 +1489,7 @@ const ArticleReaderPage: React.FC = () => {
                   darkMode ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-500 hover:bg-gray-100'
                 }`}
                 title="关闭逐句跟读"
+                aria-label="关闭逐句跟读"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1348,6 +1513,11 @@ const ArticleReaderPage: React.FC = () => {
                 fontSize={readerFontSize}
                 fontFamily={readerFontFamily}
                 backgroundTheme={readerBackgroundTheme}
+                lineHeight={readerLineHeight}
+                letterSpacing={readerLetterSpacing}
+                contentWidth={readerContentWidth}
+                onFontSizeChange={handleReaderFontSizeChange}
+                onFontFamilyChange={handleReaderFontFamilyChange}
                 onBackgroundThemeChange={handleReaderBackgroundThemeChange}
               />
             )}
@@ -1382,6 +1552,7 @@ const ArticleReaderPage: React.FC = () => {
                       : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700'
                   }`}
                   title={reacted ? '取消表情' : '添加表情'}
+                  aria-label={reacted ? '取消表情' : '添加表情'}
                 >
                   <span>{emoji}</span>
                   {reaction && reaction.count > 0 && (
@@ -1438,7 +1609,7 @@ const ArticleReaderPage: React.FC = () => {
             </div>
           )}
         </section>
-      </main>
+      </div>
 
       {/* 文章底部查看笔记按钮 */}
       {articleNotes.length > 0 && (
@@ -1461,7 +1632,12 @@ const ArticleReaderPage: React.FC = () => {
       {showNotesList && (
         <div className={`fixed inset-0 z-50 ${darkMode ? 'bg-gray-900/80' : 'bg-black/40'}`}>
           <div
-            className={`absolute bottom-0 left-0 right-0 max-h-[70vh] rounded-t-2xl overflow-hidden transition-all ${
+            ref={notesDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="笔记列表"
+            tabIndex={-1}
+            className={`absolute bottom-0 left-0 right-0 max-h-[70vh] rounded-t-2xl overflow-hidden transition-all outline-none ${
               darkMode ? 'bg-gray-800' : 'bg-white'
             }`}
           >
@@ -1559,19 +1735,11 @@ const ArticleReaderPage: React.FC = () => {
         </div>
       )}
 
-      {/* 提示收藏成功 */}
-      {isFavorited && (
-        <div className="fixed top-24 left-1/2 transform -translate-x-1/2 z-40 bg-green-500 text-white px-4 py-2 rounded-full shadow-lg flex items-center space-x-2 animate-fadeIn md:top-20">
+      {/* 操作提示（临时） */}
+      {actionToast && (
+        <div className="fixed top-24 left-1/2 transform -translate-x-1/2 z-40 bg-gray-900/90 text-white px-4 py-2 rounded-full shadow-lg flex items-center space-x-2 animate-fadeIn md:top-20">
           <Check className="w-4 h-4" />
-          <span className="text-sm">已收藏到我的收藏</span>
-        </div>
-      )}
-
-      {/* 提示书签成功 */}
-      {hasBookmark && (
-        <div className="fixed top-24 left-1/2 transform -translate-x-1/2 z-40 bg-indigo-500 text-white px-4 py-2 rounded-full shadow-lg flex items-center space-x-2 animate-fadeIn md:top-20">
-          <Check className="w-4 h-4" />
-          <span className="text-sm">已添加书签</span>
+          <span className="text-sm">{actionToast}</span>
         </div>
       )}
 
@@ -1620,9 +1788,14 @@ const ArticleReaderPage: React.FC = () => {
             onFontSizeChange={handleReaderFontSizeChange}
             fontFamily={readerFontFamily}
             onFontFamilyChange={handleReaderFontFamilyChange}
+            lineHeight={readerLineHeight}
+            onLineHeightChange={handleReaderLineHeightChange}
+            letterSpacing={readerLetterSpacing}
+            onLetterSpacingChange={handleReaderLetterSpacingChange}
+            contentWidth={readerContentWidth}
+            onContentWidthChange={handleReaderContentWidthChange}
             showTranslation={showTranslationPanel}
             onToggleTranslation={() => setShowTranslationPanel((prev) => !prev)}
-            nightMode={darkMode}
             onToggleNightMode={handleToggleNightMode}
             onOpenBackgroundMenu={() => setShowBackgroundMenu((prev) => !prev)}
             onToggleNotes={() => setShowNotesList((prev) => !prev)}
@@ -1651,6 +1824,7 @@ const ArticleReaderPage: React.FC = () => {
                         : 'border-transparent hover:border-gray-300'
                     }`}
                     title={theme.name}
+                    aria-label={theme.name}
                   />
                 ))}
               </div>
@@ -1661,7 +1835,14 @@ const ArticleReaderPage: React.FC = () => {
 
       {/* 目录面板（TableOfContents） */}
       {showToc && (
-        <div className="fixed top-44 md:top-28 right-3 z-40 w-72 max-w-[calc(100vw-1.5rem)] max-h-[70vh] overflow-y-auto">
+        <div
+          ref={tocDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="目录"
+          tabIndex={-1}
+          className="fixed top-44 md:top-28 right-3 z-40 w-72 max-w-[calc(100vw-1.5rem)] max-h-[70vh] overflow-y-auto outline-none"
+        >
           <TableOfContents
             items={tocItems}
             activeId={`article-paragraph-${currentParagraph}`}
@@ -1677,7 +1858,14 @@ const ArticleReaderPage: React.FC = () => {
 
       {/* 全文翻译侧栏（TranslationPanel） */}
       {showTranslationPanel && (
-        <div className="fixed inset-y-0 right-0 z-50 w-[92vw] sm:w-[440px] max-w-full shadow-2xl">
+        <div
+          ref={translationDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="全文翻译"
+          tabIndex={-1}
+          className="fixed inset-y-0 right-0 z-50 w-[92vw] sm:w-[440px] max-w-full shadow-2xl outline-none"
+        >
           <TranslationPanel
             originalText={article.contentEn}
             translation={article.contentZh}
@@ -1745,6 +1933,7 @@ const ArticleReaderPage: React.FC = () => {
                 onClick={() => setShowShareCard(false)}
                 className="p-1.5 rounded-full text-gray-500 hover:bg-gray-100 transition-colors"
                 title="关闭"
+                aria-label="关闭"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1761,13 +1950,21 @@ const ArticleReaderPage: React.FC = () => {
             className="absolute inset-0 bg-black/40"
             onClick={() => setShowBookmarkManager(false)}
           />
-          <div className="relative flex h-full w-full max-w-sm flex-col bg-white shadow-2xl">
+          <div
+            ref={bookmarkDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="书签管理"
+            tabIndex={-1}
+            className="relative flex h-full w-full max-w-sm flex-col bg-white shadow-2xl outline-none"
+          >
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-gray-200 bg-gray-50">
               <span className="text-sm font-semibold text-gray-800">书签管理</span>
               <button
                 onClick={() => setShowBookmarkManager(false)}
                 className="p-1.5 rounded-full text-gray-500 hover:bg-gray-200 transition-colors"
                 title="关闭"
+                aria-label="关闭"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1781,6 +1978,7 @@ const ArticleReaderPage: React.FC = () => {
                 onRenameBookmark={handleManagerRenameBookmark}
                 onJumpToPosition={handleManagerJump}
                 onExport={handleExportBookmarks}
+                currentPosition={currentParagraph}
               />
             </div>
           </div>
@@ -1791,3 +1989,4 @@ const ArticleReaderPage: React.FC = () => {
 };
 
 export default ArticleReaderPage;
+

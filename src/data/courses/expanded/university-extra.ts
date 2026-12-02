@@ -5,400 +5,400 @@ export const universityExtraUnits: CourseUnit[] = [
     "id": "uni-extra-001",
     "title": "Critical Thinking",
     "titleZh": "批判性思维",
-    "contentEn": "Develop analytical and logical reasoning skills.",
-    "contentZh": "培养分析和逻辑推理能力。",
-    "wordCount": 150
+    "contentEn": "Critical thinking is the disciplined habit of evaluating ideas rather than merely accepting them. It is central to university study and to responsible citizenship. A critical thinker asks not only \"What is being claimed?\" but also \"How do we know, and should we believe it?\"\n\nThe first step is to identify the claim and the reasoning behind it. Is the argument based on evidence, authority, emotion, or tradition? Each can be relevant, but they are not equally strong. Evidence drawn from careful research carries more weight than an appeal to popularity, which can be wrong.\n\nNext, examine the quality of the evidence. Is the source reliable? Was the sample large and representative? Could the study show correlation rather than cause? A critical reader also looks for missing information and alternative explanations.\n\nIt is equally important to recognise bias in ourselves. We tend to accept ideas that support our existing beliefs and to reject those that challenge them. Seeking out opposing views and asking what evidence would change our mind are powerful remedies.\n\nCritical thinking is not cynicism. It does not mean doubting everything; it means proportioning belief to evidence and remaining willing to revise our views. In an age of abundant information, this skill has become essential.",
+    "contentZh": "批判性思维是评估观点而非仅仅接受的严谨习惯。它对大学学习和负责任的公民意识都至关重要。批判性思考者不仅问“在主张什么？”，还问“我们如何知道？应否相信？”\n\n第一步是找出主张及其背后的推理。论证基于证据、权威、情感还是传统？这些都可能相关，但强度并不相同。来自严谨研究的证据比诉诸从众更有分量，而后者可能出错。\n\n接着，审视证据的质量。来源可靠吗？样本是否足够大且具有代表性？研究显示的是相关还是因果？批判性读者还会寻找缺失的信息和其他解释。\n\n同样重要的是认识自身的偏见。我们倾向接受支持已有信念的观点，拒绝挑战它们的观点。主动寻找相反意见、追问什么证据会改变自己的想法，是有力的对策。\n\n批判性思维不是愤世嫉俗。它不意味着怀疑一切，而是让相信的程度与证据相称，并始终愿意修正观点。在信息丰富的时代，这一技能已变得必不可少。",
+    "wordCount": 207
   },
   {
     "id": "uni-extra-002",
     "title": "Research Methods",
     "titleZh": "研究方法",
-    "contentEn": "Learn quantitative and qualitative research approaches.",
-    "contentZh": "学习定量和定性研究方法。",
-    "wordCount": 155
+    "contentEn": "Research methods are the tools and procedures that researchers use to gather and interpret information. Choosing the right method is crucial, because a poorly designed study can produce misleading results no matter how interesting the question.\n\nResearch generally falls into two broad approaches. Quantitative research measures variables and uses statistics to test hypotheses. Techniques include experiments, surveys with closed questions, and analysis of large datasets. Its strength is precision and the ability to generalise, but it can miss the richness of human experience.\n\nQualitative research explores meanings, experiences, and processes. It uses interviews, focus groups, observation, and the analysis of documents. It asks \"how\" and \"why\" rather than \"how many\", and it values depth over breadth. Its findings are not usually generalised to whole populations but offer insight into particular cases.\n\nMany studies use mixed methods, combining both approaches. Regardless of method, good research requires a clear question, an appropriate design, ethical treatment of participants, and careful analysis. Researchers must also acknowledge limitations. No single study settles a question; knowledge grows as findings are replicated, challenged, and refined over time.",
+    "contentZh": "研究方法是研究者用来收集和解释信息的工具与程序。选择正确的方法至关重要，因为无论问题多么有趣，设计不当的研究都可能产生误导性结果。\n\n研究通常分为两大路径。定量研究测量变量，并用统计检验假设，方法包括实验、封闭式问卷调查和大数据集分析。其优势是精确和可推广，但可能忽略人类经验的丰富性。\n\n定性研究探究意义、经验和过程，使用访谈、焦点小组、观察和文献分析。它追问“如何”和“为什么”，而非“多少”，重深度而非广度。其结果通常不推广到全体，而是提供对特定个案的洞见。\n\n许多研究采用混合方法，兼用两者。无论采用何种方法，好的研究都需要清晰的问题、恰当的设计、对参与者的伦理对待以及细致的分析。研究者还必须承认局限。没有单一研究能终结一个问题；知识随着发现被重复、挑战和修正而增长。",
+    "wordCount": 180
   },
   {
     "id": "uni-extra-003",
     "title": "Creative Writing",
     "titleZh": "创意写作",
-    "contentEn": "Explore fiction, poetry, and creative non-fiction.",
-    "contentZh": "探索小说、诗歌和创意非小说。",
-    "wordCount": 160
+    "contentEn": "Creative writing is the art of using language to shape experience, emotion, and imagination. It includes fiction, poetry, and creative non-fiction, and it values the writer's voice as much as correctness.\n\nFiction begins with character, conflict, and setting. A memorable story usually has a character who wants something, faces obstacles, and changes as a result. \"Show, don't tell\" is a common rule: instead of stating that a character is nervous, describe her tapping fingers and glancing at the door. Concrete detail allows readers to feel the scene for themselves.\n\nPoetry works differently. It compresses language, using rhythm, imagery, and sound to create meaning and emotion. Every word matters, and a line break can change how a phrase is heard. Free verse abandons regular rhyme but still depends on careful rhythm.\n\nCreative non-fiction applies literary techniques to true events. Memoir and personal essay use scenes, dialogue, and reflection to explore real experience honestly.\n\nWhatever the form, revision is where writing becomes good. First drafts are for discovering what you want to say; later drafts are for saying it well. Reading widely, writing regularly, and accepting feedback are the surest ways to improve.",
+    "contentZh": "创意写作是用语言塑造经验、情感和想象力的艺术。它包括小说、诗歌和创造性非虚构，既看重作家的声音，也看重正确性。\n\n小说始于人物、冲突和场景。令人难忘的故事通常有一个想要某物、面临障碍并因此改变的人物。“展示而非告知”是常见的准则：与其说人物紧张，不如描写她敲着手指、瞥向门口。具体的细节让读者自己感受到场景。\n\n诗歌的运作方式不同。它压缩语言，用节奏、意象和声音创造意义与情感。每个字都重要，一次换行就能改变一句话的听感。自由诗放弃规则押韵，但仍依赖精心的节奏。\n\n创造性非虚构把文学技巧用于真实事件。回忆录和个人随笔用场景、对话和反思诚实地探究真实经验。\n\n无论何种形式，修改都是让写作变好的关键。初稿用于发现你想说什么，后续稿用于把它说好。广泛阅读、坚持写作并接受反馈，是提高的最可靠途径。",
+    "wordCount": 191
   },
   {
     "id": "uni-extra-004",
     "title": "Business Communication",
     "titleZh": "商务沟通",
-    "contentEn": "Master professional writing, presentations, and negotiations.",
-    "contentZh": "掌握专业写作、演示和谈判。",
-    "wordCount": 165
+    "contentEn": "Business communication is the exchange of information within and between organisations. Clear, respectful communication saves time, prevents conflict, and builds trust.\n\nWritten communication includes emails, reports, proposals, and messages. Effective business writing is concise and well organised. It states its purpose early, uses headings and bullet points where helpful, and avoids unnecessary jargon. Tone should suit the audience: friendly with colleagues, more formal with clients or senior managers. Proofreading is essential, because errors damage credibility.\n\nSpoken communication includes meetings, presentations, and negotiations. Good meetings have a clear agenda, start and end on time, and produce written action points. Presentations should be structured around a few key messages, supported by simple visuals. In negotiations, listening actively and asking questions often achieves more than talking.\n\nCross-cultural communication requires extra care. Directness, humour, and use of silence vary between cultures. Assuming that everyone shares your style can cause misunderstanding.\n\nFinally, feedback is a form of communication in itself. Giving it constructively, and receiving it without becoming defensive, helps teams improve. Communication is a skill, not a talent, and it improves with practice and reflection.",
+    "contentZh": "商务沟通是组织内部及组织之间信息的交换。清晰、尊重的沟通能节省时间、防止冲突并建立信任。\n\n书面沟通包括电子邮件、报告、提案和消息。有效的商务写作简洁且条理清晰：尽早说明目的，必要时使用标题和要点，避免不必要的行话。语气应适合受众：对同事友好，对客户或高管更正式。校对必不可少，因为错误会损害可信度。\n\n口头沟通包括会议、演示和谈判。好的会议有清晰的议程，按时开始和结束，并形成书面的行动要点。演示应围绕几个关键信息构建，配以简洁的视觉材料。谈判中，积极倾听和提问往往比不停说话更有效。\n\n跨文化沟通需要格外用心。直接程度、幽默和对沉默的运用因文化而异。以为人人都和自己风格相同，会造成误解。\n\n最后，反馈本身就是一种沟通。建设性地给出反馈，并在收到反馈时不过于防御，能帮助团队进步。沟通是技能而非天赋，通过练习和反思不断提高。",
+    "wordCount": 181
   },
   {
     "id": "uni-extra-005",
     "title": "Interdisciplinary Studies",
     "titleZh": "跨学科研究",
-    "contentEn": "Connect knowledge across multiple academic disciplines.",
-    "contentZh": "连接多个学科的知识。",
-    "wordCount": 170
+    "contentEn": "Interdisciplinary studies draw on knowledge and methods from more than one academic discipline to address a problem. Many of the most pressing issues of our time, such as climate change, artificial intelligence, and public health, cannot be understood through a single lens.\n\nA single discipline offers depth but also limits. Economics can model incentives, but it may overlook culture and psychology. Biology can explain a disease, but not why people refuse a vaccine. Interdisciplinary work combines perspectives, allowing a fuller picture to emerge.\n\nDoing it well is demanding. Each discipline has its own vocabulary, standards of evidence, and assumptions, and the researcher must learn to move between them without doing any of them superficially. Genuine integration is more than placing chapters side by side; it means building a shared framework and asking questions that no single field could answer alone.\n\nInterdisciplinary study also develops transferable skills: flexibility, communication across differences, and the ability to synthesise. Universities increasingly offer joint programmes and research centres for this reason.\n\nThe approach carries risks. Work can become shallow if it borrows methods without understanding them. But when done rigorously, interdisciplinary thinking is among the most powerful tools we have for tackling complex, real-world problems.",
+    "contentZh": "跨学科研究借助不止一个学科的知识和方法来应对问题。我们时代许多最紧迫的议题，如气候变化、人工智能和公共卫生，都无法用单一视角来理解。\n\n单一学科提供深度，但也有局限。经济学可以为激励建模，却可能忽视文化与心理；生物学能解释一种疾病，却不能解释人们为何拒绝疫苗。跨学科工作综合多种视角，让更完整的图景得以呈现。\n\n做好它要求很高。每个学科都有自己的词汇、证据标准和假设，研究者必须学会在它们之间转换，而又不流于肤浅。真正的整合不只是把章节并排放置，而是建立共同的框架，提出任何单一领域都无法独自回答的问题。\n\n跨学科学习也培养可迁移的技能：灵活性、跨越差异的沟通能力以及综合能力。正因如此，大学越来越多地开设联合项目和研究机构。\n\n这种方法也有风险。如果借用方法却不理解它们，工作会变得肤浅。但当严谨进行时，跨学科思维是我们解决复杂现实问题最有力的工具之一。",
+    "wordCount": 200
   },
   {
     "id": "uni-extra-006",
     "title": "Capstone Project",
     "titleZh": "毕业项目",
-    "contentEn": "Apply learned skills in a comprehensive project.",
-    "contentZh": "在综合项目中应用所学技能。",
-    "wordCount": 175
+    "contentEn": "A capstone project is the culminating piece of work that draws together the skills and knowledge a student has gained throughout a programme. It is usually completed in the final year, often in teams, and it addresses a substantial, real-world problem.\n\nBecause a capstone is open-ended, project management matters as much as subject knowledge. A good team begins by defining the problem and the scope, then divides the work into stages with deadlines. Regular meetings, clear roles, and shared records keep the project on track. It is wise to identify risks early: What could go wrong? What if data is unavailable? What happens if a member falls ill?\n\nA strong capstone is grounded in research and evidence. The team reviews existing work, chooses appropriate methods, and tests its ideas. The final deliverable may be a report, a prototype, a campaign, or a software system, but it must be accompanied by clear reasoning and evidence.\n\nPresentation is part of the assessment. The team explains its process, findings, and limitations honestly, and answers questions from an audience.\n\nBeyond the grade, a capstone builds confidence and a portfolio. It demonstrates that the student can manage a complex task from start to finish, which is exactly what employers and graduate schools look for.",
+    "contentZh": "毕业项目是汇总学生在整个课程中所获技能与知识的收官之作。它通常在最后一年完成，常常以团队形式进行，并应对一个实质性的现实问题。\n\n由于毕业项目是开放式的，项目管理与学科知识同样重要。好的团队先界定问题与范围，再把工作分为有截止日期的阶段。定期会议、清晰分工和共享记录让项目保持在正轨上。尽早在识别风险是明智的：可能出什么问题？如果数据无法获得怎么办？如果成员生病怎么办？\n\n有力的毕业项目以研究和证据为基础。团队回顾已有工作、选择合适的方法并检验自己的想法。最终成果可能是报告、原型、活动或软件系统，但必须配以清晰的推理和证据。\n\n展示是评估的一部分。团队诚实地解释过程、发现和局限，并回答观众的提问。\n\n除了分数，毕业项目还能建立自信和作品集。它证明学生能够从头到尾管理复杂任务，而这正是雇主和研究生院所看重的。",
+    "wordCount": 209
   },
   {
     "id": "uni-extra-007",
     "title": "Seminar Discussions",
     "titleZh": "研讨会讨论",
-    "contentEn": "Participate in academic seminars and present research.",
-    "contentZh": "参加学术研讨会并展示研究成果。",
-    "wordCount": 180
+    "contentEn": "A seminar is a small class built around discussion rather than lecture. Its purpose is to develop understanding through active exchange. In a seminar, students are expected to prepare, contribute, and listen, and the tutor guides rather than simply delivers information.\n\nPreparation is essential. Reading the assigned texts beforehand allows you to follow the discussion and to offer informed opinions. It helps to note a few key points, a question you still have, and a passage you found difficult or interesting.\n\nContributing can be intimidating, but you do not need to be the most confident speaker to add value. Asking a thoughtful question, connecting an idea to earlier reading, or politely disagreeing with evidence are all valuable moves. Building on what a classmate said, rather than waiting to deliver your own monologue, creates genuine conversation.\n\nListening is half of participation. Take notes, respond to others, and avoid dominating. If you disagree, do so respectfully and specifically.\n\nSeminars also develop skills that exams cannot measure: critical thinking, articulating an argument aloud, and handling disagreement. Preparing a little before each session makes participation far easier and more rewarding.",
+    "contentZh": "研讨会是以讨论而非讲授为基础的小班课。其目的是通过积极交流来加深理解。在研讨会上，学生被期望做好准备、参与并倾听，导师起引导作用，而不只是传递信息。\n\n准备必不可少。事先阅读指定文本能让你跟上讨论，并提出有根据的看法。记下几个要点、一个你仍有的疑问，以及一段你觉得困难或有趣的文字，会很有帮助。\n\n发言可能让人紧张，但你不需要是最自信的发言者才能有所贡献。提出一个深思熟虑的问题、把想法与先前的阅读联系起来，或基于证据礼貌地表示异议，都是有价值的做法。接续同学的观点，而不是等着发表自己的独白，能创造真正的对话。\n\n倾听是参与的一半。做笔记、回应他人、避免垄断发言。如果不同意，要有礼貌且具体。\n\n研讨会还培养考试无法衡量的技能：批判性思维、口头表达论点以及处理分歧。每次课前稍作准备，会让参与变得容易得多，也更有收获。",
+    "wordCount": 186
   },
   {
     "id": "uni-extra-008",
     "title": "Thesis Writing",
     "titleZh": "论文写作",
-    "contentEn": "Structure and write an academic thesis.",
-    "contentZh": "构建和撰写学术论文。",
-    "wordCount": 185
+    "contentEn": "A thesis is a long piece of original research written for a degree. Unlike an essay, it is the product of sustained investigation and must make a clear contribution to a field of knowledge.\n\nWriting a thesis is a project stretching over many months, so planning is vital. Most students begin by narrowing a broad interest into a focused research question, then writing a literature review that situates the work within existing scholarship. A clear methodology follows, explaining how data will be collected and analysed. Ethical approval may be required before research begins.\n\nThe writing itself is rarely linear. You draft chapters, revise them, discover new sources, and often redefine the question as you learn more. Keeping detailed notes and a reference manager saves enormous time later. Regular meetings with a supervisor provide direction and help you avoid dead ends.\n\nA thesis must be honest. It reports what was found, even when results are disappointing or inconclusive, and it acknowledges limitations. Plagiarism, including the uncredited use of others' ideas, is a serious offence.\n\nCompleting a thesis is demanding, but it proves that you can design, conduct, and communicate a substantial piece of research, a skill that transfers to many careers.",
+    "contentZh": "论文是为取得学位而撰写的长篇原创研究。与普通文章不同，它是持续调查的产物，必须对某一知识领域作出明确贡献。\n\n撰写论文是一个历时数月的大项目，因此规划至关重要。多数学生先把宽泛的兴趣收窄为聚焦的研究问题，再撰写文献综述，把工作置于已有学术之中。随后是清晰的方法论，说明如何收集和分析数据。研究开始前可能需要伦理批准。\n\n写作本身很少是线性的。你起草章节、修改它们、发现新资料，并常常在了解更多后重新界定问题。保存详细笔记并使用文献管理工具，日后能节省大量时间。定期与导师会面能提供方向，帮助你避免死路。\n\n论文必须诚实。它报告发现的结果，即使结果令人失望或不确定，并承认局限。抄袭，包括未经注明使用他人观点，是严重的违规。\n\n完成论文要求很高，但它证明你能够设计、开展并传达一项实质性的研究——这项技能可迁移到许多职业中。",
+    "wordCount": 200
   },
   {
     "id": "uni-extra-009",
     "title": "Professional Development",
     "titleZh": "职业发展",
-    "contentEn": "Prepare for career advancement and leadership.",
-    "contentZh": "为职业发展和领导力做准备。",
-    "wordCount": 190
+    "contentEn": "Professional development is the ongoing process of improving the skills, knowledge, and qualities needed for a successful career. Learning does not end with graduation; in a rapidly changing job market, those who keep learning are the ones who adapt and advance.\n\nDevelopment takes many forms. Formal options include further degrees, professional certifications, and online courses. Informal learning includes reading industry publications, attending conferences, and seeking feedback from mentors and colleagues. Much of the most valuable growth happens on the job, by taking on new responsibilities and reflecting on what worked and what did not.\n\nSelf-awareness is the starting point. A clear understanding of your strengths, weaknesses, and values helps you choose goals that genuinely motivate you. Setting specific, achievable objectives and reviewing progress regularly turns vague ambition into real change.\n\nSoft skills are increasingly valued alongside technical ability. Communication, teamwork, time management, and the capacity to handle setbacks distinguish outstanding professionals. Networking, done sincerely, opens doors and provides support.\n\nFinally, balance matters. Sustainable careers are built on good health, relationships, and rest as well as achievement. Professional development is a marathon, not a sprint, and it is most effective when it aligns with a life you actually want to live.",
+    "contentZh": "职业发展是持续提升成功事业所需技能、知识和品质的过程。学习不会在毕业时结束；在快速变化的就业市场，持续学习的人才能适应并进步。\n\n发展有多种形式。正式途径包括继续攻读学位、职业认证和在线课程。非正式学习包括阅读行业出版物、参加会议，以及向导师和同事寻求反馈。最有价值的成长很多发生在工作中，通过承担新责任并反思哪些做法有效、哪些无效。\n\n自我认知是起点。清楚了解自己的优势、劣势和价值观，能帮助你选择真正激励自己的目标。设定具体、可实现的目标并定期回顾进展，能把模糊的抱负变成真正的改变。\n\n软技能越来越与技术能力同等受重视。沟通、团队合作、时间管理以及应对挫折的能力，让杰出的专业人士脱颖而出。真诚地建立人脉能打开机会之门并提供支持。\n\n最后，平衡很重要。可持续的职业生涯建立在健康、人际关系和休息之上，而不只是成就。职业发展是马拉松而非短跑，当它与你想过的生活相一致时最为有效。",
+    "wordCount": 200
   },
   {
     "id": "uni-extra-010",
     "title": "Cultural Studies",
     "titleZh": "文化研究",
-    "contentEn": "Examine cultural theory and global perspectives.",
-    "contentZh": "考察文化理论和全球视角。",
-    "wordCount": 195
+    "contentEn": "Cultural studies examines how culture shapes, and is shaped by, power and society. It goes beyond the study of great art and literature to ask how everyday practices, media, and identities produce meaning.\n\nA central idea is that culture is not simply a set of shared values handed down from above. It is contested. Different groups struggle over what is normal, valuable, and true. Cultural studies pays particular attention to popular culture, such as film, music, fashion, and social media, because these are where many of these struggles take place.\n\nThe field also examines identity. Race, gender, class, nationality, and sexuality are not fixed facts but are constructed through language, representation, and social institutions. How a group is portrayed in the media, for example, can influence how its members are treated and how they see themselves.\n\nTheories from Marxism, feminism, postcolonialism, and semiotics inform this work. Methods range from textual analysis to ethnography, in which researchers observe and interview people in their own settings.\n\nCultural studies is often political, because it asks who benefits from a given arrangement of meaning. Its value lies in making the familiar strange: helping us notice the assumptions we usually take for granted and question how they came to be.",
+    "contentZh": "文化研究考察文化如何塑造权力与社会、又如何被它们塑造。它超越了伟大艺术与文学的研究，追问日常实践、媒体和身份如何产生意义。\n\n一个核心观点是：文化不只是自上而下传承的共同价值。它是被争夺的。不同群体争夺何为正常、有价值、真实。文化研究特别关注流行文化，如电影、音乐、时尚和社交媒体，因为许多争夺正是在那里发生。\n\n该领域还研究身份。种族、性别、阶级、民族和性取向并非固定事实，而是通过语言、表征和社会制度建构的。例如，一个群体在媒体中如何被呈现，会影响其成员受到的对待以及他们如何看待自己。\n\n马克思主义、女性主义、后殖民主义和符号学的理论为这项工作提供基础。方法从文本分析到民族志（研究者在对象自身环境中观察和访谈）不一而足。\n\n文化研究常常是政治性的，因为它追问既定的意义安排让谁受益。它的价值在于把熟悉变得陌生：帮助我们注意那些习以为常的假设，并质疑它们如何形成。",
+    "wordCount": 205
   },
   {
     "id": "uni-extra-011",
     "title": "Critical Thinking",
     "titleZh": "批判性思维",
-    "contentEn": "Develop analytical and logical reasoning skills.",
-    "contentZh": "培养分析和逻辑推理能力。",
-    "wordCount": 200
+    "contentEn": "Critical thinking is the disciplined habit of evaluating ideas rather than merely accepting them. It is central to university study and to responsible citizenship. A critical thinker asks not only \"What is being claimed?\" but also \"How do we know, and should we believe it?\"\n\nThe first step is to identify the claim and the reasoning behind it. Is the argument based on evidence, authority, emotion, or tradition? Each can be relevant, but they are not equally strong. Evidence drawn from careful research carries more weight than an appeal to popularity, which can be wrong.\n\nNext, examine the quality of the evidence. Is the source reliable? Was the sample large and representative? Could the study show correlation rather than cause? A critical reader also looks for missing information and alternative explanations.\n\nIt is equally important to recognise bias in ourselves. We tend to accept ideas that support our existing beliefs and to reject those that challenge them. Seeking out opposing views and asking what evidence would change our mind are powerful remedies.\n\nCritical thinking is not cynicism. It does not mean doubting everything; it means proportioning belief to evidence and remaining willing to revise our views. In an age of abundant information, this skill has become essential.",
+    "contentZh": "批判性思维是评估观点而非仅仅接受的严谨习惯。它对大学学习和负责任的公民意识都至关重要。批判性思考者不仅问“在主张什么？”，还问“我们如何知道？应否相信？”\n\n第一步是找出主张及其背后的推理。论证基于证据、权威、情感还是传统？这些都可能相关，但强度并不相同。来自严谨研究的证据比诉诸从众更有分量，而后者可能出错。\n\n接着，审视证据的质量。来源可靠吗？样本是否足够大且具有代表性？研究显示的是相关还是因果？批判性读者还会寻找缺失的信息和其他解释。\n\n同样重要的是认识自身的偏见。我们倾向接受支持已有信念的观点，拒绝挑战它们的观点。主动寻找相反意见、追问什么证据会改变自己的想法，是有力的对策。\n\n批判性思维不是愤世嫉俗。它不意味着怀疑一切，而是让相信的程度与证据相称，并始终愿意修正观点。在信息丰富的时代，这一技能已变得必不可少。",
+    "wordCount": 207
   },
   {
     "id": "uni-extra-012",
     "title": "Research Methods",
     "titleZh": "研究方法",
-    "contentEn": "Learn quantitative and qualitative research approaches.",
-    "contentZh": "学习定量和定性研究方法。",
-    "wordCount": 205
+    "contentEn": "Research methods are the tools and procedures that researchers use to gather and interpret information. Choosing the right method is crucial, because a poorly designed study can produce misleading results no matter how interesting the question.\n\nResearch generally falls into two broad approaches. Quantitative research measures variables and uses statistics to test hypotheses. Techniques include experiments, surveys with closed questions, and analysis of large datasets. Its strength is precision and the ability to generalise, but it can miss the richness of human experience.\n\nQualitative research explores meanings, experiences, and processes. It uses interviews, focus groups, observation, and the analysis of documents. It asks \"how\" and \"why\" rather than \"how many\", and it values depth over breadth. Its findings are not usually generalised to whole populations but offer insight into particular cases.\n\nMany studies use mixed methods, combining both approaches. Regardless of method, good research requires a clear question, an appropriate design, ethical treatment of participants, and careful analysis. Researchers must also acknowledge limitations. No single study settles a question; knowledge grows as findings are replicated, challenged, and refined over time.",
+    "contentZh": "研究方法是研究者用来收集和解释信息的工具与程序。选择正确的方法至关重要，因为无论问题多么有趣，设计不当的研究都可能产生误导性结果。\n\n研究通常分为两大路径。定量研究测量变量，并用统计检验假设，方法包括实验、封闭式问卷调查和大数据集分析。其优势是精确和可推广，但可能忽略人类经验的丰富性。\n\n定性研究探究意义、经验和过程，使用访谈、焦点小组、观察和文献分析。它追问“如何”和“为什么”，而非“多少”，重深度而非广度。其结果通常不推广到全体，而是提供对特定个案的洞见。\n\n许多研究采用混合方法，兼用两者。无论采用何种方法，好的研究都需要清晰的问题、恰当的设计、对参与者的伦理对待以及细致的分析。研究者还必须承认局限。没有单一研究能终结一个问题；知识随着发现被重复、挑战和修正而增长。",
+    "wordCount": 180
   },
   {
     "id": "uni-extra-013",
     "title": "Creative Writing",
     "titleZh": "创意写作",
-    "contentEn": "Explore fiction, poetry, and creative non-fiction.",
-    "contentZh": "探索小说、诗歌和创意非小说。",
-    "wordCount": 210
+    "contentEn": "Creative writing is the art of using language to shape experience, emotion, and imagination. It includes fiction, poetry, and creative non-fiction, and it values the writer's voice as much as correctness.\n\nFiction begins with character, conflict, and setting. A memorable story usually has a character who wants something, faces obstacles, and changes as a result. \"Show, don't tell\" is a common rule: instead of stating that a character is nervous, describe her tapping fingers and glancing at the door. Concrete detail allows readers to feel the scene for themselves.\n\nPoetry works differently. It compresses language, using rhythm, imagery, and sound to create meaning and emotion. Every word matters, and a line break can change how a phrase is heard. Free verse abandons regular rhyme but still depends on careful rhythm.\n\nCreative non-fiction applies literary techniques to true events. Memoir and personal essay use scenes, dialogue, and reflection to explore real experience honestly.\n\nWhatever the form, revision is where writing becomes good. First drafts are for discovering what you want to say; later drafts are for saying it well. Reading widely, writing regularly, and accepting feedback are the surest ways to improve.",
+    "contentZh": "创意写作是用语言塑造经验、情感和想象力的艺术。它包括小说、诗歌和创造性非虚构，既看重作家的声音，也看重正确性。\n\n小说始于人物、冲突和场景。令人难忘的故事通常有一个想要某物、面临障碍并因此改变的人物。“展示而非告知”是常见的准则：与其说人物紧张，不如描写她敲着手指、瞥向门口。具体的细节让读者自己感受到场景。\n\n诗歌的运作方式不同。它压缩语言，用节奏、意象和声音创造意义与情感。每个字都重要，一次换行就能改变一句话的听感。自由诗放弃规则押韵，但仍依赖精心的节奏。\n\n创造性非虚构把文学技巧用于真实事件。回忆录和个人随笔用场景、对话和反思诚实地探究真实经验。\n\n无论何种形式，修改都是让写作变好的关键。初稿用于发现你想说什么，后续稿用于把它说好。广泛阅读、坚持写作并接受反馈，是提高的最可靠途径。",
+    "wordCount": 191
   },
   {
     "id": "uni-extra-014",
     "title": "Business Communication",
     "titleZh": "商务沟通",
-    "contentEn": "Master professional writing, presentations, and negotiations.",
-    "contentZh": "掌握专业写作、演示和谈判。",
-    "wordCount": 215
+    "contentEn": "Business communication is the exchange of information within and between organisations. Clear, respectful communication saves time, prevents conflict, and builds trust.\n\nWritten communication includes emails, reports, proposals, and messages. Effective business writing is concise and well organised. It states its purpose early, uses headings and bullet points where helpful, and avoids unnecessary jargon. Tone should suit the audience: friendly with colleagues, more formal with clients or senior managers. Proofreading is essential, because errors damage credibility.\n\nSpoken communication includes meetings, presentations, and negotiations. Good meetings have a clear agenda, start and end on time, and produce written action points. Presentations should be structured around a few key messages, supported by simple visuals. In negotiations, listening actively and asking questions often achieves more than talking.\n\nCross-cultural communication requires extra care. Directness, humour, and use of silence vary between cultures. Assuming that everyone shares your style can cause misunderstanding.\n\nFinally, feedback is a form of communication in itself. Giving it constructively, and receiving it without becoming defensive, helps teams improve. Communication is a skill, not a talent, and it improves with practice and reflection.",
+    "contentZh": "商务沟通是组织内部及组织之间信息的交换。清晰、尊重的沟通能节省时间、防止冲突并建立信任。\n\n书面沟通包括电子邮件、报告、提案和消息。有效的商务写作简洁且条理清晰：尽早说明目的，必要时使用标题和要点，避免不必要的行话。语气应适合受众：对同事友好，对客户或高管更正式。校对必不可少，因为错误会损害可信度。\n\n口头沟通包括会议、演示和谈判。好的会议有清晰的议程，按时开始和结束，并形成书面的行动要点。演示应围绕几个关键信息构建，配以简洁的视觉材料。谈判中，积极倾听和提问往往比不停说话更有效。\n\n跨文化沟通需要格外用心。直接程度、幽默和对沉默的运用因文化而异。以为人人都和自己风格相同，会造成误解。\n\n最后，反馈本身就是一种沟通。建设性地给出反馈，并在收到反馈时不过于防御，能帮助团队进步。沟通是技能而非天赋，通过练习和反思不断提高。",
+    "wordCount": 181
   },
   {
     "id": "uni-extra-015",
     "title": "Interdisciplinary Studies",
     "titleZh": "跨学科研究",
-    "contentEn": "Connect knowledge across multiple academic disciplines.",
-    "contentZh": "连接多个学科的知识。",
-    "wordCount": 220
+    "contentEn": "Interdisciplinary studies draw on knowledge and methods from more than one academic discipline to address a problem. Many of the most pressing issues of our time, such as climate change, artificial intelligence, and public health, cannot be understood through a single lens.\n\nA single discipline offers depth but also limits. Economics can model incentives, but it may overlook culture and psychology. Biology can explain a disease, but not why people refuse a vaccine. Interdisciplinary work combines perspectives, allowing a fuller picture to emerge.\n\nDoing it well is demanding. Each discipline has its own vocabulary, standards of evidence, and assumptions, and the researcher must learn to move between them without doing any of them superficially. Genuine integration is more than placing chapters side by side; it means building a shared framework and asking questions that no single field could answer alone.\n\nInterdisciplinary study also develops transferable skills: flexibility, communication across differences, and the ability to synthesise. Universities increasingly offer joint programmes and research centres for this reason.\n\nThe approach carries risks. Work can become shallow if it borrows methods without understanding them. But when done rigorously, interdisciplinary thinking is among the most powerful tools we have for tackling complex, real-world problems.",
+    "contentZh": "跨学科研究借助不止一个学科的知识和方法来应对问题。我们时代许多最紧迫的议题，如气候变化、人工智能和公共卫生，都无法用单一视角来理解。\n\n单一学科提供深度，但也有局限。经济学可以为激励建模，却可能忽视文化与心理；生物学能解释一种疾病，却不能解释人们为何拒绝疫苗。跨学科工作综合多种视角，让更完整的图景得以呈现。\n\n做好它要求很高。每个学科都有自己的词汇、证据标准和假设，研究者必须学会在它们之间转换，而又不流于肤浅。真正的整合不只是把章节并排放置，而是建立共同的框架，提出任何单一领域都无法独自回答的问题。\n\n跨学科学习也培养可迁移的技能：灵活性、跨越差异的沟通能力以及综合能力。正因如此，大学越来越多地开设联合项目和研究机构。\n\n这种方法也有风险。如果借用方法却不理解它们，工作会变得肤浅。但当严谨进行时，跨学科思维是我们解决复杂现实问题最有力的工具之一。",
+    "wordCount": 200
   },
   {
     "id": "uni-extra-016",
     "title": "Capstone Project",
     "titleZh": "毕业项目",
-    "contentEn": "Apply learned skills in a comprehensive project.",
-    "contentZh": "在综合项目中应用所学技能。",
-    "wordCount": 225
+    "contentEn": "A capstone project is the culminating piece of work that draws together the skills and knowledge a student has gained throughout a programme. It is usually completed in the final year, often in teams, and it addresses a substantial, real-world problem.\n\nBecause a capstone is open-ended, project management matters as much as subject knowledge. A good team begins by defining the problem and the scope, then divides the work into stages with deadlines. Regular meetings, clear roles, and shared records keep the project on track. It is wise to identify risks early: What could go wrong? What if data is unavailable? What happens if a member falls ill?\n\nA strong capstone is grounded in research and evidence. The team reviews existing work, chooses appropriate methods, and tests its ideas. The final deliverable may be a report, a prototype, a campaign, or a software system, but it must be accompanied by clear reasoning and evidence.\n\nPresentation is part of the assessment. The team explains its process, findings, and limitations honestly, and answers questions from an audience.\n\nBeyond the grade, a capstone builds confidence and a portfolio. It demonstrates that the student can manage a complex task from start to finish, which is exactly what employers and graduate schools look for.",
+    "contentZh": "毕业项目是汇总学生在整个课程中所获技能与知识的收官之作。它通常在最后一年完成，常常以团队形式进行，并应对一个实质性的现实问题。\n\n由于毕业项目是开放式的，项目管理与学科知识同样重要。好的团队先界定问题与范围，再把工作分为有截止日期的阶段。定期会议、清晰分工和共享记录让项目保持在正轨上。尽早在识别风险是明智的：可能出什么问题？如果数据无法获得怎么办？如果成员生病怎么办？\n\n有力的毕业项目以研究和证据为基础。团队回顾已有工作、选择合适的方法并检验自己的想法。最终成果可能是报告、原型、活动或软件系统，但必须配以清晰的推理和证据。\n\n展示是评估的一部分。团队诚实地解释过程、发现和局限，并回答观众的提问。\n\n除了分数，毕业项目还能建立自信和作品集。它证明学生能够从头到尾管理复杂任务，而这正是雇主和研究生院所看重的。",
+    "wordCount": 209
   },
   {
     "id": "uni-extra-017",
     "title": "Seminar Discussions",
     "titleZh": "研讨会讨论",
-    "contentEn": "Participate in academic seminars and present research.",
-    "contentZh": "参加学术研讨会并展示研究成果。",
-    "wordCount": 230
+    "contentEn": "A seminar is a small class built around discussion rather than lecture. Its purpose is to develop understanding through active exchange. In a seminar, students are expected to prepare, contribute, and listen, and the tutor guides rather than simply delivers information.\n\nPreparation is essential. Reading the assigned texts beforehand allows you to follow the discussion and to offer informed opinions. It helps to note a few key points, a question you still have, and a passage you found difficult or interesting.\n\nContributing can be intimidating, but you do not need to be the most confident speaker to add value. Asking a thoughtful question, connecting an idea to earlier reading, or politely disagreeing with evidence are all valuable moves. Building on what a classmate said, rather than waiting to deliver your own monologue, creates genuine conversation.\n\nListening is half of participation. Take notes, respond to others, and avoid dominating. If you disagree, do so respectfully and specifically.\n\nSeminars also develop skills that exams cannot measure: critical thinking, articulating an argument aloud, and handling disagreement. Preparing a little before each session makes participation far easier and more rewarding.",
+    "contentZh": "研讨会是以讨论而非讲授为基础的小班课。其目的是通过积极交流来加深理解。在研讨会上，学生被期望做好准备、参与并倾听，导师起引导作用，而不只是传递信息。\n\n准备必不可少。事先阅读指定文本能让你跟上讨论，并提出有根据的看法。记下几个要点、一个你仍有的疑问，以及一段你觉得困难或有趣的文字，会很有帮助。\n\n发言可能让人紧张，但你不需要是最自信的发言者才能有所贡献。提出一个深思熟虑的问题、把想法与先前的阅读联系起来，或基于证据礼貌地表示异议，都是有价值的做法。接续同学的观点，而不是等着发表自己的独白，能创造真正的对话。\n\n倾听是参与的一半。做笔记、回应他人、避免垄断发言。如果不同意，要有礼貌且具体。\n\n研讨会还培养考试无法衡量的技能：批判性思维、口头表达论点以及处理分歧。每次课前稍作准备，会让参与变得容易得多，也更有收获。",
+    "wordCount": 186
   },
   {
     "id": "uni-extra-018",
     "title": "Thesis Writing",
     "titleZh": "论文写作",
-    "contentEn": "Structure and write an academic thesis.",
-    "contentZh": "构建和撰写学术论文。",
-    "wordCount": 235
+    "contentEn": "A thesis is a long piece of original research written for a degree. Unlike an essay, it is the product of sustained investigation and must make a clear contribution to a field of knowledge.\n\nWriting a thesis is a project stretching over many months, so planning is vital. Most students begin by narrowing a broad interest into a focused research question, then writing a literature review that situates the work within existing scholarship. A clear methodology follows, explaining how data will be collected and analysed. Ethical approval may be required before research begins.\n\nThe writing itself is rarely linear. You draft chapters, revise them, discover new sources, and often redefine the question as you learn more. Keeping detailed notes and a reference manager saves enormous time later. Regular meetings with a supervisor provide direction and help you avoid dead ends.\n\nA thesis must be honest. It reports what was found, even when results are disappointing or inconclusive, and it acknowledges limitations. Plagiarism, including the uncredited use of others' ideas, is a serious offence.\n\nCompleting a thesis is demanding, but it proves that you can design, conduct, and communicate a substantial piece of research, a skill that transfers to many careers.",
+    "contentZh": "论文是为取得学位而撰写的长篇原创研究。与普通文章不同，它是持续调查的产物，必须对某一知识领域作出明确贡献。\n\n撰写论文是一个历时数月的大项目，因此规划至关重要。多数学生先把宽泛的兴趣收窄为聚焦的研究问题，再撰写文献综述，把工作置于已有学术之中。随后是清晰的方法论，说明如何收集和分析数据。研究开始前可能需要伦理批准。\n\n写作本身很少是线性的。你起草章节、修改它们、发现新资料，并常常在了解更多后重新界定问题。保存详细笔记并使用文献管理工具，日后能节省大量时间。定期与导师会面能提供方向，帮助你避免死路。\n\n论文必须诚实。它报告发现的结果，即使结果令人失望或不确定，并承认局限。抄袭，包括未经注明使用他人观点，是严重的违规。\n\n完成论文要求很高，但它证明你能够设计、开展并传达一项实质性的研究——这项技能可迁移到许多职业中。",
+    "wordCount": 200
   },
   {
     "id": "uni-extra-019",
     "title": "Professional Development",
     "titleZh": "职业发展",
-    "contentEn": "Prepare for career advancement and leadership.",
-    "contentZh": "为职业发展和领导力做准备。",
-    "wordCount": 240
+    "contentEn": "Professional development is the ongoing process of improving the skills, knowledge, and qualities needed for a successful career. Learning does not end with graduation; in a rapidly changing job market, those who keep learning are the ones who adapt and advance.\n\nDevelopment takes many forms. Formal options include further degrees, professional certifications, and online courses. Informal learning includes reading industry publications, attending conferences, and seeking feedback from mentors and colleagues. Much of the most valuable growth happens on the job, by taking on new responsibilities and reflecting on what worked and what did not.\n\nSelf-awareness is the starting point. A clear understanding of your strengths, weaknesses, and values helps you choose goals that genuinely motivate you. Setting specific, achievable objectives and reviewing progress regularly turns vague ambition into real change.\n\nSoft skills are increasingly valued alongside technical ability. Communication, teamwork, time management, and the capacity to handle setbacks distinguish outstanding professionals. Networking, done sincerely, opens doors and provides support.\n\nFinally, balance matters. Sustainable careers are built on good health, relationships, and rest as well as achievement. Professional development is a marathon, not a sprint, and it is most effective when it aligns with a life you actually want to live.",
+    "contentZh": "职业发展是持续提升成功事业所需技能、知识和品质的过程。学习不会在毕业时结束；在快速变化的就业市场，持续学习的人才能适应并进步。\n\n发展有多种形式。正式途径包括继续攻读学位、职业认证和在线课程。非正式学习包括阅读行业出版物、参加会议，以及向导师和同事寻求反馈。最有价值的成长很多发生在工作中，通过承担新责任并反思哪些做法有效、哪些无效。\n\n自我认知是起点。清楚了解自己的优势、劣势和价值观，能帮助你选择真正激励自己的目标。设定具体、可实现的目标并定期回顾进展，能把模糊的抱负变成真正的改变。\n\n软技能越来越与技术能力同等受重视。沟通、团队合作、时间管理以及应对挫折的能力，让杰出的专业人士脱颖而出。真诚地建立人脉能打开机会之门并提供支持。\n\n最后，平衡很重要。可持续的职业生涯建立在健康、人际关系和休息之上，而不只是成就。职业发展是马拉松而非短跑，当它与你想过的生活相一致时最为有效。",
+    "wordCount": 200
   },
   {
     "id": "uni-extra-020",
     "title": "Cultural Studies",
     "titleZh": "文化研究",
-    "contentEn": "Examine cultural theory and global perspectives.",
-    "contentZh": "考察文化理论和全球视角。",
-    "wordCount": 245
+    "contentEn": "Cultural studies examines how culture shapes, and is shaped by, power and society. It goes beyond the study of great art and literature to ask how everyday practices, media, and identities produce meaning.\n\nA central idea is that culture is not simply a set of shared values handed down from above. It is contested. Different groups struggle over what is normal, valuable, and true. Cultural studies pays particular attention to popular culture, such as film, music, fashion, and social media, because these are where many of these struggles take place.\n\nThe field also examines identity. Race, gender, class, nationality, and sexuality are not fixed facts but are constructed through language, representation, and social institutions. How a group is portrayed in the media, for example, can influence how its members are treated and how they see themselves.\n\nTheories from Marxism, feminism, postcolonialism, and semiotics inform this work. Methods range from textual analysis to ethnography, in which researchers observe and interview people in their own settings.\n\nCultural studies is often political, because it asks who benefits from a given arrangement of meaning. Its value lies in making the familiar strange: helping us notice the assumptions we usually take for granted and question how they came to be.",
+    "contentZh": "文化研究考察文化如何塑造权力与社会、又如何被它们塑造。它超越了伟大艺术与文学的研究，追问日常实践、媒体和身份如何产生意义。\n\n一个核心观点是：文化不只是自上而下传承的共同价值。它是被争夺的。不同群体争夺何为正常、有价值、真实。文化研究特别关注流行文化，如电影、音乐、时尚和社交媒体，因为许多争夺正是在那里发生。\n\n该领域还研究身份。种族、性别、阶级、民族和性取向并非固定事实，而是通过语言、表征和社会制度建构的。例如，一个群体在媒体中如何被呈现，会影响其成员受到的对待以及他们如何看待自己。\n\n马克思主义、女性主义、后殖民主义和符号学的理论为这项工作提供基础。方法从文本分析到民族志（研究者在对象自身环境中观察和访谈）不一而足。\n\n文化研究常常是政治性的，因为它追问既定的意义安排让谁受益。它的价值在于把熟悉变得陌生：帮助我们注意那些习以为常的假设，并质疑它们如何形成。",
+    "wordCount": 205
   },
   {
     "id": "uni-extra-021",
     "title": "Critical Thinking",
     "titleZh": "批判性思维",
-    "contentEn": "Develop analytical and logical reasoning skills.",
-    "contentZh": "培养分析和逻辑推理能力。",
-    "wordCount": 250
+    "contentEn": "Critical thinking is the disciplined habit of evaluating ideas rather than merely accepting them. It is central to university study and to responsible citizenship. A critical thinker asks not only \"What is being claimed?\" but also \"How do we know, and should we believe it?\"\n\nThe first step is to identify the claim and the reasoning behind it. Is the argument based on evidence, authority, emotion, or tradition? Each can be relevant, but they are not equally strong. Evidence drawn from careful research carries more weight than an appeal to popularity, which can be wrong.\n\nNext, examine the quality of the evidence. Is the source reliable? Was the sample large and representative? Could the study show correlation rather than cause? A critical reader also looks for missing information and alternative explanations.\n\nIt is equally important to recognise bias in ourselves. We tend to accept ideas that support our existing beliefs and to reject those that challenge them. Seeking out opposing views and asking what evidence would change our mind are powerful remedies.\n\nCritical thinking is not cynicism. It does not mean doubting everything; it means proportioning belief to evidence and remaining willing to revise our views. In an age of abundant information, this skill has become essential.",
+    "contentZh": "批判性思维是评估观点而非仅仅接受的严谨习惯。它对大学学习和负责任的公民意识都至关重要。批判性思考者不仅问“在主张什么？”，还问“我们如何知道？应否相信？”\n\n第一步是找出主张及其背后的推理。论证基于证据、权威、情感还是传统？这些都可能相关，但强度并不相同。来自严谨研究的证据比诉诸从众更有分量，而后者可能出错。\n\n接着，审视证据的质量。来源可靠吗？样本是否足够大且具有代表性？研究显示的是相关还是因果？批判性读者还会寻找缺失的信息和其他解释。\n\n同样重要的是认识自身的偏见。我们倾向接受支持已有信念的观点，拒绝挑战它们的观点。主动寻找相反意见、追问什么证据会改变自己的想法，是有力的对策。\n\n批判性思维不是愤世嫉俗。它不意味着怀疑一切，而是让相信的程度与证据相称，并始终愿意修正观点。在信息丰富的时代，这一技能已变得必不可少。",
+    "wordCount": 207
   },
   {
     "id": "uni-extra-022",
     "title": "Research Methods",
     "titleZh": "研究方法",
-    "contentEn": "Learn quantitative and qualitative research approaches.",
-    "contentZh": "学习定量和定性研究方法。",
-    "wordCount": 255
+    "contentEn": "Research methods are the tools and procedures that researchers use to gather and interpret information. Choosing the right method is crucial, because a poorly designed study can produce misleading results no matter how interesting the question.\n\nResearch generally falls into two broad approaches. Quantitative research measures variables and uses statistics to test hypotheses. Techniques include experiments, surveys with closed questions, and analysis of large datasets. Its strength is precision and the ability to generalise, but it can miss the richness of human experience.\n\nQualitative research explores meanings, experiences, and processes. It uses interviews, focus groups, observation, and the analysis of documents. It asks \"how\" and \"why\" rather than \"how many\", and it values depth over breadth. Its findings are not usually generalised to whole populations but offer insight into particular cases.\n\nMany studies use mixed methods, combining both approaches. Regardless of method, good research requires a clear question, an appropriate design, ethical treatment of participants, and careful analysis. Researchers must also acknowledge limitations. No single study settles a question; knowledge grows as findings are replicated, challenged, and refined over time.",
+    "contentZh": "研究方法是研究者用来收集和解释信息的工具与程序。选择正确的方法至关重要，因为无论问题多么有趣，设计不当的研究都可能产生误导性结果。\n\n研究通常分为两大路径。定量研究测量变量，并用统计检验假设，方法包括实验、封闭式问卷调查和大数据集分析。其优势是精确和可推广，但可能忽略人类经验的丰富性。\n\n定性研究探究意义、经验和过程，使用访谈、焦点小组、观察和文献分析。它追问“如何”和“为什么”，而非“多少”，重深度而非广度。其结果通常不推广到全体，而是提供对特定个案的洞见。\n\n许多研究采用混合方法，兼用两者。无论采用何种方法，好的研究都需要清晰的问题、恰当的设计、对参与者的伦理对待以及细致的分析。研究者还必须承认局限。没有单一研究能终结一个问题；知识随着发现被重复、挑战和修正而增长。",
+    "wordCount": 180
   },
   {
     "id": "uni-extra-023",
     "title": "Creative Writing",
     "titleZh": "创意写作",
-    "contentEn": "Explore fiction, poetry, and creative non-fiction.",
-    "contentZh": "探索小说、诗歌和创意非小说。",
-    "wordCount": 260
+    "contentEn": "Creative writing is the art of using language to shape experience, emotion, and imagination. It includes fiction, poetry, and creative non-fiction, and it values the writer's voice as much as correctness.\n\nFiction begins with character, conflict, and setting. A memorable story usually has a character who wants something, faces obstacles, and changes as a result. \"Show, don't tell\" is a common rule: instead of stating that a character is nervous, describe her tapping fingers and glancing at the door. Concrete detail allows readers to feel the scene for themselves.\n\nPoetry works differently. It compresses language, using rhythm, imagery, and sound to create meaning and emotion. Every word matters, and a line break can change how a phrase is heard. Free verse abandons regular rhyme but still depends on careful rhythm.\n\nCreative non-fiction applies literary techniques to true events. Memoir and personal essay use scenes, dialogue, and reflection to explore real experience honestly.\n\nWhatever the form, revision is where writing becomes good. First drafts are for discovering what you want to say; later drafts are for saying it well. Reading widely, writing regularly, and accepting feedback are the surest ways to improve.",
+    "contentZh": "创意写作是用语言塑造经验、情感和想象力的艺术。它包括小说、诗歌和创造性非虚构，既看重作家的声音，也看重正确性。\n\n小说始于人物、冲突和场景。令人难忘的故事通常有一个想要某物、面临障碍并因此改变的人物。“展示而非告知”是常见的准则：与其说人物紧张，不如描写她敲着手指、瞥向门口。具体的细节让读者自己感受到场景。\n\n诗歌的运作方式不同。它压缩语言，用节奏、意象和声音创造意义与情感。每个字都重要，一次换行就能改变一句话的听感。自由诗放弃规则押韵，但仍依赖精心的节奏。\n\n创造性非虚构把文学技巧用于真实事件。回忆录和个人随笔用场景、对话和反思诚实地探究真实经验。\n\n无论何种形式，修改都是让写作变好的关键。初稿用于发现你想说什么，后续稿用于把它说好。广泛阅读、坚持写作并接受反馈，是提高的最可靠途径。",
+    "wordCount": 191
   },
   {
     "id": "uni-extra-024",
     "title": "Business Communication",
     "titleZh": "商务沟通",
-    "contentEn": "Master professional writing, presentations, and negotiations.",
-    "contentZh": "掌握专业写作、演示和谈判。",
-    "wordCount": 265
+    "contentEn": "Business communication is the exchange of information within and between organisations. Clear, respectful communication saves time, prevents conflict, and builds trust.\n\nWritten communication includes emails, reports, proposals, and messages. Effective business writing is concise and well organised. It states its purpose early, uses headings and bullet points where helpful, and avoids unnecessary jargon. Tone should suit the audience: friendly with colleagues, more formal with clients or senior managers. Proofreading is essential, because errors damage credibility.\n\nSpoken communication includes meetings, presentations, and negotiations. Good meetings have a clear agenda, start and end on time, and produce written action points. Presentations should be structured around a few key messages, supported by simple visuals. In negotiations, listening actively and asking questions often achieves more than talking.\n\nCross-cultural communication requires extra care. Directness, humour, and use of silence vary between cultures. Assuming that everyone shares your style can cause misunderstanding.\n\nFinally, feedback is a form of communication in itself. Giving it constructively, and receiving it without becoming defensive, helps teams improve. Communication is a skill, not a talent, and it improves with practice and reflection.",
+    "contentZh": "商务沟通是组织内部及组织之间信息的交换。清晰、尊重的沟通能节省时间、防止冲突并建立信任。\n\n书面沟通包括电子邮件、报告、提案和消息。有效的商务写作简洁且条理清晰：尽早说明目的，必要时使用标题和要点，避免不必要的行话。语气应适合受众：对同事友好，对客户或高管更正式。校对必不可少，因为错误会损害可信度。\n\n口头沟通包括会议、演示和谈判。好的会议有清晰的议程，按时开始和结束，并形成书面的行动要点。演示应围绕几个关键信息构建，配以简洁的视觉材料。谈判中，积极倾听和提问往往比不停说话更有效。\n\n跨文化沟通需要格外用心。直接程度、幽默和对沉默的运用因文化而异。以为人人都和自己风格相同，会造成误解。\n\n最后，反馈本身就是一种沟通。建设性地给出反馈，并在收到反馈时不过于防御，能帮助团队进步。沟通是技能而非天赋，通过练习和反思不断提高。",
+    "wordCount": 181
   },
   {
     "id": "uni-extra-025",
     "title": "Interdisciplinary Studies",
     "titleZh": "跨学科研究",
-    "contentEn": "Connect knowledge across multiple academic disciplines.",
-    "contentZh": "连接多个学科的知识。",
-    "wordCount": 270
+    "contentEn": "Interdisciplinary studies draw on knowledge and methods from more than one academic discipline to address a problem. Many of the most pressing issues of our time, such as climate change, artificial intelligence, and public health, cannot be understood through a single lens.\n\nA single discipline offers depth but also limits. Economics can model incentives, but it may overlook culture and psychology. Biology can explain a disease, but not why people refuse a vaccine. Interdisciplinary work combines perspectives, allowing a fuller picture to emerge.\n\nDoing it well is demanding. Each discipline has its own vocabulary, standards of evidence, and assumptions, and the researcher must learn to move between them without doing any of them superficially. Genuine integration is more than placing chapters side by side; it means building a shared framework and asking questions that no single field could answer alone.\n\nInterdisciplinary study also develops transferable skills: flexibility, communication across differences, and the ability to synthesise. Universities increasingly offer joint programmes and research centres for this reason.\n\nThe approach carries risks. Work can become shallow if it borrows methods without understanding them. But when done rigorously, interdisciplinary thinking is among the most powerful tools we have for tackling complex, real-world problems.",
+    "contentZh": "跨学科研究借助不止一个学科的知识和方法来应对问题。我们时代许多最紧迫的议题，如气候变化、人工智能和公共卫生，都无法用单一视角来理解。\n\n单一学科提供深度，但也有局限。经济学可以为激励建模，却可能忽视文化与心理；生物学能解释一种疾病，却不能解释人们为何拒绝疫苗。跨学科工作综合多种视角，让更完整的图景得以呈现。\n\n做好它要求很高。每个学科都有自己的词汇、证据标准和假设，研究者必须学会在它们之间转换，而又不流于肤浅。真正的整合不只是把章节并排放置，而是建立共同的框架，提出任何单一领域都无法独自回答的问题。\n\n跨学科学习也培养可迁移的技能：灵活性、跨越差异的沟通能力以及综合能力。正因如此，大学越来越多地开设联合项目和研究机构。\n\n这种方法也有风险。如果借用方法却不理解它们，工作会变得肤浅。但当严谨进行时，跨学科思维是我们解决复杂现实问题最有力的工具之一。",
+    "wordCount": 200
   },
   {
     "id": "uni-extra-026",
     "title": "Capstone Project",
     "titleZh": "毕业项目",
-    "contentEn": "Apply learned skills in a comprehensive project.",
-    "contentZh": "在综合项目中应用所学技能。",
-    "wordCount": 275
+    "contentEn": "A capstone project is the culminating piece of work that draws together the skills and knowledge a student has gained throughout a programme. It is usually completed in the final year, often in teams, and it addresses a substantial, real-world problem.\n\nBecause a capstone is open-ended, project management matters as much as subject knowledge. A good team begins by defining the problem and the scope, then divides the work into stages with deadlines. Regular meetings, clear roles, and shared records keep the project on track. It is wise to identify risks early: What could go wrong? What if data is unavailable? What happens if a member falls ill?\n\nA strong capstone is grounded in research and evidence. The team reviews existing work, chooses appropriate methods, and tests its ideas. The final deliverable may be a report, a prototype, a campaign, or a software system, but it must be accompanied by clear reasoning and evidence.\n\nPresentation is part of the assessment. The team explains its process, findings, and limitations honestly, and answers questions from an audience.\n\nBeyond the grade, a capstone builds confidence and a portfolio. It demonstrates that the student can manage a complex task from start to finish, which is exactly what employers and graduate schools look for.",
+    "contentZh": "毕业项目是汇总学生在整个课程中所获技能与知识的收官之作。它通常在最后一年完成，常常以团队形式进行，并应对一个实质性的现实问题。\n\n由于毕业项目是开放式的，项目管理与学科知识同样重要。好的团队先界定问题与范围，再把工作分为有截止日期的阶段。定期会议、清晰分工和共享记录让项目保持在正轨上。尽早在识别风险是明智的：可能出什么问题？如果数据无法获得怎么办？如果成员生病怎么办？\n\n有力的毕业项目以研究和证据为基础。团队回顾已有工作、选择合适的方法并检验自己的想法。最终成果可能是报告、原型、活动或软件系统，但必须配以清晰的推理和证据。\n\n展示是评估的一部分。团队诚实地解释过程、发现和局限，并回答观众的提问。\n\n除了分数，毕业项目还能建立自信和作品集。它证明学生能够从头到尾管理复杂任务，而这正是雇主和研究生院所看重的。",
+    "wordCount": 209
   },
   {
     "id": "uni-extra-027",
     "title": "Seminar Discussions",
     "titleZh": "研讨会讨论",
-    "contentEn": "Participate in academic seminars and present research.",
-    "contentZh": "参加学术研讨会并展示研究成果。",
-    "wordCount": 280
+    "contentEn": "A seminar is a small class built around discussion rather than lecture. Its purpose is to develop understanding through active exchange. In a seminar, students are expected to prepare, contribute, and listen, and the tutor guides rather than simply delivers information.\n\nPreparation is essential. Reading the assigned texts beforehand allows you to follow the discussion and to offer informed opinions. It helps to note a few key points, a question you still have, and a passage you found difficult or interesting.\n\nContributing can be intimidating, but you do not need to be the most confident speaker to add value. Asking a thoughtful question, connecting an idea to earlier reading, or politely disagreeing with evidence are all valuable moves. Building on what a classmate said, rather than waiting to deliver your own monologue, creates genuine conversation.\n\nListening is half of participation. Take notes, respond to others, and avoid dominating. If you disagree, do so respectfully and specifically.\n\nSeminars also develop skills that exams cannot measure: critical thinking, articulating an argument aloud, and handling disagreement. Preparing a little before each session makes participation far easier and more rewarding.",
+    "contentZh": "研讨会是以讨论而非讲授为基础的小班课。其目的是通过积极交流来加深理解。在研讨会上，学生被期望做好准备、参与并倾听，导师起引导作用，而不只是传递信息。\n\n准备必不可少。事先阅读指定文本能让你跟上讨论，并提出有根据的看法。记下几个要点、一个你仍有的疑问，以及一段你觉得困难或有趣的文字，会很有帮助。\n\n发言可能让人紧张，但你不需要是最自信的发言者才能有所贡献。提出一个深思熟虑的问题、把想法与先前的阅读联系起来，或基于证据礼貌地表示异议，都是有价值的做法。接续同学的观点，而不是等着发表自己的独白，能创造真正的对话。\n\n倾听是参与的一半。做笔记、回应他人、避免垄断发言。如果不同意，要有礼貌且具体。\n\n研讨会还培养考试无法衡量的技能：批判性思维、口头表达论点以及处理分歧。每次课前稍作准备，会让参与变得容易得多，也更有收获。",
+    "wordCount": 186
   },
   {
     "id": "uni-extra-028",
     "title": "Thesis Writing",
     "titleZh": "论文写作",
-    "contentEn": "Structure and write an academic thesis.",
-    "contentZh": "构建和撰写学术论文。",
-    "wordCount": 285
+    "contentEn": "A thesis is a long piece of original research written for a degree. Unlike an essay, it is the product of sustained investigation and must make a clear contribution to a field of knowledge.\n\nWriting a thesis is a project stretching over many months, so planning is vital. Most students begin by narrowing a broad interest into a focused research question, then writing a literature review that situates the work within existing scholarship. A clear methodology follows, explaining how data will be collected and analysed. Ethical approval may be required before research begins.\n\nThe writing itself is rarely linear. You draft chapters, revise them, discover new sources, and often redefine the question as you learn more. Keeping detailed notes and a reference manager saves enormous time later. Regular meetings with a supervisor provide direction and help you avoid dead ends.\n\nA thesis must be honest. It reports what was found, even when results are disappointing or inconclusive, and it acknowledges limitations. Plagiarism, including the uncredited use of others' ideas, is a serious offence.\n\nCompleting a thesis is demanding, but it proves that you can design, conduct, and communicate a substantial piece of research, a skill that transfers to many careers.",
+    "contentZh": "论文是为取得学位而撰写的长篇原创研究。与普通文章不同，它是持续调查的产物，必须对某一知识领域作出明确贡献。\n\n撰写论文是一个历时数月的大项目，因此规划至关重要。多数学生先把宽泛的兴趣收窄为聚焦的研究问题，再撰写文献综述，把工作置于已有学术之中。随后是清晰的方法论，说明如何收集和分析数据。研究开始前可能需要伦理批准。\n\n写作本身很少是线性的。你起草章节、修改它们、发现新资料，并常常在了解更多后重新界定问题。保存详细笔记并使用文献管理工具，日后能节省大量时间。定期与导师会面能提供方向，帮助你避免死路。\n\n论文必须诚实。它报告发现的结果，即使结果令人失望或不确定，并承认局限。抄袭，包括未经注明使用他人观点，是严重的违规。\n\n完成论文要求很高，但它证明你能够设计、开展并传达一项实质性的研究——这项技能可迁移到许多职业中。",
+    "wordCount": 200
   },
   {
     "id": "uni-extra-029",
     "title": "Professional Development",
     "titleZh": "职业发展",
-    "contentEn": "Prepare for career advancement and leadership.",
-    "contentZh": "为职业发展和领导力做准备。",
-    "wordCount": 290
+    "contentEn": "Professional development is the ongoing process of improving the skills, knowledge, and qualities needed for a successful career. Learning does not end with graduation; in a rapidly changing job market, those who keep learning are the ones who adapt and advance.\n\nDevelopment takes many forms. Formal options include further degrees, professional certifications, and online courses. Informal learning includes reading industry publications, attending conferences, and seeking feedback from mentors and colleagues. Much of the most valuable growth happens on the job, by taking on new responsibilities and reflecting on what worked and what did not.\n\nSelf-awareness is the starting point. A clear understanding of your strengths, weaknesses, and values helps you choose goals that genuinely motivate you. Setting specific, achievable objectives and reviewing progress regularly turns vague ambition into real change.\n\nSoft skills are increasingly valued alongside technical ability. Communication, teamwork, time management, and the capacity to handle setbacks distinguish outstanding professionals. Networking, done sincerely, opens doors and provides support.\n\nFinally, balance matters. Sustainable careers are built on good health, relationships, and rest as well as achievement. Professional development is a marathon, not a sprint, and it is most effective when it aligns with a life you actually want to live.",
+    "contentZh": "职业发展是持续提升成功事业所需技能、知识和品质的过程。学习不会在毕业时结束；在快速变化的就业市场，持续学习的人才能适应并进步。\n\n发展有多种形式。正式途径包括继续攻读学位、职业认证和在线课程。非正式学习包括阅读行业出版物、参加会议，以及向导师和同事寻求反馈。最有价值的成长很多发生在工作中，通过承担新责任并反思哪些做法有效、哪些无效。\n\n自我认知是起点。清楚了解自己的优势、劣势和价值观，能帮助你选择真正激励自己的目标。设定具体、可实现的目标并定期回顾进展，能把模糊的抱负变成真正的改变。\n\n软技能越来越与技术能力同等受重视。沟通、团队合作、时间管理以及应对挫折的能力，让杰出的专业人士脱颖而出。真诚地建立人脉能打开机会之门并提供支持。\n\n最后，平衡很重要。可持续的职业生涯建立在健康、人际关系和休息之上，而不只是成就。职业发展是马拉松而非短跑，当它与你想过的生活相一致时最为有效。",
+    "wordCount": 200
   },
   {
     "id": "uni-extra-030",
     "title": "Cultural Studies",
     "titleZh": "文化研究",
-    "contentEn": "Examine cultural theory and global perspectives.",
-    "contentZh": "考察文化理论和全球视角。",
-    "wordCount": 295
+    "contentEn": "Cultural studies examines how culture shapes, and is shaped by, power and society. It goes beyond the study of great art and literature to ask how everyday practices, media, and identities produce meaning.\n\nA central idea is that culture is not simply a set of shared values handed down from above. It is contested. Different groups struggle over what is normal, valuable, and true. Cultural studies pays particular attention to popular culture, such as film, music, fashion, and social media, because these are where many of these struggles take place.\n\nThe field also examines identity. Race, gender, class, nationality, and sexuality are not fixed facts but are constructed through language, representation, and social institutions. How a group is portrayed in the media, for example, can influence how its members are treated and how they see themselves.\n\nTheories from Marxism, feminism, postcolonialism, and semiotics inform this work. Methods range from textual analysis to ethnography, in which researchers observe and interview people in their own settings.\n\nCultural studies is often political, because it asks who benefits from a given arrangement of meaning. Its value lies in making the familiar strange: helping us notice the assumptions we usually take for granted and question how they came to be.",
+    "contentZh": "文化研究考察文化如何塑造权力与社会、又如何被它们塑造。它超越了伟大艺术与文学的研究，追问日常实践、媒体和身份如何产生意义。\n\n一个核心观点是：文化不只是自上而下传承的共同价值。它是被争夺的。不同群体争夺何为正常、有价值、真实。文化研究特别关注流行文化，如电影、音乐、时尚和社交媒体，因为许多争夺正是在那里发生。\n\n该领域还研究身份。种族、性别、阶级、民族和性取向并非固定事实，而是通过语言、表征和社会制度建构的。例如，一个群体在媒体中如何被呈现，会影响其成员受到的对待以及他们如何看待自己。\n\n马克思主义、女性主义、后殖民主义和符号学的理论为这项工作提供基础。方法从文本分析到民族志（研究者在对象自身环境中观察和访谈）不一而足。\n\n文化研究常常是政治性的，因为它追问既定的意义安排让谁受益。它的价值在于把熟悉变得陌生：帮助我们注意那些习以为常的假设，并质疑它们如何形成。",
+    "wordCount": 205
   },
   {
     "id": "uni-extra-031",
     "title": "Critical Thinking",
     "titleZh": "批判性思维",
-    "contentEn": "Develop analytical and logical reasoning skills.",
-    "contentZh": "培养分析和逻辑推理能力。",
-    "wordCount": 300
+    "contentEn": "Critical thinking is the disciplined habit of evaluating ideas rather than merely accepting them. It is central to university study and to responsible citizenship. A critical thinker asks not only \"What is being claimed?\" but also \"How do we know, and should we believe it?\"\n\nThe first step is to identify the claim and the reasoning behind it. Is the argument based on evidence, authority, emotion, or tradition? Each can be relevant, but they are not equally strong. Evidence drawn from careful research carries more weight than an appeal to popularity, which can be wrong.\n\nNext, examine the quality of the evidence. Is the source reliable? Was the sample large and representative? Could the study show correlation rather than cause? A critical reader also looks for missing information and alternative explanations.\n\nIt is equally important to recognise bias in ourselves. We tend to accept ideas that support our existing beliefs and to reject those that challenge them. Seeking out opposing views and asking what evidence would change our mind are powerful remedies.\n\nCritical thinking is not cynicism. It does not mean doubting everything; it means proportioning belief to evidence and remaining willing to revise our views. In an age of abundant information, this skill has become essential.",
+    "contentZh": "批判性思维是评估观点而非仅仅接受的严谨习惯。它对大学学习和负责任的公民意识都至关重要。批判性思考者不仅问“在主张什么？”，还问“我们如何知道？应否相信？”\n\n第一步是找出主张及其背后的推理。论证基于证据、权威、情感还是传统？这些都可能相关，但强度并不相同。来自严谨研究的证据比诉诸从众更有分量，而后者可能出错。\n\n接着，审视证据的质量。来源可靠吗？样本是否足够大且具有代表性？研究显示的是相关还是因果？批判性读者还会寻找缺失的信息和其他解释。\n\n同样重要的是认识自身的偏见。我们倾向接受支持已有信念的观点，拒绝挑战它们的观点。主动寻找相反意见、追问什么证据会改变自己的想法，是有力的对策。\n\n批判性思维不是愤世嫉俗。它不意味着怀疑一切，而是让相信的程度与证据相称，并始终愿意修正观点。在信息丰富的时代，这一技能已变得必不可少。",
+    "wordCount": 207
   },
   {
     "id": "uni-extra-032",
     "title": "Research Methods",
     "titleZh": "研究方法",
-    "contentEn": "Learn quantitative and qualitative research approaches.",
-    "contentZh": "学习定量和定性研究方法。",
-    "wordCount": 305
+    "contentEn": "Research methods are the tools and procedures that researchers use to gather and interpret information. Choosing the right method is crucial, because a poorly designed study can produce misleading results no matter how interesting the question.\n\nResearch generally falls into two broad approaches. Quantitative research measures variables and uses statistics to test hypotheses. Techniques include experiments, surveys with closed questions, and analysis of large datasets. Its strength is precision and the ability to generalise, but it can miss the richness of human experience.\n\nQualitative research explores meanings, experiences, and processes. It uses interviews, focus groups, observation, and the analysis of documents. It asks \"how\" and \"why\" rather than \"how many\", and it values depth over breadth. Its findings are not usually generalised to whole populations but offer insight into particular cases.\n\nMany studies use mixed methods, combining both approaches. Regardless of method, good research requires a clear question, an appropriate design, ethical treatment of participants, and careful analysis. Researchers must also acknowledge limitations. No single study settles a question; knowledge grows as findings are replicated, challenged, and refined over time.",
+    "contentZh": "研究方法是研究者用来收集和解释信息的工具与程序。选择正确的方法至关重要，因为无论问题多么有趣，设计不当的研究都可能产生误导性结果。\n\n研究通常分为两大路径。定量研究测量变量，并用统计检验假设，方法包括实验、封闭式问卷调查和大数据集分析。其优势是精确和可推广，但可能忽略人类经验的丰富性。\n\n定性研究探究意义、经验和过程，使用访谈、焦点小组、观察和文献分析。它追问“如何”和“为什么”，而非“多少”，重深度而非广度。其结果通常不推广到全体，而是提供对特定个案的洞见。\n\n许多研究采用混合方法，兼用两者。无论采用何种方法，好的研究都需要清晰的问题、恰当的设计、对参与者的伦理对待以及细致的分析。研究者还必须承认局限。没有单一研究能终结一个问题；知识随着发现被重复、挑战和修正而增长。",
+    "wordCount": 180
   },
   {
     "id": "uni-extra-033",
     "title": "Creative Writing",
     "titleZh": "创意写作",
-    "contentEn": "Explore fiction, poetry, and creative non-fiction.",
-    "contentZh": "探索小说、诗歌和创意非小说。",
-    "wordCount": 310
+    "contentEn": "Creative writing is the art of using language to shape experience, emotion, and imagination. It includes fiction, poetry, and creative non-fiction, and it values the writer's voice as much as correctness.\n\nFiction begins with character, conflict, and setting. A memorable story usually has a character who wants something, faces obstacles, and changes as a result. \"Show, don't tell\" is a common rule: instead of stating that a character is nervous, describe her tapping fingers and glancing at the door. Concrete detail allows readers to feel the scene for themselves.\n\nPoetry works differently. It compresses language, using rhythm, imagery, and sound to create meaning and emotion. Every word matters, and a line break can change how a phrase is heard. Free verse abandons regular rhyme but still depends on careful rhythm.\n\nCreative non-fiction applies literary techniques to true events. Memoir and personal essay use scenes, dialogue, and reflection to explore real experience honestly.\n\nWhatever the form, revision is where writing becomes good. First drafts are for discovering what you want to say; later drafts are for saying it well. Reading widely, writing regularly, and accepting feedback are the surest ways to improve.",
+    "contentZh": "创意写作是用语言塑造经验、情感和想象力的艺术。它包括小说、诗歌和创造性非虚构，既看重作家的声音，也看重正确性。\n\n小说始于人物、冲突和场景。令人难忘的故事通常有一个想要某物、面临障碍并因此改变的人物。“展示而非告知”是常见的准则：与其说人物紧张，不如描写她敲着手指、瞥向门口。具体的细节让读者自己感受到场景。\n\n诗歌的运作方式不同。它压缩语言，用节奏、意象和声音创造意义与情感。每个字都重要，一次换行就能改变一句话的听感。自由诗放弃规则押韵，但仍依赖精心的节奏。\n\n创造性非虚构把文学技巧用于真实事件。回忆录和个人随笔用场景、对话和反思诚实地探究真实经验。\n\n无论何种形式，修改都是让写作变好的关键。初稿用于发现你想说什么，后续稿用于把它说好。广泛阅读、坚持写作并接受反馈，是提高的最可靠途径。",
+    "wordCount": 191
   },
   {
     "id": "uni-extra-034",
     "title": "Business Communication",
     "titleZh": "商务沟通",
-    "contentEn": "Master professional writing, presentations, and negotiations.",
-    "contentZh": "掌握专业写作、演示和谈判。",
-    "wordCount": 315
+    "contentEn": "Business communication is the exchange of information within and between organisations. Clear, respectful communication saves time, prevents conflict, and builds trust.\n\nWritten communication includes emails, reports, proposals, and messages. Effective business writing is concise and well organised. It states its purpose early, uses headings and bullet points where helpful, and avoids unnecessary jargon. Tone should suit the audience: friendly with colleagues, more formal with clients or senior managers. Proofreading is essential, because errors damage credibility.\n\nSpoken communication includes meetings, presentations, and negotiations. Good meetings have a clear agenda, start and end on time, and produce written action points. Presentations should be structured around a few key messages, supported by simple visuals. In negotiations, listening actively and asking questions often achieves more than talking.\n\nCross-cultural communication requires extra care. Directness, humour, and use of silence vary between cultures. Assuming that everyone shares your style can cause misunderstanding.\n\nFinally, feedback is a form of communication in itself. Giving it constructively, and receiving it without becoming defensive, helps teams improve. Communication is a skill, not a talent, and it improves with practice and reflection.",
+    "contentZh": "商务沟通是组织内部及组织之间信息的交换。清晰、尊重的沟通能节省时间、防止冲突并建立信任。\n\n书面沟通包括电子邮件、报告、提案和消息。有效的商务写作简洁且条理清晰：尽早说明目的，必要时使用标题和要点，避免不必要的行话。语气应适合受众：对同事友好，对客户或高管更正式。校对必不可少，因为错误会损害可信度。\n\n口头沟通包括会议、演示和谈判。好的会议有清晰的议程，按时开始和结束，并形成书面的行动要点。演示应围绕几个关键信息构建，配以简洁的视觉材料。谈判中，积极倾听和提问往往比不停说话更有效。\n\n跨文化沟通需要格外用心。直接程度、幽默和对沉默的运用因文化而异。以为人人都和自己风格相同，会造成误解。\n\n最后，反馈本身就是一种沟通。建设性地给出反馈，并在收到反馈时不过于防御，能帮助团队进步。沟通是技能而非天赋，通过练习和反思不断提高。",
+    "wordCount": 181
   },
   {
     "id": "uni-extra-035",
     "title": "Interdisciplinary Studies",
     "titleZh": "跨学科研究",
-    "contentEn": "Connect knowledge across multiple academic disciplines.",
-    "contentZh": "连接多个学科的知识。",
-    "wordCount": 320
+    "contentEn": "Interdisciplinary studies draw on knowledge and methods from more than one academic discipline to address a problem. Many of the most pressing issues of our time, such as climate change, artificial intelligence, and public health, cannot be understood through a single lens.\n\nA single discipline offers depth but also limits. Economics can model incentives, but it may overlook culture and psychology. Biology can explain a disease, but not why people refuse a vaccine. Interdisciplinary work combines perspectives, allowing a fuller picture to emerge.\n\nDoing it well is demanding. Each discipline has its own vocabulary, standards of evidence, and assumptions, and the researcher must learn to move between them without doing any of them superficially. Genuine integration is more than placing chapters side by side; it means building a shared framework and asking questions that no single field could answer alone.\n\nInterdisciplinary study also develops transferable skills: flexibility, communication across differences, and the ability to synthesise. Universities increasingly offer joint programmes and research centres for this reason.\n\nThe approach carries risks. Work can become shallow if it borrows methods without understanding them. But when done rigorously, interdisciplinary thinking is among the most powerful tools we have for tackling complex, real-world problems.",
+    "contentZh": "跨学科研究借助不止一个学科的知识和方法来应对问题。我们时代许多最紧迫的议题，如气候变化、人工智能和公共卫生，都无法用单一视角来理解。\n\n单一学科提供深度，但也有局限。经济学可以为激励建模，却可能忽视文化与心理；生物学能解释一种疾病，却不能解释人们为何拒绝疫苗。跨学科工作综合多种视角，让更完整的图景得以呈现。\n\n做好它要求很高。每个学科都有自己的词汇、证据标准和假设，研究者必须学会在它们之间转换，而又不流于肤浅。真正的整合不只是把章节并排放置，而是建立共同的框架，提出任何单一领域都无法独自回答的问题。\n\n跨学科学习也培养可迁移的技能：灵活性、跨越差异的沟通能力以及综合能力。正因如此，大学越来越多地开设联合项目和研究机构。\n\n这种方法也有风险。如果借用方法却不理解它们，工作会变得肤浅。但当严谨进行时，跨学科思维是我们解决复杂现实问题最有力的工具之一。",
+    "wordCount": 200
   },
   {
     "id": "uni-extra-036",
     "title": "Capstone Project",
     "titleZh": "毕业项目",
-    "contentEn": "Apply learned skills in a comprehensive project.",
-    "contentZh": "在综合项目中应用所学技能。",
-    "wordCount": 325
+    "contentEn": "A capstone project is the culminating piece of work that draws together the skills and knowledge a student has gained throughout a programme. It is usually completed in the final year, often in teams, and it addresses a substantial, real-world problem.\n\nBecause a capstone is open-ended, project management matters as much as subject knowledge. A good team begins by defining the problem and the scope, then divides the work into stages with deadlines. Regular meetings, clear roles, and shared records keep the project on track. It is wise to identify risks early: What could go wrong? What if data is unavailable? What happens if a member falls ill?\n\nA strong capstone is grounded in research and evidence. The team reviews existing work, chooses appropriate methods, and tests its ideas. The final deliverable may be a report, a prototype, a campaign, or a software system, but it must be accompanied by clear reasoning and evidence.\n\nPresentation is part of the assessment. The team explains its process, findings, and limitations honestly, and answers questions from an audience.\n\nBeyond the grade, a capstone builds confidence and a portfolio. It demonstrates that the student can manage a complex task from start to finish, which is exactly what employers and graduate schools look for.",
+    "contentZh": "毕业项目是汇总学生在整个课程中所获技能与知识的收官之作。它通常在最后一年完成，常常以团队形式进行，并应对一个实质性的现实问题。\n\n由于毕业项目是开放式的，项目管理与学科知识同样重要。好的团队先界定问题与范围，再把工作分为有截止日期的阶段。定期会议、清晰分工和共享记录让项目保持在正轨上。尽早在识别风险是明智的：可能出什么问题？如果数据无法获得怎么办？如果成员生病怎么办？\n\n有力的毕业项目以研究和证据为基础。团队回顾已有工作、选择合适的方法并检验自己的想法。最终成果可能是报告、原型、活动或软件系统，但必须配以清晰的推理和证据。\n\n展示是评估的一部分。团队诚实地解释过程、发现和局限，并回答观众的提问。\n\n除了分数，毕业项目还能建立自信和作品集。它证明学生能够从头到尾管理复杂任务，而这正是雇主和研究生院所看重的。",
+    "wordCount": 209
   },
   {
     "id": "uni-extra-037",
     "title": "Seminar Discussions",
     "titleZh": "研讨会讨论",
-    "contentEn": "Participate in academic seminars and present research.",
-    "contentZh": "参加学术研讨会并展示研究成果。",
-    "wordCount": 330
+    "contentEn": "A seminar is a small class built around discussion rather than lecture. Its purpose is to develop understanding through active exchange. In a seminar, students are expected to prepare, contribute, and listen, and the tutor guides rather than simply delivers information.\n\nPreparation is essential. Reading the assigned texts beforehand allows you to follow the discussion and to offer informed opinions. It helps to note a few key points, a question you still have, and a passage you found difficult or interesting.\n\nContributing can be intimidating, but you do not need to be the most confident speaker to add value. Asking a thoughtful question, connecting an idea to earlier reading, or politely disagreeing with evidence are all valuable moves. Building on what a classmate said, rather than waiting to deliver your own monologue, creates genuine conversation.\n\nListening is half of participation. Take notes, respond to others, and avoid dominating. If you disagree, do so respectfully and specifically.\n\nSeminars also develop skills that exams cannot measure: critical thinking, articulating an argument aloud, and handling disagreement. Preparing a little before each session makes participation far easier and more rewarding.",
+    "contentZh": "研讨会是以讨论而非讲授为基础的小班课。其目的是通过积极交流来加深理解。在研讨会上，学生被期望做好准备、参与并倾听，导师起引导作用，而不只是传递信息。\n\n准备必不可少。事先阅读指定文本能让你跟上讨论，并提出有根据的看法。记下几个要点、一个你仍有的疑问，以及一段你觉得困难或有趣的文字，会很有帮助。\n\n发言可能让人紧张，但你不需要是最自信的发言者才能有所贡献。提出一个深思熟虑的问题、把想法与先前的阅读联系起来，或基于证据礼貌地表示异议，都是有价值的做法。接续同学的观点，而不是等着发表自己的独白，能创造真正的对话。\n\n倾听是参与的一半。做笔记、回应他人、避免垄断发言。如果不同意，要有礼貌且具体。\n\n研讨会还培养考试无法衡量的技能：批判性思维、口头表达论点以及处理分歧。每次课前稍作准备，会让参与变得容易得多，也更有收获。",
+    "wordCount": 186
   },
   {
     "id": "uni-extra-038",
     "title": "Thesis Writing",
     "titleZh": "论文写作",
-    "contentEn": "Structure and write an academic thesis.",
-    "contentZh": "构建和撰写学术论文。",
-    "wordCount": 335
+    "contentEn": "A thesis is a long piece of original research written for a degree. Unlike an essay, it is the product of sustained investigation and must make a clear contribution to a field of knowledge.\n\nWriting a thesis is a project stretching over many months, so planning is vital. Most students begin by narrowing a broad interest into a focused research question, then writing a literature review that situates the work within existing scholarship. A clear methodology follows, explaining how data will be collected and analysed. Ethical approval may be required before research begins.\n\nThe writing itself is rarely linear. You draft chapters, revise them, discover new sources, and often redefine the question as you learn more. Keeping detailed notes and a reference manager saves enormous time later. Regular meetings with a supervisor provide direction and help you avoid dead ends.\n\nA thesis must be honest. It reports what was found, even when results are disappointing or inconclusive, and it acknowledges limitations. Plagiarism, including the uncredited use of others' ideas, is a serious offence.\n\nCompleting a thesis is demanding, but it proves that you can design, conduct, and communicate a substantial piece of research, a skill that transfers to many careers.",
+    "contentZh": "论文是为取得学位而撰写的长篇原创研究。与普通文章不同，它是持续调查的产物，必须对某一知识领域作出明确贡献。\n\n撰写论文是一个历时数月的大项目，因此规划至关重要。多数学生先把宽泛的兴趣收窄为聚焦的研究问题，再撰写文献综述，把工作置于已有学术之中。随后是清晰的方法论，说明如何收集和分析数据。研究开始前可能需要伦理批准。\n\n写作本身很少是线性的。你起草章节、修改它们、发现新资料，并常常在了解更多后重新界定问题。保存详细笔记并使用文献管理工具，日后能节省大量时间。定期与导师会面能提供方向，帮助你避免死路。\n\n论文必须诚实。它报告发现的结果，即使结果令人失望或不确定，并承认局限。抄袭，包括未经注明使用他人观点，是严重的违规。\n\n完成论文要求很高，但它证明你能够设计、开展并传达一项实质性的研究——这项技能可迁移到许多职业中。",
+    "wordCount": 200
   },
   {
     "id": "uni-extra-039",
     "title": "Professional Development",
     "titleZh": "职业发展",
-    "contentEn": "Prepare for career advancement and leadership.",
-    "contentZh": "为职业发展和领导力做准备。",
-    "wordCount": 340
+    "contentEn": "Professional development is the ongoing process of improving the skills, knowledge, and qualities needed for a successful career. Learning does not end with graduation; in a rapidly changing job market, those who keep learning are the ones who adapt and advance.\n\nDevelopment takes many forms. Formal options include further degrees, professional certifications, and online courses. Informal learning includes reading industry publications, attending conferences, and seeking feedback from mentors and colleagues. Much of the most valuable growth happens on the job, by taking on new responsibilities and reflecting on what worked and what did not.\n\nSelf-awareness is the starting point. A clear understanding of your strengths, weaknesses, and values helps you choose goals that genuinely motivate you. Setting specific, achievable objectives and reviewing progress regularly turns vague ambition into real change.\n\nSoft skills are increasingly valued alongside technical ability. Communication, teamwork, time management, and the capacity to handle setbacks distinguish outstanding professionals. Networking, done sincerely, opens doors and provides support.\n\nFinally, balance matters. Sustainable careers are built on good health, relationships, and rest as well as achievement. Professional development is a marathon, not a sprint, and it is most effective when it aligns with a life you actually want to live.",
+    "contentZh": "职业发展是持续提升成功事业所需技能、知识和品质的过程。学习不会在毕业时结束；在快速变化的就业市场，持续学习的人才能适应并进步。\n\n发展有多种形式。正式途径包括继续攻读学位、职业认证和在线课程。非正式学习包括阅读行业出版物、参加会议，以及向导师和同事寻求反馈。最有价值的成长很多发生在工作中，通过承担新责任并反思哪些做法有效、哪些无效。\n\n自我认知是起点。清楚了解自己的优势、劣势和价值观，能帮助你选择真正激励自己的目标。设定具体、可实现的目标并定期回顾进展，能把模糊的抱负变成真正的改变。\n\n软技能越来越与技术能力同等受重视。沟通、团队合作、时间管理以及应对挫折的能力，让杰出的专业人士脱颖而出。真诚地建立人脉能打开机会之门并提供支持。\n\n最后，平衡很重要。可持续的职业生涯建立在健康、人际关系和休息之上，而不只是成就。职业发展是马拉松而非短跑，当它与你想过的生活相一致时最为有效。",
+    "wordCount": 200
   },
   {
     "id": "uni-extra-040",
     "title": "Cultural Studies",
     "titleZh": "文化研究",
-    "contentEn": "Examine cultural theory and global perspectives.",
-    "contentZh": "考察文化理论和全球视角。",
-    "wordCount": 345
+    "contentEn": "Cultural studies examines how culture shapes, and is shaped by, power and society. It goes beyond the study of great art and literature to ask how everyday practices, media, and identities produce meaning.\n\nA central idea is that culture is not simply a set of shared values handed down from above. It is contested. Different groups struggle over what is normal, valuable, and true. Cultural studies pays particular attention to popular culture, such as film, music, fashion, and social media, because these are where many of these struggles take place.\n\nThe field also examines identity. Race, gender, class, nationality, and sexuality are not fixed facts but are constructed through language, representation, and social institutions. How a group is portrayed in the media, for example, can influence how its members are treated and how they see themselves.\n\nTheories from Marxism, feminism, postcolonialism, and semiotics inform this work. Methods range from textual analysis to ethnography, in which researchers observe and interview people in their own settings.\n\nCultural studies is often political, because it asks who benefits from a given arrangement of meaning. Its value lies in making the familiar strange: helping us notice the assumptions we usually take for granted and question how they came to be.",
+    "contentZh": "文化研究考察文化如何塑造权力与社会、又如何被它们塑造。它超越了伟大艺术与文学的研究，追问日常实践、媒体和身份如何产生意义。\n\n一个核心观点是：文化不只是自上而下传承的共同价值。它是被争夺的。不同群体争夺何为正常、有价值、真实。文化研究特别关注流行文化，如电影、音乐、时尚和社交媒体，因为许多争夺正是在那里发生。\n\n该领域还研究身份。种族、性别、阶级、民族和性取向并非固定事实，而是通过语言、表征和社会制度建构的。例如，一个群体在媒体中如何被呈现，会影响其成员受到的对待以及他们如何看待自己。\n\n马克思主义、女性主义、后殖民主义和符号学的理论为这项工作提供基础。方法从文本分析到民族志（研究者在对象自身环境中观察和访谈）不一而足。\n\n文化研究常常是政治性的，因为它追问既定的意义安排让谁受益。它的价值在于把熟悉变得陌生：帮助我们注意那些习以为常的假设，并质疑它们如何形成。",
+    "wordCount": 205
   },
   {
     "id": "uni-extra-041",
     "title": "Critical Thinking",
     "titleZh": "批判性思维",
-    "contentEn": "Develop analytical and logical reasoning skills.",
-    "contentZh": "培养分析和逻辑推理能力。",
-    "wordCount": 350
+    "contentEn": "Critical thinking is the disciplined habit of evaluating ideas rather than merely accepting them. It is central to university study and to responsible citizenship. A critical thinker asks not only \"What is being claimed?\" but also \"How do we know, and should we believe it?\"\n\nThe first step is to identify the claim and the reasoning behind it. Is the argument based on evidence, authority, emotion, or tradition? Each can be relevant, but they are not equally strong. Evidence drawn from careful research carries more weight than an appeal to popularity, which can be wrong.\n\nNext, examine the quality of the evidence. Is the source reliable? Was the sample large and representative? Could the study show correlation rather than cause? A critical reader also looks for missing information and alternative explanations.\n\nIt is equally important to recognise bias in ourselves. We tend to accept ideas that support our existing beliefs and to reject those that challenge them. Seeking out opposing views and asking what evidence would change our mind are powerful remedies.\n\nCritical thinking is not cynicism. It does not mean doubting everything; it means proportioning belief to evidence and remaining willing to revise our views. In an age of abundant information, this skill has become essential.",
+    "contentZh": "批判性思维是评估观点而非仅仅接受的严谨习惯。它对大学学习和负责任的公民意识都至关重要。批判性思考者不仅问“在主张什么？”，还问“我们如何知道？应否相信？”\n\n第一步是找出主张及其背后的推理。论证基于证据、权威、情感还是传统？这些都可能相关，但强度并不相同。来自严谨研究的证据比诉诸从众更有分量，而后者可能出错。\n\n接着，审视证据的质量。来源可靠吗？样本是否足够大且具有代表性？研究显示的是相关还是因果？批判性读者还会寻找缺失的信息和其他解释。\n\n同样重要的是认识自身的偏见。我们倾向接受支持已有信念的观点，拒绝挑战它们的观点。主动寻找相反意见、追问什么证据会改变自己的想法，是有力的对策。\n\n批判性思维不是愤世嫉俗。它不意味着怀疑一切，而是让相信的程度与证据相称，并始终愿意修正观点。在信息丰富的时代，这一技能已变得必不可少。",
+    "wordCount": 207
   },
   {
     "id": "uni-extra-042",
     "title": "Research Methods",
     "titleZh": "研究方法",
-    "contentEn": "Learn quantitative and qualitative research approaches.",
-    "contentZh": "学习定量和定性研究方法。",
-    "wordCount": 355
+    "contentEn": "Research methods are the tools and procedures that researchers use to gather and interpret information. Choosing the right method is crucial, because a poorly designed study can produce misleading results no matter how interesting the question.\n\nResearch generally falls into two broad approaches. Quantitative research measures variables and uses statistics to test hypotheses. Techniques include experiments, surveys with closed questions, and analysis of large datasets. Its strength is precision and the ability to generalise, but it can miss the richness of human experience.\n\nQualitative research explores meanings, experiences, and processes. It uses interviews, focus groups, observation, and the analysis of documents. It asks \"how\" and \"why\" rather than \"how many\", and it values depth over breadth. Its findings are not usually generalised to whole populations but offer insight into particular cases.\n\nMany studies use mixed methods, combining both approaches. Regardless of method, good research requires a clear question, an appropriate design, ethical treatment of participants, and careful analysis. Researchers must also acknowledge limitations. No single study settles a question; knowledge grows as findings are replicated, challenged, and refined over time.",
+    "contentZh": "研究方法是研究者用来收集和解释信息的工具与程序。选择正确的方法至关重要，因为无论问题多么有趣，设计不当的研究都可能产生误导性结果。\n\n研究通常分为两大路径。定量研究测量变量，并用统计检验假设，方法包括实验、封闭式问卷调查和大数据集分析。其优势是精确和可推广，但可能忽略人类经验的丰富性。\n\n定性研究探究意义、经验和过程，使用访谈、焦点小组、观察和文献分析。它追问“如何”和“为什么”，而非“多少”，重深度而非广度。其结果通常不推广到全体，而是提供对特定个案的洞见。\n\n许多研究采用混合方法，兼用两者。无论采用何种方法，好的研究都需要清晰的问题、恰当的设计、对参与者的伦理对待以及细致的分析。研究者还必须承认局限。没有单一研究能终结一个问题；知识随着发现被重复、挑战和修正而增长。",
+    "wordCount": 180
   },
   {
     "id": "uni-extra-043",
     "title": "Creative Writing",
     "titleZh": "创意写作",
-    "contentEn": "Explore fiction, poetry, and creative non-fiction.",
-    "contentZh": "探索小说、诗歌和创意非小说。",
-    "wordCount": 360
+    "contentEn": "Creative writing is the art of using language to shape experience, emotion, and imagination. It includes fiction, poetry, and creative non-fiction, and it values the writer's voice as much as correctness.\n\nFiction begins with character, conflict, and setting. A memorable story usually has a character who wants something, faces obstacles, and changes as a result. \"Show, don't tell\" is a common rule: instead of stating that a character is nervous, describe her tapping fingers and glancing at the door. Concrete detail allows readers to feel the scene for themselves.\n\nPoetry works differently. It compresses language, using rhythm, imagery, and sound to create meaning and emotion. Every word matters, and a line break can change how a phrase is heard. Free verse abandons regular rhyme but still depends on careful rhythm.\n\nCreative non-fiction applies literary techniques to true events. Memoir and personal essay use scenes, dialogue, and reflection to explore real experience honestly.\n\nWhatever the form, revision is where writing becomes good. First drafts are for discovering what you want to say; later drafts are for saying it well. Reading widely, writing regularly, and accepting feedback are the surest ways to improve.",
+    "contentZh": "创意写作是用语言塑造经验、情感和想象力的艺术。它包括小说、诗歌和创造性非虚构，既看重作家的声音，也看重正确性。\n\n小说始于人物、冲突和场景。令人难忘的故事通常有一个想要某物、面临障碍并因此改变的人物。“展示而非告知”是常见的准则：与其说人物紧张，不如描写她敲着手指、瞥向门口。具体的细节让读者自己感受到场景。\n\n诗歌的运作方式不同。它压缩语言，用节奏、意象和声音创造意义与情感。每个字都重要，一次换行就能改变一句话的听感。自由诗放弃规则押韵，但仍依赖精心的节奏。\n\n创造性非虚构把文学技巧用于真实事件。回忆录和个人随笔用场景、对话和反思诚实地探究真实经验。\n\n无论何种形式，修改都是让写作变好的关键。初稿用于发现你想说什么，后续稿用于把它说好。广泛阅读、坚持写作并接受反馈，是提高的最可靠途径。",
+    "wordCount": 191
   },
   {
     "id": "uni-extra-044",
     "title": "Business Communication",
     "titleZh": "商务沟通",
-    "contentEn": "Master professional writing, presentations, and negotiations.",
-    "contentZh": "掌握专业写作、演示和谈判。",
-    "wordCount": 365
+    "contentEn": "Business communication is the exchange of information within and between organisations. Clear, respectful communication saves time, prevents conflict, and builds trust.\n\nWritten communication includes emails, reports, proposals, and messages. Effective business writing is concise and well organised. It states its purpose early, uses headings and bullet points where helpful, and avoids unnecessary jargon. Tone should suit the audience: friendly with colleagues, more formal with clients or senior managers. Proofreading is essential, because errors damage credibility.\n\nSpoken communication includes meetings, presentations, and negotiations. Good meetings have a clear agenda, start and end on time, and produce written action points. Presentations should be structured around a few key messages, supported by simple visuals. In negotiations, listening actively and asking questions often achieves more than talking.\n\nCross-cultural communication requires extra care. Directness, humour, and use of silence vary between cultures. Assuming that everyone shares your style can cause misunderstanding.\n\nFinally, feedback is a form of communication in itself. Giving it constructively, and receiving it without becoming defensive, helps teams improve. Communication is a skill, not a talent, and it improves with practice and reflection.",
+    "contentZh": "商务沟通是组织内部及组织之间信息的交换。清晰、尊重的沟通能节省时间、防止冲突并建立信任。\n\n书面沟通包括电子邮件、报告、提案和消息。有效的商务写作简洁且条理清晰：尽早说明目的，必要时使用标题和要点，避免不必要的行话。语气应适合受众：对同事友好，对客户或高管更正式。校对必不可少，因为错误会损害可信度。\n\n口头沟通包括会议、演示和谈判。好的会议有清晰的议程，按时开始和结束，并形成书面的行动要点。演示应围绕几个关键信息构建，配以简洁的视觉材料。谈判中，积极倾听和提问往往比不停说话更有效。\n\n跨文化沟通需要格外用心。直接程度、幽默和对沉默的运用因文化而异。以为人人都和自己风格相同，会造成误解。\n\n最后，反馈本身就是一种沟通。建设性地给出反馈，并在收到反馈时不过于防御，能帮助团队进步。沟通是技能而非天赋，通过练习和反思不断提高。",
+    "wordCount": 181
   },
   {
     "id": "uni-extra-045",
     "title": "Interdisciplinary Studies",
     "titleZh": "跨学科研究",
-    "contentEn": "Connect knowledge across multiple academic disciplines.",
-    "contentZh": "连接多个学科的知识。",
-    "wordCount": 370
+    "contentEn": "Interdisciplinary studies draw on knowledge and methods from more than one academic discipline to address a problem. Many of the most pressing issues of our time, such as climate change, artificial intelligence, and public health, cannot be understood through a single lens.\n\nA single discipline offers depth but also limits. Economics can model incentives, but it may overlook culture and psychology. Biology can explain a disease, but not why people refuse a vaccine. Interdisciplinary work combines perspectives, allowing a fuller picture to emerge.\n\nDoing it well is demanding. Each discipline has its own vocabulary, standards of evidence, and assumptions, and the researcher must learn to move between them without doing any of them superficially. Genuine integration is more than placing chapters side by side; it means building a shared framework and asking questions that no single field could answer alone.\n\nInterdisciplinary study also develops transferable skills: flexibility, communication across differences, and the ability to synthesise. Universities increasingly offer joint programmes and research centres for this reason.\n\nThe approach carries risks. Work can become shallow if it borrows methods without understanding them. But when done rigorously, interdisciplinary thinking is among the most powerful tools we have for tackling complex, real-world problems.",
+    "contentZh": "跨学科研究借助不止一个学科的知识和方法来应对问题。我们时代许多最紧迫的议题，如气候变化、人工智能和公共卫生，都无法用单一视角来理解。\n\n单一学科提供深度，但也有局限。经济学可以为激励建模，却可能忽视文化与心理；生物学能解释一种疾病，却不能解释人们为何拒绝疫苗。跨学科工作综合多种视角，让更完整的图景得以呈现。\n\n做好它要求很高。每个学科都有自己的词汇、证据标准和假设，研究者必须学会在它们之间转换，而又不流于肤浅。真正的整合不只是把章节并排放置，而是建立共同的框架，提出任何单一领域都无法独自回答的问题。\n\n跨学科学习也培养可迁移的技能：灵活性、跨越差异的沟通能力以及综合能力。正因如此，大学越来越多地开设联合项目和研究机构。\n\n这种方法也有风险。如果借用方法却不理解它们，工作会变得肤浅。但当严谨进行时，跨学科思维是我们解决复杂现实问题最有力的工具之一。",
+    "wordCount": 200
   },
   {
     "id": "uni-extra-046",
     "title": "Capstone Project",
     "titleZh": "毕业项目",
-    "contentEn": "Apply learned skills in a comprehensive project.",
-    "contentZh": "在综合项目中应用所学技能。",
-    "wordCount": 375
+    "contentEn": "A capstone project is the culminating piece of work that draws together the skills and knowledge a student has gained throughout a programme. It is usually completed in the final year, often in teams, and it addresses a substantial, real-world problem.\n\nBecause a capstone is open-ended, project management matters as much as subject knowledge. A good team begins by defining the problem and the scope, then divides the work into stages with deadlines. Regular meetings, clear roles, and shared records keep the project on track. It is wise to identify risks early: What could go wrong? What if data is unavailable? What happens if a member falls ill?\n\nA strong capstone is grounded in research and evidence. The team reviews existing work, chooses appropriate methods, and tests its ideas. The final deliverable may be a report, a prototype, a campaign, or a software system, but it must be accompanied by clear reasoning and evidence.\n\nPresentation is part of the assessment. The team explains its process, findings, and limitations honestly, and answers questions from an audience.\n\nBeyond the grade, a capstone builds confidence and a portfolio. It demonstrates that the student can manage a complex task from start to finish, which is exactly what employers and graduate schools look for.",
+    "contentZh": "毕业项目是汇总学生在整个课程中所获技能与知识的收官之作。它通常在最后一年完成，常常以团队形式进行，并应对一个实质性的现实问题。\n\n由于毕业项目是开放式的，项目管理与学科知识同样重要。好的团队先界定问题与范围，再把工作分为有截止日期的阶段。定期会议、清晰分工和共享记录让项目保持在正轨上。尽早在识别风险是明智的：可能出什么问题？如果数据无法获得怎么办？如果成员生病怎么办？\n\n有力的毕业项目以研究和证据为基础。团队回顾已有工作、选择合适的方法并检验自己的想法。最终成果可能是报告、原型、活动或软件系统，但必须配以清晰的推理和证据。\n\n展示是评估的一部分。团队诚实地解释过程、发现和局限，并回答观众的提问。\n\n除了分数，毕业项目还能建立自信和作品集。它证明学生能够从头到尾管理复杂任务，而这正是雇主和研究生院所看重的。",
+    "wordCount": 209
   },
   {
     "id": "uni-extra-047",
     "title": "Seminar Discussions",
     "titleZh": "研讨会讨论",
-    "contentEn": "Participate in academic seminars and present research.",
-    "contentZh": "参加学术研讨会并展示研究成果。",
-    "wordCount": 380
+    "contentEn": "A seminar is a small class built around discussion rather than lecture. Its purpose is to develop understanding through active exchange. In a seminar, students are expected to prepare, contribute, and listen, and the tutor guides rather than simply delivers information.\n\nPreparation is essential. Reading the assigned texts beforehand allows you to follow the discussion and to offer informed opinions. It helps to note a few key points, a question you still have, and a passage you found difficult or interesting.\n\nContributing can be intimidating, but you do not need to be the most confident speaker to add value. Asking a thoughtful question, connecting an idea to earlier reading, or politely disagreeing with evidence are all valuable moves. Building on what a classmate said, rather than waiting to deliver your own monologue, creates genuine conversation.\n\nListening is half of participation. Take notes, respond to others, and avoid dominating. If you disagree, do so respectfully and specifically.\n\nSeminars also develop skills that exams cannot measure: critical thinking, articulating an argument aloud, and handling disagreement. Preparing a little before each session makes participation far easier and more rewarding.",
+    "contentZh": "研讨会是以讨论而非讲授为基础的小班课。其目的是通过积极交流来加深理解。在研讨会上，学生被期望做好准备、参与并倾听，导师起引导作用，而不只是传递信息。\n\n准备必不可少。事先阅读指定文本能让你跟上讨论，并提出有根据的看法。记下几个要点、一个你仍有的疑问，以及一段你觉得困难或有趣的文字，会很有帮助。\n\n发言可能让人紧张，但你不需要是最自信的发言者才能有所贡献。提出一个深思熟虑的问题、把想法与先前的阅读联系起来，或基于证据礼貌地表示异议，都是有价值的做法。接续同学的观点，而不是等着发表自己的独白，能创造真正的对话。\n\n倾听是参与的一半。做笔记、回应他人、避免垄断发言。如果不同意，要有礼貌且具体。\n\n研讨会还培养考试无法衡量的技能：批判性思维、口头表达论点以及处理分歧。每次课前稍作准备，会让参与变得容易得多，也更有收获。",
+    "wordCount": 186
   },
   {
     "id": "uni-extra-048",
     "title": "Thesis Writing",
     "titleZh": "论文写作",
-    "contentEn": "Structure and write an academic thesis.",
-    "contentZh": "构建和撰写学术论文。",
-    "wordCount": 385
+    "contentEn": "A thesis is a long piece of original research written for a degree. Unlike an essay, it is the product of sustained investigation and must make a clear contribution to a field of knowledge.\n\nWriting a thesis is a project stretching over many months, so planning is vital. Most students begin by narrowing a broad interest into a focused research question, then writing a literature review that situates the work within existing scholarship. A clear methodology follows, explaining how data will be collected and analysed. Ethical approval may be required before research begins.\n\nThe writing itself is rarely linear. You draft chapters, revise them, discover new sources, and often redefine the question as you learn more. Keeping detailed notes and a reference manager saves enormous time later. Regular meetings with a supervisor provide direction and help you avoid dead ends.\n\nA thesis must be honest. It reports what was found, even when results are disappointing or inconclusive, and it acknowledges limitations. Plagiarism, including the uncredited use of others' ideas, is a serious offence.\n\nCompleting a thesis is demanding, but it proves that you can design, conduct, and communicate a substantial piece of research, a skill that transfers to many careers.",
+    "contentZh": "论文是为取得学位而撰写的长篇原创研究。与普通文章不同，它是持续调查的产物，必须对某一知识领域作出明确贡献。\n\n撰写论文是一个历时数月的大项目，因此规划至关重要。多数学生先把宽泛的兴趣收窄为聚焦的研究问题，再撰写文献综述，把工作置于已有学术之中。随后是清晰的方法论，说明如何收集和分析数据。研究开始前可能需要伦理批准。\n\n写作本身很少是线性的。你起草章节、修改它们、发现新资料，并常常在了解更多后重新界定问题。保存详细笔记并使用文献管理工具，日后能节省大量时间。定期与导师会面能提供方向，帮助你避免死路。\n\n论文必须诚实。它报告发现的结果，即使结果令人失望或不确定，并承认局限。抄袭，包括未经注明使用他人观点，是严重的违规。\n\n完成论文要求很高，但它证明你能够设计、开展并传达一项实质性的研究——这项技能可迁移到许多职业中。",
+    "wordCount": 200
   },
   {
     "id": "uni-extra-049",
     "title": "Professional Development",
     "titleZh": "职业发展",
-    "contentEn": "Prepare for career advancement and leadership.",
-    "contentZh": "为职业发展和领导力做准备。",
-    "wordCount": 390
+    "contentEn": "Professional development is the ongoing process of improving the skills, knowledge, and qualities needed for a successful career. Learning does not end with graduation; in a rapidly changing job market, those who keep learning are the ones who adapt and advance.\n\nDevelopment takes many forms. Formal options include further degrees, professional certifications, and online courses. Informal learning includes reading industry publications, attending conferences, and seeking feedback from mentors and colleagues. Much of the most valuable growth happens on the job, by taking on new responsibilities and reflecting on what worked and what did not.\n\nSelf-awareness is the starting point. A clear understanding of your strengths, weaknesses, and values helps you choose goals that genuinely motivate you. Setting specific, achievable objectives and reviewing progress regularly turns vague ambition into real change.\n\nSoft skills are increasingly valued alongside technical ability. Communication, teamwork, time management, and the capacity to handle setbacks distinguish outstanding professionals. Networking, done sincerely, opens doors and provides support.\n\nFinally, balance matters. Sustainable careers are built on good health, relationships, and rest as well as achievement. Professional development is a marathon, not a sprint, and it is most effective when it aligns with a life you actually want to live.",
+    "contentZh": "职业发展是持续提升成功事业所需技能、知识和品质的过程。学习不会在毕业时结束；在快速变化的就业市场，持续学习的人才能适应并进步。\n\n发展有多种形式。正式途径包括继续攻读学位、职业认证和在线课程。非正式学习包括阅读行业出版物、参加会议，以及向导师和同事寻求反馈。最有价值的成长很多发生在工作中，通过承担新责任并反思哪些做法有效、哪些无效。\n\n自我认知是起点。清楚了解自己的优势、劣势和价值观，能帮助你选择真正激励自己的目标。设定具体、可实现的目标并定期回顾进展，能把模糊的抱负变成真正的改变。\n\n软技能越来越与技术能力同等受重视。沟通、团队合作、时间管理以及应对挫折的能力，让杰出的专业人士脱颖而出。真诚地建立人脉能打开机会之门并提供支持。\n\n最后，平衡很重要。可持续的职业生涯建立在健康、人际关系和休息之上，而不只是成就。职业发展是马拉松而非短跑，当它与你想过的生活相一致时最为有效。",
+    "wordCount": 200
   },
   {
     "id": "uni-extra-050",
     "title": "Cultural Studies",
     "titleZh": "文化研究",
-    "contentEn": "Examine cultural theory and global perspectives.",
-    "contentZh": "考察文化理论和全球视角。",
-    "wordCount": 395
+    "contentEn": "Cultural studies examines how culture shapes, and is shaped by, power and society. It goes beyond the study of great art and literature to ask how everyday practices, media, and identities produce meaning.\n\nA central idea is that culture is not simply a set of shared values handed down from above. It is contested. Different groups struggle over what is normal, valuable, and true. Cultural studies pays particular attention to popular culture, such as film, music, fashion, and social media, because these are where many of these struggles take place.\n\nThe field also examines identity. Race, gender, class, nationality, and sexuality are not fixed facts but are constructed through language, representation, and social institutions. How a group is portrayed in the media, for example, can influence how its members are treated and how they see themselves.\n\nTheories from Marxism, feminism, postcolonialism, and semiotics inform this work. Methods range from textual analysis to ethnography, in which researchers observe and interview people in their own settings.\n\nCultural studies is often political, because it asks who benefits from a given arrangement of meaning. Its value lies in making the familiar strange: helping us notice the assumptions we usually take for granted and question how they came to be.",
+    "contentZh": "文化研究考察文化如何塑造权力与社会、又如何被它们塑造。它超越了伟大艺术与文学的研究，追问日常实践、媒体和身份如何产生意义。\n\n一个核心观点是：文化不只是自上而下传承的共同价值。它是被争夺的。不同群体争夺何为正常、有价值、真实。文化研究特别关注流行文化，如电影、音乐、时尚和社交媒体，因为许多争夺正是在那里发生。\n\n该领域还研究身份。种族、性别、阶级、民族和性取向并非固定事实，而是通过语言、表征和社会制度建构的。例如，一个群体在媒体中如何被呈现，会影响其成员受到的对待以及他们如何看待自己。\n\n马克思主义、女性主义、后殖民主义和符号学的理论为这项工作提供基础。方法从文本分析到民族志（研究者在对象自身环境中观察和访谈）不一而足。\n\n文化研究常常是政治性的，因为它追问既定的意义安排让谁受益。它的价值在于把熟悉变得陌生：帮助我们注意那些习以为常的假设，并质疑它们如何形成。",
+    "wordCount": 205
   }
 ];

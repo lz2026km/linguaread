@@ -25,14 +25,15 @@ const SENTENCE_SPLIT_REGEX = /(?<=[.!?。！？])\s+/;
 /**
  * TTS Karaoke Service - Provides word-level highlighting for text-to-speech
  */
-export class TTSGaraokeService {
+export class TTSKaraokeService {
   private synth: SpeechSynthesis | null = null;
   private currentUtterance: SpeechSynthesisUtterance | null = null;
   private sentences: Sentence[] = [];
   private originalText: string = '';
   private speed: number = 1;
   private isInitialized: boolean = false;
-  private stateCallback: PlaybackStateCallback | null = null;
+  private hasStarted: boolean = false;
+  private stateCallbacks: Set<PlaybackStateCallback> = new Set();
   private currentState: PlaybackState = {
     isPlaying: false,
     isPaused: false,
@@ -69,6 +70,7 @@ export class TTSGaraokeService {
     this.originalText = text;
     this.sentences = this.splitIntoSentences(text);
     this.isInitialized = true;
+    this.hasStarted = false;
 
     return true;
   }
@@ -85,7 +87,7 @@ export class TTSGaraokeService {
     for (const part of parts) {
       const trimmed = part.trim();
       const startIndex = text.indexOf(trimmed, currentPosition);
-      
+
       if (startIndex !== -1) {
         sentenceList.push({
           text: trimmed,
@@ -104,17 +106,29 @@ export class TTSGaraokeService {
    */
   setSpeed(newSpeed: number): void {
     this.speed = Math.max(0.5, Math.min(2, newSpeed));
-    
+
     if (this.currentUtterance) {
       this.currentUtterance.rate = this.speed;
     }
   }
 
   /**
-   * Register a callback for state changes
+   * Register a callback for state changes.
+   * Returns an unsubscribe function.
    */
-  onStateChange(callback: PlaybackStateCallback): void {
-    this.stateCallback = callback;
+  onStateChange(callback: PlaybackStateCallback): () => void {
+    this.stateCallbacks.add(callback);
+    callback({ ...this.currentState });
+    return () => {
+      this.stateCallbacks.delete(callback);
+    };
+  }
+
+  /**
+   * Remove a previously registered state callback
+   */
+  offStateChange(callback: PlaybackStateCallback): void {
+    this.stateCallbacks.delete(callback);
   }
 
   /**
@@ -122,10 +136,9 @@ export class TTSGaraokeService {
    */
   private updateState(updates: Partial<PlaybackState>): void {
     this.currentState = { ...this.currentState, ...updates };
-    
-    if (this.stateCallback) {
-      this.stateCallback({ ...this.currentState });
-    }
+
+    const snapshot = { ...this.currentState };
+    this.stateCallbacks.forEach((callback) => callback(snapshot));
   }
 
   /**
@@ -201,6 +214,7 @@ export class TTSGaraokeService {
     if (!sentence) return;
 
     this.synth.cancel();
+    this.synth.resume();
 
     const utterance = new SpeechSynthesisUtterance(sentence.text);
     utterance.rate = this.speed;
@@ -226,16 +240,29 @@ export class TTSGaraokeService {
     if (this.currentState.isPaused) {
       this.synth.resume();
       this.updateState({ isPlaying: true, isPaused: false });
-    } else {
-      this.updateState({
-        isPlaying: true,
-        isPaused: false,
-        currentSentenceIndex: 0,
-        currentWordIndex: -1,
-        progress: 0,
-      });
-      this.speakCurrentSentence();
+      return;
     }
+
+    // If playback was already started (and possibly cancelled by a skip while
+    // paused), continue from the selected sentence instead of restarting.
+    if (this.hasStarted) {
+      this.hasStarted = true;
+      // cancel() may leave the global paused flag set; make sure we are not paused
+      this.synth.resume();
+      this.updateState({ isPlaying: true, isPaused: false });
+      this.speakCurrentSentence();
+      return;
+    }
+
+    this.hasStarted = true;
+    this.updateState({
+      isPlaying: true,
+      isPaused: false,
+      currentSentenceIndex: 0,
+      currentWordIndex: -1,
+      progress: 0,
+    });
+    this.speakCurrentSentence();
   }
 
   /**
@@ -266,6 +293,8 @@ export class TTSGaraokeService {
     if (!this.synth) return;
 
     this.synth.cancel();
+    this.synth.resume();
+    this.hasStarted = false;
     this.updateState({
       isPlaying: false,
       isPaused: false,
@@ -279,17 +308,23 @@ export class TTSGaraokeService {
    * Skip to next sentence
    */
   skipForward(): void {
-    if (this.currentState.currentSentenceIndex < this.sentences.length - 1) {
-      if (this.synth) {
-        this.synth.cancel();
-      }
-      this.updateState({
-        currentSentenceIndex: this.currentState.currentSentenceIndex + 1,
-        currentWordIndex: -1,
-      });
-      if (this.currentState.isPlaying) {
-        this.speakCurrentSentence();
-      }
+    if (this.currentState.currentSentenceIndex >= this.sentences.length - 1) return;
+
+    const wasPlaying = this.currentState.isPlaying;
+    if (this.synth) {
+      this.synth.cancel();
+      this.synth.resume();
+    }
+    // Cancelling clears the browser's paused state; make sure the service
+    // reflects that so a subsequent play() restarts from the new sentence
+    // instead of silently resuming nothing.
+    this.updateState({
+      currentSentenceIndex: this.currentState.currentSentenceIndex + 1,
+      currentWordIndex: -1,
+      isPaused: false,
+    });
+    if (wasPlaying) {
+      this.speakCurrentSentence();
     }
   }
 
@@ -297,17 +332,20 @@ export class TTSGaraokeService {
    * Skip to previous sentence
    */
   skipBackward(): void {
-    if (this.currentState.currentSentenceIndex > 0) {
-      if (this.synth) {
-        this.synth.cancel();
-      }
-      this.updateState({
-        currentSentenceIndex: this.currentState.currentSentenceIndex - 1,
-        currentWordIndex: -1,
-      });
-      if (this.currentState.isPlaying) {
-        this.speakCurrentSentence();
-      }
+    if (this.currentState.currentSentenceIndex <= 0) return;
+
+    const wasPlaying = this.currentState.isPlaying;
+    if (this.synth) {
+      this.synth.cancel();
+      this.synth.resume();
+    }
+    this.updateState({
+      currentSentenceIndex: this.currentState.currentSentenceIndex - 1,
+      currentWordIndex: -1,
+      isPaused: false,
+    });
+    if (wasPlaying) {
+      this.speakCurrentSentence();
     }
   }
 
@@ -331,21 +369,38 @@ export class TTSGaraokeService {
   destroy(): void {
     if (this.synth) {
       this.synth.cancel();
+      this.synth.resume();
     }
     this.currentUtterance = null;
-    this.stateCallback = null;
+    this.stateCallbacks.clear();
     this.isInitialized = false;
+    this.hasStarted = false;
   }
 }
 
 /**
+ * @deprecated Use {@link TTSKaraokeService} instead.
+ */
+export type TTSGaraokeService = TTSKaraokeService;
+
+/**
+ * @deprecated Use the correctly spelled {@link TTSKaraokeService} class.
+ */
+export const TTSGaraokeService = TTSKaraokeService;
+
+/**
  * Create a singleton instance
  */
-let instance: TTSGaraokeService | null = null;
+let instance: TTSKaraokeService | null = null;
 
-export function getTTSGaraokeService(): TTSGaraokeService {
+export function getTTSKaraokeService(): TTSKaraokeService {
   if (!instance) {
-    instance = new TTSGaraokeService();
+    instance = new TTSKaraokeService();
   }
   return instance;
 }
+
+/**
+ * @deprecated Use {@link getTTSKaraokeService} instead.
+ */
+export const getTTSGaraokeService = getTTSKaraokeService;

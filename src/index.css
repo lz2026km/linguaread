@@ -7,10 +7,27 @@
 @layer base {
   :root {
     --radius: 0.5rem;
-    --color-primary: #6366f1;
+    --color-primary: #4f46e5;
     --color-success: #22c55e;
     --color-warning: #f59e0b;
     --color-danger: #ef4444;
+    --sidebar-w: 14rem;
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 243 75% 59%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --primary-foreground: 0 0% 100%;
+    --secondary-foreground: 0 0% 100%;
+    --accent-foreground: 0 0% 100%;
   }
 
   * {

@@ -74,8 +74,8 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
       <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/20">
-              <Clock className="w-4 h-4 text-blue-500" />
+            <div className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
+              <Clock className="w-4 h-4 text-indigo-500" />
             </div>
             <div>
               <p className="text-sm font-medium text-gray-900 dark:text-white">Daily Reminder</p>
@@ -158,8 +158,8 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
       <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-purple-50 dark:bg-purple-900/20">
-              <BarChart3 className="w-4 h-4 text-purple-500" />
+            <div className="p-2 rounded-lg bg-violet-50 dark:bg-violet-900/20">
+              <BarChart3 className="w-4 h-4 text-violet-500" />
             </div>
             <div>
               <p className="text-sm font-medium text-gray-900 dark:text-white">

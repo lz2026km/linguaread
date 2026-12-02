@@ -51,6 +51,7 @@ import HeatmapCalendar from '../components/analytics/HeatmapCalendar';
 import RetentionCurve from '../components/analytics/RetentionCurve';
 import LearningVelocityChart from '../components/analytics/LearningVelocityChart';
 import TimeOfDayChart from '../components/analytics/TimeOfDayChart';
+import Header from '../components/Header';
 
 interface AnalyticsPageProps {
   readingTime: number;
@@ -208,16 +209,16 @@ export default function AnalyticsPage({
       label: 'Reading Time',
       value: formatTime(readingTime),
       icon: Clock,
-      color: 'from-blue-500 to-cyan-500',
-      bgColor: 'bg-blue-50 dark:bg-blue-900/20',
+      color: 'from-indigo-500 to-cyan-500',
+      bgColor: 'bg-indigo-50 dark:bg-indigo-900/20',
       change: '+12%',
     },
     {
       label: 'Articles Read',
       value: articlesRead.toString(),
       icon: BookOpen,
-      color: 'from-purple-500 to-violet-500',
-      bgColor: 'bg-purple-50 dark:bg-purple-900/20',
+      color: 'from-violet-500 to-violet-500',
+      bgColor: 'bg-violet-50 dark:bg-violet-900/20',
       change: '+8%',
     },
     {
@@ -253,8 +254,9 @@ export default function AnalyticsPage({
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
+      <Header showBack title="学习分析" />
+      <div className="max-w-5xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto px-4 lg:px-6 xl:px-8 py-6 space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
@@ -325,7 +327,7 @@ export default function AnalyticsPage({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
-                className="lg:col-span-1 p-4 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 text-white"
+                className="lg:col-span-1 p-4 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white"
               >
                 <div className="flex items-center gap-2 mb-2">
                   <Zap className="w-5 h-5" />
@@ -377,7 +379,7 @@ export default function AnalyticsPage({
                           ? 'bg-green-500'
                           : insight.type === 'neutral'
                             ? 'bg-amber-500'
-                            : 'bg-blue-500'
+                            : 'bg-indigo-500'
                       }`}
                     />
                     <p className="text-sm text-gray-600 dark:text-gray-300">{insight.text}</p>
@@ -441,7 +443,7 @@ export default function AnalyticsPage({
 
             {aggregated ? (
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-gray-100 dark:border-gray-700/50">
+                <div className="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 border border-gray-100 dark:border-gray-700/50">
                   <p className="text-2xl font-bold text-gray-900 dark:text-white">
                     {aggregated.reading.completedArticles}/{aggregated.reading.totalArticles}
                   </p>
@@ -455,7 +457,7 @@ export default function AnalyticsPage({
                     平均正确率（{aggregated.quiz.totalQuizzes} 次测验）
                   </p>
                 </div>
-                <div className="p-4 rounded-xl bg-purple-50 dark:bg-purple-900/20 border border-gray-100 dark:border-gray-700/50">
+                <div className="p-4 rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-gray-100 dark:border-gray-700/50">
                   <p className="text-2xl font-bold text-gray-900 dark:text-white">
                     {aggregated.vocabulary.masteredWords}/{aggregated.vocabulary.totalWords}
                   </p>
@@ -585,7 +587,7 @@ export default function AnalyticsPage({
                   <Activity className="w-4 h-4 text-indigo-500" />
                   <h3 className="text-sm font-semibold text-gray-900 dark:text-white">事件流</h3>
                 </div>
-                <span className="text-xs text-gray-400 dark:text-gray-500">
+                <span className="text-xs text-gray-500 dark:text-gray-400">
                   共 {eventTotal} 条 · 显示最近 {recentEvents.length} 条
                 </span>
               </div>
@@ -606,7 +608,7 @@ export default function AnalyticsPage({
                             {detail || '无附加信息'}
                           </p>
                         </div>
-                        <span className="text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap">
+                        <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
                           {formatEventTime(event.timestamp)}
                         </span>
                       </div>

@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, Clock, ChevronRight } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { courses } from '../data/courses';
 import { LEVELS } from '../types';
 import { getCourseOverallProgress, getLastStudiedUnit } from '../utils/storage';
@@ -27,10 +26,10 @@ const CoursesListPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Header title="官方课程" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 课程简介 */}
         <motion.div
-          className="mb-6 p-4 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl text-white"
+          className="mb-6 p-4 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-2xl text-white"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
@@ -100,9 +99,8 @@ const CoursesListPage: React.FC = () => {
             );
           })}
         </motion.div>
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

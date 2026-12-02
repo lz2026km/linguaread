@@ -98,7 +98,7 @@ export function VerifyEmailPage() {
                 value={digit}
                 onChange={(e) => handleChange(index, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(index, e)}
-                className="w-12 h-14 text-center text-2xl font-bold border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-12 h-14 text-center text-2xl font-bold border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               />
             ))}
           </div>
@@ -111,7 +111,7 @@ export function VerifyEmailPage() {
 
           <div className="text-sm text-gray-500 dark:text-gray-400">
             {canResend ? (
-              <button onClick={handleResend} className="text-blue-600 hover:underline">
+              <button onClick={handleResend} className="text-indigo-600 hover:underline">
                 {t('auth.verify.resend', 'Resend Code')}
               </button>
             ) : (

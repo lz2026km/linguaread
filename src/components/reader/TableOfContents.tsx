@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 
 export interface TOCItem {
   id: string;
@@ -20,6 +21,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
   onItemClick,
 }) => {
   const { t } = useTranslation();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -58,7 +60,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
       {/* Toggle Button for Mobile */}
       <button
         onClick={() => setIsCollapsed(!isCollapsed)}
-        className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:hidden"
+        className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 md:hidden"
         aria-expanded={!isCollapsed}
         aria-label={t('reader.toggleTableOfContents')}
       >
@@ -77,9 +79,10 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
       <AnimatePresence>
         {!isCollapsed && (
           <motion.nav
-            initial={{ opacity: 0, height: 0 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
             className={`${isMobile ? 'absolute top-full left-0 right-0 mt-2 z-20' : ''}`}
             aria-label={t('reader.tableOfContents')}
           >
@@ -91,7 +94,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
                 </h3>
                 <button
                   onClick={() => setIsCollapsed(true)}
-                  className="p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  className="p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                   aria-label={t('reader.closeTableOfContents')}
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -106,9 +109,9 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
                   <button
                     key={item.id}
                     onClick={() => handleItemClick(item.id)}
-                    className={`w-full text-left px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset ${
+                    className={`w-full text-left px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-inset ${
                       activeId === item.id
-                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border-l-2 border-blue-500'
+                        ? 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 border-l-2 border-indigo-500'
                         : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750'
                     }`}
                     style={{ paddingLeft: `${(item.level - 1) * 16 + 16}px` }}

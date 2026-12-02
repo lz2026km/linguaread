@@ -37,7 +37,7 @@ interface ClubDetailProps {
 
 const roleConfig = {
   owner: { label: '群主', icon: Crown, color: 'text-yellow-500' },
-  admin: { label: '管理员', icon: Shield, color: 'text-blue-500' },
+  admin: { label: '管理员', icon: Shield, color: 'text-indigo-500' },
   member: { label: '成员', icon: null, color: 'text-gray-500' },
 };
 
@@ -101,7 +101,7 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
         {club.isJoined ? (
           <div className="flex gap-2">
             <button className="flex-1 py-2.5 rounded-xl bg-indigo-500 text-white font-medium text-sm">
-              鍙戝笘
+              发帖
             </button>
             <button
               onClick={() => setShowLeaveConfirm(true)}
@@ -240,7 +240,7 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
                   darkMode ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-600'
                 }`}
               >
-                鍙栨秷
+                取消
               </button>
               <button
                 onClick={() => { onLeave(); setShowLeaveConfirm(false); }}

@@ -36,10 +36,10 @@ const RANK_STYLES: Record<number, { bg: string; border: string; icon: string }> 
 
 const getAvatarColor = (name: string): string => {
   const colors = [
-    'from-blue-400 to-indigo-500',
+    'from-indigo-400 to-indigo-500',
     'from-green-400 to-emerald-500',
-    'from-purple-400 to-pink-500',
-    'from-cyan-400 to-blue-500',
+    'from-violet-400 to-pink-500',
+    'from-cyan-400 to-indigo-500',
     'from-amber-400 to-orange-500',
   ];
   let hash = 0;

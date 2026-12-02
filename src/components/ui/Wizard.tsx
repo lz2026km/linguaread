@@ -18,10 +18,10 @@ const Wizard: React.FC<WizardProps> = ({ steps, onComplete }) => {
         {steps.map((step, i) => (
           <React.Fragment key={step.id}>
             <div className="flex items-center gap-2 flex-shrink-0">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${i < currentStep ? 'bg-green-500 text-white' : i === currentStep ? 'bg-blue-600 text-white' : 'bg-gray-200 dark:bg-gray-600 text-gray-500'}`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${i < currentStep ? 'bg-green-500 text-white' : i === currentStep ? 'bg-indigo-600 text-white' : 'bg-gray-200 dark:bg-gray-600 text-gray-500'}`}>
                 {i < currentStep ? <Check className="w-4 h-4" /> : i + 1}
               </div>
-              <span className={`text-sm whitespace-nowrap ${i === currentStep ? 'font-semibold text-blue-600' : 'text-gray-500'}`}>{step.titleZh || step.title}</span>
+              <span className={`text-sm whitespace-nowrap ${i === currentStep ? 'font-semibold text-indigo-600' : 'text-gray-500'}`}>{step.titleZh || step.title}</span>
             </div>
             {i < steps.length - 1 && <div className="w-8 h-px bg-gray-300 dark:bg-gray-600 mx-2 flex-shrink-0" />}
           </React.Fragment>
@@ -30,7 +30,7 @@ const Wizard: React.FC<WizardProps> = ({ steps, onComplete }) => {
       <div className="p-6">{steps[currentStep].content}</div>
       <div className="flex items-center justify-between p-4 border-t border-gray-100 dark:border-gray-700">
         <button onClick={prev} disabled={currentStep === 0} className="px-4 py-2 text-sm text-gray-600 dark:text-gray-400 disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">上一步</button>
-        <button onClick={next} className="flex items-center gap-1 px-6 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+        <button onClick={next} className="flex items-center gap-1 px-6 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors">
           {isLast ? '完成' : '下一步'} <ChevronRight className="w-4 h-4" />
         </button>
       </div>

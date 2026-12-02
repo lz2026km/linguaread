@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, Calendar, Flame, Clock, TrendingUp, BookOpen, Target, CheckCircle2 } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import {
   getTotalCheckInCount,
   getCheckInRecords,
@@ -17,9 +16,13 @@ import {
   getUnlockedCount,
 } from '../utils/storage';
 import { ACHIEVEMENTS, getAchievementById } from '../data/achievements';
+import { useApp } from '../context/useApp';
+import XpHistoryChart from '../components/gamification/XpHistoryChart';
+import StreakCalendar from '../components/gamification/StreakCalendar';
+import { getXpHistory } from '../services/gamification/xp';
 
 const StatsPage: React.FC = () => {
-  const [nightMode, setNightMode] = useState(false);
+  const { darkMode } = useApp();
   const [checkInSuccess, setCheckInSuccess] = useState(false);
   const [todayChecked, setTodayChecked] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -28,18 +31,7 @@ const StatsPage: React.FC = () => {
   const [totalCheckIns, setTotalCheckIns] = useState(0);
   const [streakData, setStreakData] = useState({ currentStreak: 0, lastCheckInDate: '', longestStreak: 0 });
   const [unlockedCount, setUnlockedCount] = useState(0);
-
-  // 夜间模式
-  useEffect(() => {
-    const saved = localStorage.getItem('linguaread_night_mode');
-    if (saved) setNightMode(JSON.parse(saved));
-    const handler = () => {
-      const saved2 = localStorage.getItem('linguaread_night_mode');
-      if (saved2) setNightMode(JSON.parse(saved2));
-    };
-    window.addEventListener('nightModeChange', handler);
-    return () => window.removeEventListener('nightModeChange', handler);
-  }, []);
+  const [xpHistory, setXpHistory] = useState<{ date: string; amount: number }[]>([]);
 
   // 加载数据
   useEffect(() => {
@@ -50,6 +42,11 @@ const StatsPage: React.FC = () => {
     setTotalCheckIns(getTotalCheckInCount());
     setStreakData(getStreakData());
     setUnlockedCount(getUnlockedCount());
+    try {
+      setXpHistory(getXpHistory().map(action => ({ date: action.timestamp, amount: action.amount })));
+    } catch {
+      setXpHistory([]);
+    }
   }, []);
 
   // 打卡操作
@@ -105,21 +102,21 @@ const StatsPage: React.FC = () => {
   const recentAchievements = useMemo(() => {
     const unlocked = getUnlockedAchievements();
     return unlocked.slice(-3).map(u => getAchievementById(u.achievementId)).filter(Boolean);
-  }, [unlockedCount]);
+  }, []);
 
   return (
-    <div className={`min-h-screen ${nightMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+    <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header showBack title="学习统计" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto space-y-4">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto space-y-4">
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 xl:gap-6 items-start">
           <div className="space-y-4">
         {/* 打卡卡片 */}
-        <section className={`rounded-2xl p-5 shadow-sm border ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+        <section className={`rounded-2xl p-5 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-indigo-500" />
-              <h2 className={`font-semibold ${nightMode ? 'text-white' : 'text-gray-800'}`}>今日打卡</h2>
+              <h2 className={`font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>今日打卡</h2>
             </div>
             {streakData.currentStreak > 0 && (
               <div className="flex items-center gap-1 text-orange-500">
@@ -134,8 +131,8 @@ const StatsPage: React.FC = () => {
             disabled={todayChecked}
             className={`w-full py-4 rounded-xl font-medium text-lg transition-all duration-300 flex items-center justify-center gap-2 ${
               todayChecked
-                ? nightMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-400'
-                : 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white hover:from-indigo-600 hover:to-purple-600 active:scale-95'
+                ? darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-400'
+                : 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white hover:from-indigo-600 hover:to-violet-600 active:scale-95'
             }`}
           >
             {todayChecked ? (
@@ -156,49 +153,49 @@ const StatsPage: React.FC = () => {
             )}
           </button>
 
-          <p className={`text-center text-sm mt-3 ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>
+          <p className={`text-center text-sm mt-3 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
             累计打卡 <span className="font-semibold text-indigo-500">{totalCheckIns}</span> 天
           </p>
         </section>
 
         {/* 统计概览 */}
         <section className="grid grid-cols-2 gap-3">
-          <div className={`rounded-2xl p-4 shadow-sm border ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-2xl p-4 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
               <Clock className="w-4 h-4 text-amber-500" />
-              <span className={`text-sm ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>今日学习时长</span>
+              <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>今日学习时长</span>
             </div>
-            <p className={`text-2xl font-bold ${nightMode ? 'text-white' : 'text-gray-800'}`}>
+            <p className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               {formatReadingTime(totalReadingTime)}
             </p>
           </div>
 
-          <div className={`rounded-2xl p-4 shadow-sm border ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-2xl p-4 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
               <BookOpen className="w-4 h-4 text-green-500" />
-              <span className={`text-sm ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>累计阅读</span>
+              <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>累计阅读</span>
             </div>
-            <p className={`text-2xl font-bold ${nightMode ? 'text-white' : 'text-gray-800'}`}>
+            <p className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               {totalReadArticles} 篇
             </p>
           </div>
 
-          <div className={`rounded-2xl p-4 shadow-sm border ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-2xl p-4 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
-              <TrendingUp className="w-4 h-4 text-blue-500" />
-              <span className={`text-sm ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>最长连续</span>
+              <TrendingUp className="w-4 h-4 text-indigo-500" />
+              <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>最长连续</span>
             </div>
-            <p className={`text-2xl font-bold ${nightMode ? 'text-white' : 'text-gray-800'}`}>
+            <p className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               {streakData.longestStreak} 天
             </p>
           </div>
 
-          <div className={`rounded-2xl p-4 shadow-sm border ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-2xl p-4 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
               <span className="text-lg">🏅</span>
-              <span className={`text-sm ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>已解锁成就</span>
+              <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>已解锁成就</span>
             </div>
-            <p className={`text-2xl font-bold ${nightMode ? 'text-white' : 'text-gray-800'}`}>
+            <p className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               {unlockedCount}/{ACHIEVEMENTS.length}
             </p>
           </div>
@@ -207,21 +204,22 @@ const StatsPage: React.FC = () => {
           </div>
 
           {/* 本周热力图 */}
-        <section className={`rounded-2xl p-5 shadow-sm border ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+        <div className="space-y-4">
+        <section className={`rounded-2xl p-5 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-indigo-500" />
-              <h2 className={`font-semibold ${nightMode ? 'text-white' : 'text-gray-800'}`}>本月打卡日历</h2>
+              <h2 className={`font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>本月打卡日历</h2>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={prevMonth} className={`p-1.5 rounded-lg ${nightMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}>
-                <span className={nightMode ? 'text-white' : 'text-gray-600'}>◀</span>
+              <button onClick={prevMonth} className={`p-1.5 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}>
+                <span className={darkMode ? 'text-white' : 'text-gray-600'}>◀</span>
               </button>
-              <span className={`text-sm font-medium min-w-[80px] text-center ${nightMode ? 'text-white' : 'text-gray-800'}`}>
+              <span className={`text-sm font-medium min-w-[80px] text-center ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                 {monthName}
               </span>
-              <button onClick={nextMonth} className={`p-1.5 rounded-lg ${nightMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}>
-                <span className={nightMode ? 'text-white' : 'text-gray-600'}>▶</span>
+              <button onClick={nextMonth} className={`p-1.5 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}>
+                <span className={darkMode ? 'text-white' : 'text-gray-600'}>▶</span>
               </button>
             </div>
           </div>
@@ -229,7 +227,7 @@ const StatsPage: React.FC = () => {
           {/* 星期标题 */}
           <div className="grid grid-cols-7 gap-1 mb-2">
             {weekDays.map(day => (
-              <div key={day} className={`text-center text-xs py-1 font-medium ${nightMode ? 'text-gray-500' : 'text-gray-400'}`}>
+              <div key={day} className={`text-center text-xs py-1 font-medium ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
                 {day}
               </div>
             ))}
@@ -245,7 +243,7 @@ const StatsPage: React.FC = () => {
                     ? ''
                     : cell.checked
                     ? 'bg-gradient-to-br from-green-400 to-emerald-500 text-white'
-                    : nightMode
+                    : darkMode
                     ? 'bg-gray-700 text-gray-400'
                     : 'bg-gray-100 text-gray-400'
                 }`}
@@ -259,39 +257,42 @@ const StatsPage: React.FC = () => {
           <div className="flex items-center justify-center gap-4 mt-4">
             <div className="flex items-center gap-1.5">
               <div className="w-4 h-4 rounded bg-gradient-to-br from-green-400 to-emerald-500" />
-              <span className={`text-xs ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>已打卡</span>
+              <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>已打卡</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className={`w-4 h-4 rounded ${nightMode ? 'bg-gray-700' : 'bg-gray-100'}`} />
-              <span className={`text-xs ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>未打卡</span>
+              <div className={`w-4 h-4 rounded ${darkMode ? 'bg-gray-700' : 'bg-gray-100'}`} />
+              <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>未打卡</span>
             </div>
           </div>
         </section>
+
+        <XpHistoryChart history={xpHistory} />
+        <StreakCalendar currentStreak={streakData.currentStreak} />
+        </div>
 
         </div>
 
         {/* 最近解锁成就 */}
         {recentAchievements.length > 0 && (
-          <section className={`rounded-2xl p-5 shadow-sm border ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
-            <h2 className={`font-semibold mb-3 ${nightMode ? 'text-white' : 'text-gray-800'}`}>
+          <section className={`rounded-2xl p-5 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+            <h2 className={`font-semibold mb-3 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               🏆 最近解锁
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 xl:gap-3">
               {recentAchievements.map(achievement => achievement && (
-                <div key={achievement.id} className={`flex items-center gap-3 p-3 rounded-xl ${nightMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
+                <div key={achievement.id} className={`flex items-center gap-3 p-3 rounded-xl ${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
                   <span className="text-2xl">{achievement.icon}</span>
                   <div>
-                    <p className={`font-medium ${nightMode ? 'text-white' : 'text-gray-800'}`}>{achievement.titleZh}</p>
-                    <p className={`text-xs ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>{achievement.descriptionZh}</p>
+                    <p className={`font-medium ${darkMode ? 'text-white' : 'text-gray-800'}`}>{achievement.titleZh}</p>
+                    <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{achievement.descriptionZh}</p>
                   </div>
                 </div>
               ))}
             </div>
           </section>
         )}
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

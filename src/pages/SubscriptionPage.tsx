@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import Header from '../components/Header';
 import { useSubscription } from '../context/useSubscription';
 import { subscriptionManager } from '../services/payment/subscriptionManager';
 import { SubscriptionTier } from '../types/auth';
@@ -56,7 +57,8 @@ export function SubscriptionPage() {
 
   if (!subscription || !currentPlan) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
+        <Header showBack title="订阅管理" />
         <div className="max-w-2xl mx-auto p-6 text-center">
           <div className="text-left mb-2">
             <BackButton fallback="/settings" />
@@ -68,7 +70,7 @@ export function SubscriptionPage() {
             <p className="text-gray-500 dark:text-gray-400 mb-6">
               {t('subscription.upgradePrompt', 'Upgrade to unlock premium features')}
             </p>
-            <Link to="/pricing" className="px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+            <Link to="/pricing" className="px-6 py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700">
               {t('subscription.viewPlans', 'View Plans')}
             </Link>
           </motion.div>
@@ -85,7 +87,8 @@ export function SubscriptionPage() {
     subscription.billingCycle === 'yearly' ? currentPlan.yearlyPrice : currentPlan.monthlyPrice;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
+      <Header showBack title="订阅管理" />
       <div className="max-w-2xl mx-auto p-6 space-y-6">
         <div className="mb-2">
           <BackButton fallback="/settings" />
@@ -109,7 +112,7 @@ export function SubscriptionPage() {
           </div>
           <span className={`px-3 py-1 rounded-full text-sm font-medium ${
             subscription.status === 'active' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' :
-            subscription.status === 'trialing' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' :
+            subscription.status === 'trialing' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300' :
             'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'
           }`}>
             {STATUS_LABELS[subscription.status] ?? subscription.status}
@@ -133,8 +136,8 @@ export function SubscriptionPage() {
         </div>
 
         {subscription.trialEndsAt && (
-          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg mb-4">
-            <p className="text-sm text-blue-700 dark:text-blue-300">
+          <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg mb-4">
+            <p className="text-sm text-indigo-700 dark:text-indigo-300">
               {t('subscription.trialEnds', 'Trial ends')} {new Date(subscription.trialEndsAt).toLocaleDateString()}
               {trialDaysRemaining > 0 ? ` · 剩余 ${trialDaysRemaining} 天` : ''}
             </p>
@@ -142,7 +145,7 @@ export function SubscriptionPage() {
         )}
 
         <div className="flex flex-wrap gap-3">
-          <Link to="/pricing" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
+          <Link to="/pricing" className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700">
             {t('subscription.changePlan', 'Change Plan')}
           </Link>
           {subscription.tier !== 'free' && (

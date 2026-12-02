@@ -16,9 +16,9 @@ const getLevelBadge = (level: string) => {
     case 'elementary':
       return { bg: 'bg-green-500', text: 'Elementary' };
     case 'junior':
-      return { bg: 'bg-blue-500', text: 'Junior' };
+      return { bg: 'bg-indigo-500', text: 'Junior' };
     case 'senior':
-      return { bg: 'bg-purple-500', text: 'Senior' };
+      return { bg: 'bg-violet-500', text: 'Senior' };
     case 'university':
       return { bg: 'bg-amber-500', text: 'University' };
     default:
@@ -70,7 +70,7 @@ export default function ArticleGridCard({
       className="relative flex flex-col bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden cursor-pointer group"
     >
       {/* Thumbnail */}
-      <div className="relative h-32 bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 flex items-center justify-center">
+      <div className="relative h-32 bg-gradient-to-br from-indigo-100 to-violet-100 dark:from-indigo-900/30 dark:to-violet-900/30 flex items-center justify-center">
         <span className="text-4xl opacity-60">{getCategoryEmoji(article.category)}</span>
 
         {/* Level Badge */}

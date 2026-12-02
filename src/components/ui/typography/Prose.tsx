@@ -21,11 +21,11 @@ export const ArticleProse: React.FC<ProseProps> = ({ children, className = '' })
       prose-h1:text-3xl prose-h1:font-bold prose-h1:mb-6
       prose-h2:text-2xl prose-h2:font-semibold prose-h2:mt-8 prose-h2:mb-4
       prose-h3:text-xl prose-h3:font-medium prose-h3:mt-6 prose-h3:mb-3
-      prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline
+      prose-a:text-indigo-600 dark:prose-a:text-indigo-400 prose-a:no-underline hover:prose-a:underline
       prose-strong:text-gray-900 dark:prose-strong:text-gray-100
       prose-code:text-pink-600 dark:prose-code:text-pink-400 prose-code:font-mono prose-code:text-sm
       prose-pre:bg-gray-100 dark:prose-pre:bg-gray-800 prose-pre:rounded-lg
-      prose-blockquote:border-blue-500 prose-blockquote:italic
+      prose-blockquote:border-indigo-500 prose-blockquote:italic
       prose-img:rounded-lg prose-img:shadow-md
       ${className}`}
     >

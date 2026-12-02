@@ -15,9 +15,9 @@ const getLevelBadgeColor = (level: string): string => {
     case 'elementary':
       return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400';
     case 'junior':
-      return 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
+      return 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400';
     case 'senior':
-      return 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400';
+      return 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400';
     case 'university':
       return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
     default:
@@ -48,7 +48,7 @@ const ArticleRow: React.FC<ArticleRowProps> = ({
       onClick={handleClick}
       className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-600 hover:shadow-md transition-all duration-200 cursor-pointer group"
     >
-      <div className="flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 flex items-center justify-center text-lg sm:text-xl">
+      <div className="flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-gradient-to-br from-indigo-100 to-violet-100 dark:from-indigo-900/30 dark:to-violet-900/30 flex items-center justify-center text-lg sm:text-xl">
         {article.category === 'literature' && '📖'}
         {article.category === 'news' && '📰'}
         {article.category === 'science' && '🔬'}

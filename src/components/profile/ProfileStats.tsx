@@ -22,8 +22,8 @@ const ProfileStats: React.FC<ProfileStatsProps> = ({ stats }) => {
   const { darkMode } = useApp();
 
   const statItems = [
-    { icon: BookOpen, label: '已读文章', value: stats.articlesRead, color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-900/20' },
-    { icon: Zap, label: '已学单词', value: stats.totalWords, color: 'text-purple-500', bg: 'bg-purple-50 dark:bg-purple-900/20' },
+    { icon: BookOpen, label: '已读文章', value: stats.articlesRead, color: 'text-indigo-500', bg: 'bg-indigo-50 dark:bg-indigo-900/20' },
+    { icon: Zap, label: '已学单词', value: stats.totalWords, color: 'text-violet-500', bg: 'bg-violet-50 dark:bg-violet-900/20' },
     { icon: Target, label: '完成测试', value: stats.quizzesCompleted, color: 'text-green-500', bg: 'bg-green-50 dark:bg-green-900/20' },
     { icon: Flame, label: '当前连续', value: `${stats.currentStreak}天`, color: 'text-orange-500', bg: 'bg-orange-50 dark:bg-orange-900/20' },
     { icon: Trophy, label: '最长连续', value: `${stats.longestStreak}天`, color: 'text-yellow-500', bg: 'bg-yellow-50 dark:bg-yellow-900/20' },
@@ -53,7 +53,7 @@ const ProfileStats: React.FC<ProfileStatsProps> = ({ stats }) => {
             initial={{ width: 0 }}
             animate={{ width: `${xpProgress}%` }}
             transition={{ duration: 1, ease: 'easeOut' }}
-            className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500"
+            className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
           />
         </div>
       </div>

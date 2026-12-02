@@ -25,6 +25,9 @@ export function getNotifications(): AppNotification[] {
 
 function saveNotifications(notifications: AppNotification[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(notifications));
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('notification-change'));
+  }
 }
 
 export function addNotification(
@@ -63,6 +66,9 @@ export function deleteNotification(id: string): void {
 
 export function clearAll(): void {
   localStorage.removeItem(STORAGE_KEY);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('notification-change'));
+  }
 }
 
 export function getUnreadCount(): number {

@@ -101,8 +101,8 @@ export default function ReadingListsWidget() {
     );
   }, []);
 
-  const handleShare = useCallback((listId: string) => {
-    console.log('Sharing list:', listId);
+  const handleShare = useCallback((_listId: string) => {
+    // no-op: sharing handled by parent integration
   }, []);
 
   return (

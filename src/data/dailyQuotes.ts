@@ -1,6 +1,12 @@
+import { expandedQuotes } from './dailyQuotes/expanded';
+import { expandedQuotes2 } from './dailyQuotes/expanded-set-2';
+import { expandedQuotes3 } from './dailyQuotes/expanded-set-3';
+import { expandedQuotes4 } from './dailyQuotes/expanded-set-4';
+import { expandedQuotes5 } from './dailyQuotes/expanded-set-5';
+
 export interface DailyQuote { id: number; text: string; author: string; category: string; }
 
-export const dailyQuotes: DailyQuote[] = [
+const allDailyQuotes: DailyQuote[] = [
   { id: 1, text: "The only thing we have to fear is fear itself.", author: "Franklin D. Roosevelt", category: "Courage" },
   { id: 2, text: "In the middle of difficulty lies opportunity.", author: "Albert Einstein", category: "Wisdom" },
   { id: 3, text: "Life is what happens when you're busy making other plans.", author: "John Lennon", category: "Life" },
@@ -101,6 +107,22 @@ export const dailyQuotes: DailyQuote[] = [
   { id: 98, text: "What you get by achieving your goals is not as important as what you become by achieving your goals.", author: "Zig Ziglar", category: "Growth" },
   { id: 99, text: "Happiness is not something ready made. It comes from your own actions.", author: "Dalai Lama", category: "Happiness" },
   { id: 100, text: "The only true wisdom is in knowing you know nothing.", author: "Socrates", category: "Wisdom" },
+  ...expandedQuotes,
+  ...expandedQuotes2,
+  ...expandedQuotes3,
+  ...expandedQuotes4,
+  ...expandedQuotes5,
 ];
+
+// 按规范化文本去重（大小写/空白不敏感），保留首次出现的条目。
+// 基础语录与 expanded 系列中的正确署名优先于后续集合中的重复条目。
+const seenQuoteTexts = new Set<string>();
+export const dailyQuotes: DailyQuote[] = allDailyQuotes.filter((q) => {
+  const key = (q.text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (!key) return true;
+  if (seenQuoteTexts.has(key)) return false;
+  seenQuoteTexts.add(key);
+  return true;
+});
 
 export default dailyQuotes;

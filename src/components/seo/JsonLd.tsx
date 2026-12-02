@@ -53,7 +53,7 @@ export function ArticleJsonLd({
     '@type': 'Article',
     headline,
     description,
-    image: image || '/og-default.png',
+    image: image || '/icon-512.png',
     datePublished,
     dateModified: dateModified || datePublished,
     author: {
@@ -65,7 +65,7 @@ export function ArticleJsonLd({
       name: publisher,
       logo: {
         '@type': 'ImageObject',
-        url: '/logo.png',
+        url: '/icon-192.png',
       },
     },
     mainEntityOfPage: {
@@ -167,7 +167,7 @@ export function OrganizationJsonLd() {
     '@type': 'Organization',
     name: 'LinguaRead',
     url: 'https://linguaread.app',
-    logo: 'https://linguaread.app/logo.png',
+    logo: 'https://linguaread.app/icon-512.png',
     description: 'AI-Powered English Learning Platform',
     sameAs: [
       'https://twitter.com/linguaread',

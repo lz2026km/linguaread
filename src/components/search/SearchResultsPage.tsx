@@ -100,7 +100,7 @@ const SearchResultsPage: React.FC = () => {
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder={isZh ? '搜索所有内容...' : 'Search everything...'}
-                className="w-full pl-12 pr-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
+                className="w-full pl-12 pr-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-lg"
               />
               {query && (
                 <button
@@ -117,14 +117,14 @@ const SearchResultsPage: React.FC = () => {
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-colors ${
                 showFilters || hasActiveFilters
-                  ? 'bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-900/30 dark:border-blue-800 dark:text-blue-300'
+                  ? 'bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-900/30 dark:border-indigo-800 dark:text-indigo-300'
                   : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400'
               }`}
             >
               <SlidersHorizontal className="h-5 w-5" />
               {isZh ? '筛选' : 'Filters'}
               {hasActiveFilters && (
-                <span className="w-2 h-2 bg-blue-500 rounded-full" />
+                <span className="w-2 h-2 bg-indigo-500 rounded-full" />
               )}
             </button>
           </div>
@@ -166,7 +166,7 @@ const SearchResultsPage: React.FC = () => {
                 {hasActiveFilters && (
                   <button
                     onClick={clearFilters}
-                    className="text-sm text-blue-500 hover:text-blue-700 dark:text-blue-400"
+                    className="text-sm text-indigo-500 hover:text-indigo-700 dark:text-indigo-400"
                   >
                     {isZh ? '清除筛选' : 'Clear filters'}
                   </button>
@@ -176,7 +176,7 @@ const SearchResultsPage: React.FC = () => {
 
             {loading && (
               <div className="flex items-center justify-center py-20">
-                <Loader2 className="h-8 w-8 text-blue-500 animate-spin" />
+                <Loader2 className="h-8 w-8 text-indigo-500 animate-spin" />
               </div>
             )}
 
@@ -241,7 +241,7 @@ const SearchResultsPage: React.FC = () => {
                         </p>
                         <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
                           {result.entry?.level && result.entry.level !== 'all' && (
-                            <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded">
+                            <span className="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded">
                               {result.entry.level}
                             </span>
                           )}
@@ -272,7 +272,7 @@ const SearchResultsPage: React.FC = () => {
                       onClick={() => setPage(pageNum)}
                       className={`w-10 h-10 text-sm rounded-lg ${
                         page === pageNum
-                          ? 'bg-blue-500 text-white'
+                          ? 'bg-indigo-500 text-white'
                           : 'border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800'
                       }`}
                     >

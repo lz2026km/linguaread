@@ -185,7 +185,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
           >
             <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 dark:border-gray-700">
               {loading ? (
-                <Loader2 className="h-5 w-5 text-blue-500 animate-spin" />
+                <Loader2 className="h-5 w-5 text-indigo-500 animate-spin" />
               ) : (
                 <Search className="h-5 w-5 text-gray-400" />
               )}
@@ -210,7 +210,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
               <button
                 onClick={() => setSelectedFilter(null)}
                 className={`px-3 py-1.5 text-sm rounded-full whitespace-nowrap transition-colors ${
-                  !selectedFilter ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800'
+                  !selectedFilter ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800'
                 }`}
               >
                 {isZh ? '全部' : 'All'}
@@ -220,7 +220,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
                   key={key}
                   onClick={() => setSelectedFilter(selectedFilter === key ? null : key)}
                   className={`px-3 py-1.5 text-sm rounded-full whitespace-nowrap transition-colors ${
-                    selectedFilter === key ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800'
+                    selectedFilter === key ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300' : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800'
                   }`}
                 >
                   {label.icon} {isZh ? label.zh : label.en}
@@ -267,7 +267,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
                         <button
                           key={i}
                           onClick={() => handleSuggestionClick(s)}
-                          className="flex items-center gap-1 px-3 py-1.5 text-sm bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
+                          className="flex items-center gap-1 px-3 py-1.5 text-sm bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
                         >
                           <TrendingUp className="h-3 w-3" />
                           {s}
@@ -285,7 +285,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
                       key={i}
                       onClick={() => handleSuggestionClick(s)}
                       className={`w-full flex items-center gap-3 px-4 py-2.5 text-left rounded-lg transition-colors ${
-                        selectedIndex === i ? 'bg-blue-50 dark:bg-blue-900/30' : 'hover:bg-gray-50 dark:hover:bg-gray-800'
+                        selectedIndex === i ? 'bg-indigo-50 dark:bg-indigo-900/30' : 'hover:bg-gray-50 dark:hover:bg-gray-800'
                       }`}
                     >
                       <Search className="h-4 w-4 text-gray-400 flex-shrink-0" />
@@ -303,7 +303,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
                       key={result.entry.id}
                       onClick={() => handleResultClick(result)}
                       className={`w-full flex items-start gap-3 px-4 py-3 text-left rounded-lg transition-colors ${
-                        selectedIndex === i ? 'bg-blue-50 dark:bg-blue-900/30' : 'hover:bg-gray-50 dark:hover:bg-gray-800'
+                        selectedIndex === i ? 'bg-indigo-50 dark:bg-indigo-900/30' : 'hover:bg-gray-50 dark:hover:bg-gray-800'
                       }`}
                     >
                       <span className="text-xl mt-0.5">{CATEGORY_LABELS[result.entry.type]?.icon || '📄'}</span>

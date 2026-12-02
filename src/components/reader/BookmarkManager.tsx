@@ -12,6 +12,7 @@ import {
   Check,
   X,
 } from 'lucide-react';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 
 interface BookmarkItem {
   id: string;
@@ -28,6 +29,7 @@ interface BookmarkManagerProps {
   onRenameBookmark: (id: string, label: string) => void;
   onJumpToPosition: (position: number) => void;
   onExport?: (bookmarks: BookmarkItem[]) => void;
+  currentPosition?: number;
 }
 
 type SortMode = 'position' | 'date';
@@ -40,7 +42,9 @@ export default function BookmarkManager({
   onRenameBookmark,
   onJumpToPosition,
   onExport,
+  currentPosition = 0,
 }: BookmarkManagerProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [sortMode, setSortMode] = useState<SortMode>('position');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editLabel, setEditLabel] = useState('');
@@ -122,6 +126,7 @@ export default function BookmarkManager({
             <button
               onClick={() => onExport(sortedBookmarks)}
               className="p-1.5 text-gray-400 hover:text-indigo-500 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              aria-label="导出书签"
             >
               <Download className="w-3.5 h-3.5" />
             </button>
@@ -133,8 +138,9 @@ export default function BookmarkManager({
       <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50">
         {showAddForm ? (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
+            initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
             className="space-y-2"
           >
             <input
@@ -147,7 +153,7 @@ export default function BookmarkManager({
             />
             <div className="flex gap-2">
               <button
-                onClick={() => handleAdd(0)}
+                onClick={() => handleAdd(currentPosition)}
                 className="flex-1 px-3 py-1.5 text-xs font-medium text-white bg-amber-500 hover:bg-amber-600 rounded-lg transition-colors"
               >
                 Add at Current
@@ -188,10 +194,11 @@ export default function BookmarkManager({
               {sortedBookmarks.map((bookmark) => (
                 <motion.div
                   key={bookmark.id}
-                  layout
-                  initial={{ opacity: 0, y: 10 }}
+                  layout={!prefersReducedMotion}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, x: -20 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
                   className="group flex items-center gap-2 p-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
                 >
                   <button
@@ -213,12 +220,14 @@ export default function BookmarkManager({
                           <button
                             onClick={handleSaveEdit}
                             className="p-0.5 text-green-500 hover:text-green-600"
+                            aria-label="保存书签名称"
                           >
                             <Check className="w-3 h-3" />
                           </button>
                           <button
                             onClick={() => setEditingId(null)}
                             className="p-0.5 text-gray-400 hover:text-gray-600"
+                            aria-label="取消编辑"
                           >
                             <X className="w-3 h-3" />
                           </button>
@@ -243,6 +252,7 @@ export default function BookmarkManager({
                       <button
                         onClick={() => handleStartEdit(bookmark)}
                         className="p-1 text-gray-400 hover:text-indigo-500 rounded transition-colors"
+                        aria-label="编辑书签"
                       >
                         <Edit3 className="w-3 h-3" />
                       </button>
@@ -265,6 +275,7 @@ export default function BookmarkManager({
                         <button
                           onClick={() => setDeleteConfirmId(bookmark.id)}
                           className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors"
+                          aria-label="删除书签"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>

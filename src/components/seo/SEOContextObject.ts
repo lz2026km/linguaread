@@ -21,7 +21,7 @@ export const defaultSEO: SEOData = {
   title: 'LinguaRead - AI-Powered English Learning',
   description: 'Master English with AI-powered tutoring, live lessons, and a vibrant learning community. Start your journey to fluency today.',
   keywords: 'English learning, language learning, AI tutor, English courses, vocabulary, grammar, pronunciation',
-  ogImage: '/og-default.png',
+  ogImage: '/icon-512.png',
   ogType: 'website',
   twitterCard: 'summary_large_image',
   themeColor: '#111827',

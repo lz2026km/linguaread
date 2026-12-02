@@ -13,7 +13,7 @@ interface ChatBubbleProps {
 const severityStyles: Record<string, string> = {
   error: 'bg-red-500/20 text-red-300 border border-red-500/30',
   warning: 'bg-amber-500/20 text-amber-300 border border-amber-500/30',
-  suggestion: 'bg-blue-500/20 text-blue-300 border border-blue-500/30',
+  suggestion: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30',
 };
 
 const typeIcons: Record<string, string> = {
@@ -50,7 +50,7 @@ export default function ChatBubble({
           <div
             className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
               isUser
-                ? 'bg-gradient-to-br from-blue-500 to-purple-600 text-white'
+                ? 'bg-gradient-to-br from-indigo-500 to-violet-600 text-white'
                 : 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white'
             }`}
           >
@@ -62,7 +62,7 @@ export default function ChatBubble({
             <div
               className={`rounded-2xl px-4 py-3 ${
                 isUser
-                  ? 'bg-blue-600 text-white rounded-br-md'
+                  ? 'bg-indigo-600 text-white rounded-br-md'
                   : 'bg-white/10 text-gray-100 rounded-bl-md'
               }`}
             >

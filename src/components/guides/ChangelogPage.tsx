@@ -105,14 +105,14 @@ const changelogData: ChangelogEntry[] = [
 ];
 
 const typeColors = {
-  major: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-  minor: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+  major: 'bg-violet-500/10 text-violet-400 border-violet-500/20',
+  minor: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20',
   patch: 'bg-green-500/10 text-green-400 border-green-500/20',
 };
 
 const categoryIcons = {
   added: <Sparkles className="w-4 h-4 text-green-400" />,
-  improved: <Zap className="w-4 h-4 text-blue-400" />,
+  improved: <Zap className="w-4 h-4 text-indigo-400" />,
   fixed: <Bug className="w-4 h-4 text-yellow-400" />,
   removed: <Shield className="w-4 h-4 text-red-400" />,
 };
@@ -160,7 +160,7 @@ export default function ChangelogPage() {
                 transition={{ delay: idx * 0.1 }}
                 className="relative pl-14"
               >
-                <div className="absolute left-4 top-6 w-5 h-5 rounded-full bg-gray-900 border-2 border-blue-500 z-10" />
+                <div className="absolute left-4 top-6 w-5 h-5 rounded-full bg-gray-900 border-2 border-indigo-500 z-10" />
 
                 <div className="bg-gray-800/50 rounded-xl border border-white/5 overflow-hidden">
                   <button onClick={() => toggleVersion(entry.version)} className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors">
@@ -183,7 +183,7 @@ export default function ChangelogPage() {
                           <div key={ci} className="flex items-start gap-3">
                             <div className="mt-0.5 shrink-0">{categoryIcons[change.category]}</div>
                             <div>
-                              <span className={`text-xs font-medium mr-2 ${change.category === 'added' ? 'text-green-400' : change.category === 'improved' ? 'text-blue-400' : change.category === 'fixed' ? 'text-yellow-400' : 'text-red-400'}`}>
+                              <span className={`text-xs font-medium mr-2 ${change.category === 'added' ? 'text-green-400' : change.category === 'improved' ? 'text-indigo-400' : change.category === 'fixed' ? 'text-yellow-400' : 'text-red-400'}`}>
                                 {categoryLabels[change.category]}
                               </span>
                               <span className="text-sm text-gray-300">{change.description}</span>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
+import Header from '../components/Header';
 import { useSubscription } from '../context/useSubscription';
 import { useAuth } from '../context/useAuth';
 import { SubscriptionTier } from '../types/auth';
@@ -12,7 +13,7 @@ const PLANS = [
     name: 'Plus',
     monthlyPrice: 9.99,
     yearlyPrice: 95.88,
-    color: 'from-blue-500 to-blue-600',
+    color: 'from-indigo-500 to-indigo-600',
     features: [
       'Unlimited articles per day',
       'Advanced vocabulary tools',
@@ -27,7 +28,7 @@ const PLANS = [
     name: 'Pro',
     monthlyPrice: 19.99,
     yearlyPrice: 191.88,
-    color: 'from-purple-500 to-purple-600',
+    color: 'from-violet-500 to-violet-600',
     popular: true,
     features: [
       'Everything in Plus',
@@ -102,7 +103,8 @@ export function PricingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-16 px-4">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20 pb-16 px-4">
+      <Header showBack title="价格方案" />
       <div className="max-w-6xl mx-auto">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-12">
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
@@ -118,7 +120,7 @@ export function PricingPage() {
             <button
               onClick={() => setIsYearly(false)}
               className={`px-6 py-2 rounded-full text-sm font-medium transition ${
-                !isYearly ? 'bg-blue-600 text-white' : 'text-gray-600 dark:text-gray-400'
+                !isYearly ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-400'
               }`}
             >
               {t('pricing.monthly', 'Monthly')}
@@ -126,7 +128,7 @@ export function PricingPage() {
             <button
               onClick={() => setIsYearly(true)}
               className={`px-6 py-2 rounded-full text-sm font-medium transition ${
-                isYearly ? 'bg-blue-600 text-white' : 'text-gray-600 dark:text-gray-400'
+                isYearly ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-400'
               }`}
             >
               {t('pricing.yearly', 'Yearly')}
@@ -162,12 +164,12 @@ export function PricingPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
                 className={`relative bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 ${
-                  plan.popular ? 'ring-2 ring-purple-500 scale-105' : ''
+                  plan.popular ? 'ring-2 ring-violet-500 scale-105' : ''
                 }`}
               >
                 {plan.popular && (
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                    <span className="bg-purple-600 text-white px-4 py-1 rounded-full text-sm font-medium">
+                    <span className="bg-violet-600 text-white px-4 py-1 rounded-full text-sm font-medium">
                       {t('pricing.mostPopular', 'Most Popular')}
                     </span>
                   </div>
@@ -200,7 +202,7 @@ export function PricingPage() {
                     isCurrentPlan
                       ? 'bg-gray-100 dark:bg-gray-700 text-gray-500'
                       : plan.popular
-                      ? 'bg-purple-600 text-white hover:bg-purple-700'
+                      ? 'bg-violet-600 text-white hover:bg-violet-700'
                       : 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:opacity-90'
                   } disabled:opacity-50`}
                 >

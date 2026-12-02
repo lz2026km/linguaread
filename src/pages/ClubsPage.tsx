@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import {
   Search,
   Users,
@@ -57,7 +56,7 @@ const CLUBS: Club[] = [
     members: 1286,
     activity: 92,
     icon: BookOpen,
-    gradient: 'from-sky-500 to-blue-600',
+    gradient: 'from-sky-500 to-indigo-600',
     rules: [
       '每天早晨 7:00-7:30 群内语音打卡',
       '打卡内容为当日朗读音频，时长不少于 1 分钟',
@@ -157,7 +156,7 @@ const CLUBS: Club[] = [
     members: 742,
     activity: 68,
     icon: Star,
-    gradient: 'from-violet-500 to-purple-600',
+    gradient: 'from-violet-500 to-violet-600',
     rules: [
       '每周完成一个主题写作任务',
       '提交后至少点评两位同伴的文章',
@@ -217,7 +216,7 @@ const CLUBS: Club[] = [
     members: 856,
     activity: 81,
     icon: Zap,
-    gradient: 'from-indigo-500 to-blue-700',
+    gradient: 'from-indigo-500 to-indigo-700',
     rules: [
       '每周至少完成 2 篇 TPO 阅读与听力',
       '独立写作需在 30 分钟内完成并互评',
@@ -321,7 +320,7 @@ const ClubsPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="学习俱乐部" />
 
-      <main className="pt-20 pb-8 px-3 sm:px-4 max-w-4xl mx-auto">
+      <div className="pt-20 pb-8 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
         <div className="flex items-center gap-3 mb-6">
           <Users className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
           <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">学习俱乐部</h1>
@@ -362,7 +361,7 @@ const ClubsPage: React.FC = () => {
         </p>
 
         {/* 俱乐部卡片 */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
           {filtered.map(club => {
             const Icon = club.icon;
             const joined = joinedIds.includes(club.id);
@@ -427,11 +426,11 @@ const ClubsPage: React.FC = () => {
         </div>
 
         {filtered.length === 0 && (
-          <div className="text-center py-12 text-gray-400 dark:text-gray-500">
+          <div className="text-center py-12 text-gray-500 dark:text-gray-400">
             <p>没有找到匹配的俱乐部</p>
           </div>
         )}
-      </main>
+      </div>
 
       {/* 俱乐部详情弹窗 */}
       {selectedClub && SelectedIcon && (
@@ -497,7 +496,7 @@ const ClubsPage: React.FC = () => {
                     <div
                       key={index}
                       title={name}
-                      className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white text-xs font-medium border-2 border-white dark:border-gray-800 -ml-2 first:ml-0"
+                      className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-400 to-violet-500 flex items-center justify-center text-white text-xs font-medium border-2 border-white dark:border-gray-800 -ml-2 first:ml-0"
                     >
                       {name.charAt(0)}
                     </div>
@@ -529,10 +528,10 @@ const ClubsPage: React.FC = () => {
                     <div key={post.id} className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-3">
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs font-medium text-gray-700 dark:text-gray-200">{post.author}</span>
-                        <span className="text-[10px] text-gray-400 dark:text-gray-500">{post.time}</span>
+                        <span className="text-[10px] text-gray-500 dark:text-gray-400">{post.time}</span>
                       </div>
                       <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{post.content}</p>
-                      <div className="flex items-center gap-1 mt-2 text-[10px] text-gray-400 dark:text-gray-500">
+                      <div className="flex items-center gap-1 mt-2 text-[10px] text-gray-500 dark:text-gray-400">
                         <Star className="w-3 h-3 text-amber-400" />
                         {post.likes} 人点赞
                       </div>
@@ -558,7 +557,6 @@ const ClubsPage: React.FC = () => {
         </div>
       )}
 
-      <BottomNav />
     </div>
   );
 };

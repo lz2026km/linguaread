@@ -1,6 +1,17 @@
 import { ieltsReadingQuestions, ieltsListeningQuestions, ieltsWritingQuestions, ieltsSpeakingQuestions } from './ielts';
 import { greVerbalQuestions, greQuantitativeQuestions } from './gre';
 import { satReadingQuestions, satMathQuestions } from './sat';
+import { toeflExpandedQuestions } from './toefl-expanded';
+import { toeflListeningExpanded } from './toefl-listening-expanded';
+import { toeflSpeakingExpanded } from './toefl-speaking-expanded';
+import { ieltsExpandedQuestions } from './ielts-expanded';
+import { ieltsSpeakingExpanded } from './ielts-speaking-expanded';
+import { greExpandedVerbalQuestions } from './gre-expanded';
+import { greQuantExpanded } from './gre-quant-expanded';
+import { satExpandedReadingQuestions } from './sat-expanded';
+import { pteExpanded } from './pte-expanded';
+import { becExpanded } from './bec-expanded';
+import { caeExpanded } from './cae-expanded';
 
 export interface TestQuestion {
   id: string;
@@ -186,6 +197,158 @@ export const satQuestions: TestSection[] = [
   },
 ];
 
+// ===== 此前后未被引用的扩展题库并入对应考试 =====
+const normalizeDifficulty = (d: string): TestQuestion['difficulty'] =>
+  (d === 'easy' || d === 'medium' || d === 'hard' ? d : 'medium') as TestQuestion['difficulty'];
+
+const speakingPromptsToQuestions = (prompts: typeof toeflSpeakingExpanded): TestQuestion[] =>
+  prompts.map((p) => ({
+    id: p.id,
+    section: p.section,
+    question: p.prompt,
+    questionZh: p.promptZh,
+    options: [],
+    optionsZh: [],
+    correctAnswer: 0,
+    explanation: p.tips.join('; '),
+    explanationZh: p.tipsZh.join('；'),
+    difficulty: normalizeDifficulty(p.difficulty),
+    estimatedTime: p.responseTime,
+  }));
+
+const ieltsSpeakingToQuestions = (tasks: typeof ieltsSpeakingExpanded): TestQuestion[] =>
+  tasks.map((t) => ({
+    id: t.id,
+    section: 'Speaking',
+    question: t.cueCard || t.topic,
+    questionZh: t.cueCardZh || t.topicZh,
+    options: [],
+    optionsZh: [],
+    correctAnswer: 0,
+    explanation: t.tips.join('; '),
+    explanationZh: t.tipsZh.join('；'),
+    difficulty: 'medium' as const,
+    estimatedTime: 120,
+  }));
+
+interface GenericQuestionLike {
+  id: string;
+  question: string;
+  questionZh: string;
+  options: string[];
+  optionsZh: string[];
+  correctAnswer: number;
+  explanation: string;
+  explanationZh: string;
+  difficulty: string;
+  skill?: string;
+  topic?: string;
+}
+
+const genericToQuestions = (items: GenericQuestionLike[]): TestQuestion[] =>
+  items.map((q) => ({
+    id: q.id,
+    section: q.skill || q.topic || 'General',
+    question: q.question,
+    questionZh: q.questionZh,
+    options: q.options,
+    optionsZh: q.optionsZh,
+    correctAnswer: q.correctAnswer,
+    explanation: q.explanation,
+    explanationZh: q.explanationZh,
+    difficulty: normalizeDifficulty(q.difficulty),
+    estimatedTime: 90,
+  }));
+
+export const greQuantitativeExpandedSections: TestSection[] = [
+  {
+    id: 'gre-quantitative-expanded',
+    name: 'Quantitative Expanded',
+    nameZh: '数量推理扩展',
+    description: 'Expanded quantitative reasoning practice',
+    descriptionZh: '扩展数量推理练习',
+    timeLimit: 35,
+    passingScore: 160,
+    questions: genericToQuestions(greQuantExpanded),
+  },
+];
+
+export const pteSections: TestSection[] = [
+  {
+    id: 'pte-academic',
+    name: 'PTE Academic',
+    nameZh: 'PTE学术英语',
+    description: 'PTE Academic practice questions',
+    descriptionZh: 'PTE学术英语练习题',
+    timeLimit: 120,
+    passingScore: 60,
+    questions: genericToQuestions(pteExpanded),
+  },
+];
+
+export const becSections: TestSection[] = [
+  {
+    id: 'bec-expanded',
+    name: 'BEC',
+    nameZh: '剑桥商务英语',
+    description: 'Business English Certificate practice questions',
+    descriptionZh: '商务英语证书练习题',
+    timeLimit: 120,
+    passingScore: 60,
+    questions: genericToQuestions(becExpanded),
+  },
+];
+
+export const caeSections: TestSection[] = [
+  {
+    id: 'cae-expanded',
+    name: 'CAE',
+    nameZh: '剑桥高级英语',
+    description: 'Certificate in Advanced English practice questions',
+    descriptionZh: '高级英语证书练习题',
+    timeLimit: 120,
+    passingScore: 60,
+    questions: genericToQuestions(caeExpanded),
+  },
+];
+
+toeflQuestions.push(...toeflExpandedQuestions);
+toeflQuestions.push({
+  id: 'toefl-listening-expanded',
+  name: 'Listening Expanded',
+  nameZh: '听力扩展',
+  description: 'Expanded academic listening practice',
+  descriptionZh: '扩展学术听力练习',
+  timeLimit: 41,
+  passingScore: 22,
+  questions: toeflListeningExpanded,
+});
+toeflQuestions.push({
+  id: 'toefl-speaking-expanded',
+  name: 'Speaking Expanded',
+  nameZh: '口语扩展',
+  description: 'Expanded academic speaking practice',
+  descriptionZh: '扩展学术口语练习',
+  timeLimit: 17,
+  passingScore: 22,
+  questions: speakingPromptsToQuestions(toeflSpeakingExpanded),
+});
+
+ieltsQuestions.push(...ieltsExpandedQuestions);
+ieltsQuestions.push({
+  id: 'ielts-speaking-expanded',
+  name: 'Speaking Expanded',
+  nameZh: '口语扩展',
+  description: 'Expanded IELTS speaking tasks',
+  descriptionZh: '扩展雅思口语任务',
+  timeLimit: 14,
+  passingScore: 6.5,
+  questions: ieltsSpeakingToQuestions(ieltsSpeakingExpanded),
+});
+
+greQuestions.push(...greExpandedVerbalQuestions, ...greQuantitativeExpandedSections);
+satQuestions.push(...satExpandedReadingQuestions);
+
 export const getTestPrepById = (id: string): TestPrep | undefined => {
   const allPreps = getAllTestPreps();
   return allPreps.find(p => p.id === id);
@@ -196,6 +359,9 @@ export const getAllTestPreps = (): TestPrep[] => {
   const ieltsTotal = ieltsQuestions.reduce((sum, s) => sum + s.questions.length, 0);
   const greTotal = greQuestions.reduce((sum, s) => sum + s.questions.length, 0);
   const satTotal = satQuestions.reduce((sum, s) => sum + s.questions.length, 0);
+  const pteTotal = pteSections.reduce((sum, s) => sum + s.questions.length, 0);
+  const becTotal = becSections.reduce((sum, s) => sum + s.questions.length, 0);
+  const caeTotal = caeSections.reduce((sum, s) => sum + s.questions.length, 0);
 
   return [
     {
@@ -245,6 +411,42 @@ export const getAllTestPreps = (): TestPrep[] => {
       sections: satQuestions,
       totalQuestions: satTotal,
       estimatedHours: 15,
+    },
+    {
+      id: 'pte',
+      name: 'PTE',
+      nameZh: 'PTE学术英语',
+      description: 'Pearson Test of English Academic',
+      descriptionZh: '培生学术英语考试',
+      icon: '🗣️',
+      color: 'from-pink-500 to-rose-600',
+      sections: pteSections,
+      totalQuestions: pteTotal,
+      estimatedHours: 12,
+    },
+    {
+      id: 'bec',
+      name: 'BEC',
+      nameZh: '剑桥商务英语',
+      description: 'Business English Certificate',
+      descriptionZh: '商务英语证书考试',
+      icon: '💼',
+      color: 'from-emerald-500 to-teal-600',
+      sections: becSections,
+      totalQuestions: becTotal,
+      estimatedHours: 12,
+    },
+    {
+      id: 'cae',
+      name: 'CAE',
+      nameZh: '剑桥高级英语',
+      description: 'Certificate in Advanced English',
+      descriptionZh: '高级英语证书考试',
+      icon: '📘',
+      color: 'from-sky-500 to-blue-600',
+      sections: caeSections,
+      totalQuestions: caeTotal,
+      estimatedHours: 14,
     },
   ];
 };

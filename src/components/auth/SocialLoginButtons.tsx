@@ -12,7 +12,7 @@ export function SocialLoginButtons({ onLogin, isLoading = false }: SocialLoginBu
   const providers = [
     { id: 'google' as const, name: 'Google', bg: 'bg-white', border: 'border-gray-300', textColor: 'text-gray-700' },
     { id: 'apple' as const, name: 'Apple', bg: 'bg-black', border: 'border-black', textColor: 'text-white' },
-    { id: 'facebook' as const, name: 'Facebook', bg: 'bg-blue-600', border: 'border-blue-600', textColor: 'text-white' },
+    { id: 'facebook' as const, name: 'Facebook', bg: 'bg-indigo-600', border: 'border-indigo-600', textColor: 'text-white' },
   ];
 
   return (

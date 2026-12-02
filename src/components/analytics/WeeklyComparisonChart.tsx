@@ -75,11 +75,11 @@ export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComp
 
       {/* Summary Cards */}
       <div className="grid grid-cols-3 gap-3 mb-4">
-        <div className="p-2.5 rounded-lg bg-blue-50 dark:bg-blue-900/20">
-          <p className="text-[10px] font-medium text-blue-600 dark:text-blue-400 mb-1">
+        <div className="p-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
+          <p className="text-[10px] font-medium text-indigo-600 dark:text-indigo-400 mb-1">
             Reading Time
           </p>
-          <p className="text-sm font-bold text-blue-700 dark:text-blue-300">
+          <p className="text-sm font-bold text-indigo-700 dark:text-indigo-300">
             {thisWeek.readingTime}m
           </p>
           <div className="mt-1">{getChangeIndicator(thisWeek.readingTime, lastWeek.readingTime)}</div>
@@ -93,11 +93,11 @@ export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComp
           </p>
           <div className="mt-1">{getChangeIndicator(thisWeek.wordsLearned, lastWeek.wordsLearned)}</div>
         </div>
-        <div className="p-2.5 rounded-lg bg-purple-50 dark:bg-purple-900/20">
-          <p className="text-[10px] font-medium text-purple-600 dark:text-purple-400 mb-1">
+        <div className="p-2.5 rounded-lg bg-violet-50 dark:bg-violet-900/20">
+          <p className="text-[10px] font-medium text-violet-600 dark:text-violet-400 mb-1">
             Quizzes
           </p>
-          <p className="text-sm font-bold text-purple-700 dark:text-purple-300">
+          <p className="text-sm font-bold text-violet-700 dark:text-violet-300">
             {thisWeek.quizzesTaken}
           </p>
           <div className="mt-1">{getChangeIndicator(thisWeek.quizzesTaken, lastWeek.quizzesTaken)}</div>

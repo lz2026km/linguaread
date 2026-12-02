@@ -19,9 +19,9 @@ const ProgressSteps: React.FC<ProgressStepsProps> = ({ steps, currentStep, darkM
               <div
                 className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium transition-colors ${
                   completed
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-indigo-600 text-white'
                     : active
-                      ? `border-2 border-blue-600 ${darkMode ? 'text-blue-400' : 'text-blue-600'}`
+                      ? `border-2 border-indigo-600 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`
                       : `border-2 ${darkMode ? 'border-gray-600 text-gray-500' : 'border-gray-300 text-gray-400'}`
                 }`}
               >
@@ -38,7 +38,7 @@ const ProgressSteps: React.FC<ProgressStepsProps> = ({ steps, currentStep, darkM
             {i < steps.length - 1 && (
               <div
                 className={`flex-1 h-0.5 mx-1 mb-5 ${
-                  completed ? 'bg-blue-600' : darkMode ? 'bg-gray-700' : 'bg-gray-200'
+                  completed ? 'bg-indigo-600' : darkMode ? 'bg-gray-700' : 'bg-gray-200'
                 }`}
               />
             )}

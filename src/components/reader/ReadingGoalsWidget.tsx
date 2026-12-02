@@ -11,6 +11,7 @@ import {
   X,
   Check,
 } from 'lucide-react';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 
 interface ReadingGoalsWidgetProps {
   goals: {
@@ -28,16 +29,16 @@ const goalConfig = [
     label: 'Daily Reading',
     unit: 'min',
     icon: BookOpen,
-    color: 'from-blue-500 to-cyan-500',
-    bgColor: 'bg-blue-50 dark:bg-blue-900/20',
+    color: 'from-indigo-500 to-cyan-500',
+    bgColor: 'bg-indigo-50 dark:bg-indigo-900/20',
   },
   {
     key: 'weeklyArticles' as const,
     label: 'Weekly Articles',
     unit: 'articles',
     icon: FileText,
-    color: 'from-purple-500 to-violet-500',
-    bgColor: 'bg-purple-50 dark:bg-purple-900/20',
+    color: 'from-violet-500 to-violet-500',
+    bgColor: 'bg-violet-50 dark:bg-violet-900/20',
   },
   {
     key: 'monthlyVocab' as const,
@@ -58,6 +59,7 @@ const goalConfig = [
 ];
 
 export default function ReadingGoalsWidget({ goals, onEditGoals }: ReadingGoalsWidgetProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [isEditing, setIsEditing] = useState(false);
   const [editValues, setEditValues] = useState(goals);
 
@@ -92,8 +94,9 @@ export default function ReadingGoalsWidget({ goals, onEditGoals }: ReadingGoalsW
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
       className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
     >
       {/* Header */}
@@ -133,9 +136,9 @@ export default function ReadingGoalsWidget({ goals, onEditGoals }: ReadingGoalsW
         {goalStats.map((goal, i) => (
           <motion.div
             key={goal.key}
-            initial={{ opacity: 0, x: -10 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: i * 0.08 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
           >
             <div className="flex items-center gap-3">
               <div
@@ -169,8 +172,9 @@ export default function ReadingGoalsWidget({ goals, onEditGoals }: ReadingGoalsW
                     )}
                     {goal.completed && (
                       <motion.span
-                        initial={{ scale: 0 }}
+                        initial={prefersReducedMotion ? false : { scale: 0 }}
                         animate={{ scale: 1 }}
+                        transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
                         className="flex h-4 w-4 items-center justify-center rounded-full bg-green-500"
                       >
                         <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />
@@ -181,9 +185,9 @@ export default function ReadingGoalsWidget({ goals, onEditGoals }: ReadingGoalsW
 
                 <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
                   <motion.div
-                    initial={{ width: 0 }}
+                    initial={prefersReducedMotion ? false : { width: 0 }}
                     animate={{ width: `${goal.percentage}%` }}
-                    transition={{ duration: 0.8, ease: 'easeOut', delay: i * 0.1 }}
+                    transition={{ duration: prefersReducedMotion ? 0 : 0.8, ease: 'easeOut' }}
                     className={`h-full rounded-full ${
                       goal.completed ? 'bg-green-500' : `bg-gradient-to-r ${goal.color}`
                     }`}

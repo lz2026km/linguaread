@@ -695,7 +695,8 @@ export const updateNote = (
   noteId: string,
   content: string,
   highlightColor?: HighlightColor,
-  highlightComment?: string
+  highlightComment?: string,
+  highlightText?: string
 ): boolean => {
   try {
     const notes = getNotes();
@@ -707,6 +708,9 @@ export const updateNote = (
       }
       if (highlightComment !== undefined) {
         notes[noteIndex].highlightComment = highlightComment;
+      }
+      if (highlightText !== undefined) {
+        notes[noteIndex].highlightText = highlightText;
       }
       notes[noteIndex].updatedAt = new Date().toISOString();
       localStorage.setItem(NOTES_KEY, JSON.stringify(notes));

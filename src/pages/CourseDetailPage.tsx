@@ -3,7 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BookOpen, CheckCircle, Circle, ChevronRight, Volume2 } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import EmptyState from '../components/ui/EmptyState';
 import { getCourseById } from '../data/courses';
 import { getCourseOverallProgress, getCourseProgressList, getCourseProgress } from '../utils/storage';
@@ -30,7 +29,7 @@ const CourseDetailPage: React.FC = () => {
 
   if (!course) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50 pt-20">
         <Header title="课程详情" showBack />
         <EmptyState
           icon={<BookOpen className="w-10 h-10" />}
@@ -38,7 +37,6 @@ const CourseDetailPage: React.FC = () => {
           description="请返回课程列表查看其他课程"
           action={{ label: '返回课程列表', onClick: () => navigate('/courses') }}
         />
-        <BottomNav />
       </div>
     );
   }
@@ -58,7 +56,7 @@ const CourseDetailPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Header title={course.titleZh} showBack />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
         {/* Course info card */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -101,7 +99,7 @@ const CourseDetailPage: React.FC = () => {
         <div>
           <h2 className="text-lg font-semibold text-gray-800 mb-4">课程单元</h2>
           <motion.div
-            className="space-y-3"
+            className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3"
             variants={containerVariants}
             initial="hidden"
             animate="visible"
@@ -156,7 +154,7 @@ const CourseDetailPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="mt-3 pt-3 border-t border-gray-50 flex items-center justify-between text-xs text-gray-400">
+                  <div className="mt-3 pt-3 border-t border-gray-50 flex items-center justify-between text-xs text-gray-500">
                     <span>{unit.wordCount} 词</span>
                     <span>Unit {index + 1}</span>
                   </div>
@@ -165,9 +163,8 @@ const CourseDetailPage: React.FC = () => {
             })}
           </motion.div>
         </div>
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

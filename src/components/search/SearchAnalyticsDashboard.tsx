@@ -5,7 +5,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { TrendingUp, Search, MousePointer, Clock, AlertCircle } from 'lucide-react';
 import { getSearchAnalyticsSummary, type SearchAnalyticsSummary } from '../../services/search/searchAnalytics';
 
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316'];
+const COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#7c3aed', '#ec4899', '#06b6d4', '#f97316'];
 
 const SearchAnalyticsDashboard: React.FC = () => {
   const { i18n } = useTranslation();
@@ -105,7 +105,7 @@ const SearchAnalyticsDashboard: React.FC = () => {
                   labelStyle={{ color: '#f3f4f6' }}
                   itemStyle={{ color: '#93c5fd' }}
                 />
-                <Bar dataKey="count" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="count" fill="#4f46e5" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </motion.div>

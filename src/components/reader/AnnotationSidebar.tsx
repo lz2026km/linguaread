@@ -15,6 +15,7 @@ import {
   FileText,
   ChevronDown,
 } from 'lucide-react';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 
 export interface AnnotationItem {
   id: string;
@@ -38,15 +39,14 @@ interface AnnotationSidebarProps {
 type SortField = 'date' | 'position' | 'category';
 type SortOrder = 'asc' | 'desc';
 
-const CATEGORIES = ['All', 'Vocabulary', 'Grammar', 'Phrase', 'Idea', 'Question', 'Other'];
+const CATEGORIES = ['全部', '重点', '生词', '佳句', '疑问'];
 
 const categoryColors: Record<string, string> = {
-  Vocabulary: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-  Grammar: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
-  Phrase: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  Idea: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-  Question: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-  Other: 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400',
+  重点: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+  生词: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400',
+  佳句: 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400',
+  疑问: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+  全部: 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400',
 };
 
 export default function AnnotationSidebar({
@@ -57,8 +57,9 @@ export default function AnnotationSidebar({
   onExport,
   onClose,
 }: AnnotationSidebarProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedCategory, setSelectedCategory] = useState('全部');
   const [sortField, setSortField] = useState<SortField>('date');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -80,7 +81,7 @@ export default function AnnotationSidebar({
       );
     }
 
-    if (selectedCategory !== 'All') {
+    if (selectedCategory !== '全部') {
       result = result.filter((a) => a.category === selectedCategory);
     }
 
@@ -243,9 +244,10 @@ export default function AnnotationSidebar({
         <AnimatePresence>
           {showFilters && (
             <motion.div
-              initial={{ height: 0, opacity: 0 }}
+              initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
               className="overflow-hidden"
             >
               <div className="flex flex-wrap gap-1.5 pt-1">
@@ -271,8 +273,9 @@ export default function AnnotationSidebar({
       {/* Bulk Actions */}
       {selectedIds.size > 0 && (
         <motion.div
-          initial={{ height: 0, opacity: 0 }}
+          initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
           animate={{ height: 'auto', opacity: 1 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
           className="px-4 py-2 bg-indigo-50 dark:bg-indigo-900/20 border-b border-indigo-100 dark:border-indigo-800/30"
         >
           <div className="flex items-center justify-between">
@@ -311,10 +314,11 @@ export default function AnnotationSidebar({
             {filteredAnnotations.map((annotation) => (
               <motion.div
                 key={annotation.id}
-                layout
-                initial={{ opacity: 0, y: 10 }}
+                layout={!prefersReducedMotion}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
                 className="group p-3 rounded-lg border border-gray-100 dark:border-gray-700/50 hover:border-indigo-200 dark:hover:border-indigo-600/50 hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-all"
               >
                 {editingId === annotation.id ? (

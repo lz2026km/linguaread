@@ -66,9 +66,9 @@ export default function StreakCounter({ streak, lastCheckIn, insuranceDays = 0 }
         </div>
 
         {insuranceDays > 0 && (
-          <div className="flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1.5 dark:bg-blue-900/30">
-            <Shield className="h-3.5 w-3.5 text-blue-500" />
-            <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
+          <div className="flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 dark:bg-indigo-900/30">
+            <Shield className="h-3.5 w-3.5 text-indigo-500" />
+            <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
               {insuranceDays} day{insuranceDays > 1 ? 's' : ''}
             </span>
           </div>

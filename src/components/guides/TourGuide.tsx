@@ -25,25 +25,25 @@ export default function TourGuide({ steps = defaultSteps, onComplete, onSkip, au
     }
   }, [autoStart]);
 
+  const handleComplete = useCallback(() => {
+    safeSet(TOUR_KEY, 'true');
+    setIsActive(false);
+    onComplete?.();
+  }, [onComplete]);
+
   const handleNext = useCallback(() => {
     if (currentStep < steps.length - 1) {
       setCurrentStep((prev) => prev + 1);
     } else {
       handleComplete();
     }
-  }, [currentStep, steps.length]);
+  }, [currentStep, steps.length, handleComplete]);
 
   const handlePrev = useCallback(() => {
     if (currentStep > 0) {
       setCurrentStep((prev) => prev - 1);
     }
   }, [currentStep]);
-
-  const handleComplete = () => {
-    safeSet(TOUR_KEY, 'true');
-    setIsActive(false);
-    onComplete?.();
-  };
 
   const handleSkip = () => {
     safeSet(TOUR_KEY, 'true');
@@ -70,7 +70,7 @@ export default function TourGuide({ steps = defaultSteps, onComplete, onSkip, au
         >
           <div className="bg-gray-900 rounded-2xl border border-white/10 shadow-2xl overflow-hidden mx-4">
             <div className="h-1 bg-gray-800">
-              <motion.div className="h-full bg-gradient-to-r from-blue-500 to-purple-500" initial={{ width: 0 }} animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }} />
+              <motion.div className="h-full bg-gradient-to-r from-indigo-500 to-violet-500" initial={{ width: 0 }} animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }} />
             </div>
 
             <div className="p-6">
@@ -96,7 +96,7 @@ export default function TourGuide({ steps = defaultSteps, onComplete, onSkip, au
                 )}
                 <div className="flex-1" />
                 <button onClick={handleSkip} className="px-4 py-2 text-gray-500 hover:text-white transition-colors text-sm">Skip Tour</button>
-                <button onClick={handleNext} className="flex items-center gap-1 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-medium transition-colors">
+                <button onClick={handleNext} className="flex items-center gap-1 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-medium transition-colors">
                   {currentStep === steps.length - 1 ? 'Finish' : 'Next'} <ChevronRight className="w-4 h-4" />
                 </button>
               </div>

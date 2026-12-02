@@ -1,10 +1,10 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { LayoutGrid, List, BookOpen, Star } from 'lucide-react';
 import { collections } from '../data/collections/collections';
 import type { Collection } from '../data/collections/collections';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 
 type ViewMode = 'grid' | 'list';
 type SortOption = 'newest' | 'popular' | 'difficulty';
@@ -60,7 +60,7 @@ export default function LibraryPage() {
         <div className="max-w-6xl 2xl:max-w-[1600px] mx-auto px-4 lg:px-6 xl:px-8 py-4">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-500 bg-clip-text text-transparent">
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-500 bg-clip-text text-transparent">
                 {t('library.title', 'Library')}
               </h1>
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
@@ -71,15 +71,15 @@ export default function LibraryPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setViewMode('grid')}
-                className={`p-2 rounded-lg ${viewMode === 'grid' ? 'bg-blue-600 text-white' : 'bg-gray-50 dark:bg-gray-800/50 text-gray-500 dark:text-gray-400'}`}
+                className={`p-2 rounded-lg ${viewMode === 'grid' ? 'bg-indigo-600 text-white' : 'bg-gray-50 dark:bg-gray-800/50 text-gray-500 dark:text-gray-400'}`}
               >
-                ▦
+                <LayoutGrid className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setViewMode('list')}
-                className={`p-2 rounded-lg ${viewMode === 'list' ? 'bg-blue-600 text-white' : 'bg-gray-50 dark:bg-gray-800/50 text-gray-500 dark:text-gray-400'}`}
+                className={`p-2 rounded-lg ${viewMode === 'list' ? 'bg-indigo-600 text-white' : 'bg-gray-50 dark:bg-gray-800/50 text-gray-500 dark:text-gray-400'}`}
               >
-                ☰
+                <List className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -91,7 +91,7 @@ export default function LibraryPage() {
               placeholder={t('library.search', 'Search collections...')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="flex-1 px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+              className="flex-1 px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500"
             />
             <select
               value={sortBy}
@@ -115,7 +115,7 @@ export default function LibraryPage() {
               onClick={() => setSelectedCategory(cat)}
               className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
                 selectedCategory === cat
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-indigo-600 text-white'
                   : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
               }`}
             >
@@ -132,7 +132,7 @@ export default function LibraryPage() {
               onClick={() => setSelectedDifficulty(diff)}
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 selectedDifficulty === diff
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-indigo-600 text-white'
                   : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
               }`}
             >
@@ -177,8 +177,8 @@ export default function LibraryPage() {
 
                 <div className="flex items-center justify-between text-xs text-gray-500">
                   <div className="flex items-center gap-3">
-                    <span>📚 {col.itemCount} items</span>
-                    <span>⭐ {col.bookmarkCount}</span>
+                    <span className="inline-flex items-center gap-1"><BookOpen className="w-3.5 h-3.5" />{col.itemCount} items</span>
+                    <span className="inline-flex items-center gap-1"><Star className="w-3.5 h-3.5" />{col.bookmarkCount}</span>
                   </div>
                   <span>{col.estimatedHours}h</span>
                 </div>
@@ -198,7 +198,7 @@ export default function LibraryPage() {
                     className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700"
                   >
                     <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">{col.description}</p>
-                    <button className="w-full py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-500 transition-colors">
+                    <button className="w-full py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-500 transition-colors">
                       {t('library.startCollection', 'Start Collection')}
                     </button>
                   </motion.div>
@@ -206,7 +206,7 @@ export default function LibraryPage() {
 
                 <button
                   onClick={() => setExpandedCollection(expandedCollection === col.id ? null : col.id)}
-                  className="mt-2 text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                  className="mt-2 text-xs text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
                 >
                   {expandedCollection === col.id ? t('library.showLess', 'Show less') : t('library.showMore', 'Show more')}
                 </button>
@@ -217,13 +217,12 @@ export default function LibraryPage() {
 
         {filteredCollections.length === 0 && (
           <div className="text-center py-12 text-gray-500">
-            <p className="text-4xl mb-4">📚</p>
+            <BookOpen className="w-10 h-10 mx-auto mb-4 text-gray-400" />
             <p>{t('library.noResults', 'No collections found')}</p>
           </div>
         )}
       </div>
 
-      <BottomNav />
     </div>
   );
 }

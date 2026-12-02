@@ -28,6 +28,14 @@ export { legalVocabulary500 } from './legal-500';
 export { medicalVocabulary500 } from './medical-500';
 export { generalExpansion1 } from './general-expansion-1';
 export { generalExpansion2 } from './general-expansion-2';
+export { greAdvancedVocabulary } from './gre-advanced';
+export { greEssentialVocab } from './gre-essential';
+export { legalAdvancedVocab } from './legal-advanced';
+export { medicalAdvancedVocab } from './medical-advanced';
+export { satAdvancedVocabulary } from './sat-advanced';
+export { satEssentialVocab } from './sat-essential';
+export { toeflAdvancedVocabulary } from './toefl-advanced';
+export { toeflEssentialVocab } from './toefl-essential';
 
 import { coreVocabulary, VocabularyEntry } from './core-1000';
 import { advancedVocabulary, AdvancedVocabularyEntry } from './advanced-2000';
@@ -57,11 +65,29 @@ import { legalVocabulary500 } from './legal-500';
 import { medicalVocabulary500 } from './medical-500';
 import { generalExpansion1 } from './general-expansion-1';
 import { generalExpansion2 } from './general-expansion-2';
+import { greAdvancedVocabulary } from './gre-advanced';
+import { greEssentialVocab } from './gre-essential';
+import { legalAdvancedVocab } from './legal-advanced';
+import { medicalAdvancedVocab } from './medical-advanced';
+import { satAdvancedVocabulary } from './sat-advanced';
+import { satEssentialVocab } from './sat-essential';
+import { toeflAdvancedVocabulary } from './toefl-advanced';
+import { toeflEssentialVocab } from './toefl-essential';
+
+// gre-advanced / sat-advanced 与原 id 空间冲突，确定性重编号以保留全部词条
+const greAdvancedRenumbered = greAdvancedVocabulary.map((v, i) => ({
+  ...v,
+  id: `greadv${String(i + 1).padStart(3, '0')}`,
+}));
+const satAdvancedRenumbered = satAdvancedVocabulary.map((v, i) => ({
+  ...v,
+  id: `satadv${String(i + 1).padStart(3, '0')}`,
+}));
 
 export type AllVocabularyEntry = VocabularyEntry | AdvancedVocabularyEntry | any;
 
 export function getAllVocabulary(): AllVocabularyEntry[] {
-  return [
+  const merged: AllVocabularyEntry[] = [
     ...coreVocabulary,
     ...advancedVocabulary,
     ...businessVocabulary,
@@ -90,7 +116,49 @@ export function getAllVocabulary(): AllVocabularyEntry[] {
     ...creativeArtsVocabulary400,
     ...generalExpansion1,
     ...generalExpansion2,
+    ...greAdvancedRenumbered,
+    ...greEssentialVocab,
+    ...legalAdvancedVocab,
+    ...medicalAdvancedVocab,
+    ...satAdvancedRenumbered,
+    ...satEssentialVocab,
+    ...toeflAdvancedVocabulary,
+    ...toeflEssentialVocab,
   ];
+  // 1) 按 id 去重（保留首次出现）
+  const byId = new Map<string, AllVocabularyEntry>();
+  const noId: AllVocabularyEntry[] = [];
+  for (const v of merged) {
+    if (!v || typeof v.id !== 'string') {
+      noId.push(v);
+      continue;
+    }
+    if (!byId.has(v.id)) byId.set(v.id, v);
+  }
+  const afterIdDedupe = [...byId.values(), ...noId];
+
+  // 2) 按规范化 word 去重（大小写不敏感），保留释义最长的词条
+  const defLength = (v: AllVocabularyEntry): number =>
+    ((v.definition || '') as string).length + ((v.definitionZh || '') as string).length;
+  const byWord = new Map<string, AllVocabularyEntry>();
+  const result: AllVocabularyEntry[] = [];
+  for (const v of afterIdDedupe) {
+    const word = typeof v.word === 'string' ? v.word.trim().toLowerCase() : '';
+    if (!word) {
+      result.push(v);
+      continue;
+    }
+    const existing = byWord.get(word);
+    if (!existing) {
+      byWord.set(word, v);
+      result.push(v);
+    } else if (defLength(v) > defLength(existing)) {
+      const idx = result.indexOf(existing);
+      if (idx !== -1) result[idx] = v;
+      byWord.set(word, v);
+    }
+  }
+  return result;
 }
 
 export function getVocabularyByCategory(category: string): AllVocabularyEntry[] {

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { BookOpen, Headphones, PenTool, Users, Video, Mic, Globe, GraduationCap, ChevronDown, ChevronUp, Play } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 
 interface LearningMethod {
   id: number;
@@ -21,7 +20,7 @@ const learningMethods: LearningMethod[] = [
     titleEn: 'Reading Original Books',
     description: '通过阅读英文原版书籍来提高词汇量和语感',
     icon: <BookOpen className="w-6 h-6" />,
-    color: 'bg-blue-500',
+    color: 'bg-indigo-500',
     tips: [
       '从简单的儿童读物开始',
       '遇到生词先尝试根据上下文猜意思',
@@ -59,7 +58,7 @@ const learningMethods: LearningMethod[] = [
     titleEn: 'Speaking Practice',
     description: '通过模仿和跟读来提高口语表达',
     icon: <Mic className="w-6 h-6" />,
-    color: 'bg-purple-500',
+    color: 'bg-violet-500',
     tips: [
       '每天跟读5-10分钟',
       '录音对比自己的发音',
@@ -180,7 +179,7 @@ const LearningMethodsPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
       <Header title="英语学习方法" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-2xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-2xl mx-auto">
         {/* 学习方法分类说明 */}
         <div className="bg-white rounded-xl p-4 mb-4 shadow-sm border border-gray-100">
           <div className="flex items-center gap-2 text-indigo-600">
@@ -286,9 +285,8 @@ const LearningMethodsPage: React.FC = () => {
             </div>
           </div>
         </div>
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

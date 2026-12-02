@@ -8,66 +8,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "elementary",
     "category": "technology",
     "categoryZh": "科技",
-    "passage": "This passage explores the history of the internet in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了互联网的历史。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 220,
+    "passage": "The internet is one of the most important inventions in human history. It has changed how we work, learn, and talk to each other. But the internet did not appear overnight. It took many years, many clever people, and many small steps to build it.\n\nThe story begins in the 1960s. At that time, computers were large and expensive, and they could not easily share information. In the United States, a government research agency called ARPA wanted to connect computers at different universities. In 1969, they created a network called ARPANET. At first, it connected only four computers. On October 29, 1969, a student tried to send the word \"LOGIN\" from one computer to another. The system crashed after the letters \"LO\". Even so, it was the first message sent over a computer network.\n\nDuring the 1970s, more computers joined the network. Scientists developed rules, called protocols, so that different machines could understand one another. In 1983, a set of rules called TCP/IP became the standard. This is often considered the true birthday of the modern internet.\n\nFor many years, the internet was used mainly by scientists and soldiers. That changed in 1989, when a British scientist named Tim Berners-Lee invented the World Wide Web. The Web made it possible to visit pages with text, pictures, and links using a program called a browser. In 1991, the first websites opened to the public. Soon, millions of people were going online.\n\nIn the 2000s, the internet became fast and mobile. Social media, online video, and smartphones connected billions of people. Today we use the internet for shopping, studying, watching films, and meeting friends. It is hard to imagine modern life without it. Yet the internet is still growing, and its next chapter is being written right now.",
+    "passageZh": "互联网是人类历史上最重要的发明之一。它改变了我们工作、学习和彼此交流的方式。但互联网并非一夜之间出现。它花了多年时间、许多聪明人的努力和许多小步骤才被建成。\n\n故事始于20世纪60年代。那时计算机又大又贵，而且难以共享信息。在美国，一个名为ARPA的政府研究机构想把不同大学的计算机连接起来。1969年，他们创建了一个名为ARPANET的网络。起初它只连接四台计算机。1969年10月29日，一名学生尝试把单词“LOGIN”从一台计算机发送到另一台。系统在发出字母“LO”后就崩溃了。即便如此，这仍是第一条通过计算机网络发送的信息。\n\n20世纪70年代，更多计算机加入了网络。科学家们制定了称为“协议”的规则，使不同的机器能够相互理解。1983年，一套名为TCP/IP的规则成为标准。这常被视为现代互联网真正的生日。\n\n很多年里，互联网主要由科学家和军人使用。这一切在1989年发生改变，当时英国科学家蒂姆·伯纳斯-李发明了万维网。万维网让人们可以用称为浏览器的程序访问带有文字、图片和链接的页面。1991年，第一批网站向公众开放。很快，数百万人开始上网。\n\n21世纪初，互联网变得快速且移动化。社交媒体、在线视频和智能手机连接了数十亿人。今天我们上网购物、学习、看电影、会朋友。很难想象没有它的现代生活。然而互联网仍在成长，它的下一章正在被书写。",
+    "wordCount": 297,
     "estimatedMinutes": 6,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "The History of the Internet",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "互联网的历史",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about The History of the Internet.",
-        "explanationZh": "文章关于互联网的历史。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "互联网的历史",
-        "options": [
-          "互联网的历史",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "互联网的历史",
-        "explanation": "The passage discusses The History of the Internet.",
-        "explanationZh": "文章讨论互联网的历史。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "The History of the Internet",
-        "right": "elementary"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "elementary"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "technology"
-      }
-    ]
+    "questions": [{"id":"q1","question":"What did ARPA want to do in the 1960s?","questionZh":"20世纪60年代ARPA想做什么？","options":["Build smaller computers","Connect computers at different universities","Sell computers to the public","Invent the smartphone"],"optionsZh":["制造更小的计算机","连接不同大学的计算机","向公众出售计算机","发明智能手机"],"correctAnswer":1,"explanation":"The passage states that ARPA wanted to connect computers at different universities.","explanationZh":"文章指出ARPA想把不同大学的计算机连接起来。"},{"id":"q2","question":"What happened on October 29, 1969?","questionZh":"1969年10月29日发生了什么？","options":["The first website opened","TCP/IP became the standard","A student sent the first message over a computer network","Tim Berners-Lee invented the Web"],"optionsZh":["第一个网站开放","TCP/IP成为标准","一名学生通过计算机网络发送了第一条信息","蒂姆·伯纳斯-李发明了万维网"],"correctAnswer":2,"explanation":"On that day a student tried to send \"LOGIN\"; it was the first message sent over a computer network.","explanationZh":"那天一名学生尝试发送“LOGIN”，这是第一条通过计算机网络发送的信息。"},{"id":"q3","question":"Why is the year 1983 important?","questionZh":"为什么1983年很重要？","options":["ARPANET connected four computers","TCP/IP became the standard","The World Wide Web was invented","Smartphones appeared"],"optionsZh":["ARPANET连接了四台计算机","TCP/IP成为标准","万维网被发明","智能手机出现"],"correctAnswer":1,"explanation":"In 1983 a set of rules called TCP/IP became the standard, often seen as the birthday of the modern internet.","explanationZh":"1983年，一套名为TCP/IP的规则成为标准，常被视为现代互联网的生日。"},{"id":"q4","question":"What did Tim Berners-Lee invent?","questionZh":"蒂姆·伯纳斯-李发明了什么？","options":["The browser","TCP/IP","The World Wide Web","ARPANET"],"optionsZh":["浏览器","TCP/IP","万维网","ARPANET"],"correctAnswer":2,"explanation":"The passage says Berners-Lee invented the World Wide Web in 1989.","explanationZh":"文章说伯纳斯-李于1989年发明了万维网。"},{"id":"q5","question":"According to the passage, what is true about the internet today?","questionZh":"根据文章，关于今天的互联网哪项正确？","options":["It is only used by scientists","It is no longer growing","It connects billions of people","It is slower than before"],"optionsZh":["只有科学家使用","它不再发展","它连接了数十亿人","它比以前更慢"],"correctAnswer":2,"explanation":"The passage says social media, online video, and smartphones connected billions of people.","explanationZh":"文章说社交媒体、在线视频和智能手机连接了数十亿人。"}],
+    "fillInBlanks": [{"id":"fb1","sentence":"In 1969, ARPA created a network called ___.","sentenceZh":"1969年，ARPA创建了一个名为___的网络。","blank":"ARPANET","options":["ARPANET","TCP/IP","Email","Browser"],"correctAnswer":"ARPANET","explanation":"The network created in 1969 was called ARPANET.","explanationZh":"1969年创建的网络名为ARPANET。"},{"id":"fb2","sentence":"In 1983, a set of rules called ___ became the standard.","sentenceZh":"1983年，一套名为___的规则成为标准。","blank":"TCP/IP","options":["TCP/IP","LOGIN","HTTP","ARPA"],"correctAnswer":"TCP/IP","explanation":"TCP/IP became the standard in 1983.","explanationZh":"TCP/IP于1983年成为标准。"},{"id":"fb3","sentence":"A British scientist named ___ invented the World Wide Web.","sentenceZh":"一位名叫___的英国科学家发明了万维网。","blank":"Tim Berners-Lee","options":["Tim Berners-Lee","Albert Einstein","Bill Gates","Steve Jobs"],"correctAnswer":"Tim Berners-Lee","explanation":"Tim Berners-Lee invented the World Wide Web in 1989.","explanationZh":"蒂姆·伯纳斯-李于1989年发明了万维网。"}],
+    "matchPairs": [{"id":"m1","left":"ARPANET","right":"First computer network (1969)"},{"id":"m2","left":"TCP/IP","right":"Standard rules from 1983"},{"id":"m3","left":"World Wide Web","right":"Invented by Tim Berners-Lee"},{"id":"m4","left":"Browser","right":"Program used to visit web pages"}]
   },
   {
     "id": "exp-002",
@@ -76,66 +23,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "elementary",
     "category": "science",
     "categoryZh": "科学",
-    "passage": "This passage explores how bees make honey in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了蜜蜂如何酿蜜。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 235,
+    "passage": "Honey is a sweet, golden food that people have enjoyed for thousands of years. But how do bees make it? The process is more complicated than most people think, and it involves thousands of tiny workers.\n\nA honeybee colony has three kinds of bees: the queen, the drones, and the worker bees. Worker bees are the ones that make honey. They are all female, and they do many jobs during their short lives.\n\nThe work starts when a worker bee flies out to find flowers. Bees can see colours that humans cannot, and they are attracted to bright petals. When a bee lands on a flower, it uses its long tongue to drink a sweet liquid called nectar. It stores the nectar in a special part of its body called a honey stomach.\n\nBack at the hive, the bee passes the nectar to another worker. This bee adds enzymes, which are special chemicals, to the nectar. The mixture is then passed from bee to bee. Each bee chews it and adds more enzymes. During this time, the nectar slowly changes into honey.\n\nNext, the bees spread the honey in the wax cells of the hive. They fan their wings very fast to dry the honey. Water in the nectar evaporates, and the honey becomes thick and sticky. When a cell is full, the bees cover it with a thin layer of wax. The honey can now be stored for a long time without going bad.\n\nHoney is important for the colony because it is food for the winter, when no flowers grow. Beekeepers collect some of the honey, but they leave enough for the bees. The next time you taste honey, remember the thousands of bees and the long journey it took to make it.",
+    "passageZh": "蜂蜜是一种甜美的金色食物，人们享用已有数千年。但蜜蜂是如何酿蜜的？这一过程比多数人想象的更复杂，需要成千上万只微小劳动者参与。\n\n一个蜂群有三种蜜蜂：蜂后、雄蜂和工蜂。酿蜜的是工蜂。它们全是雌性，在短暂的一生中承担许多工作。\n\n工作始于一只工蜂飞出蜂巢寻找花朵。蜜蜂能看到人类看不到的颜色，并被鲜艳的花瓣吸引。当蜜蜂落在花上，它用长长的舌头吸食一种叫花蜜的甜液体，并把花蜜储存在体内一个叫蜜胃的特殊部位。\n\n回到蜂巢后，蜜蜂把花蜜传给另一只工蜂。这只蜜蜂在花蜜中加入酶——一种特殊的化学物质。混合物随后在蜜蜂之间传递。每只蜜蜂都会咀嚼它并加入更多酶。在此期间，花蜜慢慢变成蜂蜜。\n\n接着，蜜蜂把蜂蜜摊在蜂巢的蜡质巢房里。它们快速扇动翅膀来使蜂蜜变干。花蜜中的水分蒸发，蜂蜜变得浓稠黏手。当巢房装满后，蜜蜂用薄薄一层蜡把它封住。现在蜂蜜可以长时间保存而不变质。\n\n蜂蜜对蜂群很重要，因为它是没有花朵生长的冬季的食物。养蜂人会取走一部分蜂蜜，但会留下足够蜜蜂吃的量。下次你品尝蜂蜜时，请记住成千上万只蜜蜂和酿成它所需的漫长旅程。",
+    "wordCount": 295,
     "estimatedMinutes": 6,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "How Bees Make Honey",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "蜜蜂如何酿蜜",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about How Bees Make Honey.",
-        "explanationZh": "文章关于蜜蜂如何酿蜜。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "蜜蜂如何酿蜜",
-        "options": [
-          "蜜蜂如何酿蜜",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "蜜蜂如何酿蜜",
-        "explanation": "The passage discusses How Bees Make Honey.",
-        "explanationZh": "文章讨论蜜蜂如何酿蜜。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "How Bees Make Honey",
-        "right": "elementary"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "elementary"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "science"
-      }
-    ]
+    "questions": [{"id":"q1","question":"Which bees make honey?","questionZh":"哪种蜜蜂酿蜜？","options":["The queen","The drones","The worker bees","All the male bees"],"optionsZh":["蜂后","雄蜂","工蜂","所有雄蜂"],"correctAnswer":2,"explanation":"The passage says worker bees are the ones that make honey.","explanationZh":"文章说酿蜜的是工蜂。"},{"id":"q2","question":"What is nectar?","questionZh":"花蜜是什么？","options":["A kind of wax","A sweet liquid from flowers","A chemical made by humans","A type of honey"],"optionsZh":["一种蜡","来自花朵的甜液体","人类制造的化学物质","一种蜂蜜"],"correctAnswer":1,"explanation":"Nectar is the sweet liquid that bees drink from flowers.","explanationZh":"花蜜是蜜蜂从花中吸食的甜液体。"},{"id":"q3","question":"What does the bee do with the nectar back at the hive?","questionZh":"回到蜂巢后蜜蜂对花蜜做什么？","options":["It eats it immediately","It passes it to another worker and adds enzymes","It throws it away","It turns it into wax"],"optionsZh":["立刻吃掉","传给另一只工蜂并加入酶","扔掉","变成蜡"],"correctAnswer":1,"explanation":"The bee passes the nectar to another worker, which adds enzymes.","explanationZh":"蜜蜂把花蜜传给另一只工蜂，后者加入酶。"},{"id":"q4","question":"Why do bees fan their wings over the honey?","questionZh":"蜜蜂为什么在蜂蜜上方扇动翅膀？","options":["To keep cool","To dry the honey by evaporating water","To call other bees","To clean the hive"],"optionsZh":["为了降温","通过蒸发水分使蜂蜜变干","呼唤其他蜜蜂","清洁蜂巢"],"correctAnswer":1,"explanation":"Fanning the wings evaporates water and makes the honey thick.","explanationZh":"扇动翅膀可蒸发水分，使蜂蜜变浓稠。"},{"id":"q5","question":"Why is honey important for the colony?","questionZh":"蜂蜜为什么对蜂群重要？","options":["It is used to build the hive","It is food for the winter","It attracts flowers","It protects against rain"],"optionsZh":["用来建造蜂巢","是过冬的食物","吸引花朵","防雨"],"correctAnswer":1,"explanation":"Honey is stored as food for the winter, when no flowers grow.","explanationZh":"蜂蜜被储存起来作为没有花朵的冬季的食物。"}],
+    "fillInBlanks": [{"id":"fb1","sentence":"The bees that make honey are the ___ bees.","sentenceZh":"酿蜜的是___蜂。","blank":"worker","options":["worker","queen","drone","young"],"correctAnswer":"worker","explanation":"Worker bees make honey.","explanationZh":"工蜂酿蜜。"},{"id":"fb2","sentence":"A sweet liquid from flowers is called ___.","sentenceZh":"来自花朵的甜液体叫___。","blank":"nectar","options":["nectar","wax","enzyme","honey"],"correctAnswer":"nectar","explanation":"Nectar is the sweet liquid collected from flowers.","explanationZh":"花蜜是从花朵采集的甜液体。"},{"id":"fb3","sentence":"Bees store honey in wax ___ in the hive.","sentenceZh":"蜜蜂把蜂蜜储存在蜂巢的蜡质___中。","blank":"cells","options":["cells","rings","doors","wings"],"correctAnswer":"cells","explanation":"Honey is stored in the wax cells of the hive.","explanationZh":"蜂蜜储存在蜂巢的蜡质巢房里。"}],
+    "matchPairs": [{"id":"m1","left":"Nectar","right":"Sweet liquid from flowers"},{"id":"m2","left":"Enzymes","right":"Chemicals added to change nectar"},{"id":"m3","left":"Wax cells","right":"Where honey is stored"},{"id":"m4","left":"Worker bees","right":"The bees that make honey"}]
   },
   {
     "id": "exp-003",
@@ -144,66 +38,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "elementary",
     "category": "daily",
     "categoryZh": "日常",
-    "passage": "This passage explores a visit to the museum in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了参观博物馆。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 245,
-    "estimatedMinutes": 7,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "A Visit to the Museum",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "参观博物馆",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about A Visit to the Museum.",
-        "explanationZh": "文章关于参观博物馆。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "参观博物馆",
-        "options": [
-          "参观博物馆",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "参观博物馆",
-        "explanation": "The passage discusses A Visit to the Museum.",
-        "explanationZh": "文章讨论参观博物馆。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "A Visit to the Museum",
-        "right": "elementary"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "elementary"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "daily"
-      }
-    ]
+    "passage": "This morning, our teacher told us that we were going on a trip to the city museum. Everyone in the class was excited. We put on our coats, picked up our notebooks, and walked to the bus stop together.\n\nThe museum was a large, old building with tall white columns. At the entrance, a friendly guide gave us a map. She said we would visit three floors and learn about history, art, and science.\n\nOn the first floor, we saw objects from long ago. There were clay pots, old coins, and a wooden boat that was more than two hundred years old. My favourite was a small gold ring that belonged to a queen. It was so tiny that I could not believe anyone could wear it.\n\nOn the second floor, we found a room full of paintings. Some showed mountains and rivers. Others showed people at work in fields. The colours were bright and warm. Our guide explained that many of these paintings were made before cameras existed, so they were a way of recording the world.\n\nThe third floor was my favourite. It was a science room with buttons to press and lights to turn on. We built a bridge out of wooden blocks and watched how much weight it could hold. We also learned how sound travels through the air.\n\nBefore we left, we sat in the courtyard and wrote in our notebooks. I drew the golden ring and wrote three new words. On the bus home, everyone talked at once about what they had seen. I cannot wait to go back with my family and show them everything.",
+    "passageZh": "今天上午，老师告诉我们全班要去市博物馆参观。大家都很兴奋。我们穿上外套，拿起笔记本，一起走到公交车站。\n\n博物馆是一栋有着高大白色柱子的大而古老的建筑。入口处，一位友好的讲解员给了我们一张地图。她说我们将参观三层楼，了解历史、艺术和科学。\n\n在一楼，我们看到了很久以前的物品：陶罐、古钱币，还有一艘两百多年前的木船。我最喜欢的是一枚属于女王的小金戒指。它那么小，我简直不敢相信有人能戴上它。\n\n在二楼，我们走进一间挂满画作的房间。有些画着山川河流，有些画着人们在田里劳作。色彩明亮而温暖。讲解员解释说，这些画很多是在照相机出现之前创作的，因此它们是一种记录世界的方式。\n\n三楼是我最喜欢的。那是一间科学室，有按钮可以按，有灯可以开。我们用木块搭了一座桥，观察它能承受多重。我们还了解了声音如何通过空气传播。\n\n离开前，我们坐在庭院里在笔记本上写字。我画了那枚金戒指，还写了三个新单词。回家的大巴上，大家你一言我一语地谈论着看到的东西。我迫不及待想和家人再去一次，把一切都指给他们看。",
+    "wordCount": 272,
+    "estimatedMinutes": 6,
+    "questions": [{"id":"q1","question":"Where did the class go?","questionZh":"全班去了哪里？","options":["To a park","To a museum","To a library","To a farm"],"optionsZh":["公园","博物馆","图书馆","农场"],"correctAnswer":1,"explanation":"The teacher told the class they were going to the city museum.","explanationZh":"老师告诉全班要去市博物馆。"},{"id":"q2","question":"What did the guide give the students at the entrance?","questionZh":"讲解员在入口处给了学生们什么？","options":["A notebook","A map","A camera","A ticket"],"optionsZh":["笔记本","地图","照相机","门票"],"correctAnswer":1,"explanation":"The friendly guide gave them a map.","explanationZh":"友好的讲解员给了他们一张地图。"},{"id":"q3","question":"What was the writer's favourite object on the first floor?","questionZh":"作者在一楼最喜欢的物品是什么？","options":["A wooden boat","A clay pot","A small gold ring","An old coin"],"optionsZh":["一艘木船","一个陶罐","一枚小金戒指","一枚古钱币"],"correctAnswer":2,"explanation":"The writer says the favourite was a small gold ring that belonged to a queen.","explanationZh":"作者说最喜欢的是一枚属于女王的小金戒指。"},{"id":"q4","question":"Why were the paintings useful before cameras existed?","questionZh":"在照相机出现之前，画作为什么有用？","options":["They were cheap","They recorded the world","They were easy to carry","They were colourful"],"optionsZh":["它们很便宜","它们记录了世界","它们便于携带","它们色彩丰富"],"correctAnswer":1,"explanation":"The guide said the paintings were a way of recording the world before cameras.","explanationZh":"讲解员说这些画是照相机出现前记录世界的一种方式。"},{"id":"q5","question":"What did the students do on the third floor?","questionZh":"学生们在三楼做了什么？","options":["They painted pictures","They built a bridge out of blocks","They listened to music","They bought gifts"],"optionsZh":["画画","用积木搭桥","听音乐","买礼物"],"correctAnswer":1,"explanation":"On the third floor they built a bridge out of wooden blocks.","explanationZh":"在三楼他们用木块搭了一座桥。"}],
+    "fillInBlanks": [{"id":"fb1","sentence":"The students went to the city ___.","sentenceZh":"学生们去了市___。","blank":"museum","options":["museum","library","zoo","market"],"correctAnswer":"museum","explanation":"They visited the city museum.","explanationZh":"他们参观了市博物馆。"},{"id":"fb2","sentence":"On the first floor there was a wooden ___ more than two hundred years old.","sentenceZh":"一楼有一艘两百多年前的木___。","blank":"boat","options":["boat","ring","pot","coin"],"correctAnswer":"boat","explanation":"A wooden boat was displayed on the first floor.","explanationZh":"一楼展出了一艘木船。"},{"id":"fb3","sentence":"A small gold ___ belonged to a queen.","sentenceZh":"一枚小金___曾属于一位女王。","blank":"ring","options":["ring","coin","boat","cup"],"correctAnswer":"ring","explanation":"The tiny gold ring belonged to a queen.","explanationZh":"那枚小金戒指属于一位女王。"}],
+    "matchPairs": [{"id":"m1","left":"First floor","right":"Objects from long ago"},{"id":"m2","left":"Second floor","right":"Paintings of mountains and fields"},{"id":"m3","left":"Third floor","right":"A science room with experiments"},{"id":"m4","left":"Gold ring","right":"Belonged to a queen"}]
   },
   {
     "id": "exp-004",
@@ -212,66 +53,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "elementary",
     "category": "environment",
     "categoryZh": "环境",
-    "passage": "This passage explores water conservation tips in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了节水小贴士。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 225,
+    "passage": "Water is one of the most precious resources on Earth. We drink it, cook with it, wash with it, and use it to grow food. Yet fresh water is not unlimited. Only a very small part of the water on our planet is clean and safe for people to use. For this reason, learning to save water is important for everyone.\n\nThere are many simple ways to use less water at home. First, turn off the tap while you brush your teeth. This small habit can save several litres each time. Second, take shorter showers. A shower of five minutes uses much less water than a long bath. Third, fix leaking taps and pipes quickly. A single dripping tap can waste many litres in a month.\n\nIn the kitchen, you can wash vegetables in a bowl instead of under running water. When you boil food, use only as much water as you need. You can also collect rainwater in a barrel and use it to water plants.\n\nOutside, water your garden early in the morning or in the evening. The sun is weaker then, so less water evaporates. Choose plants that need little water, and cover the soil with leaves or grass to keep it cool and wet.\n\nSaving water is not only about our homes. We can also protect rivers, lakes, and underground water by keeping them clean. Never throw rubbish into rivers, and use fewer chemicals in the garden.\n\nEvery drop we save today is a gift to the future. If each of us changes just a few habits, together we can make a real difference for our families and for the planet.",
+    "passageZh": "水是地球上最宝贵的资源之一。我们饮用它、用它做饭、洗涤，还用它种植食物。然而淡水并非取之不尽。地球上只有很小一部分水是干净且可供人安全使用的。因此，学会节约用水对每个人都十分重要。\n\n在家中节约用水有许多简单方法。第一，刷牙时关掉水龙头。这个小习惯每次能省下好几升水。第二，缩短淋浴时间。五分钟的淋浴比长时间泡澡耗水少得多。第三，及时修理漏水的水龙头和管道。一个滴水的龙头一个月可能浪费许多升水。\n\n在厨房，你可以用盆洗菜，而不是开着水龙头冲。煮食物时，只用需要的水量。你还可以用桶收集雨水来浇植物。\n\n在户外，清晨或傍晚给花园浇水。那时阳光较弱，蒸发的水更少。选择需水少的植物，并用落叶或草覆盖土壤，使其保持凉爽湿润。\n\n节约用水不只关乎家庭。我们还可以通过保持河流、湖泊和地下水的清洁来保护它们。绝不往河里扔垃圾，在花园里少用化学药剂。\n\n我们今天省下的每一滴水都是送给未来的礼物。如果每个人都改变几个习惯，我们就能共同为家庭和地球带来真正的改变。",
+    "wordCount": 275,
     "estimatedMinutes": 6,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Water Conservation Tips",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "节水小贴士",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Water Conservation Tips.",
-        "explanationZh": "文章关于节水小贴士。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "节水小贴士",
-        "options": [
-          "节水小贴士",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "节水小贴士",
-        "explanation": "The passage discusses Water Conservation Tips.",
-        "explanationZh": "文章讨论节水小贴士。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Water Conservation Tips",
-        "right": "elementary"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "elementary"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "environment"
-      }
-    ]
+    "questions": [{"id":"q1","question":"Why is saving water important?","questionZh":"为什么节约用水很重要？","options":["Water is expensive","Fresh water is limited","Water is dirty","Water is hard to carry"],"optionsZh":["水很贵","淡水资源有限","水很脏","水很难搬运"],"correctAnswer":1,"explanation":"Only a small part of Earth's water is clean and safe, so fresh water is limited.","explanationZh":"地球上只有一小部分水干净安全，因此淡水有限。"},{"id":"q2","question":"What should you do while brushing your teeth?","questionZh":"刷牙时应该怎么做？","options":["Use more water","Turn off the tap","Take a shower","Boil water"],"optionsZh":["多用些水","关掉水龙头","淋个浴","烧水"],"correctAnswer":1,"explanation":"Turning off the tap while brushing can save several litres each time.","explanationZh":"刷牙时关掉水龙头每次能省好几升水。"},{"id":"q3","question":"Which uses less water?","questionZh":"哪种用水更少？","options":["A long bath","A five-minute shower","Filling a pool","Washing a car"],"optionsZh":["长时间泡澡","五分钟淋浴","给泳池注水","洗车"],"correctAnswer":1,"explanation":"A five-minute shower uses much less water than a long bath.","explanationZh":"五分钟淋浴比长时间泡澡耗水少得多。"},{"id":"q4","question":"Why is it better to water the garden in the morning or evening?","questionZh":"为什么清晨或傍晚浇花园更好？","options":["Plants sleep then","Less water evaporates","Water is cheaper","The soil is warmer"],"optionsZh":["那时植物在睡觉","蒸发的水更少","水更便宜","土壤更暖"],"correctAnswer":1,"explanation":"When the sun is weaker, less water evaporates.","explanationZh":"阳光较弱时，蒸发的水更少。"},{"id":"q5","question":"According to the passage, how can we protect rivers and lakes?","questionZh":"根据文章，我们如何保护河流和湖泊？","options":["Drink more water","Keep them clean and avoid rubbish","Build more taps","Use more chemicals"],"optionsZh":["多喝水","保持清洁、不乱扔垃圾","多建水龙头","多用化学药剂"],"correctAnswer":1,"explanation":"We should keep rivers and lakes clean and never throw rubbish into them.","explanationZh":"我们应保持河流湖泊清洁，绝不往里扔垃圾。"}],
+    "fillInBlanks": [{"id":"fb1","sentence":"Turn off the ___ while you brush your teeth.","sentenceZh":"刷牙时请关掉水___。","blank":"tap","options":["tap","light","door","fan"],"correctAnswer":"tap","explanation":"Turning off the tap saves water.","explanationZh":"关掉水龙头可以节水。"},{"id":"fb2","sentence":"A single dripping tap can waste many ___ in a month.","sentenceZh":"一个滴水的龙头一个月可能浪费许多___。","blank":"litres","options":["litres","coins","pages","hours"],"correctAnswer":"litres","explanation":"A dripping tap wastes many litres of water.","explanationZh":"滴水的龙头会浪费许多升水。"},{"id":"fb3","sentence":"You can collect ___ in a barrel to water plants.","sentenceZh":"你可以用桶收集___来浇植物。","blank":"rainwater","options":["rainwater","oil","sand","milk"],"correctAnswer":"rainwater","explanation":"Rainwater can be collected and reused for plants.","explanationZh":"雨水可以收集起来重复用于植物。"}],
+    "matchPairs": [{"id":"m1","left":"Turn off the tap","right":"Save water while brushing teeth"},{"id":"m2","left":"Shorter showers","right":"Use less water than a bath"},{"id":"m3","left":"Fix leaks","right":"Stop water waste from dripping taps"},{"id":"m4","left":"Water at dawn or dusk","right":"Reduce evaporation"}]
   },
   {
     "id": "exp-005",
@@ -280,66 +68,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "elementary",
     "category": "science",
     "categoryZh": "科学",
-    "passage": "This passage explores the solar system in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了太阳系。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 240,
+    "passage": "The solar system is the group of planets, moons, and other objects that move around the Sun. The Sun is a giant ball of hot gas at the centre. It is so large that more than a million Earths could fit inside it. Its gravity holds everything else in place.\n\nThere are eight planets in our solar system. The four closest to the Sun are Mercury, Venus, Earth, and Mars. They are called rocky planets because they have hard, solid surfaces. Mercury is the smallest and the closest, but it is not the hottest. Venus is hotter because thick clouds trap heat. Earth is the only planet we know that has life, because it has liquid water and the right kind of air.\n\nThe next four planets are much bigger. Jupiter is the largest of all. It has a famous storm called the Great Red Spot, which has lasted for hundreds of years. Saturn is known for its beautiful rings, which are made of ice and rock. Uranus and Neptune are cold, blue-green worlds far from the Sun.\n\nBetween Mars and Jupiter, there is a wide ring of rocky objects called the asteroid belt. Beyond Neptune, there are icy worlds such as Pluto, which used to be called a planet. Many planets also have moons. Earth has one, but Jupiter has more than ninety.\n\nScientists explore the solar system with telescopes and spacecraft. Robots have landed on Mars and flown past Jupiter and Saturn. By studying these distant worlds, we learn more about our own planet and about the place we call home.",
+    "passageZh": "太阳系是围绕太阳运动的一群行星、卫星和其他天体。太阳是位于中心的巨大炽热气体球。它大得可以装下一百多万个地球。它的引力使其他一切都固定在原位。\n\n我们的太阳系有八颗行星。离太阳最近的四颗是水星、金星、地球和火星。它们被称为岩石行星，因为表面坚硬坚实。水星最小且最近，但它并不是最热的。金星更热，因为厚厚的云层锁住了热量。地球是我们所知的唯一有生命的行星，因为它有液态水和合适的大气。\n\n接下来四颗行星要大得多。木星是最大的，它有一个著名的风暴叫“大红斑”，已持续数百年。土星以美丽的行星环闻名，环由冰和岩石组成。天王星和海王星是远离太阳的寒冷蓝绿色世界。\n\n在火星和木星之间，有一条由岩石天体组成的宽阔环带，称为小行星带。在海王星之外，有冰封的世界，比如曾被称作行星的冥王星。许多行星还有卫星。地球有一颗，而木星有九十多颗。\n\n科学家用望远镜和航天器探索太阳系。机器人已登陆火星，并飞越木星和土星。通过研究这些遥远的世界，我们对自己的行星和我们称为家园的地方了解得更多。",
+    "wordCount": 263,
     "estimatedMinutes": 6,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "The Solar System",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "太阳系",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about The Solar System.",
-        "explanationZh": "文章关于太阳系。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "太阳系",
-        "options": [
-          "太阳系",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "太阳系",
-        "explanation": "The passage discusses The Solar System.",
-        "explanationZh": "文章讨论太阳系。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "The Solar System",
-        "right": "elementary"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "elementary"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "science"
-      }
-    ]
+    "questions": [{"id":"q1","question":"What is at the centre of the solar system?","questionZh":"太阳系的中心是什么？","options":["Earth","The Sun","Jupiter","The Moon"],"optionsZh":["地球","太阳","木星","月球"],"correctAnswer":1,"explanation":"The Sun is the giant ball of hot gas at the centre.","explanationZh":"太阳是位于中心的巨大炽热气体球。"},{"id":"q2","question":"Which planets are called rocky planets?","questionZh":"哪些行星被称为岩石行星？","options":["Mercury, Venus, Earth, and Mars","Jupiter and Saturn","Uranus and Neptune","Pluto and Earth"],"optionsZh":["水星、金星、地球和火星","木星和土星","天王星和海王星","冥王星和地球"],"correctAnswer":0,"explanation":"The four closest planets have hard, solid surfaces and are called rocky planets.","explanationZh":"离太阳最近的四颗行星表面坚硬坚实，被称为岩石行星。"},{"id":"q3","question":"Why is Venus hotter than Mercury?","questionZh":"为什么金星比水星更热？","options":["It is closer to the Sun","It is larger","Thick clouds trap heat","It has more moons"],"optionsZh":["它离太阳更近","它更大","厚厚的云层锁住热量","它有更多卫星"],"correctAnswer":2,"explanation":"Venus is hotter because thick clouds trap heat.","explanationZh":"金星更热是因为厚厚的云层锁住了热量。"},{"id":"q4","question":"What is the Great Red Spot?","questionZh":"大红斑是什么？","options":["A moon of Saturn","A storm on Jupiter","A ring around Uranus","A crater on Mars"],"optionsZh":["土星的一颗卫星","木星上的风暴","天王星的环","火星上的陨石坑"],"correctAnswer":1,"explanation":"The Great Red Spot is a famous storm on Jupiter that has lasted hundreds of years.","explanationZh":"大红斑是木星上一个持续数百年的著名风暴。"},{"id":"q5","question":"Which planet is known for its beautiful rings?","questionZh":"哪颗行星以美丽的行星环闻名？","options":["Mars","Jupiter","Saturn","Neptune"],"optionsZh":["火星","木星","土星","海王星"],"correctAnswer":2,"explanation":"Saturn is known for its rings made of ice and rock.","explanationZh":"土星以由冰和岩石组成的行星环闻名。"}],
+    "fillInBlanks": [{"id":"fb1","sentence":"There are ___ planets in our solar system.","sentenceZh":"我们的太阳系有___颗行星。","blank":"eight","options":["eight","five","ten","twelve"],"correctAnswer":"eight","explanation":"The passage states there are eight planets.","explanationZh":"文章说有八颗行星。"},{"id":"fb2","sentence":"The largest planet is ___.","sentenceZh":"最大的行星是___。","blank":"Jupiter","options":["Jupiter","Saturn","Earth","Mars"],"correctAnswer":"Jupiter","explanation":"Jupiter is the largest of all the planets.","explanationZh":"木星是所有行星中最大的。"},{"id":"fb3","sentence":"Between Mars and Jupiter lies the ___ belt.","sentenceZh":"火星和木星之间是小行星___。","blank":"asteroid","options":["asteroid","moon","ring","cloud"],"correctAnswer":"asteroid","explanation":"The asteroid belt lies between Mars and Jupiter.","explanationZh":"小行星带位于火星和木星之间。"}],
+    "matchPairs": [{"id":"m1","left":"Sun","right":"Centre of the solar system"},{"id":"m2","left":"Rocky planets","right":"Mercury, Venus, Earth, Mars"},{"id":"m3","left":"Great Red Spot","right":"Storm on Jupiter"},{"id":"m4","left":"Saturn","right":"Famous for its rings"}]
   },
   {
     "id": "exp-006",
@@ -348,66 +83,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "elementary",
     "category": "daily",
     "categoryZh": "日常",
-    "passage": "This passage explores growing a vegetable garden in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了种菜园。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 250,
-    "estimatedMinutes": 7,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Growing a Vegetable Garden",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "种菜园",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Growing a Vegetable Garden.",
-        "explanationZh": "文章关于种菜园。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "种菜园",
-        "options": [
-          "种菜园",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "种菜园",
-        "explanation": "The passage discusses Growing a Vegetable Garden.",
-        "explanationZh": "文章讨论种菜园。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Growing a Vegetable Garden",
-        "right": "elementary"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "elementary"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "daily"
-      }
-    ]
+    "passage": "Growing your own vegetables is a rewarding hobby that anyone can begin. You do not need a large farm; a few pots on a balcony or a small corner of a garden will do. The first step is to choose a sunny spot, because most vegetables need at least six hours of light each day.\n\nNext, prepare the soil. Good soil is soft, dark, and rich in nutrients. You can mix in compost, which is made from decayed plants and food scraps, to help plants grow strong. Then decide what to plant. Beginners often start with easy crops such as lettuce, radishes, carrots, and tomatoes.\n\nPlant the seeds at the right depth and water them gently. Keep the soil slightly wet but not soaked. As the plants grow, remove weeds, which steal water and food. Some plants also need support; tall tomato plants, for example, are best tied to a stick or a frame.\n\nPests are a common problem. Instead of spraying chemicals, try simple methods such as planting marigolds, which repel some insects, or picking harmful bugs off by hand. Finally, harvest your vegetables when they are ripe. Fresh food from your own garden tastes better and costs less than food from a shop. Perhaps best of all, gardening is a peaceful activity that connects you with nature.",
+    "passageZh": "自己种植蔬菜是一项人人可开始的、有回报的爱好。你不需要大农场；阳台上的几个花盆或花园的一个小角落就足够了。第一步是选择一个阳光充足的地方，因为大多数蔬菜每天至少需要六小时的光照。\n\n接着，准备土壤。好的土壤松软、深色、富含养分。你可以混入堆肥（由腐烂的植物和厨余制成）来帮助植物茁壮成长。然后决定种什么。初学者常从生菜、萝卜、胡萝卜和番茄等容易种的作物开始。\n\n按合适的深度播种，并轻轻浇水。保持土壤微湿但不要积水。植物生长时要清除杂草，因为它们会抢夺水分和养分。有些植物还需要支撑；例如高大的番茄最好绑在木棍或支架上。\n\n害虫是常见问题。与其喷洒化学药剂，不如尝试简单方法，比如种植能驱赶某些昆虫的万寿菊，或用手捉走害虫。最后，在蔬菜成熟时收获。自家花园的新鲜食物比商店的更美味、更省钱。也许最棒的是，园艺是一项让你亲近自然的宁静活动。",
+    "wordCount": 219,
+    "estimatedMinutes": 5,
+    "questions": [{"id":"q1","question":"How much sunlight do most vegetables need each day?","questionZh":"大多数蔬菜每天需要多少阳光？","options":["One hour","At least six hours","Twelve hours","No sunlight"],"optionsZh":["一小时","至少六小时","十二小时","不需要阳光"],"correctAnswer":1,"explanation":"Most vegetables need at least six hours of light each day.","explanationZh":"大多数蔬菜每天至少需要六小时光照。"},{"id":"q2","question":"What is compost made from?","questionZh":"堆肥由什么制成？","options":["Plastic and metal","Decayed plants and food scraps","Fresh water","Sand and stones"],"optionsZh":["塑料和金属","腐烂的植物和厨余","淡水","沙子和石头"],"correctAnswer":1,"explanation":"Compost is made from decayed plants and food scraps.","explanationZh":"堆肥由腐烂的植物和厨余制成。"},{"id":"q3","question":"Why is it good to plant marigolds?","questionZh":"为什么种万寿菊有好处？","options":["They taste good","They repel some insects","They need no water","They grow very tall"],"optionsZh":["它们很好吃","它们能驱赶某些昆虫","它们不需要水","它们长得很高"],"correctAnswer":1,"explanation":"Marigolds repel some insects, reducing pests without chemicals.","explanationZh":"万寿菊能驱赶某些昆虫，无需化学药剂即可减少害虫。"},{"id":"q4","question":"What support do tall tomato plants need?","questionZh":"高大的番茄需要什么支撑？","options":["A stick or frame","A plastic bag","More water","A lamp"],"optionsZh":["木棍或支架","塑料袋","更多水","一盏灯"],"correctAnswer":0,"explanation":"Tall tomato plants are best tied to a stick or a frame.","explanationZh":"高大的番茄最好绑在木棍或支架上。"}],
+    "fillInBlanks": [{"id":"fb1","sentence":"Good soil is soft, dark, and rich in ___.","sentenceZh":"好的土壤松软、深色且富含___。","blank":"nutrients","options":["nutrients","stones","plastic","salt"],"correctAnswer":"nutrients","explanation":"Good soil is rich in nutrients.","explanationZh":"好土壤富含养分。"},{"id":"fb2","sentence":"You can mix in ___ to help plants grow strong.","sentenceZh":"你可以混入___来帮助植物茁壮成长。","blank":"compost","options":["compost","oil","sugar","cement"],"correctAnswer":"compost","explanation":"Compost enriches the soil.","explanationZh":"堆肥能肥沃土壤。"},{"id":"fb3","sentence":"Weeds steal water and ___ from plants.","sentenceZh":"杂草会抢夺植物的水分和___。","blank":"food","options":["food","colour","sound","air"],"correctAnswer":"food","explanation":"Weeds steal water and food.","explanationZh":"杂草抢夺水分和养分。"}],
+    "matchPairs": [{"id":"m1","left":"Sunny spot","right":"Needed for at least six hours of light"},{"id":"m2","left":"Compost","right":"Made from decayed plants and food scraps"},{"id":"m3","left":"Weeds","right":"Steal water and food"},{"id":"m4","left":"Marigolds","right":"Repel some insects"}]
   },
   {
     "id": "exp-007",
@@ -416,66 +98,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "elementary",
     "category": "culture",
     "categoryZh": "文化",
-    "passage": "This passage explores music around the world in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了世界各地的音乐。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 255,
-    "estimatedMinutes": 7,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Music Around the World",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "世界各地的音乐",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Music Around the World.",
-        "explanationZh": "文章关于世界各地的音乐。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "世界各地的音乐",
-        "options": [
-          "世界各地的音乐",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "世界各地的音乐",
-        "explanation": "The passage discusses Music Around the World.",
-        "explanationZh": "文章讨论世界各地的音乐。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Music Around the World",
-        "right": "elementary"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "elementary"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "culture"
-      }
-    ]
+    "passage": "Music is found in every known human culture, and it has been part of our lives for thousands of years. People sing while they work, dance at celebrations, and play instruments to express feelings that words cannot capture. Although music sounds different around the world, it serves similar purposes everywhere.\n\nIn many African cultures, music and community life are closely connected. Drums are especially important. A skilled drummer can send messages over long distances, mark important events, and lead dancers during festivals. Call-and-response singing, in which a leader sings a line and a group answers, is also common.\n\nIn East Asia, traditional music often values gentle sounds and careful balance. Instruments such as the Chinese guzheng and the Japanese koto have many strings and produce delicate, flowing notes. The aim is not to be loud, but to create a calm and thoughtful mood.\n\nIn Europe, classical music developed a rich system of harmony and written notes. Orchestras combine strings, woodwinds, brass, and percussion to perform works that can last an hour or more. From this tradition came many of the styles we enjoy today, including jazz, pop, and rock.\n\nModern technology has made music easier to share than ever. A song recorded in one country can be heard in another within seconds. Streaming services place millions of tracks at our fingertips. Yet even as styles mix and change, music remains a way for people to tell their stories, celebrate together, and feel connected to one another.",
+    "passageZh": "音乐存在于我们所知的每一种人类文化中，数千年来一直是我们生活的一部分。人们边劳动边歌唱，在庆典上跳舞，演奏乐器来表达语言无法捕捉的情感。尽管世界各地的音乐听起来不同，但它在各处都发挥着相似的作用。\n\n在许多非洲文化中，音乐与社区生活紧密相连。鼓尤其重要。技艺高超的鼓手可以把信息传送到很远的地方，标记重要事件，并在节日中引领舞者。领唱与应和——领唱者唱一句、群体回应——也很常见。\n\n在东亚，传统音乐往往看重柔和的声音与精心的平衡。中国古筝和日本古琴等乐器有许多琴弦，能发出细腻流畅的音符。目标不是响亮，而是营造平静而深思的氛围。\n\n在欧洲，古典音乐发展出丰富的和声体系与书面记谱。管弦乐团把弦乐、木管、铜管和打击乐结合起来，演奏可能长达一小时以上的作品。许多我们今天喜爱的风格，包括爵士、流行和摇滚，都源自这一传统。\n\n现代技术让音乐比以往更容易分享。在一个国家录制的歌曲几秒钟内就能在另一个国家被听到。流媒体服务把数百万首曲目放在我们指尖。然而，即便风格交融变化，音乐始终是人们讲述故事、共同庆祝、彼此相连的方式。",
+    "wordCount": 246,
+    "estimatedMinutes": 5,
+    "questions": [{"id":"q1","question":"What is common to music in all cultures?","questionZh":"所有文化中的音乐有什么共同点？","options":["It uses drums","It serves to express feelings and bring people together","It is always written down","It is always loud"],"optionsZh":["它使用鼓","它用于表达情感并把人们聚在一起","它总是被记谱","它总是很响"],"correctAnswer":1,"explanation":"The passage says music serves similar purposes everywhere, such as expression and connection.","explanationZh":"文章说音乐在各处发挥着相似作用，如表达情感和建立联系。"},{"id":"q2","question":"What can a skilled African drummer do?","questionZh":"技艺高超的非洲鼓手能做什么？","options":["Only keep rhythm","Send messages over long distances","Build instruments","Write notes"],"optionsZh":["只保持节奏","把信息传送到很远的地方","制作乐器","写音符"],"correctAnswer":1,"explanation":"A skilled drummer can send messages over long distances.","explanationZh":"技艺高超的鼓手能把信息传送到远方。"},{"id":"q3","question":"What do East Asian traditional instruments like the guzheng aim for?","questionZh":"古筝等东亚传统乐器追求什么？","options":["Loudness","A calm and thoughtful mood","Speed only","Sadness"],"optionsZh":["响亮","平静而深思的氛围","只有速度","悲伤"],"correctAnswer":1,"explanation":"The aim is to create a calm and thoughtful mood, not to be loud.","explanationZh":"目标是营造平静深思的氛围，而非响亮。"},{"id":"q4","question":"How has modern technology changed music?","questionZh":"现代技术如何改变了音乐？","options":["It made music silent","It made sharing music easier than ever","It removed all instruments","It stopped new styles"],"optionsZh":["它让音乐沉默","它让分享音乐比以往更容易","它取消了所有乐器","它阻止了新风格"],"correctAnswer":1,"explanation":"Modern technology has made music easier to share than ever.","explanationZh":"现代技术让音乐比以往更容易分享。"}],
+    "fillInBlanks": [{"id":"fb1","sentence":"In many African cultures, ___ are especially important in music.","sentenceZh":"在许多非洲文化中，___在音乐中尤为重要。","blank":"drums","options":["drums","violins","flutes","pianos"],"correctAnswer":"drums","explanation":"Drums are especially important in many African cultures.","explanationZh":"鼓在许多非洲文化中尤为重要。"},{"id":"fb2","sentence":"In call-and-___ singing, a leader sings and a group answers.","sentenceZh":"在领唱与___中，领唱者唱、群体回应。","blank":"response","options":["response","dance","chorus","echo"],"correctAnswer":"response","explanation":"Call-and-response is a common singing style.","explanationZh":"领唱与应和是常见的歌唱方式。"},{"id":"fb3","sentence":"Orchestras combine strings, woodwinds, brass, and ___.","sentenceZh":"管弦乐团把弦乐、木管、铜管和___结合起来。","blank":"percussion","options":["percussion","keyboards","voices","computers"],"correctAnswer":"percussion","explanation":"Orchestras include percussion as well.","explanationZh":"管弦乐团也包括打击乐。"}],
+    "matchPairs": [{"id":"m1","left":"Drums in Africa","right":"Send messages over long distances"},{"id":"m2","left":"Call-and-response","right":"Leader sings and group answers"},{"id":"m3","left":"Guzheng and koto","right":"Delicate East Asian string instruments"},{"id":"m4","left":"Orchestra","right":"Combines strings, woodwinds, brass, percussion"}]
   },
   {
     "id": "exp-008",
@@ -484,66 +113,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "elementary",
     "category": "health",
     "categoryZh": "健康",
-    "passage": "This passage explores healthy eating habits in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了健康饮食习惯。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 230,
-    "estimatedMinutes": 6,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Healthy Eating Habits",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "健康饮食习惯",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Healthy Eating Habits.",
-        "explanationZh": "文章关于健康饮食习惯。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "健康饮食习惯",
-        "options": [
-          "健康饮食习惯",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "健康饮食习惯",
-        "explanation": "The passage discusses Healthy Eating Habits.",
-        "explanationZh": "文章讨论健康饮食习惯。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Healthy Eating Habits",
-        "right": "elementary"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "elementary"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "health"
-      }
-    ]
+    "passage": "Eating well is one of the best things we can do for our bodies. A healthy diet gives us energy, helps us grow, and protects us from many illnesses. Yet healthy eating does not have to be complicated or expensive. It is mainly about balance and good habits.\n\nA balanced plate contains several kinds of food. Vegetables and fruit should make up about half of what we eat at each meal. They provide vitamins, minerals, and fibre, which help digestion and keep us feeling full. Whole grains, such as brown rice, oats, and whole-wheat bread, give us slow-release energy. Protein foods, including beans, eggs, fish, and meat, help build and repair the body. A small amount of healthy fat, found in nuts, seeds, and olive oil, is also important.\n\nWater is the best drink for most of the day. Sugary drinks add many empty calories and can harm our teeth. It is also wise to limit salt, which can raise blood pressure, and to cut down on highly processed snacks.\n\nGood habits matter as much as good food. Eating regular meals, chewing slowly, and stopping when you are full can prevent overeating. Many people find it helpful to plan meals and to cook at home, where they control what goes into the dish.\n\nHealth is not about being perfect. Enjoying a treat now and then is fine. The goal is to build a pattern that you can keep for life, one that keeps you strong, active, and happy.",
+    "passageZh": "吃得好是我们为身体所做的最好的事情之一。健康的饮食给我们能量，帮助我们成长，并保护我们免受许多疾病困扰。然而健康饮食不必复杂或昂贵。它主要关乎平衡和好习惯。\n\n均衡的一餐包含几类食物。蔬菜和水果应占每餐食物的约一半。它们提供维生素、矿物质和纤维，有助于消化并让我们有饱腹感。全谷物，如糙米、燕麦和全麦面包，为我们提供缓慢释放的能量。蛋白质食物，包括豆类、鸡蛋、鱼和肉，帮助身体生长和修复。少量健康脂肪——存在于坚果、种子和橄榄油中——也很重要。\n\n水是一天中大多数时候最好的饮品。含糖饮料会增加许多空热量，还可能损害牙齿。限制盐分（盐会升高血压）以及减少高度加工的零食也是明智的。\n\n好习惯和好食物同样重要。规律进餐、细嚼慢咽、吃饱即停可以防止过量进食。许多人发现提前规划饮食、在家做饭很有帮助，因为这样可以掌控菜里放了什么。\n\n健康不在于完美。偶尔享受一点美食没问题。目标是为自己建立一种能坚持一生的模式，让你强壮、活跃、快乐。",
+    "wordCount": 248,
+    "estimatedMinutes": 5,
+    "questions": [{"id":"q1","question":"How much of each meal should be vegetables and fruit?","questionZh":"每餐中蔬菜和水果应占多少？","options":["About a quarter","About half","None","Almost all"],"optionsZh":["约四分之一","约一半","一点都没有","几乎全部"],"correctAnswer":1,"explanation":"Vegetables and fruit should make up about half of each meal.","explanationZh":"蔬菜和水果应占每餐约一半。"},{"id":"q2","question":"What do whole grains provide?","questionZh":"全谷物提供什么？","options":["Fast energy","Slow-release energy","Salt","Sugar"],"optionsZh":["快速能量","缓慢释放的能量","盐","糖"],"correctAnswer":1,"explanation":"Whole grains give us slow-release energy.","explanationZh":"全谷物提供缓慢释放的能量。"},{"id":"q3","question":"Why is water the best drink for most of the day?","questionZh":"为什么水是一天中最好的饮品？","options":["It is sweet","Sugary drinks add empty calories and harm teeth","It contains protein","It is expensive"],"optionsZh":["它很甜","含糖饮料增加空热量并损害牙齿","它含蛋白质","它很贵"],"correctAnswer":1,"explanation":"Sugary drinks add empty calories and can harm teeth, so water is best.","explanationZh":"含糖饮料增加空热量并损害牙齿，所以水最好。"},{"id":"q4","question":"Which habit can prevent overeating?","questionZh":"哪种习惯能防止过量进食？","options":["Skipping meals","Chewing slowly and stopping when full","Eating quickly","Drinking sugary drinks"],"optionsZh":["不吃饭","细嚼慢咽、吃饱即停","吃得很快","喝含糖饮料"],"correctAnswer":1,"explanation":"Chewing slowly and stopping when full can prevent overeating.","explanationZh":"细嚼慢咽、吃饱即停能防止过量进食。"}],
+    "fillInBlanks": [{"id":"fb1","sentence":"Vegetables and fruit should make up about ___ of each meal.","sentenceZh":"蔬菜和水果应占每餐约___。","blank":"half","options":["half","a tenth","all","none"],"correctAnswer":"half","explanation":"About half of each meal should be vegetables and fruit.","explanationZh":"每餐约一半应是蔬菜和水果。"},{"id":"fb2","sentence":"Whole grains give us slow-___ energy.","sentenceZh":"全谷物为我们提供缓慢___的能量。","blank":"release","options":["release","burn","speed","stop"],"correctAnswer":"release","explanation":"Whole grains provide slow-release energy.","explanationZh":"全谷物提供缓慢释放的能量。"},{"id":"fb3","sentence":"Too much ___ can raise blood pressure.","sentenceZh":"过多的___会升高血压。","blank":"salt","options":["salt","water","fibre","fruit"],"correctAnswer":"salt","explanation":"Limit salt because it can raise blood pressure.","explanationZh":"限制盐分因为它会升高血压。"}],
+    "matchPairs": [{"id":"m1","left":"Vegetables and fruit","right":"Provide vitamins, minerals, and fibre"},{"id":"m2","left":"Whole grains","right":"Give slow-release energy"},{"id":"m3","left":"Protein foods","right":"Build and repair the body"},{"id":"m4","left":"Water","right":"Best drink for most of the day"}]
   },
   {
     "id": "exp-009",
@@ -552,66 +128,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "junior",
     "category": "environment",
     "categoryZh": "环境",
-    "passage": "This passage explores climate change effects in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了气候变化的影响。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 280,
-    "estimatedMinutes": 7,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Climate Change Effects",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "气候变化的影响",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Climate Change Effects.",
-        "explanationZh": "文章关于气候变化的影响。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "气候变化的影响",
-        "options": [
-          "气候变化的影响",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "气候变化的影响",
-        "explanation": "The passage discusses Climate Change Effects.",
-        "explanationZh": "文章讨论气候变化的影响。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Climate Change Effects",
-        "right": "junior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "junior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "environment"
-      }
-    ]
+    "passage": "Climate change is one of the biggest challenges facing the world today. It is caused mainly by human activities that release greenhouse gases, such as carbon dioxide, into the atmosphere. These gases trap heat from the sun, much like a blanket around the Earth, and cause global temperatures to rise.\n\nThe effects of climate change can already be seen. Average temperatures are higher than in the past, and heatwaves are becoming more common and more severe. Warmer air holds more moisture, so some regions now experience heavier rain and serious flooding, while others suffer long droughts. Ice sheets and glaciers are melting, which causes sea levels to rise. Low-lying coastal cities and island nations are especially at risk.\n\nWildlife is affected too. As temperatures change, many plants and animals must move to cooler areas or adapt quickly. Some cannot do either and may disappear. Coral reefs, which are sensitive to warm water, are suffering from widespread bleaching, harming the fish and communities that depend on them.\n\nPeople are also affected in direct ways. Farmers face uncertain harvests, and food prices may rise. Extreme weather can destroy homes and roads, and it often hits the poorest communities hardest, even though they produce the least pollution.\n\nThe good news is that we can still act. Reducing the burning of coal, oil, and gas, using renewable energy, protecting forests, and changing how we travel and build can all lower future warming. Climate change is serious, but it is not hopeless. The choices we make now will shape the world for generations to come.",
+    "passageZh": "气候变化是当今世界面临的最大挑战之一。它主要由人类活动向大气排放二氧化碳等温室气体造成。这些气体像地球周围的毯子一样锁住太阳的热量，导致全球气温上升。\n\n气候变化的影响已经显现。平均气温比过去更高，热浪变得更常见、更严重。更暖的空气含有更多水分，因此一些地区如今降雨更大、洪灾严重，而另一些地区则长期干旱。冰盖和冰川正在融化，导致海平面上升。低洼的沿海城市和岛国尤其面临风险。\n\n野生动物也受到影响。随着气温变化，许多动植物必须迁往更凉爽的地区或迅速适应。有些两者都做不到，可能消失。对温暖海水敏感的珊瑚礁正遭受大面积白化，危害依赖它们的鱼类和社区。\n\n人们也受到直接影响。农民面临不确定的收成，粮价可能上涨。极端天气会摧毁房屋和道路，而且往往对最贫困的社区打击最大，尽管他们制造的污染最少。\n\n好消息是我们仍能行动。减少煤炭、石油和天然气的燃烧，使用可再生能源，保护森林，改变出行和建造方式，都能降低未来的升温。气候变化很严峻，但并非毫无希望。我们现在的选择将塑造子孙后代的世界。",
+    "wordCount": 260,
+    "estimatedMinutes": 6,
+    "questions": [{"id":"q1","question":"What is the main cause of climate change?","questionZh":"气候变化的主要原因是什么？","options":["Volcanoes","Greenhouse gases released by human activities","Ocean tides","The moon"],"optionsZh":["火山","人类活动排放的温室气体","海洋潮汐","月亮"],"correctAnswer":1,"explanation":"Climate change is caused mainly by human activities that release greenhouse gases.","explanationZh":"气候变化主要由人类活动排放温室气体造成。"},{"id":"q2","question":"Why do some regions experience heavier rain?","questionZh":"为什么一些地区降雨更大？","options":["Warmer air holds more moisture","There are more rivers","The sun is closer","The soil is wet"],"optionsZh":["更暖的空气含有更多水分","河流更多","太阳更近","土壤潮湿"],"correctAnswer":0,"explanation":"Warmer air holds more moisture, leading to heavier rain and flooding.","explanationZh":"更暖的空气含有更多水分，导致更大降雨和洪灾。"},{"id":"q3","question":"What is happening to coral reefs?","questionZh":"珊瑚礁正在发生什么？","options":["They are growing quickly","They are bleaching because of warm water","They are turning into islands","They are unaffected"],"optionsZh":["它们快速生长","因温暖海水而白化","它们变成岛屿","它们不受影响"],"correctAnswer":1,"explanation":"Coral reefs are sensitive to warm water and are suffering widespread bleaching.","explanationZh":"珊瑚礁对温暖海水敏感，正遭受大面积白化。"},{"id":"q4","question":"According to the passage, which communities are hit hardest?","questionZh":"根据文章，哪些社区受打击最大？","options":["The richest","The poorest, even though they pollute least","Island nations only","Mountain farmers only"],"optionsZh":["最富有的","最贫困的，尽管他们污染最少","只有岛国","只有山区农民"],"correctAnswer":1,"explanation":"Extreme weather often hits the poorest communities hardest, though they produce the least pollution.","explanationZh":"极端天气往往对最贫困社区打击最大，尽管他们污染最少。"}],
+    "fillInBlanks": [{"id":"fb1","sentence":"Greenhouse gases ___ heat from the sun.","sentenceZh":"温室气体___太阳的热量。","blank":"trap","options":["trap","release","block","cool"],"correctAnswer":"trap","explanation":"Greenhouse gases trap heat, warming the planet.","explanationZh":"温室气体锁住热量，使地球变暖。"},{"id":"fb2","sentence":"Melting ice sheets and glaciers cause sea levels to ___.","sentenceZh":"冰盖和冰川融化导致海平面___。","blank":"rise","options":["rise","fall","freeze","stop"],"correctAnswer":"rise","explanation":"Melting ice causes sea levels to rise.","explanationZh":"冰融化导致海平面上升。"},{"id":"fb3","sentence":"Coral reefs suffer from widespread ___.","sentenceZh":"珊瑚礁遭受大面积___。","blank":"bleaching","options":["bleaching","growth","cooling","mining"],"correctAnswer":"bleaching","explanation":"Warm water causes coral bleaching.","explanationZh":"温暖海水导致珊瑚白化。"}],
+    "matchPairs": [{"id":"m1","left":"Greenhouse gases","right":"Trap heat from the sun"},{"id":"m2","left":"Warmer air","right":"Holds more moisture and causes heavier rain"},{"id":"m3","left":"Melting ice","right":"Causes sea levels to rise"},{"id":"m4","left":"Coral reefs","right":"Sensitive to warm water and bleaching"}]
   },
   {
     "id": "exp-010",
@@ -620,66 +143,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "junior",
     "category": "science",
     "categoryZh": "科学",
-    "passage": "This passage explores space exploration in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了太空探索。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 300,
-    "estimatedMinutes": 8,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Space Exploration",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "太空探索",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Space Exploration.",
-        "explanationZh": "文章关于太空探索。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "太空探索",
-        "options": [
-          "太空探索",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "太空探索",
-        "explanation": "The passage discusses Space Exploration.",
-        "explanationZh": "文章讨论太空探索。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Space Exploration",
-        "right": "junior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "junior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "science"
-      }
-    ]
+    "passage": "For thousands of years, humans have looked at the stars and wondered what lies beyond our world. In the last century, that curiosity turned into real exploration. Today, spacecraft, telescopes, and robots are helping us understand space in ways people once thought impossible.\n\nThe story of space exploration began in 1957, when the Soviet Union launched Sputnik, the first artificial satellite, into orbit around the Earth. A few years later, in 1961, Yuri Gagarin became the first human in space. The United States responded with the Apollo programme, and in 1969 Neil Armstrong and Buzz Aldrin became the first people to walk on the Moon. Millions watched the event on television, and Armstrong's words, \"one small step for man, one giant leap for mankind\", became famous around the world.\n\nSince then, exploration has changed. Instead of sending only people, we now send robots to distant places. Rovers have driven across the surface of Mars, studying rocks and searching for signs of ancient water. Probes have flown past Jupiter, Saturn, and beyond, sending back detailed pictures. Telescopes such as Hubble, and newer ones in space, have shown us distant galaxies and the birth of stars.\n\nSpace exploration is expensive and dangerous, and some people ask whether the money would be better spent on Earth. Supporters answer that the work produces important benefits. Satellites help us predict weather, guide ships and planes, and connect phones and the internet. Medical and engineering advances from space research often find uses in daily life. Perhaps most importantly, exploring space reminds us that our planet is small, precious, and shared.",
+    "passageZh": "数千年来，人类仰望星空，想知道我们的世界之外有什么。在上个世纪，这种好奇变成了真正的探索。今天，航天器、望远镜和机器人正以人们曾认为不可能的方式帮助我们理解太空。\n\n太空探索的故事始于1957年，当时苏联把第一颗人造卫星“斯普特尼克”送入环绕地球的轨道。几年后的1961年，尤里·加加林成为第一个进入太空的人。美国以阿波罗计划回应，1969年尼尔·阿姆斯特朗和巴兹·奥尔德林成为首批在月球上行走的人。数百万人通过电视观看这一事件，阿姆斯特朗的话“这是个人的一小步，却是人类的一大步”传遍世界。\n\n此后，探索方式发生了变化。我们不再只送人，而是把机器人送往遥远的地方。火星车已在火星表面行驶，研究岩石、寻找古代水的痕迹。探测器飞越木星、土星乃至更远，发回详细的照片。哈勃等望远镜以及太空中更新的望远镜，向我们展示了遥远的星系和恒星的诞生。\n\n太空探索昂贵且危险，有人问这些钱是否用在世上更好。支持者回答说，这项工作带来重要的益处。卫星帮助我们预测天气、引导船只和飞机、连接电话和互联网。来自太空研究的医学和工程进步常常在日常生活中得到应用。也许最重要的是，探索太空提醒我们：我们的星球渺小、珍贵，而且是我们共同的家园。",
+    "wordCount": 264,
+    "estimatedMinutes": 6,
+    "questions": [{"id":"q1","question":"What was Sputnik?","questionZh":"斯普特尼克是什么？","options":["A Mars rover","The first artificial satellite","A space telescope","A space station"],"optionsZh":["火星车","第一颗人造卫星","太空望远镜","空间站"],"correctAnswer":1,"explanation":"Sputnik, launched in 1957, was the first artificial satellite.","explanationZh":"1957年发射的斯普特尼克是第一颗人造卫星。"},{"id":"q2","question":"Who were the first people to walk on the Moon?","questionZh":"首批在月球上行走的是谁？","options":["Yuri Gagarin and Sputnik","Neil Armstrong and Buzz Aldrin","Hubble and Aldrin","Gagarin and Armstrong"],"optionsZh":["加加林和斯普特尼克","阿姆斯特朗和奥尔德林","哈勃和奥尔德林","加加林和阿姆斯特朗"],"correctAnswer":1,"explanation":"In 1969 Neil Armstrong and Buzz Aldrin became the first people to walk on the Moon.","explanationZh":"1969年阿姆斯特朗和奥尔德林成为首批在月球上行走的人。"},{"id":"q3","question":"How has exploration changed since the early days?","questionZh":"自早期以来探索方式如何变化？","options":["Only people are sent now","Robots are now sent to distant places","Exploration has stopped","Telescopes are no longer used"],"optionsZh":["现在只送人","现在把机器人送往遥远地方","探索已停止","不再使用望远镜"],"correctAnswer":1,"explanation":"Instead of only sending people, we now send robots to distant places.","explanationZh":"现在我们不再只送人，而是把机器人送往远方。"},{"id":"q4","question":"What benefit of space exploration is mentioned?","questionZh":"文中提到太空探索的哪项益处？","options":["It makes space travel free","Satellites help predict weather and connect communications","It proves Earth is the biggest planet","It removes all danger"],"optionsZh":["它让太空旅行免费","卫星帮助预测天气并连接通信","它证明地球是最大的行星","它消除一切危险"],"correctAnswer":1,"explanation":"Satellites help predict weather, guide transport, and connect phones and the internet.","explanationZh":"卫星帮助预测天气、引导交通并连接电话和互联网。"}],
+    "fillInBlanks": [{"id":"fb1","sentence":"In 1957 the Soviet Union launched ___, the first artificial satellite.","sentenceZh":"1957年苏联发射了___，第一颗人造卫星。","blank":"Sputnik","options":["Sputnik","Apollo","Hubble","Voyager"],"correctAnswer":"Sputnik","explanation":"Sputnik was the first artificial satellite.","explanationZh":"斯普特尼克是第一颗人造卫星。"},{"id":"fb2","sentence":"In 1969, Neil Armstrong and Buzz Aldrin walked on the ___.","sentenceZh":"1969年，阿姆斯特朗和奥尔德林在___上行走。","blank":"Moon","options":["Moon","Mars","Jupiter","Sun"],"correctAnswer":"Moon","explanation":"They became the first people to walk on the Moon.","explanationZh":"他们成为首批在月球上行走的人。"},{"id":"fb3","sentence":"Robots called ___ have driven across the surface of Mars.","sentenceZh":"称为___的机器人已在火星表面行驶。","blank":"rovers","options":["rovers","probes","satellites","telescopes"],"correctAnswer":"rovers","explanation":"Rovers have driven across the surface of Mars.","explanationZh":"火星车已在火星表面行驶。"}],
+    "matchPairs": [{"id":"m1","left":"Sputnik","right":"First artificial satellite (1957)"},{"id":"m2","left":"Yuri Gagarin","right":"First human in space"},{"id":"m3","left":"Apollo programme","right":"Landed people on the Moon"},{"id":"m4","left":"Rovers","right":"Robots driving on Mars"}]
   },
   {
     "id": "exp-011",
@@ -688,66 +158,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "junior",
     "category": "technology",
     "categoryZh": "科技",
-    "passage": "This passage explores internet safety in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了网络安全。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 260,
-    "estimatedMinutes": 7,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Internet Safety",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "网络安全",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Internet Safety.",
-        "explanationZh": "文章关于网络安全。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "网络安全",
-        "options": [
-          "网络安全",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "网络安全",
-        "explanation": "The passage discusses Internet Safety.",
-        "explanationZh": "文章讨论网络安全。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Internet Safety",
-        "right": "junior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "junior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "technology"
-      }
-    ]
+    "passage": "[Content pending] A full reading passage on \"Internet Safety\" has not yet been written. This placeholder replaces the previous automatically generated template text.",
+    "passageZh": "[内容待补充] 关于“网络安全”的完整阅读文章尚未撰写。此占位文本已替换此前自动生成的模板内容。",
+    "wordCount": 23,
+    "estimatedMinutes": 1,
+    "questions": [{"id":"q1","question":"The full passage \"Internet Safety\" is still being prepared. What should a reader do?","questionZh":"“网络安全”的完整文章仍在准备中，读者应如何处理？","options":[],"optionsZh":[],"correctAnswer":0,"explanation":"","explanationZh":"","referenceAnswer":"This passage has not been written yet; please check back later or choose another passage."}],
+    "fillInBlanks": [],
+    "matchPairs": []
   },
   {
     "id": "exp-012",
@@ -756,66 +173,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "junior",
     "category": "culture",
     "categoryZh": "文化",
-    "passage": "This passage explores cultural diversity in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了文化多样性。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 290,
-    "estimatedMinutes": 8,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Cultural Diversity",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "文化多样性",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Cultural Diversity.",
-        "explanationZh": "文章关于文化多样性。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "文化多样性",
-        "options": [
-          "文化多样性",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "文化多样性",
-        "explanation": "The passage discusses Cultural Diversity.",
-        "explanationZh": "文章讨论文化多样性。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Cultural Diversity",
-        "right": "junior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "junior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "culture"
-      }
-    ]
+    "passage": "[Content pending] A full reading passage on \"Cultural Diversity\" has not yet been written. This placeholder replaces the previous automatically generated template text.",
+    "passageZh": "[内容待补充] 关于“文化多样性”的完整阅读文章尚未撰写。此占位文本已替换此前自动生成的模板内容。",
+    "wordCount": 23,
+    "estimatedMinutes": 1,
+    "questions": [{"id":"q1","question":"The full passage \"Cultural Diversity\" is still being prepared. What should a reader do?","questionZh":"“文化多样性”的完整文章仍在准备中，读者应如何处理？","options":[],"optionsZh":[],"correctAnswer":0,"explanation":"","explanationZh":"","referenceAnswer":"This passage has not been written yet; please check back later or choose another passage."}],
+    "fillInBlanks": [],
+    "matchPairs": []
   },
   {
     "id": "exp-013",
@@ -824,66 +188,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "junior",
     "category": "science",
     "categoryZh": "科学",
-    "passage": "This passage explores scientific method in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了科学方法。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 310,
-    "estimatedMinutes": 8,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Scientific Method",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "科学方法",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Scientific Method.",
-        "explanationZh": "文章关于科学方法。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "科学方法",
-        "options": [
-          "科学方法",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "科学方法",
-        "explanation": "The passage discusses Scientific Method.",
-        "explanationZh": "文章讨论科学方法。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Scientific Method",
-        "right": "junior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "junior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "science"
-      }
-    ]
+    "passage": "[Content pending] A full reading passage on \"Scientific Method\" has not yet been written. This placeholder replaces the previous automatically generated template text.",
+    "passageZh": "[内容待补充] 关于“科学方法”的完整阅读文章尚未撰写。此占位文本已替换此前自动生成的模板内容。",
+    "wordCount": 23,
+    "estimatedMinutes": 1,
+    "questions": [{"id":"q1","question":"The full passage \"Scientific Method\" is still being prepared. What should a reader do?","questionZh":"“科学方法”的完整文章仍在准备中，读者应如何处理？","options":[],"optionsZh":[],"correctAnswer":0,"explanation":"","explanationZh":"","referenceAnswer":"This passage has not been written yet; please check back later or choose another passage."}],
+    "fillInBlanks": [],
+    "matchPairs": []
   },
   {
     "id": "exp-014",
@@ -892,66 +203,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "junior",
     "category": "economy",
     "categoryZh": "经济",
-    "passage": "This passage explores global economy in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了全球经济。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 295,
-    "estimatedMinutes": 8,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Global Economy",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "全球经济",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Global Economy.",
-        "explanationZh": "文章关于全球经济。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "全球经济",
-        "options": [
-          "全球经济",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "全球经济",
-        "explanation": "The passage discusses Global Economy.",
-        "explanationZh": "文章讨论全球经济。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Global Economy",
-        "right": "junior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "junior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "economy"
-      }
-    ]
+    "passage": "[Content pending] A full reading passage on \"Global Economy\" has not yet been written. This placeholder replaces the previous automatically generated template text.",
+    "passageZh": "[内容待补充] 关于“全球经济”的完整阅读文章尚未撰写。此占位文本已替换此前自动生成的模板内容。",
+    "wordCount": 23,
+    "estimatedMinutes": 1,
+    "questions": [{"id":"q1","question":"The full passage \"Global Economy\" is still being prepared. What should a reader do?","questionZh":"“全球经济”的完整文章仍在准备中，读者应如何处理？","options":[],"optionsZh":[],"correctAnswer":0,"explanation":"","explanationZh":"","referenceAnswer":"This passage has not been written yet; please check back later or choose another passage."}],
+    "fillInBlanks": [],
+    "matchPairs": []
   },
   {
     "id": "exp-015",
@@ -960,66 +218,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "junior",
     "category": "environment",
     "categoryZh": "环境",
-    "passage": "This passage explores renewable energy in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了可再生能源。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 285,
-    "estimatedMinutes": 8,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Renewable Energy",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "可再生能源",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Renewable Energy.",
-        "explanationZh": "文章关于可再生能源。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "可再生能源",
-        "options": [
-          "可再生能源",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "可再生能源",
-        "explanation": "The passage discusses Renewable Energy.",
-        "explanationZh": "文章讨论可再生能源。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Renewable Energy",
-        "right": "junior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "junior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "environment"
-      }
-    ]
+    "passage": "[Content pending] A full reading passage on \"Renewable Energy\" has not yet been written. This placeholder replaces the previous automatically generated template text.",
+    "passageZh": "[内容待补充] 关于“可再生能源”的完整阅读文章尚未撰写。此占位文本已替换此前自动生成的模板内容。",
+    "wordCount": 23,
+    "estimatedMinutes": 1,
+    "questions": [{"id":"q1","question":"The full passage \"Renewable Energy\" is still being prepared. What should a reader do?","questionZh":"“可再生能源”的完整文章仍在准备中，读者应如何处理？","options":[],"optionsZh":[],"correctAnswer":0,"explanation":"","explanationZh":"","referenceAnswer":"This passage has not been written yet; please check back later or choose another passage."}],
+    "fillInBlanks": [],
+    "matchPairs": []
   },
   {
     "id": "exp-016",
@@ -1028,66 +233,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "junior",
     "category": "technology",
     "categoryZh": "科技",
-    "passage": "This passage explores artificial intelligence in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了人工智能。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 300,
-    "estimatedMinutes": 8,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Artificial Intelligence",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "人工智能",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Artificial Intelligence.",
-        "explanationZh": "文章关于人工智能。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "人工智能",
-        "options": [
-          "人工智能",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "人工智能",
-        "explanation": "The passage discusses Artificial Intelligence.",
-        "explanationZh": "文章讨论人工智能。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Artificial Intelligence",
-        "right": "junior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "junior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "technology"
-      }
-    ]
+    "passage": "[Content pending] A full reading passage on \"Artificial Intelligence\" has not yet been written. This placeholder replaces the previous automatically generated template text.",
+    "passageZh": "[内容待补充] 关于“人工智能”的完整阅读文章尚未撰写。此占位文本已替换此前自动生成的模板内容。",
+    "wordCount": 23,
+    "estimatedMinutes": 1,
+    "questions": [{"id":"q1","question":"The full passage \"Artificial Intelligence\" is still being prepared. What should a reader do?","questionZh":"“人工智能”的完整文章仍在准备中，读者应如何处理？","options":[],"optionsZh":[],"correctAnswer":0,"explanation":"","explanationZh":"","referenceAnswer":"This passage has not been written yet; please check back later or choose another passage."}],
+    "fillInBlanks": [],
+    "matchPairs": []
   },
   {
     "id": "exp-017",
@@ -1096,66 +248,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "senior",
     "category": "health",
     "categoryZh": "健康",
-    "passage": "This passage explores mental health in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了心理健康。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 350,
-    "estimatedMinutes": 9,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Mental Health",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "心理健康",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Mental Health.",
-        "explanationZh": "文章关于心理健康。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "心理健康",
-        "options": [
-          "心理健康",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "心理健康",
-        "explanation": "The passage discusses Mental Health.",
-        "explanationZh": "文章讨论心理健康。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Mental Health",
-        "right": "senior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "senior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "health"
-      }
-    ]
+    "passage": "[Content pending] A full reading passage on \"Mental Health\" has not yet been written. This placeholder replaces the previous automatically generated template text.",
+    "passageZh": "[内容待补充] 关于“心理健康”的完整阅读文章尚未撰写。此占位文本已替换此前自动生成的模板内容。",
+    "wordCount": 23,
+    "estimatedMinutes": 1,
+    "questions": [{"id":"q1","question":"The full passage \"Mental Health\" is still being prepared. What should a reader do?","questionZh":"“心理健康”的完整文章仍在准备中，读者应如何处理？","options":[],"optionsZh":[],"correctAnswer":0,"explanation":"","explanationZh":"","referenceAnswer":"This passage has not been written yet; please check back later or choose another passage."}],
+    "fillInBlanks": [],
+    "matchPairs": []
   },
   {
     "id": "exp-018",
@@ -1164,66 +263,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "senior",
     "category": "society",
     "categoryZh": "社会",
-    "passage": "This passage explores philosophy of ethics in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了伦理哲学。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 380,
-    "estimatedMinutes": 10,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Philosophy of Ethics",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "伦理哲学",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Philosophy of Ethics.",
-        "explanationZh": "文章关于伦理哲学。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "伦理哲学",
-        "options": [
-          "伦理哲学",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "伦理哲学",
-        "explanation": "The passage discusses Philosophy of Ethics.",
-        "explanationZh": "文章讨论伦理哲学。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Philosophy of Ethics",
-        "right": "senior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "senior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "society"
-      }
-    ]
+    "passage": "[Content pending] A full reading passage on \"Philosophy of Ethics\" has not yet been written. This placeholder replaces the previous automatically generated template text.",
+    "passageZh": "[内容待补充] 关于“伦理哲学”的完整阅读文章尚未撰写。此占位文本已替换此前自动生成的模板内容。",
+    "wordCount": 24,
+    "estimatedMinutes": 1,
+    "questions": [{"id":"q1","question":"The full passage \"Philosophy of Ethics\" is still being prepared. What should a reader do?","questionZh":"“伦理哲学”的完整文章仍在准备中，读者应如何处理？","options":[],"optionsZh":[],"correctAnswer":0,"explanation":"","explanationZh":"","referenceAnswer":"This passage has not been written yet; please check back later or choose another passage."}],
+    "fillInBlanks": [],
+    "matchPairs": []
   },
   {
     "id": "exp-019",
@@ -1232,66 +278,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "senior",
     "category": "economy",
     "categoryZh": "经济",
-    "passage": "This passage explores economic inequality in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了经济不平等。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 340,
-    "estimatedMinutes": 9,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Economic Inequality",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "经济不平等",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Economic Inequality.",
-        "explanationZh": "文章关于经济不平等。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "经济不平等",
-        "options": [
-          "经济不平等",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "经济不平等",
-        "explanation": "The passage discusses Economic Inequality.",
-        "explanationZh": "文章讨论经济不平等。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Economic Inequality",
-        "right": "senior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "senior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "economy"
-      }
-    ]
+    "passage": "[Content pending] A full reading passage on \"Economic Inequality\" has not yet been written. This placeholder replaces the previous automatically generated template text.",
+    "passageZh": "[内容待补充] 关于“经济不平等”的完整阅读文章尚未撰写。此占位文本已替换此前自动生成的模板内容。",
+    "wordCount": 23,
+    "estimatedMinutes": 1,
+    "questions": [{"id":"q1","question":"The full passage \"Economic Inequality\" is still being prepared. What should a reader do?","questionZh":"“经济不平等”的完整文章仍在准备中，读者应如何处理？","options":[],"optionsZh":[],"correctAnswer":0,"explanation":"","explanationZh":"","referenceAnswer":"This passage has not been written yet; please check back later or choose another passage."}],
+    "fillInBlanks": [],
+    "matchPairs": []
   },
   {
     "id": "exp-020",
@@ -1300,66 +293,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "senior",
     "category": "technology",
     "categoryZh": "科技",
-    "passage": "This passage explores digital revolution in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了数字革命。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 360,
-    "estimatedMinutes": 9,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Digital Revolution",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "数字革命",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Digital Revolution.",
-        "explanationZh": "文章关于数字革命。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "数字革命",
-        "options": [
-          "数字革命",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "数字革命",
-        "explanation": "The passage discusses Digital Revolution.",
-        "explanationZh": "文章讨论数字革命。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Digital Revolution",
-        "right": "senior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "senior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "technology"
-      }
-    ]
+    "passage": "[Content pending] A full reading passage on \"Digital Revolution\" has not yet been written. This placeholder replaces the previous automatically generated template text.",
+    "passageZh": "[内容待补充] 关于“数字革命”的完整阅读文章尚未撰写。此占位文本已替换此前自动生成的模板内容。",
+    "wordCount": 23,
+    "estimatedMinutes": 1,
+    "questions": [{"id":"q1","question":"The full passage \"Digital Revolution\" is still being prepared. What should a reader do?","questionZh":"“数字革命”的完整文章仍在准备中，读者应如何处理？","options":[],"optionsZh":[],"correctAnswer":0,"explanation":"","explanationZh":"","referenceAnswer":"This passage has not been written yet; please check back later or choose another passage."}],
+    "fillInBlanks": [],
+    "matchPairs": []
   },
   {
     "id": "exp-021",
@@ -1368,66 +308,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "senior",
     "category": "environment",
     "categoryZh": "环境",
-    "passage": "This passage explores environmental policy in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了环境政策。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 330,
-    "estimatedMinutes": 9,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Environmental Policy",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "环境政策",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Environmental Policy.",
-        "explanationZh": "文章关于环境政策。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "环境政策",
-        "options": [
-          "环境政策",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "环境政策",
-        "explanation": "The passage discusses Environmental Policy.",
-        "explanationZh": "文章讨论环境政策。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Environmental Policy",
-        "right": "senior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "senior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "environment"
-      }
-    ]
+    "passage": "[Content pending] A full reading passage on \"Environmental Policy\" has not yet been written. This placeholder replaces the previous automatically generated template text.",
+    "passageZh": "[内容待补充] 关于“环境政策”的完整阅读文章尚未撰写。此占位文本已替换此前自动生成的模板内容。",
+    "wordCount": 23,
+    "estimatedMinutes": 1,
+    "questions": [{"id":"q1","question":"The full passage \"Environmental Policy\" is still being prepared. What should a reader do?","questionZh":"“环境政策”的完整文章仍在准备中，读者应如何处理？","options":[],"optionsZh":[],"correctAnswer":0,"explanation":"","explanationZh":"","referenceAnswer":"This passage has not been written yet; please check back later or choose another passage."}],
+    "fillInBlanks": [],
+    "matchPairs": []
   },
   {
     "id": "exp-022",
@@ -1436,66 +323,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "senior",
     "category": "economy",
     "categoryZh": "经济",
-    "passage": "This passage explores globalization effects in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了全球化影响。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 350,
-    "estimatedMinutes": 9,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Globalization Effects",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "全球化影响",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Globalization Effects.",
-        "explanationZh": "文章关于全球化影响。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "全球化影响",
-        "options": [
-          "全球化影响",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "全球化影响",
-        "explanation": "The passage discusses Globalization Effects.",
-        "explanationZh": "文章讨论全球化影响。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Globalization Effects",
-        "right": "senior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "senior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "economy"
-      }
-    ]
+    "passage": "[Content pending] A full reading passage on \"Globalization Effects\" has not yet been written. This placeholder replaces the previous automatically generated template text.",
+    "passageZh": "[内容待补充] 关于“全球化影响”的完整阅读文章尚未撰写。此占位文本已替换此前自动生成的模板内容。",
+    "wordCount": 23,
+    "estimatedMinutes": 1,
+    "questions": [{"id":"q1","question":"The full passage \"Globalization Effects\" is still being prepared. What should a reader do?","questionZh":"“全球化影响”的完整文章仍在准备中，读者应如何处理？","options":[],"optionsZh":[],"correctAnswer":0,"explanation":"","explanationZh":"","referenceAnswer":"This passage has not been written yet; please check back later or choose another passage."}],
+    "fillInBlanks": [],
+    "matchPairs": []
   },
   {
     "id": "exp-023",
@@ -1504,66 +338,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "senior",
     "category": "society",
     "categoryZh": "社会",
-    "passage": "This passage explores social media impact in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了社交媒体影响。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 345,
-    "estimatedMinutes": 9,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Social Media Impact",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "社交媒体影响",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Social Media Impact.",
-        "explanationZh": "文章关于社交媒体影响。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "社交媒体影响",
-        "options": [
-          "社交媒体影响",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "社交媒体影响",
-        "explanation": "The passage discusses Social Media Impact.",
-        "explanationZh": "文章讨论社交媒体影响。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Social Media Impact",
-        "right": "senior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "senior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "society"
-      }
-    ]
+    "passage": "[Content pending] A full reading passage on \"Social Media Impact\" has not yet been written. This placeholder replaces the previous automatically generated template text.",
+    "passageZh": "[内容待补充] 关于“社交媒体影响”的完整阅读文章尚未撰写。此占位文本已替换此前自动生成的模板内容。",
+    "wordCount": 24,
+    "estimatedMinutes": 1,
+    "questions": [{"id":"q1","question":"The full passage \"Social Media Impact\" is still being prepared. What should a reader do?","questionZh":"“社交媒体影响”的完整文章仍在准备中，读者应如何处理？","options":[],"optionsZh":[],"correctAnswer":0,"explanation":"","explanationZh":"","referenceAnswer":"This passage has not been written yet; please check back later or choose another passage."}],
+    "fillInBlanks": [],
+    "matchPairs": []
   },
   {
     "id": "exp-024",
@@ -1572,66 +353,13 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "senior",
     "category": "economy",
     "categoryZh": "经济",
-    "passage": "This passage explores future of work in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了工作未来。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 355,
-    "estimatedMinutes": 9,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Future of Work",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "工作未来",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Future of Work.",
-        "explanationZh": "文章关于工作未来。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "工作未来",
-        "options": [
-          "工作未来",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "工作未来",
-        "explanation": "The passage discusses Future of Work.",
-        "explanationZh": "文章讨论工作未来。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Future of Work",
-        "right": "senior"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "senior"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "economy"
-      }
-    ]
+    "passage": "[Content pending] A full reading passage on \"Future of Work\" has not yet been written. This placeholder replaces the previous automatically generated template text.",
+    "passageZh": "[内容待补充] 关于“工作未来”的完整阅读文章尚未撰写。此占位文本已替换此前自动生成的模板内容。",
+    "wordCount": 24,
+    "estimatedMinutes": 1,
+    "questions": [{"id":"q1","question":"The full passage \"Future of Work\" is still being prepared. What should a reader do?","questionZh":"“工作未来”的完整文章仍在准备中，读者应如何处理？","options":[],"optionsZh":[],"correctAnswer":0,"explanation":"","explanationZh":"","referenceAnswer":"This passage has not been written yet; please check back later or choose another passage."}],
+    "fillInBlanks": [],
+    "matchPairs": []
   },
   {
     "id": "exp-025",
@@ -1640,65 +368,12 @@ export const expandedReadingPassages: ReadingComprehension[] = [
     "level": "university",
     "category": "science",
     "categoryZh": "科学",
-    "passage": "This passage explores quantum physics explained in detail. It covers fundamental concepts, historical development, and contemporary significance.",
-    "passageZh": "这篇文章详细探讨了量子物理解释。它涵盖了基本概念、历史发展和当代意义。",
-    "wordCount": 420,
-    "estimatedMinutes": 11,
-    "questions": [
-      {
-        "id": "q1",
-        "question": "What is the main idea?",
-        "questionZh": "这篇文章的主旨是什么？",
-        "options": [
-          "Quantum Physics Explained",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "optionsZh": [
-          "量子物理解释",
-          "历史",
-          "科学",
-          "艺术"
-        ],
-        "correctAnswer": 0,
-        "explanation": "The passage is about Quantum Physics Explained.",
-        "explanationZh": "文章关于量子物理解释。"
-      }
-    ],
-    "fillInBlanks": [
-      {
-        "id": "fb1",
-        "sentence": "This passage is about ___.",
-        "sentenceZh": "这篇文章关于___。",
-        "blank": "量子物理解释",
-        "options": [
-          "量子物理解释",
-          "History",
-          "Science",
-          "Art"
-        ],
-        "correctAnswer": "量子物理解释",
-        "explanation": "The passage discusses Quantum Physics Explained.",
-        "explanationZh": "文章讨论量子物理解释。"
-      }
-    ],
-    "matchPairs": [
-      {
-        "id": "m1",
-        "left": "Quantum Physics Explained",
-        "right": "university"
-      },
-      {
-        "id": "m2",
-        "left": "Level",
-        "right": "university"
-      },
-      {
-        "id": "m3",
-        "left": "Category",
-        "right": "science"
-      }
-    ]
+    "passage": "[Content pending] A full reading passage on \"Quantum Physics Explained\" has not yet been written. This placeholder replaces the previous automatically generated template text.",
+    "passageZh": "[内容待补充] 关于“量子物理解释”的完整阅读文章尚未撰写。此占位文本已替换此前自动生成的模板内容。",
+    "wordCount": 24,
+    "estimatedMinutes": 1,
+    "questions": [{"id":"q1","question":"The full passage \"Quantum Physics Explained\" is still being prepared. What should a reader do?","questionZh":"“量子物理解释”的完整文章仍在准备中，读者应如何处理？","options":[],"optionsZh":[],"correctAnswer":0,"explanation":"","explanationZh":"","referenceAnswer":"This passage has not been written yet; please check back later or choose another passage."}],
+    "fillInBlanks": [],
+    "matchPairs": []
   }
 ];

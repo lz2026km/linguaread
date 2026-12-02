@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Filter, BookOpen, ChevronDown, ChevronUp, Volume2 } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { GRAMMAR_CATEGORIES, GrammarItem } from '../types';
 import { getGrammarByCategory } from '../data/grammar';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
@@ -18,16 +17,16 @@ const GrammarPage: React.FC = () => {
 
   const levels = [
     { id: 'elementary', name: '小学', color: 'bg-green-500' },
-    { id: 'junior', name: '初中', color: 'bg-blue-500' },
-    { id: 'senior', name: '高中', color: 'bg-purple-500' },
+    { id: 'junior', name: '初中', color: 'bg-indigo-500' },
+    { id: 'senior', name: '高中', color: 'bg-violet-500' },
     { id: 'university', name: '大学', color: 'bg-amber-500' },
   ];
 
   const getLevelColor = (level: string): string => {
     switch (level) {
       case 'elementary': return 'bg-green-100 text-green-700';
-      case 'junior': return 'bg-blue-100 text-blue-700';
-      case 'senior': return 'bg-purple-100 text-purple-700';
+      case 'junior': return 'bg-indigo-100 text-indigo-700';
+      case 'senior': return 'bg-violet-100 text-violet-700';
       case 'university': return 'bg-amber-100 text-amber-700';
       default: return 'bg-gray-100 text-gray-700';
     }
@@ -46,7 +45,7 @@ const GrammarPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Header title="语法学习" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 等级选择 */}
         <div className="mb-4 sm:mb-6">
           <div className="flex items-center space-x-2 mb-3">
@@ -165,9 +164,8 @@ const GrammarPage: React.FC = () => {
             </div>
           )}
         </div>
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

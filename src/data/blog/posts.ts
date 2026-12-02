@@ -1,3 +1,6 @@
+import { expandedBlogPosts } from './expanded-posts';
+import { techBlogPosts } from './tech-deep-dives';
+
 export interface BlogPost {
   id: string;
   title: string;
@@ -12,6 +15,12 @@ export interface BlogPost {
   featured: boolean;
   image?: string;
 }
+
+// expanded-posts 的 post-1..post-50 与基础数据冲突，统一加前缀重编号
+const expandedBlogPostsRenumbered: BlogPost[] = expandedBlogPosts.map((p) => ({
+  ...p,
+  id: `blog-${p.id}`,
+}));
 
 export const blogPosts: BlogPost[] = [
   {
@@ -274,6 +283,8 @@ export const blogPosts: BlogPost[] = [
     readTime: 8,
     featured: false,
   },
+  ...expandedBlogPostsRenumbered,
+  ...techBlogPosts,
 ];
 
 export function getPostById(id: string): BlogPost | undefined {

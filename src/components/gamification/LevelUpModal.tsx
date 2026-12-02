@@ -13,7 +13,7 @@ function Confetti() {
     id: i,
     x: Math.random() * 100,
     delay: Math.random() * 0.5,
-    color: ['#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ef4444'][
+    color: ['#f59e0b', '#10b981', '#4f46e5', '#7c3aed', '#ef4444'][
       Math.floor(Math.random() * 5)
     ],
     size: Math.random() * 8 + 4,

@@ -47,7 +47,7 @@ export default function QuizSetup({
               onClick={() => onLevelChange(level.id)}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                 selectedLevel === level.id
-                  ? 'bg-blue-500 text-white shadow-md'
+                  ? 'bg-indigo-500 text-white shadow-md'
                   : darkMode
                   ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -74,7 +74,7 @@ export default function QuizSetup({
               onClick={() => onCountChange(count)}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                 questionCount === count
-                  ? 'bg-blue-500 text-white shadow-md'
+                  ? 'bg-indigo-500 text-white shadow-md'
                   : darkMode
                   ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -88,7 +88,7 @@ export default function QuizSetup({
 
       <button
         onClick={onStart}
-        className="w-full flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 rounded-xl transition-colors shadow-lg"
+        className="w-full flex items-center justify-center gap-2 bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-3 rounded-xl transition-colors shadow-lg"
       >
         <Play size={18} />
         开始测验

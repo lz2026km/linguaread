@@ -23,7 +23,7 @@ interface SearchInsightsPageProps {
 function MiniBarChart({
   data,
   maxVal,
-  color = 'bg-blue-500',
+  color = 'bg-indigo-500',
 }: {
   data: Array<{ label: string; value: number }>;
   maxVal?: number;
@@ -111,7 +111,7 @@ const SearchInsightsPage: React.FC<SearchInsightsPageProps> = ({ isZh = false })
   if (loading || !summary) {
     return (
       <div className="flex items-center justify-center py-20">
-        <RefreshCw className="h-6 w-6 text-blue-500 animate-spin" />
+        <RefreshCw className="h-6 w-6 text-indigo-500 animate-spin" />
       </div>
     );
   }
@@ -148,7 +148,7 @@ const SearchInsightsPage: React.FC<SearchInsightsPageProps> = ({ isZh = false })
             label={isZh ? '总搜索量' : 'Total Searches'}
             value={summary.totalSearches}
             sublabel={`${summary.uniqueQueries} ${isZh ? '个唯一查询' : 'unique queries'}`}
-            color="bg-blue-500"
+            color="bg-indigo-500"
             delay={0}
           />
           <StatCard
@@ -163,7 +163,7 @@ const SearchInsightsPage: React.FC<SearchInsightsPageProps> = ({ isZh = false })
             icon={Hash}
             label={isZh ? '平均结果数' : 'Avg Results/Query'}
             value={summary.averageResultsPerQuery.toFixed(1)}
-            color="bg-purple-500"
+            color="bg-violet-500"
             delay={0.1}
           />
           <StatCard
@@ -183,13 +183,13 @@ const SearchInsightsPage: React.FC<SearchInsightsPageProps> = ({ isZh = false })
             className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200 dark:border-gray-700"
           >
             <div className="flex items-center gap-2 mb-4">
-              <TrendingUp className="h-4 w-4 text-blue-500" />
+              <TrendingUp className="h-4 w-4 text-indigo-500" />
               <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 {isZh ? '搜索量趋势（30天）' : 'Search Volume (30 days)'}
               </h3>
             </div>
             {trendData.length > 0 ? (
-              <MiniBarChart data={trendData} color="bg-blue-500" />
+              <MiniBarChart data={trendData} color="bg-indigo-500" />
             ) : (
               <div className="h-20 flex items-center justify-center text-xs text-gray-400">
                 {isZh ? '暂无数据' : 'No data available'}
@@ -208,7 +208,7 @@ const SearchInsightsPage: React.FC<SearchInsightsPageProps> = ({ isZh = false })
             className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200 dark:border-gray-700"
           >
             <div className="flex items-center gap-2 mb-4">
-              <BarChart3 className="h-4 w-4 text-purple-500" />
+              <BarChart3 className="h-4 w-4 text-violet-500" />
               <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 {isZh ? '热门查询' : 'Top Queries'}
               </h3>
@@ -228,7 +228,7 @@ const SearchInsightsPage: React.FC<SearchInsightsPageProps> = ({ isZh = false })
                     </div>
                     <div className="w-full h-1 bg-gray-100 dark:bg-gray-700 rounded-full mt-1">
                       <div
-                        className="h-full bg-purple-500 rounded-full"
+                        className="h-full bg-violet-500 rounded-full"
                         style={{
                           width: `${(q.count / (summary.topQueries[0]?.count || 1)) * 100}%`,
                         }}

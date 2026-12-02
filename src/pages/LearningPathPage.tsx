@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import {
   Lock,
   CheckCircle,
@@ -16,6 +15,19 @@ import {
   Clock,
   Play,
 } from 'lucide-react';
+import {
+  analyzeSkillGaps,
+  generateLearningPath,
+  updateSkillScore,
+  type LearningPath,
+  type SkillGap,
+} from '../services/search/advanced/personalizedPath';
+import {
+  getReadArticlesCount,
+  getFavoriteCount,
+  getReadingTime,
+  getQuizHistory,
+} from '../utils/storage';
 
 type StageStatus = 'completed' | 'active' | 'locked';
 
@@ -41,7 +53,7 @@ const STAGES: LearningStage[] = [
     xp: 500,
     status: 'completed',
     icon: GraduationCap,
-    gradient: 'from-sky-500 to-blue-600',
+    gradient: 'from-sky-500 to-indigo-600',
   },
   {
     id: 2,
@@ -63,7 +75,7 @@ const STAGES: LearningStage[] = [
     xp: 1200,
     status: 'active',
     icon: Target,
-    gradient: 'from-indigo-500 to-purple-600',
+    gradient: 'from-indigo-500 to-violet-600',
   },
   {
     id: 4,
@@ -112,8 +124,72 @@ const TIPS = [
   },
 ];
 
+const PRIORITY_STYLES: Record<SkillGap['priority'], string> = {
+  high: 'bg-red-100 text-red-600 dark:bg-red-500/10 dark:text-red-400',
+  medium: 'bg-amber-100 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400',
+  low: 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400',
+};
+
+const SKILL_LABELS_ZH: Record<string, string> = {
+  reading: '阅读',
+  writing: '写作',
+  listening: '听力',
+  speaking: '口语',
+  grammar: '语法',
+  vocabulary: '词汇',
+};
+
 const LearningPathPage: React.FC = () => {
   const navigate = useNavigate();
+
+  const [skillGaps, setSkillGaps] = useState<SkillGap[]>([]);
+  const [learningPath, setLearningPath] = useState<LearningPath | null>(null);
+
+  // 从本地阅读/测试/词汇历史推导技能水平，生成个性化路径
+  useEffect(() => {
+    try {
+      const quizHistory = getQuizHistory();
+      const quizAvg =
+        quizHistory.length > 0
+          ? quizHistory.reduce(
+              (sum, h) => sum + (h.totalQuestions > 0 ? h.correctAnswers / h.totalQuestions : 0),
+              0
+            ) / quizHistory.length
+          : 0;
+
+      const derived: Record<string, number> = {
+        reading: Math.min(1, getReadArticlesCount() / 20),
+        vocabulary: Math.min(1, getFavoriteCount() / 100),
+        grammar: quizAvg * 0.9,
+        listening: Math.min(1, getReadingTime() / 36000) * 0.6,
+        writing: quizAvg * 0.5,
+      };
+
+      for (const [skill, score] of Object.entries(derived)) {
+        updateSkillScore(skill, score);
+      }
+
+      const targets: Record<string, number> = {
+        reading: 0.8,
+        vocabulary: 0.8,
+        grammar: 0.75,
+        listening: 0.7,
+        writing: 0.7,
+      };
+
+      const gaps = analyzeSkillGaps(targets);
+      setSkillGaps(gaps);
+      if (gaps.length > 0) {
+        const top = gaps[0];
+        setLearningPath(generateLearningPath(top.skill, top.targetLevel, top.currentLevel));
+      }
+    } catch {
+      setSkillGaps([]);
+      setLearningPath(null);
+    }
+  }, []);
+
+  const hasPersonalizedPath = !!learningPath && learningPath.nodes.length > 0;
 
   const totalUnits = STAGES.reduce((sum, stage) => sum + stage.units, 0);
   const completedUnits = STAGES.reduce((sum, stage) => sum + stage.completed, 0);
@@ -144,12 +220,12 @@ const LearningPathPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="学习路径" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
         {/* 总体进度 */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center">
                 <Trophy className="w-5 h-5 text-white" />
               </div>
               <div>
@@ -163,7 +239,7 @@ const LearningPathPage: React.FC = () => {
           </div>
           <div className="h-2.5 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-600 transition-all duration-500"
               style={{ width: `${percent}%` }}
             />
           </div>
@@ -192,7 +268,78 @@ const LearningPathPage: React.FC = () => {
           </div>
         </div>
 
-        {/* 阶段时间轴 */}
+        {/* 个性化学习路径（基于真实历史数据生成） */}
+        {hasPersonalizedPath && learningPath && (
+          <section className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+            <div className="flex items-center gap-2 mb-1">
+              <Target className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              <h2 className="text-base font-semibold text-gray-800 dark:text-gray-100">
+                {learningPath.nameZh}
+              </h2>
+            </div>
+            <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+              {learningPath.descriptionZh}
+            </p>
+            <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-gray-500 dark:text-gray-400">
+              <span className="flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5" /> 约 {learningPath.totalDuration} 分钟
+              </span>
+              <span className="flex items-center gap-1">
+                <BookOpen className="w-3.5 h-3.5" /> {learningPath.nodes.length} 个节点
+              </span>
+              <span className="flex items-center gap-1">
+                <Zap className="w-3.5 h-3.5 text-amber-500" /> 目标：
+                {SKILL_LABELS_ZH[learningPath.targetSkill] || learningPath.targetSkill}
+              </span>
+            </div>
+
+            {skillGaps.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-3">
+                {skillGaps.slice(0, 5).map(gap => (
+                  <span
+                    key={gap.skill}
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${PRIORITY_STYLES[gap.priority]}`}
+                  >
+                    {SKILL_LABELS_ZH[gap.skill] || gap.skill}{' '}
+                    {Math.round(gap.currentLevel * 100)} → {Math.round(gap.targetLevel * 100)}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <ol className="mt-4 space-y-3">
+              {learningPath.nodes.map((node, index) => (
+                <li key={node.id} className="flex gap-3">
+                  <div
+                    className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
+                      node.completed
+                        ? 'bg-green-500 text-white'
+                        : 'bg-indigo-100 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400'
+                    }`}
+                  >
+                    {node.completed ? <CheckCircle className="w-4 h-4" /> : index + 1}
+                  </div>
+                  <div className="flex-1 min-w-0 pb-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-medium text-gray-800 dark:text-gray-100">
+                        {node.titleZh}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400">
+                        {node.type === 'assessment' ? '测评' : node.type === 'review' ? '复习' : node.type === 'exercise' ? '练习' : '模块'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                      难度 {Math.round(node.difficulty * 100)}% · 约 {node.estimatedDuration} 分钟
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {/* 阶段时间轴（无个性化数据时的回退） */}
+        {!hasPersonalizedPath && (
         <div className="relative">
           <div
             className="absolute left-4 top-4 bottom-4 w-0.5 bg-gray-200 dark:bg-gray-700"
@@ -310,6 +457,7 @@ const LearningPathPage: React.FC = () => {
             })}
           </div>
         </div>
+        )}
 
         {/* 学习建议 */}
         <section className="mt-8">
@@ -339,9 +487,8 @@ const LearningPathPage: React.FC = () => {
             })}
           </div>
         </section>
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

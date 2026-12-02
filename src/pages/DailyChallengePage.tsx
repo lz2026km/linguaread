@@ -4,12 +4,13 @@ import { Flame, Trophy, Zap, Clock, Calendar, Star, ArrowRight, CheckCircle, Tar
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/useApp';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import {
   getStreakInsurance,
   useStreakInsurance as consumeStreakInsurance,
   hasStreakInsurance,
 } from '../services/gamification/streakInsurance';
+import { addXp } from '../services/gamification/xp';
+import { addNotification } from '../services/notifications';
 
 interface DailyChallengeData {
   id: string;
@@ -106,17 +107,37 @@ const DailyChallengePage: React.FC = () => {
       current: prev.current + 1,
       history: [...prev.history, new Date().toISOString()],
     }));
-  }, [streak.todayChecked]);
+    try {
+      const { gained } = addXp('checkIn');
+      addNotification({
+        type: 'achievement',
+        title: '签到成功',
+        message: `连续签到 ${streak.current + 1} 天，获得 ${gained} XP`,
+      });
+    } catch {
+      // 奖励发放失败时不影响签到状态
+    }
+  }, [streak]);
 
   const handleClaimReward = useCallback(() => {
     if (dailyReward.claimed) return;
     setDailyReward(prev => ({ ...prev, claimed: true }));
+    try {
+      const { gained } = addXp('streakBonus');
+      addNotification({
+        type: 'achievement',
+        title: '奖励领取',
+        message: `已领取每日奖励，获得 ${gained} XP`,
+      });
+    } catch {
+      // 奖励发放失败时不影响领取状态
+    }
   }, [dailyReward.claimed]);
 
   const getStreakColor = () => {
     if (streak.current >= 30) return 'from-yellow-400 to-amber-500';
-    if (streak.current >= 14) return 'from-purple-400 to-pink-500';
-    if (streak.current >= 7) return 'from-blue-400 to-cyan-500';
+    if (streak.current >= 14) return 'from-violet-400 to-pink-500';
+    if (streak.current >= 7) return 'from-indigo-400 to-cyan-500';
     return 'from-green-400 to-emerald-500';
   };
 
@@ -134,7 +155,7 @@ const DailyChallengePage: React.FC = () => {
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header showBack title="每日挑战" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -276,7 +297,7 @@ const DailyChallengePage: React.FC = () => {
               initial={{ width: 0 }}
               animate={{ width: `${totalProgress}%` }}
               transition={{ duration: 1, ease: 'easeOut' }}
-              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500"
+              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
             />
           </div>
           <div className="flex justify-between mt-2 text-xs">
@@ -381,9 +402,8 @@ const DailyChallengePage: React.FC = () => {
             </button>
           </div>
         </motion.div>
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

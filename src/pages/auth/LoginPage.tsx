@@ -93,7 +93,7 @@ export function LoginPage() {
           <div className="mt-8 text-center">
             <Link
               to="/forgot-password"
-              className="text-sm text-blue-600 hover:text-blue-500 dark:text-blue-400"
+              className="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
             >
               {t('auth.login.forgotPassword', 'Forgot password?')}
             </Link>
@@ -104,7 +104,7 @@ export function LoginPage() {
               {t('auth.login.noAccount', "Don't have an account?")}{' '}
               <Link
                 to="/register"
-                className="text-blue-600 hover:text-blue-500 dark:text-blue-400 font-medium"
+                className="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 font-medium"
               >
                 {t('auth.login.signUp', 'Sign up')}
               </Link>

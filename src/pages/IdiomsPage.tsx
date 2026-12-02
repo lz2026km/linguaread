@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { idioms } from '../data/idioms';
 import { idiomsV7 } from '../data/idioms-v7';
 import { idiomsExpansion1 } from '../data/idioms-expansion-1';
 import { idiomsExpansion2 } from '../data/idioms-expansion-2';
+import { aggregatedIdioms } from '../data/idioms/index';
 import { Search, BookOpen, Languages } from 'lucide-react';
 
 const fadeUp = {
@@ -43,6 +43,11 @@ const CATEGORY_LABELS: Record<string, string> = {
   society: '社会',
   responsibility: '责任',
   culture: '文化',
+  academic: '学术',
+  slang: '俚语',
+  british: '英式',
+  story: '故事',
+  sports: '体育',
 };
 
 // 合并三套数据源并按短语去重
@@ -103,6 +108,20 @@ const allIdioms: DisplayIdiom[] = (() => {
       category: i.category || 'common',
     });
   }
+  for (const i of aggregatedIdioms) {
+    const key = i.idiom.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    items.push({
+      key: i.key,
+      phrase: i.idiom,
+      meaning: i.meaning,
+      meaningZh: i.meaningZh,
+      example: i.example,
+      exampleZh: i.exampleZh,
+      category: i.category || 'common',
+    });
+  }
   return items;
 })();
 
@@ -128,7 +147,7 @@ const IdiomsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header title="英语习语" />
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={0}
           className="flex items-center gap-3 mb-6">
           <Languages className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
@@ -188,8 +207,7 @@ const IdiomsPage: React.FC = () => {
             <p className="text-gray-400 dark:text-gray-500">未找到匹配的习语</p>
           </div>
         )}
-      </main>
-      <BottomNav />
+      </div>
     </div>
   );
 };

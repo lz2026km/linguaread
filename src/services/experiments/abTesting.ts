@@ -157,8 +157,8 @@ export function isInExperiment(experimentId: string): boolean {
 export function trackExperimentExposure(experimentId: string): void {
   const assignment = userAssignments[experimentId];
   if (!assignment) return;
-
-  console.log(`[Experiment] Exposure: ${experimentId} -> ${assignment.variantId}`);
+  // exposure tracked via analytics event bus (wired in Layout)
+  void assignment;
 }
 
 export function trackExperimentConversion(
@@ -167,8 +167,9 @@ export function trackExperimentConversion(
 ): void {
   const assignment = userAssignments[experimentId];
   if (!assignment) return;
-
-  console.log(`[Experiment] Conversion: ${experimentId} -> ${assignment.variantId}`, { value });
+  // conversion tracked via analytics event bus (wired in feature flows)
+  void assignment;
+  void value;
 }
 
 export function getAllAssignments(): UserAssignment[] {

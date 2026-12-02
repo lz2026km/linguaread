@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Search, Volume2, X } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 
 const THEME_NAMES = ['动物', '食物', '交通', '家居', '职业', '自然', '运动', '服装'] as const;
 type ThemeName = (typeof THEME_NAMES)[number];
@@ -163,7 +162,7 @@ const PictureDictionaryPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-emerald-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header title="图片词典" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-4xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-4xl mx-auto">
         <div className="flex items-center gap-3 mb-6">
           <span className="text-2xl">🖼️</span>
           <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">图片词典</h1>
@@ -256,7 +255,7 @@ const PictureDictionaryPage: React.FC = () => {
             <p>未找到匹配的单词</p>
           </div>
         )}
-      </main>
+      </div>
 
       {/* 单词详情弹窗 */}
       {detail && (
@@ -303,7 +302,6 @@ const PictureDictionaryPage: React.FC = () => {
         </div>
       )}
 
-      <BottomNav />
     </div>
   );
 };

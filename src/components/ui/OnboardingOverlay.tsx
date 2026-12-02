@@ -66,7 +66,7 @@ const OnboardingOverlay: React.FC = () => {
       <div className="absolute inset-0 bg-black/50" onClick={complete} />
       {targetRect && (
         <div
-          className="absolute rounded-lg ring-2 ring-blue-500 bg-transparent pointer-events-none"
+          className="absolute rounded-lg ring-2 ring-indigo-500 bg-transparent pointer-events-none"
           style={{ top: targetRect.top - 4, left: targetRect.left - 4, width: targetRect.width + 8, height: targetRect.height + 8 }}
         />
       )}
@@ -92,7 +92,7 @@ const OnboardingOverlay: React.FC = () => {
               <button onClick={complete} className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400">Skip</button>
               <button
                 onClick={() => (isLast ? complete() : setStep((s) => s + 1))}
-                className="px-3 py-1.5 text-sm font-medium rounded-md bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+                className="px-3 py-1.5 text-sm font-medium rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
               >
                 {isLast ? 'Done' : 'Next'}
               </button>

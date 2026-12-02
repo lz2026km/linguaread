@@ -1,9 +1,8 @@
 ﻿import React, { useState } from 'react';
-import { Trash2, BookOpen, Heart, Bookmark, Link as LinkIcon } from 'lucide-react';
+import { Trash2, BookOpen, Heart, Bookmark, Link as LinkIcon, Lightbulb } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import VocabularyList from '../components/VocabularyList';
-import BottomNav from '../components/BottomNav';
 import { useApp } from '../context/useApp';
 
 type TabType = 'words' | 'articles' | 'bookmarks';
@@ -48,7 +47,7 @@ const VocabularyPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Header title="我的收藏" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 统计卡片 */}
         <div className="grid grid-cols-3 gap-3 mb-5 sm:mb-6">
           <div className="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100">
@@ -111,8 +110,8 @@ const VocabularyPage: React.FC = () => {
           <>
             {favorites.length > 0 && (
               <div className="mb-4 p-3 bg-amber-50 border border-amber-100 rounded-xl">
-                <p className="text-sm text-amber-700">
-                  💡 点击单词可听发音，点击删除按钮可移除生词
+                <p className="text-sm text-amber-700 flex items-center gap-1.5">
+                  <Lightbulb className="w-4 h-4 shrink-0" />点击单词可听发音，点击删除按钮可移除生词
                 </p>
               </div>
             )}
@@ -136,7 +135,7 @@ const VocabularyPage: React.FC = () => {
                     >
                       <h3 className="font-semibold text-gray-800 mb-1">{article.title}</h3>
                       <p className="text-sm text-gray-500 mb-1">{article.titleZh}</p>
-                      <p className="text-xs text-gray-400">作者：{article.author}</p>
+                      <p className="text-xs text-gray-500">作者：{article.author}</p>
                     </div>
                     <button
                       onClick={() => handleDeleteArticle(article.articleId)}
@@ -149,9 +148,9 @@ const VocabularyPage: React.FC = () => {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-16">
-                <div className="text-5xl mb-4">📚</div>
+                <BookOpen className="w-12 h-12 mb-4 text-gray-300" />
                 <h3 className="text-lg font-semibold text-gray-700 mb-2">暂无收藏文章</h3>
-                <p className="text-gray-500 text-sm">在阅读文章时点击❤️收藏喜欢的文章</p>
+                <p className="text-gray-500 text-sm flex items-center gap-1">在阅读文章时点击 <Heart className="w-3.5 h-3.5 text-red-500" /> 收藏喜欢的文章</p>
               </div>
             )}
           </>
@@ -162,8 +161,8 @@ const VocabularyPage: React.FC = () => {
           <>
             {bookmarks.length > 0 && (
               <div className="mb-4 p-3 bg-indigo-50 border border-indigo-100 rounded-xl">
-                <p className="text-sm text-indigo-700">
-                  💡 点击书签可快速跳转到文章
+                <p className="text-sm text-indigo-700 flex items-center gap-1.5">
+                  <Lightbulb className="w-4 h-4 shrink-0" />点击书签可快速跳转到文章
                 </p>
               </div>
             )}
@@ -183,7 +182,7 @@ const VocabularyPage: React.FC = () => {
                         <h3 className="font-semibold text-gray-800">{bookmark.articleTitleZh}</h3>
                       </div>
                       <p className="text-sm text-gray-500 mb-1">{bookmark.articleTitle}</p>
-                      <p className="text-xs text-gray-400">
+                      <p className="text-xs text-gray-500">
                         添加于：{new Date(bookmark.createdAt).toLocaleDateString('zh-CN')}
                       </p>
                     </div>
@@ -198,16 +197,15 @@ const VocabularyPage: React.FC = () => {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-16">
-                <div className="text-5xl mb-4">馃敄</div>
+                <Bookmark className="w-12 h-12 mb-4 text-gray-300" />
                 <h3 className="text-lg font-semibold text-gray-700 mb-2">暂无书签</h3>
-                <p className="text-gray-500 text-sm">在阅读文章时点击🔖添加书签</p>
+                <p className="text-gray-500 text-sm flex items-center gap-1">在阅读文章时点击 <Bookmark className="w-3.5 h-3.5 text-indigo-500" /> 添加书签</p>
               </div>
             )}
           </>
         )}
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

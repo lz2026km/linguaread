@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import Header from '../../components/Header';
 import { useAuth } from '../../context/useAuth';
 import { authService } from '../../services/auth/authService';
 import BackButton from '../../components/ui/BackButton';
@@ -60,7 +61,8 @@ export function AccountSettingsPage() {
   ];
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
+    <div className="max-w-2xl mx-auto p-6 pt-20">
+      <Header showBack title="账户设置" />
       <div className="mb-2">
         <BackButton fallback="/settings" />
       </div>
@@ -76,7 +78,7 @@ export function AccountSettingsPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2 rounded-lg text-sm whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-indigo-600 text-white'
                   : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
               }`}
             >
@@ -108,7 +110,7 @@ export function AccountSettingsPage() {
                   className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
               </div>
               <button onClick={handleChangeEmail} disabled={isLoading}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50">
                 {isLoading ? t('common.saving', 'Saving...') : t('common.save', 'Save')}
               </button>
             </div>
@@ -133,7 +135,7 @@ export function AccountSettingsPage() {
                   className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
               </div>
               <button onClick={handleChangePassword} disabled={isLoading}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50">
                 {isLoading ? t('common.saving', 'Saving...') : t('common.save', 'Save')}
               </button>
             </div>

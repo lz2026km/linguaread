@@ -90,6 +90,8 @@
   LanguageSettingsPage,
   NotificationSettingsPage,
   ReadingToolsPage,
+  SearchInsightsPage,
+  PhrasalVerbsPage,
 } from './LazyPage';
 
 export interface RouteConfig {
@@ -201,4 +203,7 @@ export const routes: RouteConfig[] = [
   { path: '/settings/help', element: HelpPage, label: 'Help Center', labelZh: '帮助中心', icon: 'help-circle' },
   { path: '/settings/language', element: LanguageSettingsPage, label: 'Language', labelZh: '语言设置', icon: 'languages' },
   { path: '/settings/notifications', element: NotificationSettingsPage, label: 'Notifications', labelZh: '通知设置', icon: 'bell' },
+  // ===== v7.1.21 =====
+  { path: '/search/insights', element: SearchInsightsPage, label: 'Search Insights', labelZh: '搜索洞察', icon: 'line-chart' },
+  { path: '/phrasal-verbs', element: PhrasalVerbsPage, label: 'Phrasal Verbs', labelZh: '短语动词', icon: 'layers', showInSidebar: true },
 ];

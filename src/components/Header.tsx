@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, Heart, Search, Sun, Moon, BookOpen } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/useApp';
+import NotificationBell from './NotificationBell';
 
 interface HeaderProps {
   title?: string;
@@ -44,7 +45,7 @@ const Header: React.FC<HeaderProps> = ({
           animate={{ y: 0 }}
           exit={{ y: -100 }}
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className={`fixed top-0 left-0 right-0 z-50 transition-shadow duration-200 ${
+          className={`fixed top-0 left-0 right-0 lg:left-[var(--sidebar-w)] z-40 transition-shadow duration-200 ${
             scrolled
               ? 'backdrop-blur-xl bg-white/70 dark:bg-gray-900/70 shadow-md border-b border-white/20 dark:border-gray-700/30'
               : 'bg-white/95 dark:bg-gray-900/95 border-b border-gray-100 dark:border-gray-800'
@@ -84,7 +85,7 @@ const Header: React.FC<HeaderProps> = ({
                   aria-label="返回首页"
                   className="flex items-center gap-2 p-1 -ml-1 rounded-lg hover:scale-105 hover:rotate-2 transition-transform focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-95"
                 >
-                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-orange-500 rounded-lg flex items-center justify-center shadow-sm">
+                  <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-lg flex items-center justify-center shadow-sm">
                     <BookOpen className="w-4 h-4 text-white" />
                   </div>
                   <span className={`font-bold text-lg hidden sm:block ${darkMode ? 'text-white' : 'text-gray-800'}`}>
@@ -138,6 +139,8 @@ const Header: React.FC<HeaderProps> = ({
               >
                 {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
               </button>
+
+              <NotificationBell />
 
               {rightActions}
             </div>

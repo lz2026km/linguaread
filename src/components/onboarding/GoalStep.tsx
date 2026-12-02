@@ -8,8 +8,8 @@ interface GoalStepProps {
 }
 
 const goals = [
-  { id: 'travel', label: 'Travel', desc: 'Communicate while traveling abroad', icon: Globe, color: 'from-blue-400 to-cyan-500' },
-  { id: 'career', label: 'Career', desc: 'Boost your professional English', icon: Briefcase, color: 'from-purple-400 to-violet-500' },
+  { id: 'travel', label: 'Travel', desc: 'Communicate while traveling abroad', icon: Globe, color: 'from-indigo-400 to-cyan-500' },
+  { id: 'career', label: 'Career', desc: 'Boost your professional English', icon: Briefcase, color: 'from-violet-400 to-violet-500' },
   { id: 'study', label: 'Study', desc: 'Prepare for exams and academic goals', icon: GraduationCap, color: 'from-green-400 to-emerald-500' },
   { id: 'hobby', label: 'Hobby', desc: 'Learn for fun and personal growth', icon: BookOpen, color: 'from-amber-400 to-orange-500' },
 ];

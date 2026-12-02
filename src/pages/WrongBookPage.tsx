@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AlertCircle, CheckCircle, Trash2, RefreshCw, Filter, X } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { WrongWord, WrongType, WRONG_TYPE_LABELS } from '../types';
 import {
   getWrongWords,
@@ -69,7 +68,7 @@ const WrongBookPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Header title="错题本" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 统计卡片 */}
         <div className="grid grid-cols-3 gap-3 xl:gap-4 mb-5 sm:mb-6">
           <div className="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100">
@@ -251,7 +250,7 @@ const WrongBookPage: React.FC = () => {
             </div>
           )}
         </div>
-      </main>
+      </div>
 
       {/* 清空确认弹窗 */}
       {showClearConfirm && (
@@ -279,7 +278,6 @@ const WrongBookPage: React.FC = () => {
         </div>
       )}
 
-      <BottomNav />
     </div>
   );
 };

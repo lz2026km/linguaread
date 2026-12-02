@@ -74,7 +74,7 @@ const ReviewSession: React.FC<ReviewSessionProps> = ({
           <p className="text-xs text-gray-500">Accuracy</p>
         </div>
         <div className="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-xl">
-          <Clock className="mx-auto text-blue-600 mb-1" size={20} />
+          <Clock className="mx-auto text-indigo-600 mb-1" size={20} />
           <p className="text-2xl font-bold text-gray-800 dark:text-white">{formatTime(totalTime)}</p>
           <p className="text-xs text-gray-500">Time</p>
         </div>

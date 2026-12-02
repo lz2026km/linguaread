@@ -7,7 +7,7 @@ import { useApp } from '../../context/useApp';
 import { Article, Level } from '../../types';
 import { getRecommendations, RecommendationResult } from '../../services/recommendation';
 import { articles } from '../../data/articles';
-import { safeGet } from '../../utils/storage';
+import { getReadingHistory } from '../../utils/storage/readingHistory';
 
 const LEVEL_MAP: Record<Level, string> = {
   elementary: 'elementary',
@@ -18,8 +18,8 @@ const LEVEL_MAP: Record<Level, string> = {
 
 const LEVEL_COLORS: Record<string, string> = {
   elementary: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  junior: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-  senior: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
+  junior: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400',
+  senior: 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400',
   university: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
 };
 
@@ -31,18 +31,18 @@ const LEVEL_LABELS: Record<string, string> = {
 };
 
 const CATEGORY_ICONS: Record<string, string> = {
-  literature: '馃摉',
-  news: '馃摪',
-  science: '馃敩',
-  essay: '鉁嶏笍',
-  technology: '馃捇',
-  environment: '馃實',
-  culture: '馃幁',
-  education: '馃帗',
-  economy: '馃搱',
-  society: '馃懃',
-  history: '馃摐',
-  health: '馃彞',
+  literature: '📚',
+  news: '📰',
+  science: '🔬',
+  essay: '✍️',
+  technology: '💻',
+  environment: '🌿',
+  culture: '🎭',
+  education: '🎓',
+  economy: '📊',
+  society: '👥',
+  history: '📜',
+  health: '🏃',
 };
 
 const UpNextRecommendations: React.FC = () => {
@@ -52,7 +52,7 @@ const UpNextRecommendations: React.FC = () => {
   const lang = i18n.language;
 
   const readingHistory = useMemo(() => {
-    return safeGet<string[]>('linguaread_reading_history', []);
+    return getReadingHistory().map((item) => item.articleId);
   }, []);
 
   const recommendations = useMemo(() => {
@@ -108,7 +108,7 @@ const UpNextRecommendations: React.FC = () => {
             <div className="p-4">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-lg">{CATEGORY_ICONS[rec.article.category] || '馃摑'}</span>
+                  <span className="text-lg">{CATEGORY_ICONS[rec.article.category] || '📖'}</span>
                   <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${LEVEL_COLORS[rec.article.level] || LEVEL_COLORS.junior}`}>
                     {LEVEL_LABELS[rec.article.level] || rec.article.level}
                   </span>
@@ -152,7 +152,7 @@ const UpNextRecommendations: React.FC = () => {
               </div>
             </div>
 
-            <div className={`h-0.5 bg-gradient-to-r from-indigo-500 to-purple-500 transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300`} />
+            <div className={`h-0.5 bg-gradient-to-r from-indigo-500 to-violet-500 transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300`} />
           </motion.div>
         ))}
       </div>

@@ -5,400 +5,400 @@ export const seniorExtraUnits: CourseUnit[] = [
     "id": "sen-extra-001",
     "title": "Essay Writing",
     "titleZh": "议论文写作",
-    "contentEn": "Learn to write structured essays with thesis statements and supporting arguments.",
-    "contentZh": "学习写有论点和论据的结构化议论文。",
-    "wordCount": 120
+    "contentEn": "Essay writing is a core academic skill. A good essay does more than answer a question; it presents a clear argument supported by evidence and organised so that a reader can follow it easily.\n\nMost essays follow a simple structure. The introduction states the topic and presents a thesis, which is the main claim the writer will defend. The body paragraphs each develop one point. A strong body paragraph begins with a topic sentence, provides evidence or examples, and then explains how the evidence supports the thesis. Finally, the conclusion restates the argument and considers its wider significance, without introducing new ideas.\n\nSeveral habits separate strong writers from weak ones. First, they plan before writing, often using an outline. Second, they use precise vocabulary and vary their sentence structure. Third, they link ideas with connectors such as \"however\", \"moreover\", and \"therefore\". Fourth, they support opinions with reasons, not just feelings.\n\nRevision is essential. A first draft is only the beginning. Good writers check their logic, tighten their sentences, correct errors, and read their work aloud. Writing improves with practice, feedback, and wide reading.",
+    "contentZh": "议论文写作是一项核心学术技能。好文章不只是回答问题，而是提出清晰的论点，用证据支撑，并组织得当，让读者容易跟随。\n\n多数文章遵循简单结构。引言点明主题并提出论点，即作者将捍卫的核心主张。正文段落各展开一个要点。有力的正文段落以主题句开头，提供证据或例子，再解释证据如何支持论点。最后，结论重申论点并思考其更广泛的意义，但不引入新观点。\n\n几个习惯区分出优秀与普通的写作者。第一，他们写作前先规划，常用提纲。第二，他们用词精准、句式多变。第三，他们用“however”“moreover”“therefore”等连接词衔接观点。第四，他们用理由而非仅凭感觉来支持观点。\n\n修改至关重要。初稿只是开始。优秀写作者会检查逻辑、精简句子、改正错误，并朗读自己的文章。写作通过练习、反馈和广泛阅读而提高。",
+    "wordCount": 183
   },
   {
     "id": "sen-extra-002",
     "title": "Public Speaking",
     "titleZh": "公众演讲",
-    "contentEn": "Practice delivering speeches with confidence and clear articulation.",
-    "contentZh": "练习自信清晰地发表演讲。",
-    "wordCount": 124
+    "contentEn": "Public speaking is the art of communicating ideas to an audience with clarity and confidence. Many people fear it, but like any skill, it can be learned through preparation and practice.\n\nPreparation begins with knowing your purpose and your audience. Are you informing, persuading, or entertaining? What does the audience already know, and what do they care about? Once these questions are answered, you can structure your talk. A common structure is simple: tell them what you will say, say it, and then summarise what you said.\n\nDelivery matters as much as content. Speak slowly and clearly, pause for emphasis, and vary your tone to avoid monotony. Make eye contact with different parts of the audience, and use natural gestures. Reading word for word from a script usually sounds flat, so use notes or key points instead.\n\nConfidence grows with rehearsal. Practise alone, record yourself, and then speak in front of a friend. On the day, take slow breaths, stand tall, and remember that the audience wants you to succeed. Even experienced speakers feel nervous; the difference is that they have learned to turn that energy into enthusiasm.",
+    "contentZh": "公众演讲是以清晰和自信向听众传达观点的艺术。许多人害怕它，但和任何技能一样，它可以通过准备和练习学会。\n\n准备始于了解你的目的和听众。你是在告知、说服还是娱乐？听众已经知道什么、关心什么？回答这些问题后，你就可以组织演讲。常见的结构很简单：告诉他们你要讲什么，讲出来，再总结你讲了什么。\n\n表达和内容同样重要。放慢语速、吐字清晰，用停顿强调，变化语调以避免单调。与听众不同区域进行目光交流，使用自然的手势。逐字念稿通常听起来平淡，所以要使用提示或要点。\n\n自信随排练增长。独自练习、录下自己，再在朋友面前演讲。当天做深呼吸、挺直站立，记住听众希望你成功。即使经验丰富的演讲者也会紧张，区别在于他们学会了把这种能量转化为热情。",
+    "wordCount": 188
   },
   {
     "id": "sen-extra-003",
     "title": "Academic Research",
     "titleZh": "学术研究",
-    "contentEn": "Learn research methodology, citation formats, and academic writing.",
-    "contentZh": "学习研究方法、引用格式和学术写作。",
-    "wordCount": 128
+    "contentEn": "Academic research is a systematic way of asking questions and finding reliable answers. It is not simply collecting information; it is a disciplined process of investigation that others can follow, check, and build upon.\n\nResearch usually begins with a question and a review of existing literature. By reading what scholars have already written, you discover what is known, what is disputed, and where gaps remain. From this, you develop a hypothesis or a focused research question. Then you choose methods. Quantitative methods use numbers and statistics to test ideas, while qualitative methods explore experiences and meanings through interviews, observation, or texts. Many projects combine both.\n\nCollecting data must be done fairly. Researchers follow ethical rules: they seek informed consent, protect privacy, and report results honestly, even when the findings do not support their expectations. They also cite their sources carefully, in styles such as APA, MLA, or Chicago, to give credit and avoid plagiarism.\n\nFinally, research is communicated clearly. A paper includes an abstract, introduction, methods, results, and discussion. Good research does not merely present facts; it explains their significance and acknowledges its own limits.",
+    "contentZh": "学术研究是提出问题并寻找可靠答案的系统方法。它不仅是收集信息，而是一个他人能够遵循、检验并在此基础上继续推进的严谨探究过程。\n\n研究通常从一个问题和文献综述开始。通过阅读学者已有的著述，你了解已知的内容、存在争议之处以及尚存的空白。由此，你提出假设或聚焦的研究问题。接着选择方法。定量方法用数字和统计来检验观点，定性方法通过访谈、观察或文本探究经验与意义。许多项目两者兼用。\n\n收集数据必须公正。研究者遵循伦理规则：取得知情同意、保护隐私、诚实报告结果，即使发现不符合预期。他们还以 APA、MLA 或 Chicago 等格式仔细引用来源，以给予承认并避免抄袭。\n\n最后，研究要被清楚地传达。论文包括摘要、引言、方法、结果和讨论。好的研究不只是陈述事实，还解释其意义并承认自身的局限。",
+    "wordCount": 185
   },
   {
     "id": "sen-extra-004",
     "title": "Debate Skills",
     "titleZh": "辩论技巧",
-    "contentEn": "Develop skills for structured debates and persuasive arguments.",
-    "contentZh": "培养结构化辩论和说服性论证的技能。",
-    "wordCount": 132
+    "contentEn": "Debate is a structured contest of ideas. It teaches you to think quickly, speak persuasively, and see an issue from more than one side.\n\nEvery debate has a motion, a clear statement that one side supports and the other opposes. Each team has a case: a set of arguments that support its position. A strong argument has three parts. The claim states the main point. The evidence provides facts, statistics, or examples. The reasoning explains why the evidence supports the claim. A claim without evidence is just an opinion.\n\nListening is as important as speaking. Debaters must respond to what the other side actually said, not to what they expected. This is called rebuttal. Skilled debaters identify weaknesses in the opposing case and answer the strongest version of it. They also stay calm and polite, because personal attacks weaken an argument.\n\nDebate builds valuable skills: research, critical thinking, teamwork, and confidence under pressure. Even if you never compete, learning to argue fairly and to change your mind when the evidence demands it will serve you throughout life.",
+    "contentZh": "辩论是观点的结构化竞赛。它教你快速思考、有说服力地表达，并从不止一个角度看问题。\n\n每场辩论都有一个动议，即一方支持、另一方反对的明确陈述。每队都有一个论证体系：一组支持其立场的主张。有力的论证包含三部分：主张陈述核心观点；证据提供事实、数据或例子；推理解释证据为何支持主张。没有证据的主张只是意见。\n\n倾听和发言同样重要。辩手必须回应对方实际所说，而非自己预想的内容，这称为反驳。技巧娴熟的辩手会找出对方论证的弱点，并回应其最强版本。他们还保持冷静礼貌，因为人身攻击会削弱论证。\n\n辩论培养宝贵技能：研究、批判性思维、团队合作以及在压力下的自信。即使你从不参赛，学会公平论证、并在证据要求时改变自己的想法，也会让你终身受益。",
+    "wordCount": 177
   },
   {
     "id": "sen-extra-005",
     "title": "Literary Analysis",
     "titleZh": "文学分析",
-    "contentEn": "Analyze novels, poetry, and drama using critical frameworks.",
-    "contentZh": "使用批评框架分析小说、诗歌和戏剧。",
-    "wordCount": 136
+    "contentEn": "Literary analysis is the close study of a text to understand how it creates meaning. It is not a summary of the plot, and it is not simply a statement of whether you liked the book. Instead, it asks how the author uses language, structure, and imagery to shape the reader's experience.\n\nWhen analysing a novel, poem, or play, we look at several elements. Plot is the sequence of events, but character, setting, and theme are equally important. Theme is the central idea, such as love, power, or justice, that the text explores. Imagery and symbolism are the pictures and objects the writer uses to suggest deeper meaning. A red rose, for example, may symbolise passion or fragility.\n\nForm matters too. The choice of first-person or third-person narration affects what we know and feel. In poetry, rhyme, rhythm, and line breaks shape the mood. Even the title can guide interpretation.\n\nGood analysis uses evidence from the text. Instead of writing \"the character is sad\", a strong reader quotes a line and explains how the words create that impression. There is rarely one correct reading; the aim is to build a thoughtful interpretation and support it convincingly.",
+    "contentZh": "文学分析是对文本的细读，以理解它如何创造意义。它不是情节摘要，也不只是说明你是否喜欢这本书，而是追问作者如何运用语言、结构和意象来塑造读者的体验。\n\n分析小说、诗歌或戏剧时，我们关注若干要素。情节是事件的顺序，但人物、背景和主题同样重要。主题是文本探讨的核心思想，如爱、权力或正义。意象和象征是作者用来暗示深层含义的画面和事物，比如红玫瑰可能象征激情或脆弱。\n\n形式也很重要。第一人称或第三人称叙述的选择影响我们所知与所感。在诗歌中，押韵、节奏和分行塑造情绪。甚至标题也能引导解读。\n\n好的分析使用文本证据。与其写“这个人物很悲伤”，有力的读者会引用一行诗并解释这些词如何造成这种印象。很少有唯一正确的解读；目标是构建深思熟虑的解释，并有说服力地支持它。",
+    "wordCount": 196
   },
   {
     "id": "sen-extra-006",
     "title": "Data Science Basics",
     "titleZh": "数据科学基础",
-    "contentEn": "Introduction to data analysis, statistics, and visualization.",
-    "contentZh": "数据分析、统计和可视化的介绍。",
-    "wordCount": 140
+    "contentEn": "Data science is the field that turns raw information into useful knowledge. It combines statistics, computer programming, and domain expertise to find patterns, make predictions, and support decisions.\n\nThe process usually follows several stages. First, data is collected from sources such as surveys, sensors, or websites. Second, it is cleaned: missing values are handled, errors are corrected, and formats are made consistent. This step is often the most time-consuming, because real data is messy. Third, the data is explored using summaries and charts to reveal trends and outliers. Fourth, models are built. A model is a mathematical representation that can classify, predict, or explain.\n\nMachine learning is a powerful branch of data science. Instead of being programmed with explicit rules, algorithms learn patterns from examples. A model trained on thousands of emails can learn to recognise spam, for instance.\n\nData science raises ethical questions. Models can inherit bias from their training data, and predictions about people can be misused. Responsible data scientists check fairness, protect privacy, and explain their findings clearly. Numbers alone do not decide; people do, and they must do so carefully.",
+    "contentZh": "数据科学是把原始信息转化为有用知识的领域。它结合统计学、计算机编程和专业领域知识，来发现规律、做出预测并支持决策。\n\n过程通常分为几个阶段。第一，从调查、传感器或网站等来源收集数据。第二，清洗数据：处理缺失值、改正错误、统一格式。这一步往往最耗时，因为真实数据很杂乱。第三，用汇总和图表探索数据，揭示趋势和异常值。第四，建立模型。模型是一种能够分类、预测或解释的数学表示。\n\n机器学习是数据科学中强大的分支。算法不是被明确编程规则，而是从样本中学习规律。例如，用数千封邮件训练的模型可以学会识别垃圾邮件。\n\n数据科学带来伦理问题。模型可能从训练数据中继承偏见，关于人的预测可能被滥用。负责任的数据科学家会检查公平性、保护隐私并清楚地解释发现。数字本身不会做决定，人才会——而且必须谨慎地做。",
+    "wordCount": 184
   },
   {
     "id": "sen-extra-007",
     "title": "Psychology Fundamentals",
     "titleZh": "心理学基础",
-    "contentEn": "Explore human behavior, cognition, and mental processes.",
-    "contentZh": "探索人类行为、认知和心理过程。",
-    "wordCount": 144
+    "contentEn": "Psychology is the scientific study of the mind and behaviour. It asks why people think, feel, and act as they do, and it uses careful observation and experiment to answer those questions.\n\nThe field covers many areas. Cognitive psychology studies thinking, memory, attention, and language. Developmental psychology examines how people change from infancy to old age. Social psychology explores how our thoughts and actions are shaped by other people, including conformity, prejudice, and group behaviour. Clinical psychology focuses on mental health and the treatment of disorders such as anxiety and depression.\n\nSeveral ideas are central. One is that behaviour has multiple causes, including biology, learning, and culture. Another is that much of our thinking happens outside conscious awareness, through mental shortcuts that are usually helpful but sometimes biased. A third is the importance of evidence: psychology tests ideas with data rather than relying on intuition, because common sense is often wrong.\n\nUnderstanding psychology has practical value. It improves communication, helps us recognise our own biases, and supports mental well-being. It also reminds us that asking for help with mental health is a sign of strength, not weakness.",
+    "contentZh": "心理学是对心智和行为的科学研究。它追问人们为何这样思考、感受和行动，并用细致的观察和实验来回答这些问题。\n\n该领域涵盖许多方面。认知心理学研究思维、记忆、注意和语言；发展心理学考察人从婴儿到老年如何变化；社会心理学探究他人的影响如何塑造我们的想法和行为，包括从众、偏见和群体行为；临床心理学关注心理健康以及焦虑、抑郁等障碍的治疗。\n\n几个核心观点尤其重要。其一，行为有多种成因，包括生物、学习和文化。其二，我们的许多思考发生在意识觉知之外，通过通常有帮助但有时带有偏见的思维捷径进行。其三，证据的重要性：心理学用数据检验观点，而非依赖直觉，因为常识常常出错。\n\n理解心理学有实用价值。它能改善沟通、帮助我们认识自身的偏见，并支持心理健康。它还提醒我们：为心理健康寻求帮助是坚强的表现，而非软弱。",
+    "wordCount": 187
   },
   {
     "id": "sen-extra-008",
     "title": "Global Economics",
     "titleZh": "全球经济",
-    "contentEn": "Study international trade, monetary policy, and economic systems.",
-    "contentZh": "研究国际贸易、货币政策和经济体系。",
-    "wordCount": 148
+    "contentEn": "Global economics studies how countries produce, trade, and share resources. No modern economy exists alone; nations depend on one another for goods, services, capital, and ideas.\n\nTrade is the foundation of this interdependence. Countries export what they can produce efficiently and import what others make more cheaply. According to the theory of comparative advantage, trade can benefit all participants, because each specialises in what it does relatively best. In practice, however, the gains are not always shared equally. Some workers and industries lose out, which is why trade is politically controversial.\n\nOther key forces shape the global economy. Exchange rates determine the value of one currency against another and affect the price of exports. Monetary policy, set by central banks, influences interest rates and inflation. Fiscal policy, set by governments, involves taxing and spending. International institutions such as the World Trade Organization and the International Monetary Fund try to keep the system stable.\n\nGlobalisation has lifted hundreds of millions out of poverty, but it has also spread financial crises and increased inequality within some countries. Understanding these benefits and costs is essential for anyone hoping to make wise economic and political choices.",
+    "contentZh": "全球经济研究各国如何生产、贸易和分享资源。现代经济没有一个是孤立存在的；各国在商品、服务、资本和思想方面相互依赖。\n\n贸易是这种相互依赖的基础。各国出口自己能够高效生产的产品，进口他国更便宜制造的产品。根据比较优势理论，贸易可以让所有参与者受益，因为各方专注于自己相对最擅长的领域。然而在实践中，收益并非总是平均分配。一些工人和行业受损，这也是贸易在政治上充满争议的原因。\n\n其他关键力量也塑造着全球经济。汇率决定一种货币相对另一种货币的价值，并影响出口价格。中央银行制定的货币政策影响利率和通胀；政府制定的财政政策涉及税收和支出。世界贸易组织和国际货币基金组织等国际机构试图维持体系稳定。\n\n全球化使数亿人摆脱贫困，但也扩散了金融危机，并加剧了一些国家内部的不平等。理解这些益处与代价，对任何希望做出明智经济和政治选择的人都至关重要。",
+    "wordCount": 192
   },
   {
     "id": "sen-extra-009",
     "title": "Environmental Science",
     "titleZh": "环境科学",
-    "contentEn": "Examine ecosystems, biodiversity, and conservation strategies.",
-    "contentZh": "考察生态系统、生物多样性和保护策略。",
-    "wordCount": 152
+    "contentEn": "Environmental science is the study of how the natural world works and how human beings affect it. It brings together biology, chemistry, geography, and social science to understand problems such as pollution, climate change, and the loss of biodiversity.\n\nEcosystems are the basic units of study. An ecosystem includes all the living things in an area and the non-living environment they depend on, such as soil, water, and air. Energy flows through ecosystems: plants capture sunlight, animals eat plants or one another, and decomposers break down waste. Nutrients cycle through the system. When one part is damaged, others are affected.\n\nHuman activity places great pressure on these systems. Burning fossil fuels releases greenhouse gases. Clearing forests destroys habitats and reduces the planet's ability to absorb carbon. Plastic waste pollutes oceans and harms wildlife. Overfishing and intensive farming deplete resources.\n\nThe field is not only about problems; it is also about solutions. Renewable energy, protected areas, sustainable agriculture, and international agreements all aim to reduce harm. Environmental science shows that the natural world is interconnected and that human well-being depends on protecting it.",
+    "contentZh": "环境科学研究自然世界如何运作以及人类如何影响它。它汇集生物学、化学、地理学和社会科学，以理解污染、气候变化和生物多样性丧失等问题。\n\n生态系统是研究的基本单位。一个生态系统包括一个区域内的所有生物，以及它们所依赖的非生物环境，如土壤、水和空气。能量在生态系统中流动：植物捕获阳光，动物吃植物或彼此，分解者分解废物。养分在系统中循环。当某一部分受损，其他部分也会受影响。\n\n人类活动给这些系统带来巨大压力。燃烧化石燃料释放温室气体；砍伐森林破坏栖息地，并降低地球吸收碳的能力；塑料垃圾污染海洋、危害野生动物；过度捕捞和集约化农业耗尽资源。\n\n该领域不仅关乎问题，也关乎解决方案。可再生能源、保护区、可持续农业和国际协议都旨在减少损害。环境科学表明，自然世界相互关联，人类的福祉取决于保护它。",
+    "wordCount": 182
   },
   {
     "id": "sen-extra-010",
     "title": "Digital Media Production",
     "titleZh": "数字媒体制作",
-    "contentEn": "Learn video editing, graphic design, and content creation.",
-    "contentZh": "学习视频编辑、平面设计和内容创作。",
-    "wordCount": 156
+    "contentEn": "Digital media production is the process of creating content for screens: videos, podcasts, animations, and social media posts. It combines technical skill with creativity and good storytelling.\n\nEvery production begins with an idea. The planning stage asks who the audience is, what message matters, and what style will suit it. A script or storyboard turns the idea into a plan. A storyboard is a series of sketches showing what each shot will look like.\n\nNext comes production, when the content is captured. Lighting, sound, and camera angle all influence how the audience feels. Good lighting can make a scene warm and inviting or cold and tense. Clear sound is essential; viewers forgive imperfect images more easily than poor audio.\n\nIn post-production, the raw material is edited. Clips are arranged, cuts are timed, music and effects are added, and colour is adjusted. Editing is where a production finds its rhythm and emotional impact.\n\nFinally, distribution matters. A platform's format, length, and audience shape the content. Successful creators understand trends but also stay true to their own voice. As tools become cheaper, more people can produce professional-looking media, which makes media literacy more important than ever.",
+    "contentZh": "数字媒体制作是为屏幕创作内容的过程：视频、播客、动画和社交媒体帖子。它把技术技能与创造力和讲好故事结合起来。\n\n每一次制作都始于一个想法。策划阶段要问：受众是谁？什么信息重要？什么风格合适？脚本或分镜把想法变成计划。分镜是一系列展示每个镜头样子的草图。\n\n接着是拍摄制作阶段，捕捉内容。灯光、声音和镜头角度都影响观众的感受。好的灯光能让场景温暖宜人或冷峻紧张。清晰的声音必不可少；观众对不完美的画面比对糟糕的音质更容易宽容。\n\n后期制作中，对原始素材进行剪辑：排列片段、把握切换节奏、添加音乐和特效、调整色彩。剪辑是制作找到节奏和情感冲击力的地方。\n\n最后，分发也很重要。平台的格式、时长和受众塑造内容。成功的创作者了解趋势，但也忠于自己的声音。随着工具越来越便宜，更多人能制作出专业水准的媒体，这让媒体素养比以往任何时候都更重要。",
+    "wordCount": 194
   },
   {
     "id": "sen-extra-011",
     "title": "Essay Writing",
     "titleZh": "议论文写作",
-    "contentEn": "Learn to write structured essays with thesis statements and supporting arguments.",
-    "contentZh": "学习写有论点和论据的结构化议论文。",
-    "wordCount": 160
+    "contentEn": "Essay writing is a core academic skill. A good essay does more than answer a question; it presents a clear argument supported by evidence and organised so that a reader can follow it easily.\n\nMost essays follow a simple structure. The introduction states the topic and presents a thesis, which is the main claim the writer will defend. The body paragraphs each develop one point. A strong body paragraph begins with a topic sentence, provides evidence or examples, and then explains how the evidence supports the thesis. Finally, the conclusion restates the argument and considers its wider significance, without introducing new ideas.\n\nSeveral habits separate strong writers from weak ones. First, they plan before writing, often using an outline. Second, they use precise vocabulary and vary their sentence structure. Third, they link ideas with connectors such as \"however\", \"moreover\", and \"therefore\". Fourth, they support opinions with reasons, not just feelings.\n\nRevision is essential. A first draft is only the beginning. Good writers check their logic, tighten their sentences, correct errors, and read their work aloud. Writing improves with practice, feedback, and wide reading.",
+    "contentZh": "议论文写作是一项核心学术技能。好文章不只是回答问题，而是提出清晰的论点，用证据支撑，并组织得当，让读者容易跟随。\n\n多数文章遵循简单结构。引言点明主题并提出论点，即作者将捍卫的核心主张。正文段落各展开一个要点。有力的正文段落以主题句开头，提供证据或例子，再解释证据如何支持论点。最后，结论重申论点并思考其更广泛的意义，但不引入新观点。\n\n几个习惯区分出优秀与普通的写作者。第一，他们写作前先规划，常用提纲。第二，他们用词精准、句式多变。第三，他们用“however”“moreover”“therefore”等连接词衔接观点。第四，他们用理由而非仅凭感觉来支持观点。\n\n修改至关重要。初稿只是开始。优秀写作者会检查逻辑、精简句子、改正错误，并朗读自己的文章。写作通过练习、反馈和广泛阅读而提高。",
+    "wordCount": 183
   },
   {
     "id": "sen-extra-012",
     "title": "Public Speaking",
     "titleZh": "公众演讲",
-    "contentEn": "Practice delivering speeches with confidence and clear articulation.",
-    "contentZh": "练习自信清晰地发表演讲。",
-    "wordCount": 164
+    "contentEn": "Public speaking is the art of communicating ideas to an audience with clarity and confidence. Many people fear it, but like any skill, it can be learned through preparation and practice.\n\nPreparation begins with knowing your purpose and your audience. Are you informing, persuading, or entertaining? What does the audience already know, and what do they care about? Once these questions are answered, you can structure your talk. A common structure is simple: tell them what you will say, say it, and then summarise what you said.\n\nDelivery matters as much as content. Speak slowly and clearly, pause for emphasis, and vary your tone to avoid monotony. Make eye contact with different parts of the audience, and use natural gestures. Reading word for word from a script usually sounds flat, so use notes or key points instead.\n\nConfidence grows with rehearsal. Practise alone, record yourself, and then speak in front of a friend. On the day, take slow breaths, stand tall, and remember that the audience wants you to succeed. Even experienced speakers feel nervous; the difference is that they have learned to turn that energy into enthusiasm.",
+    "contentZh": "公众演讲是以清晰和自信向听众传达观点的艺术。许多人害怕它，但和任何技能一样，它可以通过准备和练习学会。\n\n准备始于了解你的目的和听众。你是在告知、说服还是娱乐？听众已经知道什么、关心什么？回答这些问题后，你就可以组织演讲。常见的结构很简单：告诉他们你要讲什么，讲出来，再总结你讲了什么。\n\n表达和内容同样重要。放慢语速、吐字清晰，用停顿强调，变化语调以避免单调。与听众不同区域进行目光交流，使用自然的手势。逐字念稿通常听起来平淡，所以要使用提示或要点。\n\n自信随排练增长。独自练习、录下自己，再在朋友面前演讲。当天做深呼吸、挺直站立，记住听众希望你成功。即使经验丰富的演讲者也会紧张，区别在于他们学会了把这种能量转化为热情。",
+    "wordCount": 188
   },
   {
     "id": "sen-extra-013",
     "title": "Academic Research",
     "titleZh": "学术研究",
-    "contentEn": "Learn research methodology, citation formats, and academic writing.",
-    "contentZh": "学习研究方法、引用格式和学术写作。",
-    "wordCount": 168
+    "contentEn": "Academic research is a systematic way of asking questions and finding reliable answers. It is not simply collecting information; it is a disciplined process of investigation that others can follow, check, and build upon.\n\nResearch usually begins with a question and a review of existing literature. By reading what scholars have already written, you discover what is known, what is disputed, and where gaps remain. From this, you develop a hypothesis or a focused research question. Then you choose methods. Quantitative methods use numbers and statistics to test ideas, while qualitative methods explore experiences and meanings through interviews, observation, or texts. Many projects combine both.\n\nCollecting data must be done fairly. Researchers follow ethical rules: they seek informed consent, protect privacy, and report results honestly, even when the findings do not support their expectations. They also cite their sources carefully, in styles such as APA, MLA, or Chicago, to give credit and avoid plagiarism.\n\nFinally, research is communicated clearly. A paper includes an abstract, introduction, methods, results, and discussion. Good research does not merely present facts; it explains their significance and acknowledges its own limits.",
+    "contentZh": "学术研究是提出问题并寻找可靠答案的系统方法。它不仅是收集信息，而是一个他人能够遵循、检验并在此基础上继续推进的严谨探究过程。\n\n研究通常从一个问题和文献综述开始。通过阅读学者已有的著述，你了解已知的内容、存在争议之处以及尚存的空白。由此，你提出假设或聚焦的研究问题。接着选择方法。定量方法用数字和统计来检验观点，定性方法通过访谈、观察或文本探究经验与意义。许多项目两者兼用。\n\n收集数据必须公正。研究者遵循伦理规则：取得知情同意、保护隐私、诚实报告结果，即使发现不符合预期。他们还以 APA、MLA 或 Chicago 等格式仔细引用来源，以给予承认并避免抄袭。\n\n最后，研究要被清楚地传达。论文包括摘要、引言、方法、结果和讨论。好的研究不只是陈述事实，还解释其意义并承认自身的局限。",
+    "wordCount": 185
   },
   {
     "id": "sen-extra-014",
     "title": "Debate Skills",
     "titleZh": "辩论技巧",
-    "contentEn": "Develop skills for structured debates and persuasive arguments.",
-    "contentZh": "培养结构化辩论和说服性论证的技能。",
-    "wordCount": 172
+    "contentEn": "Debate is a structured contest of ideas. It teaches you to think quickly, speak persuasively, and see an issue from more than one side.\n\nEvery debate has a motion, a clear statement that one side supports and the other opposes. Each team has a case: a set of arguments that support its position. A strong argument has three parts. The claim states the main point. The evidence provides facts, statistics, or examples. The reasoning explains why the evidence supports the claim. A claim without evidence is just an opinion.\n\nListening is as important as speaking. Debaters must respond to what the other side actually said, not to what they expected. This is called rebuttal. Skilled debaters identify weaknesses in the opposing case and answer the strongest version of it. They also stay calm and polite, because personal attacks weaken an argument.\n\nDebate builds valuable skills: research, critical thinking, teamwork, and confidence under pressure. Even if you never compete, learning to argue fairly and to change your mind when the evidence demands it will serve you throughout life.",
+    "contentZh": "辩论是观点的结构化竞赛。它教你快速思考、有说服力地表达，并从不止一个角度看问题。\n\n每场辩论都有一个动议，即一方支持、另一方反对的明确陈述。每队都有一个论证体系：一组支持其立场的主张。有力的论证包含三部分：主张陈述核心观点；证据提供事实、数据或例子；推理解释证据为何支持主张。没有证据的主张只是意见。\n\n倾听和发言同样重要。辩手必须回应对方实际所说，而非自己预想的内容，这称为反驳。技巧娴熟的辩手会找出对方论证的弱点，并回应其最强版本。他们还保持冷静礼貌，因为人身攻击会削弱论证。\n\n辩论培养宝贵技能：研究、批判性思维、团队合作以及在压力下的自信。即使你从不参赛，学会公平论证、并在证据要求时改变自己的想法，也会让你终身受益。",
+    "wordCount": 177
   },
   {
     "id": "sen-extra-015",
     "title": "Literary Analysis",
     "titleZh": "文学分析",
-    "contentEn": "Analyze novels, poetry, and drama using critical frameworks.",
-    "contentZh": "使用批评框架分析小说、诗歌和戏剧。",
-    "wordCount": 176
+    "contentEn": "Literary analysis is the close study of a text to understand how it creates meaning. It is not a summary of the plot, and it is not simply a statement of whether you liked the book. Instead, it asks how the author uses language, structure, and imagery to shape the reader's experience.\n\nWhen analysing a novel, poem, or play, we look at several elements. Plot is the sequence of events, but character, setting, and theme are equally important. Theme is the central idea, such as love, power, or justice, that the text explores. Imagery and symbolism are the pictures and objects the writer uses to suggest deeper meaning. A red rose, for example, may symbolise passion or fragility.\n\nForm matters too. The choice of first-person or third-person narration affects what we know and feel. In poetry, rhyme, rhythm, and line breaks shape the mood. Even the title can guide interpretation.\n\nGood analysis uses evidence from the text. Instead of writing \"the character is sad\", a strong reader quotes a line and explains how the words create that impression. There is rarely one correct reading; the aim is to build a thoughtful interpretation and support it convincingly.",
+    "contentZh": "文学分析是对文本的细读，以理解它如何创造意义。它不是情节摘要，也不只是说明你是否喜欢这本书，而是追问作者如何运用语言、结构和意象来塑造读者的体验。\n\n分析小说、诗歌或戏剧时，我们关注若干要素。情节是事件的顺序，但人物、背景和主题同样重要。主题是文本探讨的核心思想，如爱、权力或正义。意象和象征是作者用来暗示深层含义的画面和事物，比如红玫瑰可能象征激情或脆弱。\n\n形式也很重要。第一人称或第三人称叙述的选择影响我们所知与所感。在诗歌中，押韵、节奏和分行塑造情绪。甚至标题也能引导解读。\n\n好的分析使用文本证据。与其写“这个人物很悲伤”，有力的读者会引用一行诗并解释这些词如何造成这种印象。很少有唯一正确的解读；目标是构建深思熟虑的解释，并有说服力地支持它。",
+    "wordCount": 196
   },
   {
     "id": "sen-extra-016",
     "title": "Data Science Basics",
     "titleZh": "数据科学基础",
-    "contentEn": "Introduction to data analysis, statistics, and visualization.",
-    "contentZh": "数据分析、统计和可视化的介绍。",
-    "wordCount": 180
+    "contentEn": "Data science is the field that turns raw information into useful knowledge. It combines statistics, computer programming, and domain expertise to find patterns, make predictions, and support decisions.\n\nThe process usually follows several stages. First, data is collected from sources such as surveys, sensors, or websites. Second, it is cleaned: missing values are handled, errors are corrected, and formats are made consistent. This step is often the most time-consuming, because real data is messy. Third, the data is explored using summaries and charts to reveal trends and outliers. Fourth, models are built. A model is a mathematical representation that can classify, predict, or explain.\n\nMachine learning is a powerful branch of data science. Instead of being programmed with explicit rules, algorithms learn patterns from examples. A model trained on thousands of emails can learn to recognise spam, for instance.\n\nData science raises ethical questions. Models can inherit bias from their training data, and predictions about people can be misused. Responsible data scientists check fairness, protect privacy, and explain their findings clearly. Numbers alone do not decide; people do, and they must do so carefully.",
+    "contentZh": "数据科学是把原始信息转化为有用知识的领域。它结合统计学、计算机编程和专业领域知识，来发现规律、做出预测并支持决策。\n\n过程通常分为几个阶段。第一，从调查、传感器或网站等来源收集数据。第二，清洗数据：处理缺失值、改正错误、统一格式。这一步往往最耗时，因为真实数据很杂乱。第三，用汇总和图表探索数据，揭示趋势和异常值。第四，建立模型。模型是一种能够分类、预测或解释的数学表示。\n\n机器学习是数据科学中强大的分支。算法不是被明确编程规则，而是从样本中学习规律。例如，用数千封邮件训练的模型可以学会识别垃圾邮件。\n\n数据科学带来伦理问题。模型可能从训练数据中继承偏见，关于人的预测可能被滥用。负责任的数据科学家会检查公平性、保护隐私并清楚地解释发现。数字本身不会做决定，人才会——而且必须谨慎地做。",
+    "wordCount": 184
   },
   {
     "id": "sen-extra-017",
     "title": "Psychology Fundamentals",
     "titleZh": "心理学基础",
-    "contentEn": "Explore human behavior, cognition, and mental processes.",
-    "contentZh": "探索人类行为、认知和心理过程。",
-    "wordCount": 184
+    "contentEn": "Psychology is the scientific study of the mind and behaviour. It asks why people think, feel, and act as they do, and it uses careful observation and experiment to answer those questions.\n\nThe field covers many areas. Cognitive psychology studies thinking, memory, attention, and language. Developmental psychology examines how people change from infancy to old age. Social psychology explores how our thoughts and actions are shaped by other people, including conformity, prejudice, and group behaviour. Clinical psychology focuses on mental health and the treatment of disorders such as anxiety and depression.\n\nSeveral ideas are central. One is that behaviour has multiple causes, including biology, learning, and culture. Another is that much of our thinking happens outside conscious awareness, through mental shortcuts that are usually helpful but sometimes biased. A third is the importance of evidence: psychology tests ideas with data rather than relying on intuition, because common sense is often wrong.\n\nUnderstanding psychology has practical value. It improves communication, helps us recognise our own biases, and supports mental well-being. It also reminds us that asking for help with mental health is a sign of strength, not weakness.",
+    "contentZh": "心理学是对心智和行为的科学研究。它追问人们为何这样思考、感受和行动，并用细致的观察和实验来回答这些问题。\n\n该领域涵盖许多方面。认知心理学研究思维、记忆、注意和语言；发展心理学考察人从婴儿到老年如何变化；社会心理学探究他人的影响如何塑造我们的想法和行为，包括从众、偏见和群体行为；临床心理学关注心理健康以及焦虑、抑郁等障碍的治疗。\n\n几个核心观点尤其重要。其一，行为有多种成因，包括生物、学习和文化。其二，我们的许多思考发生在意识觉知之外，通过通常有帮助但有时带有偏见的思维捷径进行。其三，证据的重要性：心理学用数据检验观点，而非依赖直觉，因为常识常常出错。\n\n理解心理学有实用价值。它能改善沟通、帮助我们认识自身的偏见，并支持心理健康。它还提醒我们：为心理健康寻求帮助是坚强的表现，而非软弱。",
+    "wordCount": 187
   },
   {
     "id": "sen-extra-018",
     "title": "Global Economics",
     "titleZh": "全球经济",
-    "contentEn": "Study international trade, monetary policy, and economic systems.",
-    "contentZh": "研究国际贸易、货币政策和经济体系。",
-    "wordCount": 188
+    "contentEn": "Global economics studies how countries produce, trade, and share resources. No modern economy exists alone; nations depend on one another for goods, services, capital, and ideas.\n\nTrade is the foundation of this interdependence. Countries export what they can produce efficiently and import what others make more cheaply. According to the theory of comparative advantage, trade can benefit all participants, because each specialises in what it does relatively best. In practice, however, the gains are not always shared equally. Some workers and industries lose out, which is why trade is politically controversial.\n\nOther key forces shape the global economy. Exchange rates determine the value of one currency against another and affect the price of exports. Monetary policy, set by central banks, influences interest rates and inflation. Fiscal policy, set by governments, involves taxing and spending. International institutions such as the World Trade Organization and the International Monetary Fund try to keep the system stable.\n\nGlobalisation has lifted hundreds of millions out of poverty, but it has also spread financial crises and increased inequality within some countries. Understanding these benefits and costs is essential for anyone hoping to make wise economic and political choices.",
+    "contentZh": "全球经济研究各国如何生产、贸易和分享资源。现代经济没有一个是孤立存在的；各国在商品、服务、资本和思想方面相互依赖。\n\n贸易是这种相互依赖的基础。各国出口自己能够高效生产的产品，进口他国更便宜制造的产品。根据比较优势理论，贸易可以让所有参与者受益，因为各方专注于自己相对最擅长的领域。然而在实践中，收益并非总是平均分配。一些工人和行业受损，这也是贸易在政治上充满争议的原因。\n\n其他关键力量也塑造着全球经济。汇率决定一种货币相对另一种货币的价值，并影响出口价格。中央银行制定的货币政策影响利率和通胀；政府制定的财政政策涉及税收和支出。世界贸易组织和国际货币基金组织等国际机构试图维持体系稳定。\n\n全球化使数亿人摆脱贫困，但也扩散了金融危机，并加剧了一些国家内部的不平等。理解这些益处与代价，对任何希望做出明智经济和政治选择的人都至关重要。",
+    "wordCount": 192
   },
   {
     "id": "sen-extra-019",
     "title": "Environmental Science",
     "titleZh": "环境科学",
-    "contentEn": "Examine ecosystems, biodiversity, and conservation strategies.",
-    "contentZh": "考察生态系统、生物多样性和保护策略。",
-    "wordCount": 192
+    "contentEn": "Environmental science is the study of how the natural world works and how human beings affect it. It brings together biology, chemistry, geography, and social science to understand problems such as pollution, climate change, and the loss of biodiversity.\n\nEcosystems are the basic units of study. An ecosystem includes all the living things in an area and the non-living environment they depend on, such as soil, water, and air. Energy flows through ecosystems: plants capture sunlight, animals eat plants or one another, and decomposers break down waste. Nutrients cycle through the system. When one part is damaged, others are affected.\n\nHuman activity places great pressure on these systems. Burning fossil fuels releases greenhouse gases. Clearing forests destroys habitats and reduces the planet's ability to absorb carbon. Plastic waste pollutes oceans and harms wildlife. Overfishing and intensive farming deplete resources.\n\nThe field is not only about problems; it is also about solutions. Renewable energy, protected areas, sustainable agriculture, and international agreements all aim to reduce harm. Environmental science shows that the natural world is interconnected and that human well-being depends on protecting it.",
+    "contentZh": "环境科学研究自然世界如何运作以及人类如何影响它。它汇集生物学、化学、地理学和社会科学，以理解污染、气候变化和生物多样性丧失等问题。\n\n生态系统是研究的基本单位。一个生态系统包括一个区域内的所有生物，以及它们所依赖的非生物环境，如土壤、水和空气。能量在生态系统中流动：植物捕获阳光，动物吃植物或彼此，分解者分解废物。养分在系统中循环。当某一部分受损，其他部分也会受影响。\n\n人类活动给这些系统带来巨大压力。燃烧化石燃料释放温室气体；砍伐森林破坏栖息地，并降低地球吸收碳的能力；塑料垃圾污染海洋、危害野生动物；过度捕捞和集约化农业耗尽资源。\n\n该领域不仅关乎问题，也关乎解决方案。可再生能源、保护区、可持续农业和国际协议都旨在减少损害。环境科学表明，自然世界相互关联，人类的福祉取决于保护它。",
+    "wordCount": 182
   },
   {
     "id": "sen-extra-020",
     "title": "Digital Media Production",
     "titleZh": "数字媒体制作",
-    "contentEn": "Learn video editing, graphic design, and content creation.",
-    "contentZh": "学习视频编辑、平面设计和内容创作。",
-    "wordCount": 196
+    "contentEn": "Digital media production is the process of creating content for screens: videos, podcasts, animations, and social media posts. It combines technical skill with creativity and good storytelling.\n\nEvery production begins with an idea. The planning stage asks who the audience is, what message matters, and what style will suit it. A script or storyboard turns the idea into a plan. A storyboard is a series of sketches showing what each shot will look like.\n\nNext comes production, when the content is captured. Lighting, sound, and camera angle all influence how the audience feels. Good lighting can make a scene warm and inviting or cold and tense. Clear sound is essential; viewers forgive imperfect images more easily than poor audio.\n\nIn post-production, the raw material is edited. Clips are arranged, cuts are timed, music and effects are added, and colour is adjusted. Editing is where a production finds its rhythm and emotional impact.\n\nFinally, distribution matters. A platform's format, length, and audience shape the content. Successful creators understand trends but also stay true to their own voice. As tools become cheaper, more people can produce professional-looking media, which makes media literacy more important than ever.",
+    "contentZh": "数字媒体制作是为屏幕创作内容的过程：视频、播客、动画和社交媒体帖子。它把技术技能与创造力和讲好故事结合起来。\n\n每一次制作都始于一个想法。策划阶段要问：受众是谁？什么信息重要？什么风格合适？脚本或分镜把想法变成计划。分镜是一系列展示每个镜头样子的草图。\n\n接着是拍摄制作阶段，捕捉内容。灯光、声音和镜头角度都影响观众的感受。好的灯光能让场景温暖宜人或冷峻紧张。清晰的声音必不可少；观众对不完美的画面比对糟糕的音质更容易宽容。\n\n后期制作中，对原始素材进行剪辑：排列片段、把握切换节奏、添加音乐和特效、调整色彩。剪辑是制作找到节奏和情感冲击力的地方。\n\n最后，分发也很重要。平台的格式、时长和受众塑造内容。成功的创作者了解趋势，但也忠于自己的声音。随着工具越来越便宜，更多人能制作出专业水准的媒体，这让媒体素养比以往任何时候都更重要。",
+    "wordCount": 194
   },
   {
     "id": "sen-extra-021",
     "title": "Essay Writing",
     "titleZh": "议论文写作",
-    "contentEn": "Learn to write structured essays with thesis statements and supporting arguments.",
-    "contentZh": "学习写有论点和论据的结构化议论文。",
-    "wordCount": 200
+    "contentEn": "Essay writing is a core academic skill. A good essay does more than answer a question; it presents a clear argument supported by evidence and organised so that a reader can follow it easily.\n\nMost essays follow a simple structure. The introduction states the topic and presents a thesis, which is the main claim the writer will defend. The body paragraphs each develop one point. A strong body paragraph begins with a topic sentence, provides evidence or examples, and then explains how the evidence supports the thesis. Finally, the conclusion restates the argument and considers its wider significance, without introducing new ideas.\n\nSeveral habits separate strong writers from weak ones. First, they plan before writing, often using an outline. Second, they use precise vocabulary and vary their sentence structure. Third, they link ideas with connectors such as \"however\", \"moreover\", and \"therefore\". Fourth, they support opinions with reasons, not just feelings.\n\nRevision is essential. A first draft is only the beginning. Good writers check their logic, tighten their sentences, correct errors, and read their work aloud. Writing improves with practice, feedback, and wide reading.",
+    "contentZh": "议论文写作是一项核心学术技能。好文章不只是回答问题，而是提出清晰的论点，用证据支撑，并组织得当，让读者容易跟随。\n\n多数文章遵循简单结构。引言点明主题并提出论点，即作者将捍卫的核心主张。正文段落各展开一个要点。有力的正文段落以主题句开头，提供证据或例子，再解释证据如何支持论点。最后，结论重申论点并思考其更广泛的意义，但不引入新观点。\n\n几个习惯区分出优秀与普通的写作者。第一，他们写作前先规划，常用提纲。第二，他们用词精准、句式多变。第三，他们用“however”“moreover”“therefore”等连接词衔接观点。第四，他们用理由而非仅凭感觉来支持观点。\n\n修改至关重要。初稿只是开始。优秀写作者会检查逻辑、精简句子、改正错误，并朗读自己的文章。写作通过练习、反馈和广泛阅读而提高。",
+    "wordCount": 183
   },
   {
     "id": "sen-extra-022",
     "title": "Public Speaking",
     "titleZh": "公众演讲",
-    "contentEn": "Practice delivering speeches with confidence and clear articulation.",
-    "contentZh": "练习自信清晰地发表演讲。",
-    "wordCount": 204
+    "contentEn": "Public speaking is the art of communicating ideas to an audience with clarity and confidence. Many people fear it, but like any skill, it can be learned through preparation and practice.\n\nPreparation begins with knowing your purpose and your audience. Are you informing, persuading, or entertaining? What does the audience already know, and what do they care about? Once these questions are answered, you can structure your talk. A common structure is simple: tell them what you will say, say it, and then summarise what you said.\n\nDelivery matters as much as content. Speak slowly and clearly, pause for emphasis, and vary your tone to avoid monotony. Make eye contact with different parts of the audience, and use natural gestures. Reading word for word from a script usually sounds flat, so use notes or key points instead.\n\nConfidence grows with rehearsal. Practise alone, record yourself, and then speak in front of a friend. On the day, take slow breaths, stand tall, and remember that the audience wants you to succeed. Even experienced speakers feel nervous; the difference is that they have learned to turn that energy into enthusiasm.",
+    "contentZh": "公众演讲是以清晰和自信向听众传达观点的艺术。许多人害怕它，但和任何技能一样，它可以通过准备和练习学会。\n\n准备始于了解你的目的和听众。你是在告知、说服还是娱乐？听众已经知道什么、关心什么？回答这些问题后，你就可以组织演讲。常见的结构很简单：告诉他们你要讲什么，讲出来，再总结你讲了什么。\n\n表达和内容同样重要。放慢语速、吐字清晰，用停顿强调，变化语调以避免单调。与听众不同区域进行目光交流，使用自然的手势。逐字念稿通常听起来平淡，所以要使用提示或要点。\n\n自信随排练增长。独自练习、录下自己，再在朋友面前演讲。当天做深呼吸、挺直站立，记住听众希望你成功。即使经验丰富的演讲者也会紧张，区别在于他们学会了把这种能量转化为热情。",
+    "wordCount": 188
   },
   {
     "id": "sen-extra-023",
     "title": "Academic Research",
     "titleZh": "学术研究",
-    "contentEn": "Learn research methodology, citation formats, and academic writing.",
-    "contentZh": "学习研究方法、引用格式和学术写作。",
-    "wordCount": 208
+    "contentEn": "Academic research is a systematic way of asking questions and finding reliable answers. It is not simply collecting information; it is a disciplined process of investigation that others can follow, check, and build upon.\n\nResearch usually begins with a question and a review of existing literature. By reading what scholars have already written, you discover what is known, what is disputed, and where gaps remain. From this, you develop a hypothesis or a focused research question. Then you choose methods. Quantitative methods use numbers and statistics to test ideas, while qualitative methods explore experiences and meanings through interviews, observation, or texts. Many projects combine both.\n\nCollecting data must be done fairly. Researchers follow ethical rules: they seek informed consent, protect privacy, and report results honestly, even when the findings do not support their expectations. They also cite their sources carefully, in styles such as APA, MLA, or Chicago, to give credit and avoid plagiarism.\n\nFinally, research is communicated clearly. A paper includes an abstract, introduction, methods, results, and discussion. Good research does not merely present facts; it explains their significance and acknowledges its own limits.",
+    "contentZh": "学术研究是提出问题并寻找可靠答案的系统方法。它不仅是收集信息，而是一个他人能够遵循、检验并在此基础上继续推进的严谨探究过程。\n\n研究通常从一个问题和文献综述开始。通过阅读学者已有的著述，你了解已知的内容、存在争议之处以及尚存的空白。由此，你提出假设或聚焦的研究问题。接着选择方法。定量方法用数字和统计来检验观点，定性方法通过访谈、观察或文本探究经验与意义。许多项目两者兼用。\n\n收集数据必须公正。研究者遵循伦理规则：取得知情同意、保护隐私、诚实报告结果，即使发现不符合预期。他们还以 APA、MLA 或 Chicago 等格式仔细引用来源，以给予承认并避免抄袭。\n\n最后，研究要被清楚地传达。论文包括摘要、引言、方法、结果和讨论。好的研究不只是陈述事实，还解释其意义并承认自身的局限。",
+    "wordCount": 185
   },
   {
     "id": "sen-extra-024",
     "title": "Debate Skills",
     "titleZh": "辩论技巧",
-    "contentEn": "Develop skills for structured debates and persuasive arguments.",
-    "contentZh": "培养结构化辩论和说服性论证的技能。",
-    "wordCount": 212
+    "contentEn": "Debate is a structured contest of ideas. It teaches you to think quickly, speak persuasively, and see an issue from more than one side.\n\nEvery debate has a motion, a clear statement that one side supports and the other opposes. Each team has a case: a set of arguments that support its position. A strong argument has three parts. The claim states the main point. The evidence provides facts, statistics, or examples. The reasoning explains why the evidence supports the claim. A claim without evidence is just an opinion.\n\nListening is as important as speaking. Debaters must respond to what the other side actually said, not to what they expected. This is called rebuttal. Skilled debaters identify weaknesses in the opposing case and answer the strongest version of it. They also stay calm and polite, because personal attacks weaken an argument.\n\nDebate builds valuable skills: research, critical thinking, teamwork, and confidence under pressure. Even if you never compete, learning to argue fairly and to change your mind when the evidence demands it will serve you throughout life.",
+    "contentZh": "辩论是观点的结构化竞赛。它教你快速思考、有说服力地表达，并从不止一个角度看问题。\n\n每场辩论都有一个动议，即一方支持、另一方反对的明确陈述。每队都有一个论证体系：一组支持其立场的主张。有力的论证包含三部分：主张陈述核心观点；证据提供事实、数据或例子；推理解释证据为何支持主张。没有证据的主张只是意见。\n\n倾听和发言同样重要。辩手必须回应对方实际所说，而非自己预想的内容，这称为反驳。技巧娴熟的辩手会找出对方论证的弱点，并回应其最强版本。他们还保持冷静礼貌，因为人身攻击会削弱论证。\n\n辩论培养宝贵技能：研究、批判性思维、团队合作以及在压力下的自信。即使你从不参赛，学会公平论证、并在证据要求时改变自己的想法，也会让你终身受益。",
+    "wordCount": 177
   },
   {
     "id": "sen-extra-025",
     "title": "Literary Analysis",
     "titleZh": "文学分析",
-    "contentEn": "Analyze novels, poetry, and drama using critical frameworks.",
-    "contentZh": "使用批评框架分析小说、诗歌和戏剧。",
-    "wordCount": 216
+    "contentEn": "Literary analysis is the close study of a text to understand how it creates meaning. It is not a summary of the plot, and it is not simply a statement of whether you liked the book. Instead, it asks how the author uses language, structure, and imagery to shape the reader's experience.\n\nWhen analysing a novel, poem, or play, we look at several elements. Plot is the sequence of events, but character, setting, and theme are equally important. Theme is the central idea, such as love, power, or justice, that the text explores. Imagery and symbolism are the pictures and objects the writer uses to suggest deeper meaning. A red rose, for example, may symbolise passion or fragility.\n\nForm matters too. The choice of first-person or third-person narration affects what we know and feel. In poetry, rhyme, rhythm, and line breaks shape the mood. Even the title can guide interpretation.\n\nGood analysis uses evidence from the text. Instead of writing \"the character is sad\", a strong reader quotes a line and explains how the words create that impression. There is rarely one correct reading; the aim is to build a thoughtful interpretation and support it convincingly.",
+    "contentZh": "文学分析是对文本的细读，以理解它如何创造意义。它不是情节摘要，也不只是说明你是否喜欢这本书，而是追问作者如何运用语言、结构和意象来塑造读者的体验。\n\n分析小说、诗歌或戏剧时，我们关注若干要素。情节是事件的顺序，但人物、背景和主题同样重要。主题是文本探讨的核心思想，如爱、权力或正义。意象和象征是作者用来暗示深层含义的画面和事物，比如红玫瑰可能象征激情或脆弱。\n\n形式也很重要。第一人称或第三人称叙述的选择影响我们所知与所感。在诗歌中，押韵、节奏和分行塑造情绪。甚至标题也能引导解读。\n\n好的分析使用文本证据。与其写“这个人物很悲伤”，有力的读者会引用一行诗并解释这些词如何造成这种印象。很少有唯一正确的解读；目标是构建深思熟虑的解释，并有说服力地支持它。",
+    "wordCount": 196
   },
   {
     "id": "sen-extra-026",
     "title": "Data Science Basics",
     "titleZh": "数据科学基础",
-    "contentEn": "Introduction to data analysis, statistics, and visualization.",
-    "contentZh": "数据分析、统计和可视化的介绍。",
-    "wordCount": 220
+    "contentEn": "Data science is the field that turns raw information into useful knowledge. It combines statistics, computer programming, and domain expertise to find patterns, make predictions, and support decisions.\n\nThe process usually follows several stages. First, data is collected from sources such as surveys, sensors, or websites. Second, it is cleaned: missing values are handled, errors are corrected, and formats are made consistent. This step is often the most time-consuming, because real data is messy. Third, the data is explored using summaries and charts to reveal trends and outliers. Fourth, models are built. A model is a mathematical representation that can classify, predict, or explain.\n\nMachine learning is a powerful branch of data science. Instead of being programmed with explicit rules, algorithms learn patterns from examples. A model trained on thousands of emails can learn to recognise spam, for instance.\n\nData science raises ethical questions. Models can inherit bias from their training data, and predictions about people can be misused. Responsible data scientists check fairness, protect privacy, and explain their findings clearly. Numbers alone do not decide; people do, and they must do so carefully.",
+    "contentZh": "数据科学是把原始信息转化为有用知识的领域。它结合统计学、计算机编程和专业领域知识，来发现规律、做出预测并支持决策。\n\n过程通常分为几个阶段。第一，从调查、传感器或网站等来源收集数据。第二，清洗数据：处理缺失值、改正错误、统一格式。这一步往往最耗时，因为真实数据很杂乱。第三，用汇总和图表探索数据，揭示趋势和异常值。第四，建立模型。模型是一种能够分类、预测或解释的数学表示。\n\n机器学习是数据科学中强大的分支。算法不是被明确编程规则，而是从样本中学习规律。例如，用数千封邮件训练的模型可以学会识别垃圾邮件。\n\n数据科学带来伦理问题。模型可能从训练数据中继承偏见，关于人的预测可能被滥用。负责任的数据科学家会检查公平性、保护隐私并清楚地解释发现。数字本身不会做决定，人才会——而且必须谨慎地做。",
+    "wordCount": 184
   },
   {
     "id": "sen-extra-027",
     "title": "Psychology Fundamentals",
     "titleZh": "心理学基础",
-    "contentEn": "Explore human behavior, cognition, and mental processes.",
-    "contentZh": "探索人类行为、认知和心理过程。",
-    "wordCount": 224
+    "contentEn": "Psychology is the scientific study of the mind and behaviour. It asks why people think, feel, and act as they do, and it uses careful observation and experiment to answer those questions.\n\nThe field covers many areas. Cognitive psychology studies thinking, memory, attention, and language. Developmental psychology examines how people change from infancy to old age. Social psychology explores how our thoughts and actions are shaped by other people, including conformity, prejudice, and group behaviour. Clinical psychology focuses on mental health and the treatment of disorders such as anxiety and depression.\n\nSeveral ideas are central. One is that behaviour has multiple causes, including biology, learning, and culture. Another is that much of our thinking happens outside conscious awareness, through mental shortcuts that are usually helpful but sometimes biased. A third is the importance of evidence: psychology tests ideas with data rather than relying on intuition, because common sense is often wrong.\n\nUnderstanding psychology has practical value. It improves communication, helps us recognise our own biases, and supports mental well-being. It also reminds us that asking for help with mental health is a sign of strength, not weakness.",
+    "contentZh": "心理学是对心智和行为的科学研究。它追问人们为何这样思考、感受和行动，并用细致的观察和实验来回答这些问题。\n\n该领域涵盖许多方面。认知心理学研究思维、记忆、注意和语言；发展心理学考察人从婴儿到老年如何变化；社会心理学探究他人的影响如何塑造我们的想法和行为，包括从众、偏见和群体行为；临床心理学关注心理健康以及焦虑、抑郁等障碍的治疗。\n\n几个核心观点尤其重要。其一，行为有多种成因，包括生物、学习和文化。其二，我们的许多思考发生在意识觉知之外，通过通常有帮助但有时带有偏见的思维捷径进行。其三，证据的重要性：心理学用数据检验观点，而非依赖直觉，因为常识常常出错。\n\n理解心理学有实用价值。它能改善沟通、帮助我们认识自身的偏见，并支持心理健康。它还提醒我们：为心理健康寻求帮助是坚强的表现，而非软弱。",
+    "wordCount": 187
   },
   {
     "id": "sen-extra-028",
     "title": "Global Economics",
     "titleZh": "全球经济",
-    "contentEn": "Study international trade, monetary policy, and economic systems.",
-    "contentZh": "研究国际贸易、货币政策和经济体系。",
-    "wordCount": 228
+    "contentEn": "Global economics studies how countries produce, trade, and share resources. No modern economy exists alone; nations depend on one another for goods, services, capital, and ideas.\n\nTrade is the foundation of this interdependence. Countries export what they can produce efficiently and import what others make more cheaply. According to the theory of comparative advantage, trade can benefit all participants, because each specialises in what it does relatively best. In practice, however, the gains are not always shared equally. Some workers and industries lose out, which is why trade is politically controversial.\n\nOther key forces shape the global economy. Exchange rates determine the value of one currency against another and affect the price of exports. Monetary policy, set by central banks, influences interest rates and inflation. Fiscal policy, set by governments, involves taxing and spending. International institutions such as the World Trade Organization and the International Monetary Fund try to keep the system stable.\n\nGlobalisation has lifted hundreds of millions out of poverty, but it has also spread financial crises and increased inequality within some countries. Understanding these benefits and costs is essential for anyone hoping to make wise economic and political choices.",
+    "contentZh": "全球经济研究各国如何生产、贸易和分享资源。现代经济没有一个是孤立存在的；各国在商品、服务、资本和思想方面相互依赖。\n\n贸易是这种相互依赖的基础。各国出口自己能够高效生产的产品，进口他国更便宜制造的产品。根据比较优势理论，贸易可以让所有参与者受益，因为各方专注于自己相对最擅长的领域。然而在实践中，收益并非总是平均分配。一些工人和行业受损，这也是贸易在政治上充满争议的原因。\n\n其他关键力量也塑造着全球经济。汇率决定一种货币相对另一种货币的价值，并影响出口价格。中央银行制定的货币政策影响利率和通胀；政府制定的财政政策涉及税收和支出。世界贸易组织和国际货币基金组织等国际机构试图维持体系稳定。\n\n全球化使数亿人摆脱贫困，但也扩散了金融危机，并加剧了一些国家内部的不平等。理解这些益处与代价，对任何希望做出明智经济和政治选择的人都至关重要。",
+    "wordCount": 192
   },
   {
     "id": "sen-extra-029",
     "title": "Environmental Science",
     "titleZh": "环境科学",
-    "contentEn": "Examine ecosystems, biodiversity, and conservation strategies.",
-    "contentZh": "考察生态系统、生物多样性和保护策略。",
-    "wordCount": 232
+    "contentEn": "Environmental science is the study of how the natural world works and how human beings affect it. It brings together biology, chemistry, geography, and social science to understand problems such as pollution, climate change, and the loss of biodiversity.\n\nEcosystems are the basic units of study. An ecosystem includes all the living things in an area and the non-living environment they depend on, such as soil, water, and air. Energy flows through ecosystems: plants capture sunlight, animals eat plants or one another, and decomposers break down waste. Nutrients cycle through the system. When one part is damaged, others are affected.\n\nHuman activity places great pressure on these systems. Burning fossil fuels releases greenhouse gases. Clearing forests destroys habitats and reduces the planet's ability to absorb carbon. Plastic waste pollutes oceans and harms wildlife. Overfishing and intensive farming deplete resources.\n\nThe field is not only about problems; it is also about solutions. Renewable energy, protected areas, sustainable agriculture, and international agreements all aim to reduce harm. Environmental science shows that the natural world is interconnected and that human well-being depends on protecting it.",
+    "contentZh": "环境科学研究自然世界如何运作以及人类如何影响它。它汇集生物学、化学、地理学和社会科学，以理解污染、气候变化和生物多样性丧失等问题。\n\n生态系统是研究的基本单位。一个生态系统包括一个区域内的所有生物，以及它们所依赖的非生物环境，如土壤、水和空气。能量在生态系统中流动：植物捕获阳光，动物吃植物或彼此，分解者分解废物。养分在系统中循环。当某一部分受损，其他部分也会受影响。\n\n人类活动给这些系统带来巨大压力。燃烧化石燃料释放温室气体；砍伐森林破坏栖息地，并降低地球吸收碳的能力；塑料垃圾污染海洋、危害野生动物；过度捕捞和集约化农业耗尽资源。\n\n该领域不仅关乎问题，也关乎解决方案。可再生能源、保护区、可持续农业和国际协议都旨在减少损害。环境科学表明，自然世界相互关联，人类的福祉取决于保护它。",
+    "wordCount": 182
   },
   {
     "id": "sen-extra-030",
     "title": "Digital Media Production",
     "titleZh": "数字媒体制作",
-    "contentEn": "Learn video editing, graphic design, and content creation.",
-    "contentZh": "学习视频编辑、平面设计和内容创作。",
-    "wordCount": 236
+    "contentEn": "Digital media production is the process of creating content for screens: videos, podcasts, animations, and social media posts. It combines technical skill with creativity and good storytelling.\n\nEvery production begins with an idea. The planning stage asks who the audience is, what message matters, and what style will suit it. A script or storyboard turns the idea into a plan. A storyboard is a series of sketches showing what each shot will look like.\n\nNext comes production, when the content is captured. Lighting, sound, and camera angle all influence how the audience feels. Good lighting can make a scene warm and inviting or cold and tense. Clear sound is essential; viewers forgive imperfect images more easily than poor audio.\n\nIn post-production, the raw material is edited. Clips are arranged, cuts are timed, music and effects are added, and colour is adjusted. Editing is where a production finds its rhythm and emotional impact.\n\nFinally, distribution matters. A platform's format, length, and audience shape the content. Successful creators understand trends but also stay true to their own voice. As tools become cheaper, more people can produce professional-looking media, which makes media literacy more important than ever.",
+    "contentZh": "数字媒体制作是为屏幕创作内容的过程：视频、播客、动画和社交媒体帖子。它把技术技能与创造力和讲好故事结合起来。\n\n每一次制作都始于一个想法。策划阶段要问：受众是谁？什么信息重要？什么风格合适？脚本或分镜把想法变成计划。分镜是一系列展示每个镜头样子的草图。\n\n接着是拍摄制作阶段，捕捉内容。灯光、声音和镜头角度都影响观众的感受。好的灯光能让场景温暖宜人或冷峻紧张。清晰的声音必不可少；观众对不完美的画面比对糟糕的音质更容易宽容。\n\n后期制作中，对原始素材进行剪辑：排列片段、把握切换节奏、添加音乐和特效、调整色彩。剪辑是制作找到节奏和情感冲击力的地方。\n\n最后，分发也很重要。平台的格式、时长和受众塑造内容。成功的创作者了解趋势，但也忠于自己的声音。随着工具越来越便宜，更多人能制作出专业水准的媒体，这让媒体素养比以往任何时候都更重要。",
+    "wordCount": 194
   },
   {
     "id": "sen-extra-031",
     "title": "Essay Writing",
     "titleZh": "议论文写作",
-    "contentEn": "Learn to write structured essays with thesis statements and supporting arguments.",
-    "contentZh": "学习写有论点和论据的结构化议论文。",
-    "wordCount": 240
+    "contentEn": "Essay writing is a core academic skill. A good essay does more than answer a question; it presents a clear argument supported by evidence and organised so that a reader can follow it easily.\n\nMost essays follow a simple structure. The introduction states the topic and presents a thesis, which is the main claim the writer will defend. The body paragraphs each develop one point. A strong body paragraph begins with a topic sentence, provides evidence or examples, and then explains how the evidence supports the thesis. Finally, the conclusion restates the argument and considers its wider significance, without introducing new ideas.\n\nSeveral habits separate strong writers from weak ones. First, they plan before writing, often using an outline. Second, they use precise vocabulary and vary their sentence structure. Third, they link ideas with connectors such as \"however\", \"moreover\", and \"therefore\". Fourth, they support opinions with reasons, not just feelings.\n\nRevision is essential. A first draft is only the beginning. Good writers check their logic, tighten their sentences, correct errors, and read their work aloud. Writing improves with practice, feedback, and wide reading.",
+    "contentZh": "议论文写作是一项核心学术技能。好文章不只是回答问题，而是提出清晰的论点，用证据支撑，并组织得当，让读者容易跟随。\n\n多数文章遵循简单结构。引言点明主题并提出论点，即作者将捍卫的核心主张。正文段落各展开一个要点。有力的正文段落以主题句开头，提供证据或例子，再解释证据如何支持论点。最后，结论重申论点并思考其更广泛的意义，但不引入新观点。\n\n几个习惯区分出优秀与普通的写作者。第一，他们写作前先规划，常用提纲。第二，他们用词精准、句式多变。第三，他们用“however”“moreover”“therefore”等连接词衔接观点。第四，他们用理由而非仅凭感觉来支持观点。\n\n修改至关重要。初稿只是开始。优秀写作者会检查逻辑、精简句子、改正错误，并朗读自己的文章。写作通过练习、反馈和广泛阅读而提高。",
+    "wordCount": 183
   },
   {
     "id": "sen-extra-032",
     "title": "Public Speaking",
     "titleZh": "公众演讲",
-    "contentEn": "Practice delivering speeches with confidence and clear articulation.",
-    "contentZh": "练习自信清晰地发表演讲。",
-    "wordCount": 244
+    "contentEn": "Public speaking is the art of communicating ideas to an audience with clarity and confidence. Many people fear it, but like any skill, it can be learned through preparation and practice.\n\nPreparation begins with knowing your purpose and your audience. Are you informing, persuading, or entertaining? What does the audience already know, and what do they care about? Once these questions are answered, you can structure your talk. A common structure is simple: tell them what you will say, say it, and then summarise what you said.\n\nDelivery matters as much as content. Speak slowly and clearly, pause for emphasis, and vary your tone to avoid monotony. Make eye contact with different parts of the audience, and use natural gestures. Reading word for word from a script usually sounds flat, so use notes or key points instead.\n\nConfidence grows with rehearsal. Practise alone, record yourself, and then speak in front of a friend. On the day, take slow breaths, stand tall, and remember that the audience wants you to succeed. Even experienced speakers feel nervous; the difference is that they have learned to turn that energy into enthusiasm.",
+    "contentZh": "公众演讲是以清晰和自信向听众传达观点的艺术。许多人害怕它，但和任何技能一样，它可以通过准备和练习学会。\n\n准备始于了解你的目的和听众。你是在告知、说服还是娱乐？听众已经知道什么、关心什么？回答这些问题后，你就可以组织演讲。常见的结构很简单：告诉他们你要讲什么，讲出来，再总结你讲了什么。\n\n表达和内容同样重要。放慢语速、吐字清晰，用停顿强调，变化语调以避免单调。与听众不同区域进行目光交流，使用自然的手势。逐字念稿通常听起来平淡，所以要使用提示或要点。\n\n自信随排练增长。独自练习、录下自己，再在朋友面前演讲。当天做深呼吸、挺直站立，记住听众希望你成功。即使经验丰富的演讲者也会紧张，区别在于他们学会了把这种能量转化为热情。",
+    "wordCount": 188
   },
   {
     "id": "sen-extra-033",
     "title": "Academic Research",
     "titleZh": "学术研究",
-    "contentEn": "Learn research methodology, citation formats, and academic writing.",
-    "contentZh": "学习研究方法、引用格式和学术写作。",
-    "wordCount": 248
+    "contentEn": "Academic research is a systematic way of asking questions and finding reliable answers. It is not simply collecting information; it is a disciplined process of investigation that others can follow, check, and build upon.\n\nResearch usually begins with a question and a review of existing literature. By reading what scholars have already written, you discover what is known, what is disputed, and where gaps remain. From this, you develop a hypothesis or a focused research question. Then you choose methods. Quantitative methods use numbers and statistics to test ideas, while qualitative methods explore experiences and meanings through interviews, observation, or texts. Many projects combine both.\n\nCollecting data must be done fairly. Researchers follow ethical rules: they seek informed consent, protect privacy, and report results honestly, even when the findings do not support their expectations. They also cite their sources carefully, in styles such as APA, MLA, or Chicago, to give credit and avoid plagiarism.\n\nFinally, research is communicated clearly. A paper includes an abstract, introduction, methods, results, and discussion. Good research does not merely present facts; it explains their significance and acknowledges its own limits.",
+    "contentZh": "学术研究是提出问题并寻找可靠答案的系统方法。它不仅是收集信息，而是一个他人能够遵循、检验并在此基础上继续推进的严谨探究过程。\n\n研究通常从一个问题和文献综述开始。通过阅读学者已有的著述，你了解已知的内容、存在争议之处以及尚存的空白。由此，你提出假设或聚焦的研究问题。接着选择方法。定量方法用数字和统计来检验观点，定性方法通过访谈、观察或文本探究经验与意义。许多项目两者兼用。\n\n收集数据必须公正。研究者遵循伦理规则：取得知情同意、保护隐私、诚实报告结果，即使发现不符合预期。他们还以 APA、MLA 或 Chicago 等格式仔细引用来源，以给予承认并避免抄袭。\n\n最后，研究要被清楚地传达。论文包括摘要、引言、方法、结果和讨论。好的研究不只是陈述事实，还解释其意义并承认自身的局限。",
+    "wordCount": 185
   },
   {
     "id": "sen-extra-034",
     "title": "Debate Skills",
     "titleZh": "辩论技巧",
-    "contentEn": "Develop skills for structured debates and persuasive arguments.",
-    "contentZh": "培养结构化辩论和说服性论证的技能。",
-    "wordCount": 252
+    "contentEn": "Debate is a structured contest of ideas. It teaches you to think quickly, speak persuasively, and see an issue from more than one side.\n\nEvery debate has a motion, a clear statement that one side supports and the other opposes. Each team has a case: a set of arguments that support its position. A strong argument has three parts. The claim states the main point. The evidence provides facts, statistics, or examples. The reasoning explains why the evidence supports the claim. A claim without evidence is just an opinion.\n\nListening is as important as speaking. Debaters must respond to what the other side actually said, not to what they expected. This is called rebuttal. Skilled debaters identify weaknesses in the opposing case and answer the strongest version of it. They also stay calm and polite, because personal attacks weaken an argument.\n\nDebate builds valuable skills: research, critical thinking, teamwork, and confidence under pressure. Even if you never compete, learning to argue fairly and to change your mind when the evidence demands it will serve you throughout life.",
+    "contentZh": "辩论是观点的结构化竞赛。它教你快速思考、有说服力地表达，并从不止一个角度看问题。\n\n每场辩论都有一个动议，即一方支持、另一方反对的明确陈述。每队都有一个论证体系：一组支持其立场的主张。有力的论证包含三部分：主张陈述核心观点；证据提供事实、数据或例子；推理解释证据为何支持主张。没有证据的主张只是意见。\n\n倾听和发言同样重要。辩手必须回应对方实际所说，而非自己预想的内容，这称为反驳。技巧娴熟的辩手会找出对方论证的弱点，并回应其最强版本。他们还保持冷静礼貌，因为人身攻击会削弱论证。\n\n辩论培养宝贵技能：研究、批判性思维、团队合作以及在压力下的自信。即使你从不参赛，学会公平论证、并在证据要求时改变自己的想法，也会让你终身受益。",
+    "wordCount": 177
   },
   {
     "id": "sen-extra-035",
     "title": "Literary Analysis",
     "titleZh": "文学分析",
-    "contentEn": "Analyze novels, poetry, and drama using critical frameworks.",
-    "contentZh": "使用批评框架分析小说、诗歌和戏剧。",
-    "wordCount": 256
+    "contentEn": "Literary analysis is the close study of a text to understand how it creates meaning. It is not a summary of the plot, and it is not simply a statement of whether you liked the book. Instead, it asks how the author uses language, structure, and imagery to shape the reader's experience.\n\nWhen analysing a novel, poem, or play, we look at several elements. Plot is the sequence of events, but character, setting, and theme are equally important. Theme is the central idea, such as love, power, or justice, that the text explores. Imagery and symbolism are the pictures and objects the writer uses to suggest deeper meaning. A red rose, for example, may symbolise passion or fragility.\n\nForm matters too. The choice of first-person or third-person narration affects what we know and feel. In poetry, rhyme, rhythm, and line breaks shape the mood. Even the title can guide interpretation.\n\nGood analysis uses evidence from the text. Instead of writing \"the character is sad\", a strong reader quotes a line and explains how the words create that impression. There is rarely one correct reading; the aim is to build a thoughtful interpretation and support it convincingly.",
+    "contentZh": "文学分析是对文本的细读，以理解它如何创造意义。它不是情节摘要，也不只是说明你是否喜欢这本书，而是追问作者如何运用语言、结构和意象来塑造读者的体验。\n\n分析小说、诗歌或戏剧时，我们关注若干要素。情节是事件的顺序，但人物、背景和主题同样重要。主题是文本探讨的核心思想，如爱、权力或正义。意象和象征是作者用来暗示深层含义的画面和事物，比如红玫瑰可能象征激情或脆弱。\n\n形式也很重要。第一人称或第三人称叙述的选择影响我们所知与所感。在诗歌中，押韵、节奏和分行塑造情绪。甚至标题也能引导解读。\n\n好的分析使用文本证据。与其写“这个人物很悲伤”，有力的读者会引用一行诗并解释这些词如何造成这种印象。很少有唯一正确的解读；目标是构建深思熟虑的解释，并有说服力地支持它。",
+    "wordCount": 196
   },
   {
     "id": "sen-extra-036",
     "title": "Data Science Basics",
     "titleZh": "数据科学基础",
-    "contentEn": "Introduction to data analysis, statistics, and visualization.",
-    "contentZh": "数据分析、统计和可视化的介绍。",
-    "wordCount": 260
+    "contentEn": "Data science is the field that turns raw information into useful knowledge. It combines statistics, computer programming, and domain expertise to find patterns, make predictions, and support decisions.\n\nThe process usually follows several stages. First, data is collected from sources such as surveys, sensors, or websites. Second, it is cleaned: missing values are handled, errors are corrected, and formats are made consistent. This step is often the most time-consuming, because real data is messy. Third, the data is explored using summaries and charts to reveal trends and outliers. Fourth, models are built. A model is a mathematical representation that can classify, predict, or explain.\n\nMachine learning is a powerful branch of data science. Instead of being programmed with explicit rules, algorithms learn patterns from examples. A model trained on thousands of emails can learn to recognise spam, for instance.\n\nData science raises ethical questions. Models can inherit bias from their training data, and predictions about people can be misused. Responsible data scientists check fairness, protect privacy, and explain their findings clearly. Numbers alone do not decide; people do, and they must do so carefully.",
+    "contentZh": "数据科学是把原始信息转化为有用知识的领域。它结合统计学、计算机编程和专业领域知识，来发现规律、做出预测并支持决策。\n\n过程通常分为几个阶段。第一，从调查、传感器或网站等来源收集数据。第二，清洗数据：处理缺失值、改正错误、统一格式。这一步往往最耗时，因为真实数据很杂乱。第三，用汇总和图表探索数据，揭示趋势和异常值。第四，建立模型。模型是一种能够分类、预测或解释的数学表示。\n\n机器学习是数据科学中强大的分支。算法不是被明确编程规则，而是从样本中学习规律。例如，用数千封邮件训练的模型可以学会识别垃圾邮件。\n\n数据科学带来伦理问题。模型可能从训练数据中继承偏见，关于人的预测可能被滥用。负责任的数据科学家会检查公平性、保护隐私并清楚地解释发现。数字本身不会做决定，人才会——而且必须谨慎地做。",
+    "wordCount": 184
   },
   {
     "id": "sen-extra-037",
     "title": "Psychology Fundamentals",
     "titleZh": "心理学基础",
-    "contentEn": "Explore human behavior, cognition, and mental processes.",
-    "contentZh": "探索人类行为、认知和心理过程。",
-    "wordCount": 264
+    "contentEn": "Psychology is the scientific study of the mind and behaviour. It asks why people think, feel, and act as they do, and it uses careful observation and experiment to answer those questions.\n\nThe field covers many areas. Cognitive psychology studies thinking, memory, attention, and language. Developmental psychology examines how people change from infancy to old age. Social psychology explores how our thoughts and actions are shaped by other people, including conformity, prejudice, and group behaviour. Clinical psychology focuses on mental health and the treatment of disorders such as anxiety and depression.\n\nSeveral ideas are central. One is that behaviour has multiple causes, including biology, learning, and culture. Another is that much of our thinking happens outside conscious awareness, through mental shortcuts that are usually helpful but sometimes biased. A third is the importance of evidence: psychology tests ideas with data rather than relying on intuition, because common sense is often wrong.\n\nUnderstanding psychology has practical value. It improves communication, helps us recognise our own biases, and supports mental well-being. It also reminds us that asking for help with mental health is a sign of strength, not weakness.",
+    "contentZh": "心理学是对心智和行为的科学研究。它追问人们为何这样思考、感受和行动，并用细致的观察和实验来回答这些问题。\n\n该领域涵盖许多方面。认知心理学研究思维、记忆、注意和语言；发展心理学考察人从婴儿到老年如何变化；社会心理学探究他人的影响如何塑造我们的想法和行为，包括从众、偏见和群体行为；临床心理学关注心理健康以及焦虑、抑郁等障碍的治疗。\n\n几个核心观点尤其重要。其一，行为有多种成因，包括生物、学习和文化。其二，我们的许多思考发生在意识觉知之外，通过通常有帮助但有时带有偏见的思维捷径进行。其三，证据的重要性：心理学用数据检验观点，而非依赖直觉，因为常识常常出错。\n\n理解心理学有实用价值。它能改善沟通、帮助我们认识自身的偏见，并支持心理健康。它还提醒我们：为心理健康寻求帮助是坚强的表现，而非软弱。",
+    "wordCount": 187
   },
   {
     "id": "sen-extra-038",
     "title": "Global Economics",
     "titleZh": "全球经济",
-    "contentEn": "Study international trade, monetary policy, and economic systems.",
-    "contentZh": "研究国际贸易、货币政策和经济体系。",
-    "wordCount": 268
+    "contentEn": "Global economics studies how countries produce, trade, and share resources. No modern economy exists alone; nations depend on one another for goods, services, capital, and ideas.\n\nTrade is the foundation of this interdependence. Countries export what they can produce efficiently and import what others make more cheaply. According to the theory of comparative advantage, trade can benefit all participants, because each specialises in what it does relatively best. In practice, however, the gains are not always shared equally. Some workers and industries lose out, which is why trade is politically controversial.\n\nOther key forces shape the global economy. Exchange rates determine the value of one currency against another and affect the price of exports. Monetary policy, set by central banks, influences interest rates and inflation. Fiscal policy, set by governments, involves taxing and spending. International institutions such as the World Trade Organization and the International Monetary Fund try to keep the system stable.\n\nGlobalisation has lifted hundreds of millions out of poverty, but it has also spread financial crises and increased inequality within some countries. Understanding these benefits and costs is essential for anyone hoping to make wise economic and political choices.",
+    "contentZh": "全球经济研究各国如何生产、贸易和分享资源。现代经济没有一个是孤立存在的；各国在商品、服务、资本和思想方面相互依赖。\n\n贸易是这种相互依赖的基础。各国出口自己能够高效生产的产品，进口他国更便宜制造的产品。根据比较优势理论，贸易可以让所有参与者受益，因为各方专注于自己相对最擅长的领域。然而在实践中，收益并非总是平均分配。一些工人和行业受损，这也是贸易在政治上充满争议的原因。\n\n其他关键力量也塑造着全球经济。汇率决定一种货币相对另一种货币的价值，并影响出口价格。中央银行制定的货币政策影响利率和通胀；政府制定的财政政策涉及税收和支出。世界贸易组织和国际货币基金组织等国际机构试图维持体系稳定。\n\n全球化使数亿人摆脱贫困，但也扩散了金融危机，并加剧了一些国家内部的不平等。理解这些益处与代价，对任何希望做出明智经济和政治选择的人都至关重要。",
+    "wordCount": 192
   },
   {
     "id": "sen-extra-039",
     "title": "Environmental Science",
     "titleZh": "环境科学",
-    "contentEn": "Examine ecosystems, biodiversity, and conservation strategies.",
-    "contentZh": "考察生态系统、生物多样性和保护策略。",
-    "wordCount": 272
+    "contentEn": "Environmental science is the study of how the natural world works and how human beings affect it. It brings together biology, chemistry, geography, and social science to understand problems such as pollution, climate change, and the loss of biodiversity.\n\nEcosystems are the basic units of study. An ecosystem includes all the living things in an area and the non-living environment they depend on, such as soil, water, and air. Energy flows through ecosystems: plants capture sunlight, animals eat plants or one another, and decomposers break down waste. Nutrients cycle through the system. When one part is damaged, others are affected.\n\nHuman activity places great pressure on these systems. Burning fossil fuels releases greenhouse gases. Clearing forests destroys habitats and reduces the planet's ability to absorb carbon. Plastic waste pollutes oceans and harms wildlife. Overfishing and intensive farming deplete resources.\n\nThe field is not only about problems; it is also about solutions. Renewable energy, protected areas, sustainable agriculture, and international agreements all aim to reduce harm. Environmental science shows that the natural world is interconnected and that human well-being depends on protecting it.",
+    "contentZh": "环境科学研究自然世界如何运作以及人类如何影响它。它汇集生物学、化学、地理学和社会科学，以理解污染、气候变化和生物多样性丧失等问题。\n\n生态系统是研究的基本单位。一个生态系统包括一个区域内的所有生物，以及它们所依赖的非生物环境，如土壤、水和空气。能量在生态系统中流动：植物捕获阳光，动物吃植物或彼此，分解者分解废物。养分在系统中循环。当某一部分受损，其他部分也会受影响。\n\n人类活动给这些系统带来巨大压力。燃烧化石燃料释放温室气体；砍伐森林破坏栖息地，并降低地球吸收碳的能力；塑料垃圾污染海洋、危害野生动物；过度捕捞和集约化农业耗尽资源。\n\n该领域不仅关乎问题，也关乎解决方案。可再生能源、保护区、可持续农业和国际协议都旨在减少损害。环境科学表明，自然世界相互关联，人类的福祉取决于保护它。",
+    "wordCount": 182
   },
   {
     "id": "sen-extra-040",
     "title": "Digital Media Production",
     "titleZh": "数字媒体制作",
-    "contentEn": "Learn video editing, graphic design, and content creation.",
-    "contentZh": "学习视频编辑、平面设计和内容创作。",
-    "wordCount": 276
+    "contentEn": "Digital media production is the process of creating content for screens: videos, podcasts, animations, and social media posts. It combines technical skill with creativity and good storytelling.\n\nEvery production begins with an idea. The planning stage asks who the audience is, what message matters, and what style will suit it. A script or storyboard turns the idea into a plan. A storyboard is a series of sketches showing what each shot will look like.\n\nNext comes production, when the content is captured. Lighting, sound, and camera angle all influence how the audience feels. Good lighting can make a scene warm and inviting or cold and tense. Clear sound is essential; viewers forgive imperfect images more easily than poor audio.\n\nIn post-production, the raw material is edited. Clips are arranged, cuts are timed, music and effects are added, and colour is adjusted. Editing is where a production finds its rhythm and emotional impact.\n\nFinally, distribution matters. A platform's format, length, and audience shape the content. Successful creators understand trends but also stay true to their own voice. As tools become cheaper, more people can produce professional-looking media, which makes media literacy more important than ever.",
+    "contentZh": "数字媒体制作是为屏幕创作内容的过程：视频、播客、动画和社交媒体帖子。它把技术技能与创造力和讲好故事结合起来。\n\n每一次制作都始于一个想法。策划阶段要问：受众是谁？什么信息重要？什么风格合适？脚本或分镜把想法变成计划。分镜是一系列展示每个镜头样子的草图。\n\n接着是拍摄制作阶段，捕捉内容。灯光、声音和镜头角度都影响观众的感受。好的灯光能让场景温暖宜人或冷峻紧张。清晰的声音必不可少；观众对不完美的画面比对糟糕的音质更容易宽容。\n\n后期制作中，对原始素材进行剪辑：排列片段、把握切换节奏、添加音乐和特效、调整色彩。剪辑是制作找到节奏和情感冲击力的地方。\n\n最后，分发也很重要。平台的格式、时长和受众塑造内容。成功的创作者了解趋势，但也忠于自己的声音。随着工具越来越便宜，更多人能制作出专业水准的媒体，这让媒体素养比以往任何时候都更重要。",
+    "wordCount": 194
   },
   {
     "id": "sen-extra-041",
     "title": "Essay Writing",
     "titleZh": "议论文写作",
-    "contentEn": "Learn to write structured essays with thesis statements and supporting arguments.",
-    "contentZh": "学习写有论点和论据的结构化议论文。",
-    "wordCount": 280
+    "contentEn": "Essay writing is a core academic skill. A good essay does more than answer a question; it presents a clear argument supported by evidence and organised so that a reader can follow it easily.\n\nMost essays follow a simple structure. The introduction states the topic and presents a thesis, which is the main claim the writer will defend. The body paragraphs each develop one point. A strong body paragraph begins with a topic sentence, provides evidence or examples, and then explains how the evidence supports the thesis. Finally, the conclusion restates the argument and considers its wider significance, without introducing new ideas.\n\nSeveral habits separate strong writers from weak ones. First, they plan before writing, often using an outline. Second, they use precise vocabulary and vary their sentence structure. Third, they link ideas with connectors such as \"however\", \"moreover\", and \"therefore\". Fourth, they support opinions with reasons, not just feelings.\n\nRevision is essential. A first draft is only the beginning. Good writers check their logic, tighten their sentences, correct errors, and read their work aloud. Writing improves with practice, feedback, and wide reading.",
+    "contentZh": "议论文写作是一项核心学术技能。好文章不只是回答问题，而是提出清晰的论点，用证据支撑，并组织得当，让读者容易跟随。\n\n多数文章遵循简单结构。引言点明主题并提出论点，即作者将捍卫的核心主张。正文段落各展开一个要点。有力的正文段落以主题句开头，提供证据或例子，再解释证据如何支持论点。最后，结论重申论点并思考其更广泛的意义，但不引入新观点。\n\n几个习惯区分出优秀与普通的写作者。第一，他们写作前先规划，常用提纲。第二，他们用词精准、句式多变。第三，他们用“however”“moreover”“therefore”等连接词衔接观点。第四，他们用理由而非仅凭感觉来支持观点。\n\n修改至关重要。初稿只是开始。优秀写作者会检查逻辑、精简句子、改正错误，并朗读自己的文章。写作通过练习、反馈和广泛阅读而提高。",
+    "wordCount": 183
   },
   {
     "id": "sen-extra-042",
     "title": "Public Speaking",
     "titleZh": "公众演讲",
-    "contentEn": "Practice delivering speeches with confidence and clear articulation.",
-    "contentZh": "练习自信清晰地发表演讲。",
-    "wordCount": 284
+    "contentEn": "Public speaking is the art of communicating ideas to an audience with clarity and confidence. Many people fear it, but like any skill, it can be learned through preparation and practice.\n\nPreparation begins with knowing your purpose and your audience. Are you informing, persuading, or entertaining? What does the audience already know, and what do they care about? Once these questions are answered, you can structure your talk. A common structure is simple: tell them what you will say, say it, and then summarise what you said.\n\nDelivery matters as much as content. Speak slowly and clearly, pause for emphasis, and vary your tone to avoid monotony. Make eye contact with different parts of the audience, and use natural gestures. Reading word for word from a script usually sounds flat, so use notes or key points instead.\n\nConfidence grows with rehearsal. Practise alone, record yourself, and then speak in front of a friend. On the day, take slow breaths, stand tall, and remember that the audience wants you to succeed. Even experienced speakers feel nervous; the difference is that they have learned to turn that energy into enthusiasm.",
+    "contentZh": "公众演讲是以清晰和自信向听众传达观点的艺术。许多人害怕它，但和任何技能一样，它可以通过准备和练习学会。\n\n准备始于了解你的目的和听众。你是在告知、说服还是娱乐？听众已经知道什么、关心什么？回答这些问题后，你就可以组织演讲。常见的结构很简单：告诉他们你要讲什么，讲出来，再总结你讲了什么。\n\n表达和内容同样重要。放慢语速、吐字清晰，用停顿强调，变化语调以避免单调。与听众不同区域进行目光交流，使用自然的手势。逐字念稿通常听起来平淡，所以要使用提示或要点。\n\n自信随排练增长。独自练习、录下自己，再在朋友面前演讲。当天做深呼吸、挺直站立，记住听众希望你成功。即使经验丰富的演讲者也会紧张，区别在于他们学会了把这种能量转化为热情。",
+    "wordCount": 188
   },
   {
     "id": "sen-extra-043",
     "title": "Academic Research",
     "titleZh": "学术研究",
-    "contentEn": "Learn research methodology, citation formats, and academic writing.",
-    "contentZh": "学习研究方法、引用格式和学术写作。",
-    "wordCount": 288
+    "contentEn": "Academic research is a systematic way of asking questions and finding reliable answers. It is not simply collecting information; it is a disciplined process of investigation that others can follow, check, and build upon.\n\nResearch usually begins with a question and a review of existing literature. By reading what scholars have already written, you discover what is known, what is disputed, and where gaps remain. From this, you develop a hypothesis or a focused research question. Then you choose methods. Quantitative methods use numbers and statistics to test ideas, while qualitative methods explore experiences and meanings through interviews, observation, or texts. Many projects combine both.\n\nCollecting data must be done fairly. Researchers follow ethical rules: they seek informed consent, protect privacy, and report results honestly, even when the findings do not support their expectations. They also cite their sources carefully, in styles such as APA, MLA, or Chicago, to give credit and avoid plagiarism.\n\nFinally, research is communicated clearly. A paper includes an abstract, introduction, methods, results, and discussion. Good research does not merely present facts; it explains their significance and acknowledges its own limits.",
+    "contentZh": "学术研究是提出问题并寻找可靠答案的系统方法。它不仅是收集信息，而是一个他人能够遵循、检验并在此基础上继续推进的严谨探究过程。\n\n研究通常从一个问题和文献综述开始。通过阅读学者已有的著述，你了解已知的内容、存在争议之处以及尚存的空白。由此，你提出假设或聚焦的研究问题。接着选择方法。定量方法用数字和统计来检验观点，定性方法通过访谈、观察或文本探究经验与意义。许多项目两者兼用。\n\n收集数据必须公正。研究者遵循伦理规则：取得知情同意、保护隐私、诚实报告结果，即使发现不符合预期。他们还以 APA、MLA 或 Chicago 等格式仔细引用来源，以给予承认并避免抄袭。\n\n最后，研究要被清楚地传达。论文包括摘要、引言、方法、结果和讨论。好的研究不只是陈述事实，还解释其意义并承认自身的局限。",
+    "wordCount": 185
   },
   {
     "id": "sen-extra-044",
     "title": "Debate Skills",
     "titleZh": "辩论技巧",
-    "contentEn": "Develop skills for structured debates and persuasive arguments.",
-    "contentZh": "培养结构化辩论和说服性论证的技能。",
-    "wordCount": 292
+    "contentEn": "Debate is a structured contest of ideas. It teaches you to think quickly, speak persuasively, and see an issue from more than one side.\n\nEvery debate has a motion, a clear statement that one side supports and the other opposes. Each team has a case: a set of arguments that support its position. A strong argument has three parts. The claim states the main point. The evidence provides facts, statistics, or examples. The reasoning explains why the evidence supports the claim. A claim without evidence is just an opinion.\n\nListening is as important as speaking. Debaters must respond to what the other side actually said, not to what they expected. This is called rebuttal. Skilled debaters identify weaknesses in the opposing case and answer the strongest version of it. They also stay calm and polite, because personal attacks weaken an argument.\n\nDebate builds valuable skills: research, critical thinking, teamwork, and confidence under pressure. Even if you never compete, learning to argue fairly and to change your mind when the evidence demands it will serve you throughout life.",
+    "contentZh": "辩论是观点的结构化竞赛。它教你快速思考、有说服力地表达，并从不止一个角度看问题。\n\n每场辩论都有一个动议，即一方支持、另一方反对的明确陈述。每队都有一个论证体系：一组支持其立场的主张。有力的论证包含三部分：主张陈述核心观点；证据提供事实、数据或例子；推理解释证据为何支持主张。没有证据的主张只是意见。\n\n倾听和发言同样重要。辩手必须回应对方实际所说，而非自己预想的内容，这称为反驳。技巧娴熟的辩手会找出对方论证的弱点，并回应其最强版本。他们还保持冷静礼貌，因为人身攻击会削弱论证。\n\n辩论培养宝贵技能：研究、批判性思维、团队合作以及在压力下的自信。即使你从不参赛，学会公平论证、并在证据要求时改变自己的想法，也会让你终身受益。",
+    "wordCount": 177
   },
   {
     "id": "sen-extra-045",
     "title": "Literary Analysis",
     "titleZh": "文学分析",
-    "contentEn": "Analyze novels, poetry, and drama using critical frameworks.",
-    "contentZh": "使用批评框架分析小说、诗歌和戏剧。",
-    "wordCount": 296
+    "contentEn": "Literary analysis is the close study of a text to understand how it creates meaning. It is not a summary of the plot, and it is not simply a statement of whether you liked the book. Instead, it asks how the author uses language, structure, and imagery to shape the reader's experience.\n\nWhen analysing a novel, poem, or play, we look at several elements. Plot is the sequence of events, but character, setting, and theme are equally important. Theme is the central idea, such as love, power, or justice, that the text explores. Imagery and symbolism are the pictures and objects the writer uses to suggest deeper meaning. A red rose, for example, may symbolise passion or fragility.\n\nForm matters too. The choice of first-person or third-person narration affects what we know and feel. In poetry, rhyme, rhythm, and line breaks shape the mood. Even the title can guide interpretation.\n\nGood analysis uses evidence from the text. Instead of writing \"the character is sad\", a strong reader quotes a line and explains how the words create that impression. There is rarely one correct reading; the aim is to build a thoughtful interpretation and support it convincingly.",
+    "contentZh": "文学分析是对文本的细读，以理解它如何创造意义。它不是情节摘要，也不只是说明你是否喜欢这本书，而是追问作者如何运用语言、结构和意象来塑造读者的体验。\n\n分析小说、诗歌或戏剧时，我们关注若干要素。情节是事件的顺序，但人物、背景和主题同样重要。主题是文本探讨的核心思想，如爱、权力或正义。意象和象征是作者用来暗示深层含义的画面和事物，比如红玫瑰可能象征激情或脆弱。\n\n形式也很重要。第一人称或第三人称叙述的选择影响我们所知与所感。在诗歌中，押韵、节奏和分行塑造情绪。甚至标题也能引导解读。\n\n好的分析使用文本证据。与其写“这个人物很悲伤”，有力的读者会引用一行诗并解释这些词如何造成这种印象。很少有唯一正确的解读；目标是构建深思熟虑的解释，并有说服力地支持它。",
+    "wordCount": 196
   },
   {
     "id": "sen-extra-046",
     "title": "Data Science Basics",
     "titleZh": "数据科学基础",
-    "contentEn": "Introduction to data analysis, statistics, and visualization.",
-    "contentZh": "数据分析、统计和可视化的介绍。",
-    "wordCount": 300
+    "contentEn": "Data science is the field that turns raw information into useful knowledge. It combines statistics, computer programming, and domain expertise to find patterns, make predictions, and support decisions.\n\nThe process usually follows several stages. First, data is collected from sources such as surveys, sensors, or websites. Second, it is cleaned: missing values are handled, errors are corrected, and formats are made consistent. This step is often the most time-consuming, because real data is messy. Third, the data is explored using summaries and charts to reveal trends and outliers. Fourth, models are built. A model is a mathematical representation that can classify, predict, or explain.\n\nMachine learning is a powerful branch of data science. Instead of being programmed with explicit rules, algorithms learn patterns from examples. A model trained on thousands of emails can learn to recognise spam, for instance.\n\nData science raises ethical questions. Models can inherit bias from their training data, and predictions about people can be misused. Responsible data scientists check fairness, protect privacy, and explain their findings clearly. Numbers alone do not decide; people do, and they must do so carefully.",
+    "contentZh": "数据科学是把原始信息转化为有用知识的领域。它结合统计学、计算机编程和专业领域知识，来发现规律、做出预测并支持决策。\n\n过程通常分为几个阶段。第一，从调查、传感器或网站等来源收集数据。第二，清洗数据：处理缺失值、改正错误、统一格式。这一步往往最耗时，因为真实数据很杂乱。第三，用汇总和图表探索数据，揭示趋势和异常值。第四，建立模型。模型是一种能够分类、预测或解释的数学表示。\n\n机器学习是数据科学中强大的分支。算法不是被明确编程规则，而是从样本中学习规律。例如，用数千封邮件训练的模型可以学会识别垃圾邮件。\n\n数据科学带来伦理问题。模型可能从训练数据中继承偏见，关于人的预测可能被滥用。负责任的数据科学家会检查公平性、保护隐私并清楚地解释发现。数字本身不会做决定，人才会——而且必须谨慎地做。",
+    "wordCount": 184
   },
   {
     "id": "sen-extra-047",
     "title": "Psychology Fundamentals",
     "titleZh": "心理学基础",
-    "contentEn": "Explore human behavior, cognition, and mental processes.",
-    "contentZh": "探索人类行为、认知和心理过程。",
-    "wordCount": 304
+    "contentEn": "Psychology is the scientific study of the mind and behaviour. It asks why people think, feel, and act as they do, and it uses careful observation and experiment to answer those questions.\n\nThe field covers many areas. Cognitive psychology studies thinking, memory, attention, and language. Developmental psychology examines how people change from infancy to old age. Social psychology explores how our thoughts and actions are shaped by other people, including conformity, prejudice, and group behaviour. Clinical psychology focuses on mental health and the treatment of disorders such as anxiety and depression.\n\nSeveral ideas are central. One is that behaviour has multiple causes, including biology, learning, and culture. Another is that much of our thinking happens outside conscious awareness, through mental shortcuts that are usually helpful but sometimes biased. A third is the importance of evidence: psychology tests ideas with data rather than relying on intuition, because common sense is often wrong.\n\nUnderstanding psychology has practical value. It improves communication, helps us recognise our own biases, and supports mental well-being. It also reminds us that asking for help with mental health is a sign of strength, not weakness.",
+    "contentZh": "心理学是对心智和行为的科学研究。它追问人们为何这样思考、感受和行动，并用细致的观察和实验来回答这些问题。\n\n该领域涵盖许多方面。认知心理学研究思维、记忆、注意和语言；发展心理学考察人从婴儿到老年如何变化；社会心理学探究他人的影响如何塑造我们的想法和行为，包括从众、偏见和群体行为；临床心理学关注心理健康以及焦虑、抑郁等障碍的治疗。\n\n几个核心观点尤其重要。其一，行为有多种成因，包括生物、学习和文化。其二，我们的许多思考发生在意识觉知之外，通过通常有帮助但有时带有偏见的思维捷径进行。其三，证据的重要性：心理学用数据检验观点，而非依赖直觉，因为常识常常出错。\n\n理解心理学有实用价值。它能改善沟通、帮助我们认识自身的偏见，并支持心理健康。它还提醒我们：为心理健康寻求帮助是坚强的表现，而非软弱。",
+    "wordCount": 187
   },
   {
     "id": "sen-extra-048",
     "title": "Global Economics",
     "titleZh": "全球经济",
-    "contentEn": "Study international trade, monetary policy, and economic systems.",
-    "contentZh": "研究国际贸易、货币政策和经济体系。",
-    "wordCount": 308
+    "contentEn": "Global economics studies how countries produce, trade, and share resources. No modern economy exists alone; nations depend on one another for goods, services, capital, and ideas.\n\nTrade is the foundation of this interdependence. Countries export what they can produce efficiently and import what others make more cheaply. According to the theory of comparative advantage, trade can benefit all participants, because each specialises in what it does relatively best. In practice, however, the gains are not always shared equally. Some workers and industries lose out, which is why trade is politically controversial.\n\nOther key forces shape the global economy. Exchange rates determine the value of one currency against another and affect the price of exports. Monetary policy, set by central banks, influences interest rates and inflation. Fiscal policy, set by governments, involves taxing and spending. International institutions such as the World Trade Organization and the International Monetary Fund try to keep the system stable.\n\nGlobalisation has lifted hundreds of millions out of poverty, but it has also spread financial crises and increased inequality within some countries. Understanding these benefits and costs is essential for anyone hoping to make wise economic and political choices.",
+    "contentZh": "全球经济研究各国如何生产、贸易和分享资源。现代经济没有一个是孤立存在的；各国在商品、服务、资本和思想方面相互依赖。\n\n贸易是这种相互依赖的基础。各国出口自己能够高效生产的产品，进口他国更便宜制造的产品。根据比较优势理论，贸易可以让所有参与者受益，因为各方专注于自己相对最擅长的领域。然而在实践中，收益并非总是平均分配。一些工人和行业受损，这也是贸易在政治上充满争议的原因。\n\n其他关键力量也塑造着全球经济。汇率决定一种货币相对另一种货币的价值，并影响出口价格。中央银行制定的货币政策影响利率和通胀；政府制定的财政政策涉及税收和支出。世界贸易组织和国际货币基金组织等国际机构试图维持体系稳定。\n\n全球化使数亿人摆脱贫困，但也扩散了金融危机，并加剧了一些国家内部的不平等。理解这些益处与代价，对任何希望做出明智经济和政治选择的人都至关重要。",
+    "wordCount": 192
   },
   {
     "id": "sen-extra-049",
     "title": "Environmental Science",
     "titleZh": "环境科学",
-    "contentEn": "Examine ecosystems, biodiversity, and conservation strategies.",
-    "contentZh": "考察生态系统、生物多样性和保护策略。",
-    "wordCount": 312
+    "contentEn": "Environmental science is the study of how the natural world works and how human beings affect it. It brings together biology, chemistry, geography, and social science to understand problems such as pollution, climate change, and the loss of biodiversity.\n\nEcosystems are the basic units of study. An ecosystem includes all the living things in an area and the non-living environment they depend on, such as soil, water, and air. Energy flows through ecosystems: plants capture sunlight, animals eat plants or one another, and decomposers break down waste. Nutrients cycle through the system. When one part is damaged, others are affected.\n\nHuman activity places great pressure on these systems. Burning fossil fuels releases greenhouse gases. Clearing forests destroys habitats and reduces the planet's ability to absorb carbon. Plastic waste pollutes oceans and harms wildlife. Overfishing and intensive farming deplete resources.\n\nThe field is not only about problems; it is also about solutions. Renewable energy, protected areas, sustainable agriculture, and international agreements all aim to reduce harm. Environmental science shows that the natural world is interconnected and that human well-being depends on protecting it.",
+    "contentZh": "环境科学研究自然世界如何运作以及人类如何影响它。它汇集生物学、化学、地理学和社会科学，以理解污染、气候变化和生物多样性丧失等问题。\n\n生态系统是研究的基本单位。一个生态系统包括一个区域内的所有生物，以及它们所依赖的非生物环境，如土壤、水和空气。能量在生态系统中流动：植物捕获阳光，动物吃植物或彼此，分解者分解废物。养分在系统中循环。当某一部分受损，其他部分也会受影响。\n\n人类活动给这些系统带来巨大压力。燃烧化石燃料释放温室气体；砍伐森林破坏栖息地，并降低地球吸收碳的能力；塑料垃圾污染海洋、危害野生动物；过度捕捞和集约化农业耗尽资源。\n\n该领域不仅关乎问题，也关乎解决方案。可再生能源、保护区、可持续农业和国际协议都旨在减少损害。环境科学表明，自然世界相互关联，人类的福祉取决于保护它。",
+    "wordCount": 182
   },
   {
     "id": "sen-extra-050",
     "title": "Digital Media Production",
     "titleZh": "数字媒体制作",
-    "contentEn": "Learn video editing, graphic design, and content creation.",
-    "contentZh": "学习视频编辑、平面设计和内容创作。",
-    "wordCount": 316
+    "contentEn": "Digital media production is the process of creating content for screens: videos, podcasts, animations, and social media posts. It combines technical skill with creativity and good storytelling.\n\nEvery production begins with an idea. The planning stage asks who the audience is, what message matters, and what style will suit it. A script or storyboard turns the idea into a plan. A storyboard is a series of sketches showing what each shot will look like.\n\nNext comes production, when the content is captured. Lighting, sound, and camera angle all influence how the audience feels. Good lighting can make a scene warm and inviting or cold and tense. Clear sound is essential; viewers forgive imperfect images more easily than poor audio.\n\nIn post-production, the raw material is edited. Clips are arranged, cuts are timed, music and effects are added, and colour is adjusted. Editing is where a production finds its rhythm and emotional impact.\n\nFinally, distribution matters. A platform's format, length, and audience shape the content. Successful creators understand trends but also stay true to their own voice. As tools become cheaper, more people can produce professional-looking media, which makes media literacy more important than ever.",
+    "contentZh": "数字媒体制作是为屏幕创作内容的过程：视频、播客、动画和社交媒体帖子。它把技术技能与创造力和讲好故事结合起来。\n\n每一次制作都始于一个想法。策划阶段要问：受众是谁？什么信息重要？什么风格合适？脚本或分镜把想法变成计划。分镜是一系列展示每个镜头样子的草图。\n\n接着是拍摄制作阶段，捕捉内容。灯光、声音和镜头角度都影响观众的感受。好的灯光能让场景温暖宜人或冷峻紧张。清晰的声音必不可少；观众对不完美的画面比对糟糕的音质更容易宽容。\n\n后期制作中，对原始素材进行剪辑：排列片段、把握切换节奏、添加音乐和特效、调整色彩。剪辑是制作找到节奏和情感冲击力的地方。\n\n最后，分发也很重要。平台的格式、时长和受众塑造内容。成功的创作者了解趋势，但也忠于自己的声音。随着工具越来越便宜，更多人能制作出专业水准的媒体，这让媒体素养比以往任何时候都更重要。",
+    "wordCount": 194
   }
 ];

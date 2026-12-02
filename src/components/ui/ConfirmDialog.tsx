@@ -16,7 +16,7 @@ interface ConfirmDialogProps {
 
 const variantConfig = {
   default: {
-    bg: 'bg-blue-500 hover:bg-blue-600',
+    bg: 'bg-indigo-500 hover:bg-indigo-600',
     icon: null,
   },
   destructive: {
@@ -28,8 +28,8 @@ const variantConfig = {
     icon: <AlertTriangle className="w-5 h-5 text-amber-500" />,
   },
   info: {
-    bg: 'bg-blue-500 hover:bg-blue-600',
-    icon: <Info className="w-5 h-5 text-blue-500" />,
+    bg: 'bg-indigo-500 hover:bg-indigo-600',
+    icon: <Info className="w-5 h-5 text-indigo-500" />,
   },
 };
 
@@ -156,7 +156,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                     ? 'focus:ring-red-500'
                     : variant === 'warning'
                       ? 'focus:ring-amber-500'
-                      : 'focus:ring-blue-500'
+                      : 'focus:ring-indigo-500'
                 }`}
               >
                 {confirmText}

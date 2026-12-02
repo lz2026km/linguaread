@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Bot, User, BookOpen, Lightbulb, RefreshCw, Copy, Check, Volume2, Sparkles, Brain, BarChart3, BookMarked } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import TypewriterText from '../components/ui/TypewriterText';
 import { createAIProvider } from '../services/ai';
 import { getMasteryReport } from '../services/ai/adaptiveEngine';
@@ -185,7 +184,7 @@ const AIAssistantPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header />
-      <main className="pt-16 pb-40 sm:pb-44 px-3 sm:px-4 max-w-2xl mx-auto">
+      <div className="pt-16 pb-40 sm:pb-44 px-3 sm:px-4 max-w-2xl mx-auto">
         {/* Title */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -193,7 +192,7 @@ const AIAssistantPage: React.FC = () => {
           transition={{ duration: 0.35 }}
           className="text-center py-4 sm:py-6"
         >
-          <div className="inline-flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-violet-500 to-purple-600 rounded-full mb-3 shadow-lg">
+          <div className="inline-flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-violet-500 to-violet-600 rounded-full mb-3 shadow-lg">
             <Bot className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
           </div>
           <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">AI 英语助手</h1>
@@ -229,7 +228,7 @@ const AIAssistantPage: React.FC = () => {
                 <div
                   className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 ${
                     message.role === 'user'
-                      ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-br-md'
+                      ? 'bg-gradient-to-r from-indigo-500 to-violet-600 text-white rounded-br-md'
                       : 'bg-white text-gray-800 rounded-bl-md shadow-sm border border-gray-100 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700'
                   }`}
                 >
@@ -303,7 +302,7 @@ const AIAssistantPage: React.FC = () => {
           aria-label="AI 能力中心"
         >
           <div className="flex items-center gap-2 mb-3">
-            <div className="p-1.5 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 shadow-sm">
+            <div className="p-1.5 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 shadow-sm">
               <Sparkles className="w-4 h-4 text-white" />
             </div>
             <h2 className="text-base sm:text-lg font-bold text-gray-800 dark:text-gray-100">AI 能力中心</h2>
@@ -325,7 +324,7 @@ const AIAssistantPage: React.FC = () => {
                   </div>
                   <div className="h-2 rounded-full bg-gray-100 dark:bg-gray-700 mb-3">
                     <div
-                      className="h-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600"
+                      className="h-2 rounded-full bg-gradient-to-r from-indigo-500 to-violet-600"
                       style={{ width: `${Math.round(masteryReport.overallMastery * 100)}%` }}
                     />
                   </div>
@@ -412,7 +411,7 @@ const AIAssistantPage: React.FC = () => {
             {/* Story generation */}
             <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:col-span-2 dark:border-gray-700 dark:bg-gray-800">
               <div className="flex items-center gap-2 mb-3">
-                <BookMarked className="w-5 h-5 text-purple-500 dark:text-purple-400" />
+                <BookMarked className="w-5 h-5 text-violet-500 dark:text-violet-400" />
                 <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100">故事生成</h3>
               </div>
               <div className="flex flex-col gap-2 sm:flex-row">
@@ -432,7 +431,7 @@ const AIAssistantPage: React.FC = () => {
                 />
                 <button
                   onClick={handleGenerateStory}
-                  className="btn-press flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:shadow-md focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  className="btn-press flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:shadow-md focus-visible:ring-2 focus-visible:ring-indigo-500"
                 >
                   <Sparkles className="h-4 w-4" />
                   生成故事
@@ -447,7 +446,7 @@ const AIAssistantPage: React.FC = () => {
                         <div key={story.id} className="rounded-xl border border-gray-100 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-700/40">
                           <div className="mb-1 flex items-center justify-between gap-2">
                             <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100">{story.titleZh}</h4>
-                            <span className="flex-shrink-0 rounded-full bg-purple-100 px-2 py-0.5 text-xs text-purple-600 dark:bg-purple-900/40 dark:text-purple-300">
+                            <span className="flex-shrink-0 rounded-full bg-violet-100 px-2 py-0.5 text-xs text-violet-600 dark:bg-violet-900/40 dark:text-violet-300">
                               {story.difficulty === 'easy' ? '简单' : story.difficulty === 'medium' ? '中等' : '困难'}
                             </span>
                           </div>
@@ -496,7 +495,7 @@ const AIAssistantPage: React.FC = () => {
               disabled={!inputText.trim() || isLoading}
               className={`btn-press p-3 rounded-full transition-all focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                 inputText.trim() && !isLoading
-                  ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg hover:shadow-xl'
+                  ? 'bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-lg hover:shadow-xl'
                   : 'bg-gray-100 text-gray-400 cursor-not-allowed dark:bg-gray-700 dark:text-gray-500'
               }`}
               aria-label="发送消息"
@@ -505,8 +504,7 @@ const AIAssistantPage: React.FC = () => {
             </button>
           </div>
         </div>
-      </main>
-      <BottomNav />
+      </div>
     </div>
   );
 };

@@ -37,8 +37,8 @@ const stats = [
   {
     key: 'time',
     icon: Clock,
-    color: 'text-blue-600',
-    bgColor: 'bg-blue-50 dark:bg-blue-900/20',
+    color: 'text-indigo-600',
+    bgColor: 'bg-indigo-50 dark:bg-indigo-900/20',
     label: 'Time',
     getValue: (p: StatsPanelProps) => formatTime(p.timeSpent),
   },

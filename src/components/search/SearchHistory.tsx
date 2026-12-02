@@ -47,7 +47,7 @@ const SearchHistory: React.FC<SearchHistoryProps> = ({ onSearch }) => {
                 onClick={() => onSearch(query)}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors group"
               >
-                <Clock className="h-3 w-3 text-gray-400 group-hover:text-blue-500" />
+                <Clock className="h-3 w-3 text-gray-400 group-hover:text-indigo-500" />
                 <span>{query}</span>
                 <button
                   onClick={(e) => {
@@ -74,7 +74,7 @@ const SearchHistory: React.FC<SearchHistoryProps> = ({ onSearch }) => {
             <button
               key={index}
               onClick={() => onSearch(query)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
             >
               <TrendingUp className="h-3 w-3" />
               <span>{query}</span>
@@ -86,7 +86,7 @@ const SearchHistory: React.FC<SearchHistoryProps> = ({ onSearch }) => {
       <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
         <button
           onClick={() => onSearch('')}
-          className="flex items-center gap-2 text-sm text-gray-500 hover:text-blue-500 transition-colors"
+          className="flex items-center gap-2 text-sm text-gray-500 hover:text-indigo-500 transition-colors"
         >
           <Search className="h-4 w-4" />
           {isZh ? '开始新搜索' : 'Start a new search'}

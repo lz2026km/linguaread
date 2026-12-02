@@ -11,14 +11,14 @@ const TreeItem: React.FC<{ node: TreeNode; level: number; onSelect?: (id: string
 
   return (
     <div>
-      <button onClick={() => { if (hasChildren) onToggle(node.id); onSelect?.(node.id); }} className={`w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${isSelected ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-medium' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'}`} style={{ paddingLeft: `${level * 20 + 12}px` }}>
+      <button onClick={() => { if (hasChildren) onToggle(node.id); onSelect?.(node.id); }} className={`w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${isSelected ? 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 font-medium' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'}`} style={{ paddingLeft: `${level * 20 + 12}px` }}>
         {hasChildren ? (isExpanded ? <ChevronDown className="w-4 h-4 flex-shrink-0" /> : <ChevronRight className="w-4 h-4 flex-shrink-0" />) : <span className="w-4" />}
         {node.icon || (hasChildren ? (isExpanded ? <FolderOpen className="w-4 h-4 text-yellow-500" /> : <Folder className="w-4 h-4 text-yellow-500" />) : <File className="w-4 h-4 text-gray-400" />)}
         <span className="truncate">{node.labelZh || node.label}</span>
       </button>
       {hasChildren && isExpanded && (
         <div>
-          {node.children!.map((child) => (
+          {(node.children ?? []).map((child) => (
             <TreeItem key={child.id} node={child} level={level + 1} onSelect={onSelect} selectedId={selectedId} expanded={expanded} onToggle={onToggle} />
           ))}
         </div>

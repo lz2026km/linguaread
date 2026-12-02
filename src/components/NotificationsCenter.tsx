@@ -27,7 +27,7 @@ const NOTIF_ICONS: Record<AppNotification['type'], React.FC<{ className?: string
 
 const NOTIF_COLORS: Record<AppNotification['type'], string> = {
   achievement: 'text-yellow-500 bg-yellow-500/10',
-  reminder: 'text-blue-500 bg-blue-500/10',
+  reminder: 'text-indigo-500 bg-indigo-500/10',
   update: 'text-green-500 bg-green-500/10',
   info: 'text-gray-500 bg-gray-500/10',
 };

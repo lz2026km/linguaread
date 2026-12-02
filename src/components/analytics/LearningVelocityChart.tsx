@@ -20,7 +20,7 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
   return (
     <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-lg dark:border-gray-600 dark:bg-gray-800">
       <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
-      <p className="text-sm font-bold text-blue-600 dark:text-blue-400">
+      <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
         {payload[0].value.toLocaleString()} words/week
       </p>
     </div>
@@ -85,8 +85,8 @@ export default function LearningVelocityChart({ data }: LearningVelocityChartPro
           >
             <defs>
               <linearGradient id="velocityGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.02} />
+                <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#4f46e5" stopOpacity={0.02} />
               </linearGradient>
               <linearGradient id="trendGradient" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.15} />
@@ -136,11 +136,11 @@ export default function LearningVelocityChart({ data }: LearningVelocityChartPro
             <Area
               type="monotone"
               dataKey="wordsPerWeek"
-              stroke="#3b82f6"
+              stroke="#4f46e5"
               strokeWidth={2}
               fill="url(#velocityGradient)"
-              dot={{ r: 3, fill: '#3b82f6', stroke: '#fff', strokeWidth: 1.5 }}
-              activeDot={{ r: 5, fill: '#3b82f6', stroke: '#fff', strokeWidth: 2 }}
+              dot={{ r: 3, fill: '#4f46e5', stroke: '#fff', strokeWidth: 1.5 }}
+              activeDot={{ r: 5, fill: '#4f46e5', stroke: '#fff', strokeWidth: 2 }}
             />
           </AreaChart>
         </ResponsiveContainer>
@@ -148,7 +148,7 @@ export default function LearningVelocityChart({ data }: LearningVelocityChartPro
 
       <div className="mt-2 flex items-center justify-center gap-4 text-[10px] text-gray-400 dark:text-gray-500">
         <span className="flex items-center gap-1">
-          <span className="inline-block h-0.5 w-3 bg-blue-500" />
+          <span className="inline-block h-0.5 w-3 bg-indigo-500" />
           Words per week
         </span>
         <span className="flex items-center gap-1">

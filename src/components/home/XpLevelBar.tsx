@@ -29,9 +29,9 @@ const getLevelTitle = (level: number, lang: string): string => {
 
 const getLevelColor = (level: number): { from: string; to: string; text: string } => {
   if (level >= 50) return { from: '#f59e0b', to: '#ef4444', text: 'from-yellow-400 to-red-500' };
-  if (level >= 40) return { from: '#8b5cf6', to: '#ec4899', text: 'from-purple-400 to-pink-500' };
-  if (level >= 30) return { from: '#3b82f6', to: '#8b5cf6', text: 'from-blue-400 to-purple-500' };
-  if (level >= 20) return { from: '#22c55e', to: '#3b82f6', text: 'from-green-400 to-blue-500' };
+  if (level >= 40) return { from: '#7c3aed', to: '#ec4899', text: 'from-violet-400 to-pink-500' };
+  if (level >= 30) return { from: '#4f46e5', to: '#7c3aed', text: 'from-indigo-400 to-violet-500' };
+  if (level >= 20) return { from: '#22c55e', to: '#4f46e5', text: 'from-green-400 to-indigo-500' };
   if (level >= 10) return { from: '#06b6d4', to: '#22c55e', text: 'from-cyan-400 to-green-500' };
   return { from: '#94a3b8', to: '#64748b', text: 'from-slate-400 to-slate-500' };
 };

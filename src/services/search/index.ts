@@ -8,12 +8,13 @@ import {
   type SearchAnalyticsSummary,
 } from './searchAnalytics';
 import { getSuggestions as getSuggestionsImpl } from './suggestions';
-import { extractFeatures, computeLTRScore, getPersonalizedModel, recordClick } from './learningToRank';
+import { extractFeatures, computeLTRScore, getPersonalizedModel, recordClick, getUserProfile } from './learningToRank';
 import { trackSearch as trackPersonalizedSearch, trackInteraction } from './personalizedRanking';
 import { computeFacets, applyFacets, type Facet, type FacetFilter } from './facetedSearch';
 import { getPersonalizedSuggestions as getPersonalizedSuggestionsImpl } from './searchPersonalization';
 import { recordSearch, getTrendingSearches, getPopularSearches, getSeasonalTrends } from './trendingSearches';
 import { federateSearch, getDefaultSources, type SearchSource, type FederatedResult } from './federatedIndex';
+import { isFeatureEnabled } from '../featureFlags/featureFlags';
 
 const RECENT_SEARCHES_KEY = 'linguaread_recent_searches';
 const MAX_RECENT = 10;
@@ -41,12 +42,22 @@ export function initializeSearch(): void {
   ensureInitialized();
 }
 
+export interface AdvancedSearchOptions extends SearchOptions {
+  facets?: FacetFilter[];
+}
+
+export interface FacetedSearchResponse {
+  results: SearchResult[];
+  facets: Facet[];
+}
+
 export async function search(
   query: string,
-  options: SearchOptions = { query: '' }
+  options: AdvancedSearchOptions = { query: '' }
 ): Promise<SearchResult[]> {
   const startTime = Date.now();
   const { index, corpus } = ensureInitialized();
+  const advancedEnabled = isFeatureEnabled('search.advancedPipeline', true);
 
   const mergedOptions: SearchOptions = { ...options, query };
   let results = searchCorpus(corpus, mergedOptions);
@@ -61,6 +72,52 @@ export async function search(
     }));
   }
 
+  if (advancedEnabled) {
+    // 联邦检索：基础检索仍为空时，跨数据源兜底
+    if (results.length === 0) {
+      try {
+        const federated = federateSearch(query, undefined, mergedOptions.limit || 20);
+        results = federated.map((r: FederatedResult) => ({
+          entry: r.entry,
+          score: r.score,
+          highlights: r.highlights,
+          snippet: r.snippet,
+        }));
+      } catch {
+        // 联邦检索失败时保留空结果
+      }
+    }
+
+    // 学习排序：基于用户画像对结果重排
+    try {
+      const model = getPersonalizedModel('local');
+      if (model) {
+        const profile = getUserProfile();
+        results = results
+          .map(r => {
+            const features = extractFeatures(query, r.entry, profile);
+            const ltrScore = computeLTRScore(features, model);
+            return { ...r, score: r.score * 0.5 + ltrScore };
+          })
+          .sort((a, b) => b.score - a.score);
+      }
+    } catch {
+      // 排序失败时保留原始顺序
+    }
+
+    // 分面过滤：调用方显式传入选中分面时生效
+    const selectedFacets = options.facets;
+    if (selectedFacets && selectedFacets.length > 0) {
+      try {
+        const filtered = applyFacets(results.map(r => r.entry), selectedFacets);
+        const allowedIds = new Set(filtered.map(e => e.id));
+        results = results.filter(r => allowedIds.has(r.entry.id));
+      } catch {
+        // 分面过滤失败时保留未过滤结果
+      }
+    }
+  }
+
   const duration = Date.now() - startTime;
   trackSearchAnalytics(query, results.length);
   trackSearchDuration(query, duration);
@@ -71,9 +128,30 @@ export async function search(
   return results;
 }
 
+export async function searchWithFacets(
+  query: string,
+  options: AdvancedSearchOptions = { query: '' }
+): Promise<FacetedSearchResponse> {
+  const results = await search(query, options);
+  let facets: Facet[] = [];
+  try {
+    facets = computeFacets(results.map(r => r.entry));
+  } catch {
+    facets = [];
+  }
+  return { results, facets };
+}
+
 export function getSuggestions(query: string): string[] {
   const { corpus } = ensureInitialized();
-  return getSuggestionsImpl(query, 8, corpus);
+  const base = getSuggestionsImpl(query, 8, corpus);
+  if (!isFeatureEnabled('search.personalizedSuggestions', true)) return base;
+  try {
+    const personalized = getPersonalizedSuggestionsImpl(query);
+    return Array.from(new Set([...personalized, ...base])).slice(0, 8);
+  } catch {
+    return base;
+  }
 }
 
 export function getRecentSearches(): string[] {

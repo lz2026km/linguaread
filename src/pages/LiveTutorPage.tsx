@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Search, Star, Clock, Users, X, GraduationCap, MessageCircle } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import {
   getBookingsByStudent,
   createBooking,
@@ -304,9 +303,9 @@ const LiveTutorPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="直播导师" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
         {/* 顶部横幅 */}
-        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-5 mb-5 shadow-lg">
+        <div className="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-5 mb-5 shadow-lg">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-2xl">🎧</span>
             <h1 className="text-xl font-bold text-white">找一位专属外教</h1>
@@ -344,7 +343,7 @@ const LiveTutorPage: React.FC = () => {
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">共 {filteredTutors.length} 位导师</p>
 
         {/* 导师列表 */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           {filteredTutors.map(tutor => (
             <div
               key={tutor.id}
@@ -377,7 +376,7 @@ const LiveTutorPage: React.FC = () => {
                 </div>
                 <div className="text-right flex-shrink-0">
                   <p className="text-base font-bold text-orange-500">¥{tutor.price}</p>
-                  <p className="text-[10px] text-gray-400">/小时</p>
+                  <p className="text-[10px] text-gray-500 dark:text-gray-400">/小时</p>
                 </div>
               </div>
 
@@ -421,12 +420,12 @@ const LiveTutorPage: React.FC = () => {
         </div>
 
         {filteredTutors.length === 0 && (
-          <div className="text-center py-12 text-gray-400 dark:text-gray-500">
+          <div className="text-center py-12 text-gray-500 dark:text-gray-400">
             <p className="text-3xl mb-2">🔍</p>
             <p className="text-sm">没有找到符合条件的导师</p>
           </div>
         )}
-      </main>
+      </div>
 
       {/* 导师详情弹窗 */}
       {selectedTutor && (
@@ -525,7 +524,7 @@ const LiveTutorPage: React.FC = () => {
                           <Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" />
                         ))}
                       </span>
-                      <span className="ml-auto text-[10px] text-gray-400">{review.date}</span>
+                      <span className="ml-auto text-[10px] text-gray-500 dark:text-gray-400">{review.date}</span>
                     </div>
                     <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{review.content}</p>
                   </div>
@@ -536,7 +535,7 @@ const LiveTutorPage: React.FC = () => {
             <div className="flex items-center gap-3">
               <div className="flex-shrink-0">
                 <p className="text-lg font-bold text-orange-500">¥{selectedTutor.price}</p>
-                <p className="text-[10px] text-gray-400">/小时</p>
+                <p className="text-[10px] text-gray-500 dark:text-gray-400">/小时</p>
               </div>
               <button
                 onClick={() => handleBook(selectedTutor)}
@@ -559,7 +558,6 @@ const LiveTutorPage: React.FC = () => {
         </div>
       )}
 
-      <BottomNav />
     </div>
   );
 };

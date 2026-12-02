@@ -26,9 +26,9 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
 };
 
 const CATEGORY_COLORS: Record<string, { light: string; dark: string }> = {
-  article: { light: 'bg-blue-100 text-blue-700', dark: 'bg-blue-900/30 text-blue-400' },
+  article: { light: 'bg-indigo-100 text-indigo-700', dark: 'bg-indigo-900/30 text-indigo-400' },
   grammar: { light: 'bg-green-100 text-green-700', dark: 'bg-green-900/30 text-green-400' },
-  course: { light: 'bg-purple-100 text-purple-700', dark: 'bg-purple-900/30 text-purple-400' },
+  course: { light: 'bg-violet-100 text-violet-700', dark: 'bg-violet-900/30 text-violet-400' },
   quiz: { light: 'bg-orange-100 text-orange-700', dark: 'bg-orange-900/30 text-orange-400' },
   vocabulary: { light: 'bg-pink-100 text-pink-700', dark: 'bg-pink-900/30 text-pink-400' },
   default: { light: 'bg-gray-100 text-gray-700', dark: 'bg-gray-700 text-gray-400' },

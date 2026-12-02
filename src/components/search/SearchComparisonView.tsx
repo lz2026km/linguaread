@@ -34,7 +34,7 @@ function ScoreBar({ score, maxScore }: { score: number; maxScore: number }) {
         initial={{ width: 0 }}
         animate={{ width: `${percentage}%` }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
-        className="h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full"
+        className="h-full bg-gradient-to-r from-indigo-400 to-indigo-600 rounded-full"
       />
     </div>
   );
@@ -104,11 +104,11 @@ function ResultCard({
 
             {result.entry.level && result.entry.level !== 'all' && (
               <div className="flex items-center gap-2">
-                <BookOpen className="h-3 w-3 text-blue-500 flex-shrink-0" />
+                <BookOpen className="h-3 w-3 text-indigo-500 flex-shrink-0" />
                 <span className="text-[10px] text-gray-500 dark:text-gray-400 w-12">
                   {isZh ? '等级' : 'Level'}
                 </span>
-                <span className="text-[10px] px-1.5 py-0.5 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded">
+                <span className="text-[10px] px-1.5 py-0.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded">
                   {result.entry.level}
                 </span>
               </div>
@@ -169,7 +169,7 @@ const SearchComparisonView: React.FC<SearchComparisonViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div>
           <div className="flex items-center gap-2 mb-3 px-1">
-            <div className="w-3 h-3 rounded-full bg-blue-500" />
+            <div className="w-3 h-3 rounded-full bg-indigo-500" />
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
               {leftLabel || (isZh ? '搜索 1' : 'Search 1')}
             </span>
@@ -198,7 +198,7 @@ const SearchComparisonView: React.FC<SearchComparisonViewProps> = ({
 
         <div>
           <div className="flex items-center gap-2 mb-3 px-1">
-            <div className="w-3 h-3 rounded-full bg-purple-500" />
+            <div className="w-3 h-3 rounded-full bg-violet-500" />
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
               {rightLabel || (isZh ? '搜索 2' : 'Search 2')}
             </span>

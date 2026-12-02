@@ -73,7 +73,7 @@ describe('corpus', () => {
       expect(cached).toBe(corpus);
     });
 
-    it.skip('should return unique ids within each type', () => {
+    it('should return unique ids within each type', () => {
       const corpus = buildCorpus();
       const byType: Record<string, string[]> = {};
       corpus.forEach(e => {

@@ -52,13 +52,13 @@ const InstallPrompt: React.FC = () => {
           className="fixed bottom-0 inset-x-0 z-50 p-4"
         >
           <div className="mx-auto max-w-md flex items-center gap-3 p-4 rounded-xl bg-white border border-gray-200 shadow-lg dark:bg-gray-800 dark:border-gray-700">
-            <Download size={20} className="text-blue-600 shrink-0" />
+            <Download size={20} className="text-indigo-600 shrink-0" />
             <p className="flex-1 text-sm font-medium text-gray-900 dark:text-gray-100">
               Add LinguaRead to your home screen
             </p>
             <button
               onClick={install}
-              className="px-3 py-1.5 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+              className="px-3 py-1.5 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
             >
               Install
             </button>

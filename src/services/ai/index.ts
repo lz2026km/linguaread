@@ -1,3 +1,10 @@
+import { OpenAIProvider } from './providers/openaiProvider';
+import { AnthropicProvider } from './providers/anthropicProvider';
+import { AzureOpenAIProvider } from './providers/azureProvider';
+import { createMockProvider } from './mockProvider';
+import { filterResponse } from './safetyFilter';
+import { isFeatureEnabled } from '../featureFlags/featureFlags';
+
 export { OpenAIProvider, createOpenAIProvider } from './providers/openaiProvider';
 export type { OpenAIConfig, ChatMessage as OpenAIChatMessage, ChatCompletionResponse as OpenAIChatResponse, StreamChunk as OpenAIStreamChunk } from './providers/openaiProvider';
 
@@ -50,33 +57,117 @@ export {
 export type { SafetyCheckResult } from './safetyFilter';
 
 // AI Provider factory
-export interface AIProviderConfig { type: 'openai' | 'anthropic' | 'azure' | 'mock'; apiKey?: string; model?: string; baseUrl?: string; }
+export interface AIProviderConfig {
+  type: 'openai' | 'anthropic' | 'azure' | 'mock';
+  apiKey?: string;
+  model?: string;
+  baseUrl?: string;
+  endpoint?: string;
+}
 
 export interface AIProvider {
   sendMessage(messages: Array<{ role: string; content: string }>, options?: { temperature?: number; maxTokens?: number }): Promise<{ role: string; content: string; timestamp: string }>;
 }
 
-export function createAIProvider(config: AIProviderConfig): AIProvider {
-  // Mock provider for demo
-  const mockResponses: Record<string, string> = {
-    grammar: '**Grammar Explanation:**\nThe sentence uses the present perfect tense to describe an action that happened at an unspecified time in the past.\n\n**Structure:** Subject + has/have + past participle\n\n**Example:** She has visited Paris three times.\n\nThe present perfect connects past actions to the present moment.',
-    vocabulary: '**Vocabulary:**\nThe word means "to make something more efficient or effective."\n\n**Synonyms:** optimize, enhance, improve\n**Antonyms:** worsen, degrade\n\n**Example:** We need to streamline our workflow to meet the deadline.',
-    default: 'I\'m your AI learning assistant! I can help with grammar explanations, vocabulary definitions, writing feedback, and conversation practice. What would you like to learn about?',
-  };
+type TypedChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
 
+function toTypedChatMessages(messages: Array<{ role: string; content: string }>): TypedChatMessage[] {
+  return messages.map(m => ({
+    role: m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user',
+    content: m.content,
+  }));
+}
+
+function readEnv(key: string): string | undefined {
+  try {
+    const env = import.meta.env as unknown as Record<string, string | undefined>;
+    return env[key];
+  } catch {
+    return undefined;
+  }
+}
+
+function getEnvApiKey(type: AIProviderConfig['type']): string | undefined {
+  if (type === 'openai') return readEnv('VITE_OPENAI_API_KEY');
+  if (type === 'anthropic') return readEnv('VITE_ANTHROPIC_API_KEY');
+  if (type === 'azure') return readEnv('VITE_AZURE_OPENAI_API_KEY');
+  return undefined;
+}
+
+function buildRequester(
+  type: AIProviderConfig['type'],
+  apiKey: string,
+  config: AIProviderConfig
+): (messages: TypedChatMessage[]) => Promise<{ content: string }> {
+  if (type === 'openai') {
+    const provider = new OpenAIProvider({
+      apiKey,
+      model: config.model,
+      baseUrl: config.baseUrl,
+    });
+    return messages => provider.chat(messages);
+  }
+  if (type === 'anthropic') {
+    const provider = new AnthropicProvider({
+      apiKey,
+      model: config.model,
+      baseUrl: config.baseUrl,
+    });
+    return messages => provider.chat(messages);
+  }
+  const provider = new AzureOpenAIProvider({
+    apiKey,
+    endpoint: config.endpoint || config.baseUrl,
+    deploymentName: config.model,
+  });
+  return messages => provider.chat(messages);
+}
+
+function createMockAdapter(): AIProvider {
+  const mock = createMockProvider();
+  return {
+    async sendMessage(messages, options) {
+      const typed = toTypedChatMessages(messages)
+        .filter(m => m.role !== 'system')
+        .map(m => ({ role: m.role as 'user' | 'assistant', content: m.content, timestamp: new Date().toISOString() }));
+      try {
+        const res = await mock.sendMessage(typed, options);
+        return { role: res.role, content: filterResponse(res.content), timestamp: res.timestamp };
+      } catch {
+        return {
+          role: 'assistant',
+          content: 'AI 服务暂不可用，请稍后再试。',
+          timestamp: new Date().toISOString(),
+        };
+      }
+    },
+  };
+}
+
+export function createAIProvider(config: AIProviderConfig): AIProvider {
+  const requestedType = config.type ?? 'mock';
+  const flagEnabled = isFeatureEnabled('ai.realProviders', true);
+  const apiKey = config.apiKey || getEnvApiKey(requestedType);
+  const canUseReal = flagEnabled && requestedType !== 'mock' && !!apiKey;
+
+  if (!canUseReal) {
+    return createMockAdapter();
+  }
+
+  const requester = buildRequester(requestedType, apiKey, config);
   return {
     async sendMessage(messages) {
-      await new Promise(r => setTimeout(r, 800 + Math.random() * 1200));
-      const lastMsg = messages[messages.length - 1]?.content.toLowerCase() || '';
-      let response = mockResponses.default;
-      if (lastMsg.includes('grammar') || lastMsg.includes('语法')) response = mockResponses.grammar;
-      else if (lastMsg.includes('vocabulary') || lastMsg.includes('词汇') || lastMsg.includes('word')) response = mockResponses.vocabulary;
-      else if (lastMsg.includes('write') || lastMsg.includes('essay') || lastMsg.includes('写')) {
-        response = '**Writing Feedback:**\n\nYour writing shows good vocabulary usage. Here are suggestions:\n\n1. **Grammar:** Consider using more complex sentence structures\n2. **Vocabulary:** Try incorporating academic vocabulary\n3. **Coherence:** Add transition words between paragraphs\n4. **Structure:** Ensure each paragraph has a clear topic sentence\n\nOverall score: 75/100';
-      } else if (lastMsg.includes('translate') || lastMsg.includes('翻译')) {
-        response = '**Translation:**\nThe sentence translates to: "学习是一生的旅程，每一天都带来新的机会。"\n\nKey vocabulary: journey (旅程), opportunity (机会)';
+      const typed = toTypedChatMessages(messages);
+      try {
+        const res = await requester(typed);
+        return {
+          role: 'assistant',
+          content: filterResponse(res.content),
+          timestamp: new Date().toISOString(),
+        };
+      } catch {
+        return createMockAdapter().sendMessage(messages);
       }
-      return { role: 'assistant', content: response, timestamp: new Date().toISOString() };
     },
   };
 }

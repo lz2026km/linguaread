@@ -2,7 +2,6 @@
 import { motion } from 'framer-motion';
 import { Send, BookOpen, Lightbulb, RefreshCw, ShieldCheck, AlertTriangle, BarChart3 } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { useApp } from '../context/useApp';
 import { useToast } from '../components/ui/useToast';
 import { checkGrammar, getSuggestions } from '../services/writing/grammarChecker';
@@ -13,7 +12,7 @@ type GrammarReport = ReturnType<typeof checkGrammar>;
 const SEVERITY_STYLES: Record<'error' | 'warning' | 'info', string> = {
   error: 'bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-300',
   warning: 'bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300',
-  info: 'bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300',
+  info: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300',
 };
 
 const ISSUE_TYPE_LABELS: Record<string, string> = {
@@ -103,7 +102,7 @@ const WritingAssistantPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="写作助手" />
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
         {/* Writing Prompts */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
           <div className="flex items-center gap-2 mb-3">
@@ -261,19 +260,19 @@ const WritingAssistantPage: React.FC = () => {
             </div>
 
             {/* 改进建议 */}
-            <div className="p-4 rounded-xl border bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
-              <h3 className="font-semibold text-blue-800 dark:text-blue-200 mb-2 flex items-center gap-2">
+            <div className="p-4 rounded-xl border bg-indigo-50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800">
+              <h3 className="font-semibold text-indigo-800 dark:text-indigo-200 mb-2 flex items-center gap-2">
                 <Lightbulb className="w-5 h-5" /> 改进建议
               </h3>
-              <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1 list-disc pl-5">
+              <ul className="text-sm text-indigo-700 dark:text-indigo-300 space-y-1 list-disc pl-5">
                 {[...getSuggestions(text), ...rubricScore.suggestions].map((suggestion, index) => (
                   <li key={`${index}-${suggestion.slice(0, 16)}`}>{suggestion}</li>
                 ))}
               </ul>
               {rubricScore.feedback.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-blue-200 dark:border-blue-800">
-                  <p className="text-xs font-medium text-blue-800 dark:text-blue-200 mb-1">评语</p>
-                  <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1 list-disc pl-5">
+                <div className="mt-3 pt-3 border-t border-indigo-200 dark:border-indigo-800">
+                  <p className="text-xs font-medium text-indigo-800 dark:text-indigo-200 mb-1">评语</p>
+                  <ul className="text-sm text-indigo-700 dark:text-indigo-300 space-y-1 list-disc pl-5">
                     {rubricScore.feedback.map((item, index) => (
                       <li key={`${index}-${item.slice(0, 16)}`}>{item}</li>
                     ))}
@@ -283,8 +282,7 @@ const WritingAssistantPage: React.FC = () => {
             </div>
           </motion.div>
         )}
-      </main>
-      <BottomNav />
+      </div>
     </div>
   );
 };

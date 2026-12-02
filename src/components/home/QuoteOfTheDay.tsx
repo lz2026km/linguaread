@@ -23,9 +23,9 @@ const getDayOfYear = (): number => {
 
 const CATEGORY_COLORS: Record<string, string> = {
   motivation: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-  wisdom: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  wisdom: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400',
   life: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  success: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
+  success: 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400',
   love: 'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400',
   education: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400',
 };
@@ -118,8 +118,8 @@ const QuoteOfTheDay: React.FC<QuoteOfTheDayProps> = ({ quotes }) => {
         >
           <div className={`absolute inset-0 ${
             darkMode
-              ? 'bg-gradient-to-br from-pink-900/80 via-rose-900/80 to-purple-900/80'
-              : 'bg-gradient-to-br from-pink-500 via-rose-500 to-purple-500'
+              ? 'bg-gradient-to-br from-pink-900/80 via-rose-900/80 to-violet-900/80'
+              : 'bg-gradient-to-br from-pink-500 via-rose-500 to-violet-500'
           }`} />
           <div className="absolute inset-0 overflow-hidden">
             <div className="absolute -right-8 -top-8 w-32 h-32 bg-white/10 rounded-full blur-2xl" />

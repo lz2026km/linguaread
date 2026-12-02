@@ -28,7 +28,7 @@ export default function ScrollToTopFab() {
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={scrollToTop}
-          className="fixed bottom-24 right-4 z-40 w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-white shadow-lg shadow-purple-500/30 flex items-center justify-center hover:from-indigo-600 hover:to-purple-600 transition-colors lg:bottom-8"
+          className="fixed bottom-40 right-4 z-40 w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-lg shadow-violet-500/30 flex items-center justify-center hover:from-indigo-600 hover:to-violet-600 transition-colors lg:bottom-8"
           aria-label="Scroll to top"
         >
           <ArrowUp className="w-5 h-5" />

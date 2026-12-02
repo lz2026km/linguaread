@@ -320,7 +320,6 @@ export async function migrateDatabase(
     const db = await openDatabase();
     for (const migration of migrations) {
       if (migration.version > fromVersion && migration.version <= toVersion) {
-        console.log(`Running migration v${migration.version}`);
         await migration.up(db);
       }
     }

@@ -21,7 +21,7 @@ interface NotificationItemProps {
 
 const typeConfig = {
   achievement: { icon: Trophy, color: 'text-yellow-500', bg: 'bg-yellow-50 dark:bg-yellow-900/20' },
-  reminder: { icon: Bell, color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-900/20' },
+  reminder: { icon: Bell, color: 'text-indigo-500', bg: 'bg-indigo-50 dark:bg-indigo-900/20' },
   update: { icon: AlertTriangle, color: 'text-orange-500', bg: 'bg-orange-50 dark:bg-orange-900/20' },
   info: { icon: Info, color: 'text-gray-500', bg: 'bg-gray-50 dark:bg-gray-700/30' },
 };

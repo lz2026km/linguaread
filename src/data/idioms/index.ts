@@ -1,0 +1,76 @@
+import { academicIdioms300 } from './academic-300';
+import { businessIdioms } from './business-idioms';
+import { everydayIdioms500 } from './everyday-500';
+import { expandedIdioms as expandedIdioms1000 } from './expanded-1000';
+import { expandedIdioms as expandedIdioms2000 } from './expanded-2000';
+import { idiomStories } from './idiom-stories';
+import { modernSlang500 } from './modern-slang-500';
+import { regionalBritish300 } from './regional-british-300';
+import { sportsIdioms } from './sports-idioms';
+
+export interface AggregatedIdiom {
+  key: string;
+  idiom: string;
+  meaning: string;
+  meaningZh?: string;
+  example: string;
+  exampleZh?: string;
+  category: string;
+}
+
+const normalize = (
+  source: string,
+  entries: Array<{ [key: string]: any }>,
+  getCategory: (entry: any) => string,
+  phraseKey: 'phrase' | 'idiom' = 'phrase',
+): AggregatedIdiom[] =>
+  entries.map((entry, index) => ({
+    key: `${source}-${entry.id ?? index + 1}`,
+    idiom: entry[phraseKey],
+    meaning: entry.meaning,
+    meaningZh: entry.meaningZh,
+    example: entry.example,
+    exampleZh: entry.exampleZh,
+    category: getCategory(entry),
+  }));
+
+const rawAggregatedIdioms: AggregatedIdiom[] = [
+  ...normalize('acad', academicIdioms300, () => 'academic'),
+  ...normalize('biz', businessIdioms, (e) => e.category || 'business'),
+  ...normalize('every', everydayIdioms500, (e) => e.category || 'common'),
+  ...normalize('exp1', expandedIdioms1000, (e) => e.category || 'common'),
+  ...normalize('exp2', expandedIdioms2000, (e) => e.category || 'common'),
+  ...normalize('story', idiomStories, () => 'story', 'idiom'),
+  ...normalize('slang', modernSlang500, () => 'slang'),
+  ...normalize('brit', regionalBritish300, () => 'british'),
+  ...normalize('sports', sportsIdioms, (e) => e.category || 'sports'),
+];
+
+// 汇总 src/data/idioms/ 下此前未被引用的 9 个习语数据集，并按规范化短语去重
+// （大小写/空格不敏感；重复时保留释义+例句信息更完整的一条）
+export const aggregatedIdioms: AggregatedIdiom[] = (() => {
+  const infoLength = (i: AggregatedIdiom): number =>
+    (i.meaning || '').length + (i.meaningZh || '').length +
+    (i.example || '').length + (i.exampleZh || '').length;
+  const byPhrase = new Map<string, AggregatedIdiom>();
+  const result: AggregatedIdiom[] = [];
+  for (const item of rawAggregatedIdioms) {
+    const key = (item.idiom || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!key) {
+      result.push(item);
+      continue;
+    }
+    const existing = byPhrase.get(key);
+    if (!existing) {
+      byPhrase.set(key, item);
+      result.push(item);
+    } else if (infoLength(item) > infoLength(existing)) {
+      const idx = result.indexOf(existing);
+      if (idx !== -1) result[idx] = item;
+      byPhrase.set(key, item);
+    }
+  }
+  return result;
+})();
+
+export { academicIdioms300, businessIdioms, everydayIdioms500, expandedIdioms1000, expandedIdioms2000, idiomStories, modernSlang500, regionalBritish300, sportsIdioms };

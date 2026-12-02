@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import BackButton from '../components/ui/BackButton';
+import Header from '../components/Header';
 
 const sections = [
   { title: 'Terms of Service', content: 'Welcome to LinguaRead. By using our service, you agree to these terms. Please read them carefully.' },
@@ -19,16 +19,8 @@ export default function TermsPage() {
   const { t } = useTranslation();
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-3xl mx-auto px-4 py-4">
-          <BackButton fallback="/register" iconOnly className="mb-1 -ml-1" />
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-500 bg-clip-text text-transparent">
-            {t('terms.title', 'Terms of Service')}
-          </h1>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Last updated: January 1, 2024</p>
-        </div>
-      </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
+      <Header showBack title="服务条款" />
 
       <div className="max-w-3xl mx-auto px-4 py-6">
         <div className="space-y-8">
@@ -47,7 +39,7 @@ export default function TermsPage() {
 
         <div className="mt-12 p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 text-center">
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Questions? <a href="/contact" className="text-blue-600 dark:text-blue-400 hover:underline">Contact us</a>
+            Questions? <a href="/contact" className="text-indigo-600 dark:text-indigo-400 hover:underline">Contact us</a>
           </p>
         </div>
       </div>

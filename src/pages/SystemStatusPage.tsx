@@ -5,7 +5,6 @@ import {
   Cpu, Wifi, Monitor, HardDrive, Play, Square, Bug, Zap, Clock, FileCheck, Shield, Server
 } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import {
   validateArticle, validateCourseUnit, validateVocabulary,
   checkForEncodingIssues, validateAllDataFiles, isValidUTF8,
@@ -270,7 +269,7 @@ const SystemStatusPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="系统状态" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 max-w-5xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-5xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 性能指标总览 */}
         <section className="mb-6">
           <div className="flex items-center justify-between mb-3">
@@ -311,10 +310,10 @@ const SystemStatusPage: React.FC = () => {
                     </div>
                     <p className="text-2xl font-bold text-gray-800 dark:text-gray-100">
                       {m.value.toFixed(m.name === 'CLS' ? 3 : 0)}
-                      <span className="text-sm font-normal text-gray-400 ml-1">{meta.unit}</span>
+                      <span className="text-sm font-normal text-gray-500 ml-1">{meta.unit}</span>
                     </p>
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{meta.label}</p>
-                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{conditionLabel(m)}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{conditionLabel(m)}</p>
                   </motion.div>
                 );
               })}
@@ -424,7 +423,7 @@ const SystemStatusPage: React.FC = () => {
             <Cpu className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             <h2 className="font-bold text-gray-800 dark:text-gray-100">运行环境</h2>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
             {envItems.map(e => {
               const Icon = e.icon;
               return (
@@ -495,11 +494,11 @@ const SystemStatusPage: React.FC = () => {
             </div>
 
             {apiCacheStats && (
-              <p className="text-xs text-gray-400 dark:text-gray-500">
+              <p className="text-xs text-gray-500 dark:text-gray-400">
                 缓存中间件（LRU）：命中 {apiCacheStats.hits} 次 · 未命中 {apiCacheStats.misses} 次
               </p>
             )}
-            <p className="text-xs text-gray-400 dark:text-gray-500">
+            <p className="text-xs text-gray-500 dark:text-gray-400">
               重试中间件：最多 {RETRY_POLICY.maxRetries} 次指数退避（{RETRY_DELAYS.map(formatDelay).join(' → ')}），
               可重试状态码 {RETRY_POLICY.retryOn.join(' / ')}
             </p>
@@ -582,7 +581,7 @@ const SystemStatusPage: React.FC = () => {
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">总体结果</p>
                   </div>
                 </div>
-                <p className="text-xs text-gray-400 dark:text-gray-500">检查时间: {qualityResult.ranAt}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">检查时间: {qualityResult.ranAt}</p>
                 {qualityResult.errors.length > 0 && (
                   <div className="mt-2 space-y-1">
                     {qualityResult.errors.map((err, i) => (
@@ -635,9 +634,8 @@ const SystemStatusPage: React.FC = () => {
             </p>
           </div>
         </section>
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

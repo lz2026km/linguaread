@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ChevronRight, Eye, EyeOff, BookOpen, CheckCircle, XCircle } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { exams, ExamPaper, ExamQuestion } from '../data/exams';
 import { LEVELS } from '../types';
 
@@ -107,7 +106,7 @@ const ExamPapersPage: React.FC = () => {
   const filteredPapers = exams.filter(e => e.level === levelFilter);
 
   const levelInfo = LEVELS.find(l => l.id === levelFilter);
-  const levelColor = levelInfo?.color || 'bg-blue-500';
+  const levelColor = levelInfo?.color || 'bg-indigo-500';
 
   // 解析试卷中的阅读理解题目（以 passage 开头的题目）
   const parsePaperQuestions = (paper: ExamPaper) => {
@@ -154,7 +153,7 @@ const ExamPapersPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <Header showBack={!!selectedPaper} title={selectedPaper ? selectedPaper.titleZh : '考试试卷集'} onBack={handleBack} />
 
-      <main className={`pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 mx-auto ${selectedPaper ? 'max-w-3xl' : 'max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px]'} ${selectedPaper ? '' : 'pt-20'}`}>
+      <div className={`pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 mx-auto ${selectedPaper ? 'max-w-3xl' : 'max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px]'} ${selectedPaper ? '' : 'pt-20'}`}>
         {!selectedPaper ? (
           <>
             {/* 级别选择 */}
@@ -272,9 +271,8 @@ const ExamPapersPage: React.FC = () => {
             </div>
           </>
         )}
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

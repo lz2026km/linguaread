@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { Coins, Crown, Gift, CheckCircle } from 'lucide-react';
 import { getCoinService } from '../services/shop/coinService';
 import type { CoinTransaction } from '../services/shop/coinService';
@@ -159,8 +158,8 @@ const SHOP_ITEMS: ShopItem[] = [
 
 const RARITY_STYLES: Record<Rarity, string> = {
   普通: 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300',
-  稀有: 'bg-blue-100 text-blue-600 dark:bg-blue-900/50 dark:text-blue-300',
-  史诗: 'bg-purple-100 text-purple-600 dark:bg-purple-900/50 dark:text-purple-300',
+  稀有: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-300',
+  史诗: 'bg-violet-100 text-violet-600 dark:bg-violet-900/50 dark:text-violet-300',
   传说: 'bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-300',
 };
 
@@ -303,9 +302,9 @@ const ShopPage = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="积分商城" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
         {/* 金币余额卡片 */}
-        <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-5 text-white shadow-lg mb-6">
+        <div className="bg-gradient-to-r from-indigo-500 to-violet-600 rounded-2xl p-5 text-white shadow-lg mb-6">
           <div className="flex items-start justify-between">
             <div>
               <p className="text-indigo-100 text-sm mb-1">我的金币</p>
@@ -377,7 +376,7 @@ const ShopPage = () => {
                 className="flex flex-col bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700"
               >
                 <div className="flex items-start justify-between mb-3">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/40 dark:to-purple-900/40 flex items-center justify-center text-2xl">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-100 to-violet-100 dark:from-indigo-900/40 dark:to-violet-900/40 flex items-center justify-center text-2xl">
                     {item.icon}
                   </div>
                   <span
@@ -458,7 +457,7 @@ const ShopPage = () => {
             </ul>
           </section>
         )}
-      </main>
+      </div>
 
       {/* 兑换成功提示 */}
       {toast && (
@@ -468,7 +467,6 @@ const ShopPage = () => {
         </div>
       )}
 
-      <BottomNav />
     </div>
   );
 };

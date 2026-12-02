@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { ArrowLeft, Trophy, Lock, CheckCircle2, BookOpen, PenTool, Flame, Compass, Star } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { ACHIEVEMENTS, Achievement } from '../data/achievements';
 import {
   getUnlockedAchievements,
   isAchievementUnlocked,
+  unlockAchievement,
   getTotalCheckInCount,
   getReadArticlesCount,
   getReadingTime,
@@ -16,25 +16,15 @@ import {
   getQuizHistoryCount,
   getFavoriteCount,
 } from '../utils/storage';
+import { addNotification } from '../services/notifications';
+import { useApp } from '../context/useApp';
 
 type Category = 'all' | 'reading' | 'quiz' | 'streak' | 'explore' | 'special';
 
 const AchievementPage: React.FC = () => {
-  const [nightMode, setNightMode] = useState(false);
+  const { darkMode } = useApp();
   const [category, setCategory] = useState<Category>('all');
   const [unlockedSet, setUnlockedSet] = useState<Set<string>>(new Set());
-
-  // 夜间模式
-  useEffect(() => {
-    const saved = localStorage.getItem('linguaread_night_mode');
-    if (saved) setNightMode(JSON.parse(saved));
-    const handler = () => {
-      const saved2 = localStorage.getItem('linguaread_night_mode');
-      if (saved2) setNightMode(JSON.parse(saved2));
-    };
-    window.addEventListener('nightModeChange', handler);
-    return () => window.removeEventListener('nightModeChange', handler);
-  }, []);
 
   // 加载已解锁成就
   useEffect(() => {
@@ -106,6 +96,34 @@ const AchievementPage: React.FC = () => {
     return false;
   };
 
+  const checkUnlockRef = useRef(checkUnlock);
+  checkUnlockRef.current = checkUnlock;
+
+  // 检测并持久化新解锁的成就
+  useEffect(() => {
+    try {
+      const newlyUnlocked = ACHIEVEMENTS.filter(a => checkUnlockRef.current(a));
+      let changed = false;
+      for (const achievement of newlyUnlocked) {
+        if (isAchievementUnlocked(achievement.id)) continue;
+        const result = unlockAchievement(achievement.id);
+        if (result) {
+          changed = true;
+          addNotification({
+            type: 'achievement',
+            title: '解锁新成就',
+            message: `恭喜解锁「${achievement.titleZh}」`,
+          });
+        }
+      }
+      if (changed) {
+        setUnlockedSet(new Set(newlyUnlocked.map(a => a.id)));
+      }
+    } catch {
+      // 成就持久化失败时不影响页面渲染
+    }
+  }, [progressData]);
+
   // 获取成就进度百分比
   const getProgress = (achievement: Achievement): { current: number; target: number; percent: number } => {
     const id = achievement.id;
@@ -172,31 +190,31 @@ const AchievementPage: React.FC = () => {
   const totalUnlocked = ACHIEVEMENTS.filter(a => checkUnlock(a)).length;
 
   return (
-    <div className={`min-h-screen ${nightMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+    <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header showBack title="成就徽章" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 总体进度 */}
-        <section className={`rounded-2xl p-5 shadow-sm border mb-5 ${nightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+        <section className={`rounded-2xl p-5 shadow-sm border mb-5 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Trophy className="w-5 h-5 text-amber-500" />
-              <h2 className={`font-semibold ${nightMode ? 'text-white' : 'text-gray-800'}`}>成就进度</h2>
+              <h2 className={`font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>成就进度</h2>
             </div>
-            <span className={`text-sm font-medium ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            <span className={`text-sm font-medium ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
               {totalUnlocked} / {ACHIEVEMENTS.length}
             </span>
           </div>
 
           {/* 进度条 */}
-          <div className={`h-3 rounded-full ${nightMode ? 'bg-gray-700' : 'bg-gray-200'}`}>
+          <div className={`h-3 rounded-full ${darkMode ? 'bg-gray-700' : 'bg-gray-200'}`}>
             <div
               className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500"
               style={{ width: `${(totalUnlocked / ACHIEVEMENTS.length) * 100}%` }}
             />
           </div>
 
-          <p className={`text-sm mt-2 ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>
+          <p className={`text-sm mt-2 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
             已解锁 {totalUnlocked} 个成就，继续加油！🎉
           </p>
         </section>
@@ -210,7 +228,7 @@ const AchievementPage: React.FC = () => {
               className={`flex items-center gap-1.5 px-3 py-2 rounded-full whitespace-nowrap transition-colors ${
                 category === cat.id
                   ? 'bg-indigo-500 text-white'
-                  : nightMode
+                  : darkMode
                   ? 'bg-gray-800 text-gray-400 hover:bg-gray-700'
                   : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
               }`}
@@ -235,10 +253,10 @@ const AchievementPage: React.FC = () => {
                 key={achievement.id}
                 className={`rounded-2xl p-4 border transition-all ${
                   unlocked
-                    ? nightMode
+                    ? darkMode
                       ? 'bg-gray-800 border-amber-500/30'
                       : 'bg-white border-amber-200'
-                    : nightMode
+                    : darkMode
                     ? 'bg-gray-800/50 border-gray-700 opacity-70'
                     : 'bg-white border-gray-100'
                 }`}
@@ -248,7 +266,7 @@ const AchievementPage: React.FC = () => {
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl ${
                     unlocked
                       ? 'bg-gradient-to-br from-amber-400 to-orange-500 shadow-lg'
-                      : nightMode
+                      : darkMode
                       ? 'bg-gray-700'
                       : 'bg-gray-100'
                   }`}>
@@ -257,16 +275,16 @@ const AchievementPage: React.FC = () => {
 
                   {/* 内容 */}
                   <div className="flex-1 min-w-0">
-                    <h3 className={`font-semibold text-sm mb-1 ${nightMode ? 'text-white' : 'text-gray-800'}`}>
+                    <h3 className={`font-semibold text-sm mb-1 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                       {achievement.titleZh}
                     </h3>
-                    <p className={`text-xs mb-2 ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <p className={`text-xs mb-2 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
                       {achievement.descriptionZh}
                     </p>
 
                     {/* 进度条 */}
                     {achievement.id !== 'perfect_score' && !achievement.id.includes('time') ? (
-                      <div className={`h-1.5 rounded-full ${nightMode ? 'bg-gray-700' : 'bg-gray-200'}`}>
+                      <div className={`h-1.5 rounded-full ${darkMode ? 'bg-gray-700' : 'bg-gray-200'}`}>
                         <div
                           className={`h-full rounded-full transition-all duration-300 ${
                             unlocked
@@ -278,7 +296,7 @@ const AchievementPage: React.FC = () => {
                       </div>
                     ) : achievement.id.includes('time') ? (
                       <div className="flex items-center gap-1">
-                        <div className={`h-1.5 rounded-full flex-1 ${nightMode ? 'bg-gray-700' : 'bg-gray-200'}`}>
+                        <div className={`h-1.5 rounded-full flex-1 ${darkMode ? 'bg-gray-700' : 'bg-gray-200'}`}>
                           <div
                             className={`h-full rounded-full transition-all duration-300 ${
                               unlocked
@@ -288,14 +306,14 @@ const AchievementPage: React.FC = () => {
                             style={{ width: `${progress.percent}%` }}
                           />
                         </div>
-                        <span className={`text-xs ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                        <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
                           {progress.current >= 3600 ? `${Math.floor(progress.current / 3600)}h` : `${Math.floor(progress.current / 60)}m`} / {progress.target >= 3600 ? `${progress.target / 3600}h` : `${progress.target / 60}m`}
                         </span>
                       </div>
                     ) : (
                       <div className="flex items-center gap-1">
                         <CheckCircle2 className={`w-3.5 h-3.5 ${unlocked ? 'text-green-500' : 'text-gray-400'}`} />
-                        <span className={`text-xs ${nightMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                        <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
                           {unlocked ? '已完成' : '未完成'}
                         </span>
                       </div>
@@ -314,9 +332,8 @@ const AchievementPage: React.FC = () => {
             );
           })}
         </section>
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

@@ -272,7 +272,7 @@ function DataTable<T extends Record<string, unknown>>({
                   setSearchQuery(e.target.value);
                   setCurrentPage(0);
                 }}
-                className="w-full pl-10 pr-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-10 pr-4 py-2 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           )}
@@ -342,7 +342,7 @@ function DataTable<T extends Record<string, unknown>>({
                           <span
                             className={`flex items-center justify-center w-4 h-4 rounded border ${
                               visible
-                                ? 'bg-blue-600 border-blue-600 text-white'
+                                ? 'bg-indigo-600 border-indigo-600 text-white'
                                 : 'border-gray-300 dark:border-gray-600'
                             }`}
                           >
@@ -382,7 +382,7 @@ function DataTable<T extends Record<string, unknown>>({
                     }}
                     onChange={toggleAllOnPage}
                     aria-label="全选当前页"
-                    className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 accent-blue-600 cursor-pointer"
+                    className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 accent-indigo-600 cursor-pointer"
                   />
                 </th>
               )}
@@ -395,7 +395,7 @@ function DataTable<T extends Record<string, unknown>>({
                     aria-sort={sorted ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
                     className={`${stickyClasses} ${headerCellClass} ${cellPadding} ${
                       col.sortable
-                        ? 'cursor-pointer select-none hover:text-blue-600 dark:hover:text-blue-400'
+                        ? 'cursor-pointer select-none hover:text-indigo-600 dark:hover:text-indigo-400'
                         : ''
                     }`}
                     style={{ width: col.width }}
@@ -405,9 +405,9 @@ function DataTable<T extends Record<string, unknown>>({
                       {col.sortable &&
                         (sorted ? (
                           sortDir === 'asc' ? (
-                            <ChevronUp className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                            <ChevronUp className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                           ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                            <ChevronDown className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                           )
                         ) : (
                           <ArrowUpDown className="w-3.5 h-3.5 opacity-40" />
@@ -444,7 +444,7 @@ function DataTable<T extends Record<string, unknown>>({
                     onClick={() => onRowClick?.(item)}
                     className={`${onRowClick ? 'cursor-pointer' : ''} ${
                       selected
-                        ? 'bg-blue-50 dark:bg-blue-900/20'
+                        ? 'bg-indigo-50 dark:bg-indigo-900/20'
                         : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'
                     }`}
                   >
@@ -458,7 +458,7 @@ function DataTable<T extends Record<string, unknown>>({
                           checked={selected}
                           onChange={() => toggleRow(item)}
                           aria-label="选择行"
-                          className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 accent-blue-600 cursor-pointer"
+                          className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 accent-indigo-600 cursor-pointer"
                         />
                       </td>
                     )}
@@ -534,7 +534,7 @@ function DataTable<T extends Record<string, unknown>>({
                     aria-current={item === safePage ? 'page' : undefined}
                     className={`min-w-[32px] h-8 px-2 text-sm rounded-lg border transition-colors ${
                       item === safePage
-                        ? 'bg-blue-600 border-blue-600 text-white'
+                        ? 'bg-indigo-600 border-indigo-600 text-white'
                         : 'border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                     }`}
                   >

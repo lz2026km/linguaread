@@ -102,6 +102,7 @@ export default function TranslationPanel({
                   : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
               }`}
               title="并排显示"
+              aria-label="并排显示"
             >
               <AlignLeft className="w-3.5 h-3.5" />
             </button>
@@ -113,6 +114,7 @@ export default function TranslationPanel({
                   : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
               }`}
               title="上下显示"
+              aria-label="上下显示"
             >
               <AlignJustify className="w-3.5 h-3.5" />
             </button>
@@ -124,6 +126,7 @@ export default function TranslationPanel({
               <button
                 onClick={() => handleFontSize(-2)}
                 className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded transition-colors"
+                aria-label="减小翻译字号"
               >
                 <Minus className="w-3 h-3" />
               </button>
@@ -131,6 +134,7 @@ export default function TranslationPanel({
               <button
                 onClick={() => handleFontSize(2)}
                 className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded transition-colors"
+                aria-label="增大翻译字号"
               >
                 <Plus className="w-3 h-3" />
               </button>
@@ -141,6 +145,7 @@ export default function TranslationPanel({
             <button
               onClick={onClose}
               className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded transition-colors"
+              aria-label="关闭翻译面板"
             >
               <X className="w-4 h-4" />
             </button>

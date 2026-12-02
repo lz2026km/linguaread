@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Play, Clock, Users, CalendarDays } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 
 interface LiveNow {
   id: string;
@@ -112,7 +111,7 @@ const LiveLessonPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="直播课" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
         {/* 日期选择 */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-5 scrollbar-hide">
           {days.map(day => (
@@ -279,9 +278,8 @@ const LiveLessonPage: React.FC = () => {
             <p className="text-sm">当天暂无符合筛选条件的课程</p>
           </div>
         )}
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

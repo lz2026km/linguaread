@@ -1,5 +1,28 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { Search, X } from 'lucide-react';
+import {
+  Search,
+  SearchX,
+  X,
+  Target,
+  Link2,
+  Languages,
+  Globe,
+  SlidersHorizontal,
+  Brain,
+  Magnet,
+  Compass,
+  Lightbulb,
+  Bot,
+  Star,
+  Settings,
+  Zap,
+  Puzzle,
+  History,
+  FileText,
+  BookOpen,
+  ClipboardList,
+  CheckCircle2,
+} from 'lucide-react';
 import Header from '../components/Header';
 import { articles, getArticlesByLevel } from '../data/articles';
 import { grammarData } from '../data/grammar';
@@ -332,7 +355,7 @@ function buildSearchResults(lowerQuery: string): SearchResult[] {
       id: q.id,
       title: q.word,
       titleZh: q.correctAnswer,
-      content: `音标: ${q.phonetic}`,
+      content: q.phonetic ? `音标: ${q.phonetic}` : q.correctAnswer,
       matchField: q.word.toLowerCase().includes(lowerQuery) ? 'title' : 'content'
     }));
 
@@ -1298,7 +1321,7 @@ const SearchPage: React.FC = () => {
           <h3 className={`text-lg font-bold ${cardTextClass}`}>{selectedResult.titleZh || selectedResult.title}</h3>
           <p className={`text-sm ${cardSubTextClass}`}>{selectedResult.title}</p>
           <p className={`text-xs mt-1 ${cardSubTextClass}`}>
-            🎯 上下文匹配度 {(contextMatch.contextScore * 100).toFixed(0)}% · {translateContextReason(contextMatch.reason)}
+            <Target className="w-3 h-3 inline -mt-0.5 mr-1" />上下文匹配度 {(contextMatch.contextScore * 100).toFixed(0)}% · {translateContextReason(contextMatch.reason)}
           </p>
         </div>
         <div className={`p-4 max-h-64 overflow-y-auto ${contentBg}`}>
@@ -1310,7 +1333,7 @@ const SearchPage: React.FC = () => {
         </div>
         {knowledgeTopics.length > 0 && (
           <div className={`p-4 border-t ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
-            <h4 className={`text-xs font-semibold mb-2 ${sectionTitleClass}`}>🔗 相关知识主题</h4>
+            <h4 className={`text-xs font-semibold mb-2 ${sectionTitleClass}`}><Link2 className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />相关知识主题</h4>
             <div className="flex flex-wrap gap-2">
               {knowledgeTopics.map(topic => (
                 <button
@@ -1337,7 +1360,7 @@ const SearchPage: React.FC = () => {
         {/* 意图识别 */}
         {intent && (
           <div className={`rounded-xl border p-4 ${panelClass}`}>
-            <h3 className={`text-sm font-semibold mb-2 ${sectionTitleClass}`}>🎯 意图识别</h3>
+            <h3 className={`text-sm font-semibold mb-2 flex items-center ${sectionTitleClass}`}><Target className="w-4 h-4 mr-1.5" />意图识别</h3>
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className={`px-2 py-0.5 rounded text-xs font-medium ${badgeClass}`}>
                 {INTENT_TYPE_LABELS[intent.type]}
@@ -1398,7 +1421,7 @@ const SearchPage: React.FC = () => {
 
         {/* 同义词扩展 */}
         <div className={`rounded-xl border p-4 ${panelClass}`}>
-          <h3 className={`text-sm font-semibold mb-2 ${sectionTitleClass}`}>🔤 同义词扩展</h3>
+          <h3 className={`text-sm font-semibold mb-2 flex items-center ${sectionTitleClass}`}><Languages className="w-4 h-4 mr-1.5" />同义词扩展</h3>
           {synonymChips.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {synonymChips.map(term => (
@@ -1418,7 +1441,7 @@ const SearchPage: React.FC = () => {
 
         {/* 跨语言检索 */}
         <div className={`rounded-xl border p-4 ${panelClass}`}>
-          <h3 className={`text-sm font-semibold mb-2 ${sectionTitleClass}`}>🌐 跨语言检索</h3>
+          <h3 className={`text-sm font-semibold mb-2 flex items-center ${sectionTitleClass}`}><Globe className="w-4 h-4 mr-1.5" />跨语言检索</h3>
           <p className={`text-xs ${subTextClass}`}>
             当前查询语言：{getLanguageLabel(detectLanguage(query))}
             {getSuggestedLanguages(query).length > 0 && (
@@ -1429,7 +1452,7 @@ const SearchPage: React.FC = () => {
 
         {/* 多模态搜索 */}
         <div className={`rounded-xl border p-4 ${panelClass}`}>
-          <h3 className={`text-sm font-semibold mb-2 ${sectionTitleClass}`}>🎛️ 多模态搜索</h3>
+          <h3 className={`text-sm font-semibold mb-2 flex items-center ${sectionTitleClass}`}><SlidersHorizontal className="w-4 h-4 mr-1.5" />多模态搜索</h3>
           <div className="flex flex-wrap gap-1.5">
             {getSupportedModalities().map(mode => {
               const active = mode === 'text';
@@ -1460,7 +1483,7 @@ const SearchPage: React.FC = () => {
         {/* 语义分析 */}
         {semanticMode && semantic && (
           <div className={`rounded-xl border p-4 ${panelClass}`}>
-            <h3 className={`text-sm font-semibold mb-2 ${sectionTitleClass}`}>🧠 语义分析</h3>
+            <h3 className={`text-sm font-semibold mb-2 flex items-center ${sectionTitleClass}`}><Brain className="w-4 h-4 mr-1.5" />语义分析</h3>
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className={`px-2 py-0.5 rounded text-xs font-medium ${badgeClass}`}>
                 {getIntentLabel(semantic.frame.intent).zh}
@@ -1538,7 +1561,7 @@ const SearchPage: React.FC = () => {
         {/* 向量语义（semanticSearch.ts） */}
         <div className={`rounded-xl border p-4 ${panelClass}`}>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <h3 className={`text-sm font-semibold ${sectionTitleClass}`}>🧲 向量语义</h3>
+            <h3 className={`text-sm font-semibold flex items-center ${sectionTitleClass}`}><Magnet className="w-4 h-4 mr-1.5" />向量语义</h3>
             <button
               onClick={() => setVectorMode(v => !v)}
               className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
@@ -1576,8 +1599,8 @@ const SearchPage: React.FC = () => {
           )}
           {vectorMode && vectorResults.length > 0 && (
             <div className="mt-3">
-              <p className={`text-xs font-semibold mb-2 ${sectionTitleClass}`}>
-                🧲 语义相似结果（{vectorResults.length}）
+              <p className={`text-xs font-semibold mb-2 flex items-center ${sectionTitleClass}`}>
+                <Magnet className="w-3.5 h-3.5 mr-1" />语义相似结果（{vectorResults.length}）
               </p>
               <div className="space-y-2">
                 {vectorResults.map(result => (
@@ -1604,7 +1627,7 @@ const SearchPage: React.FC = () => {
         {/* 学习路径推荐 */}
         {pathResult && pathResult.recommendations.length > 0 && (
           <div className={`rounded-xl border p-4 ${panelClass}`}>
-            <h3 className={`text-sm font-semibold mb-1 ${sectionTitleClass}`}>🧭 学习路径推荐</h3>
+            <h3 className={`text-sm font-semibold mb-1 flex items-center ${sectionTitleClass}`}><Compass className="w-4 h-4 mr-1.5" />学习路径推荐</h3>
             <p className={`text-xs mb-3 ${subTextClass}`}>
               共 {pathResult.recommendations.length} 项 · 预计 {pathResult.estimatedDuration} 分钟
               {pathResult.matchedSkills.length > 0 && <> · 涉及技能：{pathResult.matchedSkills.join('、')}</>}
@@ -1622,7 +1645,7 @@ const SearchPage: React.FC = () => {
                     难度 {difficultyLabel(node.difficulty)} · {node.duration} 分钟
                   </p>
                   {node.matchReasons.length > 0 && (
-                    <p className={`text-xs mt-1 ${subTextClass}`}>💡 {node.matchReasons[0]}</p>
+                    <p className={`text-xs mt-1 flex items-center ${subTextClass}`}><Lightbulb className="w-3 h-3 mr-1 shrink-0" />{node.matchReasons[0]}</p>
                   )}
                 </div>
               ))}
@@ -1633,7 +1656,7 @@ const SearchPage: React.FC = () => {
         {/* AI 编排（searchOrchestrator.ts） */}
         <div className={`rounded-xl border p-4 ${panelClass}`}>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <h3 className={`text-sm font-semibold ${sectionTitleClass}`}>🤖 AI 编排</h3>
+            <h3 className={`text-sm font-semibold flex items-center ${sectionTitleClass}`}><Bot className="w-4 h-4 mr-1.5" />AI 编排</h3>
             <button
               onClick={() => {
                 void handleOrchestrate();
@@ -1685,8 +1708,8 @@ const SearchPage: React.FC = () => {
                         评分 {(result.score * 100).toFixed(0)}%
                       </span>
                     </div>
-                    <p className={`text-xs mt-1 ${subTextClass}`}>
-                      💡 {translateOrchestratorExplanation(result.explanation)}
+                    <p className={`text-xs mt-1 flex items-center ${subTextClass}`}>
+                      <Lightbulb className="w-3 h-3 mr-1 shrink-0" />{translateOrchestratorExplanation(result.explanation)}
                     </p>
                   </div>
                 ))
@@ -1698,7 +1721,7 @@ const SearchPage: React.FC = () => {
         {/* 个性化兴趣 */}
         {topInterests.length > 0 && (
           <div className={`rounded-xl border p-4 ${panelClass}`}>
-            <h3 className={`text-sm font-semibold mb-2 ${sectionTitleClass}`}>⭐ 您的兴趣</h3>
+            <h3 className={`text-sm font-semibold mb-2 flex items-center ${sectionTitleClass}`}><Star className="w-4 h-4 mr-1.5" />您的兴趣</h3>
             <div className="flex flex-wrap gap-1.5">
               {topInterests.map(interest => (
                 <button
@@ -1720,7 +1743,7 @@ const SearchPage: React.FC = () => {
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header showBack={false} title="搜索" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
         {/* 搜索输入框*/}
         <div className={`mb-3 flex items-center rounded-xl shadow-sm ${
           darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
@@ -1763,21 +1786,23 @@ const SearchPage: React.FC = () => {
                   : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-100'
             }`}
           >
-            ⚙️ 高级搜索
+            <Settings className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
+            高级搜索
           </button>
           <button
             onClick={() => setSemanticMode(v => !v)}
             className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
               semanticMode
                 ? darkMode
-                  ? 'bg-purple-900 border-purple-700 text-purple-300'
-                  : 'bg-purple-100 border-purple-200 text-purple-700'
+                  ? 'bg-violet-900 border-violet-700 text-violet-300'
+                  : 'bg-violet-100 border-violet-200 text-violet-700'
                 : darkMode
                   ? 'bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700'
                   : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-100'
             }`}
           >
-            🧠 语义搜索
+            <Brain className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
+            语义搜索
           </button>
           <div className="inline-flex items-center gap-2">
             <span className={`text-xs ${subTextClass}`}>搜索引擎</span>
@@ -1797,7 +1822,8 @@ const SearchPage: React.FC = () => {
                       : 'bg-white text-gray-600 hover:bg-gray-100'
                 }`}
               >
-                ⚡ 快速搜索
+                <Zap className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
+                快速搜索
               </button>
               <button
                 onClick={() => setEngineMode(true)}
@@ -1812,13 +1838,14 @@ const SearchPage: React.FC = () => {
                       : 'bg-white text-gray-600 hover:bg-gray-100 border-gray-200'
                 }`}
               >
-                🔎 全文引擎
+                <Search className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
+                全文引擎
               </button>
             </div>
           </div>
           {query.trim() && (
             <span className={`px-2 py-1 rounded-full text-xs ${badgeClass}`}>
-              🌐 {getLanguageLabel(detectLanguage(query))}
+              <Globe className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />{getLanguageLabel(detectLanguage(query))}
             </span>
           )}
         </div>
@@ -1826,7 +1853,7 @@ const SearchPage: React.FC = () => {
         {/* 全文引擎状态与统计 */}
         {engineMode && query.trim() && (
           <div className={`mb-4 rounded-xl border px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ${panelClass}`}>
-            <span className={`font-semibold ${textClass}`}>🔎 全文引擎</span>
+            <span className={`font-semibold flex items-center ${textClass}`}><Search className="w-3.5 h-3.5 mr-1" />全文引擎</span>
             <span className={subTextClass}>
               命中 {engineResults.length} 条
               {phraseMode && engineResults.length !== visibleEngineResults.length && (
@@ -1874,7 +1901,7 @@ const SearchPage: React.FC = () => {
         {/* AI 建议：搜索框下方 chips */}
         {aiSuggestionChips.length > 0 && (
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <span className={`text-xs font-semibold ${subTextClass}`}>🤖 AI 建议</span>
+            <span className={`text-xs font-semibold flex items-center ${subTextClass}`}><Bot className="w-3.5 h-3.5 mr-1" />AI 建议</span>
             {aiSuggestionChips.map(chip => (
               <button
                 key={chip.id}
@@ -1890,7 +1917,7 @@ const SearchPage: React.FC = () => {
         {/* 上下文搜索：无输入或其他建议缺失时的兜底建议 */}
         {contextFallbackChips.length > 0 && (!query.trim() || aiSuggestionChips.length === 0) && (
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <span className={`text-xs font-semibold ${subTextClass}`}>🧭 学习上下文推荐</span>
+            <span className={`text-xs font-semibold flex items-center ${subTextClass}`}><Compass className="w-3.5 h-3.5 mr-1" />学习上下文推荐</span>
             {contextFallbackChips.map(chip => (
               <button
                 key={chip.id}
@@ -1909,7 +1936,7 @@ const SearchPage: React.FC = () => {
         {query.trim() && (
           <div className={`mb-4 rounded-xl border p-3 ${panelClass}`}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`text-xs font-semibold ${sectionTitleClass}`}>🧩 高级语法</span>
+              <span className={`text-xs font-semibold flex items-center ${sectionTitleClass}`}><Puzzle className="w-3.5 h-3.5 mr-1" />高级语法</span>
               {(Object.keys(PHRASE_MODE_LABELS) as PhraseMode[]).map(mode => {
                 const active = phraseMode === mode;
                 return (
@@ -1974,7 +2001,7 @@ const SearchPage: React.FC = () => {
         {/* 空状态*/}
         {!query.trim() && (
           <div className="flex flex-col items-center justify-center py-16">
-            <div className="text-5xl mb-4">🔍</div>
+            <Search className="w-12 h-12 mb-4 text-gray-300 dark:text-gray-600" />
             <h3 className={`text-lg font-semibold ${darkMode ? 'text-gray-300' : 'text-gray-700'} mb-2`}>
               输入关键词开始搜索
             </h3>
@@ -1988,7 +2015,7 @@ const SearchPage: React.FC = () => {
         {!query.trim() && history.length > 0 && (
           <section className={`rounded-xl border p-4 mb-4 ${panelClass}`}>
             <div className="flex items-center justify-between mb-3">
-              <h2 className={`text-sm font-semibold ${sectionTitleClass}`}>🕘 最近搜索</h2>
+              <h2 className={`text-sm font-semibold flex items-center ${sectionTitleClass}`}><History className="w-4 h-4 mr-1.5" />最近搜索</h2>
               <button
                 onClick={handleClearHistory}
                 className={`text-xs px-2 py-1 rounded transition-colors ${
@@ -2026,7 +2053,7 @@ const SearchPage: React.FC = () => {
         {/* 有搜索词但无结果 */}
         {query.trim() && totalResults === 0 && visibleSemanticExtraResults.length === 0 && !usingEngineResults && !engineLoading && (
           <div className="flex flex-col items-center justify-center py-16">
-            <div className="text-5xl mb-4">😕</div>
+            <SearchX className="w-12 h-12 mb-4 text-gray-300 dark:text-gray-600" />
             <h3 className={`text-lg font-semibold ${darkMode ? 'text-gray-300' : 'text-gray-700'} mb-2`}>
               未找到相关结果
             </h3>
@@ -2049,7 +2076,7 @@ const SearchPage: React.FC = () => {
             {clusterMode && clusterGroups && (
               <section className={`rounded-xl border p-4 ${panelClass}`}>
                 <h2 className={`text-sm font-semibold mb-1 flex items-center ${sectionTitleClass}`}>
-                  🧩 结果聚类
+                  <Puzzle className="w-4 h-4 mr-1.5" />结果聚类
                   <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-cyan-900 text-cyan-300' : 'bg-cyan-100 text-cyan-700'}`}>
                     {clusterGroups.reduce((sum, cluster) => sum + cluster.count, 0)}
                   </span>
@@ -2069,7 +2096,7 @@ const SearchPage: React.FC = () => {
                           {cluster.count}
                         </span>
                       </h3>
-                      <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                         {cluster.items.map((item, index) => {
                           const source = clusterSourceByKey.get(`${item.entry.type}-${item.entry.id}`);
                           const result: SearchResult = source ?? {
@@ -2095,13 +2122,13 @@ const SearchPage: React.FC = () => {
             {usingEngineResults && (
               <section>
                 <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                  🔎 全文引擎结果
+                  <Search className="w-4 h-4 mr-1.5" />全文引擎结果
                   <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-teal-900 text-teal-300' : 'bg-teal-100 text-teal-700'}`}>
                     {visibleEngineResults.length}
                   </span>
                   <span className={`ml-2 text-xs font-normal ${subTextClass}`}>融合排序</span>
                 </h2>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {visibleEngineResults.map((result, index) => renderResultCard(result, index))}
                 </div>
               </section>
@@ -2111,12 +2138,12 @@ const SearchPage: React.FC = () => {
             {!usingEngineResults && searchResults.articles.length > 0 && (
               <section>
                 <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                  📄 文章
+                  <FileText className="w-4 h-4 mr-1.5" />文章
                   <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-600'}`}>
                     {searchResults.articles.length}
                   </span>
                 </h2>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {searchResults.articles.map((result, index) => renderResultCard(result, index))}
                 </div>
               </section>
@@ -2126,12 +2153,12 @@ const SearchPage: React.FC = () => {
             {!usingEngineResults && searchResults.grammar.length > 0 && (
               <section>
                 <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                  📖 语法
+                  <BookOpen className="w-4 h-4 mr-1.5" />语法
                   <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-600'}`}>
                     {searchResults.grammar.length}
                   </span>
                 </h2>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {searchResults.grammar.map((result, index) => renderResultCard(result, index))}
                 </div>
               </section>
@@ -2141,12 +2168,12 @@ const SearchPage: React.FC = () => {
             {!usingEngineResults && searchResults.courses.length > 0 && (
               <section>
                 <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                  📕 课程
+                  <BookOpen className="w-4 h-4 mr-1.5" />课程
                   <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-600'}`}>
                     {searchResults.courses.length}
                   </span>
                 </h2>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {searchResults.courses.map((result, index) => renderResultCard(result, index))}
                 </div>
               </section>
@@ -2156,12 +2183,12 @@ const SearchPage: React.FC = () => {
             {!usingEngineResults && searchResults.exams.length > 0 && (
               <section>
                 <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                  📝 试卷
+                  <ClipboardList className="w-4 h-4 mr-1.5" />试卷
                   <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-600'}`}>
                     {searchResults.exams.length}
                   </span>
                 </h2>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {searchResults.exams.map((result, index) => renderResultCard(result, index))}
                 </div>
               </section>
@@ -2171,12 +2198,12 @@ const SearchPage: React.FC = () => {
             {!usingEngineResults && searchResults.quiz.length > 0 && (
               <section>
                 <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                  ✅ 测验
+                  <CheckCircle2 className="w-4 h-4 mr-1.5" />测验
                   <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-600'}`}>
                     {searchResults.quiz.length}
                   </span>
                 </h2>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {searchResults.quiz.map((result, index) => renderResultCard(result, index))}
                 </div>
               </section>
@@ -2186,12 +2213,12 @@ const SearchPage: React.FC = () => {
             {semanticMode && visibleSemanticExtraResults.length > 0 && (
               <section>
                 <h2 className={`text-sm font-semibold mb-3 flex items-center ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                  🧠 语义扩展匹配
-                  <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-purple-900 text-purple-300' : 'bg-purple-100 text-purple-700'}`}>
+                  <Brain className="w-4 h-4 mr-1.5" />语义扩展匹配
+                  <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${darkMode ? 'bg-violet-900 text-violet-300' : 'bg-violet-100 text-violet-700'}`}>
                     {visibleSemanticExtraResults.length}
                   </span>
                 </h2>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {visibleSemanticExtraResults.map((result, index) => renderResultCard(result, index))}
                 </div>
               </section>
@@ -2202,7 +2229,7 @@ const SearchPage: React.FC = () => {
             {/* 相关搜索 */}
             {related.length > 0 && (
               <section className={`rounded-xl border p-4 ${panelClass}`}>
-                <h2 className={`text-sm font-semibold mb-3 ${sectionTitleClass}`}>🔎 相关搜索</h2>
+                <h2 className={`text-sm font-semibold mb-3 flex items-center ${sectionTitleClass}`}><Search className="w-4 h-4 mr-1.5" />相关搜索</h2>
                 <div className="flex flex-wrap gap-2">
                   {related.map(item => (
                     <button
@@ -2218,7 +2245,7 @@ const SearchPage: React.FC = () => {
             )}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 };

@@ -38,7 +38,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({ events = [], onDateClick, h
         {cells.map((day, i) => (
           <div key={i} className="aspect-square">
             {day !== null && (
-              <button onClick={() => onDateClick?.(`${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`)} className={`w-full h-full rounded-lg flex flex-col items-center justify-center text-sm transition-colors ${isToday(day) ? 'bg-blue-600 text-white font-bold' : isHighlighted(day) ? 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300' : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300'}`}>
+              <button onClick={() => onDateClick?.(`${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`)} className={`w-full h-full rounded-lg flex flex-col items-center justify-center text-sm transition-colors ${isToday(day) ? 'bg-indigo-600 text-white font-bold' : isHighlighted(day) ? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300' : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300'}`}>
                 {day}
                 {getEventsForDay(day).length > 0 && <div className="w-1.5 h-1.5 bg-green-500 rounded-full mt-0.5" />}
               </button>

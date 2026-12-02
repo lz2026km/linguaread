@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { getTTSKaraokeService, type PlaybackState } from '../../services/ttsKaraoke';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 
 interface ReadAlongProps {
   text: string;
@@ -20,168 +22,76 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
   speed: initialSpeed = 1,
 }) => {
   const { t } = useTranslation();
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentSentenceIndex, setCurrentSentenceIndex] = useState(0);
-  const [currentWordIndex, setCurrentWordIndex] = useState(-1);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const service = getTTSKaraokeService();
+  const [state, setState] = useState<PlaybackState>(() => service.getState());
   const [speed, setSpeed] = useState(initialSpeed);
-  const [sentences, setSentences] = useState<string[]>([]);
-  const [segments, setSegments] = useState<SpeechSegment[]>([]);
+  const [sentences, setSentences] = useState<SpeechSegment[]>([]);
   const [isSupported, setIsSupported] = useState(true);
-  const [progress, setProgress] = useState(0);
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const autoPlayedRef = useRef(false);
 
+  // 初始化：使用统一的跟读服务，避免重复的句子切分与边界处理逻辑
   useEffect(() => {
-    if (!window.speechSynthesis) {
+    if (!service.isSupported()) {
       setIsSupported(false);
       return;
     }
 
-    const sentenceList = text
-      .split(/(?<=[.!?。！？])\s+/)
-      .filter((s) => s.trim().length > 0);
-    setSentences(sentenceList);
-
-    const segmentList: SpeechSegment[] = [];
-    let currentPosition = 0;
-    sentenceList.forEach((sentence) => {
-      segmentList.push({
-        text: sentence,
-        start: currentPosition,
-        end: currentPosition + sentence.length,
-      });
-      currentPosition += sentence.length + 1;
-    });
-    setSegments(segmentList);
-  }, [text]);
-
-  const handleBoundary = useCallback(
-    (event: SpeechSynthesisEvent) => {
-      if (event.name === 'word') {
-        const currentSentence = sentences[currentSentenceIndex];
-        if (!currentSentence) return;
-
-        const wordStart = event.charIndex;
-        const words = currentSentence.split(/\s+/);
-        let wordCount = 0;
-        let charPosition = 0;
-
-        for (let i = 0; i < words.length; i++) {
-          if (wordStart >= charPosition && wordStart < charPosition + words[i].length + 1) {
-            setCurrentWordIndex(wordCount);
-            break;
-          }
-          charPosition += words[i].length + 1;
-          wordCount++;
-        }
-      }
-    },
-    [currentSentenceIndex, sentences]
-  );
-
-  const handleEnd = useCallback(() => {
-    if (currentSentenceIndex < sentences.length - 1) {
-      setCurrentSentenceIndex((prev) => prev + 1);
-      setCurrentWordIndex(-1);
-    } else {
-      setIsPlaying(false);
-      setCurrentSentenceIndex(0);
-      setCurrentWordIndex(-1);
+    setIsSupported(true);
+    service.stop();
+    const initialized = service.initialize(text);
+    if (!initialized) {
+      setIsSupported(false);
+      return;
     }
-  }, [currentSentenceIndex, sentences.length]);
 
-  const speak = useCallback(
-    (sentenceIndex: number) => {
-      if (!window.speechSynthesis || sentenceIndex >= sentences.length) {
-        setIsPlaying(false);
-        return;
-      }
+    setSpeed(initialSpeed);
+    service.setSpeed(initialSpeed);
+    autoPlayedRef.current = false;
+    setSentences(
+      service.getSentences().map((s) => ({ text: s.text, start: s.start, end: s.end }))
+    );
+    setState(service.getState());
 
-      window.speechSynthesis.cancel();
-
-      const utterance = new SpeechSynthesisUtterance(sentences[sentenceIndex]);
-      utterance.rate = speed;
-      utterance.lang = 'en-US';
-      utterance.onboundary = handleBoundary;
-      utterance.onend = handleEnd;
-      utterance.onerror = () => {
-        setIsPlaying(false);
-      };
-
-      utteranceRef.current = utterance;
-      window.speechSynthesis.speak(utterance);
-    },
-    [sentences, speed, handleBoundary, handleEnd]
-  );
-
-  useEffect(() => {
-    if (isPlaying) {
-      speak(currentSentenceIndex);
-    }
-  }, [isPlaying, currentSentenceIndex, speak]);
-
-  useEffect(() => {
-    if (sentences.length > 0) {
-      setProgress((currentSentenceIndex / sentences.length) * 100);
-    }
-  }, [currentSentenceIndex, sentences.length]);
-
-  useEffect(() => {
+    const unsubscribe = service.onStateChange(setState);
     return () => {
-      if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
+      unsubscribe();
+      service.stop();
     };
-  }, []);
+  }, [text, service, initialSpeed]);
 
   useEffect(() => {
-    if (autoPlay && sentences.length > 0 && isSupported) {
-      setIsPlaying(true);
+    if (autoPlay && isSupported && !autoPlayedRef.current) {
+      autoPlayedRef.current = true;
+      service.play();
     }
-  }, [autoPlay, sentences.length, isSupported]);
+  }, [autoPlay, isSupported, service, text]);
+
+  const isPlaying = state.isPlaying;
+  const currentSentenceIndex = state.currentSentenceIndex;
+  const currentWordIndex = state.currentWordIndex;
+  const progress = state.progress;
 
   const togglePlayPause = () => {
-    if (isPlaying) {
-      window.speechSynthesis?.pause();
-      setIsPlaying(false);
-    } else {
-      if (currentSentenceIndex === 0 && currentWordIndex === -1) {
-        setIsPlaying(true);
-      } else {
-        window.speechSynthesis?.resume();
-        setIsPlaying(true);
-      }
-    }
+    service.togglePlayPause();
   };
 
   const handleStop = () => {
-    window.speechSynthesis?.cancel();
-    setIsPlaying(false);
-    setCurrentSentenceIndex(0);
-    setCurrentWordIndex(-1);
+    service.stop();
   };
 
   const handleSkipForward = () => {
-    if (currentSentenceIndex < sentences.length - 1) {
-      window.speechSynthesis?.cancel();
-      setCurrentSentenceIndex((prev) => prev + 1);
-      setCurrentWordIndex(-1);
-    }
+    service.skipForward();
   };
 
   const handleSkipBackward = () => {
-    if (currentSentenceIndex > 0) {
-      window.speechSynthesis?.cancel();
-      setCurrentSentenceIndex((prev) => prev - 1);
-      setCurrentWordIndex(-1);
-    }
+    service.skipBackward();
   };
 
   const changeSpeed = (newSpeed: number) => {
     setSpeed(newSpeed);
-    if (isPlaying) {
-      window.speechSynthesis?.cancel();
-    }
+    service.setSpeed(newSpeed);
   };
 
   const speeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
@@ -203,7 +113,6 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
 
           const isCurrentWord = wordIdx === currentWordIndex;
           const isPastWord = wordIdx < currentWordIndex;
-          const currentWordIdx = wordIdx;
           wordIdx++;
 
           return (
@@ -239,9 +148,9 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
       <div className="h-1 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
         <motion.div
           className="h-full bg-gradient-to-r from-green-500 to-emerald-500"
-          initial={{ width: 0 }}
+          initial={prefersReducedMotion ? false : { width: 0 }}
           animate={{ width: `${progress}%` }}
-          transition={{ duration: 0.3 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
         />
       </div>
 
@@ -252,7 +161,7 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
           <button
             onClick={handleSkipBackward}
             disabled={currentSentenceIndex === 0}
-            className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-90 disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
+            className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
             aria-label={t('reader.skipBackward')}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -281,7 +190,7 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
           <button
             onClick={handleSkipForward}
             disabled={currentSentenceIndex >= sentences.length - 1}
-            className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-90 disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
+            className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
             aria-label={t('reader.skipForward')}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -292,7 +201,7 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
           {/* Stop */}
           <button
             onClick={handleStop}
-            className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-90 hover:bg-gray-100 dark:hover:bg-gray-700"
+            className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 hover:bg-gray-100 dark:hover:bg-gray-700"
             aria-label={t('reader.stop')}
           >
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -309,9 +218,9 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
               <button
                 key={s}
                 onClick={() => changeSpeed(s)}
-                className={`px-2 py-1 text-xs rounded transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-90 ${
+                className={`px-2 py-1 text-xs rounded transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 ${
                   speed === s
-                    ? 'bg-blue-500 text-white'
+                    ? 'bg-indigo-500 text-white'
                     : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'
                 }`}
               >
@@ -340,7 +249,7 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
                 : ''
             }`}
           >
-            {highlightText(sentence, idx)}
+            {highlightText(sentence.text, idx)}
           </p>
         ))}
       </div>

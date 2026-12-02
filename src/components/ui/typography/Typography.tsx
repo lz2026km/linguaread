@@ -15,7 +15,7 @@ const h6Styles = 'text-base md:text-lg font-medium text-gray-900 dark:text-gray-
 const bodyStyles = 'text-base text-gray-700 dark:text-gray-300 leading-relaxed';
 const captionStyles = 'text-sm text-gray-500 dark:text-gray-400';
 const leadStyles = 'text-lg md:text-xl text-gray-600 dark:text-gray-300 leading-relaxed';
-const quoteStyles = 'text-lg italic text-gray-600 dark:text-gray-300 border-l-4 border-blue-500 pl-4';
+const quoteStyles = 'text-lg italic text-gray-600 dark:text-gray-300 border-l-4 border-indigo-500 pl-4';
 const codeStyles = 'font-mono text-sm bg-gray-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400 px-1.5 py-0.5 rounded';
 
 export const H1: React.FC<TypographyProps> = ({ children, className = '', as: Component = 'h1' }) => (
@@ -71,7 +71,7 @@ export const Em: React.FC<TypographyProps> = ({ children, className = '', as: Co
 );
 
 export const Link: React.FC<TypographyProps & { href?: string }> = ({ children, className = '', as: Component = 'a', ...props }) => (
-  <Component className={`text-blue-600 dark:text-blue-400 hover:underline ${className}`} {...props}>{children}</Component>
+  <Component className={`text-indigo-600 dark:text-indigo-400 hover:underline ${className}`} {...props}>{children}</Component>
 );
 
 const Typography = {

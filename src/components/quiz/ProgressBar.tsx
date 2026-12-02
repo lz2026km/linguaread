@@ -33,7 +33,7 @@ export default function ProgressBar({ current, total, darkMode }: ProgressBarPro
         }`}
       >
         <div
-          className="h-full bg-blue-500 rounded-full transition-all duration-300"
+          className="h-full bg-indigo-500 rounded-full transition-all duration-300"
           style={{ width: `${percentage}%` }}
         />
       </div>

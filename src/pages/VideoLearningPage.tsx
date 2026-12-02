@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Volume2, VolumeX, Maximize, SkipBack, SkipForward, Heart, Share2, MessageCircle, Bookmark, X, RefreshCw, Wifi, WifiOff } from 'lucide-react';
+import Header from '../components/Header';
 
 interface Video {
   id: string;
@@ -186,16 +187,10 @@ const VideoLearningPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
-      {/* 顶部导航 */}
-      <div className="sticky top-0 z-40 bg-gray-900/95 backdrop-blur-sm border-b border-gray-800 px-3 py-3">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-lg font-bold text-center">视频学英语</h1>
-          <p className="text-gray-400 text-xs text-center mt-0.5">沉浸式英语学习视频</p>
-        </div>
-      </div>
+    <div className="min-h-screen bg-gray-900 text-white pt-20">
+      <Header showBack title="视频学习" />
 
-      <div className="max-w-4xl mx-auto flex flex-col lg:flex-row">
+      <div className="max-w-5xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto flex flex-col lg:flex-row">
         {/* 视频播放区域 */}
         <div className="lg:w-2/3">
           {/* 视频容器 */}

@@ -103,8 +103,8 @@ const WordOfTheDay: React.FC<WordOfTheDayProps> = ({ words }) => {
         >
           <div className={`absolute inset-0 ${
             darkMode
-              ? 'bg-gradient-to-br from-indigo-900/80 via-purple-900/80 to-slate-900/80'
-              : 'bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500'
+              ? 'bg-gradient-to-br from-indigo-900/80 via-violet-900/80 to-slate-900/80'
+              : 'bg-gradient-to-br from-indigo-500 via-violet-500 to-pink-500'
           }`} />
           <div className="absolute inset-0 overflow-hidden">
             <div className="absolute -right-8 -top-8 w-32 h-32 bg-white/10 rounded-full blur-2xl" />

@@ -1,17 +1,43 @@
 import React, { useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
+  BarChart3,
   BookOpen,
   ChevronRight,
   FileText,
+  Lightbulb,
   PenTool,
   X,
 } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
+import WritingFeedbackPanel from '../components/ui/WritingFeedbackPanel';
+import { checkGrammar, getSuggestions } from '../services/writing/grammarChecker';
+import { scoreWriting, type WritingScore } from '../services/ai/writingRubric';
 
 type TabKey = 'practice' | 'models' | 'mine';
 type Difficulty = '初级' | '中级' | '高级';
+type GrammarReport = ReturnType<typeof checkGrammar>;
+
+const SEVERITY_STYLES: Record<'error' | 'warning' | 'info', string> = {
+  error: 'bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-300',
+  warning: 'bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300',
+  info: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300',
+};
+
+const ISSUE_TYPE_LABELS: Record<string, string> = {
+  spelling: '拼写',
+  grammar: '语法',
+  punctuation: '标点',
+  style: '风格',
+};
+
+const CRITERIA: { key: 'grammar' | 'vocabulary' | 'coherence' | 'structure'; label: string }[] = [
+  { key: 'grammar', label: '语法' },
+  { key: 'vocabulary', label: '词汇' },
+  { key: 'coherence', label: '连贯性' },
+  { key: 'structure', label: '结构' },
+];
 
 interface WritingExercise {
   id: number;
@@ -42,9 +68,9 @@ const TAB_ITEMS: { key: TabKey; label: string; icon: React.FC<{ className?: stri
 const TYPE_STYLES: Record<string, string> = {
   看图写话: 'bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300',
   命题作文: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300',
-  续写: 'bg-purple-100 text-purple-600 dark:bg-purple-900/40 dark:text-purple-300',
+  续写: 'bg-violet-100 text-violet-600 dark:bg-violet-900/40 dark:text-violet-300',
   日记: 'bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-300',
-  书信: 'bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300',
+  书信: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300',
 };
 
 const DIFFICULTY_STYLES: Record<Difficulty, string> = {
@@ -197,6 +223,9 @@ const WritingLabPage: React.FC = () => {
   const [draft, setDraft] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [openEssay, setOpenEssay] = useState<ModelEssay | null>(null);
+  const [grammarReport, setGrammarReport] = useState<GrammarReport | null>(null);
+  const [rubricScore, setRubricScore] = useState<WritingScore | null>(null);
+  const [checkError, setCheckError] = useState('');
 
   const wordCount = countWords(draft);
 
@@ -204,16 +233,31 @@ const WritingLabPage: React.FC = () => {
     setActiveExercise(exercise);
     setDraft('');
     setSubmitted(false);
+    setGrammarReport(null);
+    setRubricScore(null);
+    setCheckError('');
   };
 
   const cancelWriting = () => {
     setActiveExercise(null);
     setDraft('');
     setSubmitted(false);
+    setGrammarReport(null);
+    setRubricScore(null);
+    setCheckError('');
   };
 
   const submitWriting = () => {
     if (wordCount === 0) return;
+    setCheckError('');
+    setGrammarReport(null);
+    setRubricScore(null);
+    try {
+      setGrammarReport(checkGrammar(draft));
+      setRubricScore(scoreWriting(draft));
+    } catch {
+      setCheckError('批改服务暂不可用，请稍后重试');
+    }
     setSubmitted(true);
   };
 
@@ -221,7 +265,7 @@ const WritingLabPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header title="写作实验室" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
         <div className="flex bg-white dark:bg-gray-800 rounded-xl p-1 shadow-sm border border-gray-100 dark:border-gray-700 mb-5">
           {TAB_ITEMS.map((tab) => {
             const Icon = tab.icon;
@@ -264,7 +308,7 @@ const WritingLabPage: React.FC = () => {
                   >
                     {exercise.difficulty}
                   </span>
-                  <span className="ml-auto text-xs text-gray-400 dark:text-gray-500">
+                  <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">
                     {exercise.wordRange} 词
                   </span>
                 </div>
@@ -288,19 +332,131 @@ const WritingLabPage: React.FC = () => {
         {activeTab === 'practice' && activeExercise && (
           <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
             {submitted ? (
-              <div className="text-center py-10">
-                <div className="text-5xl mb-4">🎉</div>
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
-                  提交成功
-                </h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-                  你的作文已提交，老师会尽快为你批改
-                </p>
+              <div className="space-y-4">
+                <div className="text-center py-6">
+                  <div className="text-4xl mb-3">🎉</div>
+                  <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-1">
+                    提交成功，已完成智能批改
+                  </h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    下面是本次作文的语法检查与写作评分
+                  </p>
+                </div>
+
+                {checkError && (
+                  <div className="p-4 rounded-xl border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-sm text-amber-700 dark:text-amber-300">
+                    {checkError}
+                  </div>
+                )}
+
+                {grammarReport && (
+                  <div className="p-4 rounded-xl border bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+                    <div className="flex items-center gap-2 mb-2">
+                      <AlertTriangle className="w-5 h-5 text-amber-500" />
+                      <h3 className="font-semibold text-gray-800 dark:text-gray-100">语法问题</h3>
+                      <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">
+                        语法得分 {grammarReport.score}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                      {grammarReport.summaryZh}
+                    </p>
+                    {grammarReport.issues.length === 0 ? (
+                      <p className="text-sm text-green-600 dark:text-green-400">未发现明显语法问题</p>
+                    ) : (
+                      <ul className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                        {grammarReport.issues.map((issue, index) => (
+                          <li
+                            key={`${issue.start}-${issue.end}-${index}`}
+                            className="p-2.5 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700"
+                          >
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className={`text-xs px-2 py-0.5 rounded-full ${SEVERITY_STYLES[issue.severity]}`}>
+                                {ISSUE_TYPE_LABELS[issue.type] ?? issue.type}
+                              </span>
+                              <span className="text-xs text-gray-500 dark:text-gray-400">
+                                位置 {issue.start}-{issue.end}
+                              </span>
+                            </div>
+                            <p className="text-sm text-gray-700 dark:text-gray-200">{issue.messageZh}</p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                              建议：
+                              <span className="font-medium text-indigo-600 dark:text-indigo-400">
+                                {issue.suggestion || '—'}
+                              </span>
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+
+                {rubricScore && (
+                  <div className="p-4 rounded-xl border bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+                    <div className="flex items-center gap-2 mb-3">
+                      <BarChart3 className="w-5 h-5 text-indigo-500" />
+                      <h3 className="font-semibold text-gray-800 dark:text-gray-100">写作评分</h3>
+                      <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">
+                        综合 {rubricScore.overall}/100
+                      </span>
+                    </div>
+                    <div className="space-y-3">
+                      {CRITERIA.map(({ key, label }) => {
+                        const criterion = rubricScore[key];
+                        return (
+                          <div key={key}>
+                            <div className="flex justify-between text-sm mb-1">
+                              <span className="text-gray-600 dark:text-gray-300">{label}</span>
+                              <span className="font-medium text-gray-800 dark:text-gray-100">
+                                {criterion.score}
+                                <span className="text-gray-500 dark:text-gray-400 font-normal">/{criterion.maxScore}</span>
+                              </span>
+                            </div>
+                            <div className="h-2 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-indigo-500 transition-all"
+                                style={{ width: `${criterion.percentage}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {[...getSuggestions(draft), ...rubricScore.suggestions].length > 0 && (
+                      <div className="mt-4 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800">
+                        <h4 className="text-sm font-semibold text-indigo-800 dark:text-indigo-200 mb-2 flex items-center gap-1.5">
+                          <Lightbulb className="w-4 h-4" /> 改进建议
+                        </h4>
+                        <ul className="text-sm text-indigo-700 dark:text-indigo-300 space-y-1 list-disc pl-5">
+                          {[...getSuggestions(draft), ...rubricScore.suggestions].map((suggestion, index) => (
+                            <li key={`${index}-${suggestion.slice(0, 16)}`}>{suggestion}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <WritingFeedbackPanel
+                  text={draft}
+                  onReset={() => {
+                    setDraft('');
+                    setSubmitted(false);
+                    setGrammarReport(null);
+                    setRubricScore(null);
+                    setCheckError('');
+                  }}
+                />
+
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                   <button
                     onClick={() => {
                       setDraft('');
                       setSubmitted(false);
+                      setGrammarReport(null);
+                      setRubricScore(null);
+                      setCheckError('');
                     }}
                     className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors"
                   >
@@ -329,7 +485,7 @@ const WritingLabPage: React.FC = () => {
                       >
                         {activeExercise.difficulty}
                       </span>
-                      <span className="text-xs text-gray-400 dark:text-gray-500">
+                      <span className="text-xs text-gray-500 dark:text-gray-400">
                         要求 {activeExercise.wordRange} 词
                       </span>
                     </div>
@@ -415,7 +571,7 @@ const WritingLabPage: React.FC = () => {
                       <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">
                         {essay.level}
                       </span>
-                      <span className="text-xs text-gray-400 dark:text-gray-500">
+                      <span className="text-xs text-gray-500 dark:text-gray-400">
                         {essay.wordCount} 词
                       </span>
                     </div>
@@ -445,7 +601,7 @@ const WritingLabPage: React.FC = () => {
               <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">
                 {openEssay.level}
               </span>
-              <span className="text-xs text-gray-400 dark:text-gray-500">
+              <span className="text-xs text-gray-500 dark:text-gray-400">
                 {openEssay.wordCount} 词
               </span>
             </div>
@@ -496,9 +652,8 @@ const WritingLabPage: React.FC = () => {
             </button>
           </div>
         )}
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

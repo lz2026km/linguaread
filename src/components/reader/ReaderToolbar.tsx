@@ -1,15 +1,21 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 
 interface ReaderToolbarProps {
   fontSize: number;
   onFontSizeChange: (size: number) => void;
   fontFamily: string;
   onFontFamilyChange: (family: string) => void;
+  lineHeight: number;
+  onLineHeightChange: (value: number) => void;
+  letterSpacing: number;
+  onLetterSpacingChange: (value: number) => void;
+  contentWidth: number;
+  onContentWidthChange: (value: number) => void;
   showTranslation: boolean;
   onToggleTranslation: () => void;
-  nightMode: boolean;
   onToggleNightMode: () => void;
   onOpenBackgroundMenu: () => void;
   onToggleNotes: () => void;
@@ -29,9 +35,14 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
   onFontSizeChange,
   fontFamily,
   onFontFamilyChange,
+  lineHeight,
+  onLineHeightChange,
+  letterSpacing,
+  onLetterSpacingChange,
+  contentWidth,
+  onContentWidthChange,
   showTranslation,
   onToggleTranslation,
-  nightMode,
   onToggleNightMode,
   onOpenBackgroundMenu,
   onToggleNotes,
@@ -40,6 +51,7 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
   darkMode = false,
 }) => {
   const { t } = useTranslation();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [showFontMenu, setShowFontMenu] = useState(false);
   const fontMenuRef = useRef<HTMLDivElement>(null);
 
@@ -61,23 +73,24 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
 
   const buttonClass = `
     p-2 rounded-lg transition-all duration-150 
-    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2
     active:scale-90
     ${darkMode ? 'bg-gray-700 hover:bg-gray-600 text-gray-200' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}
   `;
 
   const activeButtonClass = `
     p-2 rounded-lg transition-all duration-150 
-    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2
     active:scale-90
-    ${darkMode ? 'bg-blue-600 text-white' : 'bg-blue-500 text-white'}
+    ${darkMode ? 'bg-indigo-600 text-white' : 'bg-indigo-500 text-white'}
   `;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: -20 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
       className={`flex flex-wrap items-center gap-2 p-3 rounded-xl shadow-lg ${
         darkMode ? 'bg-gray-800 border border-gray-700' : 'bg-white border border-gray-200'
       }`}
@@ -119,9 +132,10 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
         <AnimatePresence>
           {showFontMenu && (
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.15 }}
               className={`absolute top-full left-0 mt-2 py-2 rounded-lg shadow-xl z-50 ${
                 darkMode ? 'bg-gray-700 border border-gray-600' : 'bg-white border border-gray-200'
               }`}
@@ -136,8 +150,8 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
                   className={`block w-full px-4 py-2 text-left text-sm transition-colors ${
                     fontFamily === f.name
                       ? darkMode
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-blue-50 text-blue-600'
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-indigo-50 text-indigo-600'
                       : darkMode
                       ? 'hover:bg-gray-600 text-gray-200'
                       : 'hover:bg-gray-100 text-gray-700'
@@ -154,14 +168,68 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
 
       <div className={`w-px h-6 ${darkMode ? 'bg-gray-600' : 'bg-gray-300'}`} />
 
+      {/* Typography: line height / letter spacing / content width */}
+      <div className={`w-full space-y-1.5 rounded-lg p-2 ${darkMode ? 'bg-gray-700/60' : 'bg-gray-50'}`}>
+        <label className="flex items-center gap-2 text-xs">
+          <span className={`w-16 shrink-0 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>行高</span>
+          <input
+            type="range"
+            min={1.4}
+            max={2.2}
+            step={0.1}
+            value={lineHeight}
+            onChange={(e) => onLineHeightChange(Number(e.target.value))}
+            className="flex-1 accent-indigo-500"
+            aria-label="行高"
+          />
+          <span className={`w-10 text-right tabular-nums ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            {lineHeight.toFixed(1)}
+          </span>
+        </label>
+        <label className="flex items-center gap-2 text-xs">
+          <span className={`w-16 shrink-0 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>字间距</span>
+          <input
+            type="range"
+            min={0}
+            max={0.08}
+            step={0.01}
+            value={letterSpacing}
+            onChange={(e) => onLetterSpacingChange(Number(e.target.value))}
+            className="flex-1 accent-indigo-500"
+            aria-label="字间距"
+          />
+          <span className={`w-10 text-right tabular-nums ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            {letterSpacing.toFixed(2)}
+          </span>
+        </label>
+        <label className="flex items-center gap-2 text-xs">
+          <span className={`w-16 shrink-0 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>内容宽度</span>
+          <input
+            type="range"
+            min={640}
+            max={900}
+            step={20}
+            value={contentWidth}
+            onChange={(e) => onContentWidthChange(Number(e.target.value))}
+            className="flex-1 accent-indigo-500"
+            aria-label="内容宽度"
+          />
+          <span className={`w-10 text-right tabular-nums ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            {contentWidth}
+          </span>
+        </label>
+      </div>
+
+      <div className={`w-px h-6 ${darkMode ? 'bg-gray-600' : 'bg-gray-300'}`} />
+
       {/* Toggle Buttons */}
       <button
         onClick={onToggleNightMode}
-        className={nightMode ? activeButtonClass : buttonClass}
-        aria-label={nightMode ? t('reader.dayMode') : t('reader.nightMode')}
-        aria-pressed={nightMode}
+        className={darkMode ? activeButtonClass : buttonClass}
+        aria-label={darkMode ? t('reader.dayMode') : t('reader.nightMode')}
+        aria-pressed={darkMode}
       >
-        {nightMode ? '🌙' : '☀️'}
+        {darkMode ? '🌙' : '☀️'}
       </button>
 
       <button

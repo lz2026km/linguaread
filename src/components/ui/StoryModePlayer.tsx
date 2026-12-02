@@ -147,8 +147,8 @@ const StoryModePlayer: React.FC<StoryModePlayerProps> = ({ storyId, onClose }) =
             {Object.entries(storyState.stats).map(([stat, value]) => (
               <div key={stat} className="flex items-center gap-1">
                 {stat === 'courage' && <Star className="w-3 h-3 text-yellow-500" />}
-                {stat === 'intelligence' && <Zap className="w-3 h-3 text-blue-500" />}
-                {stat === 'sanity' && <Trophy className="w-3 h-3 text-purple-500" />}
+                {stat === 'intelligence' && <Zap className="w-3 h-3 text-indigo-500" />}
+                {stat === 'sanity' && <Trophy className="w-3 h-3 text-violet-500" />}
                 {stat === 'resources' && <BookOpen className="w-3 h-3 text-green-500" />}
                 {stat === 'clue' && <ChevronRight className="w-3 h-3 text-orange-500" />}
                 <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>

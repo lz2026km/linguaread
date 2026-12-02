@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import BackButton from '../../components/ui/BackButton';
+import Header from '../../components/Header';
 
 export default function DataSettingsPage() {
   const { t } = useTranslation();
@@ -69,15 +69,8 @@ export default function DataSettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-2xl mx-auto px-4 py-4">
-          <BackButton fallback="/settings" />
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-            {t('settings.data.title', 'Data & Privacy')}
-          </h1>
-        </div>
-      </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
+      <Header showBack title="数据与隐私" />
 
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
         {/* Export Data */}
@@ -89,7 +82,7 @@ export default function DataSettingsPage() {
           <button
             onClick={handleExport}
             disabled={exporting}
-            className="w-full py-3 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-500 disabled:opacity-50 transition-colors"
+            className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-500 disabled:opacity-50 transition-colors"
           >
             {exporting ? t('settings.data.exporting', 'Exporting...') : t('settings.data.exportButton', 'Export Data')}
           </button>

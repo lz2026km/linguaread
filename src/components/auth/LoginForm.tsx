@@ -43,7 +43,7 @@ export function LoginForm({ onSubmit, isLoading = false }: LoginFormProps) {
           type="email"
           value={email}
           onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors((p) => ({ ...p, email: undefined })); }}
-          className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+          className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
           placeholder="you@example.com"
           autoComplete="email"
         />
@@ -58,7 +58,7 @@ export function LoginForm({ onSubmit, isLoading = false }: LoginFormProps) {
           type="password"
           value={password}
           onChange={(e) => { setPassword(e.target.value); if (errors.password) setErrors((p) => ({ ...p, password: undefined })); }}
-          className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+          className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
           placeholder="••••••••"
           autoComplete="current-password"
         />
@@ -71,13 +71,13 @@ export function LoginForm({ onSubmit, isLoading = false }: LoginFormProps) {
             type="checkbox"
             checked={rememberMe}
             onChange={(e) => setRememberMe(e.target.checked)}
-            className="h-4 w-4 text-blue-600 rounded"
+            className="h-4 w-4 text-indigo-600 rounded"
           />
           <span className="text-sm text-gray-600 dark:text-gray-400">
             {t('auth.login.rememberMe', 'Remember me')}
           </span>
         </label>
-        <Link to="/forgot-password" className="text-sm text-blue-600 hover:underline dark:text-blue-400">
+        <Link to="/forgot-password" className="text-sm text-indigo-600 hover:underline dark:text-indigo-400">
           {t('auth.login.forgotPassword', 'Forgot password?')}
         </Link>
       </div>
@@ -85,7 +85,7 @@ export function LoginForm({ onSubmit, isLoading = false }: LoginFormProps) {
       <button
         type="submit"
         disabled={isLoading}
-        className="w-full py-3 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:opacity-50 transition"
+        className="w-full py-3 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50 transition"
       >
         {isLoading ? t('auth.login.signingIn', 'Signing in...') : t('auth.login.signIn', 'Sign In')}
       </button>

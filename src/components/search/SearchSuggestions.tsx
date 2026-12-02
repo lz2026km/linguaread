@@ -31,9 +31,13 @@ const SearchSuggestions: React.FC<SearchSuggestionsProps> = ({
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const popularSearches = isZh
-    ? ['现在完成时', '英语语法', '每日一词', '中考词汇']
-    : ['Present Perfect', 'English Grammar', 'Word of the Day', 'Vocabulary'];
+  const popularSearches = useMemo(
+    () =>
+      isZh
+        ? ['现在完成时', '英语语法', '每日一词', '中考词汇']
+        : ['Present Perfect', 'English Grammar', 'Word of the Day', 'Vocabulary'],
+    [isZh]
+  );
 
   useEffect(() => {
     if (!query.trim()) {
@@ -113,7 +117,7 @@ const SearchSuggestions: React.FC<SearchSuggestionsProps> = ({
                 onMouseEnter={() => setSelectedIndex(index)}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
                   selectedIndex === index
-                    ? 'bg-blue-50 dark:bg-blue-900/30'
+                    ? 'bg-indigo-50 dark:bg-indigo-900/30'
                     : 'hover:bg-gray-50 dark:hover:bg-gray-800'
                 }`}
               >
@@ -140,7 +144,7 @@ const SearchSuggestions: React.FC<SearchSuggestionsProps> = ({
                 onMouseEnter={() => setSelectedIndex(index)}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
                   selectedIndex === index
-                    ? 'bg-blue-50 dark:bg-blue-900/30'
+                    ? 'bg-indigo-50 dark:bg-indigo-900/30'
                     : 'hover:bg-gray-50 dark:hover:bg-gray-800'
                 }`}
               >
@@ -168,11 +172,11 @@ const SearchSuggestions: React.FC<SearchSuggestionsProps> = ({
                   onMouseEnter={() => setSelectedIndex(adjustedIndex)}
                   className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
                     selectedIndex === adjustedIndex
-                      ? 'bg-blue-50 dark:bg-blue-900/30'
+                      ? 'bg-indigo-50 dark:bg-indigo-900/30'
                       : 'hover:bg-gray-50 dark:hover:bg-gray-800'
                   }`}
                 >
-                  <TrendingUp className="h-4 w-4 text-blue-400 flex-shrink-0" />
+                  <TrendingUp className="h-4 w-4 text-indigo-400 flex-shrink-0" />
                   <span className="flex-1 text-gray-700 dark:text-gray-300 truncate">
                     {search}
                   </span>

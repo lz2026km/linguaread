@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Home, BookOpen, GraduationCap, PenTool, Settings } from 'lucide-react';
+import { Home, BookOpen, GraduationCap, ClipboardCheck, BookMarked, Settings } from 'lucide-react';
 import { useApp } from '../context/useApp';
 import Badge from './ui/Badge';
 
@@ -16,8 +16,8 @@ const navItems: NavItem[] = [
   { path: '/', icon: Home, label: '首页' },
   { path: '/articles', icon: BookOpen, label: '阅读' },
   { path: '/grammar', icon: GraduationCap, label: '语法' },
-  { path: '/quiz', icon: PenTool, label: '测试' },
-  { path: '/vocabulary', icon: PenTool, label: '词汇', badgeKey: 'favorites' },
+  { path: '/quiz', icon: ClipboardCheck, label: '测试' },
+  { path: '/vocabulary', icon: BookMarked, label: '词汇', badgeKey: 'favorites' },
   { path: '/settings', icon: Settings, label: '设置' },
 ];
 

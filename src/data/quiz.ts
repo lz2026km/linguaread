@@ -1,6 +1,7 @@
 import { QuizQuestion } from '../types';
 import { quizExpansion1 } from './quiz-expansion-1';
 import { quizExpansion2 } from './quiz-expansion-2';
+import { getAllQuizQuestions } from './quiz/index';
 
 // 小学词汇测试题库
 const elementaryQuestions: QuizQuestion[] = [
@@ -431,6 +432,7 @@ export const quizQuestions: QuizQuestion[] = [
   ...synonymQuestions,
   ...quizExpansion1,
   ...quizExpansion2,
+  ...getAllQuizQuestions(),
 ];
 
 // 根据等级获取题目

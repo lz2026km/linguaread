@@ -17,10 +17,10 @@ interface MonthViewProps {
 }
 
 const typeColors: Record<string, string> = {
-  lesson: 'bg-blue-500',
+  lesson: 'bg-indigo-500',
   goal: 'bg-emerald-500',
   streak: 'bg-amber-500',
-  milestone: 'bg-purple-500',
+  milestone: 'bg-violet-500',
 };
 
 export default function MonthView({ year, month, events, onDateClick }: MonthViewProps) {
@@ -99,7 +99,7 @@ export default function MonthView({ year, month, events, onDateClick }: MonthVie
                 !isCurrentMonth
                   ? 'text-gray-400 dark:text-gray-600'
                   : isToday
-                  ? 'bg-blue-600 text-white font-bold'
+                  ? 'bg-indigo-600 text-white font-bold'
                   : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
               }`}
             >

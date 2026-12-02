@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Volume2, BookOpen, Target, TrendingUp, Mic, Square } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import PronunciationLab from '../components/ui/PronunciationLab';
 import { useApp } from '../context/useApp';
 import {
@@ -262,7 +261,7 @@ const PronunciationLabPage: React.FC = () => {
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header showBack={true} title="Pronunciation Lab" />
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-2xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-2xl mx-auto">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -322,14 +321,13 @@ const PronunciationLabPage: React.FC = () => {
                 <span>Listen to IPA transcription and repeat slowly 听IPA transcription并慢速重复</span>
               </li>
               <li className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
+                <TrendingUp className="w-4 h-4 text-indigo-500 flex-shrink-0 mt-0.5" />
                 <span>Track your progress over time 跟踪你的进步</span>
               </li>
             </ul>
           </div>
         </motion.div>
-      </main>
-      <BottomNav />
+      </div>
     </div>
   );
 };

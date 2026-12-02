@@ -26,14 +26,14 @@ const actions: ActionItem[] = [
     label: 'Add Note',
     labelZh: '添加笔记',
     path: '/notes',
-    color: 'bg-blue-500 hover:bg-blue-600',
+    color: 'bg-indigo-500 hover:bg-indigo-600',
   },
   {
     icon: Brain,
     label: 'Start Quiz',
     labelZh: '开始测试',
     path: '/quiz',
-    color: 'bg-purple-500 hover:bg-purple-600',
+    color: 'bg-violet-500 hover:bg-violet-600',
   },
 ];
 
@@ -108,7 +108,7 @@ const QuickAddFab: React.FC = () => {
         className={`w-14 h-14 rounded-full shadow-xl flex items-center justify-center text-white transition-colors ${
           expanded
             ? 'bg-red-500 hover:bg-red-600'
-            : 'bg-gradient-to-br from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600'
+            : 'bg-gradient-to-br from-indigo-500 to-violet-500 hover:from-indigo-600 hover:to-violet-600'
         }`}
         aria-label={expanded ? 'Close menu' : 'Quick add'}
       >

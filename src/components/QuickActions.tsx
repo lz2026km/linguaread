@@ -30,13 +30,13 @@ const QuickActions: React.FC = () => {
       icon: Plus,
       label: t('quickActions.addNote'),
       action: () => { navigate('/new-words'); setExpanded(false); },
-      color: 'bg-blue-500 hover:bg-blue-600',
+      color: 'bg-indigo-500 hover:bg-indigo-600',
     },
     {
       icon: Search,
       label: t('quickActions.search'),
       action: () => { navigate('/search'); setExpanded(false); },
-      color: 'bg-purple-500 hover:bg-purple-600',
+      color: 'bg-violet-500 hover:bg-violet-600',
     },
   ];
 
@@ -95,7 +95,7 @@ const QuickActions: React.FC = () => {
         className={`w-14 h-14 rounded-full shadow-xl flex items-center justify-center text-white transition-colors ${
           expanded
             ? 'bg-red-500 hover:bg-red-600'
-            : 'bg-gradient-to-br from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600'
+            : 'bg-gradient-to-br from-indigo-500 to-violet-500 hover:from-indigo-600 hover:to-violet-600'
         }`}
       >
         {expanded ? (

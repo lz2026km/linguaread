@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Check, Copy, Gift, Trophy, Users } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 
 const REFERRAL_CODE = 'LZ2026ABC';
 const INVITED_COUNT = 2;
@@ -94,8 +93,8 @@ const ReferralsPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header title="邀请好友" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
-        <div className="rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-5 sm:p-6 shadow-lg mb-5">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+        <div className="rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-600 text-white p-5 sm:p-6 shadow-lg mb-5">
           <div className="flex items-center gap-4">
             <div className="text-4xl sm:text-5xl">🎁</div>
             <div>
@@ -176,7 +175,7 @@ const ReferralsPage: React.FC = () => {
 
           <div className="w-full h-2.5 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden mb-5">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 transition-all"
+              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-600 transition-all"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -229,7 +228,7 @@ const ReferralsPage: React.FC = () => {
                     </span>
                   )}
                 </div>
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white text-sm flex-shrink-0">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-violet-500 flex items-center justify-center text-white text-sm flex-shrink-0">
                   {item.name.charAt(0)}
                 </div>
                 <p className="flex-1 text-sm text-gray-700 dark:text-gray-200 truncate">
@@ -269,9 +268,8 @@ const ReferralsPage: React.FC = () => {
             ))}
           </div>
         </div>
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

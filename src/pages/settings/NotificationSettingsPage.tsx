@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import BackButton from '../../components/ui/BackButton';
+import Header from '../../components/Header';
 
 interface NotificationSetting {
   id: string;
@@ -32,15 +32,8 @@ export default function NotificationSettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-2xl mx-auto px-4 py-4">
-          <BackButton fallback="/settings" />
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-            {t('settings.notifications.title', 'Notifications')}
-          </h1>
-        </div>
-      </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
+      <Header showBack title="通知设置" />
 
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
         {/* Notification Settings */}
@@ -54,7 +47,7 @@ export default function NotificationSettingsPage() {
               <button
                 onClick={() => toggleSetting(setting.id)}
                 className={`w-12 h-6 rounded-full transition-colors flex-shrink-0 ${
-                  setting.enabled ? 'bg-blue-600' : 'bg-gray-300 dark:bg-white/20'
+                  setting.enabled ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'
                 }`}
               >
                 <motion.div
@@ -75,7 +68,7 @@ export default function NotificationSettingsPage() {
             </div>
             <button
               onClick={() => setQuietHoursEnabled(!quietHoursEnabled)}
-              className={`w-12 h-6 rounded-full transition-colors ${quietHoursEnabled ? 'bg-blue-600' : 'bg-gray-300 dark:bg-white/20'}`}
+              className={`w-12 h-6 rounded-full transition-colors ${quietHoursEnabled ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'}`}
             >
               <motion.div
                 animate={{ x: quietHoursEnabled ? 24 : 2 }}
@@ -113,7 +106,7 @@ export default function NotificationSettingsPage() {
         </div>
 
         {/* Save */}
-        <button className="w-full py-3 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-500 transition-colors">
+        <button className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-500 transition-colors">
           {t('settings.notifications.save', 'Save Changes')}
         </button>
       </div>

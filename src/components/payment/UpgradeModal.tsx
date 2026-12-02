@@ -69,7 +69,7 @@ export function UpgradeModal({ children, feature }: UpgradeModalProps) {
               </button>
 
               <div className="text-center">
-                <div className="text-4xl mb-3">馃敀</div>
+                <div className="text-4xl mb-3">👑</div>
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
                   {t('upgrade.title', 'Upgrade Required')}
                 </h3>
@@ -81,7 +81,7 @@ export function UpgradeModal({ children, feature }: UpgradeModalProps) {
                 <button
                   onClick={handleUpgrade}
                   disabled={isLoading}
-                  className="w-full py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50"
+                  className="w-full py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 disabled:opacity-50"
                 >
                   {isLoading
                     ? t('upgrade.processing', 'Processing...')

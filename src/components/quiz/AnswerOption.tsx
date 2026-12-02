@@ -29,7 +29,7 @@ export default function AnswerOption({
       if (correct) return 'border-green-500 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300';
       if (selected && !correct) return 'border-red-500 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300';
     }
-    if (selected) return 'border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300';
+    if (selected) return 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300';
     return darkMode
       ? 'border-gray-600 bg-gray-800 text-gray-200 hover:border-gray-500'
       : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400';

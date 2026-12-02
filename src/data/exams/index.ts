@@ -124,3 +124,59 @@ export function getAllV7ExamStats() {
 }
 
 export const V7_EXAMS_VERSION = '7.1.13-3';
+
+import { toeflV7Exams } from './toefl-v7';
+import { ieltsV7Exams } from './ielts-v7';
+import { greV7Exams } from './gre-v7';
+import { cet6V7Exams } from './cet6-v7';
+import { pteV7Exams } from './pte-v7';
+import { midSchoolV7Exams } from './mid-school-v7';
+import { cet4Papers } from './cet4';
+import { cet6Papers } from './cet6';
+import { elementaryFullExams } from './elementary-full';
+import { elementarySet2Exams } from './elementary-set-2';
+import { greFullExams } from './gre-full';
+import { ieltsAdvancedExams } from './ielts-advanced';
+import { ieltsFullExams } from './ielts-full';
+import { juniorFullExams } from './junior-full';
+import { juniorSet2Exams } from './junior-set-2';
+import { juniorSet3Exams } from './junior-set-3';
+import { satFullExams } from './sat-full';
+import { seniorFullExams } from './senior-full';
+import { seniorSet2Exams } from './senior-set-2';
+import { seniorSet3Exams } from './senior-set-3';
+import { toeflAdvancedExams } from './toefl-advanced';
+import { toeflFullExams } from './toefl-full';
+import { universityFullExams } from './university-full';
+import { universitySet2Exams } from './university-set-2';
+import { universitySet3Exams } from './university-set-3';
+
+export const examBanksAggregate = [
+  ...toeflV7Exams,
+  ...ieltsV7Exams,
+  ...greV7Exams,
+  ...cet6V7Exams,
+  ...pteV7Exams,
+  ...midSchoolV7Exams,
+  ...cet4Papers,
+  ...cet6Papers,
+  ...elementaryFullExams,
+  ...elementarySet2Exams,
+  ...greFullExams,
+  ...ieltsAdvancedExams,
+  ...ieltsFullExams,
+  ...juniorFullExams,
+  ...juniorSet2Exams,
+  ...juniorSet3Exams,
+  ...satFullExams,
+  ...seniorFullExams,
+  ...seniorSet2Exams,
+  ...seniorSet3Exams,
+  ...toeflAdvancedExams,
+  ...toeflFullExams,
+  ...universityFullExams,
+  ...universitySet2Exams,
+  ...universitySet3Exams,
+];
+
+export const EXAM_BANKS_AGGREGATE_VERSION = '1.0.0';

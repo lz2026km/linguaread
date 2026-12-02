@@ -6,7 +6,6 @@ import { getTutorById } from '../data/tutors/mockTutors';
 import { getAvailableSlots, createBooking } from '../services/live/bookingService';
 import type { TimeSlot } from '../services/live/bookingService';
 import BackButton from '../components/ui/BackButton';
-import BottomNav from '../components/BottomNav';
 
 interface Props {
   tutorId?: string;
@@ -103,7 +102,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
 
               <div className="flex flex-wrap gap-2 mb-4">
                 {tutor.specializations.map(spec => (
-                  <span key={spec} className="px-3 py-1 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300 rounded-full text-xs">
+                  <span key={spec} className="px-3 py-1 bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300 rounded-full text-xs">
                     {spec}
                   </span>
                 ))}
@@ -125,7 +124,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
               onClick={() => setActiveTab(tab)}
               className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${
                 activeTab === tab
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-indigo-600 text-white'
                   : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
@@ -162,7 +161,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
                 <h4 className="text-sm text-gray-500 dark:text-gray-400 mb-1">{t('tutorProfile.teachingStyle', 'Teaching Style')}</h4>
                 <div className="flex flex-wrap gap-1">
                   {tutor.teachingStyle.map(style => (
-                    <span key={style} className="px-2 py-0.5 bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-300 rounded text-xs">
+                    <span key={style} className="px-2 py-0.5 bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-300 rounded text-xs">
                       {style}
                     </span>
                   ))}
@@ -230,7 +229,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
                   onClick={() => { setSelectedDate(date); setSelectedSlot(null); }}
                   className={`px-4 py-2 rounded-lg text-sm whitespace-nowrap transition-colors ${
                     selectedDate === date
-                      ? 'bg-blue-600 text-white'
+                      ? 'bg-indigo-600 text-white'
                       : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                   }`}
                 >
@@ -249,7 +248,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
                       onClick={() => setSelectedSlot(slot)}
                       className={`py-2 rounded-lg text-sm transition-colors ${
                         selectedSlot?.id === slot.id
-                          ? 'bg-blue-600 text-white'
+                          ? 'bg-indigo-600 text-white'
                           : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                       }`}
                     >
@@ -264,7 +263,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-xl mt-4"
+                className="p-4 bg-indigo-500/10 border border-indigo-500/30 rounded-xl mt-4"
               >
                 <div className="flex items-center justify-between">
                   <div>
@@ -301,7 +300,6 @@ export default function TutorProfilePage({ tutorId }: Props) {
         )}
       </div>
 
-      <BottomNav />
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Headphones, Play, Pause, Clock, X, HardDrive, CheckCircle2 } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { getAudio, cacheAudio, getCacheSize } from '../services/audio/audioCache';
 
 const CATEGORIES = ['全部', '新闻', '故事', '访谈', '文化', '科技', '商业'] as const;
@@ -166,10 +165,10 @@ const PodcastsPage: React.FC = () => {
   const elapsedSeconds = totalSeconds * (progress / 100);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50/50 to-white dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header title="英语播客" />
 
-      <main className={`pt-20 px-3 sm:px-4 max-w-4xl mx-auto ${activeEpisode ? 'pb-56' : 'pb-24'}`}>
+      <div className={`pt-20 px-3 sm:px-4 max-w-4xl mx-auto ${activeEpisode ? 'pb-56' : 'pb-24'}`}>
         <div className="flex items-center gap-3 mb-6">
           <Headphones className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
           <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">英语播客</h1>
@@ -244,7 +243,7 @@ const PodcastsPage: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center gap-3 sm:gap-4">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/40 dark:to-purple-900/40 flex items-center justify-center text-2xl sm:text-3xl flex-shrink-0">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-indigo-100 to-violet-100 dark:from-indigo-900/40 dark:to-violet-900/40 flex items-center justify-center text-2xl sm:text-3xl flex-shrink-0">
                     {ep.cover}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -283,7 +282,7 @@ const PodcastsPage: React.FC = () => {
                     className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-white transition-all active:scale-90 ${
                       isCurrent
                         ? 'bg-indigo-600 hover:bg-indigo-700'
-                        : 'bg-gradient-to-br from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700'
+                        : 'bg-gradient-to-br from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700'
                     }`}
                   >
                     {isCurrentPlaying ? (
@@ -303,7 +302,7 @@ const PodcastsPage: React.FC = () => {
             <p>未找到匹配的节目</p>
           </div>
         )}
-      </main>
+      </div>
 
       {/* 内嵌播放器 */}
       {activeEpisode && (
@@ -342,7 +341,7 @@ const PodcastsPage: React.FC = () => {
               </span>
               <div className="flex-1 h-1.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-[width] duration-1000 ease-linear"
+                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-[width] duration-1000 ease-linear"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -384,7 +383,6 @@ const PodcastsPage: React.FC = () => {
         </div>
       )}
 
-      <BottomNav />
     </div>
   );
 };

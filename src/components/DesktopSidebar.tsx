@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+﻿import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Home, BookOpen, GraduationCap, PenTool, BookMarked, Library, Bot, Video,
@@ -22,10 +22,14 @@ interface NavSection {
   items: NavItem[];
 }
 
-const DesktopSidebar: React.FC = () => {
+interface DesktopSidebarProps {
+  collapsed: boolean;
+  onToggle: () => void;
+}
+
+const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ collapsed, onToggle }) => {
   const location = useLocation();
   const { darkMode, toggleDarkMode, favorites } = useApp();
-  const [collapsed, setCollapsed] = useState(false);
 
   const isActive = (path: string): boolean => {
     if (path === '/') return location.pathname === '/';
@@ -154,7 +158,7 @@ const DesktopSidebar: React.FC = () => {
         }`}>
           {!collapsed && (
             <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-orange-500 rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-lg flex items-center justify-center">
                 <BookOpen className="w-4 h-4 text-white" />
               </div>
               <span className={`font-bold text-base ${darkMode ? 'text-white' : 'text-gray-800'}`}>
@@ -163,7 +167,8 @@ const DesktopSidebar: React.FC = () => {
             </div>
           )}
           <button
-            onClick={() => setCollapsed(!collapsed)}
+            onClick={onToggle}
+            aria-label={collapsed ? '展开侧边栏' : '收起侧边栏'}
             className={`p-1.5 rounded-lg transition-colors ${
               darkMode
                 ? 'hover:bg-gray-700 text-gray-400'

@@ -82,16 +82,16 @@ export const calculateScore = (
   article: Article,
   readingHistory: string[],
   favorites: string[],
-  level: string
+  level: string,
+  allArticles: Article[] = []
 ): number => {
   const levelMatch = getLevelMatch(article.level, level);
   const recency = getRecencyScore(article.id, readingHistory);
   const popularity = getPopularityScore(article.id, readingHistory);
-  const userCategories = readingHistory
-    .map(id => {
-      return '';
-    })
-    .filter(Boolean);
+  const readSet = new Set(readingHistory);
+  const userCategories = allArticles
+    .filter(a => readSet.has(a.id))
+    .map(a => a.category);
   const diversity = getDiversityScore(article, userCategories);
 
   const score = levelMatch * 0.4 + recency * 0.2 + popularity * 0.2 + diversity * 0.2;
@@ -125,15 +125,17 @@ export const getRecommendations = (
 
   if (!articles || articles.length === 0) return [];
 
+  const readSet = new Set(readingHistory);
+  const userCategories = articles
+    .filter(a => readSet.has(a.id))
+    .map(a => a.category);
+
   const results: RecommendationResult[] = [];
 
   for (const article of articles) {
     const levelMatch = getLevelMatch(article.level, level);
     const recency = getRecencyScore(article.id, readingHistory);
     const popularity = getPopularityScore(article.id, readingHistory);
-    const userCategories = readingHistory
-      .map(() => article.category)
-      .filter(Boolean);
     const diversity = getDiversityScore(article, userCategories);
 
     const score = levelMatch * 0.4 + recency * 0.2 + popularity * 0.2 + diversity * 0.2;

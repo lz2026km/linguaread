@@ -98,8 +98,8 @@ export default function StudyGroupsWidget() {
     (g) => g.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleJoinGroup = useCallback((groupId: string) => {
-    console.log('Joining group:', groupId);
+  const handleJoinGroup = useCallback((_groupId: string) => {
+    // no-op: joining handled by parent integration
   }, []);
 
   return (
@@ -174,7 +174,7 @@ export default function StudyGroupsWidget() {
             <div className="mt-2">
               <div className="h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"
+                  className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full"
                   style={{ width: `${(group.challengeProgress / group.challengeTarget) * 100}%` }}
                 />
               </div>
@@ -228,7 +228,7 @@ export default function StudyGroupsWidget() {
                 <div className="space-y-2">
                   {MOCK_MEMBERS.map((member) => (
                     <div key={member.id} className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-purple-400 flex items-center justify-center text-xs font-bold text-white">
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-violet-400 flex items-center justify-center text-xs font-bold text-white">
                         {member.avatar}
                       </div>
                       <div className="flex-1 min-w-0">

@@ -77,7 +77,7 @@ const SearchFilters: React.FC<SearchFiltersProps> = ({
         {hasFilters && (
           <button
             onClick={onClear}
-            className="flex items-center gap-1 text-sm text-blue-500 hover:text-blue-700 dark:text-blue-400"
+            className="flex items-center gap-1 text-sm text-indigo-500 hover:text-indigo-700 dark:text-indigo-400"
           >
             <RotateCcw className="h-3 w-3" />
             {isZh ? '重置' : 'Reset'}
@@ -100,7 +100,7 @@ const SearchFilters: React.FC<SearchFiltersProps> = ({
                   type="checkbox"
                   checked={selectedTypes.includes(type.id)}
                   onChange={() => toggleType(type.id)}
-                  className="w-4 h-4 rounded border-gray-300 text-blue-500 focus:ring-blue-500"
+                  className="w-4 h-4 rounded border-gray-300 text-indigo-500 focus:ring-indigo-500"
                 />
                 <span className="text-sm">{type.icon}</span>
                 <span className="text-sm text-gray-700 dark:text-gray-300">
@@ -126,7 +126,7 @@ const SearchFilters: React.FC<SearchFiltersProps> = ({
                   name="level"
                   checked={selectedLevels.includes(level.id)}
                   onChange={() => toggleLevel(level.id)}
-                  className="w-4 h-4 border-gray-300 text-blue-500 focus:ring-blue-500"
+                  className="w-4 h-4 border-gray-300 text-indigo-500 focus:ring-indigo-500"
                 />
                 <span className={`w-2 h-2 rounded-full bg-${level.color}-500`} />
                 <span className="text-sm text-gray-700 dark:text-gray-300">
@@ -152,7 +152,7 @@ const SearchFilters: React.FC<SearchFiltersProps> = ({
                   name="sort"
                   checked={sortBy === option.id}
                   onChange={() => onSortChange(option.id as typeof sortBy)}
-                  className="w-4 h-4 border-gray-300 text-blue-500 focus:ring-blue-500"
+                  className="w-4 h-4 border-gray-300 text-indigo-500 focus:ring-indigo-500"
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300">
                   {isZh ? option.labelZh : option.labelEn}

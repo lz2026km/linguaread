@@ -1,4 +1,5 @@
 // 成就定义数据
+import { achievementsExpanded } from './achievements-expanded';
 
 export interface Achievement {
   id: string;
@@ -12,7 +13,7 @@ export interface Achievement {
   reward?: string; // 奖励描述
 }
 
-export const ACHIEVEMENTS: Achievement[] = [
+const baseAchievements: Achievement[] = [
   // 阅读相关成就
   {
     id: 'read_1',
@@ -223,6 +224,14 @@ export const ACHIEVEMENTS: Achievement[] = [
     requirement: 1,
   },
 ];
+
+// 扩展成就与基础成就存在 quiz_50 / streak_7 等重复 ID，冲突项加后缀保持唯一
+const baseAchievementIds = new Set(baseAchievements.map((a) => a.id));
+const achievementsExpandedUnique: Achievement[] = achievementsExpanded.map((a) =>
+  baseAchievementIds.has(a.id) ? { ...a, id: `${a.id}_expanded` } : a,
+);
+
+export const ACHIEVEMENTS: Achievement[] = [...baseAchievements, ...achievementsExpandedUnique];
 
 // 获取成就分类
 export const getAchievementsByCategory = (category: Achievement['category']): Achievement[] => {

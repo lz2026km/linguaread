@@ -54,7 +54,7 @@ const Flashcard: React.FC<FlashcardProps> = ({
   };
 
   const stateColor = {
-    new: 'border-blue-400',
+    new: 'border-indigo-400',
     learning: 'border-yellow-400',
     review: 'border-green-400',
     relearning: 'border-red-400',

@@ -31,9 +31,9 @@ const SearchAIBanner: React.FC<SearchAIBannerProps> = ({
 
   const intentLabel = useMemo(() => {
     switch (intent) {
-      case 'informational': return { text: 'Information', zh: '信息查询', color: 'text-blue-600' };
+      case 'informational': return { text: 'Information', zh: '信息查询', color: 'text-indigo-600' };
       case 'navigational': return { text: 'Navigation', zh: '导航', color: 'text-green-600' };
-      case 'transactional': return { text: 'Action', zh: '操作', color: 'text-purple-600' };
+      case 'transactional': return { text: 'Action', zh: '操作', color: 'text-violet-600' };
       case 'educational': return { text: 'Learning', zh: '学习', color: 'text-orange-600' };
       default: return { text: 'Search', zh: '搜索', color: 'text-gray-600' };
     }

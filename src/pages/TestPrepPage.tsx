@@ -5,7 +5,6 @@ import {
   CheckCircle, XCircle, Trophy, RotateCcw, BookOpen,
 } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { getAllTestPreps, type TestPrep, type TestQuestion } from '../data/testPrep/toefl';
 import { useApp } from '../context/useApp';
 
@@ -76,7 +75,7 @@ const TestPrepPage: React.FC = () => {
     return (
       <div className={`min-h-screen ${bgClass}`}>
         <Header title={`${selectedTest.nameZh} - ${currentSection?.nameZh}`} />
-        <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-3xl xl:max-w-4xl mx-auto space-y-4">
+        <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-3xl xl:max-w-4xl mx-auto space-y-4">
           <button onClick={handleBack} className="flex items-center gap-2 text-sm text-indigo-500">
             <ArrowLeft className="w-4 h-4" /> Back
           </button>
@@ -148,8 +147,7 @@ const TestPrepPage: React.FC = () => {
               )}
             </div>
           )}
-        </main>
-        <BottomNav />
+        </div>
       </div>
     );
   }
@@ -159,7 +157,7 @@ const TestPrepPage: React.FC = () => {
     return (
       <div className={`min-h-screen ${bgClass}`}>
         <Header title="Test Results" />
-        <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-3xl xl:max-w-4xl mx-auto space-y-4">
+        <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-3xl xl:max-w-4xl mx-auto space-y-4">
           <button onClick={handleBack} className="flex items-center gap-2 text-sm text-indigo-500">
             <ArrowLeft className="w-4 h-4" /> Back
           </button>
@@ -179,8 +177,7 @@ const TestPrepPage: React.FC = () => {
               Back to Sections
             </button>
           </motion.div>
-        </main>
-        <BottomNav />
+        </div>
       </div>
     );
   }
@@ -190,7 +187,7 @@ const TestPrepPage: React.FC = () => {
     return (
       <div className={`min-h-screen ${bgClass}`}>
         <Header title={selectedTest.nameZh} />
-        <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-3xl xl:max-w-4xl mx-auto space-y-4">
+        <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-3xl xl:max-w-4xl mx-auto space-y-4">
           <button onClick={handleBack} className="flex items-center gap-2 text-sm text-indigo-500">
             <ArrowLeft className="w-4 h-4" /> Back to Tests
           </button>
@@ -230,8 +227,7 @@ const TestPrepPage: React.FC = () => {
               </button>
             ))}
           </div>
-        </main>
-        <BottomNav />
+        </div>
       </div>
     );
   }
@@ -240,7 +236,7 @@ const TestPrepPage: React.FC = () => {
   return (
     <div className={`min-h-screen ${bgClass}`}>
       <Header title="考试准备" />
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto space-y-4">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto space-y-4">
         <div className="flex items-center gap-3 mb-2">
           <div className="p-2 bg-orange-100 dark:bg-orange-900 rounded-xl">
             <ClipboardList className="w-5 h-5 text-orange-600 dark:text-orange-400" />
@@ -286,8 +282,7 @@ const TestPrepPage: React.FC = () => {
             </motion.button>
           ))}
         </div>
-      </main>
-      <BottomNav />
+      </div>
     </div>
   );
 };

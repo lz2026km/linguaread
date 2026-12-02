@@ -163,7 +163,6 @@ export async function clearOldCache(keepDays: number = 7): Promise<number> {
     }
   }
 
-  console.log(`Cache cleanup: removed ${removedCount} old articles`);
   return removedCount;
 }
 

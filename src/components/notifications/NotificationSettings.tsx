@@ -46,7 +46,7 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ prefs, onSa
       key: 'emailEnabled',
       label: '邮件通知',
       description: '接收邮件提醒',
-      icon: <Mail className="w-5 h-5 text-blue-500" />,
+      icon: <Mail className="w-5 h-5 text-indigo-500" />,
     },
     {
       key: 'dailyReminder',

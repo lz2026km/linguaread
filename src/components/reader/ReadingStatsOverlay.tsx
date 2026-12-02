@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 
 interface ReadingStatsOverlayProps {
   totalWords: number;
@@ -16,6 +17,7 @@ export const ReadingStatsOverlay: React.FC<ReadingStatsOverlayProps> = ({
   darkMode = false,
 }) => {
   const { t } = useTranslation();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [isExpanded, setIsExpanded] = useState(true);
   const [currentTime, setCurrentTime] = useState(Date.now());
 
@@ -70,10 +72,10 @@ export const ReadingStatsOverlay: React.FC<ReadingStatsOverlayProps> = ({
       <AnimatePresence>
         {isExpanded && (
           <motion.div
-            initial={{ opacity: 0, x: 20, scale: 0.95 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, x: 20, scale: 0.95 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: 20, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
             className={`rounded-xl shadow-2xl overflow-hidden min-w-[200px] ${
               darkMode ? 'bg-gray-800 border border-gray-700' : 'bg-white border border-gray-200'
             }`}
@@ -104,7 +106,7 @@ export const ReadingStatsOverlay: React.FC<ReadingStatsOverlayProps> = ({
             <div className={`px-4 pt-3 ${darkMode ? 'bg-gray-750' : 'bg-gray-50'}`}>
               <div className={`h-2 rounded-full overflow-hidden ${darkMode ? 'bg-gray-600' : 'bg-gray-200'}`}>
                 <motion.div
-                  className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full"
+                  className="h-full bg-gradient-to-r from-indigo-500 to-indigo-500 rounded-full"
                   initial={{ width: 0 }}
                   animate={{ width: `${stats.percentComplete}%` }}
                   transition={{ duration: 0.3 }}
@@ -149,10 +151,11 @@ export const ReadingStatsOverlay: React.FC<ReadingStatsOverlayProps> = ({
       {/* Collapsed State */}
       {!isExpanded && (
         <motion.button
-          initial={{ opacity: 0, scale: 0.8 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+          whileHover={prefersReducedMotion ? undefined : { scale: 1.05 }}
+          whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
           onClick={() => setIsExpanded(true)}
           className={`flex items-center gap-2 px-3 py-2 rounded-lg shadow-lg ${
             darkMode

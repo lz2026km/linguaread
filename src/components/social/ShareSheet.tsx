@@ -166,8 +166,8 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
                 onClick={shareOnFacebook}
                 className="flex flex-col items-center gap-1.5 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
               >
-                <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                  <Facebook className="w-5 h-5 text-blue-600" />
+                <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
+                  <Facebook className="w-5 h-5 text-indigo-600" />
                 </div>
                 <span className="text-[10px] text-gray-600 dark:text-gray-300">Facebook</span>
               </button>

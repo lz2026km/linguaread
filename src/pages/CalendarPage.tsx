@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import MonthView from '../components/calendar/MonthView';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { getCheckInRecords, getQuizHistory, getReadingHistory, safeGet, safeSet } from '../utils/storage';
 
 const STORAGE_KEY = 'linguaread_calendar_events';
@@ -131,10 +130,10 @@ export default function CalendarPage() {
   };
 
   const eventTypeColors: Record<string, string> = {
-    lesson: 'border-blue-500/30 bg-blue-500/10',
+    lesson: 'border-indigo-500/30 bg-indigo-500/10',
     goal: 'border-emerald-500/30 bg-emerald-500/10',
     streak: 'border-amber-500/30 bg-amber-500/10',
-    milestone: 'border-purple-500/30 bg-purple-500/10',
+    milestone: 'border-violet-500/30 bg-violet-500/10',
   };
 
   return (
@@ -145,7 +144,7 @@ export default function CalendarPage() {
         <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-500 bg-clip-text text-transparent">
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-500 bg-clip-text text-transparent">
                 {t('calendar.title', 'Study Calendar')}
               </h1>
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
@@ -156,13 +155,13 @@ export default function CalendarPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setViewMode('month')}
-                className={`px-3 py-1.5 rounded-lg text-sm ${viewMode === 'month' ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}
+                className={`px-3 py-1.5 rounded-lg text-sm ${viewMode === 'month' ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}
               >
                 📅
               </button>
               <button
                 onClick={() => setViewMode('list')}
-                className={`px-3 py-1.5 rounded-lg text-sm ${viewMode === 'list' ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}
+                className={`px-3 py-1.5 rounded-lg text-sm ${viewMode === 'list' ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}
               >
                 ☰
               </button>
@@ -172,7 +171,7 @@ export default function CalendarPage() {
           {/* Stats */}
           <div className="grid grid-cols-4 gap-3">
             <div className="p-3 bg-white dark:bg-gray-800 rounded-xl text-center border border-gray-200 dark:border-gray-700 shadow-sm">
-              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.totalLessons}</p>
+              <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{stats.totalLessons}</p>
               <p className="text-xs text-gray-500 dark:text-gray-400">{t('calendar.lessons', 'Lessons')}</p>
             </div>
             <div className="p-3 bg-white dark:bg-gray-800 rounded-xl text-center border border-gray-200 dark:border-gray-700 shadow-sm">
@@ -184,7 +183,7 @@ export default function CalendarPage() {
               <p className="text-xs text-gray-500 dark:text-gray-400">{t('calendar.streak', 'Streak')}</p>
             </div>
             <div className="p-3 bg-white dark:bg-gray-800 rounded-xl text-center border border-gray-200 dark:border-gray-700 shadow-sm">
-              <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{stats.milestones}🏆</p>
+              <p className="text-2xl font-bold text-violet-600 dark:text-violet-400">{stats.milestones}🏆</p>
               <p className="text-xs text-gray-500 dark:text-gray-400">{t('calendar.milestones', 'Milestones')}</p>
             </div>
           </div>
@@ -205,7 +204,7 @@ export default function CalendarPage() {
               </button>
               <button
                 onClick={goToToday}
-                className="px-4 py-2 bg-blue-50 text-blue-600 dark:bg-blue-600/20 dark:text-blue-400 rounded-lg text-sm hover:bg-blue-100 dark:hover:bg-blue-600/30 transition-colors"
+                className="px-4 py-2 bg-indigo-50 text-indigo-600 dark:bg-indigo-600/20 dark:text-indigo-400 rounded-lg text-sm hover:bg-indigo-100 dark:hover:bg-indigo-600/30 transition-colors"
               >
                 {t('calendar.today', 'Today')}
               </button>
@@ -306,7 +305,6 @@ export default function CalendarPage() {
           </div>
         </div>
       </div>
-      <BottomNav />
     </div>
   );
 }

@@ -224,7 +224,7 @@ const ZeroResultsRecovery: React.FC<ZeroResultsRecoveryProps> = ({
                 onClick={() => onSearchSelect(content.type)}
                 className="flex items-center gap-2 px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl hover:shadow-md transition-shadow text-left"
               >
-                <BookOpen className="h-4 w-4 text-blue-500 flex-shrink-0" />
+                <BookOpen className="h-4 w-4 text-indigo-500 flex-shrink-0" />
                 <div>
                   <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
                     {isZh ? content.labelZh : content.label}

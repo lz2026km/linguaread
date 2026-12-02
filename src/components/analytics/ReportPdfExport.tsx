@@ -47,11 +47,11 @@ function generatePrintHtml(stats: ReportStats): string {
     @page { margin: 1.5cm; size: A4; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #1f2937; line-height: 1.5; padding: 40px; }
-    h1 { font-size: 24px; color: #111827; border-bottom: 2px solid #3b82f6; padding-bottom: 8px; margin-bottom: 4px; }
+    h1 { font-size: 24px; color: #111827; border-bottom: 2px solid #4f46e5; padding-bottom: 8px; margin-bottom: 4px; }
     .subtitle { font-size: 13px; color: #6b7280; margin-bottom: 32px; }
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
     .stat-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; text-align: center; }
-    .stat-value { font-size: 28px; font-weight: 700; color: #3b82f6; }
+    .stat-value { font-size: 28px; font-weight: 700; color: #4f46e5; }
     .stat-label { font-size: 12px; color: #6b7280; margin-top: 4px; }
     .section { margin-bottom: 28px; }
     .section-title { font-size: 16px; font-weight: 600; color: #111827; margin-bottom: 12px; padding-bottom: 4px; border-bottom: 1px solid #e5e7eb; }
@@ -158,7 +158,7 @@ export default function ReportPdfExport({ stats }: ReportPdfExportProps) {
 
       <button
         onClick={handleDownload}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-600 active:bg-blue-700"
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-600 active:bg-indigo-700"
       >
         <Download className="h-4 w-4" />
         Download PDF Report

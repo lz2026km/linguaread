@@ -134,12 +134,12 @@ export function RegisterPage() {
               <div key={s} className="flex-1 relative">
                 <div
                   className={`h-1 rounded-full ${
-                    i <= stepIndex ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'
+                    i <= stepIndex ? 'bg-indigo-600' : 'bg-gray-200 dark:bg-gray-700'
                   }`}
                 />
                 <div
                   className={`absolute top-3 left-0 right-0 text-xs text-center ${
-                    i <= stepIndex ? 'text-blue-600' : 'text-gray-400'
+                    i <= stepIndex ? 'text-indigo-600' : 'text-gray-400'
                   }`}
                 >
                   {t(`auth.register.steps.${s}`, s)}
@@ -172,7 +172,7 @@ export function RegisterPage() {
                     type="email"
                     value={formData.email}
                     onChange={(e) => updateField('email', e.target.value)}
-                    className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
                     placeholder="you@example.com"
                   />
                   {errors.email && <p className="text-sm text-red-500 mt-1">{errors.email}</p>}
@@ -188,7 +188,7 @@ export function RegisterPage() {
                     type="text"
                     value={formData.name}
                     onChange={(e) => updateField('name', e.target.value)}
-                    className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
                     placeholder="John Doe"
                   />
                   {errors.name && <p className="text-sm text-red-500 mt-1">{errors.name}</p>}
@@ -205,7 +205,7 @@ export function RegisterPage() {
                       type="password"
                       value={formData.password}
                       onChange={(e) => updateField('password', e.target.value)}
-                      className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
                     />
                     {formData.password && (
                       <div className="mt-2">
@@ -232,7 +232,7 @@ export function RegisterPage() {
                       type="password"
                       value={formData.confirmPassword}
                       onChange={(e) => updateField('confirmPassword', e.target.value)}
-                      className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
                     />
                     {errors.confirmPassword && (
                       <p className="text-sm text-red-500 mt-1">{errors.confirmPassword}</p>
@@ -266,15 +266,15 @@ export function RegisterPage() {
                       type="checkbox"
                       checked={formData.acceptTerms}
                       onChange={(e) => updateField('acceptTerms', e.target.checked)}
-                      className="mt-1 h-4 w-4 text-blue-600"
+                      className="mt-1 h-4 w-4 text-indigo-600"
                     />
                     <span className="text-sm text-gray-600 dark:text-gray-400">
                       {t('auth.register.terms', 'I agree to the')}{' '}
-                      <a href="/terms" className="text-blue-600 hover:underline">
+                      <a href="/terms" className="text-indigo-600 hover:underline">
                         {t('auth.register.termsLink', 'Terms of Service')}
                       </a>{' '}
                       {t('auth.register.and', 'and')}{' '}
-                      <a href="/privacy" className="text-blue-600 hover:underline">
+                      <a href="/privacy" className="text-indigo-600 hover:underline">
                         {t('auth.register.privacyLink', 'Privacy Policy')}
                       </a>
                     </span>
@@ -297,7 +297,7 @@ export function RegisterPage() {
             <button
               onClick={currentStep === 'preferences' ? handleSubmit : handleNext}
               disabled={isLoading}
-              className="flex-1 py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+              className="flex-1 py-3 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
             >
               {currentStep === 'preferences'
                 ? isLoading
@@ -310,7 +310,7 @@ export function RegisterPage() {
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-500 dark:text-gray-400">
               {t('auth.register.hasAccount', 'Already have an account?')}{' '}
-              <Link to="/login" className="text-blue-600 hover:underline font-medium">
+              <Link to="/login" className="text-indigo-600 hover:underline font-medium">
                 {t('auth.register.signIn', 'Sign in')}
               </Link>
             </p>

@@ -2,7 +2,6 @@ import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { blogPosts, getFeaturedPosts, searchPosts } from '../data/blog/posts';
 import type { BlogPost } from '../data/blog/posts';
 
@@ -33,7 +32,7 @@ export default function BlogPage() {
       {/* Header */}
       <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 pt-20">
         <div className="max-w-6xl mx-auto px-4 py-4">
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-500 bg-clip-text text-transparent">
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-500 bg-clip-text text-transparent">
             {t('blog.title', 'Blog')}
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
@@ -53,7 +52,7 @@ export default function BlogPage() {
                   key={post.id}
                   whileHover={{ y: -4 }}
                   onClick={() => setSelectedPost(post)}
-                  className="p-5 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-2xl border border-blue-500/20 cursor-pointer"
+                  className="p-5 bg-gradient-to-br from-indigo-500/10 to-violet-500/10 rounded-2xl border border-indigo-500/20 cursor-pointer"
                 >
                   <div className="text-3xl mb-3">{post.authorAvatar}</div>
                   <h3 className="font-bold text-gray-800 dark:text-white mb-2 line-clamp-2">{post.title}</h3>
@@ -75,7 +74,7 @@ export default function BlogPage() {
             placeholder={t('blog.search', 'Search articles...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-blue-500"
+            className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500"
           />
 
           <div className="flex gap-2 overflow-x-auto pb-2">
@@ -85,7 +84,7 @@ export default function BlogPage() {
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
                   selectedCategory === cat
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-indigo-600 text-white'
                     : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                 }`}
               >
@@ -102,7 +101,7 @@ export default function BlogPage() {
               key={post.id}
               whileHover={{ y: -4 }}
               onClick={() => setSelectedPost(post)}
-              className="p-5 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm cursor-pointer hover:border-blue-500/30 transition-all"
+              className="p-5 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm cursor-pointer hover:border-indigo-500/30 transition-all"
             >
               <div className="flex items-center gap-2 mb-3">
                 <span className="text-2xl">{post.authorAvatar}</span>
@@ -126,7 +125,7 @@ export default function BlogPage() {
 
               <div className="flex flex-wrap gap-1 mt-2">
                 {post.tags.slice(0, 3).map(tag => (
-                  <span key={tag} className="text-[10px] text-blue-600 dark:text-blue-400">#{tag}</span>
+                  <span key={tag} className="text-[10px] text-indigo-600 dark:text-indigo-400">#{tag}</span>
                 ))}
               </div>
             </motion.div>
@@ -180,7 +179,6 @@ export default function BlogPage() {
           </motion.div>
         </motion.div>
       )}
-      <BottomNav />
     </div>
   );
 }

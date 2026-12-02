@@ -4,7 +4,6 @@ import { Trophy, TrendingUp, TrendingDown, Minus, Info, ArrowUp, ArrowDown, Time
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/useApp';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import LeagueTable from '../components/leagues/LeagueTable';
 import LeagueBadge, { LeagueTier, leaguePoints } from '../components/leagues/LeagueBadge';
 import { getLeagueTier, getNextTier } from '../components/leagues/leagueUtils';
@@ -47,7 +46,7 @@ const LeaguePage: React.FC = () => {
   ];
 
   const leagues = [
-    { name: '钻石联赛', minXP: 3500, color: 'from-cyan-400 to-blue-500', icon: '💎', members: 12 },
+    { name: '钻石联赛', minXP: 3500, color: 'from-cyan-400 to-indigo-500', icon: '💎', members: 12 },
     { name: '黄金联赛', minXP: 1500, color: 'from-yellow-400 to-amber-500', icon: '🏆', members: 50 },
     { name: '白银联赛', minXP: 500, color: 'from-gray-300 to-gray-500', icon: '🥈', members: 120 },
     { name: '青铜联赛', minXP: 0, color: 'from-amber-600 to-orange-700', icon: '🥉', members: 200 },
@@ -72,7 +71,7 @@ const LeaguePage: React.FC = () => {
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header showBack title="联赛" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -108,7 +107,7 @@ const LeaguePage: React.FC = () => {
                   initial={{ width: 0 }}
                   animate={{ width: `${progressToNext}%` }}
                   transition={{ duration: 1, ease: 'easeOut' }}
-                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500"
+                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
                 />
               </div>
             </div>
@@ -220,9 +219,8 @@ const LeaguePage: React.FC = () => {
             </li>
           </ul>
         </motion.div>
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

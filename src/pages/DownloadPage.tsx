@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Download, Trash2, Wifi, WifiOff, CheckCircle, FileText, BookOpen, Clock, HardDrive, Database, RefreshCw, CloudOff, Package } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { getDownloadBooks, deleteDownloadBook, BookDownload, getAvailableBooks } from '../utils/storage';
 import { getCacheStats, clearAllCache } from '../services/cache/articleCache';
 import { getSyncStatus, onSyncStatusChange, forceSyncNow } from '../services/offline/syncManager';
@@ -196,7 +195,7 @@ const DownloadPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header showBack title="下载管理" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
         {/* 网络状态提示 */}
         <div className={`flex items-center justify-center gap-2 py-3 px-4 rounded-xl mb-6 ${
           isOnline
@@ -423,7 +422,7 @@ const DownloadPage: React.FC = () => {
                     className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 flex items-start gap-3"
                   >
                     {/* 书籍图标 */}
-                    <div className="w-12 h-16 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <div className="w-12 h-16 bg-gradient-to-br from-indigo-100 to-violet-100 rounded-lg flex items-center justify-center flex-shrink-0">
                       <FileText className="w-5 h-5 text-indigo-500" />
                     </div>
 
@@ -540,18 +539,17 @@ const DownloadPage: React.FC = () => {
         )}
 
         {/* 离线阅读说明 */}
-        <div className="mt-6 bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-100 dark:border-blue-800">
-          <h4 className="font-medium text-blue-800 dark:text-blue-200 mb-2">💡 离线阅读说明</h4>
-          <ul className="text-sm text-blue-600 dark:text-blue-300 space-y-1">
+        <div className="mt-6 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl p-4 border border-indigo-100 dark:border-indigo-800">
+          <h4 className="font-medium text-indigo-800 dark:text-indigo-200 mb-2">💡 离线阅读说明</h4>
+          <ul className="text-sm text-indigo-600 dark:text-indigo-300 space-y-1">
             <li>• 下载的书籍会在本地存储，随时可阅读</li>
             <li>• 下载完成后即使离线也能继续阅读</li>
             <li>• 删除下载内容可以释放存储空间</li>
             <li>• 建议在WiFi环境下下载大文件</li>
           </ul>
         </div>
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

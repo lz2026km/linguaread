@@ -43,7 +43,7 @@ const VoiceSelector: React.FC<VoiceSelectorProps> = ({ onTestVoice }) => {
             onClick={() => updateVoiceSettings({ voiceGender: 'male' })}
             className={`p-3 rounded-xl border-2 transition-all flex items-center justify-center space-x-2 ${
               voiceSettings.voiceGender === 'male'
-                ? 'border-blue-500 bg-blue-50 text-blue-700'
+                ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                 : 'border-gray-200 hover:border-gray-300'
             }`}
           >

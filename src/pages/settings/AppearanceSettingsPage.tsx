@@ -1,20 +1,22 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { Moon, Sun, Monitor, type LucideIcon } from 'lucide-react';
+import Header from '../../components/Header';
 
 type Theme = 'dark' | 'light' | 'system';
 type AccentColor = 'blue' | 'purple' | 'emerald' | 'amber' | 'rose';
 type FontSize = 'small' | 'medium' | 'large';
 
-const themes: { id: Theme; label: string; icon: string }[] = [
-  { id: 'dark', label: 'Dark', icon: '🌙' },
-  { id: 'light', label: 'Light', icon: '☀️' },
-  { id: 'system', label: 'System', icon: '💻' },
+const themes: { id: Theme; label: string; icon: LucideIcon }[] = [
+  { id: 'dark', label: 'Dark', icon: Moon },
+  { id: 'light', label: 'Light', icon: Sun },
+  { id: 'system', label: 'System', icon: Monitor },
 ];
 
 const accentColors: { id: AccentColor; label: string; color: string }[] = [
-  { id: 'blue', label: 'Blue', color: '#3B82F6' },
-  { id: 'purple', label: 'Purple', color: '#8B5CF6' },
+  { id: 'blue', label: 'Blue', color: '#4f46e5' },
+  { id: 'purple', label: 'Purple', color: '#7c3aed' },
   { id: 'emerald', label: 'Emerald', color: '#10B981' },
   { id: 'amber', label: 'Amber', color: '#F59E0B' },
   { id: 'rose', label: 'Rose', color: '#F43F5E' },
@@ -35,14 +37,8 @@ export default function AppearanceSettingsPage() {
   const [compactMode, setCompactMode] = useState(false);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-2xl mx-auto px-4 py-4">
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-            {t('settings.appearance.title', 'Appearance')}
-          </h1>
-        </div>
-      </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
+      <Header showBack title="外观设置" />
 
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
         {/* Theme */}
@@ -56,11 +52,11 @@ export default function AppearanceSettingsPage() {
                 onClick={() => setTheme(t.id)}
                 className={`p-4 rounded-xl text-center transition-colors ${
                   theme === t.id
-                    ? 'bg-blue-600/20 border border-blue-500/50'
+                    ? 'bg-indigo-600/20 border border-indigo-500/50'
                     : 'bg-white dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
                 }`}
               >
-                <span className="text-2xl block mb-1">{t.icon}</span>
+                <t.icon className="w-6 h-6 mx-auto mb-1" />
                 <span className="text-sm text-gray-800 dark:text-white">{t.label}</span>
               </motion.button>
             ))}
@@ -96,7 +92,7 @@ export default function AppearanceSettingsPage() {
                 onClick={() => setFontSize(f.id)}
                 className={`p-3 rounded-xl text-center transition-colors ${
                   fontSize === f.id
-                    ? 'bg-blue-600/20 border border-blue-500/50'
+                    ? 'bg-indigo-600/20 border border-indigo-500/50'
                     : 'bg-white dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
                 }`}
               >
@@ -116,7 +112,7 @@ export default function AppearanceSettingsPage() {
             </div>
             <button
               onClick={() => setAnimations(!animations)}
-              className={`w-12 h-6 rounded-full transition-colors ${animations ? 'bg-blue-600' : 'bg-gray-300 dark:bg-white/20'}`}
+              className={`w-12 h-6 rounded-full transition-colors ${animations ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'}`}
             >
               <motion.div
                 animate={{ x: animations ? 24 : 2 }}
@@ -132,7 +128,7 @@ export default function AppearanceSettingsPage() {
             </div>
             <button
               onClick={() => setCompactMode(!compactMode)}
-              className={`w-12 h-6 rounded-full transition-colors ${compactMode ? 'bg-blue-600' : 'bg-gray-300 dark:bg-white/20'}`}
+              className={`w-12 h-6 rounded-full transition-colors ${compactMode ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'}`}
             >
               <motion.div
                 animate={{ x: compactMode ? 24 : 2 }}
@@ -143,7 +139,7 @@ export default function AppearanceSettingsPage() {
         </div>
 
         {/* Save */}
-        <button className="w-full py-3 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-500 transition-colors">
+        <button className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-500 transition-colors">
           {t('settings.appearance.save', 'Save Changes')}
         </button>
       </div>

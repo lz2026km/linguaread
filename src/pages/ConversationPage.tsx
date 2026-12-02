@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { MessageCircle, BookOpen, Volume2, PenTool, Globe } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import ConversationSimulator from '../components/ui/ConversationSimulator';
 import { useApp } from '../context/useApp';
 
@@ -11,8 +10,8 @@ type Topic = 'grammar' | 'vocabulary' | 'pronunciation' | 'writing' | 'general' 
 const TOPICS: Array<{ id: Topic; label: string; labelZh: string; icon: React.ReactNode; color: string }> = [
   { id: 'general', label: 'General', labelZh: '通用对话', icon: <MessageCircle className="w-5 h-5" />, color: 'bg-indigo-100 text-indigo-700' },
   { id: 'grammar', label: 'Grammar', labelZh: '语法讨论', icon: <BookOpen className="w-5 h-5" />, color: 'bg-green-100 text-green-700' },
-  { id: 'vocabulary', label: 'Vocabulary', labelZh: '词汇学习', icon: <Globe className="w-5 h-5" />, color: 'bg-blue-100 text-blue-700' },
-  { id: 'pronunciation', label: 'Pronunciation', labelZh: '发音练习', icon: <Volume2 className="w-5 h-5" />, color: 'bg-purple-100 text-purple-700' },
+  { id: 'vocabulary', label: 'Vocabulary', labelZh: '词汇学习', icon: <Globe className="w-5 h-5" />, color: 'bg-indigo-100 text-indigo-700' },
+  { id: 'pronunciation', label: 'Pronunciation', labelZh: '发音练习', icon: <Volume2 className="w-5 h-5" />, color: 'bg-violet-100 text-violet-700' },
   { id: 'writing', label: 'Writing', labelZh: '写作指导', icon: <PenTool className="w-5 h-5" />, color: 'bg-orange-100 text-orange-700' },
   { id: 'culture', label: 'Culture', labelZh: '文化话题', icon: <Globe className="w-5 h-5" />, color: 'bg-pink-100 text-pink-700' },
 ];
@@ -33,14 +32,13 @@ const ConversationPage: React.FC = () => {
     return (
       <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
         <Header showBack={true} title="AI Conversation" />
-        <main className="pt-20 pb-24 px-3 sm:px-4 max-w-2xl mx-auto h-[calc(100vh-8rem)]">
+        <div className="pt-20 pb-24 px-3 sm:px-4 max-w-2xl mx-auto h-[calc(100vh-8rem)]">
           <ConversationSimulator
             topic={selectedTopic}
             userLevel={selectedLevel}
             onClose={() => setIsStarted(false)}
           />
-        </main>
-        <BottomNav />
+        </div>
       </div>
     );
   }
@@ -48,7 +46,7 @@ const ConversationPage: React.FC = () => {
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header showBack={true} title="Conversation Practice" />
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-2xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-2xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -145,11 +143,11 @@ const ConversationPage: React.FC = () => {
                 Multi-turn context awareness 多轮对话上下文感知
               </li>
               <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
                 Grammar correction feedback 语法纠正反馈
               </li>
               <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
                 Topic tracking 话题追踪
               </li>
               <li className="flex items-center gap-2">
@@ -159,8 +157,7 @@ const ConversationPage: React.FC = () => {
             </ul>
           </div>
         </motion.div>
-      </main>
-      <BottomNav />
+      </div>
     </div>
   );
 };

@@ -9,10 +9,10 @@ import {
   scenarioCategories,
 } from '../services/ai/tutorScenarios';
 import { analyzeText } from '../services/ai/correctionEngine';
+import { createAIProvider, createConversationPrompt } from '../services/ai';
 import ScenarioCard from '../components/tutor/ScenarioCard';
 import ChatBubble from '../components/tutor/ChatBubble';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import type { ConversationScenario } from '../services/ai/tutorScenarios';
 import type { Correction } from '../services/ai/correctionEngine';
 import { safeGet, safeSet } from '../utils/storage';
@@ -77,7 +77,9 @@ export default function AITutorPage() {
     });
   }, []);
 
-  const generateAIResponse = useCallback((userMessage: string, scenario: ConversationScenario): string => {
+  const aiProvider = useMemo(() => createAIProvider({ type: 'openai' }), []);
+
+  const buildFallbackResponse = useCallback((userMessage: string, scenario: ConversationScenario): string => {
     const responses = [
       `That's a good attempt! In ${scenario.id} situations, people often say things differently. Let me suggest: "${userMessage.replace(/\bi\b/g, 'I')}". Can you try again with a slightly different phrasing?`,
       `Great effort! Here's a more natural way to express that: "${userMessage.charAt(0).toUpperCase() + userMessage.slice(1)}." In this scenario, you might also want to add more details.`,
@@ -88,14 +90,15 @@ export default function AITutorPage() {
     return responses[Math.floor(Math.random() * responses.length)];
   }, []);
 
-  const handleSendMessage = useCallback(() => {
+  const handleSendMessage = useCallback(async () => {
     if (!inputText.trim() || !selectedScenario) return;
 
-    const analysis = analyzeText(inputText);
+    const userText = inputText;
+    const analysis = analyzeText(userText);
 
     const userMessage: Message = {
       id: `msg-${Date.now()}`,
-      text: inputText,
+      text: userText,
       isUser: true,
       timestamp: new Date(),
       corrections: analysis.corrections,
@@ -106,19 +109,32 @@ export default function AITutorPage() {
     setInputText('');
     setIsTyping(true);
 
-    setTimeout(() => {
-      const aiResponseText = generateAIResponse(inputText, selectedScenario);
-      const aiMessage: Message = {
-        id: `msg-${Date.now() + 1}`,
-        text: aiResponseText,
-        isUser: false,
-        timestamp: new Date(),
-        corrections: [],
-      };
-      setMessages(prev => [...prev, aiMessage]);
-      setIsTyping(false);
-    }, 1000 + Math.random() * 1500);
-  }, [inputText, selectedScenario, generateAIResponse]);
+    let aiResponseText: string;
+    try {
+      const prompt = createConversationPrompt(userText);
+      const historyMessages = [...messages, userMessage]
+        .slice(-10)
+        .map(m => ({ role: m.isUser ? 'user' : 'assistant', content: m.text }));
+      const response = await aiProvider.sendMessage([
+        { role: 'system', content: prompt.system },
+        ...historyMessages,
+        { role: 'user', content: prompt.user },
+      ]);
+      aiResponseText = response.content;
+    } catch {
+      aiResponseText = buildFallbackResponse(userText, selectedScenario);
+    }
+
+    const aiMessage: Message = {
+      id: `msg-${Date.now() + 1}`,
+      text: aiResponseText,
+      isUser: false,
+      timestamp: new Date(),
+      corrections: [],
+    };
+    setMessages(prev => [...prev, aiMessage]);
+    setIsTyping(false);
+  }, [inputText, selectedScenario, messages, aiProvider, buildFallbackResponse]);
 
   const handleScenarioSelect = useCallback((scenario: ConversationScenario) => {
     setSelectedScenario(scenario);
@@ -229,7 +245,7 @@ export default function AITutorPage() {
         <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-500 bg-clip-text text-transparent">
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-500 bg-clip-text text-transparent">
                 {t('aiTutor.title', 'AI Tutor')}
               </h1>
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
@@ -241,7 +257,7 @@ export default function AITutorPage() {
                 onClick={() => setView('history')}
                 className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
                   view === 'history'
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-indigo-600 text-white'
                     : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                 }`}
               >
@@ -300,12 +316,12 @@ export default function AITutorPage() {
                         {t(recommendedScenario.descriptionKey, recommendedScenario.category)}
                       </p>
                       {recommendedPrompt && (
-                        <p className="mt-1 truncate text-xs text-blue-600 dark:text-blue-300">💬 "{recommendedPrompt}"</p>
+                        <p className="mt-1 truncate text-xs text-indigo-600 dark:text-indigo-300">💬 "{recommendedPrompt}"</p>
                       )}
                     </div>
                     <button
                       onClick={() => handleScenarioSelect(recommendedScenario)}
-                      className="flex-shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white transition-colors hover:bg-blue-500"
+                      className="flex-shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white transition-colors hover:bg-indigo-500"
                     >
                       开始练习
                     </button>
@@ -320,7 +336,7 @@ export default function AITutorPage() {
                       onClick={() => setActiveCategory(category.id)}
                       className={`rounded-full px-2.5 py-1 text-xs transition-colors ${
                         activeCategory === category.id
-                          ? 'bg-blue-600 text-white'
+                          ? 'bg-indigo-600 text-white'
                           : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                       }`}
                     >
@@ -337,7 +353,7 @@ export default function AITutorPage() {
                   placeholder={t('aiTutor.searchScenarios', 'Search scenarios...')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors"
+                  className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 transition-colors"
                 />
               </div>
 
@@ -349,7 +365,7 @@ export default function AITutorPage() {
                     onClick={() => setActiveCategory(cat)}
                     className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
                       activeCategory === cat
-                        ? 'bg-blue-600 text-white'
+                        ? 'bg-indigo-600 text-white'
                         : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                     }`}
                   >
@@ -452,13 +468,13 @@ export default function AITutorPage() {
                     }}
                     placeholder={t('aiTutor.typeMessage', 'Type your message...')}
                     rows={1}
-                    className="flex-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-800 dark:text-white placeholder-gray-500 resize-none focus:outline-none focus:border-blue-500 transition-colors"
+                    className="flex-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-gray-800 dark:text-white placeholder-gray-500 resize-none focus:outline-none focus:border-indigo-500 transition-colors"
                   />
 
                   <button
                     onClick={handleSendMessage}
                     disabled={!inputText.trim()}
-                    className="flex-shrink-0 w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     ➤
                   </button>
@@ -521,7 +537,6 @@ export default function AITutorPage() {
         </AnimatePresence>
       </div>
 
-      <BottomNav />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Zap, Calendar, CheckCircle, Clock, Plus } from 'lucide-react';
+import Header from '../components/Header';
 import ChallengeCard from '../components/gamification/ChallengeCard';
 import type { Challenge } from '../types';
 import { getTotalXp } from '../services/gamification/xp';
@@ -120,7 +121,8 @@ export default function ChallengesPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
+      <Header showBack title="挑战" />
       <div className="mx-auto max-w-2xl px-4 py-6">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -172,7 +174,7 @@ export default function ChallengesPage() {
             transition={{ delay: 0.3 }}
             className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
           >
-            <div className="flex items-center gap-2 text-blue-500">
+            <div className="flex items-center gap-2 text-indigo-500">
               <Zap className="h-4 w-4" />
               <span className="text-xs font-medium">XP Earned</span>
             </div>
@@ -188,7 +190,7 @@ export default function ChallengesPage() {
           transition={{ delay: 0.3 }}
           className="mb-6 flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-800"
         >
-          <Calendar className="h-4 w-4 text-purple-500" />
+          <Calendar className="h-4 w-4 text-violet-500" />
           <span className="text-sm text-gray-600 dark:text-gray-300">
             Weekly reset in
           </span>

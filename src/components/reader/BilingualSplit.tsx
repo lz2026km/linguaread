@@ -1,6 +1,7 @@
 import React, { useRef, useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 
 interface BilingualSplitProps {
   englishText: string;
@@ -14,6 +15,7 @@ export const BilingualSplit: React.FC<BilingualSplitProps> = ({
   mode: initialMode = 'side-by-side',
 }) => {
   const { t } = useTranslation();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [mode, setMode] = useState(initialMode);
   const [isMobile, setIsMobile] = useState(false);
   const englishContainerRef = useRef<HTMLDivElement>(null);
@@ -95,7 +97,7 @@ export const BilingualSplit: React.FC<BilingualSplitProps> = ({
       <div className="flex justify-end mb-4">
         <button
           onClick={toggleMode}
-          className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-lg transition-colors text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-95"
+          className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 rounded-lg transition-colors text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-95"
           aria-label={t('reader.toggleBilingualMode')}
         >
           <svg
@@ -128,10 +130,10 @@ export const BilingualSplit: React.FC<BilingualSplitProps> = ({
       <AnimatePresence mode="wait">
         <motion.div
           key={mode}
-          initial={{ opacity: 0 }}
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
           className={`${
             mode === 'side-by-side'
               ? 'grid grid-cols-1 md:grid-cols-2 gap-6'

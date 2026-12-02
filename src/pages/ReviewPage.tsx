@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Brain, CheckCircle, XCircle, ChevronLeft, Volume2, BookOpen, TrendingUp, CalendarClock, RefreshCw } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { ReviewRecord, EBBINGHAUS_INTERVALS } from '../types';
 import {
   getTodayReviewWords,
@@ -195,7 +194,7 @@ const ReviewPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50 to-white">
       <Header title="艾宾浩斯复习" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 进度卡片 */}
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-indigo-100 mb-6">
           <div className="flex items-center justify-between mb-3">
@@ -487,9 +486,8 @@ const ReviewPage: React.FC = () => {
             </p>
           </div>
         )}
-      </main>
+      </div>
 
-      <BottomNav />
 
       <style>{`
         @keyframes fade-in {

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { MessageSquare, Star, ThumbsUp, Send, Mail } from 'lucide-react';
-import BackButton from '../components/ui/BackButton';
+import Header from '../components/Header';
 
 interface FeedbackItem {
   rating: number;
@@ -40,14 +40,8 @@ export default function FeedbackPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-4xl mx-auto px-4 py-4">
-          <BackButton fallback="/settings" iconOnly className="mb-1 -ml-1" />
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">Feedback</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Help us improve LinguaRead</p>
-        </div>
-      </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
+      <Header showBack title="意见反馈" />
 
       <div className="max-w-4xl mx-auto px-4 py-6 space-y-8">
         {submitted ? (
@@ -55,7 +49,7 @@ export default function FeedbackPage() {
             <div className="text-6xl mb-4">🙏</div>
             <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">Thank You!</h2>
             <p className="text-gray-500 dark:text-gray-400 mb-6">Your feedback helps us make LinguaRead better for everyone.</p>
-            <button onClick={() => { setSubmitted(false); setFeedback({ rating: 0, category: '', message: '', email: '' }); }} className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-medium transition-colors">Submit More Feedback</button>
+            <button onClick={() => { setSubmitted(false); setFeedback({ rating: 0, category: '', message: '', email: '' }); }} className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-medium transition-colors">Submit More Feedback</button>
           </motion.div>
         ) : (
           <div className="grid md:grid-cols-2 gap-8">
@@ -79,7 +73,7 @@ export default function FeedbackPage() {
                   <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Category</label>
                   <div className="grid grid-cols-2 gap-2">
                     {feedbackCategories.map((cat) => (
-                      <button key={cat.id} type="button" onClick={() => setFeedback((prev) => ({ ...prev, category: cat.id }))} className={`flex items-center gap-2 p-2.5 rounded-lg border text-sm transition-all ${feedback.category === cat.id ? 'border-blue-500 bg-blue-500/10 text-gray-800 dark:text-white' : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600'}`}>
+                      <button key={cat.id} type="button" onClick={() => setFeedback((prev) => ({ ...prev, category: cat.id }))} className={`flex items-center gap-2 p-2.5 rounded-lg border text-sm transition-all ${feedback.category === cat.id ? 'border-indigo-500 bg-indigo-500/10 text-gray-800 dark:text-white' : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600'}`}>
                         <span>{cat.icon}</span> {cat.label}
                       </button>
                     ))}
@@ -88,15 +82,15 @@ export default function FeedbackPage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Your Feedback *</label>
-                  <textarea required value={feedback.message} onChange={(e) => setFeedback((prev) => ({ ...prev, message: e.target.value }))} placeholder="Tell us what you think..." rows={4} className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-blue-500 focus:outline-none resize-none" />
+                  <textarea required value={feedback.message} onChange={(e) => setFeedback((prev) => ({ ...prev, message: e.target.value }))} placeholder="Tell us what you think..." rows={4} className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none resize-none" />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Email (optional)</label>
-                  <input type="email" value={feedback.email} onChange={(e) => setFeedback((prev) => ({ ...prev, email: e.target.value }))} placeholder="your@email.com" className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-blue-500 focus:outline-none" />
+                  <input type="email" value={feedback.email} onChange={(e) => setFeedback((prev) => ({ ...prev, email: e.target.value }))} placeholder="your@email.com" className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none" />
                 </div>
 
-                <button type="submit" disabled={isSubmitting || !feedback.message.trim() || feedback.rating === 0} className="w-full flex items-center justify-center gap-2 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-700 dark:disabled:text-gray-500 text-white rounded-xl font-medium transition-colors">
+                <button type="submit" disabled={isSubmitting || !feedback.message.trim() || feedback.rating === 0} className="w-full flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-700 dark:disabled:text-gray-500 text-white rounded-xl font-medium transition-colors">
                   {isSubmitting ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <><Send className="w-4 h-4" /> Submit Feedback</>}
                 </button>
               </form>
@@ -117,7 +111,7 @@ export default function FeedbackPage() {
                       <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{item.message}</p>
                       <div className="flex items-center justify-between text-xs text-gray-500">
                         <span>{item.date}</span>
-                        <button className="flex items-center gap-1 hover:text-blue-400 transition-colors"><ThumbsUp className="w-3 h-3" /> {item.likes}</button>
+                        <button className="flex items-center gap-1 hover:text-indigo-400 transition-colors"><ThumbsUp className="w-3 h-3" /> {item.likes}</button>
                       </div>
                     </div>
                   ))}

@@ -5,12 +5,46 @@ import {
   BookOpen, Clock, CheckCircle, ChevronRight, Filter, ArrowLeft, Trophy,
 } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import {
   readingComprehensions, getReadingComprehensionsByLevel, READING_LEVELS,
   type ReadingComprehension,
 } from '../data/reading/readingComprehensions';
 import { useApp } from '../context/useApp';
+
+const COMPREHENSION_PROGRESS_KEY = 'linguaread_reading_comprehension_progress';
+
+interface ComprehensionProgress {
+  fillScore?: number;
+  matchScore?: number;
+  mcqScore?: number;
+  completedAt: string;
+}
+
+function loadComprehensionProgress(passageId: string): ComprehensionProgress | null {
+  try {
+    const raw = localStorage.getItem(COMPREHENSION_PROGRESS_KEY);
+    if (!raw) return null;
+    const all = JSON.parse(raw) as Record<string, ComprehensionProgress>;
+    return all[passageId] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function saveComprehensionProgress(passageId: string, entry: Partial<ComprehensionProgress>) {
+  try {
+    const raw = localStorage.getItem(COMPREHENSION_PROGRESS_KEY);
+    const all = raw ? (JSON.parse(raw) as Record<string, ComprehensionProgress>) : {};
+    all[passageId] = {
+      ...all[passageId],
+      ...entry,
+      completedAt: new Date().toISOString(),
+    };
+    localStorage.setItem(COMPREHENSION_PROGRESS_KEY, JSON.stringify(all));
+  } catch {
+    // 存储不可用时忽略
+  }
+}
 
 const ReadingCompPage: React.FC = () => {
   const { darkMode } = useApp();
@@ -20,12 +54,21 @@ const ReadingCompPage: React.FC = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
+  const [showReference, setShowReference] = useState(false);
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [isComplete, setIsComplete] = useState(false);
   const [showTranslation, setShowTranslation] = useState(false);
   const [timerActive, setTimerActive] = useState(false);
   const [elapsedTime, setElapsedTime] = useState(0);
   const [activeTab, setActiveTab] = useState<'mcq' | 'fill' | 'match'>('mcq');
+  const [savedProgress, setSavedProgress] = useState<ComprehensionProgress | null>(null);
+  // 填空题作答与批改
+  const [fillAnswers, setFillAnswers] = useState<Record<string, string>>({});
+  const [fillChecked, setFillChecked] = useState(false);
+  // 配对题作答与批改
+  const [matchAssignments, setMatchAssignments] = useState<Record<string, string>>({});
+  const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
+  const [matchChecked, setMatchChecked] = useState(false);
 
   const filteredPassages = useMemo(
     () => getReadingComprehensionsByLevel(selectedLevel),
@@ -42,11 +85,18 @@ const ReadingCompPage: React.FC = () => {
     setCurrentQuestionIndex(0);
     setSelectedAnswer(null);
     setShowResult(false);
+    setShowReference(false);
     setAnswers(new Array(passage.questions.length).fill(null));
     setIsComplete(false);
     setElapsedTime(0);
     setTimerActive(true);
     setActiveTab('mcq');
+    setFillAnswers({});
+    setFillChecked(false);
+    setMatchAssignments({});
+    setSelectedLeft(null);
+    setMatchChecked(false);
+    setSavedProgress(loadComprehensionProgress(passage.id));
   };
 
   const handleAnswer = (index: number) => {
@@ -63,9 +113,19 @@ const ReadingCompPage: React.FC = () => {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       setSelectedAnswer(null);
       setShowResult(false);
+      setShowReference(false);
     } else {
       setTimerActive(false);
       setIsComplete(true);
+      if (activePassage) {
+        const gradable = activePassage.questions.filter((q) => q.options.length > 0);
+        const correct = activePassage.questions.filter(
+          (q, i) => q.options.length > 0 && answers[i] === q.correctAnswer
+        ).length;
+        const mcqScore = gradable.length > 0 ? Math.round((correct / gradable.length) * 100) : 0;
+        saveComprehensionProgress(activePassage.id, { mcqScore });
+        setSavedProgress(loadComprehensionProgress(activePassage.id));
+      }
     }
   };
 
@@ -94,13 +154,66 @@ const ReadingCompPage: React.FC = () => {
 
   if (activePassage) {
     const questions = activePassage.questions;
-    const correctCount = answers.filter((a, i) => a === questions[i].correctAnswer).length;
-    const score = Math.round((correctCount / questions.length) * 100);
+    // 只有带选项的选择题才计入得分，开放式问答题（options 为空）不参与评分
+    const gradableQuestions = questions.filter((q) => q.options.length > 0);
+    const correctCount = questions.filter(
+      (q, i) => q.options.length > 0 && answers[i] === q.correctAnswer
+    ).length;
+    const score = gradableQuestions.length > 0
+      ? Math.round((correctCount / gradableQuestions.length) * 100)
+      : 0;
+
+    // 填空题得分
+    const fillTotal = activePassage.fillInBlanks.length;
+    const normalize = (value: string) => value.trim().toLowerCase();
+    const fillCorrect = activePassage.fillInBlanks.filter(
+      (fb) => normalize(fillAnswers[fb.id] ?? '') === normalize(fb.correctAnswer)
+    ).length;
+    const fillScore = fillTotal > 0 ? Math.round((fillCorrect / fillTotal) * 100) : 0;
+
+    // 配对题得分：每个左侧项的正确右侧项与其 id 相同
+    const matchTotal = activePassage.matchPairs.length;
+    const matchCorrect = activePassage.matchPairs.filter(
+      (pair) => matchAssignments[pair.id] === pair.id
+    ).length;
+    const matchScore = matchTotal > 0 ? Math.round((matchCorrect / matchTotal) * 100) : 0;
+
+    // 右侧选项打乱展示（按内容排序，避免与左侧一一对齐）
+    const rightOptions = [...activePassage.matchPairs].sort((a, b) =>
+      a.right.localeCompare(b.right, 'en')
+    );
+
+    const handleCheckFill = () => {
+      setFillChecked(true);
+      saveComprehensionProgress(activePassage.id, {
+        fillScore: fillTotal > 0 ? Math.round((fillCorrect / fillTotal) * 100) : 0,
+      });
+      setSavedProgress(loadComprehensionProgress(activePassage.id));
+    };
+
+    const handleSelectLeft = (leftId: string) => {
+      if (matchChecked) return;
+      setSelectedLeft((prev) => (prev === leftId ? null : leftId));
+    };
+
+    const handleSelectRight = (rightId: string) => {
+      if (matchChecked || !selectedLeft) return;
+      setMatchAssignments((prev) => ({ ...prev, [selectedLeft]: rightId }));
+      setSelectedLeft(null);
+    };
+
+    const handleCheckMatch = () => {
+      setMatchChecked(true);
+      saveComprehensionProgress(activePassage.id, {
+        matchScore: matchTotal > 0 ? Math.round((matchCorrect / matchTotal) * 100) : 0,
+      });
+      setSavedProgress(loadComprehensionProgress(activePassage.id));
+    };
 
     return (
       <div className={`min-h-screen ${bgClass}`}>
         <Header title={activePassage.titleZh} />
-        <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto space-y-4">
+        <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto space-y-4">
           <div className="flex items-center justify-between">
             <button onClick={handleBack} className="flex items-center gap-2 text-sm text-indigo-500">
               <ArrowLeft className="w-4 h-4" /> Back
@@ -113,6 +226,13 @@ const ReadingCompPage: React.FC = () => {
           {/* Passage */}
           <div className={`${cardBg} rounded-xl p-4 border`}>
             <h2 className={`text-lg font-bold ${textPrimary} mb-3`}>{activePassage.title}</h2>
+            {savedProgress && (
+              <p className={`text-xs mb-2 ${textSecondary}`}>
+                已保存：{savedProgress.mcqScore !== undefined ? `选择 ${savedProgress.mcqScore}% · ` : ''}
+                {savedProgress.fillScore !== undefined ? `填空 ${savedProgress.fillScore}% · ` : ''}
+                {savedProgress.matchScore !== undefined ? `配对 ${savedProgress.matchScore}%` : ''}
+              </p>
+            )}
             <div className={`text-sm leading-relaxed ${textSecondary} whitespace-pre-line`}>
               {activePassage.passage}
             </div>
@@ -129,6 +249,19 @@ const ReadingCompPage: React.FC = () => {
             >
               {showTranslation ? 'Hide' : 'Show'} Translation
             </button>
+            {activePassage.vocabulary && activePassage.vocabulary.length > 0 && (
+              <div className="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700">
+                <h3 className={`text-sm font-semibold ${textPrimary} mb-2`}>核心词汇</h3>
+                <div className="space-y-1.5">
+                  {activePassage.vocabulary.map((v, i) => (
+                    <div key={i} className="text-sm">
+                      <span className="font-medium text-indigo-600 dark:text-indigo-400">{v.word}</span>
+                      <span className={` ${textSecondary}`}> — {v.meaningZh}（{v.meaning}）</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Tabs */}
@@ -160,13 +293,15 @@ const ReadingCompPage: React.FC = () => {
                   Q{currentQuestionIndex + 1} / {questions.length}
                 </span>
                 <div className="flex gap-1">
-                  {questions.map((_, i) => (
+                  {questions.map((q, i) => (
                     <div
                       key={i}
                       className={`w-2 h-2 rounded-full ${
-                        i < currentQuestionIndex
-                          ? answers[i] === questions[i].correctAnswer ? 'bg-green-500' : 'bg-red-500'
-                          : i === currentQuestionIndex ? 'bg-indigo-500' : 'bg-gray-200 dark:bg-gray-600'
+                        q.options.length === 0
+                          ? i === currentQuestionIndex ? 'bg-indigo-500' : 'bg-gray-200 dark:bg-gray-600'
+                          : i < currentQuestionIndex
+                            ? answers[i] === q.correctAnswer ? 'bg-green-500' : 'bg-red-500'
+                            : i === currentQuestionIndex ? 'bg-indigo-500' : 'bg-gray-200 dark:bg-gray-600'
                       }`}
                     />
                   ))}
@@ -175,46 +310,78 @@ const ReadingCompPage: React.FC = () => {
               <p className={`text-sm font-medium ${textPrimary} mb-4`}>
                 {questions[currentQuestionIndex].question}
               </p>
-              <div className="space-y-2">
-                {questions[currentQuestionIndex].options.map((opt, i) => {
-                  const isSelected = selectedAnswer === i;
-                  const isCorrect = i === questions[currentQuestionIndex].correctAnswer;
-                  let style = '';
-                  if (showResult) {
-                    if (isCorrect) style = 'border-green-500 bg-green-50 dark:bg-green-900/20';
-                    else if (isSelected) style = 'border-red-500 bg-red-50 dark:bg-red-900/20';
-                    else style = 'opacity-50';
-                  } else {
-                    style = isSelected ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' : 'hover:border-gray-300';
-                  }
-                  return (
+              {questions[currentQuestionIndex].options.length > 0 ? (
+                <>
+                  <div className="space-y-2">
+                    {questions[currentQuestionIndex].options.map((opt, i) => {
+                      const isSelected = selectedAnswer === i;
+                      const isCorrect = i === questions[currentQuestionIndex].correctAnswer;
+                      let style = '';
+                      if (showResult) {
+                        if (isCorrect) style = 'border-green-500 bg-green-50 dark:bg-green-900/20';
+                        else if (isSelected) style = 'border-red-500 bg-red-50 dark:bg-red-900/20';
+                        else style = 'opacity-50';
+                      } else {
+                        style = isSelected ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' : 'hover:border-gray-300';
+                      }
+                      return (
+                        <button
+                          key={i}
+                          onClick={() => handleAnswer(i)}
+                          disabled={showResult}
+                          className={`w-full text-left p-3 rounded-xl border border-gray-200 dark:border-gray-700 text-sm transition-all ${style}`}
+                        >
+                          <span className="font-medium mr-2">{String.fromCharCode(65 + i)}.</span>
+                          {opt}
+                          {showResult && isCorrect && <CheckCircle className="inline w-4 h-4 text-green-500 ml-2" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {showResult && (
+                    <div className="mt-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-700/50">
+                      <p className="text-xs text-gray-600 dark:text-gray-400">
+                        {questions[currentQuestionIndex].explanation}
+                      </p>
+                    </div>
+                  )}
+                  {showResult && (
                     <button
-                      key={i}
-                      onClick={() => handleAnswer(i)}
-                      disabled={showResult}
-                      className={`w-full text-left p-3 rounded-xl border border-gray-200 dark:border-gray-700 text-sm transition-all ${style}`}
+                      onClick={handleNext}
+                      className="mt-4 w-full py-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 text-sm font-medium"
                     >
-                      <span className="font-medium mr-2">{String.fromCharCode(65 + i)}.</span>
-                      {opt}
-                      {showResult && isCorrect && <CheckCircle className="inline w-4 h-4 text-green-500 ml-2" />}
+                      {currentQuestionIndex < questions.length - 1 ? 'Next Question' : 'See Results'}
                     </button>
-                  );
-                })}
-              </div>
-              {showResult && (
-                <div className="mt-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-700/50">
-                  <p className="text-xs text-gray-600 dark:text-gray-400">
-                    {questions[currentQuestionIndex].explanation}
-                  </p>
-                </div>
-              )}
-              {showResult && (
-                <button
-                  onClick={handleNext}
-                  className="mt-4 w-full py-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 text-sm font-medium"
-                >
-                  {currentQuestionIndex < questions.length - 1 ? 'Next Question' : 'See Results'}
-                </button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+                    <p className="text-xs text-amber-700 dark:text-amber-300">
+                      开放性问题：请根据原文自行组织答案，本题不计入选择题得分。
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setShowReference((prev) => !prev)}
+                    className="mt-3 w-full py-2.5 border border-indigo-500 text-indigo-600 dark:text-indigo-400 rounded-xl hover:bg-indigo-50 dark:hover:bg-indigo-900/20 text-sm font-medium"
+                  >
+                    {showReference ? '隐藏答案' : '查看参考答案'}
+                  </button>
+                  {showReference && (
+                    <div className="mt-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-700/50">
+                      <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">
+                        {questions[currentQuestionIndex].referenceAnswer
+                          || '本题为开放式问答题，没有唯一答案。请结合文章内容，用自己的话作答。'}
+                      </p>
+                    </div>
+                  )}
+                  <button
+                    onClick={handleNext}
+                    className="mt-4 w-full py-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 text-sm font-medium"
+                  >
+                    {currentQuestionIndex < questions.length - 1 ? 'Next Question' : 'See Results'}
+                  </button>
+                </>
               )}
             </div>
           )}
@@ -222,45 +389,164 @@ const ReadingCompPage: React.FC = () => {
           {/* Fill in blank */}
           {activeTab === 'fill' && (
             <div className={`${cardBg} rounded-xl p-4 border`}>
-              <h3 className={`text-sm font-semibold ${textPrimary} mb-3`}>Fill in the Blanks</h3>
-              <div className="space-y-3">
-                {activePassage.fillInBlanks.map((fb, i) => (
-                  <div key={fb.id} className="p-3 rounded-xl bg-gray-50 dark:bg-gray-700/50">
-                    <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">{fb.sentence}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {fb.options.map((opt, j) => (
-                        <span key={j} className="px-3 py-1 text-xs bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 rounded-full">
-                          {opt}
-                        </span>
-                      ))}
-                    </div>
-                    <p className="text-xs text-gray-500 mt-2">Answer: {fb.correctAnswer}</p>
-                  </div>
-                ))}
+              <div className="flex items-center justify-between mb-3">
+                <h3 className={`text-sm font-semibold ${textPrimary}`}>Fill in the Blanks</h3>
+                {fillTotal > 0 && fillChecked && (
+                  <span className="text-xs font-medium text-indigo-500">
+                    {fillCorrect}/{fillTotal} · {fillScore}%
+                  </span>
+                )}
               </div>
+              {fillTotal === 0 ? (
+                <p className={`text-sm ${textSecondary}`}>本篇暂无填空题。</p>
+              ) : (
+                <>
+                  <div className="space-y-3">
+                    {activePassage.fillInBlanks.map((fb) => {
+                      const value = fillAnswers[fb.id] ?? '';
+                      const isCorrect = normalize(value) === normalize(fb.correctAnswer);
+                      return (
+                        <div key={fb.id} className="p-3 rounded-xl bg-gray-50 dark:bg-gray-700/50">
+                          <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">{fb.sentence}</p>
+                          <input
+                            type="text"
+                            value={value}
+                            disabled={fillChecked}
+                            onChange={(e) =>
+                              setFillAnswers((prev) => ({ ...prev, [fb.id]: e.target.value }))
+                            }
+                            placeholder="输入答案"
+                            className={`w-full px-3 py-2 text-sm rounded-lg border bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 ${
+                              fillChecked
+                                ? isCorrect
+                                  ? 'border-green-500 focus:ring-green-500'
+                                  : 'border-red-500 focus:ring-red-500'
+                                : 'border-gray-200 dark:border-gray-600 focus:ring-indigo-500'
+                            }`}
+                          />
+                          {!fillChecked && fb.options.length > 0 && (
+                            <div className="flex flex-wrap gap-2 mt-2">
+                              {fb.options.map((opt, j) => (
+                                <button
+                                  key={j}
+                                  type="button"
+                                  onClick={() =>
+                                    setFillAnswers((prev) => ({ ...prev, [fb.id]: opt }))
+                                  }
+                                  className="px-3 py-1 text-xs bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 rounded-full"
+                                >
+                                  {opt}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                          {fillChecked && (
+                            <p className={`text-xs mt-2 ${isCorrect ? 'text-green-600' : 'text-red-500'}`}>
+                              {isCorrect ? 'Correct' : `Answer: ${fb.correctAnswer}`}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <button
+                    onClick={fillChecked ? () => setFillChecked(false) : handleCheckFill}
+                    className={`mt-4 w-full py-2.5 rounded-xl text-sm font-medium ${
+                      fillChecked
+                        ? 'border border-indigo-500 text-indigo-600 dark:text-indigo-400'
+                        : 'bg-indigo-500 text-white hover:bg-indigo-600'
+                    }`}
+                  >
+                    {fillChecked ? '重做' : 'Check Answers'}
+                  </button>
+                </>
+              )}
             </div>
           )}
 
           {/* Match pairs */}
           {activeTab === 'match' && (
             <div className={`${cardBg} rounded-xl p-4 border`}>
-              <h3 className={`text-sm font-semibold ${textPrimary} mb-3`}>Match the Pairs</h3>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-2">
-                  {activePassage.matchPairs.map(pair => (
-                    <div key={pair.id} className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-sm text-blue-700 dark:text-blue-300 text-center">
-                      {pair.left}
-                    </div>
-                  ))}
-                </div>
-                <div className="space-y-2">
-                  {activePassage.matchPairs.map(pair => (
-                    <div key={pair.id} className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-sm text-amber-700 dark:text-amber-300 text-center">
-                      {pair.right}
-                    </div>
-                  ))}
-                </div>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className={`text-sm font-semibold ${textPrimary}`}>Match the Pairs</h3>
+                {matchTotal > 0 && matchChecked && (
+                  <span className="text-xs font-medium text-indigo-500">
+                    {matchCorrect}/{matchTotal} · {matchScore}%
+                  </span>
+                )}
               </div>
+              {matchTotal === 0 ? (
+                <p className={`text-sm ${textSecondary}`}>本篇暂无配对题。</p>
+              ) : (
+                <>
+                  <p className={`text-xs ${textSecondary} mb-3`}>先点左侧，再点右侧完成配对</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      {activePassage.matchPairs.map((pair) => {
+                        const assigned = matchAssignments[pair.id];
+                        const correct = assigned === pair.id;
+                        const selected = selectedLeft === pair.id;
+                        const assignedRight = assigned
+                          ? activePassage.matchPairs.find((p) => p.id === assigned)?.right ?? ''
+                          : '';
+                        return (
+                          <button
+                            key={pair.id}
+                            type="button"
+                            onClick={() => handleSelectLeft(pair.id)}
+                            disabled={matchChecked}
+                            className={`w-full p-2 rounded-lg text-sm text-center transition-all ${
+                              matchChecked
+                                ? correct
+                                  ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+                                  : 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-300'
+                                : selected
+                                  ? 'bg-indigo-500 text-white'
+                                  : 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-300'
+                            }`}
+                          >
+                            <span className="block">{pair.left}</span>
+                            {assigned && !matchChecked && (
+                              <span className="block text-[10px] opacity-70">→ {assignedRight}</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="space-y-2">
+                      {rightOptions.map((pair) => {
+                        const used = Object.values(matchAssignments).includes(pair.id);
+                        const highlight = !used && !matchChecked && selectedLeft;
+                        return (
+                          <button
+                            key={pair.id}
+                            type="button"
+                            onClick={() => handleSelectRight(pair.id)}
+                            disabled={matchChecked || used}
+                            className={`w-full p-2 rounded-lg text-sm text-center transition-all ${
+                              used
+                                ? 'bg-gray-200 dark:bg-gray-600 text-gray-400 cursor-not-allowed'
+                                : 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 hover:bg-amber-100'
+                            } ${highlight ? 'ring-2 ring-indigo-400' : ''}`}
+                          >
+                            {pair.right}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <button
+                    onClick={matchChecked ? () => setMatchChecked(false) : handleCheckMatch}
+                    className={`mt-4 w-full py-2.5 rounded-xl text-sm font-medium ${
+                      matchChecked
+                        ? 'border border-indigo-500 text-indigo-600 dark:text-indigo-400'
+                        : 'bg-indigo-500 text-white hover:bg-indigo-600'
+                    }`}
+                  >
+                    {matchChecked ? '重做' : 'Check Answers'}
+                  </button>
+                </>
+              )}
             </div>
           )}
 
@@ -273,8 +559,20 @@ const ReadingCompPage: React.FC = () => {
             >
               <Trophy className="w-12 h-12 mx-auto mb-3 text-amber-500" />
               <h3 className={`text-lg font-bold ${textPrimary} mb-1`}>Reading Complete!</h3>
-              <div className="text-4xl font-bold text-indigo-500 mb-2">{score}%</div>
-              <p className={`text-sm ${textSecondary} mb-1`}>{correctCount} / {questions.length} correct</p>
+              {gradableQuestions.length > 0 ? (
+                <>
+                  <div className="text-4xl font-bold text-indigo-500 mb-2">{score}%</div>
+                  <p className={`text-sm ${textSecondary} mb-1`}>{correctCount} / {gradableQuestions.length} correct</p>
+                </>
+              ) : (
+                <p className={`text-sm ${textSecondary} mb-1`}>本篇为开放式问答题，已完成全部阅读与作答。</p>
+              )}
+              {fillTotal > 0 && fillChecked && (
+                <p className={`text-sm ${textSecondary} mb-1`}>填空：{fillCorrect} / {fillTotal}（{fillScore}%）</p>
+              )}
+              {matchTotal > 0 && matchChecked && (
+                <p className={`text-sm ${textSecondary} mb-1`}>配对：{matchCorrect} / {matchTotal}（{matchScore}%）</p>
+              )}
               <p className={`text-xs ${textSecondary} mb-4`}>Time: {formatTime(elapsedTime)}</p>
               <button
                 onClick={handleBack}
@@ -284,8 +582,7 @@ const ReadingCompPage: React.FC = () => {
               </button>
             </motion.div>
           )}
-        </main>
-        <BottomNav />
+        </div>
       </div>
     );
   }
@@ -293,14 +590,14 @@ const ReadingCompPage: React.FC = () => {
   return (
     <div className={`min-h-screen ${bgClass}`}>
       <Header title="阅读理解" />
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-4xl mx-auto space-y-4">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-4xl mx-auto space-y-4">
         <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-xl">
-            <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          <div className="p-2 bg-indigo-100 dark:bg-indigo-900 rounded-xl">
+            <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
           </div>
           <div>
             <h1 className={`text-xl font-bold ${textPrimary}`}>Reading Comprehension</h1>
-            <p className={`text-sm ${textSecondary}`}>阅读理解 路 {readingComprehensions.length} passages</p>
+            <p className={`text-sm ${textSecondary}`}>阅读理解 · {readingComprehensions.length} 篇</p>
           </div>
         </div>
 
@@ -311,7 +608,7 @@ const ReadingCompPage: React.FC = () => {
               onClick={() => setSelectedLevel(level.id)}
               className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
                 selectedLevel === level.id
-                  ? 'bg-blue-500 text-white shadow-md'
+                  ? 'bg-indigo-500 text-white shadow-md'
                   : `${cardBg} border ${textSecondary}`
               }`}
             >
@@ -335,8 +632,8 @@ const ReadingCompPage: React.FC = () => {
                   <div className="flex items-center gap-2 mb-1">
                     <span className={`px-2 py-0.5 text-xs font-medium rounded ${
                       passage.level === 'elementary' ? 'bg-green-100 text-green-700' :
-                      passage.level === 'junior' ? 'bg-blue-100 text-blue-700' :
-                      passage.level === 'senior' ? 'bg-purple-100 text-purple-700' :
+                      passage.level === 'junior' ? 'bg-indigo-100 text-indigo-700' :
+                      passage.level === 'senior' ? 'bg-violet-100 text-violet-700' :
                       'bg-amber-100 text-amber-700'
                     }`}>
                       {READING_LEVELS.find(l => l.id === passage.level)?.nameZh}
@@ -358,8 +655,7 @@ const ReadingCompPage: React.FC = () => {
             </motion.button>
           ))}
         </div>
-      </main>
-      <BottomNav />
+      </div>
     </div>
   );
 };

@@ -9,9 +9,9 @@ interface AuthLayoutProps {
 
 export function AuthLayout({ children }: AuthLayoutProps) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-violet-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex">
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden items-center justify-center">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-600 to-purple-700" />
+        <div className="absolute inset-0 bg-gradient-to-br from-indigo-600 to-violet-700" />
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" viewBox="0 0 400 400">
             <defs>
@@ -30,21 +30,21 @@ export function AuthLayout({ children }: AuthLayoutProps) {
         >
           <div className="text-6xl mb-6">📚</div>
           <h1 className="text-4xl font-bold mb-4">LinguaRead</h1>
-          <p className="text-xl text-blue-100 max-w-md">
+          <p className="text-xl text-indigo-100 max-w-md">
             Master languages through immersive reading. Build vocabulary, improve comprehension, and track your progress.
           </p>
           <div className="mt-8 flex justify-center gap-8 text-center">
             <div>
               <div className="text-3xl font-bold">10K+</div>
-              <div className="text-blue-200 text-sm">Articles</div>
+              <div className="text-indigo-200 text-sm">Articles</div>
             </div>
             <div>
               <div className="text-3xl font-bold">50+</div>
-              <div className="text-blue-200 text-sm">Languages</div>
+              <div className="text-indigo-200 text-sm">Languages</div>
             </div>
             <div>
               <div className="text-3xl font-bold">100K+</div>
-              <div className="text-blue-200 text-sm">Learners</div>
+              <div className="text-indigo-200 text-sm">Learners</div>
             </div>
           </div>
         </motion.div>

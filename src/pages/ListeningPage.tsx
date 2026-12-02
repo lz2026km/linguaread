@@ -6,7 +6,6 @@ import {
   CheckCircle, Star, ArrowLeft,
 } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import AudioPlayer from '../components/listening/AudioPlayer';
 import TranscriptViewer from '../components/listening/TranscriptViewer';
 import ComprehensionQuestions from '../components/listening/ComprehensionQuestions';
@@ -81,7 +80,7 @@ const ListeningPage: React.FC = () => {
     return (
       <div className={`min-h-screen ${bgClass}`}>
         <Header title={activeLesson.titleZh} />
-        <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-3xl xl:max-w-4xl mx-auto space-y-4">
+        <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-3xl xl:max-w-4xl mx-auto space-y-4">
           <button
             onClick={handleBack}
             className="flex items-center gap-2 text-sm text-indigo-500 hover:text-indigo-600"
@@ -96,8 +95,8 @@ const ListeningPage: React.FC = () => {
               </span>
               <span className={`px-2 py-0.5 text-xs font-medium rounded ${
                 activeLesson.level === 'beginner' ? 'bg-green-100 text-green-700' :
-                activeLesson.level === 'intermediate' ? 'bg-blue-100 text-blue-700' :
-                'bg-purple-100 text-purple-700'
+                activeLesson.level === 'intermediate' ? 'bg-indigo-100 text-indigo-700' :
+                'bg-violet-100 text-violet-700'
               }`}>
                 {LISTENING_LEVELS.find(l => l.id === activeLesson.level)?.nameZh}
               </span>
@@ -163,8 +162,7 @@ const ListeningPage: React.FC = () => {
               </p>
             </motion.div>
           )}
-        </main>
-        <BottomNav />
+        </div>
       </div>
     );
   }
@@ -172,7 +170,7 @@ const ListeningPage: React.FC = () => {
   return (
     <div className={`min-h-screen ${bgClass}`}>
       <Header title="听力训练" />
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto space-y-4">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto space-y-4">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -183,7 +181,7 @@ const ListeningPage: React.FC = () => {
           </div>
           <div>
             <h1 className={`text-xl font-bold ${textPrimary}`}>Listening Practice</h1>
-            <p className={`text-sm ${textSecondary}`}>听力练习 路 {listeningLessons.length} lessons</p>
+            <p className={`text-sm ${textSecondary}`}>听力练习 · {listeningLessons.length} 课</p>
           </div>
         </motion.div>
 
@@ -237,8 +235,8 @@ const ListeningPage: React.FC = () => {
                   <div className="flex items-center gap-2 mb-1">
                     <span className={`px-2 py-0.5 text-xs font-medium rounded ${
                       lesson.level === 'beginner' ? 'bg-green-100 text-green-700' :
-                      lesson.level === 'intermediate' ? 'bg-blue-100 text-blue-700' :
-                      'bg-purple-100 text-purple-700'
+                      lesson.level === 'intermediate' ? 'bg-indigo-100 text-indigo-700' :
+                      'bg-violet-100 text-violet-700'
                     }`}>
                       {LISTENING_LEVELS.find(l => l.id === lesson.level)?.nameZh}
                     </span>
@@ -272,8 +270,7 @@ const ListeningPage: React.FC = () => {
             <p className={`text-sm ${textSecondary}`}>No lessons available for this filter</p>
           </div>
         )}
-      </main>
-      <BottomNav />
+      </div>
     </div>
   );
 };

@@ -62,14 +62,14 @@ export function ForgotPasswordPage() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
                     placeholder="you@example.com"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 font-medium"
+                  className="w-full py-3 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 font-medium"
                 >
                   {isLoading
                     ? t('auth.forgot.sending', 'Sending...')
@@ -99,7 +99,7 @@ export function ForgotPasswordPage() {
                   setIsSent(false);
                   setEmail('');
                 }}
-                className="text-blue-600 hover:underline"
+                className="text-indigo-600 hover:underline"
               >
                 {t('auth.forgot.sent.tryAgain', 'Try a different email')}
               </button>
@@ -107,7 +107,7 @@ export function ForgotPasswordPage() {
           )}
 
           <div className="mt-6 text-center">
-            <Link to="/login" className="text-sm text-blue-600 hover:underline">
+            <Link to="/login" className="text-sm text-indigo-600 hover:underline">
               {t('auth.forgot.backToLogin', 'Back to Login')}
             </Link>
           </div>

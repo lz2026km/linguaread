@@ -5,10 +5,10 @@ import { useNavigate } from 'react-router-dom';
 import { Home, Search, ArrowLeft, BookOpen, Compass } from 'lucide-react';
 
 const quickLinks = [
-  { key: 'articles', path: '/articles', icon: BookOpen, color: 'from-blue-500 to-blue-600' },
+  { key: 'articles', path: '/articles', icon: BookOpen, color: 'from-indigo-500 to-indigo-600' },
   { key: 'grammar', path: '/grammar', icon: Compass, color: 'from-emerald-500 to-emerald-600' },
   { key: 'quiz', path: '/quiz', icon: () => <span className="text-lg font-bold">?</span>, color: 'from-amber-500 to-amber-600' },
-  { key: 'courses', path: '/courses', icon: BookOpen, color: 'from-purple-500 to-purple-600' },
+  { key: 'courses', path: '/courses', icon: BookOpen, color: 'from-violet-500 to-violet-600' },
   { key: 'settings', path: '/settings', icon: () => <span className="text-lg">⚙</span>, color: 'from-rose-500 to-rose-600' },
 ] as const;
 
@@ -58,14 +58,14 @@ export default function NotFoundPage() {
           <motion.div
             animate={{ rotate: [0, 2, -2, 0] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            className="text-[10rem] sm:text-[12rem] font-extrabold leading-none bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent select-none"
+            className="text-[10rem] sm:text-[12rem] font-extrabold leading-none bg-gradient-to-br from-indigo-500 via-violet-500 to-pink-500 bg-clip-text text-transparent select-none"
           >
             404
           </motion.div>
           <motion.div
             animate={{ scale: [1, 1.05, 1] }}
             transition={{ duration: 2, repeat: Infinity }}
-            className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3/4 h-4 bg-purple-500/20 dark:bg-purple-400/10 rounded-full blur-xl"
+            className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3/4 h-4 bg-violet-500/20 dark:bg-violet-400/10 rounded-full blur-xl"
           />
         </motion.div>
 
@@ -95,12 +95,12 @@ export default function NotFoundPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('search.placeholder')}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-shadow"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition-shadow"
             />
           </div>
           <button
             type="submit"
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-medium hover:from-indigo-600 hover:to-purple-600 transition-all shadow-lg shadow-purple-500/25"
+            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 text-white font-medium hover:from-indigo-600 hover:to-violet-600 transition-all shadow-lg shadow-violet-500/25"
           >
             <Search className="w-4 h-4" />
           </button>

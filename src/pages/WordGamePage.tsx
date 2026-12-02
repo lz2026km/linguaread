@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Gamepad2, Volume2, CheckCircle, XCircle, RefreshCw, Star, Zap, Target, Brain } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 
 interface GameQuestion {
   word: string;
@@ -35,7 +34,7 @@ const learningMethods = [
     title: '单词拼写游戏',
     description: '通过拼写单词来学习新词汇',
     icon: 'Gamepad2',
-    color: 'bg-blue-500',
+    color: 'bg-indigo-500',
   },
   {
     id: 'listening' as GameType,
@@ -56,7 +55,7 @@ const learningMethods = [
     title: '快速反应',
     description: '快速识别单词含义',
     icon: 'Zap',
-    color: 'bg-purple-500',
+    color: 'bg-violet-500',
   },
   {
     id: 'target' as GameType,
@@ -162,7 +161,7 @@ const WordGamePage: React.FC = () => {
       <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
         <Header title="单词小游戏" />
 
-        <main className="pt-20 pb-24 px-4 max-w-2xl mx-auto">
+        <div className="pt-20 pb-24 px-4 max-w-2xl mx-auto">
           {/* 游戏进度 */}
           <div className="bg-white rounded-xl p-4 mb-4 shadow-sm">
             <div className="flex justify-between items-center mb-2">
@@ -230,9 +229,8 @@ const WordGamePage: React.FC = () => {
             <RefreshCw className="w-5 h-5" />
             重新开始
           </button>
-        </main>
+        </div>
 
-        <BottomNav />
       </div>
     );
   }
@@ -243,7 +241,7 @@ const WordGamePage: React.FC = () => {
       <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
         <Header title="游戏结束" />
 
-        <main className="pt-20 pb-24 px-4 max-w-2xl mx-auto">
+        <div className="pt-20 pb-24 px-4 max-w-2xl mx-auto">
           <div className="bg-white rounded-xl p-8 shadow-sm text-center">
             <div className="text-6xl mb-4">🎉</div>
             <h2 className="text-2xl font-bold text-gray-800 mb-4">游戏结束!</h2>
@@ -276,9 +274,8 @@ const WordGamePage: React.FC = () => {
               返回游戏列表
             </button>
           </div>
-        </main>
+        </div>
 
-        <BottomNav />
       </div>
     );
   }
@@ -288,7 +285,7 @@ const WordGamePage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
       <Header title="单词小游戏" />
 
-      <main className="pt-20 pb-24 px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <div className="pt-20 pb-24 px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 说明 */}
         <div className="bg-white rounded-xl p-4 mb-4 shadow-sm border border-gray-100">
           <div className="flex items-center gap-2 text-indigo-600">
@@ -318,7 +315,7 @@ const WordGamePage: React.FC = () => {
         </div>
 
         {/* 学习技巧 */}
-        <div className="mt-6 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl p-4 text-white">
+        <div className="mt-6 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-xl p-4 text-white">
           <h3 className="font-semibold mb-2">💡 学习小贴士</h3>
           <ul className="text-sm space-y-1 opacity-90">
             <li>• 每天坚持学习10个新单词</li>
@@ -327,9 +324,8 @@ const WordGamePage: React.FC = () => {
             <li>• 把单词应用到实际句子中</li>
           </ul>
         </div>
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

@@ -14,7 +14,7 @@ const NotificationsBadge: React.FC<NotificationsBadgeProps> = ({ count }) => {
 
   return (
     <button
-      onClick={() => navigate('/notifications')}
+      onClick={() => navigate('/settings/notifications')}
       className={`relative p-2 rounded-full transition-all focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 ${
         darkMode
           ? 'text-gray-400 hover:text-indigo-400 hover:bg-gray-700'

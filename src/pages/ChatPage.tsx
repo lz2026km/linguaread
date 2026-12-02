@@ -1,8 +1,8 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { Phone, Video, Smile, Paperclip, Send, MessageCircle } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import {
   getContacts,
   getChats,
@@ -154,7 +154,7 @@ export default function ChatPage() {
       {/* Sidebar - Chat List */}
       <div className={`w-full md:w-80 border-r border-gray-200 dark:border-gray-700 flex flex-col ${selectedChatId ? 'hidden md:flex' : 'flex'}`}>
         <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-500 bg-clip-text text-transparent mb-3">
+          <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-500 bg-clip-text text-transparent mb-3">
             {t('chat.title', 'Messages')}
           </h1>
           <input
@@ -162,7 +162,7 @@ export default function ChatPage() {
             placeholder={t('chat.search', 'Search conversations...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-blue-500"
+            className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500"
           />
         </div>
 
@@ -212,7 +212,7 @@ export default function ChatPage() {
                 </div>
 
                 {chat && chat.unreadCount > 0 && (
-                  <span className="w-5 h-5 bg-blue-600 text-white rounded-full text-[10px] flex items-center justify-center font-bold">
+                  <span className="w-5 h-5 bg-indigo-600 text-white rounded-full text-[10px] flex items-center justify-center font-bold">
                     {chat.unreadCount}
                   </span>
                 )}
@@ -225,7 +225,7 @@ export default function ChatPage() {
         <div className="p-3 border-t border-gray-200 dark:border-gray-700">
           <button
             onClick={() => setShowContactList(true)}
-            className="w-full py-2.5 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-500 transition-colors"
+            className="w-full py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-medium hover:bg-indigo-500 transition-colors"
           >
             + {t('chat.newChat', 'New Chat')}
           </button>
@@ -255,8 +255,8 @@ export default function ChatPage() {
                   {selectedContact.status === 'online' ? 'Online' : `Last seen ${selectedContact.lastSeen ? new Date(selectedContact.lastSeen).toLocaleTimeString() : 'recently'}`}
                 </p>
               </div>
-              <button className="p-2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white">📞</button>
-              <button className="p-2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white">📹</button>
+              <button className="p-2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white"><Phone className="w-4 h-4" /></button>
+              <button className="p-2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white"><Video className="w-4 h-4" /></button>
             </div>
 
             {/* Messages */}
@@ -270,11 +270,11 @@ export default function ChatPage() {
                 >
                   <div className={`max-w-[70%] px-4 py-2.5 rounded-2xl ${
                     msg.senderId === CURRENT_USER_ID
-                      ? 'bg-blue-600 text-white rounded-br-md'
+                      ? 'bg-indigo-600 text-white rounded-br-md'
                       : 'bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700 rounded-bl-md'
                   }`}>
                     <p className="text-sm">{msg.text}</p>
-                    <p className={`text-[10px] mt-1 ${msg.senderId === CURRENT_USER_ID ? 'text-blue-200' : 'text-gray-500'}`}>
+                    <p className={`text-[10px] mt-1 ${msg.senderId === CURRENT_USER_ID ? 'text-indigo-200' : 'text-gray-500'}`}>
                       {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </p>
                   </div>
@@ -286,22 +286,22 @@ export default function ChatPage() {
             {/* Input */}
             <div className="p-3 border-t border-gray-200 dark:border-gray-700">
               <div className="flex items-center gap-2">
-                <button className="p-2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white">😊</button>
+                <button className="p-2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white"><Smile className="w-5 h-5" /></button>
                 <input
                   type="text"
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                   placeholder={t('chat.typeMessage', 'Type a message...')}
-                  className="flex-1 px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-blue-500"
+                  className="flex-1 px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500"
                 />
-                <button className="p-2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white">📎</button>
+                <button className="p-2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white"><Paperclip className="w-5 h-5" /></button>
                 <button
                   onClick={handleSendMessage}
                   disabled={!inputText.trim()}
-                  className="p-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-500 disabled:opacity-50 transition-colors"
+                  className="p-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 disabled:opacity-50 transition-colors"
                 >
-                  ➤
+                  <Send className="w-5 h-5" />
                 </button>
               </div>
             </div>
@@ -309,7 +309,7 @@ export default function ChatPage() {
         ) : (
           <div className="flex-1 flex items-center justify-center text-gray-500">
             <div className="text-center">
-              <p className="text-6xl mb-4">💬</p>
+              <MessageCircle className="w-14 h-14 mb-4 text-gray-300 dark:text-gray-700" />
               <p className="text-lg font-medium">{t('chat.selectChat', 'Select a conversation')}</p>
               <p className="text-sm">{t('chat.selectChatHint', 'Choose from your contacts to start chatting')}</p>
             </div>
@@ -354,7 +354,6 @@ export default function ChatPage() {
           </motion.div>
         )}
       </AnimatePresence>
-      <BottomNav />
     </div>
   );
 }

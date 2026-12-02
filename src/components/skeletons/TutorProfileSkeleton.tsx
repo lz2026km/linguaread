@@ -17,7 +17,7 @@ const Skeleton: React.FC<SkeletonProps> = ({ className = '', animate = true }) =
 export const TutorProfileSkeleton: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="relative h-48 bg-gradient-to-br from-indigo-500 to-purple-600">
+      <div className="relative h-48 bg-gradient-to-br from-indigo-500 to-violet-600">
         <div className="absolute inset-0 bg-black/20" />
       </div>
 

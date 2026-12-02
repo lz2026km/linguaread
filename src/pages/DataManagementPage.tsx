@@ -6,7 +6,6 @@ import {
   BookOpen, Heart, Bookmark, StickyNote, Brain, History
 } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import {
   getFavoriteWords, getFavoriteArticles, getBookmarks, getNotes,
   getQuizHistory, getReadingHistory, addFavoriteWord,
@@ -105,10 +104,10 @@ const DataManagementPage: React.FC = () => {
 
   const stats = [
     { label: '生词', value: favorites.length, icon: Heart, color: 'text-rose-500 bg-rose-50 dark:bg-rose-900/30' },
-    { label: '文章收藏', value: getFavoriteArticles().length, icon: BookOpen, color: 'text-blue-500 bg-blue-50 dark:bg-blue-900/30' },
+    { label: '文章收藏', value: getFavoriteArticles().length, icon: BookOpen, color: 'text-indigo-500 bg-indigo-50 dark:bg-indigo-900/30' },
     { label: '书签', value: getBookmarks().length, icon: Bookmark, color: 'text-indigo-500 bg-indigo-50 dark:bg-indigo-900/30' },
     { label: '笔记', value: getNotes().length, icon: StickyNote, color: 'text-amber-500 bg-amber-50 dark:bg-amber-900/30' },
-    { label: '测试记录', value: getQuizHistory().length, icon: Brain, color: 'text-purple-500 bg-purple-50 dark:bg-purple-900/30' },
+    { label: '测试记录', value: getQuizHistory().length, icon: Brain, color: 'text-violet-500 bg-violet-50 dark:bg-violet-900/30' },
     { label: '阅读历史', value: getReadingHistory().length, icon: History, color: 'text-teal-500 bg-teal-50 dark:bg-teal-900/30' },
   ];
 
@@ -332,7 +331,7 @@ const DataManagementPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="数据管理" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 max-w-5xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-5xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         {/* 消息提示 */}
         {message && (
           <motion.div
@@ -379,11 +378,11 @@ const DataManagementPage: React.FC = () => {
             </div>
             <div className="h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"
+                className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full"
                 style={{ width: Math.min(100, (storageSize / (5 * 1024 * 1024)) * 100) + '%' }}
               />
             </div>
-            <p className="text-xs text-gray-400 mt-1.5">浏览器上限约 5 MB</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1.5">浏览器上限约 5 MB</p>
           </div>
         </section>
 
@@ -414,7 +413,7 @@ const DataManagementPage: React.FC = () => {
               onClick={() => handleExport('anki')}
               className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-100 dark:border-gray-700 text-left hover:border-indigo-300 dark:hover:border-indigo-600 transition-colors group"
             >
-              <FileText className="w-6 h-6 text-blue-500 mb-2" />
+              <FileText className="w-6 h-6 text-indigo-500 mb-2" />
               <p className="font-medium text-gray-800 dark:text-gray-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Anki 卡片</p>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">导入 Anki 背诵</p>
             </button>
@@ -441,7 +440,7 @@ const DataManagementPage: React.FC = () => {
           >
             <Upload className="w-8 h-8 text-gray-300 dark:text-gray-500 mx-auto mb-2" />
             <p className="text-sm text-gray-600 dark:text-gray-300">点击选择文件导入</p>
-            <p className="text-xs text-gray-400 mt-1">支持 JSON / CSV / TSV 格式</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">支持 JSON / CSV / TSV 格式</p>
             <input
               ref={fileInputRef}
               type="file"
@@ -674,27 +673,26 @@ const DataManagementPage: React.FC = () => {
             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <p className="text-xs text-gray-400">上次同步时间</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">上次同步时间</p>
                   <p className="mt-0.5 text-sm font-medium text-gray-800 dark:text-gray-100">
                     {syncInfo?.lastSyncTime ? formatDate(syncInfo.lastSyncTime) : '暂无同步记录'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">待同步变更</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">待同步变更</p>
                   <p className="mt-0.5 text-sm font-medium text-gray-800 dark:text-gray-100">
                     {syncInfo?.pendingChanges ?? 0} 项
                   </p>
                 </div>
               </div>
-              <p className="text-xs text-gray-400 mt-3">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
                 同步引擎会将本地数据清单与增量备份保存在浏览器 IndexedDB 中，仅用于数据备份，不会上传到服务器。
               </p>
             </div>
           )}
         </section>
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

@@ -2,6 +2,18 @@ import { tedTalksV7 } from './ted-talks-v7';
 import { newsBroadcastsV7 } from './news-broadcasts-v7';
 import { academicLecturesV7 } from './academic-lectures-v7';
 import { dailyConversationsV7 } from './daily-conversations-v7';
+import { academicLectures20 } from './academic-lectures-20';
+import { academicLecturesV2Extended } from './academic-lectures-v2-30';
+import { advancedListeningLessons } from './advanced-20';
+import { advancedDialogues30 } from './advanced-dialogues-30';
+import { beginnerListening30 } from './beginner-30';
+import { businessDialoguesExtended } from './business-dialogues-30';
+import { conversationsReal } from './conversations-real';
+import { expertListening20 } from './expert-20';
+import { intermediateListeningLessons } from './intermediate-30';
+import { intermediateAdvancedListening30 } from './intermediate-advanced-30';
+import { lecturesReal } from './lectures-real';
+import { podcastsReal } from './podcasts-real';
 
 export interface ComprehensionQuestion {
   id: string;
@@ -527,6 +539,18 @@ export const listeningLessons: ListeningLesson[] = [
   ...newsBroadcastsV7,
   ...academicLecturesV7,
   ...dailyConversationsV7,
+  ...academicLectures20,
+  ...academicLecturesV2Extended,
+  ...advancedListeningLessons,
+  ...advancedDialogues30,
+  ...beginnerListening30,
+  ...businessDialoguesExtended,
+  ...conversationsReal,
+  ...expertListening20,
+  ...intermediateListeningLessons,
+  ...intermediateAdvancedListening30,
+  ...lecturesReal,
+  ...podcastsReal,
 ];
 
 export const getListeningLessonsByLevel = (level: string): ListeningLesson[] => {

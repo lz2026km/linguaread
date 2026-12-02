@@ -10,7 +10,6 @@ import {
   Check,
 } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 
 type GroupCategory = '每日打卡' | '考试互助' | '口语练习' | '阅读共读';
 
@@ -264,7 +263,7 @@ const StudyGroupsPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="学习小组" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-4xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100">学习小组</h1>
@@ -319,7 +318,7 @@ const StudyGroupsPage: React.FC = () => {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           {filteredGroups.map(group => {
             const joined = joinedIds.includes(group.id);
             return (
@@ -337,7 +336,7 @@ const StudyGroupsPage: React.FC = () => {
                 className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 cursor-pointer hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-500/40 transition"
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-gray-700 dark:to-gray-600 flex items-center justify-center text-2xl flex-shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-gray-700 dark:to-gray-600 flex items-center justify-center text-2xl flex-shrink-0">
                     {group.emoji}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -362,7 +361,7 @@ const StudyGroupsPage: React.FC = () => {
                       {emoji}
                     </span>
                   ))}
-                  <span className="text-[10px] text-gray-400 dark:text-gray-500 ml-2">
+                  <span className="text-[10px] text-gray-500 dark:text-gray-400 ml-2">
                     等 {group.members.toLocaleString()} 人
                   </span>
                 </div>
@@ -399,11 +398,11 @@ const StudyGroupsPage: React.FC = () => {
         </div>
 
         {filteredGroups.length === 0 && (
-          <div className="text-center py-12 text-gray-400 dark:text-gray-500">
+          <div className="text-center py-12 text-gray-500 dark:text-gray-400">
             <p>该分类下还没有小组，快来创建第一个吧</p>
           </div>
         )}
-      </main>
+      </div>
 
       {selectedGroup && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
@@ -412,7 +411,7 @@ const StudyGroupsPage: React.FC = () => {
             onClick={() => setSelectedGroup(null)}
           />
           <div className="relative w-full sm:max-w-lg max-h-[88vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-t-3xl sm:rounded-3xl shadow-2xl">
-            <div className="relative p-5 bg-gradient-to-br from-indigo-500 to-purple-600 sm:rounded-t-3xl">
+            <div className="relative p-5 bg-gradient-to-br from-indigo-500 to-violet-600 sm:rounded-t-3xl">
               <button
                 onClick={() => setSelectedGroup(null)}
                 aria-label="关闭"
@@ -467,14 +466,14 @@ const StudyGroupsPage: React.FC = () => {
                           <span className="text-xs font-medium text-gray-700 dark:text-gray-200">
                             {record.emoji} {record.member}
                           </span>
-                          <span className="text-[10px] text-gray-400 dark:text-gray-500">{record.time}</span>
+                          <span className="text-[10px] text-gray-500 dark:text-gray-400">{record.time}</span>
                         </div>
                         <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{record.message}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-gray-400 dark:text-gray-500 bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 text-center">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 text-center">
                     暂无打卡记录，快来成为第一个打卡的人吧
                   </p>
                 )}
@@ -594,7 +593,6 @@ const StudyGroupsPage: React.FC = () => {
         </div>
       )}
 
-      <BottomNav />
     </div>
   );
 };

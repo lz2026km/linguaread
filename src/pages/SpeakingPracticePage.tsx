@@ -2,7 +2,6 @@ import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, RotateCcw, Volume2, Trash2 } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import AudioWaveform from '../components/speech/AudioWaveform';
 import RecordButton from '../components/speech/RecordButton';
 import ScoreDisplay from '../components/speech/ScoreDisplay';
@@ -258,9 +257,9 @@ const SpeakingPracticePage: React.FC = () => {
   const lastAttempt = sentenceAttempts[0];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800">
       <Header title="Speaking Practice" showBack />
-      <div className="max-w-lg mx-auto px-4 py-6 pb-24">
+      <div className="max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto px-4 pt-20 pb-24">
         {/* Category Filter */}
         <div className="flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-hide">
           {categories.map((cat) => (
@@ -356,7 +355,7 @@ const SpeakingPracticePage: React.FC = () => {
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 mb-6">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">跟读录音</h3>
-            <span className="text-xs text-gray-400 dark:text-gray-500">
+            <span className="text-xs text-gray-500 dark:text-gray-400">
               点击麦克风开始，再次点击结束并评分
             </span>
           </div>
@@ -395,9 +394,9 @@ const SpeakingPracticePage: React.FC = () => {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="bg-blue-50 dark:bg-blue-900/30 rounded-xl p-4 mb-4"
+              className="bg-indigo-50 dark:bg-indigo-900/30 rounded-xl p-4 mb-4"
             >
-              <p className="text-xs text-blue-600 dark:text-blue-400 mb-1">You said:</p>
+              <p className="text-xs text-indigo-600 dark:text-indigo-400 mb-1">You said:</p>
               <p className="text-gray-800 dark:text-white">{recognizedText}</p>
             </motion.div>
           )}
@@ -420,7 +419,7 @@ const SpeakingPracticePage: React.FC = () => {
                 {audioUrl && (
                   <button
                     onClick={handlePlayAudio}
-                    className="flex items-center gap-1 px-4 py-2 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded-xl text-sm"
+                    className="flex items-center gap-1 px-4 py-2 bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 rounded-xl text-sm"
                   >
                     <Volume2 size={16} /> Play
                   </button>
@@ -482,7 +481,6 @@ const SpeakingPracticePage: React.FC = () => {
           </div>
         )}
       </div>
-      <BottomNav />
     </div>
   );
 };

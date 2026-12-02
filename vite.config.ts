@@ -3,18 +3,19 @@ import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 import sourceIdentifierPlugin from 'vite-plugin-source-identifier'
 
-const isProd = process.env.BUILD_MODE === 'prod'
-
-export default defineConfig({
-  base: '/',
-  server: { host: '0.0.0.0', port: 5169 },
-  plugins: [react(), sourceIdentifierPlugin({ enabled: !isProd, attributePrefix: 'data-matrix', includeProps: true })],
-  resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
-  preview: {
-    host: '0.0.0.0',
-    port: 5169,
-    headers: {
-      'Cache-Control': 'no-cache, no-store, must-revalidate',
+export default defineConfig(({ mode }) => {
+  const isProd = mode === 'production' || process.env.BUILD_MODE === 'prod'
+  return {
+    base: '/',
+    server: { host: '0.0.0.0', port: 5169 },
+    plugins: [react(), sourceIdentifierPlugin({ enabled: !isProd, attributePrefix: 'data-matrix', includeProps: true })],
+    resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
+    preview: {
+      host: '0.0.0.0',
+      port: 5169,
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+      },
     },
-  },
+  }
 })

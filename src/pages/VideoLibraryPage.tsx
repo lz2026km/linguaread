@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { Play, Pause, Search, Clock, Eye, Heart, X } from 'lucide-react';
 
 type Level = '初级' | '中级' | '高级';
@@ -52,7 +51,7 @@ const VIDEOS: Video[] = [
     views: 89000,
     level: '中级',
     category: '电影片段',
-    gradient: 'from-fuchsia-500 to-purple-600',
+    gradient: 'from-fuchsia-500 to-violet-600',
   },
   {
     id: 'v4',
@@ -85,7 +84,7 @@ const VIDEOS: Video[] = [
     views: 67000,
     level: '高级',
     category: '纪录片',
-    gradient: 'from-cyan-500 to-blue-700',
+    gradient: 'from-cyan-500 to-indigo-700',
   },
   {
     id: 'v7',
@@ -118,7 +117,7 @@ const VIDEOS: Video[] = [
     views: 145000,
     level: '中级',
     category: '教学视频',
-    gradient: 'from-blue-400 to-indigo-600',
+    gradient: 'from-indigo-400 to-indigo-600',
   },
   {
     id: 'v10',
@@ -151,7 +150,7 @@ const VIDEOS: Video[] = [
     views: 358000,
     level: '中级',
     category: '音乐MV',
-    gradient: 'from-violet-500 to-purple-700',
+    gradient: 'from-violet-500 to-violet-700',
   },
   {
     id: 'v13',
@@ -190,8 +189,8 @@ const VIDEOS: Video[] = [
 
 const LEVEL_STYLES: Record<Level, string> = {
   初级: 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300',
-  中级: 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300',
-  高级: 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300',
+  中级: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300',
+  高级: 'bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300',
 };
 
 const formatViews = (views: number) => {
@@ -232,7 +231,7 @@ const VideoLibraryPage = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="视频库" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
         {/* 搜索框 */}
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -337,7 +336,7 @@ const VideoLibraryPage = () => {
             <p>未找到匹配的视频</p>
           </div>
         )}
-      </main>
+      </div>
 
       {/* 播放器弹窗 */}
       {selectedVideo && (
@@ -430,7 +429,6 @@ const VideoLibraryPage = () => {
         </div>
       )}
 
-      <BottomNav />
     </div>
   );
 };

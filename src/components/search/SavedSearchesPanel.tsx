@@ -111,12 +111,12 @@ const SavedSearchesPanel: React.FC<SavedSearchesPanelProps> = ({
                     if (e.key === 'Enter') handleRename(search.id);
                     if (e.key === 'Escape') setEditingId(null);
                   }}
-                  className="flex-1 text-sm px-2 py-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="flex-1 text-sm px-2 py-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   autoFocus
                 />
                 <button
                   onClick={() => handleRename(search.id)}
-                  className="text-xs text-blue-500 hover:text-blue-700"
+                  className="text-xs text-indigo-500 hover:text-indigo-700"
                 >
                   {isZh ? '保存' : 'Save'}
                 </button>
@@ -161,7 +161,7 @@ const SavedSearchesPanel: React.FC<SavedSearchesPanelProps> = ({
                     </button>
                     <button
                       onClick={() => handleReExecute(search)}
-                      className="p-1 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded text-gray-400 hover:text-blue-500"
+                      className="p-1 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 rounded text-gray-400 hover:text-indigo-500"
                       title={isZh ? '重新搜索' : 'Re-search'}
                     >
                       <ArrowRight className="h-3 w-3" />

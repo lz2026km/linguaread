@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronDown, ChevronRight, Volume2, CheckCircle, XCircle, BookOpen } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { exams, ExamPaper, ExamQuestion } from '../data/exams';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 
@@ -116,7 +115,7 @@ const ExamsPage: React.FC = () => {
       <div className="min-h-screen bg-gray-50">
         <Header title="考试试卷" showBack={false} />
 
-        <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+        <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
           {Object.entries(groupedExams).map(([level, papers]) => (
             <div key={level} className="mb-4">
               {/* Level Header */}
@@ -155,9 +154,8 @@ const ExamsPage: React.FC = () => {
               )}
             </div>
           ))}
-        </main>
+        </div>
 
-        <BottomNav />
       </div>
     );
   }
@@ -177,7 +175,7 @@ const ExamsPage: React.FC = () => {
           onBack={handleBackToList}
         />
 
-        <main className="pt-16 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+        <div className="pt-16 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
           {/* Progress bar */}
           <div className="mb-6">
             <div className="w-full bg-gray-200 rounded-full h-2">
@@ -265,7 +263,7 @@ const ExamsPage: React.FC = () => {
               {currentIndex < currentPaper.questions.length - 1 ? '下一题' : '查看结果'}
             </button>
           )}
-        </main>
+        </div>
       </div>
     );
   }
@@ -278,7 +276,7 @@ const ExamsPage: React.FC = () => {
       <div className="min-h-screen bg-gray-50">
         <Header title="考试结果" showBack onBack={handleBackToList} />
 
-        <main className="pt-16 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+        <div className="pt-16 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
           {/* Score Card */}
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-center mb-6">
             <div className={`text-5xl font-bold mb-2 ${
@@ -331,7 +329,7 @@ const ExamsPage: React.FC = () => {
                     <div className="flex items-center space-x-2 mb-2">
                       <span className="text-sm text-green-600">正确答案：{wa.question.options[wa.correctIndex]}</span>
                     </div>
-                    <div className="text-sm text-gray-500 bg-blue-50 p-3 rounded-lg">
+                    <div className="text-sm text-gray-500 bg-indigo-50 p-3 rounded-lg">
                       解析：{wa.question.explanation}
                     </div>
                   </div>
@@ -355,9 +353,8 @@ const ExamsPage: React.FC = () => {
               返回试卷列表
             </button>
           </div>
-        </main>
+        </div>
 
-        <BottomNav />
       </div>
     );
   }

@@ -30,9 +30,9 @@ const PageContainer: React.FC<PageContainerProps> = ({
   padded = true,
 }) => {
   return (
-    <main className={`pt-20 pb-24 ${padded ? 'px-3 sm:px-4 lg:px-6 xl:px-8' : ''} mx-auto ${widthClasses[width]} ${className}`}>
+    <div className={`pt-20 pb-24 ${padded ? 'px-3 sm:px-4 lg:px-6 xl:px-8' : ''} mx-auto ${widthClasses[width]} ${className}`}>
       {children}
-    </main>
+    </div>
   );
 };
 

@@ -2,14 +2,13 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, Play, ArrowLeft, Star, Zap, Trophy } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import StoryModePlayer from '../components/ui/StoryModePlayer';
 import { useApp } from '../context/useApp';
 import { getAvailableStories, type StoryTemplate } from '../services/ai/storyGenerator';
 
 const CATEGORY_COLORS: Record<string, string> = {
-  mystery: 'bg-blue-100 text-blue-700',
-  'sci-fi': 'bg-purple-100 text-purple-700',
+  mystery: 'bg-indigo-100 text-indigo-700',
+  'sci-fi': 'bg-violet-100 text-violet-700',
   horror: 'bg-red-100 text-red-700',
   adventure: 'bg-green-100 text-green-700',
   romance: 'bg-pink-100 text-pink-700',
@@ -31,7 +30,7 @@ const StoryLibraryPage: React.FC = () => {
     return (
       <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
         <Header showBack={true} title="Story Mode" />
-        <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-2xl xl:max-w-3xl mx-auto">
+        <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-2xl xl:max-w-3xl mx-auto">
           <div className="mb-4">
             <button
               onClick={() => setSelectedStoryId(null)}
@@ -42,8 +41,7 @@ const StoryLibraryPage: React.FC = () => {
             </button>
           </div>
           <StoryModePlayer storyId={selectedStoryId} onClose={() => setSelectedStoryId(null)} />
-        </main>
-        <BottomNav />
+        </div>
       </div>
     );
   }
@@ -51,7 +49,7 @@ const StoryLibraryPage: React.FC = () => {
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
         <Header showBack={true} title="Story Library" />
-        <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+        <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -162,18 +160,17 @@ const StoryLibraryPage: React.FC = () => {
                 Make choices that affect the story 做出影响故事的选择
               </li>
               <li className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-blue-500" />
+                <Zap className="w-4 h-4 text-indigo-500" />
                 Your stats change based on decisions 你的属性随决策变化
               </li>
               <li className="flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-purple-500" />
+                <Trophy className="w-4 h-4 text-violet-500" />
                 Multiple endings to discover 发现多种结局
               </li>
             </ul>
           </div>
         </motion.div>
-      </main>
-      <BottomNav />
+      </div>
     </div>
   );
 };

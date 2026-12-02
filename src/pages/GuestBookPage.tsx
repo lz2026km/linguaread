@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MessageCircle, Send, ThumbsUp, Trash2, X, User, Star } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { getMessages, addMessage, deleteMessage, likeMessage, GuestMessage } from '../utils/storage';
 
 const GuestBookPage: React.FC = () => {
@@ -99,7 +98,7 @@ const GuestBookPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
       <Header title="留言板" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-2xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-2xl mx-auto">
         {/* 欢迎语和评分统计 */}
         <div className="bg-white rounded-xl p-4 mb-4 shadow-sm border border-gray-100">
           <div className="flex items-center justify-between">
@@ -212,7 +211,7 @@ const GuestBookPage: React.FC = () => {
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-gradient-to-br from-indigo-400 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
+                    <div className="w-8 h-8 bg-gradient-to-br from-indigo-400 to-violet-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
                       {message.nickname.charAt(0).toUpperCase()}
                     </div>
                     <div>
@@ -257,9 +256,8 @@ const GuestBookPage: React.FC = () => {
             </div>
           )}
         </div>
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

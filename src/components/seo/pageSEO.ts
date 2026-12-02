@@ -84,5 +84,5 @@ export const defaultMeta = {
   title: 'LinguaRead - AI-Powered English Learning',
   description: 'Master English with AI tutoring, live lessons, and a vibrant learning community.',
   keywords: 'English learning, AI tutor, language learning',
-  ogImage: '/og-default.png',
+  ogImage: '/icon-512.png',
 };

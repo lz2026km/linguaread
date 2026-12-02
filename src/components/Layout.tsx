@@ -1,4 +1,5 @@
 import React, { useEffect, useCallback, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import DesktopSidebar from './DesktopSidebar';
 import SkipLink from './ui/SkipLink';
 import LiveRegion from './ui/LiveRegion';
@@ -10,6 +11,9 @@ import CommandPalette from './CommandPalette';
 import OfflineBanner from './OfflineBanner';
 import ScrollToTopFab from './ScrollToTopFab';
 import QuickActions from './QuickActions';
+import XpTracker from './XpTracker';
+import BottomNav from './BottomNav';
+import { trackPageView } from '../services/analytics/eventBus';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -18,6 +22,21 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--sidebar-w', sidebarCollapsed ? '4rem' : '14rem');
+  }, [sidebarCollapsed]);
+
+  // 行为分析：每次路由变化记录一次页面浏览事件
+  useEffect(() => {
+    try {
+      trackPageView(location.pathname);
+    } catch {
+      // 分析服务不可用时忽略
+    }
+  }, [location.pathname]);
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -50,17 +69,19 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <CommandPalette open={commandPaletteOpen} onClose={() => setCommandPaletteOpen(false)} />
       <OfflineBanner />
       <ScrollToTopFab />
+      <XpTracker />
 
-      <DesktopSidebar />
+      <DesktopSidebar collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed((c) => !c)} />
 
       <main
         id="main-content"
-        className="flex-1 min-w-0 lg:ml-56"
+        className="flex-1 min-w-0 lg:ml-[var(--sidebar-w)] transition-[margin] duration-300"
       >
         {children}
       </main>
 
       <QuickActions />
+      <BottomNav />
     </div>
   );
 };

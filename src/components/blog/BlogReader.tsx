@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, Share2, Bookmark, Clock, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/useApp';
+import { sanitizeContent } from '../../services/security/sanitize';
 
 interface BlogContent {
   id: string;
@@ -165,7 +166,7 @@ const BlogReader: React.FC<BlogReaderProps> = ({
             darkMode ? 'prose-invert' : ''
           }`}
           style={{ fontSize: `${fontSize}px`, lineHeight: '1.8' }}
-          dangerouslySetInnerHTML={{ __html: article.content }}
+          dangerouslySetInnerHTML={{ __html: sanitizeContent(article.content) }}
         />
       </article>
     </div>

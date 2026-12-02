@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import React from 'react';
 import { motion } from 'framer-motion';
 import { leaguePoints, getLeagueTier, getNextTier } from './leagueUtils';
@@ -38,16 +39,16 @@ const tierConfig: Record<LeagueTier, { label: string; labelZh: string; gradient:
   diamond: {
     label: 'Diamond',
     labelZh: '钻石',
-    gradient: 'from-cyan-300 to-blue-500',
+    gradient: 'from-cyan-300 to-indigo-500',
     icon: '💎',
     glow: 'shadow-cyan-400/30',
   },
   league: {
     label: 'League',
     labelZh: '王者',
-    gradient: 'from-purple-500 to-pink-500',
+    gradient: 'from-violet-500 to-pink-500',
     icon: '👑',
-    glow: 'shadow-purple-500/30',
+    glow: 'shadow-violet-500/30',
   },
 };
 
@@ -91,7 +92,7 @@ const LeagueBadge: React.FC<LeagueBadgeProps> = ({
 
         {tier === 'league' && animate && (
           <motion.div
-            className="absolute inset-0 rounded-full border-2 border-purple-400"
+            className="absolute inset-0 rounded-full border-2 border-violet-400"
             animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0, 0.5] }}
             transition={{ duration: 2, repeat: Infinity }}
           />
@@ -108,4 +109,5 @@ const LeagueBadge: React.FC<LeagueBadgeProps> = ({
 };
 
 export { leaguePoints, getLeagueTier, getNextTier };
+
 export default LeagueBadge;

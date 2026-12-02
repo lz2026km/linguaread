@@ -103,7 +103,7 @@ const SearchFacetsPanel: React.FC<SearchFacetsPanelProps> = ({
         {totalSelected > 0 && (
           <button
             onClick={clearAll}
-            className="flex items-center gap-1 text-xs text-blue-500 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+            className="flex items-center gap-1 text-xs text-indigo-500 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
           >
             <X className="h-3 w-3" />
             {isZh ? '清除全部' : 'Clear all'}
@@ -123,7 +123,7 @@ const SearchFacetsPanel: React.FC<SearchFacetsPanelProps> = ({
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 0.8, opacity: 0 }}
                   onClick={() => toggleValue(facet.field, v.value)}
-                  className="flex items-center gap-1 px-2 py-0.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-xs hover:bg-blue-100 dark:hover:bg-blue-900/50"
+                  className="flex items-center gap-1 px-2 py-0.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-full text-xs hover:bg-indigo-100 dark:hover:bg-indigo-900/50"
                 >
                   {isZh ? v.labelZh : v.label}
                   <X className="h-2.5 w-2.5" />
@@ -155,7 +155,7 @@ const SearchFacetsPanel: React.FC<SearchFacetsPanelProps> = ({
                 )}
                 {isZh ? facet.labelZh : facet.label}
                 {hasSelected && (
-                  <span className="ml-1 px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded text-[10px]">
+                  <span className="ml-1 px-1.5 py-0.5 bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 rounded text-[10px]">
                     {selectedCount}
                   </span>
                 )}
@@ -189,8 +189,8 @@ const SearchFacetsPanel: React.FC<SearchFacetsPanelProps> = ({
                         <div
                           className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
                             value.selected
-                              ? 'bg-blue-500 border-blue-500'
-                              : 'border-gray-300 dark:border-gray-600 group-hover:border-blue-400'
+                              ? 'bg-indigo-500 border-indigo-500'
+                              : 'border-gray-300 dark:border-gray-600 group-hover:border-indigo-400'
                           }`}
                         >
                           {value.selected && (

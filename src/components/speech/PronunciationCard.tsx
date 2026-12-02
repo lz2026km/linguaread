@@ -129,9 +129,9 @@ const PronunciationCard: React.FC<PronunciationCardProps> = ({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/30 rounded-xl"
+          className="mt-4 p-3 bg-indigo-50 dark:bg-indigo-900/30 rounded-xl"
         >
-          <p className="text-xs text-blue-600 dark:text-blue-400">You said:</p>
+          <p className="text-xs text-indigo-600 dark:text-indigo-400">You said:</p>
           <p className="text-gray-800 dark:text-white">{spokenText}</p>
         </motion.div>
       )}

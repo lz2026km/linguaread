@@ -1,5 +1,16 @@
 import { readingExpansion1 } from './reading-expansion-1';
 import { readingExpansion2 } from './reading-expansion-2';
+import { academicPassages } from './academic-passages';
+import { advancedPassages50 } from './advanced-passages-50';
+import { businessCasesV7 } from './business-cases-v7';
+import { businessPassages } from './business-passages';
+import { culturalEssaysV7 } from './cultural-essays-v7';
+import { expandedReadingPassages } from './expanded-passages';
+import { literaryPassages } from './literary-passages';
+import { professionalPassages50 } from './professional-passages-50';
+import { satStylePassages } from './sat-style';
+import { scientificPapersV7 } from './scientific-papers-v7';
+import type { ReadingPassageV7 } from './business-cases-v7';
 
 export interface ReadingComprehensionQuestion {
   id: string;
@@ -10,6 +21,8 @@ export interface ReadingComprehensionQuestion {
   correctAnswer: number;
   explanation: string;
   explanationZh: string;
+  // 开放式问答题（无选项）的参考答案/提示
+  referenceAnswer?: string;
 }
 
 export interface FillInBlankQuestion {
@@ -43,7 +56,45 @@ export interface ReadingComprehension {
   fillInBlanks: FillInBlankQuestion[];
   matchPairs: MatchPair[];
   estimatedMinutes: number;
+  vocabulary?: Array<{ word: string; meaning: string; meaningZh: string }>;
 }
+
+// V7 阅读篇章使用独立结构（content/translation/questions: string[]），映射为 ReadingComprehension
+// V7 的 questions 只有题干、没有选项，因此映射为开放式问答题（options 为空），
+// 由 ReadingCompPage 渲染为"查看参考答案"形式，且不计入选择题得分。
+const V7_OPEN_ANSWER_HINT = '本题为开放式问答题，没有唯一答案。请结合文章内容，用自己的话作答。';
+
+const toReadingComprehension = (passages: ReadingPassageV7[]): ReadingComprehension[] =>
+  passages.map((p) => ({
+    id: p.id,
+    title: p.title,
+    titleZh: p.titleZh,
+    level: p.level,
+    category: p.category,
+    categoryZh: p.category,
+    passage: p.content,
+    passageZh: p.translation,
+    wordCount: p.wordCount,
+    estimatedMinutes: Math.max(1, Math.round(p.wordCount / 30)),
+    questions: p.questions.map((q, i) => ({
+      id: `${p.id}-q${i + 1}`,
+      question: q,
+      questionZh: '',
+      options: [],
+      optionsZh: [],
+      correctAnswer: 0,
+      explanation: '',
+      explanationZh: '',
+      referenceAnswer: V7_OPEN_ANSWER_HINT,
+    })),
+    fillInBlanks: [],
+    matchPairs: [],
+    vocabulary: p.vocabulary,
+  }));
+
+const businessCasesComprehensions = toReadingComprehension(businessCasesV7);
+const culturalEssaysComprehensions = toReadingComprehension(culturalEssaysV7);
+const scientificPapersComprehensions = toReadingComprehension(scientificPapersV7);
 
 const baseReadingComprehensions: ReadingComprehension[] = [
   // ===== ELEMENTARY =====
@@ -304,7 +355,21 @@ const baseReadingComprehensions: ReadingComprehension[] = [
   },
 ];
 
-export const readingComprehensions: ReadingComprehension[] = [...baseReadingComprehensions, ...readingExpansion1, ...readingExpansion2];
+export const readingComprehensions: ReadingComprehension[] = [
+  ...baseReadingComprehensions,
+  ...readingExpansion1,
+  ...readingExpansion2,
+  ...academicPassages,
+  ...advancedPassages50,
+  ...businessPassages,
+  ...expandedReadingPassages,
+  ...literaryPassages,
+  ...professionalPassages50,
+  ...satStylePassages,
+  ...businessCasesComprehensions,
+  ...culturalEssaysComprehensions,
+  ...scientificPapersComprehensions,
+];
 
 const allReadingComprehensions: ReadingComprehension[] = readingComprehensions;
 

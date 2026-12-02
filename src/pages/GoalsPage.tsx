@@ -2,7 +2,6 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { getGoals, createGoal, deleteGoal, incrementGoalProgress, getCompletionRate } from '../services/goals/goalService';
 import type { Goal } from '../services/goals/goalService';
 
@@ -40,8 +39,8 @@ export default function GoalsPage() {
   };
 
   const typeColors: Record<string, string> = {
-    daily: 'from-blue-500 to-blue-600',
-    weekly: 'from-purple-500 to-purple-600',
+    daily: 'from-indigo-500 to-indigo-600',
+    weekly: 'from-violet-500 to-violet-600',
     monthly: 'from-amber-500 to-amber-600',
     custom: 'from-emerald-500 to-emerald-600',
   };
@@ -83,7 +82,7 @@ export default function GoalsPage() {
         <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-500 bg-clip-text text-transparent">
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-500 bg-clip-text text-transparent">
                 {t('goals.title', 'My Goals')}
               </h1>
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
@@ -92,7 +91,7 @@ export default function GoalsPage() {
             </div>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-500 transition-colors text-sm font-medium"
+              className="px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition-colors text-sm font-medium"
             >
               + {t('goals.newGoal', 'New Goal')}
             </button>
@@ -110,7 +109,7 @@ export default function GoalsPage() {
             </div>
             <div className="p-3 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
               <p className="text-xs text-gray-500 dark:text-gray-400">{t('goals.completionRate', 'Completion Rate')}</p>
-              <p className="text-xl font-bold text-blue-600 dark:text-blue-400">{completionRate}%</p>
+              <p className="text-xl font-bold text-indigo-600 dark:text-indigo-400">{completionRate}%</p>
             </div>
           </div>
         </div>
@@ -125,7 +124,7 @@ export default function GoalsPage() {
               onClick={() => setActiveType(type)}
               className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
                 activeType === type
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-indigo-600 text-white'
                   : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
               }`}
             >
@@ -183,7 +182,7 @@ export default function GoalsPage() {
                         goal.completed
                           ? 'bg-emerald-500'
                           : progress >= 50
-                          ? 'bg-blue-500'
+                          ? 'bg-indigo-500'
                           : 'bg-amber-500'
                       }`}
                     />
@@ -199,7 +198,7 @@ export default function GoalsPage() {
                   {!goal.completed && (
                     <button
                       onClick={() => handleIncrement(goal.id)}
-                      className="px-3 py-1.5 bg-blue-50 text-blue-600 dark:bg-blue-600/20 dark:text-blue-400 rounded-lg text-xs hover:bg-blue-100 dark:hover:bg-blue-600/30 transition-colors"
+                      className="px-3 py-1.5 bg-indigo-50 text-indigo-600 dark:bg-indigo-600/20 dark:text-indigo-400 rounded-lg text-xs hover:bg-indigo-100 dark:hover:bg-indigo-600/30 transition-colors"
                     >
                       +1 {goal.unit}
                     </button>
@@ -244,7 +243,7 @@ export default function GoalsPage() {
                     type="text"
                     value={newGoal.title}
                     onChange={(e) => setNewGoal(prev => ({ ...prev, title: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-blue-500"
+                    className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500"
                     placeholder="e.g., Learn 20 new words"
                   />
                 </div>
@@ -254,7 +253,7 @@ export default function GoalsPage() {
                   <textarea
                     value={newGoal.description}
                     onChange={(e) => setNewGoal(prev => ({ ...prev, description: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-blue-500 resize-none"
+                    className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500 resize-none"
                     rows={2}
                     placeholder="Optional description"
                   />
@@ -328,7 +327,7 @@ export default function GoalsPage() {
                 <button
                   onClick={handleCreateGoal}
                   disabled={!newGoal.title.trim()}
-                  className="flex-1 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-500 disabled:opacity-50 transition-colors"
+                  className="flex-1 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 disabled:opacity-50 transition-colors"
                 >
                   {t('goals.create', 'Create')}
                 </button>
@@ -337,7 +336,6 @@ export default function GoalsPage() {
           </motion.div>
         )}
       </AnimatePresence>
-      <BottomNav />
     </div>
   );
 }

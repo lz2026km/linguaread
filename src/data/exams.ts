@@ -1,6 +1,8 @@
 // 考试试卷数据
 import { examsExpansion1 } from './exams-expansion-1';
 import { examsExpansion2 } from './exams-expansion-2';
+import { examBanksAggregate, clozeTests500, translationQuestions500, writingPrompts500 } from './exams/index';
+import { expandedExams } from './exams/expanded-papers';
 
 export interface ExamQuestion {
   id: string;
@@ -956,6 +958,85 @@ exams.push(
 
 exams.push(...examsExpansion1);
 exams.push(...examsExpansion2);
+
+// 已编写但此前未被引用的试卷库（v7 系列 + 各学段完整/套卷）
+exams.push(...(examBanksAggregate as unknown as ExamPaper[]));
+
+// expanded-papers 与基础试卷存在 junior-6 / senior-6 等重复 ID，统一加前缀重编号
+exams.push(
+  ...expandedExams.map((paper) => ({
+    ...paper,
+    id: `xp-${paper.id}`,
+    questions: paper.questions.map((q) => ({ ...q, id: `xp-${q.id}` })),
+  })) as unknown as ExamPaper[],
+);
+
+// 完形填空 / 翻译 / 写作题库（不同结构）映射为单题试卷后并入
+const EXAM_LEVEL_NAMES: Record<'elementary' | 'junior' | 'senior' | 'university', string> = {
+  elementary: '小学',
+  junior: '初中',
+  senior: '高中',
+  university: '大学',
+};
+
+const clozePapers: ExamPaper[] = clozeTests500.map((c) => {
+  const answerIndex = c.options.indexOf(c.blank);
+  return {
+    id: `cloze-${c.id}`,
+    title: `Cloze Test: ${c.category}`,
+    titleZh: `完形填空：${c.category}`,
+    level: c.level,
+    levelName: EXAM_LEVEL_NAMES[c.level],
+    questions: [
+      {
+        id: `${c.id}-q1`,
+        question: c.text,
+        questionZh: c.textZh,
+        options: c.options,
+        correctAnswer: answerIndex >= 0 ? answerIndex : 0,
+        explanation: c.explanation,
+      },
+    ],
+  };
+});
+
+const translationPapers: ExamPaper[] = translationQuestions500.map((t) => ({
+  id: `trans-${t.id}`,
+  title: `Translation: ${t.category}`,
+  titleZh: `翻译：${t.category}`,
+  level: t.level,
+  levelName: EXAM_LEVEL_NAMES[t.level],
+  questions: [
+    {
+      id: `${t.id}-q1`,
+      question: `Translate: ${t.source}`,
+      questionZh: `翻译：${t.source}`,
+      options: [t.target],
+      correctAnswer: 0,
+      explanation: t.notes,
+    },
+  ],
+}));
+
+const writingPapers: ExamPaper[] = writingPrompts500.map((w) => ({
+  id: `writing-${w.id}`,
+  title: `Writing: ${w.category}`,
+  titleZh: `写作：${w.category}`,
+  level: w.level,
+  levelName: EXAM_LEVEL_NAMES[w.level],
+  questions: [
+    {
+      id: `${w.id}-q1`,
+      question: w.prompt,
+      questionZh: w.promptZh,
+      options: ['Write your response'],
+      correctAnswer: 0,
+      explanation: w.rubric.join('; '),
+    },
+  ],
+}));
+
+exams.push(...clozePapers, ...translationPapers, ...writingPapers);
 
 // 获取所有级别
 export const getExamLevels = () => {

@@ -1,10 +1,10 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, Clock, Library, BookOpen, GraduationCap, School, Calendar, Check, X, ChevronLeft, ChevronRight, FileText, ClipboardList, Gamepad2, Lightbulb, Globe, ChevronDown, ChevronUp, Bot, Video } from 'lucide-react';
+import { ArrowRight, Sparkles, Clock, Library, BookOpen, GraduationCap, School, Calendar, Check, X, ChevronLeft, ChevronRight, FileText, ClipboardList, Gamepad2, Lightbulb, Globe, Bot, Video } from 'lucide-react';
 import Header from '../components/Header';
-import ArticleCard from '../components/ArticleCard';
-import BottomNav from '../components/BottomNav';
+import UpNextRecommendations from '../components/home/UpNextRecommendations';
 import PageContainer from '../components/ui/PageContainer';
+import XpWidget from '../components/XpWidget';
 import { LEVELS, Level } from '../types';
 import { articles } from '../data/articles';
 import { courses } from '../data/courses';
@@ -14,6 +14,7 @@ import { idioms } from '../data/idioms';
 import { getCountryOfTheDay, Country } from '../data/countries';
 import { useApp } from '../context/useApp';
 import { getReadingTime, formatReadingTime, getCourseOverallProgress, checkIn, isCheckedIn, getMonthlyCheckInCount, getYearlyCheckInCount, getCheckInDatesByMonth } from '../utils/storage';
+import { addXp } from '../services/gamification/xp';
 
 const HomePage: React.FC = () => {
   const { selectedLevel, setSelectedLevel, favorites, darkMode } = useApp();
@@ -25,9 +26,6 @@ const HomePage: React.FC = () => {
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [checkInSuccess, setCheckInSuccess] = useState(false);
   const [todayCheckedIn, setTodayCheckedIn] = useState(false);
-
-  // 每日推荐展开状态
-  const [showDailyRec, setShowDailyRec] = useState(false);
 
   // 今日国家
   const [countryOfTheDay, setCountryOfTheDay] = useState<Country | null>(null);
@@ -48,6 +46,11 @@ const HomePage: React.FC = () => {
     if (result) {
       setCheckInSuccess(true);
       setTodayCheckedIn(true);
+      try {
+        addXp('checkIn');
+      } catch {
+        // 经验服务不可用时忽略
+      }
       setTimeout(() => {
         setCheckInSuccess(false);
       }, 2000);
@@ -62,7 +65,6 @@ const HomePage: React.FC = () => {
     return new Date(year, month - 1, 1).getDay();
   };
 
-  const recommendedArticles = articles.slice(0, 6);
   const examLevels = getExamLevels();
 
   // 每日谚语 / 习语（按日期轮换）
@@ -82,7 +84,7 @@ const HomePage: React.FC = () => {
 
       <PageContainer width="wide">
         {/* ① Hero 带：欢迎语 + 级别快捷切换 + 每日谚语 */}
-        <section className="rounded-2xl p-6 xl:p-8 mb-4 xl:mb-5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 text-white shadow-lg">
+        <section className="rounded-2xl p-6 xl:p-8 mb-4 xl:mb-5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 text-white shadow-lg">
           <div className="flex flex-col xl:flex-row xl:items-center gap-6 xl:gap-10">
             <div className="flex-1 min-w-0">
               <h1 className="text-2xl xl:text-3xl font-bold mb-1.5">欢迎来到老刘爱英语</h1>
@@ -122,6 +124,9 @@ const HomePage: React.FC = () => {
             </div>
           </div>
         </section>
+
+        {/* 经验等级带 */}
+        <XpWidget className="mb-4 xl:mb-5" />
 
         {/* ② 指标条：累计时长 / 本月打卡 / 生词本 / 文章库 / 打卡按钮 */}
         <section className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 xl:gap-4 mb-4 xl:mb-5">
@@ -196,7 +201,7 @@ const HomePage: React.FC = () => {
           </Link>
           <Link
             to="/word-game"
-            className={`${darkMode ? 'from-purple-900 to-violet-900' : 'from-purple-500 to-violet-600'} bg-gradient-to-br rounded-2xl p-4 xl:p-5 text-white hover:shadow-lg transition-shadow flex items-center gap-3`}
+            className={`${darkMode ? 'from-violet-900 to-violet-900' : 'from-violet-500 to-violet-600'} bg-gradient-to-br rounded-2xl p-4 xl:p-5 text-white hover:shadow-lg transition-shadow flex items-center gap-3`}
           >
             <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
               <Gamepad2 className="w-6 h-6" />
@@ -281,7 +286,7 @@ const HomePage: React.FC = () => {
 
           {countryOfTheDay && (
             <div className={`${cardBgClass} rounded-xl shadow-sm border overflow-hidden flex flex-col`}>
-              <div className={`p-4 ${darkMode ? 'bg-gradient-to-r from-blue-900 to-indigo-900' : 'bg-gradient-to-r from-blue-500 to-indigo-600'} text-white`}>
+              <div className={`p-4 ${darkMode ? 'bg-gradient-to-r from-indigo-900 to-indigo-900' : 'bg-gradient-to-r from-indigo-500 to-indigo-600'} text-white`}>
                 <div className="flex items-center gap-3">
                   <span className="text-3xl">{countryOfTheDay.flag}</span>
                   <div>
@@ -296,7 +301,7 @@ const HomePage: React.FC = () => {
               </div>
               <div className="p-4 flex-1">
                 <div className="flex items-center justify-between mb-2">
-                  <span className={`text-xs font-medium px-2 py-1 rounded ${darkMode ? 'bg-blue-900/50 text-blue-300' : 'bg-blue-50 text-blue-600'}`}>
+                  <span className={`text-xs font-medium px-2 py-1 rounded ${darkMode ? 'bg-indigo-900/50 text-indigo-300' : 'bg-indigo-50 text-indigo-600'}`}>
                     难度: {countryOfTheDay.difficulty}
                   </span>
                   <span className={`text-xs ${textSecondaryClass}`}>每日更新</span>
@@ -314,7 +319,7 @@ const HomePage: React.FC = () => {
           <div className={`${cardBgClass} rounded-xl p-5 shadow-sm border xl:col-span-2`}>
             <Link
               to="/courses"
-              className={`flex items-center justify-between p-4 rounded-xl mb-4 ${darkMode ? 'bg-gradient-to-r from-indigo-900 to-purple-900 hover:from-indigo-800 hover:to-purple-800' : 'bg-gradient-to-r from-indigo-500 to-purple-600 hover:shadow-xl'} transition-all`}
+              className={`flex items-center justify-between p-4 rounded-xl mb-4 ${darkMode ? 'bg-gradient-to-r from-indigo-900 to-violet-900 hover:from-indigo-800 hover:to-violet-800' : 'bg-gradient-to-r from-indigo-500 to-violet-600 hover:shadow-xl'} transition-all`}
             >
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center">
@@ -338,8 +343,8 @@ const HomePage: React.FC = () => {
                   >
                     <div className="flex items-center gap-1.5 mb-2">
                       {course.level === 'elementary' && <School className="w-4 h-4 text-green-500 flex-shrink-0" />}
-                      {course.level === 'junior' && <BookOpen className="w-4 h-4 text-blue-500 flex-shrink-0" />}
-                      {course.level === 'senior' && <GraduationCap className="w-4 h-4 text-purple-500 flex-shrink-0" />}
+                      {course.level === 'junior' && <BookOpen className="w-4 h-4 text-indigo-500 flex-shrink-0" />}
+                      {course.level === 'senior' && <GraduationCap className="w-4 h-4 text-violet-500 flex-shrink-0" />}
                       {course.level === 'university' && <Library className="w-4 h-4 text-amber-500 flex-shrink-0" />}
                       <span className={`text-sm font-medium truncate ${textPrimaryClass}`}>{course.titleZh}</span>
                     </div>
@@ -378,7 +383,7 @@ const HomePage: React.FC = () => {
         </section>
 
         {/* ⑥ 信息带：考试试卷集 / 快速浏览 / 学习小贴士 / 每日推荐 */}
-        <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-5 items-stretch">
+        <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 xl:gap-5 items-stretch">
           <div className={`${cardBgClass} rounded-xl p-5 shadow-sm border`}>
             <div className="flex items-center space-x-2 mb-4">
               <ClipboardList className="w-5 h-5 text-red-500" />
@@ -422,8 +427,8 @@ const HomePage: React.FC = () => {
             <div className="grid grid-cols-2 gap-2.5">
               {[
                 { label: '小学', level: 'elementary', icon: '📖', color: darkMode ? 'bg-green-900/60 hover:bg-green-900 text-green-300' : 'bg-green-50 hover:bg-green-100 text-green-700', count: articles.filter(a => a.level === 'elementary').length },
-                { label: '初中', level: 'junior', icon: '📚', color: darkMode ? 'bg-blue-900/60 hover:bg-blue-900 text-blue-300' : 'bg-blue-50 hover:bg-blue-100 text-blue-700', count: articles.filter(a => a.level === 'junior').length },
-                { label: '高中', level: 'senior', icon: '🎓', color: darkMode ? 'bg-purple-900/60 hover:bg-purple-900 text-purple-300' : 'bg-purple-50 hover:bg-purple-100 text-purple-700', count: articles.filter(a => a.level === 'senior').length },
+                { label: '初中', level: 'junior', icon: '📚', color: darkMode ? 'bg-indigo-900/60 hover:bg-indigo-900 text-indigo-300' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700', count: articles.filter(a => a.level === 'junior').length },
+                { label: '高中', level: 'senior', icon: '🎓', color: darkMode ? 'bg-violet-900/60 hover:bg-violet-900 text-violet-300' : 'bg-violet-50 hover:bg-violet-100 text-violet-700', count: articles.filter(a => a.level === 'senior').length },
                 { label: '大学', level: 'university', icon: '🎒', color: darkMode ? 'bg-amber-900/60 hover:bg-amber-900 text-amber-300' : 'bg-amber-50 hover:bg-amber-100 text-amber-700', count: articles.filter(a => a.level === 'university').length },
               ].map((item) => (
                 <Link
@@ -459,34 +464,18 @@ const HomePage: React.FC = () => {
             </div>
           </div>
 
-          <div className={`${cardBgClass} rounded-xl p-5 shadow-sm border`}>
-            <button
-              onClick={() => setShowDailyRec(!showDailyRec)}
-              className={`w-full flex items-center justify-between ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-indigo-50'} rounded-lg p-2 -m-2 transition-colors`}
-            >
-              <div className="flex items-center space-x-2">
-                <Sparkles className="w-5 h-5 text-amber-500" />
-                <h2 className={`text-base font-semibold ${textPrimaryClass}`}>每日推荐</h2>
-                <span className={`text-xs ${textSecondaryClass}`}>({recommendedArticles.length}篇)</span>
-              </div>
-              {showDailyRec ? (
-                <ChevronUp className="w-5 h-5 text-gray-400" />
-              ) : (
-                <ChevronDown className="w-5 h-5 text-gray-400" />
-              )}
-            </button>
-            {showDailyRec && (
-              <div className="mt-3 grid grid-cols-1 gap-2">
-                {recommendedArticles.map((article) => (
-                  <ArticleCard key={article.id} article={article} />
-                ))}
-              </div>
-            )}
+        </section>
+
+        {/* ⑦ 每日推荐：真实推荐引擎（services/recommendation） */}
+        <section className="mt-4 xl:mt-5">
+          <div className="flex items-center space-x-2 mb-3 px-1">
+            <Sparkles className="w-5 h-5 text-amber-500" />
+            <h2 className={`text-base xl:text-lg font-semibold ${textPrimaryClass}`}>每日推荐</h2>
           </div>
+          <UpNextRecommendations />
         </section>
       </PageContainer>
 
-      <BottomNav />
 
       {/* 打卡弹窗 */}
       {showCheckIn && (

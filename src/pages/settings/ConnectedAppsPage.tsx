@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import BackButton from '../../components/ui/BackButton';
+import Header from '../../components/Header';
 
 interface ConnectedApp {
   id: string;
@@ -85,18 +85,8 @@ export default function ConnectedAppsPage() {
   const connectedCount = apps.filter(a => a.connected).length;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-2xl mx-auto px-4 py-4">
-          <BackButton fallback="/settings" />
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-            {t('settings.connectedApps.title', 'Connected Apps')}
-          </h1>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            {connectedCount} {t('settings.connectedApps.connected', 'apps connected')}
-          </p>
-        </div>
-      </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
+      <Header showBack title="连接应用" />
 
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
         {apps.map(app => (
@@ -104,7 +94,7 @@ export default function ConnectedAppsPage() {
             key={app.id}
             className={`p-4 rounded-xl border bg-white dark:bg-gray-800 ${
               app.connected
-                ? 'border-blue-500/30'
+                ? 'border-indigo-500/30'
                 : 'border-gray-200 dark:border-gray-700'
             }`}
           >
@@ -143,7 +133,7 @@ export default function ConnectedAppsPage() {
                     className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                       app.connected
                         ? 'bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-600/20 dark:text-red-400 dark:hover:bg-red-600/30'
-                        : 'bg-blue-600 text-white hover:bg-blue-500'
+                        : 'bg-indigo-600 text-white hover:bg-indigo-500'
                     }`}
                   >
                     {app.connected

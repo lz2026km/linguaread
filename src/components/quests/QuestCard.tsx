@@ -34,7 +34,7 @@ const QuestCard: React.FC<QuestCardProps> = ({
               {categoryLabel.nameZh}
             </span>
             {quest.type === 'weekly' && (
-              <span className="px-2 py-0.5 text-xs font-medium bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 rounded">
+              <span className="px-2 py-0.5 text-xs font-medium bg-violet-100 dark:bg-violet-900 text-violet-700 dark:text-violet-300 rounded">
                 Weekly
               </span>
             )}

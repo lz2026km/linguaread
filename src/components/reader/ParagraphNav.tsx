@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 
 interface ParagraphNavProps {
   totalParagraphs: number;
@@ -14,6 +15,7 @@ export const ParagraphNav: React.FC<ParagraphNavProps> = ({
   onNavigate,
 }) => {
   const { t } = useTranslation();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [showShortcuts, setShowShortcuts] = useState(false);
 
   const handleKeyDown = useCallback(
@@ -69,7 +71,7 @@ export const ParagraphNav: React.FC<ParagraphNavProps> = ({
         <button
           onClick={() => onNavigate(Math.max(0, currentIndex - 1))}
           disabled={currentIndex === 0}
-          className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-gray-700"
+          className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-gray-700"
           aria-label={t('reader.previousParagraph')}
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -88,10 +90,10 @@ export const ParagraphNav: React.FC<ParagraphNavProps> = ({
           </div>
           <div className="w-full h-1.5 bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden">
             <motion.div
-              className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full"
-              initial={{ width: 0 }}
+              className="h-full bg-gradient-to-r from-indigo-500 to-indigo-500 rounded-full"
+              initial={prefersReducedMotion ? false : { width: 0 }}
               animate={{ width: `${progressPercentage}%` }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
             />
           </div>
         </div>
@@ -100,7 +102,7 @@ export const ParagraphNav: React.FC<ParagraphNavProps> = ({
         <button
           onClick={() => onNavigate(Math.min(totalParagraphs - 1, currentIndex + 1))}
           disabled={currentIndex === totalParagraphs - 1}
-          className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-gray-700"
+          className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-gray-700"
           aria-label={t('reader.nextParagraph')}
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -113,7 +115,7 @@ export const ParagraphNav: React.FC<ParagraphNavProps> = ({
         {/* Shortcuts Help */}
         <button
           onClick={() => setShowShortcuts(!showShortcuts)}
-          className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-90 hover:bg-gray-100 dark:hover:bg-gray-700"
+          className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 hover:bg-gray-100 dark:hover:bg-gray-700"
           aria-label={t('reader.keyboardShortcuts')}
         >
           <svg className="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -126,9 +128,10 @@ export const ParagraphNav: React.FC<ParagraphNavProps> = ({
       <AnimatePresence>
         {showShortcuts && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
             className="p-4 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700"
           >
             <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-3">

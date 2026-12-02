@@ -114,6 +114,13 @@ export function addXp(type: string, amount?: number): {
   };
 
   saveXpState(newState);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent('xp-change', {
+        detail: { totalXp: newTotalXp, level: newLevel, levelUp, gained: xpGain, type },
+      })
+    );
+  }
   return { gained: xpGain, levelUp, newLevel };
 }
 

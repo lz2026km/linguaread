@@ -71,7 +71,7 @@ export default function FeatureRequest({ onSubmit }: FeatureRequestProps) {
         <div className="text-5xl mb-4">💡</div>
         <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-2">Feature Request Submitted!</h3>
         <p className="text-gray-500 dark:text-gray-400 mb-6">We love hearing your ideas. We review all requests!</p>
-        <button onClick={() => { setSubmitted(false); setShowForm(false); setData({ title: '', description: '', useCase: '', priority: 'important', category: 'learning', email: '' }); }} className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition-colors">Submit Another</button>
+        <button onClick={() => { setSubmitted(false); setShowForm(false); setData({ title: '', description: '', useCase: '', priority: 'important', category: 'learning', email: '' }); }} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors">Submit Another</button>
       </motion.div>
     );
   }
@@ -98,15 +98,15 @@ export default function FeatureRequest({ onSubmit }: FeatureRequestProps) {
               <h4 className="font-medium text-gray-800 dark:text-white text-sm">{feature.title}</h4>
               <span className="text-xs text-gray-500 capitalize">{feature.category}</span>
             </div>
-            <button onClick={() => handleVote(feature.id)} className="p-1.5 hover:bg-blue-500/10 rounded-lg transition-colors">
-              <ThumbsUp className="w-4 h-4 text-blue-400" />
+            <button onClick={() => handleVote(feature.id)} className="p-1.5 hover:bg-indigo-500/10 rounded-lg transition-colors">
+              <ThumbsUp className="w-4 h-4 text-indigo-400" />
             </button>
           </div>
         ))}
       </div>
 
       {!showForm ? (
-        <button onClick={() => setShowForm(true)} className="w-full py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 hover:border-blue-500/50 text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white rounded-xl transition-all font-medium">
+        <button onClick={() => setShowForm(true)} className="w-full py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 hover:border-indigo-500/50 text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white rounded-xl transition-all font-medium">
           + Submit a New Feature Request
         </button>
       ) : (
@@ -115,7 +115,7 @@ export default function FeatureRequest({ onSubmit }: FeatureRequestProps) {
             <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Category</label>
             <div className="flex flex-wrap gap-2">
               {featureCategories.map((cat) => (
-                <button key={cat.id} type="button" onClick={() => setData((prev) => ({ ...prev, category: cat.id }))} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm transition-all ${data.category === cat.id ? 'border-blue-500 bg-blue-500/10 text-gray-800 dark:text-white' : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600'}`}>
+                <button key={cat.id} type="button" onClick={() => setData((prev) => ({ ...prev, category: cat.id }))} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm transition-all ${data.category === cat.id ? 'border-indigo-500 bg-indigo-500/10 text-gray-800 dark:text-white' : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600'}`}>
                   <span>{cat.icon}</span> {cat.label}
                 </button>
               ))}
@@ -124,22 +124,22 @@ export default function FeatureRequest({ onSubmit }: FeatureRequestProps) {
 
           <div>
             <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Feature Title *</label>
-            <input type="text" required value={data.title} onChange={(e) => setData((prev) => ({ ...prev, title: e.target.value }))} placeholder="e.g., Offline flashcard mode" className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-blue-500 focus:outline-none" />
+            <input type="text" required value={data.title} onChange={(e) => setData((prev) => ({ ...prev, title: e.target.value }))} placeholder="e.g., Offline flashcard mode" className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none" />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Description *</label>
-            <textarea required value={data.description} onChange={(e) => setData((prev) => ({ ...prev, description: e.target.value }))} placeholder="Describe the feature you'd like to see..." rows={3} className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-blue-500 focus:outline-none resize-none" />
+            <textarea required value={data.description} onChange={(e) => setData((prev) => ({ ...prev, description: e.target.value }))} placeholder="Describe the feature you'd like to see..." rows={3} className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none resize-none" />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Use Case</label>
-            <textarea value={data.useCase} onChange={(e) => setData((prev) => ({ ...prev, useCase: e.target.value }))} placeholder="When and how would you use this feature?" rows={2} className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-blue-500 focus:outline-none resize-none" />
+            <textarea value={data.useCase} onChange={(e) => setData((prev) => ({ ...prev, useCase: e.target.value }))} placeholder="When and how would you use this feature?" rows={2} className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none resize-none" />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Email (optional)</label>
-            <input type="email" value={data.email} onChange={(e) => setData((prev) => ({ ...prev, email: e.target.value }))} placeholder="your@email.com" className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-blue-500 focus:outline-none" />
+            <input type="email" value={data.email} onChange={(e) => setData((prev) => ({ ...prev, email: e.target.value }))} placeholder="your@email.com" className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none" />
           </div>
 
           <div className="flex gap-2">

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { Clock, Coins, Flame, Gift, Medal, Shield, Trophy, Users } from 'lucide-react';
 
 type Tab = 'leaderboard' | 'rules' | 'prizes';
@@ -156,9 +155,9 @@ const TournamentPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="锦标赛" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
         {/* 锦标赛横幅 */}
-        <div className="rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-fuchsia-600 p-4 sm:p-5 text-white shadow-md mb-5">
+        <div className="rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-4 sm:p-5 text-white shadow-md mb-5">
           <div className="flex items-center gap-2 mb-3">
             <Trophy className="w-6 h-6 text-yellow-300" />
             <h1 className="text-lg font-bold">本周锦标赛</h1>
@@ -307,9 +306,8 @@ const TournamentPage: React.FC = () => {
             </p>
           </div>
         )}
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

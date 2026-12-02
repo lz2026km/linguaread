@@ -1,7 +1,7 @@
 {
   "name": "react_repo",
   "private": true,
-  "version": "7.1.20",
+  "version": "7.1.22",
   "type": "module",
   "scripts": {
     "dev": "pnpm install --prefer-offline && vite",

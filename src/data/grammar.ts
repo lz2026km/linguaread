@@ -1,6 +1,33 @@
 import { GrammarItem } from '../types';
 import { grammarExpansion1 } from './grammar-expansion-1';
 import { grammarExpansion2 } from './grammar-expansion-2';
+import { academicGrammar } from './grammar/academic-grammar';
+import { academicWriting } from './grammar/academic-writing';
+import { advancedStructures } from './grammar/advanced-structures';
+import { businessEnglish } from './grammar/business-english';
+import { contrastiveGrammar } from './grammar/contrastive-grammar';
+import { idiomaticGrammar } from './grammar/idiomatic-grammar';
+import { advancedConditionalsV7 } from './grammar/advanced-conditionals-v7';
+import { discourseMarkersV7 } from './grammar/discourse-markers-v7';
+import { nominalizationV7 } from './grammar/nominalization-v7';
+import type { GrammarLessonV7 } from './grammar/advanced-conditionals-v7';
+
+// V7 语法课程使用独立结构（explanation / {english,chinese}[]），映射为 GrammarItem
+const toGrammarItemsV7 = (lessons: GrammarLessonV7[], category: string): GrammarItem[] =>
+  lessons.map((l) => ({
+    id: l.id,
+    title: l.title,
+    titleZh: l.titleZh,
+    level: l.level as GrammarItem['level'],
+    category,
+    content: l.explanation,
+    examples: l.examples.map((e) => `${e.english}（${e.chinese}）`),
+    createdAt: '2026-08-28',
+  }));
+
+const advancedConditionalsItems = toGrammarItemsV7(advancedConditionalsV7, 'conditionals');
+const discourseMarkersItems = toGrammarItemsV7(discourseMarkersV7, 'discourse');
+const nominalizationItems = toGrammarItemsV7(nominalizationV7, 'nominalization');
 
 export const grammarData: GrammarItem[] = [
   {
@@ -10462,6 +10489,24 @@ kill two birds with one stone（一石二鸟）`,
   ...grammarExpansion1,
 
   ...grammarExpansion2,
+
+  ...academicGrammar,
+
+  ...academicWriting,
+
+  ...advancedStructures,
+
+  ...businessEnglish,
+
+  ...contrastiveGrammar,
+
+  ...idiomaticGrammar,
+
+  ...advancedConditionalsItems,
+
+  ...discourseMarkersItems,
+
+  ...nominalizationItems,
 ];
 
 // 获取语法数据（按等级和分类筛选）

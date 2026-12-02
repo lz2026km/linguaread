@@ -4,12 +4,13 @@ import {
   Target, CheckCircle, Clock, Trophy, Flame, Calendar, ChevronRight,
 } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import QuestCard from '../components/quests/QuestCard';
 import {
   generateDailyQuests, generateWeeklyQuests, getQuestProgress, getTotalXpFromQuests,
   type Quest,
 } from '../services/quests/questService';
+import { addXp } from '../services/gamification/xp';
+import { addNotification } from '../services/notifications';
 import { useApp } from '../context/useApp';
 
 const DailyQuestsPage: React.FC = () => {
@@ -31,16 +32,29 @@ const DailyQuestsPage: React.FC = () => {
   const textSecondary = darkMode ? 'text-gray-400' : 'text-gray-500';
 
   const handleQuestComplete = (questId: string) => {
+    const quest = currentQuests.find(q => q.id === questId);
     setQuests(prev => prev.map(q =>
       q.id === questId ? { ...q, completed: true, completedAt: new Date().toISOString() } : q
     ));
     setCompletedToday(prev => prev + 1);
+    try {
+      const { gained } = addXp('completeQuiz');
+      addNotification({
+        type: 'achievement',
+        title: '任务完成',
+        message: quest
+          ? `已完成「${quest.titleZh || quest.title}」，获得 ${gained} XP`
+          : `任务完成，获得 ${gained} XP`,
+      });
+    } catch {
+      // 奖励发放失败时不影响页面状态
+    }
   };
 
   return (
     <div className={`min-h-screen ${bgClass}`}>
       <Header title="每日任务" />
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto space-y-4">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto space-y-4">
         <div className="flex items-center gap-3 mb-2">
           <div className="p-2 bg-amber-100 dark:bg-amber-900 rounded-xl">
             <Target className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -124,8 +138,7 @@ const DailyQuestsPage: React.FC = () => {
             </motion.div>
           ))}
         </div>
-      </main>
-      <BottomNav />
+      </div>
     </div>
   );
 };

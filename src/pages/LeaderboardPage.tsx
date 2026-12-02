@@ -1,7 +1,6 @@
 ﻿import React, { useState } from 'react';
 import { Trophy, Clock, AlertCircle, Medal, ChevronRight, Crown, Star } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { useApp } from '../context/useApp';
 import { getQuizHistory, getReadingTime, formatReadingTime, getTotalCheckInCount } from '../utils/storage';
 
@@ -101,7 +100,7 @@ const LeaderboardPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
       <Header showBack title="排行榜" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
         <div className="text-center mb-6">
           <div className="flex items-center justify-center gap-2 mb-2">
             <Trophy className="w-6 h-6 text-amber-500" />
@@ -110,11 +109,11 @@ const LeaderboardPage: React.FC = () => {
           <p className="text-gray-500 text-sm">本周学习情况总览</p>
         </div>
 
-        <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-4 mb-6 text-white shadow-lg">
+        <div className="bg-gradient-to-r from-indigo-500 to-violet-600 rounded-2xl p-4 mb-6 text-white shadow-lg">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-white/80 text-sm">我的排名</p>
-              <p className="text-3xl font-bold">#{Math.floor(Math.random() * 20) + 11}</p>
+              <p className="text-3xl font-bold">#{Math.max(1, 30 - Math.min(29, Math.floor(userStats.totalScore / 500) + Math.floor(userStats.readingHours / 10)))}</p>
             </div>
             <div className="flex items-center gap-4">
               <div className="text-center">
@@ -190,9 +189,8 @@ const LeaderboardPage: React.FC = () => {
           <p>排行榜每周一更新</p>
           <p className="mt-1">学习时长、准确率、打卡天数综合计算</p>
         </div>
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

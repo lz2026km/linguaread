@@ -34,14 +34,14 @@ export default function ScenarioCard({ scenario, onSelect, isSelected }: Scenari
       onClick={() => onSelect(scenario)}
       className={`relative w-full text-left p-4 rounded-xl border transition-all duration-200 ${
         isSelected
-          ? 'border-blue-500 bg-blue-500/10 shadow-lg shadow-blue-500/20'
+          ? 'border-indigo-500 bg-indigo-500/10 shadow-lg shadow-indigo-500/20'
           : 'border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10'
       }`}
     >
       {isSelected && (
         <motion.div
           layoutId="selectedIndicator"
-          className="absolute top-2 right-2 w-3 h-3 rounded-full bg-blue-500"
+          className="absolute top-2 right-2 w-3 h-3 rounded-full bg-indigo-500"
         />
       )}
 

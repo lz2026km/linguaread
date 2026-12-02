@@ -73,7 +73,7 @@ const Editor: React.FC<EditorProps> = ({
         ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 underline decoration-red-500'
         : issue.severity === 'warning'
         ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 underline decoration-amber-500'
-        : 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 underline decoration-blue-500';
+        : 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300 underline decoration-indigo-500';
 
       parts.push(
         <span
@@ -150,7 +150,7 @@ const Editor: React.FC<EditorProps> = ({
               {grammarIssues.filter(i => i.severity === 'warning').length} warnings
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-blue-500" />
+              <span className="w-2 h-2 rounded-full bg-indigo-500" />
               {grammarIssues.filter(i => i.severity === 'info').length} suggestions
             </span>
           </div>

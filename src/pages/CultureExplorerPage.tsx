@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import {
   ArrowLeft,
   Calendar,
@@ -320,7 +319,7 @@ const CultureExplorerPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="文化探索" />
 
-      <main className="pt-20 pb-24 px-3 sm:px-4 max-w-4xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-4xl mx-auto">
         {selected === null ? (
           <>
             {/* 页面标题 */}
@@ -400,7 +399,7 @@ const CultureExplorerPage: React.FC = () => {
             </button>
 
             {/* 国家信息头部 */}
-            <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl p-5 mb-5 text-white shadow-sm">
+            <div className="bg-gradient-to-r from-indigo-500 to-violet-600 rounded-xl p-5 mb-5 text-white shadow-sm">
               <div className="flex items-center gap-4">
                 <span className="text-5xl leading-none">{selected.flag}</span>
                 <div className="min-w-0">
@@ -450,9 +449,8 @@ const CultureExplorerPage: React.FC = () => {
             </div>
           </>
         )}
-      </main>
+      </div>
 
-      <BottomNav />
     </div>
   );
 };

@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import Header from '../components/Header';
 
 const team = [
   { name: 'Sarah Chen', role: 'CEO & Founder', avatar: '👩‍💼' },
@@ -28,15 +30,8 @@ export default function AboutPage() {
   const { t } = useTranslation();
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
-      {/* Header */}
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-4xl mx-auto px-4 py-4">
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-500 bg-clip-text text-transparent">
-            {t('about.title', 'About LinguaRead')}
-          </h1>
-        </div>
-      </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
+      <Header showBack title="关于我们" />
 
       <div className="max-w-4xl mx-auto px-4 py-6 space-y-12">
         {/* Hero */}
@@ -63,7 +58,7 @@ export default function AboutPage() {
         >
           {stats.map((stat, i) => (
             <div key={i} className="p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 text-center">
-              <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-1">{stat.value}</div>
+              <div className="text-3xl font-bold text-indigo-600 dark:text-indigo-400 mb-1">{stat.value}</div>
               <div className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</div>
             </div>
           ))}
@@ -126,12 +121,12 @@ export default function AboutPage() {
           className="text-center py-12"
         >
           <h2 className="text-2xl font-bold mb-4">{t('about.cta', 'Ready to Start Learning?')}</h2>
-          <a
-            href="/signup"
-            className="inline-block px-8 py-4 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-500 transition-colors"
+          <Link
+            to="/register"
+            className="inline-block px-8 py-4 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-500 transition-colors"
           >
             {t('about.getStarted', 'Get Started Free')}
-          </a>
+          </Link>
         </motion.section>
       </div>
     </div>

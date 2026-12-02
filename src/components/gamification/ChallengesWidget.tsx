@@ -8,8 +8,8 @@ interface ChallengesWidgetProps {
 }
 
 const TYPE_CONFIG = {
-  reading: { icon: BookOpen, color: 'text-blue-500', bg: 'bg-blue-500/10', label: 'Reading' },
-  vocabulary: { icon: ListChecks, color: 'text-purple-500', bg: 'bg-purple-500/10', label: 'Vocabulary' },
+  reading: { icon: BookOpen, color: 'text-indigo-500', bg: 'bg-indigo-500/10', label: 'Reading' },
+  vocabulary: { icon: ListChecks, color: 'text-violet-500', bg: 'bg-violet-500/10', label: 'Vocabulary' },
   quiz: { icon: Brain, color: 'text-green-500', bg: 'bg-green-500/10', label: 'Quiz' },
   streak: { icon: Flame, color: 'text-orange-500', bg: 'bg-orange-500/10', label: 'Streak' },
 };

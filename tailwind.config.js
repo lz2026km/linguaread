@@ -23,16 +23,16 @@ module.exports = {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         primary: {
-          DEFAULT: '#2B5D3A',
-          foreground: 'hsl(var(--primary-foreground))',
+          DEFAULT: '#4f46e5',
+          foreground: '#ffffff',
         },
         secondary: {
-          DEFAULT: '#4A90E2',
-          foreground: 'hsl(var(--secondary-foreground))',
+          DEFAULT: '#7c3aed',
+          foreground: '#ffffff',
         },
         accent: {
-          DEFAULT: '#F5A623',
-          foreground: 'hsl(var(--accent-foreground))',
+          DEFAULT: '#8b5cf6',
+          foreground: '#ffffff',
         },
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',

@@ -66,8 +66,8 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
       <div
         className={`absolute inset-0 ${
           darkMode
-            ? 'bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900'
-            : 'bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500'
+            ? 'bg-gradient-to-br from-indigo-900 via-violet-900 to-slate-900'
+            : 'bg-gradient-to-br from-indigo-500 via-violet-500 to-pink-500'
         }`}
       />
 

@@ -1,13 +1,14 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Play, CheckCircle, XCircle, ArrowLeft, History, Volume2 } from 'lucide-react';
+import { Play, CheckCircle, XCircle, ArrowLeft, History, Volume2, ThumbsUp, Smile, Dumbbell, ClipboardList } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import { QuizQuestion, QuizHistory } from '../types';
 import { getRandomQuestions } from '../data/quiz';
 import { useApp } from '../context/useApp';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 import { getVoiceSettings } from '../utils/storage';
+import { addXp } from '../services/gamification/xp';
+import { addNotification } from '../services/notifications';
 
 type QuizState = 'setup' | 'playing' | 'result';
 
@@ -102,14 +103,31 @@ const QuizPage: React.FC = () => {
       }
     } else {
       // 测试完成，保存历史
+      const finalCorrect =
+        correctCount + (selectedAnswer === questions[currentIndex].correctAnswer ? 1 : 0);
       const history: QuizHistory = {
         id: Date.now().toString(),
         date: new Date().toISOString(),
         totalQuestions: questions.length,
-        correctAnswers: correctCount + (selectedAnswer === questions[currentIndex].correctAnswer ? 1 : 0),
+        correctAnswers: finalCorrect,
         wrongWords: wrongWords,
       };
       addToQuizHistory(history);
+      try {
+        const percentage =
+          questions.length > 0 ? Math.round((finalCorrect / questions.length) * 100) : 0;
+        let gained = addXp('completeQuiz').gained;
+        if (percentage === 100) {
+          gained += addXp('perfectQuiz').gained;
+        }
+        addNotification({
+          type: 'achievement',
+          title: '测试完成',
+          message: `本次正确率 ${percentage}%，获得 ${gained} XP`,
+        });
+      } catch {
+        // 奖励发放失败时不影响结果页
+      }
       setQuizState('result');
     }
   };
@@ -129,7 +147,7 @@ const QuizPage: React.FC = () => {
       <div className="min-h-screen bg-gray-50">
         <Header title="单词测试" />
 
-        <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+        <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
           {showHistory ? (
             <div>
               <div className="flex items-center justify-between mb-6">
@@ -171,7 +189,7 @@ const QuizPage: React.FC = () => {
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-16">
-                  <div className="text-5xl mb-4">📝</div>
+                  <ClipboardList className="w-12 h-12 mb-4 text-gray-300" />
                   <h3 className="text-lg font-semibold text-gray-700 mb-2">暂无测试记录</h3>
                   <p className="text-gray-500 text-sm">开始测试来查看您的历史记录</p>
                 </div>
@@ -231,7 +249,7 @@ const QuizPage: React.FC = () => {
                 {/* 开始按钮 */}
                 <button
                   onClick={startQuiz}
-                  className="w-full py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-medium hover:shadow-lg transition-all flex items-center justify-center space-x-2"
+                  className="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl font-medium hover:shadow-lg transition-all flex items-center justify-center space-x-2"
                 >
                   <Play className="w-5 h-5" />
                   <span>开始测试</span>
@@ -250,9 +268,8 @@ const QuizPage: React.FC = () => {
               )}
             </div>
           )}
-        </main>
+        </div>
 
-        <BottomNav />
       </div>
     );
   }
@@ -263,7 +280,7 @@ const QuizPage: React.FC = () => {
       <div className="min-h-screen bg-gray-50">
         <Header showBack title={`${currentIndex + 1}/${questions.length}`} onBack={handleRestart} />
 
-        <main className="pt-16 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+        <div className="pt-16 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
           {/* 进度条 */}
           <div className="mb-6">
             <div className="w-full bg-gray-200 rounded-full h-2">
@@ -278,7 +295,9 @@ const QuizPage: React.FC = () => {
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
             <div className="text-center">
               <div className="text-4xl font-bold text-gray-800 mb-2">{currentQuestion.word}</div>
-              <div className="text-lg text-gray-500">{currentQuestion.phonetic}</div>
+              {currentQuestion.phonetic && (
+                <div className="text-lg text-gray-500">{currentQuestion.phonetic}</div>
+              )}
             </div>
             {/* 音频播放按钮 */}
             <div className="flex justify-center mt-4">
@@ -350,7 +369,7 @@ const QuizPage: React.FC = () => {
               {currentIndex < questions.length - 1 ? '下一题' : '查看结果'}
             </button>
           )}
-        </main>
+        </div>
       </div>
     );
   }
@@ -364,7 +383,7 @@ const QuizPage: React.FC = () => {
       <div className="min-h-screen bg-gray-50">
         <Header title="测试结果" />
 
-        <main className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+        <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-center">
             {/* 分数 */}
             <div className="mb-6">
@@ -380,18 +399,18 @@ const QuizPage: React.FC = () => {
             {/* 评价 */}
             <div className="mb-8">
               {percentage >= 80 && (
-                <div className="text-2xl mb-2">👍</div>
+                <ThumbsUp className="w-8 h-8 mx-auto mb-2 text-green-500" />
               )}
               {percentage >= 80 && <div className="text-green-600 font-medium">太棒了！继续保持！</div>}
               {percentage >= 60 && percentage < 80 && (
                 <>
-                  <div className="text-2xl mb-2">😊</div>
+                  <Smile className="w-8 h-8 mx-auto mb-2 text-yellow-500" />
                   <div className="text-yellow-600 font-medium">不错哦！再接再厉！</div>
                 </>
               )}
               {percentage < 60 && (
                 <>
-                  <div className="text-2xl mb-2">💪</div>
+                  <Dumbbell className="w-8 h-8 mx-auto mb-2 text-red-500" />
                   <div className="text-red-600 font-medium">需要加油！多背单词！</div>
                 </>
               )}
@@ -430,9 +449,8 @@ const QuizPage: React.FC = () => {
               </button>
             </div>
           </div>
-        </main>
+        </div>
 
-        <BottomNav />
       </div>
     );
   }

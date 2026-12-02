@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { RotateCcw, Trophy, Clock, Target, ChevronRight, ArrowLeft } from 'lucide-react';
 import Header from '../components/Header';
-import BottomNav from '../components/BottomNav';
 import Flashcard from '../components/flashcard/Flashcard';
 import ReviewSession from '../components/flashcard/ReviewSession';
 import StatsPanel from '../components/flashcard/StatsPanel';
@@ -109,7 +108,7 @@ const FlashcardPage: React.FC = () => {
 
   if (!sessionStarted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800">
+      <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800">
         <Header title="Flashcard Review" showBack />
         <div className="max-w-lg xl:max-w-2xl 2xl:max-w-3xl mx-auto px-4 py-6 pb-24">
           {/* Deck Stats */}
@@ -132,7 +131,7 @@ const FlashcardPage: React.FC = () => {
 
           <div className="grid grid-cols-3 gap-3 mb-6">
             <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-center shadow-sm">
-              <p className="text-lg font-bold text-blue-600">{deckStats.newCards}</p>
+              <p className="text-lg font-bold text-indigo-600">{deckStats.newCards}</p>
               <p className="text-xs text-gray-500">New</p>
             </div>
             <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-center shadow-sm">
@@ -163,7 +162,6 @@ const FlashcardPage: React.FC = () => {
             </motion.button>
           )}
         </div>
-        <BottomNav />
       </div>
     );
   }
@@ -172,7 +170,7 @@ const FlashcardPage: React.FC = () => {
     const avgRatingNum = typeof avgRating === 'string' ? parseFloat(avgRating) : avgRating;
     const avgRatingStr = typeof avgRating === 'string' ? avgRating : avgRating.toFixed(1);
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800">
+      <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800">
         <Header title="Session Complete" showBack />
         <ConfettiEffect active={showConfetti} />
         <div className="max-w-lg mx-auto px-4 py-6 pb-24">
@@ -192,13 +190,12 @@ const FlashcardPage: React.FC = () => {
             streak={0}
           />
         </div>
-        <BottomNav />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800">
       <Header title="Review" showBack />
       <div className="max-w-lg mx-auto px-4 py-6 pb-24">
         {/* Progress */}
@@ -234,7 +231,7 @@ const FlashcardPage: React.FC = () => {
             { grade: 1 as Grade, label: 'Again', color: 'bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400' },
             { grade: 2 as Grade, label: 'Hard', color: 'bg-orange-100 text-orange-700 hover:bg-orange-200 dark:bg-orange-900/30 dark:text-orange-400' },
             { grade: 3 as Grade, label: 'Good', color: 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400' },
-            { grade: 4 as Grade, label: 'Easy', color: 'bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-900/30 dark:text-blue-400' },
+            { grade: 4 as Grade, label: 'Easy', color: 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-400' },
           ]).map(({ grade, label, color }) => (
             <motion.button
               key={grade}
@@ -255,7 +252,6 @@ const FlashcardPage: React.FC = () => {
           End Session
         </button>
       </div>
-      <BottomNav />
     </div>
   );
 };

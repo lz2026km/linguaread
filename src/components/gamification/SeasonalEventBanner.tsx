@@ -39,7 +39,7 @@ const SeasonalEventBanner: React.FC<SeasonalEventBannerProps> = ({ event, onJoin
       animate={{ opacity: 1, y: 0 }}
       className="relative overflow-hidden rounded-2xl mb-6"
     >
-      <div className="absolute inset-0 bg-gradient-to-r from-purple-600 via-pink-500 to-orange-400" />
+      <div className="absolute inset-0 bg-gradient-to-r from-violet-600 via-pink-500 to-orange-400" />
       <div className="absolute inset-0 opacity-20">
         {[...Array(20)].map((_, i) => (
           <motion.div
@@ -84,7 +84,7 @@ const SeasonalEventBanner: React.FC<SeasonalEventBannerProps> = ({ event, onJoin
 
           <button
             onClick={onJoin}
-            className="flex-shrink-0 px-5 py-2.5 bg-white text-purple-600 font-semibold rounded-xl hover:bg-white/90 transition-colors shadow-lg"
+            className="flex-shrink-0 px-5 py-2.5 bg-white text-violet-600 font-semibold rounded-xl hover:bg-white/90 transition-colors shadow-lg"
           >
             Join Event
           </button>

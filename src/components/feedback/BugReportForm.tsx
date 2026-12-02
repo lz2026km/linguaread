@@ -87,7 +87,7 @@ export default function BugReportForm({ onSubmit }: BugReportFormProps) {
         <div className="text-5xl mb-4">🐛</div>
         <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-2">Bug Report Submitted!</h3>
         <p className="text-gray-500 dark:text-gray-400 mb-6">Thank you for helping us improve LinguaRead.</p>
-        <button onClick={() => { setSubmitted(false); setData({ ...data, title: '', description: '', steps: '', expectedBehavior: '', actualBehavior: '' }); }} className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition-colors">Submit Another Report</button>
+        <button onClick={() => { setSubmitted(false); setData({ ...data, title: '', description: '', steps: '', expectedBehavior: '', actualBehavior: '' }); }} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors">Submit Another Report</button>
       </motion.div>
     );
   }
@@ -106,7 +106,7 @@ export default function BugReportForm({ onSubmit }: BugReportFormProps) {
         <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Severity Level</label>
         <div className="grid grid-cols-2 gap-2">
           {severityOptions.map((s) => (
-            <button key={s.id} type="button" onClick={() => setData((prev) => ({ ...prev, severity: s.id }))} className={`p-3 rounded-xl border text-left transition-all ${data.severity === s.id ? 'border-blue-500 bg-blue-500/10' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'}`}>
+            <button key={s.id} type="button" onClick={() => setData((prev) => ({ ...prev, severity: s.id }))} className={`p-3 rounded-xl border text-left transition-all ${data.severity === s.id ? 'border-indigo-500 bg-indigo-500/10' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'}`}>
               <div className="flex items-center gap-2"><div className={`w-2 h-2 rounded-full ${s.color}`} /><span className="font-medium text-gray-800 dark:text-white text-sm">{s.label}</span></div>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{s.description}</p>
             </button>
@@ -116,27 +116,27 @@ export default function BugReportForm({ onSubmit }: BugReportFormProps) {
 
       <div>
         <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Bug Title *</label>
-        <input type="text" required value={data.title} onChange={(e) => setData((prev) => ({ ...prev, title: e.target.value }))} placeholder="e.g., Flashcard flip animation stuck" className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-blue-500 focus:outline-none" />
+        <input type="text" required value={data.title} onChange={(e) => setData((prev) => ({ ...prev, title: e.target.value }))} placeholder="e.g., Flashcard flip animation stuck" className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none" />
       </div>
 
       <div>
         <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Description *</label>
-        <textarea required value={data.description} onChange={(e) => setData((prev) => ({ ...prev, description: e.target.value }))} placeholder="Describe the bug in detail..." rows={3} className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-blue-500 focus:outline-none resize-none" />
+        <textarea required value={data.description} onChange={(e) => setData((prev) => ({ ...prev, description: e.target.value }))} placeholder="Describe the bug in detail..." rows={3} className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none resize-none" />
       </div>
 
       <div>
         <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Steps to Reproduce *</label>
-        <textarea required value={data.steps} onChange={(e) => setData((prev) => ({ ...prev, steps: e.target.value }))} placeholder="1. Go to flashcard page&#10;2. Click on a card&#10;3. Swipe right" rows={3} className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-blue-500 focus:outline-none resize-none font-mono text-sm" />
+        <textarea required value={data.steps} onChange={(e) => setData((prev) => ({ ...prev, steps: e.target.value }))} placeholder="1. Go to flashcard page&#10;2. Click on a card&#10;3. Swipe right" rows={3} className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none resize-none font-mono text-sm" />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Expected Behavior</label>
-          <textarea value={data.expectedBehavior} onChange={(e) => setData((prev) => ({ ...prev, expectedBehavior: e.target.value }))} placeholder="What should happen?" rows={2} className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-blue-500 focus:outline-none resize-none" />
+          <textarea value={data.expectedBehavior} onChange={(e) => setData((prev) => ({ ...prev, expectedBehavior: e.target.value }))} placeholder="What should happen?" rows={2} className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none resize-none" />
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Actual Behavior</label>
-          <textarea value={data.actualBehavior} onChange={(e) => setData((prev) => ({ ...prev, actualBehavior: e.target.value }))} placeholder="What actually happens?" rows={2} className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-blue-500 focus:outline-none resize-none" />
+          <textarea value={data.actualBehavior} onChange={(e) => setData((prev) => ({ ...prev, actualBehavior: e.target.value }))} placeholder="What actually happens?" rows={2} className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none resize-none" />
         </div>
       </div>
 
@@ -151,7 +151,7 @@ export default function BugReportForm({ onSubmit }: BugReportFormProps) {
 
       <div>
         <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Email (for follow-up)</label>
-        <input type="email" value={data.email} onChange={(e) => setData((prev) => ({ ...prev, email: e.target.value }))} placeholder="your@email.com" className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-blue-500 focus:outline-none" />
+        <input type="email" value={data.email} onChange={(e) => setData((prev) => ({ ...prev, email: e.target.value }))} placeholder="your@email.com" className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none" />
       </div>
 
       <button type="submit" disabled={isSubmitting || !data.title.trim() || !data.description.trim() || !data.steps.trim()} className="w-full flex items-center justify-center gap-2 py-3 bg-red-600 hover:bg-red-500 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-700 dark:disabled:text-gray-500 text-white rounded-xl font-medium transition-colors">

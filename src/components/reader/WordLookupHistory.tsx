@@ -6,6 +6,7 @@ import {
   BookOpen,
   Clock,
 } from 'lucide-react';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 export interface WordLookupItem {
   id: string;
   word: string;
@@ -26,6 +27,7 @@ export default function WordLookupHistory({
   onSelectWord,
   onClearHistory,
 }: WordLookupHistoryProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [searchQuery, setSearchQuery] = useState('');
   const [showClearConfirm, setShowClearConfirm] = useState(false);
 
@@ -120,10 +122,11 @@ export default function WordLookupHistory({
                     {items.map((item) => (
                       <motion.button
                         key={item.id}
-                        layout
-                        initial={{ opacity: 0, y: 10 }}
+                        layout={!prefersReducedMotion}
+                        initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, x: -20 }}
+                        transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
                         onClick={() => onSelectWord?.(item.word)}
                         className="w-full flex items-start gap-3 p-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors text-left"
                       >
@@ -164,9 +167,10 @@ export default function WordLookupHistory({
       <AnimatePresence>
         {showClearConfirm && (
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
           >
             <div
@@ -174,9 +178,10 @@ export default function WordLookupHistory({
               onClick={() => setShowClearConfirm(false)}
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={prefersReducedMotion ? false : { scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
               className="relative z-10 w-full max-w-sm bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl"
             >
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white">

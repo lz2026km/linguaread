@@ -1271,7 +1271,7 @@ Finally, never be afraid of making mistakes. Mistakes are the best teachers. The
 Health is the most valuable wealth we have. Without good health, nothing else matters much. Taking care of your body means eating right, sleeping enough, and exercising regularly.
 
 When we are sick, our bodies send signals. A fever means our immune system is fighting infection. A headache might mean we need rest or water.`,
-    contentZh: '',
+    contentZh: `生病时身体会发出信号。发烧说明免疫系统正在与感染作斗争，头痛可能意味着需要休息或补水。健康是最宝贵的财富，要均衡饮食、充足睡眠、规律锻炼。`,
     wordCount: 118,
   },
   {
@@ -1283,7 +1283,7 @@ When we are sick, our bodies send signals. A fever means our immune system is fi
 Why do people volunteer? Some do it to give back to their community. Others do it to meet new people and make friends. Many find that volunteering gives them a sense of purpose and happiness.
 
 Last weekend, our class went to the city park to help clean up. We picked up litter, planted flowers, and painted the benches.`,
-    contentZh: '',
+    contentZh: `志愿服务让我们的社区更美好，人们贡献时间帮助清理公园、种树、教孩子。有人为了回馈社区，有人为了结识新朋友，许多人从中获得目标感和快乐。上周末我们班去城市公园捡垃圾、种花、粉刷长椅。`,
     wordCount: 120,
   },
   {
@@ -1295,7 +1295,7 @@ Last weekend, our class went to the city park to help clean up. We picked up lit
 Keeping our living spaces clean and organized is an important life skill. A clean room helps us think clearly and reduces stress. It also shows respect for the people we live with.
 
 Making your bed, folding clothes, and putting things back where they belong are simple habits that make a big difference.`,
-    contentZh: '',
+    contentZh: `保持生活空间整洁有序是一项重要的生活技能。干净的房间有助于我们清晰思考、减轻压力，也体现对同住者的尊重。铺床、叠衣服、把东西放回原处，这些简单习惯能带来很大的改变。`,
     wordCount: 110,
   },
   {
@@ -1307,7 +1307,7 @@ Making your bed, folding clothes, and putting things back where they belong are 
 Many teenagers feel shy about discussing their feelings with their parents. However, parents usually want to help and understand. They were once young too and faced similar challenges.
 
 Effective communication means listening as well as speaking. Try to explain how you feel clearly.`,
-    contentZh: '',
+    contentZh: `沟通是人与人之间的桥梁。当我们遇到问题或烦恼时，和父母谈谈能帮助我们找到解决办法。有效的沟通既要说也要听，试着清楚地表达自己的感受。`,
     wordCount: 108,
   },
   {
@@ -1319,7 +1319,7 @@ Effective communication means listening as well as speaking. Try to explain how 
 Unexpected events can catch us off guard. The key is to stay calm and think clearly. When the rainstorm came, some people ran for shelter while others waited patiently.
 
 Natural weather events like rainstorms remind us that we cannot control everything in nature.`,
-    contentZh: '',
+    contentZh: `上周二突然下了一场大暴雨。突发事件会让人措手不及，关键是保持冷静、清楚思考。暴风雨来临时，有人跑去躲雨，有人耐心等待。风雨等自然现象提醒我们，无法掌控大自然中的一切。`,
     wordCount: 105,
   },
   {
@@ -1331,7 +1331,7 @@ Natural weather events like rainstorms remind us that we cannot control everythi
 Yu Gong was an old man who lived near two huge mountains. Every day, he and his family had to walk a long way around the mountains. One day, he decided to dig the mountains away.
 
 Everyone thought he was foolish, but Yu Gong said, I may be old, but I will keep digging until the mountains are moved.`,
-    contentZh: '',
+    contentZh: `愚公移山的故事教导我们坚持和努力。愚公住在两座大山附近，每天全家都要绕很远的路。他决定把山挖走，别人都笑他傻，他却说：我虽然老了，但会一直挖下去，直到把山移走。`,
     wordCount: 115,
   },
   // 八年级下册 Grade 8 Semester 2
@@ -1344,7 +1344,7 @@ Everyone thought he was foolish, but Yu Gong said, I may be old, but I will keep
 The natural world is full of amazing facts. Mount Qomolangma stands at 8,848 meters above sea level. It is located in the Himalayan Mountains between Nepal and China.
 
 Climbing Mount Qomolangma is extremely dangerous. Many climbers have died trying to reach its summit.`,
-    contentZh: '',
+    contentZh: `珠穆朗玛峰（又称圣母峰）是地球最高峰，海拔8848米，位于尼泊尔与中国之间的喜马拉雅山脉。攀登珠峰极其危险，许多登山者在试图登顶时丧生。`,
     wordCount: 112,
   },
   {
@@ -1356,7 +1356,7 @@ Climbing Mount Qomolangma is extremely dangerous. Many climbers have died trying
 Transportation choices depend on where we live. In big cities, many people use subways, buses, or bikes. In small towns, walking or taking a bus is more common.
 
 Whatever way we choose, getting to school safely is the most important thing.`,
-    contentZh: '',
+    contentZh: `你每天怎样上学？交通方式取决于我们住在哪里。在大城市，许多人乘坐地铁、公交或骑自行车；在小城镇，步行或坐公交更常见。无论选择哪种方式，安全到校都是最重要的。`,
     wordCount: 105,
   },
   {
@@ -1368,7 +1368,7 @@ Whatever way we choose, getting to school safely is the most important thing.`,
 Learning to ask for help politely is an important social skill. Using phrases like Could you please and Excuse me shows respect.
 
 When traveling in foreign countries, being able to ask for directions politely can help you navigate new places.`,
-    contentZh: '',
+    contentZh: `学会礼貌地求助是一项重要的社交技能。使用"Could you please"和"Excuse me"这样的表达能表示尊重。在国外旅行时，礼貌地问路可以帮助你熟悉新地方。`,
     wordCount: 108,
   },
   {
@@ -1380,7 +1380,7 @@ When traveling in foreign countries, being able to ask for directions politely c
 People change and grow over time. Things that once scared us may no longer bother us as we get older and gain more confidence.
 
 Understanding our past fears can help us understand ourselves better.`,
-    contentZh: '',
+    contentZh: `我小时候害怕黑暗，现在已经不再害怕了，是什么改变了？人会随着时间成长，随着长大和自信增强，曾经让我们害怕的事可能不再困扰我们。了解过去的恐惧有助于更好地认识自己。`,
     wordCount: 105,
   },
   {
@@ -1392,7 +1392,7 @@ Understanding our past fears can help us understand ourselves better.`,
 Being a witness to an accident can be scary and confusing. The most important thing is to stay calm and call for help immediately.
 
 Many accidents can be prevented if we are careful and follow safety rules.`,
-    contentZh: '',
+    contentZh: `昨天我们学校附近发生了一起事故。目睹事故可能让人害怕和困惑，最重要的是保持冷静并立即求助。如果我们小心谨慎、遵守安全规则，许多事故都是可以预防的。`,
     wordCount: 95,
   },
   {
@@ -1404,7 +1404,7 @@ Many accidents can be prevented if we are careful and follow safety rules.`,
 When unexpected events happen, we have a choice. We can feel sorry for ourselves, or we can try to make the best of the situation.
 
 Remember, even the darkest night will end and the sun will rise again.`,
-    contentZh: '',
+    contentZh: `生活充满意想不到的事，有时是美好的，有时是艰难的，重要的是我们如何应对。面对突发事件，我们可以自怨自艾，也可以尽力把局面变好。记住，再黑暗的夜也会结束，太阳终将再次升起。`,
     wordCount: 110,
   },
   // 九年级上册 Grade 9 Semester 1
@@ -1417,7 +1417,7 @@ Remember, even the darkest night will end and the sun will rise again.`,
 Learning is not just about being smart. It is about having the right attitude and using good methods. The more you learn, the easier it becomes.
 
 Effective learners take notes, review their work, and ask questions when they don't understand.`,
-    contentZh: '',
+    contentZh: `怎样才能成为好的学习者？优秀的学习者有一些共同点：他们经常练习，绝不轻易放弃。学习不只是聪明与否，更在于正确的态度和好的方法。高效的学习者会记笔记、复习功课，遇到不懂就提问。`,
     wordCount: 108,
   },
   {
@@ -1429,7 +1429,7 @@ Effective learners take notes, review their work, and ask questions when they do
 During the festival, families gather together to admire the full moon and eat mooncakes. The round shape of the moon and the mooncakes symbolize family reunion and completeness.
 
 Many poems and stories are connected with this festival.`,
-    contentZh: '',
+    contentZh: `中秋节是中国最重要的传统节日之一，在农历八月十五庆祝。节日里，家人团聚在一起赏月、吃月饼，圆圆的月亮和月饼象征着团圆与圆满。许多诗歌和故事都与这个节日有关。`,
     wordCount: 105,
   },
   {
@@ -1441,7 +1441,7 @@ Many poems and stories are connected with this festival.`,
 Making friends is an important part of life. A good friend is someone who accepts you as you are and supports you through difficult times.
 
 There are many ways to meet new people: at school, through hobbies, or in your neighborhood.`,
-    contentZh: '',
+    contentZh: `认识新朋友时，我们通常会互相交换名字。交朋友是生活中重要的一部分，好朋友会接纳真实的你，并在困难时支持你。结识新朋友的方式有很多：在学校、通过爱好，或在社区里。`,
     wordCount: 110,
   },
   {
@@ -1453,7 +1453,7 @@ There are many ways to meet new people: at school, through hobbies, or in your n
 Fear is a natural emotion. The key is not to let fear control our lives. Overcoming fear takes time and courage.
 
 Most of the things we fear never actually happen. By facing our fears step by step, we can become braver.`,
-    contentZh: '',
+    contentZh: `很多人在小时候都有害怕的东西。恐惧是一种自然的情感，关键是不要让恐惧控制我们的生活。我们害怕的大多数事情其实都不会发生；一步步面对恐惧，我们就能变得更勇敢。`,
     wordCount: 105,
   },
   {
@@ -1465,7 +1465,7 @@ Most of the things we fear never actually happen. By facing our fears step by st
 Understanding what things are made of helps us make better choices. Natural materials like cotton are comfortable but can be expensive.
 
 The clothes we wear tell something about our personality and culture.`,
-    contentZh: '',
+    contentZh: `你最喜欢的衣服是什么做的？许多衣服由棉花制成，棉花来自一种植物；还有些衣服由丝绸、羊毛或合成材料制成。了解物品的材质有助于我们做出更好的选择。我们穿的衣服也能体现个性和文化。`,
     wordCount: 112,
   },
   {
@@ -1477,7 +1477,7 @@ The clothes we wear tell something about our personality and culture.`,
 Inventions shape our world. Many things we use every day were invented by people who wanted to solve problems and make life better.
 
 Learning about inventions and inventors inspires us to be creative and curious.`,
-    contentZh: '',
+    contentZh: `电话是何时发明的？1876年，亚历山大·格雷厄姆·贝尔发明了电话，永远改变了人们的交流方式。发明塑造着我们的世界，许多日常用品都出自那些想解决问题、让生活更美好的人。了解发明和发明家能激励我们保持创造力和好奇心。`,
     wordCount: 112,
   },
   // 九年级下册 Grade 9 Semester 2
@@ -1490,7 +1490,7 @@ Learning about inventions and inventors inspires us to be creative and curious.`
 Life is full of surprises. Sometimes things don't go as we expect. The important thing is to learn from every experience and keep trying.
 
 Success and failure are both part of life. Winners are not those who never lose, but those who never give up.`,
-    contentZh: '',
+    contentZh: `获胜的队伍输了？这说不通——其实比分打平，所以他们只能共享奖品。生活充满惊喜，事情未必如我们所愿，重要的是从每一次经历中学习并继续努力。成功与失败都是生活的一部分，真正的赢家不是从不失败，而是从不放弃。`,
     wordCount: 102,
   },
   {
@@ -1502,7 +1502,7 @@ Success and failure are both part of life. Winners are not those who never lose,
 Our thoughts shape our reality. People who think positively tend to be happier and healthier.
 
 Training your mind to think positively is a skill that can be developed with practice.`,
-    contentZh: '',
+    contentZh: `我相信世界就是你认为的样子：如果你积极思考，你的世界就会充满希望和可能。我们的思想塑造着现实，积极思考的人往往更快乐、更健康。训练大脑积极思考是一项可以通过练习培养的技能。`,
     wordCount: 108,
   },
   {
@@ -1514,7 +1514,7 @@ Training your mind to think positively is a skill that can be developed with pra
 Our emotions can be influenced by external factors like weather, music, or the company we keep.
 
 On rainy days, we can read a good book, listen to music, or spend time with family.`,
-    contentZh: '',
+    contentZh: `雨天让我悲伤，但晴天让我快乐。不同天气对人有不同的影响。我们的情绪会受到天气、音乐或身边人的影响。雨天里，我们可以读一本好书、听听音乐，或陪伴家人。`,
     wordCount: 110,
   },
   {
@@ -1526,7 +1526,7 @@ On rainy days, we can read a good book, listen to music, or spend time with fami
 Theme parks offer exciting experiences for people of all ages. From thrilling roller coasters to magical shows, there is something for everyone.
 
 Visiting theme parks is a great way to have fun with family and friends.`,
-    contentZh: '',
+    contentZh: `你去过主题公园吗？我去年夏天去了欢乐谷，那里棒极了。主题公园为各个年龄段的人提供刺激的体验，从惊险的过山车到神奇的表演，应有尽有。逛主题公园是与家人朋友共度欢乐时光的好方式。`,
     wordCount: 108,
   },
   {
@@ -1538,7 +1538,7 @@ Visiting theme parks is a great way to have fun with family and friends.`,
 Different cultures have different customs. Understanding and respecting these differences is important in our connected world.
 
 When visiting a new place, it is always good to learn about local customs first.`,
-    contentZh: '',
+    contentZh: `在中国，见面时应该握手；但在日本，人们通常鞠躬。不同文化有不同的习俗，在这个紧密相连的世界里，理解并尊重这些差异很重要。到一个新地方时，最好先了解当地的风俗习惯。`,
     wordCount: 105,
   },
   {
@@ -1550,7 +1550,7 @@ When visiting a new place, it is always good to learn about local customs first.
 Space exploration has always captured human imagination. The possibility of life on other planets raises exciting questions about our universe.
 
 Exploring space helps us understand our own planet Earth better.`,
-    contentZh: '',
+    contentZh: `你认为火星上有生命吗？多年来，科学家一直在红色星球上寻找生命的迹象。太空探索一直激发着人类的想象，其他星球上存在生命的可能性引发了关于宇宙的种种疑问。探索太空也帮助我们更好地了解自己所在的地球。`,
     wordCount: 112,
   },
 ];

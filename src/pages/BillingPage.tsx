@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import Header from '../components/Header';
 import { useSubscription } from '../context/useSubscription';
 import { stripeService } from '../services/payment/stripeService';
 import BackButton from '../components/ui/BackButton';
@@ -68,7 +69,8 @@ export function BillingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
+      <Header showBack title="账单" />
       <div className="max-w-2xl mx-auto p-6 space-y-6">
         <div className="mb-2">
           <BackButton fallback="/subscription" />
@@ -82,7 +84,7 @@ export function BillingPage() {
       {statusMessage && (
         <div
           role="status"
-          className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300"
+          className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300"
         >
           {statusMessage}
         </div>
@@ -110,7 +112,7 @@ export function BillingPage() {
             )}
             <button
               onClick={() => setShowAddForm(!showAddForm)}
-              className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+              className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline"
             >
               {t('billing.addNew', '+ Add New')}
             </button>
@@ -152,7 +154,7 @@ export function BillingPage() {
             </div>
             <div className="flex gap-2">
               <button onClick={handleAdd} disabled={isLoading || isProcessing || !newCard.last4}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-50">
+                className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm disabled:opacity-50">
                 {t('common.save', 'Save')}
               </button>
               <button onClick={() => setShowAddForm(false)}
@@ -172,7 +174,7 @@ export function BillingPage() {
             paymentMethods.map((method) => (
               <div key={method.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-6 bg-blue-100 dark:bg-blue-900 rounded flex items-center justify-center text-xs font-bold text-blue-600">
+                  <div className="w-10 h-6 bg-indigo-100 dark:bg-indigo-900 rounded flex items-center justify-center text-xs font-bold text-indigo-600">
                     {method.type.toUpperCase().slice(0, 4)}
                   </div>
                   <div>
@@ -190,7 +192,7 @@ export function BillingPage() {
                 <div className="flex gap-2">
                   {!method.isDefault && (
                     <button onClick={() => handleSetDefault(method.id)}
-                      className="text-xs text-blue-600 dark:text-blue-400 hover:underline">
+                      className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">
                       {t('billing.setDefault', 'Set Default')}
                     </button>
                   )}
