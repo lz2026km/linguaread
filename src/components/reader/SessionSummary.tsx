@@ -60,42 +60,42 @@ const SessionSummary: React.FC<SessionSummaryProps> = ({
       <FocusTrap
         active={open}
         onEscape={onClose}
-        className={`relative w-full max-w-md rounded-2xl p-6 shadow-2xl outline-none ${
+        className={`relative w-full max-w-md rounded-card p-6 shadow-2xl outline-none ${
           darkMode ? 'bg-gray-800 text-gray-100 ring-1 ring-gray-700' : 'bg-white text-gray-800'
         }`}
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold">本次阅读完成 🎉</h2>
-            <p className={`mt-1 text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            <p className={`mt-1 text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               {title}
             </p>
           </div>
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={onClose}
             className={`rounded-lg p-1.5 ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
             aria-label="关闭阅读总结"
           >
             <X className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className={`rounded-xl p-3 ${darkMode ? 'bg-gray-700/60' : 'bg-gray-50'}`}
+              className={`rounded-control p-3 ${darkMode ? 'bg-gray-700/60' : 'bg-gray-50'}`}
             >
               <stat.icon className="mb-1 h-4 w-4 text-indigo-500" />
-              <p className="text-xs text-gray-500 dark:text-gray-400">{stat.label}</p>
+              <p className="text-xs text-text-muted">{stat.label}</p>
               <p className="text-sm font-semibold">{stat.value}</p>
             </div>
           ))}
         </div>
 
         <div
-          className={`mt-4 flex items-center justify-between rounded-xl px-4 py-3 ${
+          className={`mt-4 flex items-center justify-between rounded-control px-4 py-3 ${
             darkMode ? 'bg-indigo-900/30' : 'bg-indigo-50'
           }`}
         >

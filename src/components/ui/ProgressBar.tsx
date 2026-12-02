@@ -35,10 +35,10 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
       {(label || showPercentage) && (
         <div className="flex items-center justify-between mb-1">
           {label && (
-            <span className="text-xs font-medium text-gray-600 dark:text-gray-300">{label}</span>
+            <span className="text-xs font-medium text-gray-600 dark:text-text-muted">{label}</span>
           )}
           {showPercentage && (
-            <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+            <span className="text-xs font-medium text-text-muted">
               {percentage}%
             </span>
           )}

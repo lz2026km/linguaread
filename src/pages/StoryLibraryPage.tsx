@@ -1,4 +1,3 @@
-import Button from '../components/ui/Button';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
@@ -7,9 +6,11 @@ import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
+import EmptyBookIllustration from '../components/ui/illustrations/EmptyBookIllustration';
 import StoryModePlayer from '../components/ui/StoryModePlayer';
 import { useApp } from '../context/useApp';
 import { getAvailableStories } from '../services/ai/storyGenerator';
+import Button from '../components/ui/Button';
 
 const CATEGORY_COLORS: Record<string, string> = {
   mystery: 'bg-indigo-100 text-indigo-700',
@@ -34,9 +35,9 @@ const StoryLibraryPage: React.FC = () => {
 
   if (selectedStoryId) {
     return (
-      <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+      <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50 dark:bg-gray-900'}`}>
         <Header showBack={true} title={t('story.playerTitle', '故事模式')} />
-        <PageContainer width="default">
+        <PageContainer width="default" className="xl:px-12">
           <PageHeader
             title={t('story.playerTitle', '故事模式')}
             subtitle={t('story.playerSubtitle', '做出选择，改写故事结局')}
@@ -59,9 +60,9 @@ const StoryLibraryPage: React.FC = () => {
   }
 
   return (
-    <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+    <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50 dark:bg-gray-900'}`}>
         <Header showBack={true} title={t('story.libraryTitle', '故事图书馆')} />
-        <PageContainer width="wide">
+        <PageContainer width="wide" className="xl:px-12">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -82,7 +83,7 @@ const StoryLibraryPage: React.FC = () => {
                   filter === cat
                     ? 'bg-indigo-500 text-white'
                     : darkMode
-                      ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                      ? 'bg-gray-700 text-text-muted hover:bg-gray-600'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -99,10 +100,10 @@ const StoryLibraryPage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
                 onClick={() => setSelectedStoryId(story.id)}
-                className={`w-full text-left rounded-2xl overflow-hidden border transition-all ${
+                className={`w-full text-left rounded-card overflow-hidden border transition-all ${
                   darkMode
                     ? 'bg-gray-800 border-gray-700 hover:border-indigo-500'
-                    : 'bg-white border-gray-200 hover:border-indigo-400'
+                    : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-indigo-400'
                 }`}
               >
                 <div className={`h-2 ${
@@ -112,23 +113,23 @@ const StoryLibraryPage: React.FC = () => {
                 <div className="p-4">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex-1 min-w-0">
-                      <h3 className={`font-bold text-lg ${darkMode ? 'text-gray-100' : 'text-gray-800'}`}>
+                      <h3 className={`font-bold text-lg ${darkMode ? 'text-gray-100' : 'text-gray-800 dark:text-gray-100'}`}>
                         {story.titleZh}
                       </h3>
-                      <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <p className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                         {story.title}
                       </p>
                     </div>
                     <Play className={`w-6 h-6 flex-shrink-0 ml-3 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
                   </div>
 
-                  <p className={`text-sm mb-3 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                  <p className={`text-sm mb-3 ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>
                     {story.descriptionZh}
                   </p>
 
                   <div className="flex items-center gap-2">
                     <span className={`text-xs px-2 py-1 rounded-full ${
-                      CATEGORY_COLORS[story.category] || 'bg-gray-100 text-gray-700'
+                      CATEGORY_COLORS[story.category] || 'bg-gray-100 text-gray-700 dark:text-gray-200'
                     }`}>
                       {story.category}
                     </span>
@@ -141,7 +142,7 @@ const StoryLibraryPage: React.FC = () => {
                     }`}>
                       {story.difficulty}
                     </span>
-                    <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                    <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                       {Object.keys(story.nodes).length} scenes
                     </span>
                   </div>
@@ -152,18 +153,18 @@ const StoryLibraryPage: React.FC = () => {
 
           {filteredStories.length === 0 && (
             <EmptyState
-              icon={<BookOpen className="w-12 h-12" />}
+              illustration={<EmptyBookIllustration size={96} />}
               title={t('story.noStories', 'No stories found in this category')}
               description={t('story.noStoriesDesc', 'Try another category')}
               action={{ label: t('story.allCategories', 'All categories'), onClick: () => setFilter('all') }}
             />
           )}
 
-          <div className={`rounded-2xl p-4 ${darkMode ? 'bg-gray-800' : 'bg-white'} border ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
-            <h3 className={`text-sm font-medium mb-3 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+          <div className={`rounded-card p-4 ${darkMode ? 'bg-gray-800' : 'bg-white dark:bg-gray-800'} border ${darkMode ? 'border-gray-700' : 'border-gray-200 dark:border-gray-700'}`}>
+            <h3 className={`text-sm font-medium mb-3 ${darkMode ? 'text-text-muted' : 'text-gray-700 dark:text-gray-200'}`}>
               How it works 工作原理
             </h3>
-            <ul className={`space-y-2 text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            <ul className={`space-y-2 text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               <li className="flex items-center gap-2">
                 <Star className="w-4 h-4 text-yellow-500" />
                 Make choices that affect the story 做出影响故事的选择

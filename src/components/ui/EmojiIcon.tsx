@@ -1,10 +1,11 @@
 import React from 'react';
 import {
-  Activity, AlertTriangle, Award, BookOpen, Brain, Calendar, CheckCircle,
-  Clock, Coins, Flame, Gift, Globe, Heart, Home, Image, Languages,
-  Lightbulb, MessageCircle, Music, PenLine, Puzzle, Rocket, Search,
-  ShoppingCart, Sparkles, Star, Target, Trophy, User, Users, Video,
-  XCircle, type LucideIcon,
+  Activity, AlertTriangle, Award, BookOpen, Brain, Briefcase, Calendar, CheckCircle,
+  Clock, Coins, Crown, Drama, Flame, Gem, Gift, Globe, GraduationCap, Heart,
+  Home, Hourglass, Image, Languages, Leaf, Lightbulb, List, Medal, MessageCircle,
+  Monitor, Moon, Music, Newspaper, Palette, PartyPopper, PenLine, Puzzle, Rocket,
+  Search, SearchX, ShoppingCart, Sparkles, Star, Sun, Target, Trophy,
+  User, Users, Video, Volume2, Zap, XCircle, type LucideIcon,
 } from 'lucide-react';
 
 /**
@@ -28,7 +29,6 @@ const EMOJI_ICONS: Record<string, LucideIcon> = {
   '✔️': CheckCircle,
   '❌': XCircle,
   '⚠️': AlertTriangle,
-  '🎉': Gift,
   '🎁': Gift,
   '🎯': Target,
   '💡': Lightbulb,
@@ -63,6 +63,27 @@ const EMOJI_ICONS: Record<string, LucideIcon> = {
   '🔤': Languages,
   '📜': BookOpen,
   '🧭': Target,
+  '⚡': Zap,
+  '⏱️': Clock,
+  '⏳': Hourglass,
+  '☀️': Sun,
+  '🌙': Moon,
+  '🎨': Palette,
+  '☰': List,
+  '🎉': PartyPopper,
+  '😵': SearchX,
+  '👑': Crown,
+  '📰': Newspaper,
+  '🔊': Volume2,
+  '✏️': PenLine,
+  '💻': Monitor,
+  '🌿': Leaf,
+  '🎭': Drama,
+  '🎓': GraduationCap,
+  '💼': Briefcase,
+  '🥈': Medal,
+  '🥉': Medal,
+  '💎': Gem,
 };
 
 export interface EmojiIconProps {

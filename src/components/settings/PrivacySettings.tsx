@@ -10,6 +10,8 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import ConfirmDialog from '../ui/ConfirmDialog';
+import Button from '../ui/Button';
+
 
 interface PrivacySettingsProps {
   settings: {
@@ -53,7 +55,7 @@ export default function PrivacySettings({
     enabled: boolean;
     onToggle: () => void;
   }) => (
-    <button
+    <Button variant="ghost"
       onClick={onToggle}
       className={`relative w-11 h-6 rounded-full transition-colors ${
         enabled ? 'bg-indigo-500' : 'bg-gray-300 dark:bg-gray-600'
@@ -62,9 +64,9 @@ export default function PrivacySettings({
       <motion.div
         animate={{ x: enabled ? 20 : 2 }}
         transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-        className="absolute top-1 w-4 h-4 bg-white rounded-full shadow-sm"
+        className="absolute top-1 w-4 h-4 bg-white rounded-full shadow-e1"
       />
-    </button>
+    </Button>
   );
 
   const RETENTION_OPTIONS = [
@@ -84,7 +86,7 @@ export default function PrivacySettings({
       </div>
 
       {/* Analytics Opt-in */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
@@ -94,7 +96,7 @@ export default function PrivacySettings({
               <p className="text-sm font-medium text-gray-900 dark:text-white">
                 Analytics Opt-in
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-text-muted">
                 Help improve the app by sharing anonymous usage data
               </p>
             </div>
@@ -107,7 +109,7 @@ export default function PrivacySettings({
       </div>
 
       {/* Cookie Preferences */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
         <div className="flex items-center gap-3 mb-3">
           <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-900/20">
             <Cookie className="w-4 h-4 text-amber-500" />
@@ -116,14 +118,14 @@ export default function PrivacySettings({
             <p className="text-sm font-medium text-gray-900 dark:text-white">
               Cookie Preferences
             </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-text-muted">
               Manage how cookies are used
             </p>
           </div>
         </div>
         <div className="flex gap-2">
           {['Essential Only', 'Functional', 'All'].map((pref) => (
-            <button
+            <Button variant="ghost"
               key={pref}
               onClick={() => {
                 setLocalSettings((prev) => ({ ...prev, cookiePreferences: pref }));
@@ -132,17 +134,17 @@ export default function PrivacySettings({
               className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg transition-colors ${
                 localSettings.cookiePreferences === pref
                   ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-600'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-transparent hover:bg-gray-200 dark:hover:bg-gray-600'
+                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted border border-transparent hover:bg-gray-200 dark:hover:bg-gray-600'
               }`}
             >
               {pref}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
 
       {/* Data Retention */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
         <div className="flex items-center gap-3 mb-3">
           <div className="p-2 rounded-lg bg-green-50 dark:bg-green-900/20">
             <Clock className="w-4 h-4 text-green-500" />
@@ -151,33 +153,33 @@ export default function PrivacySettings({
             <p className="text-sm font-medium text-gray-900 dark:text-white">
               Data Retention
             </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-text-muted">
               How long to keep your activity data
             </p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {RETENTION_OPTIONS.map((opt) => (
-            <button
+            <Button variant="ghost"
               key={opt.value}
               onClick={() => handleRetentionChange(opt.value)}
               className={`px-3 py-2 text-xs font-medium rounded-lg transition-colors ${
                 localSettings.dataRetentionDays === opt.value
                   ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-600'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-transparent hover:bg-gray-200 dark:hover:bg-gray-600'
+                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted border border-transparent hover:bg-gray-200 dark:hover:bg-gray-600'
               }`}
             >
               {opt.label}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
 
       {/* Save */}
-      <button
+      <Button variant="ghost"
         onClick={handleSave}
         disabled={saved}
-        className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl transition-colors ${
+        className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-control transition-colors ${
           saved
             ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
             : 'bg-indigo-500 text-white hover:bg-indigo-600'
@@ -185,10 +187,10 @@ export default function PrivacySettings({
       >
         <Save className="w-4 h-4" />
         {saved ? 'Saved!' : 'Save Privacy Settings'}
-      </button>
+      </Button>
 
       {/* Delete Account */}
-      <div className="p-4 bg-red-50 dark:bg-red-900/10 rounded-xl border border-red-200 dark:border-red-800/30">
+      <div className="p-4 bg-red-50 dark:bg-red-900/10 rounded-control border border-red-200 dark:border-red-800/30">
         <div className="flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
           <div className="flex-1">
@@ -198,13 +200,13 @@ export default function PrivacySettings({
             <p className="text-xs text-red-600/70 dark:text-red-400/70 mt-0.5">
               Permanently delete your account and all associated data.
             </p>
-            <button
+            <Button variant="danger"
               onClick={() => setShowDeleteConfirm(true)}
               className="mt-3 flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-red-500 hover:bg-red-600 rounded-lg transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Delete Account
-            </button>
+            </Button>
           </div>
         </div>
       </div>

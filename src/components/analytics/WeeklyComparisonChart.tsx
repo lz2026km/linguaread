@@ -31,7 +31,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 function getChangeIndicator(current: number, previous: number) {
-  if (previous === 0) return <Minus className="w-3 h-3 text-gray-400" />;
+  if (previous === 0) return <Minus className="w-3 h-3 text-text-muted" />;
   const pct = Math.round(((current - previous) / previous) * 100);
   if (pct > 0)
     return (
@@ -47,7 +47,7 @@ function getChangeIndicator(current: number, previous: number) {
         {Math.abs(pct)}%
       </span>
     );
-  return <Minus className="w-3 h-3 text-gray-400" />;
+  return <Minus className="w-3 h-3 text-text-muted" />;
 }
 
 export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComparisonChartProps) {
@@ -64,7 +64,7 @@ export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComp
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
+      className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
     >
       <div className="flex items-center gap-2 mb-4">
         <BarChart3 className="w-4 h-4 text-indigo-500" />
@@ -76,7 +76,7 @@ export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComp
       {/* Summary Cards */}
       <div className="grid grid-cols-3 gap-3 mb-4">
         <div className="p-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
-          <p className="text-[10px] font-medium text-indigo-600 dark:text-indigo-400 mb-1">
+          <p className="text-2xs font-medium text-indigo-600 dark:text-indigo-400 mb-1">
             Reading Time
           </p>
           <p className="text-sm font-bold text-indigo-700 dark:text-indigo-300">
@@ -85,7 +85,7 @@ export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComp
           <div className="mt-1">{getChangeIndicator(thisWeek.readingTime, lastWeek.readingTime)}</div>
         </div>
         <div className="p-2.5 rounded-lg bg-green-50 dark:bg-green-900/20">
-          <p className="text-[10px] font-medium text-green-600 dark:text-green-400 mb-1">
+          <p className="text-2xs font-medium text-green-600 dark:text-green-400 mb-1">
             Words Learned
           </p>
           <p className="text-sm font-bold text-green-700 dark:text-green-300">
@@ -94,7 +94,7 @@ export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComp
           <div className="mt-1">{getChangeIndicator(thisWeek.wordsLearned, lastWeek.wordsLearned)}</div>
         </div>
         <div className="p-2.5 rounded-lg bg-violet-50 dark:bg-violet-900/20">
-          <p className="text-[10px] font-medium text-violet-600 dark:text-violet-400 mb-1">
+          <p className="text-2xs font-medium text-violet-600 dark:text-violet-400 mb-1">
             Quizzes
           </p>
           <p className="text-sm font-bold text-violet-700 dark:text-violet-300">
@@ -110,12 +110,12 @@ export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComp
           <BarChart data={chartData} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
             <XAxis
               dataKey="name"
-              tick={{ fontSize: 10, fill: '#9ca3af' }}
+              tick={{ fontSize: 10, fill: 'var(--chart-axis)' }}
               tickLine={false}
               axisLine={false}
             />
             <YAxis
-              tick={{ fontSize: 10, fill: '#9ca3af' }}
+              tick={{ fontSize: 10, fill: 'var(--chart-axis)' }}
               tickLine={false}
               axisLine={false}
             />
@@ -128,14 +128,14 @@ export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComp
             <Bar
               dataKey="lastWeek"
               name="Last Week"
-              fill="#d1d5db"
+              fill="var(--border-strong)"
               radius={[4, 4, 0, 0]}
               maxBarSize={24}
             />
             <Bar
               dataKey="thisWeek"
               name="This Week"
-              fill="#6366f1"
+              fill="var(--chart-indigo)"
               radius={[4, 4, 0, 0]}
               maxBarSize={24}
             />

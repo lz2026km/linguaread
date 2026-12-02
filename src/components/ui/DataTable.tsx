@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+
   AlignJustify,
   ArrowUpDown,
   Check,
@@ -15,6 +16,7 @@ import {
   Rows3,
   Search,
 } from 'lucide-react';
+import Button from './Button';
 
 export interface Column<T> {
   key: string;
@@ -59,10 +61,10 @@ export interface DataTableProps<T> {
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
 const toolbarButtonClass =
-  'inline-flex items-center gap-1.5 px-3 h-9 text-sm rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors';
+  'inline-flex items-center gap-1.5 px-3 h-9 text-sm rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors';
 
 const headerCellClass =
-  'text-left font-semibold text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700';
+  'text-left font-semibold text-gray-600 dark:text-text-muted bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700';
 
 function compareValues(a: unknown, b: unknown): number {
   if (a == null && b == null) return 0;
@@ -263,7 +265,7 @@ function DataTable<T extends Record<string, unknown>>({
         <div className="flex flex-wrap items-center gap-3 mb-4">
           {searchable && (
             <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
               <input
                 type="text"
                 placeholder={searchPlaceholder}
@@ -297,11 +299,11 @@ function DataTable<T extends Record<string, unknown>>({
             ))}
           <div className="flex items-center gap-2 ml-auto">
             {selectable && selectedRows.length > 0 && (
-              <span className="text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">
+              <span className="text-sm text-text-muted whitespace-nowrap">
                 已选 {selectedRows.length} 项
               </span>
             )}
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => setDensity(isCompact ? 'normal' : 'compact')}
               title={isCompact ? '切换为标准行高' : '切换为紧凑行高'}
@@ -310,10 +312,10 @@ function DataTable<T extends Record<string, unknown>>({
             >
               {isCompact ? <Rows3 className="w-4 h-4" /> : <AlignJustify className="w-4 h-4" />}
               {isCompact ? '紧凑' : '标准'}
-            </button>
+            </Button>
             {enableColumnToggle && (
               <div className="relative" ref={columnMenuRef}>
-                <button
+                <Button variant="ghost"
                   type="button"
                   onClick={() => setColumnMenuOpen((open) => !open)}
                   aria-haspopup="true"
@@ -322,22 +324,22 @@ function DataTable<T extends Record<string, unknown>>({
                 >
                   <Columns3 className="w-4 h-4" />
                   列
-                </button>
+                </Button>
                 {columnMenuOpen && (
                   <div className="absolute right-0 top-full mt-1 z-30 w-48 py-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg">
-                    <div className="px-3 py-1.5 text-xs font-medium text-gray-400 dark:text-gray-500">
+                    <div className="px-3 py-1.5 text-xs font-medium text-text-muted">
                       显示列
                     </div>
                     {columns.map((col) => {
                       const visible = !hiddenColumns.has(col.key);
                       const disabled = visible && visibleColumns.length <= 1;
                       return (
-                        <button
+                        <Button variant="ghost"
                           key={col.key}
                           type="button"
                           onClick={() => toggleColumn(col.key)}
                           disabled={disabled}
-                          className="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-left text-gray-700 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           <span
                             className={`flex items-center justify-center w-4 h-4 rounded border ${
@@ -349,7 +351,7 @@ function DataTable<T extends Record<string, unknown>>({
                             {visible && <Check className="w-3 h-3" />}
                           </span>
                           <span className="truncate">{col.headerZh || col.header}</span>
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
@@ -357,10 +359,10 @@ function DataTable<T extends Record<string, unknown>>({
               </div>
             )}
             {exportable && (
-              <button type="button" onClick={handleExportCsv} className={toolbarButtonClass}>
+              <Button variant="ghost" type="button" onClick={handleExportCsv} className={toolbarButtonClass}>
                 <Download className="w-4 h-4" />
                 导出 CSV
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -424,11 +426,11 @@ function DataTable<T extends Record<string, unknown>>({
                 <td colSpan={columnCount}>
                   <div className={`flex flex-col items-center justify-center text-center ${emptyCellPadding}`}>
                     <div className="flex items-center justify-center w-12 h-12 mb-3 rounded-full bg-gray-100 dark:bg-gray-700/50">
-                      <Inbox className="w-6 h-6 text-gray-400 dark:text-gray-500" />
+                      <Inbox className="w-6 h-6 text-text-muted" />
                     </div>
                     <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{emptyMessage}</p>
                     {(searchQuery.trim() || hasActiveFilters) && (
-                      <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                      <p className="mt-1 text-xs text-text-muted">
                         试试调整搜索或筛选条件
                       </p>
                     )}
@@ -465,7 +467,7 @@ function DataTable<T extends Record<string, unknown>>({
                     {visibleColumns.map((col) => (
                       <td
                         key={col.key}
-                        className={`${cellPadding} text-gray-700 dark:text-gray-300 border-b border-gray-100 dark:border-gray-700/60 align-middle`}
+                        className={`${cellPadding} text-gray-700 dark:text-text-muted border-b border-gray-100 dark:border-gray-700/60 align-middle`}
                       >
                         {col.render ? col.render(item) : String(item[col.key] ?? '')}
                       </td>
@@ -479,7 +481,7 @@ function DataTable<T extends Record<string, unknown>>({
       </div>
       {showPagination && total > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
-          <div className="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
+          <div className="flex items-center gap-3 text-sm text-text-muted">
             <span>共 {total} 条</span>
             <span className="flex items-center gap-1.5">
               每页
@@ -490,7 +492,7 @@ function DataTable<T extends Record<string, unknown>>({
                   setCurrentPage(0);
                 }}
                 aria-label="每页条数"
-                className="px-2 py-1 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm"
+                className="px-2 py-1 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-text-muted text-sm"
               >
                 {sizeOptions.map((size) => (
                   <option key={size} value={size}>
@@ -503,31 +505,31 @@ function DataTable<T extends Record<string, unknown>>({
           </div>
           {totalPages > 1 && (
             <div className="flex items-center gap-1">
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setCurrentPage(0)}
                 disabled={safePage === 0}
                 aria-label="首页"
-                className="p-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="p-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ChevronsLeft className="w-4 h-4" />
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setCurrentPage(Math.max(0, safePage - 1))}
                 disabled={safePage === 0}
                 aria-label="上一页"
-                className="p-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="p-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ChevronLeft className="w-4 h-4" />
-              </button>
+              </Button>
               {pageItems.map((item, idx) =>
                 item === 'ellipsis' ? (
-                  <span key={`ellipsis-${idx}`} className="px-1 text-sm text-gray-400 dark:text-gray-500">
+                  <span key={`ellipsis-${idx}`} className="px-1 text-sm text-text-muted">
                     …
                   </span>
                 ) : (
-                  <button
+                  <Button variant="ghost"
                     key={item}
                     type="button"
                     onClick={() => setCurrentPage(item)}
@@ -535,31 +537,31 @@ function DataTable<T extends Record<string, unknown>>({
                     className={`min-w-[32px] h-8 px-2 text-sm rounded-lg border transition-colors ${
                       item === safePage
                         ? 'bg-indigo-600 border-indigo-600 text-white'
-                        : 'border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                        : 'border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700'
                     }`}
                   >
                     {item + 1}
-                  </button>
+                  </Button>
                 )
               )}
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setCurrentPage(Math.min(totalPages - 1, safePage + 1))}
                 disabled={safePage >= totalPages - 1}
                 aria-label="下一页"
-                className="p-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="p-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ChevronRight className="w-4 h-4" />
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setCurrentPage(totalPages - 1)}
                 disabled={safePage >= totalPages - 1}
                 aria-label="末页"
-                className="p-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="p-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ChevronsRight className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
           )}
         </div>

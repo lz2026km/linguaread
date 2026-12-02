@@ -1,9 +1,11 @@
 ﻿import React, { useState, useEffect } from 'react';
-import { X, Volume2, Star, Check, Loader2, Languages } from 'lucide-react';
+import { X, Volume2, Star, Check, Loader2, Languages, SearchX } from 'lucide-react';
 import { WordDefinition, FavoriteWord } from '../types';
 import { fetchWordDefinition, playPronunciation, getChineseTranslation } from '../utils/dictionary';
 import { addWordLookup } from '../services/wordLookup';
 import { useApp } from '../context/useApp';
+import Button from './ui/Button';
+
 
 interface DictionaryModalProps {
   word: string;
@@ -112,27 +114,27 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
         </div>
 
         {/* 关闭按钮 */}
-        <button
+        <Button variant="ghost"
           onClick={onClose}
-          className="absolute top-3 sm:top-4 right-3 sm:right-4 p-2 text-gray-400 hover:text-gray-600 transition-colors active:scale-95 touch-manipulation"
+          className="absolute top-3 sm:top-4 right-3 sm:right-4 p-2 text-text-muted hover:text-gray-600 transition-colors active:scale-95 touch-manipulation"
         >
           <X className="w-5 h-5" />
-        </button>
+        </Button>
 
         {/* 词典内容区域 */}
         <div className="px-4 sm:px-6 pb-6 sm:pb-8 overflow-y-auto max-h-[calc(85vh-40px)] sm:max-h-[calc(80vh-60px)]">
           {loading && (
             <div className="flex flex-col items-center justify-center py-12">
               <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mb-3" />
-              <p className="text-gray-500">加载中...</p>
+              <p className="text-text-muted">加载中...</p>
             </div>
           )}
 
           {error && !loading && (
             <div className="flex flex-col items-center justify-center py-12">
-              <div className="text-4xl mb-3">😵</div>
+              <SearchX className="w-12 h-12 mx-auto mb-3 text-indigo-500" aria-hidden="true" />
               <p className="text-gray-600 mb-2">{error}</p>
-              <p className="text-sm text-gray-400">可以尝试查询其他单词</p>
+              <p className="text-sm text-text-muted">可以尝试查询其他单词</p>
             </div>
           )}
 
@@ -144,31 +146,31 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
                   <div className="flex-1">
                     <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-0.5 sm:mb-1">{definition.word}</h2>
                     {definition.phonetic && (
-                      <p className="text-base sm:text-lg text-gray-500">{definition.phonetic}</p>
+                      <p className="text-base sm:text-lg text-text-muted">{definition.phonetic}</p>
                     )}
                   </div>
                   <div className="flex items-center space-x-1 sm:space-x-2">
-                    <button
+                    <Button variant="ghost"
                       onClick={handlePlayAudio}
                       className="p-2.5 sm:p-3 bg-indigo-100 text-indigo-600 rounded-full hover:bg-indigo-200 transition-colors active:scale-95 touch-manipulation"
                     >
                       <Volume2 className="w-4 sm:w-5 h-4 sm:h-5" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="ghost"
                       onClick={handleFavorite}
                       className={`p-2.5 sm:p-3 rounded-full transition-colors active:scale-95 touch-manipulation ${
                         isFavoritedWord
                           ? 'bg-amber-100 text-amber-500'
-                          : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
+                          : 'bg-gray-100 text-text-muted hover:bg-gray-200'
                       }`}
                     >
                       <Star className={`w-4 sm:w-5 h-4 sm:h-5 ${isFavoritedWord ? 'fill-current' : ''}`} />
-                    </button>
+                    </Button>
                   </div>
                 </div>
                 {/* 中文翻译展示区域 */}
                 {chineseTranslation && (
-                  <div className="mt-3 sm:mt-4 p-3 sm:p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-100">
+                  <div className="mt-3 sm:mt-4 p-3 sm:p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-control border border-green-100">
                     <div className="flex items-center gap-2 mb-1">
                       <Languages className="w-4 h-4 text-green-600" />
                       <span className="text-xs font-medium text-green-600 uppercase tracking-wide">中文释义</span>
@@ -198,7 +200,7 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
                         <li key={defIndex} className="text-gray-700 text-sm sm:text-base">
                           <p className="leading-relaxed">{def.definition}</p>
                           {def.example && (
-                            <p className="text-xs sm:text-sm text-gray-500 mt-1 italic">
+                            <p className="text-xs sm:text-sm text-text-muted mt-1 italic">
                               "{def.example}"
                             </p>
                           )}
@@ -211,10 +213,10 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
 
               {/* 上下文 */}
               {sentence && (
-                <div className="mt-4 sm:mt-6 p-3 sm:p-4 bg-gray-50 rounded-xl">
-                  <p className="text-xs text-gray-400 mb-1.5 sm:mb-2">上下文</p>
+                <div className="mt-4 sm:mt-6 p-3 sm:p-4 bg-gray-50 rounded-control">
+                  <p className="text-xs text-text-muted mb-1.5 sm:mb-2">上下文</p>
                   <p className="text-sm sm:text-base text-gray-700 italic">"{sentence}"</p>
-                  <p className="text-xs sm:text-sm text-gray-500 mt-1.5 sm:mt-2">选自「{articleTitle}」</p>
+                  <p className="text-xs sm:text-sm text-text-muted mt-1.5 sm:mt-2">选自「{articleTitle}」</p>
                 </div>
               )}
             </div>

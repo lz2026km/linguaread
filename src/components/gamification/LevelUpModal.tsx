@@ -13,7 +13,7 @@ function Confetti() {
     id: i,
     x: Math.random() * 100,
     delay: Math.random() * 0.5,
-    color: ['#f59e0b', '#10b981', '#4f46e5', '#7c3aed', '#ef4444'][
+    color: ['var(--color-warning)', 'var(--chart-emerald)', 'var(--brand-indigo)', 'var(--brand-violet)', 'var(--color-danger)'][
       Math.floor(Math.random() * 5)
     ],
     size: Math.random() * 8 + 4,
@@ -87,7 +87,7 @@ export default function LevelUpModal({ level, show, onClose }: LevelUpModalProps
             exit={{ scale: 0.5, opacity: 0 }}
             transition={{ type: 'spring', damping: 15, stiffness: 300 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative mx-4 w-full max-w-sm rounded-2xl bg-white p-8 shadow-2xl dark:bg-gray-800"
+            className="relative mx-4 w-full max-w-sm rounded-card bg-white p-8 shadow-2xl dark:bg-gray-800"
           >
             <div className="flex flex-col items-center text-center">
               <motion.div
@@ -131,7 +131,7 @@ export default function LevelUpModal({ level, show, onClose }: LevelUpModalProps
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.55 }}
-                className="mb-6 text-sm text-gray-500 dark:text-gray-400"
+                className="mb-6 text-sm text-text-muted"
               >
                 {titleZh}
               </motion.p>
@@ -158,7 +158,7 @@ export default function LevelUpModal({ level, show, onClose }: LevelUpModalProps
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={handleClose}
-                className="w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-500/30 transition-shadow hover:shadow-xl hover:shadow-amber-500/40"
+                className="w-full rounded-control bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-500/30 transition-shadow hover:shadow-xl hover:shadow-amber-500/40"
               >
                 Continue
               </motion.button>

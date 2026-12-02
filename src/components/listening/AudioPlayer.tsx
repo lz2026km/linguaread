@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
+
   Play, Pause, SkipBack, SkipForward, Volume2, VolumeX,
   Repeat, RotateCcw, ChevronDown,
 } from 'lucide-react';
+import Button from '../ui/Button';
 
 interface AudioPlayerProps {
   src?: string;
@@ -104,7 +106,7 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({
     : null;
 
   return (
-    <div className={`rounded-2xl p-4 ${darkMode ? 'bg-gray-800' : 'bg-white'} shadow-sm border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
+    <div className={`rounded-card p-4 ${darkMode ? 'bg-gray-800' : 'bg-white'} shadow-e1 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
       {/* Progress bar */}
       <div
         ref={progressRef}
@@ -128,7 +130,7 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({
       </div>
 
       {/* Time display */}
-      <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
+      <div className="flex items-center justify-between text-xs text-text-muted mb-3">
         <span>{formatTime(currentTime)}</span>
         <div className="flex items-center gap-2">
           {abLoop?.start !== null && abLoop?.start !== undefined && (
@@ -144,34 +146,34 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({
       {/* Controls */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <button
+          <Button variant="ghost"
             onClick={() => seek(Math.max(0, currentTime - 5))}
             className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             aria-label="Rewind 5 seconds"
           >
             <SkipBack className="w-4 h-4" />
-          </button>
+          </Button>
 
-          <button
+          <Button variant="ghost"
             onClick={togglePlay}
             className="p-3 bg-indigo-500 text-white rounded-full hover:bg-indigo-600 transition-colors shadow-md"
             aria-label={isPlaying ? 'Pause' : 'Play'}
           >
             {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
-          </button>
+          </Button>
 
-          <button
+          <Button variant="ghost"
             onClick={() => seek(Math.min(duration, currentTime + 5))}
             className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             aria-label="Forward 5 seconds"
           >
             <SkipForward className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
 
         <div className="flex items-center gap-2">
           {/* A-B Loop */}
-          <button
+          <Button variant="ghost"
             onClick={handleAbLoop}
             className={`p-2 rounded-full transition-colors ${
               abLoop?.start !== null
@@ -181,20 +183,20 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({
             aria-label="A-B Loop"
           >
             <Repeat className="w-4 h-4" />
-          </button>
+          </Button>
 
           {/* Speed */}
           <div className="relative">
-            <button
+            <Button variant="ghost"
               onClick={() => setShowSpeedMenu(!showSpeedMenu)}
               className="px-2 py-1 text-xs font-medium rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             >
               {speed}x
-            </button>
+            </Button>
             {showSpeedMenu && (
               <div className="absolute bottom-full mb-2 right-0 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-10">
                 {SPEEDS.map(s => (
-                  <button
+                  <Button variant="ghost"
                     key={s}
                     onClick={() => {
                       onSpeedChange?.(s);
@@ -205,20 +207,20 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({
                     }`}
                   >
                     {s}x
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
           </div>
 
           {/* Volume */}
-          <button
+          <Button variant="ghost"
             onClick={toggleMute}
             className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             aria-label={isMuted ? 'Unmute' : 'Mute'}
           >
             {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

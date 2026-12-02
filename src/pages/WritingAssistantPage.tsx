@@ -89,14 +89,36 @@ const WritingAssistantPage: React.FC = () => {
       return;
     }
     setIsAnalyzing(true);
-    // Simulated analysis
-    await new Promise(r => setTimeout(r, 2000));
-    const wordCount = text.split(/\s+/).length;
-    const sentenceCount = text.split(/[.!?]+/).filter(s => s.trim()).length;
-    const feedbackText = `**Writing Feedback**\n\nWord Count: ${wordCount}\nSentences: ${sentenceCount}\nEstimated Reading Level: ${wordCount > 100 ? 'Advanced' : wordCount > 50 ? 'Intermediate' : 'Beginner'}\n\n**Suggestions:**\n- Consider adding more specific examples\n- Try using transition words between sentences\n- Ensure each paragraph has a clear topic sentence\n- Review grammar and punctuation`;
-    setFeedback(feedbackText);
-    setIsAnalyzing(false);
-    toast({ description: '分析完成', variant: 'success' });
+    try {
+      // Use the real grammar/rubric services so the analysis reflects the
+      // same checks as the "smart correction" panel.
+      const grammar = checkGrammar(text);
+      const rubric = scoreWriting(text);
+      const suggestions = [...getSuggestions(text), ...rubric.suggestions];
+      const wordCount = text.split(/\s+/).filter(Boolean).length;
+      const sentenceCount = text.split(/[.!?]+/).filter(s => s.trim()).length;
+      const feedbackText = [
+        '**Writing Feedback**',
+        '',
+        `Word Count: ${wordCount}`,
+        `Sentences: ${sentenceCount}`,
+        `Grammar Score: ${grammar.score}/100`,
+        `Overall Score: ${rubric.overall}/100`,
+        `Estimated Reading Level: ${wordCount > 100 ? 'Advanced' : wordCount > 50 ? 'Intermediate' : 'Beginner'}`,
+        '',
+        '**Summary**',
+        grammar.summaryZh,
+        '',
+        '**Suggestions**',
+        ...(suggestions.length > 0 ? suggestions.slice(0, 8).map((s) => `- ${s}`) : ['- Keep up the good work!']),
+      ].join('\n');
+      setFeedback(feedbackText);
+      toast({ description: '分析完成', variant: 'success' });
+    } catch {
+      toast({ description: '分析服务暂不可用，请稍后重试', variant: 'error' });
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
   const handlePromptSelect = (prompt: string) => {

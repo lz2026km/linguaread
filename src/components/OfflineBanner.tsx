@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { WifiOff, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { safeGet } from '../utils/storage';
+import Button from './ui/Button';
+
 
 function useOnlineStatus() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -85,7 +87,7 @@ export default function OfflineBanner() {
             className="fixed bottom-16 left-0 right-0 z-50 px-4 pb-2"
           >
             <div className="mx-auto max-w-lg">
-              <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-500 text-white shadow-lg shadow-amber-500/30">
+              <div className="flex items-center gap-3 px-4 py-3 rounded-control bg-amber-500 text-white shadow-lg shadow-amber-500/30">
                 <WifiOff className="w-5 h-5 flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium">{t('offline.banner')}</p>
@@ -95,12 +97,12 @@ export default function OfflineBanner() {
                     </p>
                   )}
                 </div>
-                <button
+                <Button variant="ghost"
                   onClick={handleDismiss}
                   className="flex-shrink-0 p-1 rounded-lg hover:bg-white/20 transition-colors"
                 >
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                </button>
+                </Button>
               </div>
             </div>
           </motion.div>
@@ -117,7 +119,7 @@ export default function OfflineBanner() {
             className="fixed bottom-16 left-0 right-0 z-50 px-4 pb-2"
           >
             <div className="mx-auto max-w-lg">
-              <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/30">
+              <div className="flex items-center gap-3 px-4 py-3 rounded-control bg-emerald-500 text-white shadow-lg shadow-emerald-500/30">
                 <RefreshCw className="w-5 h-5 flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium">{t('offline.sync')}</p>
@@ -127,12 +129,12 @@ export default function OfflineBanner() {
                     </p>
                   )}
                 </div>
-                <button
+                <Button variant="outline"
                   onClick={handleDismiss}
                   className="flex-shrink-0 p-1 rounded-lg hover:bg-white/20 transition-colors"
                 >
                   ×
-                </button>
+                </Button>
               </div>
             </div>
           </motion.div>

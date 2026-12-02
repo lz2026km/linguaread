@@ -1,4 +1,3 @@
-import Button from '../components/ui/Button';
 import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +10,8 @@ import BackButton from '../components/ui/BackButton';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
+import Button from '../components/ui/Button';
+import { useToast } from '../components/ui/useToast';
 
 interface Props {
   tutorId?: string;
@@ -18,6 +19,7 @@ interface Props {
 
 export default function TutorProfilePage({ tutorId }: Props) {
   const { t } = useTranslation();
+  const { toast } = useToast();
   const { id: routeId } = useParams<{ id: string }>();
   const id = tutorId || routeId || 'tutor-1';
   const tutor = getTutorById(id);
@@ -48,9 +50,15 @@ export default function TutorProfilePage({ tutorId }: Props) {
 
   const handleBook = () => {
     if (!selectedSlot || !tutor) return;
-    createBooking(tutor.id, 'current-user', selectedSlot);
-    setBookingConfirmed(true);
-    setTimeout(() => setBookingConfirmed(false), 3000);
+    try {
+      // createBooking writes the reservation to local storage.
+      createBooking(tutor.id, 'current-user', selectedSlot);
+      setBookingConfirmed(true);
+      toast({ description: t('tutorProfile.bookingSaved', '预约已保存，可在课程表中查看'), variant: 'success' });
+      setTimeout(() => setBookingConfirmed(false), 3000);
+    } catch {
+      toast({ description: t('tutorProfile.bookingFailed', '预约失败，请稍后重试'), variant: 'error' });
+    }
   };
 
   if (!tutor) {
@@ -80,7 +88,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 mb-6"
+          className="p-6 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 mb-6"
         >
           <div className="flex flex-col md:flex-row items-start gap-6">
             <div className="relative">
@@ -103,9 +111,9 @@ export default function TutorProfilePage({ tutorId }: Props) {
                 )}
               </div>
 
-              <p className="text-gray-500 dark:text-gray-400 mb-3">{tutor.nationality}</p>
+              <p className="text-text-muted mb-3">{tutor.nationality}</p>
 
-              <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mb-4">
+              <div className="flex items-center gap-4 text-sm text-text-muted mb-4">
                 <span className="inline-flex items-center gap-1 text-amber-500"><Star className="w-4 h-4 fill-current" /> {tutor.rating}</span>
                 <span>({tutor.reviewCount} reviews)</span>
                 <span>{tutor.experience} years exp</span>
@@ -122,14 +130,14 @@ export default function TutorProfilePage({ tutorId }: Props) {
 
               <div className="text-3xl font-bold text-emerald-400">
                 ${tutor.hourlyRate}
-                <span className="text-sm text-gray-500 dark:text-gray-400 font-normal">/hour</span>
+                <span className="text-sm text-text-muted font-normal">/hour</span>
               </div>
             </div>
           </div>
         </motion.div>
 
         {/* Tabs */}
-        <div className="flex gap-1 mb-6 bg-white dark:bg-gray-800 p-1 rounded-xl">
+        <div className="flex gap-1 mb-6 bg-white dark:bg-gray-800 p-1 rounded-control">
           {(['about', 'reviews', 'schedule'] as const).map(tab => (
             <Button
               key={tab}
@@ -137,7 +145,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
               className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${
                 activeTab === tab
                   ? 'bg-indigo-600 text-white'
-                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                  : 'text-text-muted hover:text-gray-900 dark:hover:text-white'
               }`}
             >
               {t(`tutorProfile.tab.${tab}`, tab.charAt(0).toUpperCase() + tab.slice(1))}
@@ -152,14 +160,14 @@ export default function TutorProfilePage({ tutorId }: Props) {
             animate={{ opacity: 1 }}
             className="space-y-6"
           >
-            <div className="p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700">
+            <div className="p-6 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700">
               <h3 className="text-lg font-semibold mb-3">{t('tutorProfile.about', 'About')}</h3>
-              <p className="text-gray-600 dark:text-gray-300 leading-relaxed">{tutor.bio}</p>
+              <p className="text-gray-600 dark:text-text-muted leading-relaxed">{tutor.bio}</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-                <h4 className="text-sm text-gray-500 dark:text-gray-400 mb-1">{t('tutorProfile.languages', 'Languages')}</h4>
+            <div className="grid grid-cols-2 xl:grid-cols-3 gap-4">
+              <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
+                <h4 className="text-sm text-text-muted mb-1">{t('tutorProfile.languages', 'Languages')}</h4>
                 <div className="flex flex-wrap gap-1">
                   {tutor.languagesSpoken.map(lang => (
                     <span key={lang} className="px-2 py-0.5 bg-gray-50 dark:bg-gray-800/50 rounded text-xs">
@@ -169,8 +177,8 @@ export default function TutorProfilePage({ tutorId }: Props) {
                 </div>
               </div>
 
-              <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-                <h4 className="text-sm text-gray-500 dark:text-gray-400 mb-1">{t('tutorProfile.teachingStyle', 'Teaching Style')}</h4>
+              <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
+                <h4 className="text-sm text-text-muted mb-1">{t('tutorProfile.teachingStyle', 'Teaching Style')}</h4>
                 <div className="flex flex-wrap gap-1">
                   {tutor.teachingStyle.map(style => (
                     <span key={style} className="px-2 py-0.5 bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-300 rounded text-xs">
@@ -180,8 +188,8 @@ export default function TutorProfilePage({ tutorId }: Props) {
                 </div>
               </div>
 
-              <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-                <h4 className="text-sm text-gray-500 dark:text-gray-400 mb-1">{t('tutorProfile.certifications', 'Certifications')}</h4>
+              <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
+                <h4 className="text-sm text-text-muted mb-1">{t('tutorProfile.certifications', 'Certifications')}</h4>
                 <div className="flex flex-wrap gap-1">
                   {tutor.certifications.map(cert => (
                     <span key={cert} className="px-2 py-0.5 bg-emerald-500/10 text-emerald-300 rounded text-xs">
@@ -191,8 +199,8 @@ export default function TutorProfilePage({ tutorId }: Props) {
                 </div>
               </div>
 
-              <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-                <h4 className="text-sm text-gray-500 dark:text-gray-400 mb-1">{t('tutorProfile.availability', 'Availability')}</h4>
+              <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
+                <h4 className="text-sm text-text-muted mb-1">{t('tutorProfile.availability', 'Availability')}</h4>
                 <div className="flex flex-wrap gap-1">
                   {tutor.availability.map(day => (
                     <span key={day} className="px-2 py-0.5 bg-gray-50 dark:bg-gray-800/50 rounded text-xs">
@@ -216,12 +224,12 @@ export default function TutorProfilePage({ tutorId }: Props) {
               { name: 'Maria S.', rating: 5, text: 'Great lessons, I learned so much in just a few sessions.' },
               { name: 'Yuki T.', rating: 4, text: 'Very professional and prepared. Would recommend.' },
             ].map((review, i) => (
-              <div key={i} className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+              <div key={i} className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-medium text-gray-800 dark:text-white">{review.name}</span>
                   <span className="text-yellow-400">{'⭐'.repeat(review.rating)}</span>
                 </div>
-                <p className="text-sm text-gray-600 dark:text-gray-300">{review.text}</p>
+                <p className="text-sm text-gray-600 dark:text-text-muted">{review.text}</p>
               </div>
             ))}
           </motion.div>
@@ -242,7 +250,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
                   className={`px-4 py-2 rounded-lg text-sm whitespace-nowrap transition-colors ${
                     selectedDate === date
                       ? 'bg-indigo-600 text-white'
-                      : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                      : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700'
                   }`}
                 >
                   {new Date(date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
@@ -253,7 +261,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
             {slotsForDate.length > 0 && (
               <>
                 <h3 className="text-lg font-semibold mt-4">{t('tutorProfile.selectTime', 'Select a Time')}</h3>
-                <div className="grid grid-cols-3 md:grid-cols-4 gap-2">
+                <div className="grid grid-cols-3 xl:grid-cols-4 md:grid-cols-4 gap-2">
                   {slotsForDate.map(slot => (
                     <Button
                       key={slot.id}
@@ -261,7 +269,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
                       className={`py-2 rounded-lg text-sm transition-colors ${
                         selectedSlot?.id === slot.id
                           ? 'bg-indigo-600 text-white'
-                          : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                          : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700'
                       }`}
                     >
                       {slot.startTime}
@@ -275,17 +283,17 @@ export default function TutorProfilePage({ tutorId }: Props) {
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-4 bg-indigo-500/10 border border-indigo-500/30 rounded-xl mt-4"
+                className="p-4 bg-indigo-500/10 border border-indigo-500/30 rounded-control mt-4"
               >
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-medium">
                       {new Date(selectedSlot.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
                     </p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">{selectedSlot.startTime} - {selectedSlot.endTime}</p>
+                    <p className="text-sm text-text-muted">{selectedSlot.startTime} - {selectedSlot.endTime}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-2xl font-bold text-emerald-400">${selectedSlot.price}</p>
+                    <p className="text-2xl font-bold xl:text-3xl text-emerald-400">${selectedSlot.price}</p>
                     <Button
                       onClick={handleBook}
                       className="mt-2 px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 transition-colors"
@@ -307,7 +315,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
             exit={{ opacity: 0, y: 50 }}
             role="status"
             aria-live="polite"
-            className="fixed bottom-6 right-6 flex items-center gap-2 p-4 bg-indigo-600 text-white rounded-2xl shadow-lg z-50"
+            className="fixed bottom-6 right-6 flex items-center gap-2 p-4 bg-indigo-600 text-white rounded-card shadow-lg z-50"
           >
             <BadgeCheck className="w-5 h-5" />
             {t('tutorProfile.bookingConfirmed', 'Lesson booked successfully!')}

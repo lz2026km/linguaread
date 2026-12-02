@@ -1,5 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import Button from '../ui/Button';
+
 
 interface SocialLoginButtonsProps {
   onLogin: (provider: 'google' | 'apple' | 'facebook') => Promise<void>;
@@ -18,7 +20,7 @@ export function SocialLoginButtons({ onLogin, isLoading = false }: SocialLoginBu
   return (
     <div className="flex gap-3 mt-4">
       {providers.map((provider) => (
-        <button
+        <Button variant="ghost"
           key={provider.id}
           onClick={() => onLogin(provider.id)}
           disabled={isLoading}
@@ -43,7 +45,7 @@ export function SocialLoginButtons({ onLogin, isLoading = false }: SocialLoginBu
             </svg>
           )}
           <span className="hidden sm:inline">{provider.name}</span>
-        </button>
+        </Button>
       ))}
     </div>
   );

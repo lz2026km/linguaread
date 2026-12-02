@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ChevronRight, Play, BookOpen, Clock } from 'lucide-react';
 import { useApp } from '../../context/useApp';
+import Button from '../ui/Button';
+
 
 interface ContinueItem {
   id: string;
@@ -61,15 +63,15 @@ const ContinueLearningStrip: React.FC<ContinueLearningStripProps> = ({ items }) 
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className={`p-6 rounded-2xl text-center ${
+        className={`p-6 rounded-card text-center ${
           darkMode ? 'bg-gray-800' : 'bg-white'
-        } shadow-sm border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}
+        } shadow-e1 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}
       >
-        <BookOpen className={`w-10 h-10 mx-auto mb-3 ${darkMode ? 'text-gray-600' : 'text-gray-300'}`} />
-        <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+        <BookOpen className={`w-10 h-10 mx-auto mb-3 ${darkMode ? 'text-gray-600' : 'text-text-muted'}`} />
+        <p className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
           {t('home.continueLearning')}
         </p>
-        <p className={`text-xs mt-1 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+        <p className={`text-xs mt-1 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
           {lang === 'zh-CN' ? '开始阅读以查看历史记录' : 'Start reading to see your history'}
         </p>
       </motion.div>
@@ -86,7 +88,7 @@ const ContinueLearningStrip: React.FC<ContinueLearningStripProps> = ({ items }) 
         <h2 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
           {t('home.continueLearning')}
         </h2>
-        <button
+        <Button variant="ghost"
           onClick={handleSeeAll}
           className={`flex items-center gap-0.5 text-sm font-medium transition-colors ${
             darkMode
@@ -96,7 +98,7 @@ const ContinueLearningStrip: React.FC<ContinueLearningStripProps> = ({ items }) 
         >
           {lang === 'zh-CN' ? '查看全部' : 'See All'}
           <ChevronRight className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
 
       <div
@@ -110,7 +112,7 @@ const ContinueLearningStrip: React.FC<ContinueLearningStripProps> = ({ items }) 
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.1 + idx * 0.05 }}
-            className={`flex-shrink-0 w-56 snap-start rounded-xl overflow-hidden border transition-all hover:shadow-md active:scale-[0.98] cursor-pointer ${
+            className={`flex-shrink-0 w-56 snap-start rounded-control overflow-hidden border transition-all hover:shadow-md active:scale-[0.98] cursor-pointer ${
               darkMode
                 ? 'bg-gray-800 border-gray-700 hover:border-indigo-500/50'
                 : 'bg-white border-gray-100 hover:border-indigo-200'
@@ -145,12 +147,12 @@ const ContinueLearningStrip: React.FC<ContinueLearningStripProps> = ({ items }) 
 
               <div className="flex items-center justify-between">
                 <span className={`text-xs flex items-center gap-1 ${
-                  darkMode ? 'text-gray-400' : 'text-gray-500'
+                  darkMode ? 'text-text-muted' : 'text-text-muted'
                 }`}>
                   <Clock className="w-3 h-3" />
                   {formatTimeAgo(item.lastAccessed, lang)}
                 </span>
-                <span className={`text-xs font-medium ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                <span className={`text-xs font-medium ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>
                   {item.progress}%
                 </span>
               </div>

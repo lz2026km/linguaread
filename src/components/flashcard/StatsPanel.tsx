@@ -62,8 +62,8 @@ const stats = [
 
 const StatsPanel: React.FC<StatsPanelProps> = (props) => {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-4">
-      <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+    <div className="bg-white dark:bg-gray-800 rounded-card shadow-e1 p-4">
+      <h3 className="text-sm font-semibold text-gray-700 dark:text-text-muted mb-3">
         Session Stats
       </h3>
       <div className="space-y-2">
@@ -77,7 +77,7 @@ const StatsPanel: React.FC<StatsPanelProps> = (props) => {
           >
             <div className="flex items-center gap-2">
               <stat.icon size={16} className={stat.color} />
-              <span className="text-sm text-gray-600 dark:text-gray-400">{stat.label}</span>
+              <span className="text-sm text-gray-600 dark:text-text-muted">{stat.label}</span>
             </div>
             <span className="text-sm font-bold text-gray-800 dark:text-white">
               {stat.getValue(props)}

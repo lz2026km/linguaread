@@ -1,7 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Play, Pause, Volume2, VolumeX, Maximize, SkipBack, SkipForward, Heart, Share2, MessageCircle, Bookmark, X, RefreshCw, Wifi, WifiOff } from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, Maximize, SkipBack, SkipForward, Heart, Share2, MessageCircle, RefreshCw, WifiOff } from 'lucide-react';
 import Header from '../components/Header';
 import { videoList } from '../data/mockVideos';
+import ShareSheet from '../components/social/ShareSheet';
+import { useToast } from '../components/ui/useToast';
+import { addComment, getCommentsByArticle, type Comment } from '../services/social/comments';
 
 interface Video {
   id: string;
@@ -48,8 +51,14 @@ const VideoLearningPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('全部');
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [commentText, setCommentText] = useState('');
   const videoRef = useRef<HTMLVideoElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
+  const playerRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
 
   const categories = ['全部', '口语', '语法', '商务', '考试', '词汇', '文化'];
 
@@ -63,6 +72,7 @@ const VideoLearningPage: React.FC = () => {
     setProgress(0);
     setIsLoading(true);
     setError(null);
+    setComments(getCommentsByArticle(`video-${currentVideo.id}`));
   }, [currentVideo.id]);
 
   const togglePlay = () => {
@@ -127,6 +137,31 @@ const VideoLearningPage: React.FC = () => {
     );
   };
 
+  const handleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await playerRef.current?.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      toast({ description: '当前浏览器不支持全屏播放', variant: 'error' });
+    }
+  };
+
+  const handleAddComment = () => {
+    const content = commentText.trim();
+    if (!content) return;
+    try {
+      addComment(`video-${currentVideo.id}`, content);
+      setComments(getCommentsByArticle(`video-${currentVideo.id}`));
+      setCommentText('');
+      toast({ description: '评论已发布', variant: 'success' });
+    } catch {
+      toast({ description: '评论发布失败，请重试', variant: 'error' });
+    }
+  };
+
   const formatViews = (views: number) => {
     if (views >= 10000) {
       return `${(views / 10000).toFixed(1)}万`;
@@ -142,7 +177,7 @@ const VideoLearningPage: React.FC = () => {
         {/* 视频播放区域 */}
         <div className="lg:w-2/3">
           {/* 视频容器 */}
-          <div className="relative bg-black aspect-video lg:max-h-[70vh]">
+          <div ref={playerRef} className="relative bg-black aspect-video lg:max-h-[70vh]">
             {/* 视频元素 */}
             <video
               ref={videoRef}
@@ -245,7 +280,11 @@ const VideoLearningPage: React.FC = () => {
                     </div>
 
                     {/* 全屏 */}
-                    <button className="text-white/80 hover:text-white transition-colors">
+                    <button
+                      onClick={() => void handleFullscreen()}
+                      aria-label="全屏"
+                      className="text-white/80 hover:text-white transition-colors"
+                    >
                       <Maximize className="w-5 h-5" />
                     </button>
                   </div>
@@ -278,15 +317,52 @@ const VideoLearningPage: React.FC = () => {
                 <Heart className={`w-5 h-5 ${favorites.includes(currentVideo.id) ? 'fill-current' : ''}`} />
                 <span className="text-sm">收藏</span>
               </button>
-              <button className="flex items-center gap-2 px-4 py-2 bg-gray-800 text-gray-400 rounded-full hover:text-indigo-500 transition-colors">
+              <button
+                onClick={() => setShareOpen(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-gray-800 text-gray-400 rounded-full hover:text-indigo-500 transition-colors"
+              >
                 <Share2 className="w-5 h-5" />
                 <span className="text-sm">分享</span>
               </button>
-              <button className="flex items-center gap-2 px-4 py-2 bg-gray-800 text-gray-400 rounded-full hover:text-indigo-500 transition-colors">
+              <button
+                onClick={() => setCommentsOpen((open) => !open)}
+                aria-expanded={commentsOpen}
+                className="flex items-center gap-2 px-4 py-2 bg-gray-800 text-gray-400 rounded-full hover:text-indigo-500 transition-colors"
+              >
                 <MessageCircle className="w-5 h-5" />
-                <span className="text-sm">评论</span>
+                <span className="text-sm">评论 ({comments.length})</span>
               </button>
             </div>
+
+            {commentsOpen && (
+              <div className="mt-4 border-t border-gray-800 pt-4">
+                <h3 className="font-semibold mb-3">评论</h3>
+                <div className="flex gap-2 mb-4">
+                  <input
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') handleAddComment(); }}
+                    placeholder="写下你的评论..."
+                    className="flex-1 px-3 py-2 rounded-lg bg-gray-800 border border-gray-700 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500"
+                  />
+                  <button onClick={handleAddComment} disabled={!commentText.trim()} className="px-4 py-2 rounded-lg bg-indigo-600 text-sm disabled:opacity-50">
+                    发布
+                  </button>
+                </div>
+                <div className="space-y-3 max-h-56 overflow-y-auto">
+                  {comments.length === 0 && <p className="text-sm text-gray-500">还没有评论，来抢沙发吧。</p>}
+                  {comments.map((comment) => (
+                    <div key={comment.id} className="p-2 rounded-lg bg-gray-800/60">
+                      <div className="flex justify-between text-xs text-gray-400">
+                        <span>{comment.author}</span>
+                        <span>{new Date(comment.createdAt).toLocaleDateString()}</span>
+                      </div>
+                      <p className="text-sm text-gray-200 mt-1 whitespace-pre-wrap">{comment.content}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -361,6 +437,14 @@ const VideoLearningPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <ShareSheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        title={currentVideo.title}
+        description={currentVideo.description}
+        url={`${window.location.origin}/video-learning?video=${encodeURIComponent(currentVideo.id)}`}
+      />
     </div>
   );
 };

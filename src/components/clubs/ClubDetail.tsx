@@ -1,10 +1,22 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Users, BookOpen, Settings, Crown, Shield, UserMinus, Trophy, Star } from 'lucide-react';
+import { ArrowLeft, Users, BookOpen, Settings, Crown, Shield, UserMinus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/useApp';
 import LeagueBadge from '../leagues/LeagueBadge';
 import { LeagueTier } from '../leagues/LeagueBadge';
+import { safeGet, safeSet } from '../../utils/storage';
+import { useToast } from '../ui/useToast';
+
+interface ClubPost {
+  id: string;
+  clubId: string;
+  authorName: string;
+  content: string;
+  createdAt: string;
+}
+
+const POSTS_KEY = 'linguaread_club_posts';
 
 interface ClubMember {
   id: string;
@@ -43,9 +55,40 @@ const roleConfig = {
 
 const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
   const { darkMode } = useApp();
+  const { toast } = useToast();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'feed' | 'members' | 'rules'>('feed');
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
+  const [showComposer, setShowComposer] = useState(false);
+  const [postText, setPostText] = useState('');
+  const [posts, setPosts] = useState<ClubPost[]>(() =>
+    safeGet<ClubPost[]>(POSTS_KEY, []).filter((post) => post.clubId === club.id)
+  );
+
+  const handlePostSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const content = postText.trim();
+    if (!content) return;
+    try {
+      const newPost: ClubPost = {
+        id: `post-${Date.now()}`,
+        clubId: club.id,
+        authorName: 'You',
+        content,
+        createdAt: new Date().toISOString(),
+      };
+      const allPosts = safeGet<ClubPost[]>(POSTS_KEY, []);
+      allPosts.push(newPost);
+      safeSet(POSTS_KEY, allPosts);
+      setPosts((prev) => [...prev, newPost]);
+      setPostText('');
+      setShowComposer(false);
+      setActiveTab('feed');
+      toast({ description: 'Posted to the club', variant: 'success' });
+    } catch {
+      toast({ description: 'Could not post. Please try again.', variant: 'error' });
+    }
+  };
 
   const tabs = [
     { id: 'feed' as const, label: '动态', icon: BookOpen },
@@ -100,7 +143,10 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
 
         {club.isJoined ? (
           <div className="flex gap-2">
-            <button className="flex-1 py-2.5 rounded-xl bg-indigo-500 text-white font-medium text-sm">
+            <button
+              onClick={() => setShowComposer(true)}
+              className="flex-1 py-2.5 rounded-xl bg-indigo-500 text-white font-medium text-sm hover:bg-indigo-600"
+            >
               发帖
             </button>
             <button
@@ -213,13 +259,71 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
         )}
 
         {activeTab === 'feed' && (
-          <div className="text-center py-8">
-            <BookOpen className={`w-12 h-12 mx-auto mb-2 ${darkMode ? 'text-gray-600' : 'text-gray-300'}`} />
-            <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-              暂无动态            </p>
-          </div>
+          posts.length === 0 ? (
+            <div className="text-center py-8">
+              <BookOpen className={`w-12 h-12 mx-auto mb-2 ${darkMode ? 'text-gray-600' : 'text-gray-300'}`} />
+              <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                暂无动态            </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {posts.map((post) => (
+                <div key={post.id} className={`p-3 rounded-xl ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className={`text-sm font-medium ${darkMode ? 'text-white' : 'text-gray-800'}`}>{post.authorName}</span>
+                    <span className={`text-[10px] ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                      {new Date(post.createdAt).toLocaleString()}
+                    </span>
+                  </div>
+                  <p className={`text-sm whitespace-pre-wrap ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>{post.content}</p>
+                </div>
+              ))}
+            </div>
+          )
         )}
       </div>
+
+      {showComposer && (
+        <>
+          <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setShowComposer(false)} />
+          <form
+            onSubmit={handlePostSubmit}
+            className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] max-w-md rounded-2xl p-5 ${
+              darkMode ? 'bg-gray-800' : 'bg-white'
+            }`}
+          >
+            <h3 className={`font-bold mb-3 ${darkMode ? 'text-white' : 'text-gray-800'}`}>发布动态</h3>
+            <textarea
+              value={postText}
+              onChange={(e) => setPostText(e.target.value)}
+              placeholder="分享你的学习心得..."
+              rows={4}
+              autoFocus
+              className={`w-full p-3 rounded-xl border text-sm outline-none focus:ring-2 focus:ring-indigo-500 ${
+                darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'bg-gray-50 border-gray-200 text-gray-800'
+              }`}
+            />
+            <div className="flex gap-2 mt-3">
+              <button
+                type="button"
+                onClick={() => setShowComposer(false)}
+                className={`flex-1 py-2 rounded-xl text-sm font-medium ${
+                  darkMode ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-600'
+                }`}
+              >
+                取消
+              </button>
+              <button
+                type="submit"
+                disabled={!postText.trim()}
+                className="flex-1 py-2 rounded-xl bg-indigo-500 text-white text-sm font-medium disabled:opacity-50"
+              >
+                发布
+              </button>
+            </div>
+          </form>
+        </>
+      )}
 
       {showLeaveConfirm && (
         <>

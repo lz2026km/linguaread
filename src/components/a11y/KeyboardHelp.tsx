@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Keyboard } from 'lucide-react';
 import { useApp } from '../../context/useApp';
+import Button from '../ui/Button';
+
 
 interface Shortcut {
   keys: string[];
@@ -54,13 +56,13 @@ const KeyboardHelp: React.FC = () => {
 
   return (
     <>
-      <button
+      <Button variant="ghost"
         onClick={() => setIsOpen(true)}
         className="fixed bottom-24 right-4 z-40 w-10 h-10 rounded-full bg-indigo-500 text-white shadow-lg hover:bg-indigo-600 transition-colors flex items-center justify-center focus-visible:ring-2 focus-visible:ring-offset-2"
         aria-label="键盘快捷键帮助"
       >
         <Keyboard className="w-5 h-5" />
-      </button>
+      </Button>
 
       <AnimatePresence>
         {isOpen && (
@@ -76,7 +78,7 @@ const KeyboardHelp: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg max-h-[80vh] rounded-2xl shadow-2xl overflow-hidden ${
+              className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg max-h-[80vh] rounded-card shadow-2xl overflow-hidden ${
                 darkMode ? 'bg-gray-800' : 'bg-white'
               }`}
             >
@@ -84,21 +86,21 @@ const KeyboardHelp: React.FC = () => {
                 <h2 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                   快捷键帮助
                 </h2>
-                <button
+                <Button variant="ghost"
                   onClick={() => setIsOpen(false)}
                   className={`p-1 rounded-lg transition-colors ${
-                    darkMode ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-100 text-gray-500'
+                    darkMode ? 'hover:bg-gray-700 text-text-muted' : 'hover:bg-gray-100 text-text-muted'
                   }`}
                   aria-label="关闭"
                 >
                   <X className="w-5 h-5" />
-                </button>
+                </Button>
               </div>
 
               <div className="p-4 overflow-y-auto max-h-[60vh] space-y-4">
                 {categories.map(category => (
                   <div key={category}>
-                    <h3 className={`text-sm font-semibold mb-2 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <h3 className={`text-sm font-semibold mb-2 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                       {category}
                     </h3>
                     <div className="space-y-1">
@@ -111,7 +113,7 @@ const KeyboardHelp: React.FC = () => {
                               darkMode ? 'hover:bg-gray-700/50' : 'hover:bg-gray-50'
                             }`}
                           >
-                            <span className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                            <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-gray-700'}`}>
                               {shortcut.description}
                             </span>
                             <div className="flex gap-1">
@@ -120,7 +122,7 @@ const KeyboardHelp: React.FC = () => {
                                   key={kIdx}
                                   className={`px-1.5 py-0.5 text-xs rounded border font-mono ${
                                     darkMode
-                                      ? 'bg-gray-700 border-gray-600 text-gray-300'
+                                      ? 'bg-gray-700 border-gray-600 text-text-muted'
                                       : 'bg-gray-100 border-gray-300 text-gray-700'
                                   }`}
                                 >

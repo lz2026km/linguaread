@@ -5,10 +5,10 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import VocabularyList from '../components/VocabularyList';
 import { useApp } from '../context/useApp';
+import Button from '../components/ui/Button';
 
 type TabType = 'words' | 'articles' | 'bookmarks';
 
@@ -49,7 +49,7 @@ const VocabularyPage: React.FC = () => {
     { id: 'bookmarks', label: t('vocab.tabBookmarks', '书签'), count: bookmarks.length, icon: Bookmark },
   ];
 
-  const cardClass = 'bg-white dark:bg-gray-800 rounded-2xl p-3 sm:p-4 shadow-sm border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md';
+  const cardClass = 'bg-white dark:bg-gray-800 rounded-card p-3 sm:p-4 shadow-e1 border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md';
 
   const openArticle = (id: string) => navigate(`/articles/${id}`);
 
@@ -73,7 +73,7 @@ const VocabularyPage: React.FC = () => {
               </div>
             </div>
             <p className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">{favorites.length}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">{t('vocab.tabWords', '单词')}</p>
+            <p className="text-xs text-text-muted">{t('vocab.tabWords', '单词')}</p>
           </div>
           <div className={cardClass}>
             <div className="flex items-center space-x-2 mb-1 sm:mb-2">
@@ -82,7 +82,7 @@ const VocabularyPage: React.FC = () => {
               </div>
             </div>
             <p className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">{favoriteArticles.length}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">{t('vocab.tabArticles', '文章')}</p>
+            <p className="text-xs text-text-muted">{t('vocab.tabArticles', '文章')}</p>
           </div>
           <div className={cardClass}>
             <div className="flex items-center space-x-2 mb-1 sm:mb-2">
@@ -91,7 +91,7 @@ const VocabularyPage: React.FC = () => {
               </div>
             </div>
             <p className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">{bookmarks.length}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">{t('vocab.tabBookmarks', '书签')}</p>
+            <p className="text-xs text-text-muted">{t('vocab.tabBookmarks', '书签')}</p>
           </div>
         </div>
 
@@ -123,7 +123,7 @@ const VocabularyPage: React.FC = () => {
         {activeTab === 'words' && (
           <>
             {favorites.length > 0 && (
-              <div className="mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/40 rounded-xl">
+              <div className="mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/40 rounded-control">
                 <p className="text-sm text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                   <Lightbulb className="w-4 h-4 shrink-0" />{t('vocab.wordsTip', '点击单词可听发音，点击删除按钮可移除生词')}
                 </p>
@@ -147,7 +147,7 @@ const VocabularyPage: React.FC = () => {
           <>
             {favoriteArticles.length > 0 ? (
               <>
-                <div className="mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/40 rounded-xl">
+                <div className="mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/40 rounded-control">
                   <p className="text-sm text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                     <Lightbulb className="w-4 h-4 shrink-0" />{t('vocab.articleTip', '点击收藏文章可快速继续阅读')}
                   </p>
@@ -163,8 +163,8 @@ const VocabularyPage: React.FC = () => {
                         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openArticle(article.articleId); } }}
                       >
                         <h3 className="font-semibold text-gray-800 dark:text-gray-100 mb-1">{article.title}</h3>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">{article.titleZh}</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">{t('vocab.author', '作者')}：{article.author}</p>
+                        <p className="text-sm text-text-muted mb-1">{article.titleZh}</p>
+                        <p className="text-xs text-text-muted">{t('vocab.author', '作者')}：{article.author}</p>
                       </div>
                       <Button
                         variant="ghost"
@@ -172,7 +172,7 @@ const VocabularyPage: React.FC = () => {
                         onClick={() => handleDeleteArticle(article.articleId)}
                         aria-label={t('vocab.removeArticle', '移除收藏文章')}
                         icon={<Trash2 className="w-4 h-4" />}
-                        className="text-gray-500 hover:text-red-500"
+                        className="text-text-muted hover:text-red-500"
                       />
                     </div>
                   ))}
@@ -194,7 +194,7 @@ const VocabularyPage: React.FC = () => {
           <>
             {bookmarks.length > 0 ? (
               <>
-                <div className="mb-4 p-3 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-900/40 rounded-xl">
+                <div className="mb-4 p-3 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-900/40 rounded-control">
                   <p className="text-sm text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
                     <Lightbulb className="w-4 h-4 shrink-0" />{t('vocab.bookmarkTip', '点击书签可快速跳转到文章')}
                   </p>
@@ -213,8 +213,8 @@ const VocabularyPage: React.FC = () => {
                           <Bookmark className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
                           <h3 className="font-semibold text-gray-800 dark:text-gray-100">{bookmark.articleTitleZh}</h3>
                         </div>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">{bookmark.articleTitle}</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                        <p className="text-sm text-text-muted mb-1">{bookmark.articleTitle}</p>
+                        <p className="text-xs text-text-muted">
                           {t('vocab.addedAt', '添加于')}：{new Date(bookmark.createdAt).toLocaleDateString('zh-CN')}
                         </p>
                       </div>
@@ -224,7 +224,7 @@ const VocabularyPage: React.FC = () => {
                         onClick={() => handleDeleteBookmark(bookmark.id)}
                         aria-label={t('vocab.removeBookmark', '移除书签')}
                         icon={<Trash2 className="w-4 h-4" />}
-                        className="text-gray-500 hover:text-red-500"
+                        className="text-text-muted hover:text-red-500"
                       />
                     </div>
                   ))}

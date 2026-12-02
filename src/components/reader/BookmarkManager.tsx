@@ -11,6 +11,8 @@ import {
   X,
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
+import Button from '../ui/Button';
+
 
 interface BookmarkItem {
   id: string;
@@ -108,26 +110,26 @@ export default function BookmarkManager({
         <div className="flex items-center gap-2">
           <Bookmark className="w-4 h-4 text-amber-500" />
           <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Bookmarks</h2>
-          <span className="px-1.5 py-0.5 text-[10px] font-medium bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400 rounded-full">
+          <span className="px-1.5 py-0.5 text-2xs font-medium bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400 rounded-full">
             {bookmarks.length}
           </span>
         </div>
         <div className="flex items-center gap-1.5">
-          <button
+          <Button variant="ghost"
             onClick={() => setSortMode(sortMode === 'position' ? 'date' : 'position')}
-            className="flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+            className="flex items-center gap-1 px-2 py-1 text-2xs font-medium text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
           >
             <ArrowUpDown className="w-3 h-3" />
             {sortMode === 'position' ? 'By Pos' : 'By Date'}
-          </button>
+          </Button>
           {onExport && (
-            <button
+            <Button variant="ghost"
               onClick={() => onExport(sortedBookmarks)}
-              className="p-1.5 text-gray-400 hover:text-indigo-500 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              className="p-1.5 text-text-muted hover:text-indigo-500 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
               aria-label="导出书签"
             >
               <Download className="w-3.5 h-3.5" />
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -150,38 +152,38 @@ export default function BookmarkManager({
               autoFocus
             />
             <div className="flex gap-2">
-              <button
+              <Button variant="ghost"
                 onClick={() => handleAdd(currentPosition)}
                 className="flex-1 px-3 py-1.5 text-xs font-medium text-white bg-amber-500 hover:bg-amber-600 rounded-lg transition-colors"
               >
                 Add at Current
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 onClick={() => {
                   setShowAddForm(false);
                   setNewBookmarkLabel('');
                 }}
-                className="px-3 py-1.5 text-xs font-medium text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                className="px-3 py-1.5 text-xs font-medium text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
               >
                 Cancel
-              </button>
+              </Button>
             </div>
           </motion.div>
         ) : (
-          <button
+          <Button variant="outline"
             onClick={() => setShowAddForm(true)}
             className="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 border border-amber-200 dark:border-amber-800/30 rounded-lg transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             Add Bookmark
-          </button>
+          </Button>
         )}
       </div>
 
       {/* Bookmarks List */}
       <div className="flex-1 overflow-y-auto">
         {sortedBookmarks.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-40 text-gray-400">
+          <div className="flex flex-col items-center justify-center h-40 text-text-muted">
             <Bookmark className="w-8 h-8 mb-2 opacity-50" />
             <p className="text-sm">No bookmarks yet</p>
             <p className="text-xs mt-1">Add a bookmark to save your position</p>
@@ -199,7 +201,7 @@ export default function BookmarkManager({
                   transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
                   className="group flex items-center gap-2 p-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
                 >
-                  <button
+                  <Button variant="ghost"
                     onClick={() => onJumpToPosition(bookmark.position)}
                     className="flex-1 flex items-center gap-2 text-left min-w-0"
                   >
@@ -215,27 +217,27 @@ export default function BookmarkManager({
                             className="flex-1 px-1.5 py-0.5 text-xs bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded focus:outline-none focus:ring-1 focus:ring-amber-500 dark:text-white"
                             autoFocus
                           />
-                          <button
+                          <Button variant="ghost"
                             onClick={handleSaveEdit}
                             className="p-0.5 text-green-500 hover:text-green-600"
                             aria-label="保存书签名称"
                           >
                             <Check className="w-3 h-3" />
-                          </button>
-                          <button
+                          </Button>
+                          <Button variant="ghost"
                             onClick={() => setEditingId(null)}
-                            className="p-0.5 text-gray-400 hover:text-gray-600"
+                            className="p-0.5 text-text-muted hover:text-gray-600"
                             aria-label="取消编辑"
                           >
                             <X className="w-3 h-3" />
-                          </button>
+                          </Button>
                         </div>
                       ) : (
                         <>
                           <p className="text-xs font-medium text-gray-700 dark:text-gray-200 truncate">
                             {bookmark.label}
                           </p>
-                          <div className="flex items-center gap-2 text-[10px] text-gray-400 dark:text-gray-500">
+                          <div className="flex items-center gap-2 text-2xs text-text-muted">
                             <span>Pos {bookmark.position}</span>
                             <span>·</span>
                             <span>{formatDate(bookmark.createdAt)}</span>
@@ -243,40 +245,40 @@ export default function BookmarkManager({
                         </>
                       )}
                     </div>
-                  </button>
+                  </Button>
 
                   {editingId !== bookmark.id && (
                     <div className="shrink-0 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button
+                      <Button variant="ghost"
                         onClick={() => handleStartEdit(bookmark)}
-                        className="p-1 text-gray-400 hover:text-indigo-500 rounded transition-colors"
+                        className="p-1 text-text-muted hover:text-indigo-500 rounded transition-colors"
                         aria-label="编辑书签"
                       >
                         <Edit3 className="w-3 h-3" />
-                      </button>
+                      </Button>
                       {deleteConfirmId === bookmark.id ? (
                         <div className="flex items-center gap-0.5">
-                          <button
+                          <Button variant="danger"
                             onClick={() => handleDelete(bookmark.id)}
-                            className="px-1.5 py-0.5 text-[10px] font-medium text-white bg-red-500 rounded hover:bg-red-600"
+                            className="px-1.5 py-0.5 text-2xs font-medium text-white bg-red-500 rounded hover:bg-red-600"
                           >
                             Yes
-                          </button>
-                          <button
+                          </Button>
+                          <Button variant="ghost"
                             onClick={() => setDeleteConfirmId(null)}
-                            className="px-1.5 py-0.5 text-[10px] font-medium text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+                            className="px-1.5 py-0.5 text-2xs font-medium text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
                           >
                             No
-                          </button>
+                          </Button>
                         </div>
                       ) : (
-                        <button
+                        <Button variant="ghost"
                           onClick={() => setDeleteConfirmId(bookmark.id)}
-                          className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors"
+                          className="p-1 text-text-muted hover:text-red-500 rounded transition-colors"
                           aria-label="删除书签"
                         >
                           <Trash2 className="w-3 h-3" />
-                        </button>
+                        </Button>
                       )}
                     </div>
                   )}

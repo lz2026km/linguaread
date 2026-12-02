@@ -1,6 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import Button from './Button';
+
 
 interface BackButtonProps {
   /** 无历史记录时的回退路由（直接访问/刷新页面时使用） */
@@ -41,18 +43,18 @@ const BackButton: React.FC<BackButtonProps> = ({
   };
 
   const base = dark
-    ? 'text-gray-300 hover:text-white hover:bg-white/10'
-    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700';
+    ? 'text-text-muted hover:text-white hover:bg-white/10'
+    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-text-muted dark:hover:text-white dark:hover:bg-gray-700';
 
   return (
-    <button
+    <Button variant="ghost"
       onClick={handleBack}
       aria-label={label}
       className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none ${base} ${className}`}
     >
       <ArrowLeft className="w-4 h-4 flex-shrink-0" />
       {!iconOnly && <span>{label}</span>}
-    </button>
+    </Button>
   );
 };
 

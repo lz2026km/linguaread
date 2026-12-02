@@ -21,7 +21,7 @@ const ScheduleStep: React.FC<ScheduleStepProps> = ({ minutes, onChange }) => {
       <h2 className="text-2xl font-bold text-gray-800 dark:text-white text-center mb-2">
         Daily study time
       </h2>
-      <p className="text-gray-500 dark:text-gray-400 text-center mb-6">
+      <p className="text-text-muted text-center mb-6">
         How much time can you dedicate each day?
       </p>
       <div className="flex justify-center mb-6">
@@ -40,14 +40,14 @@ const ScheduleStep: React.FC<ScheduleStepProps> = ({ minutes, onChange }) => {
             onClick={() => onChange(preset.minutes)}
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
-            className={`w-full flex items-center justify-between p-3 rounded-xl transition-all ${
+            className={`w-full flex items-center justify-between p-3 rounded-control transition-all ${
               minutes === preset.minutes
                 ? 'bg-indigo-50 dark:bg-indigo-900/30 ring-2 ring-indigo-500'
                 : 'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700'
             }`}
           >
             <span className="font-medium text-gray-800 dark:text-white">{preset.label}</span>
-            <span className="text-sm text-gray-500 dark:text-gray-400">{preset.desc}</span>
+            <span className="text-sm text-text-muted">{preset.desc}</span>
           </motion.button>
         ))}
       </div>

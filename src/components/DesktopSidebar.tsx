@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { routes, type RouteConfig } from '../routes/routesConfig';
 import { useApp } from '../context/useApp';
+import Button from './ui/Button';
+
 
 interface NavItem {
   path: string;
@@ -312,13 +314,13 @@ const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ collapsed, onToggle }) 
             <span className="font-bold text-base truncate text-text-primary">老刘爱英语</span>
           </div>
         )}
-        <button
+        <Button variant="ghost"
           onClick={onToggle}
           aria-label={collapsed ? translate('sidebar.expand', '展开侧边栏') : translate('sidebar.collapse', '收起侧边栏')}
           className="p-1.5 rounded-control text-muted hover:bg-surface-raised hover:text-text-primary transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500 flex-shrink-0"
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-        </button>
+        </Button>
       </div>
 
       <nav aria-label={translate('nav.navigation', '导航')} className="flex-1 overflow-y-auto py-3 px-2 scrollbar-hide">
@@ -347,7 +349,7 @@ const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ collapsed, onToggle }) 
                 </Link>
               ) : (
                 <>
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => toggleSection(section.id)}
                     aria-expanded={open}
@@ -361,7 +363,7 @@ const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ collapsed, onToggle }) 
                     <SectionIcon className="w-4 h-4 flex-shrink-0" />
                     <span className="ml-3 text-sm font-medium flex-1 text-left truncate">{section.title}</span>
                     <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-fast ${open ? 'rotate-180' : ''}`} />
-                  </button>
+                  </Button>
 
                   <AnimatePresence initial={false}>
                     {open && (
@@ -396,7 +398,7 @@ const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ collapsed, onToggle }) 
                                 <Icon className="w-3.5 h-3.5 flex-shrink-0" />
                                 <span className="ml-2.5 text-xs truncate">{item.label}</span>
                                 {item.badge !== undefined && item.badge > 0 && (
-                                  <span className="ml-auto px-1.5 text-[10px] font-semibold rounded-chip bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                                  <span className="ml-auto px-1.5 text-2xs font-semibold rounded-chip bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
                                     {item.badge > 99 ? '99+' : item.badge}
                                   </span>
                                 )}
@@ -415,7 +417,7 @@ const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ collapsed, onToggle }) 
       </nav>
 
       <div className="flex-shrink-0 border-t border-subtle px-2 py-3 space-y-1">
-        <button
+        <Button variant="outline"
           onClick={toggleDarkMode}
           aria-label={darkMode
             ? translate('header.lightMode', '切换到亮色模式')
@@ -430,7 +432,7 @@ const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ collapsed, onToggle }) 
               {darkMode ? translate('header.lightModeShort', '浅色模式') : translate('header.darkModeShort', '深色模式')}
             </span>
           )}
-        </button>
+        </Button>
 
         <Link
           to="/settings"

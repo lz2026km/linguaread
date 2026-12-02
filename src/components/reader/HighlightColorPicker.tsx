@@ -1,5 +1,7 @@
 import React from 'react';
 import type { HighlightColor } from '../../utils/storage';
+import Button from '../ui/Button';
+
 
 interface ColorOption {
   color: HighlightColor;
@@ -8,11 +10,11 @@ interface ColorOption {
 }
 
 const HIGHLIGHT_COLOR_OPTIONS: ColorOption[] = [
-  { color: 'yellow', name: '黄色', style: { backgroundColor: '#fef08a' } },
-  { color: 'green', name: '绿色', style: { backgroundColor: '#bbf7d0' } },
-  { color: 'blue', name: '蓝色', style: { backgroundColor: '#bfdbfe' } },
-  { color: 'pink', name: '粉色', style: { backgroundColor: '#fbcfe8' } },
-  { color: 'orange', name: '橙色', style: { backgroundColor: '#fed7aa' } },
+  { color: 'yellow', name: '黄色', style: { backgroundColor: 'var(--highlight-yellow)' } },
+  { color: 'green', name: '绿色', style: { backgroundColor: 'var(--highlight-green)' } },
+  { color: 'blue', name: '蓝色', style: { backgroundColor: 'var(--highlight-blue)' } },
+  { color: 'pink', name: '粉色', style: { backgroundColor: 'var(--highlight-pink)' } },
+  { color: 'orange', name: '橙色', style: { backgroundColor: 'var(--highlight-orange)' } },
 ];
 
 interface HighlightColorPickerProps {
@@ -31,7 +33,7 @@ const HighlightColorPicker: React.FC<HighlightColorPickerProps> = ({
   return (
     <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="高亮颜色">
       {HIGHLIGHT_COLOR_OPTIONS.map((option) => (
-        <button
+        <Button variant="ghost"
           key={option.color}
           type="button"
           onClick={() => onChange(option.color)}
@@ -43,7 +45,7 @@ const HighlightColorPicker: React.FC<HighlightColorPickerProps> = ({
           aria-label={`高亮颜色：${option.name}`}
           role="radio"
           aria-checked={value === option.color}
-        />
+         />
       ))}
     </div>
   );

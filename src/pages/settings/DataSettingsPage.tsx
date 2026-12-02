@@ -6,69 +6,69 @@ import { Database, CheckCircle2 } from 'lucide-react';
 import Header from '../../components/Header';
 import PageContainer from '../../components/ui/PageContainer';
 import PageHeader from '../../components/ui/PageHeader';
+import { useToast } from '../../components/ui/useToast';
+import { importData, triggerExport } from '../../services/dataExport';
 
 export default function DataSettingsPage() {
   const { t } = useTranslation();
+  const { toast } = useToast();
   const [exporting, setExporting] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [exportComplete, setExportComplete] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
-  const handleExport = () => {
+  const handleExport = async () => {
     setExporting(true);
-    setTimeout(() => {
-      const data = {
-        exportDate: new Date().toISOString(),
-        profile: { name: 'User', email: 'user@example.com' },
-        progress: { lessonsCompleted: 45, wordsLearned: 1200, streak: 15 },
-        settings: { theme: 'dark', language: 'en' },
-      };
-
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `linguaread-export-${new Date().toISOString().split('T')[0]}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-
-      setExporting(false);
+    try {
+      await triggerExport();
       setExportComplete(true);
+      toast({ description: t('settings.data.exportSuccess', 'Export complete! Check your downloads.'), variant: 'success' });
       setTimeout(() => setExportComplete(false), 3000);
-    }, 2000);
+    } catch {
+      toast({ description: t('settings.data.exportError', 'Export failed. Please try again.'), variant: 'error' });
+    } finally {
+      setExporting(false);
+    }
   };
 
   const handleImport = () => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = '.json';
-    input.onchange = (e) => {
+    input.accept = '.json,application/json';
+    input.onchange = async (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          try {
-            const data = JSON.parse(event.target?.result as string);
-            alert(`Data imported successfully! Export date: ${data.exportDate}`);
-          } catch {
-            alert('Invalid file format');
-          }
-        };
-        reader.readAsText(file);
+      if (!file) return;
+      setImporting(true);
+      try {
+        // importData reads and validates the JSON file before merging it into
+        // local storage; it reports skipped categories in its result.
+        const result = await importData(file);
+        if (result.success) {
+          const skipped = result.skippedCategories.length
+            ? t('settings.data.importSkipped', ' ({{count}} categories skipped)', { count: result.skippedCategories.length })
+            : '';
+          toast({ description: `${result.message}${skipped}`, variant: 'success' });
+        } else {
+          toast({ description: result.message || t('settings.data.importError', 'Import failed'), variant: 'error' });
+        }
+      } catch {
+        toast({ description: t('settings.data.importError', 'Import failed. Please check the file and try again.'), variant: 'error' });
+      } finally {
+        setImporting(false);
       }
     };
     input.click();
   };
 
   const handleDeleteAccount = () => {
-    if (deleteConfirmText === 'DELETE') {
-      try {
-        localStorage.clear();
-      } catch {
-        // ignore
-      }
-      alert('Account data deleted. Redirecting...');
-      window.location.href = '/';
+    if (deleteConfirmText !== 'DELETE') return;
+    try {
+      localStorage.clear();
+      toast({ description: t('settings.data.deleteSuccess', 'Account data deleted. Redirecting...'), variant: 'success' });
+      window.location.assign('/landing');
+    } catch {
+      toast({ description: t('settings.data.deleteError', 'Could not delete data. Please try again.'), variant: 'error' });
     }
   };
 
@@ -118,9 +118,12 @@ export default function DataSettingsPage() {
           </p>
           <Button
             onClick={handleImport}
-            className="w-full py-3 bg-gray-50 dark:bg-gray-800/50 text-gray-800 dark:text-white rounded-xl font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            disabled={importing}
+            className="w-full py-3 bg-gray-50 dark:bg-gray-800/50 text-gray-800 dark:text-white rounded-xl font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
           >
-            {t('settings.data.importButton', 'Import Data')}
+            {importing
+              ? t('settings.data.importing', 'Importing...')
+              : t('settings.data.importButton', 'Import Data')}
           </Button>
         </div>
 

@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, BookOpen, FileText, Brain, X } from 'lucide-react';
 import { useApp } from '../../context/useApp';
+import Button from '../ui/Button';
+
 
 interface ActionItem {
   icon: React.FC<{ className?: string }>;
@@ -91,12 +93,12 @@ const QuickAddFab: React.FC = () => {
               >
                 {lang === 'zh-CN' ? action.labelZh : action.label}
               </div>
-              <button
+              <Button variant="ghost"
                 onClick={() => handleAction(action.path)}
                 className={`w-11 h-11 rounded-full ${action.color} text-white shadow-lg flex items-center justify-center transition-transform active:scale-90`}
               >
                 <action.icon className="w-5 h-5" />
-              </button>
+              </Button>
             </motion.div>
           ))}
       </AnimatePresence>

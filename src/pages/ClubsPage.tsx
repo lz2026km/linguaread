@@ -24,6 +24,9 @@ import { addReaction, getParagraphReactions } from '../services/social/reactions
 import { getTotalXp } from '../services/gamification/xp';
 import { getLeagueTier } from '../components/leagues/leagueUtils';
 import { sanitizeText } from '../services/security/sanitize';
+import Button from '../components/ui/Button';
+import PageContainer from '../components/ui/PageContainer';
+
 
 type ClubCategory = '英语角' | '阅读分享' | '考试备考' | '口语练习' | '写作交流';
 
@@ -302,19 +305,19 @@ const ClubPostInteractions: React.FC<{ postKey: string; baseLikes: number; clubI
 
   return (
     <div className="mt-2 space-y-2">
-      <div className="flex items-center gap-3 text-[10px] text-gray-500 dark:text-gray-400">
-        <button
+      <div className="flex items-center gap-3 text-2xs text-text-muted">
+        <Button variant="ghost"
           onClick={() => { addReaction(postKey, 0, '👍'); setVersion(v => v + 1); }}
           className="flex items-center gap-1 hover:text-indigo-600"
         >
           👍 {likeCount} 人点赞
-        </button>
+        </Button>
         <span>💬 {comments.length} 条评论</span>
       </div>
       {comments.length > 0 && (
         <div className="space-y-1">
           {comments.map(c => (
-            <p key={c.id} className="text-[11px] text-gray-600 dark:text-gray-300">
+            <p key={c.id} className="text-2xs text-gray-600 dark:text-text-muted">
               <span className="font-medium">{c.author}：</span>{c.content}
             </p>
           ))}
@@ -331,19 +334,19 @@ const ClubPostInteractions: React.FC<{ postKey: string; baseLikes: number; clubI
             setVersion(v => v + 1);
           }}
           placeholder={`在「${clubId} 号俱乐部」互动…`}
-          className="flex-1 min-w-0 px-2 py-1 rounded text-[11px] border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700"
+          className="flex-1 min-w-0 px-2 py-1 rounded text-2xs border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700"
         />
-        <button
+        <Button variant="primary"
           onClick={() => {
             if (!draft.trim()) return;
             addComment(postKey, sanitizeText(draft.trim()));
             setDraft('');
             setVersion(v => v + 1);
           }}
-          className="px-2 py-1 rounded text-[11px] bg-indigo-600 text-white"
+          className="px-2 py-1 rounded text-2xs bg-indigo-600 text-white"
         >
           发送
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -351,7 +354,7 @@ const ClubPostInteractions: React.FC<{ postKey: string; baseLikes: number; clubI
 
 const coverFor = (name: string): string =>
   `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="112"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><rect width="400" height="112" fill="url(#g)"/><text x="200" y="64" text-anchor="middle" fill="white" font-size="22">${name.slice(0, 12)}</text></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="112"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--chart-indigo)"/><stop offset="1" stop-color="var(--brand-accent)"/></linearGradient></defs><rect width="400" height="112" fill="url(#g)"/><text x="200" y="64" text-anchor="middle" fill="white" font-size="22">${name.slice(0, 12)}</text></svg>`
   )}`;
 
 const ClubsPage: React.FC = () => {
@@ -400,44 +403,45 @@ const ClubsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="学习俱乐部" />
+      <PageContainer width="wide">
 
       <div className="pt-20 pb-8 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-5xl 2xl:max-w-[1600px] mx-auto">
         <div className="flex items-center gap-3 mb-6">
           <Users className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
           <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">学习俱乐部</h1>
-          <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">{clubs.length} 个俱乐部</span>
+          <span className="ml-auto text-sm text-text-muted">{clubs.length} 个俱乐部</span>
         </div>
 
         {/* 搜索框 */}
         <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
           <input
             type="text"
             placeholder="搜索俱乐部名称或简介..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full pl-10 pr-4 py-2.5 rounded-control border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
 
         {/* 分类筛选 */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
           {CATEGORIES.map(cat => (
-            <button
+            <Button variant="ghost"
               key={cat}
               onClick={() => setCategory(cat)}
               className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors ${
                 category === cat
                   ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-indigo-100 dark:hover:bg-gray-600'
+                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-indigo-100 dark:hover:bg-gray-600'
               }`}
             >
               {cat}
-            </button>
+            </Button>
           ))}
         </div>
 
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+        <p className="text-sm text-text-muted mb-4">
           {filtered.length === clubs.length ? '全部俱乐部' : `找到 ${filtered.length} 个俱乐部`}
         </p>
 
@@ -458,12 +462,12 @@ const ClubsPage: React.FC = () => {
                   isJoined={joined}
                   onClick={() => setSelectedClub(club)}
                 />
-                <div className="flex items-center justify-between px-1 text-xs text-gray-500 dark:text-gray-400">
+                <div className="flex items-center justify-between px-1 text-xs text-text-muted">
                   <span className="flex items-center gap-1">
                     <Flame className="w-3.5 h-3.5 text-orange-500" />活跃度 {club.activity}%
                     {club.maxMembers ? ` · 上限 ${club.maxMembers}` : ''}
                   </span>
-                  <button
+                  <Button variant="ghost"
                     onClick={() => toggleJoin(club.id)}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1 transition-colors ${
                       joined
@@ -473,7 +477,7 @@ const ClubsPage: React.FC = () => {
                   >
                     {joined && <CheckCircle className="w-3.5 h-3.5" />}
                     {joined ? '已加入' : '加入'}
-                  </button>
+                  </Button>
                 </div>
               </div>
             );
@@ -481,13 +485,13 @@ const ClubsPage: React.FC = () => {
         </div>
 
         {filtered.length === 0 && (
-          <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+          <div className="text-center py-12 text-text-muted">
             <p>没有找到匹配的俱乐部</p>
           </div>
         )}
 
         {/* 俱乐部排行榜（由成员学习积分生成） */}
-        <div className="mt-8 bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div className="mt-8 bg-white dark:bg-gray-800 rounded-card p-5 shadow-e1 border border-gray-100 dark:border-gray-700">
           <ClubLeaderboard
             entries={MEMBER_POOL.map((name, index) => {
               const xp = getTotalXp() > 0
@@ -516,24 +520,24 @@ const ClubsPage: React.FC = () => {
           />
           <div className="relative w-full sm:max-w-lg max-h-[88vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-t-3xl sm:rounded-3xl shadow-2xl">
             <div className={`relative p-5 bg-gradient-to-br ${selectedClub.gradient} sm:rounded-t-3xl`}>
-              <button
+              <Button variant="ghost"
                 onClick={() => setSelectedClub(null)}
                 className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/20 hover:bg-black/30 text-white text-xs"
               >
                 关闭
-              </button>
+              </Button>
               <div className="flex items-center gap-3">
-                <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0">
+                <div className="w-14 h-14 rounded-card bg-white/20 flex items-center justify-center flex-shrink-0">
                   <SelectedIcon className="w-7 h-7 text-white" />
                 </div>
                 <div className="min-w-0">
                   <h2 className="text-lg font-bold text-white truncate">{selectedClub.name}</h2>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px]">
+                    <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-2xs">
                       {selectedClub.category}
                     </span>
                     {selectedClub.levelZh && (
-                      <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px]">
+                      <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-2xs">
                         {selectedClub.levelZh}
                       </span>
                     )}
@@ -543,12 +547,12 @@ const ClubsPage: React.FC = () => {
             </div>
 
             <div className="p-5 space-y-5">
-              <button
+              <Button variant="ghost"
                 onClick={() => setUseComponentDetail(v => !v)}
                 className="w-full px-3 py-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 text-xs"
               >
                 {useComponentDetail ? '返回简版详情' : '使用完整组件详情（成员 / 动态 / 规则）'}
-              </button>
+              </Button>
 
               {useComponentDetail ? (
                 <ClubDetail
@@ -579,21 +583,21 @@ const ClubsPage: React.FC = () => {
               <>
               {/* 数据概览 */}
               <div className="grid grid-cols-3 gap-3 text-center">
-                <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl py-3">
+                <div className="bg-gray-50 dark:bg-gray-700/50 rounded-control py-3">
                   <p className="text-base font-bold text-gray-800 dark:text-gray-100">{memberTotal(selectedClub)}</p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">成员</p>
+                  <p className="text-2xs text-text-muted mt-0.5">成员</p>
                 </div>
-                <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl py-3">
+                <div className="bg-gray-50 dark:bg-gray-700/50 rounded-control py-3">
                   <p className="text-base font-bold text-orange-500">{selectedClub.activity}%</p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">活跃度</p>
+                  <p className="text-2xs text-text-muted mt-0.5">活跃度</p>
                 </div>
-                <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl py-3">
+                <div className="bg-gray-50 dark:bg-gray-700/50 rounded-control py-3">
                   <p className="text-base font-bold text-gray-800 dark:text-gray-100">{selectedClub.posts.length}</p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">今日动态</p>
+                  <p className="text-2xs text-text-muted mt-0.5">今日动态</p>
                 </div>
               </div>
 
-              <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+              <p className="text-sm text-gray-600 dark:text-text-muted leading-relaxed">
                 {selectedClub.description}
               </p>
 
@@ -610,7 +614,7 @@ const ClubsPage: React.FC = () => {
                       {name.charAt(0)}
                     </div>
                   ))}
-                  <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">
+                  <span className="text-xs text-text-muted ml-2">
                     等 {memberTotal(selectedClub)} 位成员
                   </span>
                 </div>
@@ -621,7 +625,7 @@ const ClubsPage: React.FC = () => {
                 <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-2">俱乐部规则</h4>
                 <ul className="space-y-2">
                   {selectedClub.rules.map((rule, index) => (
-                    <li key={index} className="flex items-start gap-2 text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+                    <li key={index} className="flex items-start gap-2 text-xs text-gray-600 dark:text-text-muted leading-relaxed">
                       <CheckCircle className="w-3.5 h-3.5 text-green-500 flex-shrink-0 mt-0.5" />
                       {rule}
                     </li>
@@ -634,12 +638,12 @@ const ClubsPage: React.FC = () => {
                 <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-2">最新动态</h4>
                 <div className="space-y-3">
                   {selectedClub.posts.map(post => (
-                    <div key={post.id} className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-3">
+                    <div key={post.id} className="bg-gray-50 dark:bg-gray-700/50 rounded-control p-3">
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs font-medium text-gray-700 dark:text-gray-200">{post.author}</span>
-                        <span className="text-[10px] text-gray-500 dark:text-gray-400">{post.time}</span>
+                        <span className="text-2xs text-text-muted">{post.time}</span>
                       </div>
-                      <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{post.content}</p>
+                      <p className="text-xs text-gray-600 dark:text-text-muted leading-relaxed">{post.content}</p>
                       <ClubPostInteractions
                         postKey={`club-${selectedClub.id}-post-${post.id}`}
                         baseLikes={post.likes}
@@ -651,9 +655,9 @@ const ClubsPage: React.FC = () => {
               </div>
 
               {/* 加入按钮 */}
-              <button
+              <Button variant="ghost"
                 onClick={() => toggleJoin(selectedClub.id)}
-                className={`w-full py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors ${
+                className={`w-full py-3 rounded-control text-sm font-semibold flex items-center justify-center gap-2 transition-colors ${
                   joinedIds.includes(selectedClub.id)
                     ? 'bg-green-50 dark:bg-green-500/10 text-green-600 dark:text-green-400 border border-green-200 dark:border-green-500/30'
                     : 'bg-indigo-600 text-white hover:bg-indigo-700'
@@ -661,7 +665,7 @@ const ClubsPage: React.FC = () => {
               >
                 {joinedIds.includes(selectedClub.id) && <CheckCircle className="w-4 h-4" />}
                 {joinedIds.includes(selectedClub.id) ? '已加入，去打卡' : '加入俱乐部'}
-              </button>
+              </Button>
               </>
               )}
             </div>
@@ -669,6 +673,8 @@ const ClubsPage: React.FC = () => {
         </div>
       )}
 
+    
+      </PageContainer>
     </div>
   );
 };

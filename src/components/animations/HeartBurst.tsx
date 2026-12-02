@@ -10,7 +10,7 @@ interface HeartBurstProps {
 const HeartBurst: React.FC<HeartBurstProps> = ({
   trigger,
   count = 8,
-  color = '#ef4444',
+  color = 'var(--color-danger)',
 }) => {
   const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; scale: number; rotation: number }>>([]);
 

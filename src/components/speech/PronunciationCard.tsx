@@ -7,9 +7,11 @@ import {
   SpeechRecognitionService,
 } from '../../services/speech/speechRecognition';
 import {
+
   scorePronunciation,
   PronunciationScore,
 } from '../../services/speech/pronunciationScorer';
+import Button from '../ui/Button';
 
 interface PronunciationCardProps {
   word: string;
@@ -88,26 +90,26 @@ const PronunciationCard: React.FC<PronunciationCardProps> = ({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6"
+      className="bg-white dark:bg-gray-800 rounded-card shadow-lg p-6"
     >
       <div className="text-center mb-6">
         <h2 className="text-2xl font-bold text-gray-800 dark:text-white">{word}</h2>
         {phonetic && (
-          <p className="text-gray-500 dark:text-gray-400 mt-1 font-mono">{phonetic}</p>
+          <p className="text-text-muted mt-1 font-mono">{phonetic}</p>
         )}
-        <button
+        <Button variant="ghost"
           onClick={handleSpeak}
           className="mt-2 inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-800 text-sm"
         >
           <Volume2 size={16} /> Listen
-        </button>
+        </Button>
       </div>
 
       {definition && (
-        <div className="bg-gray-50 dark:bg-gray-700 rounded-xl p-4 mb-4">
-          <p className="text-sm text-gray-700 dark:text-gray-300">{definition}</p>
+        <div className="bg-gray-50 dark:bg-gray-700 rounded-control p-4 mb-4">
+          <p className="text-sm text-gray-700 dark:text-text-muted">{definition}</p>
           {example && (
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 italic">
+            <p className="text-xs text-text-muted mt-2 italic">
               &quot;{example}&quot;
             </p>
           )}
@@ -121,7 +123,7 @@ const PronunciationCard: React.FC<PronunciationCardProps> = ({
           onClick={handleRecord}
         />
         {isRecording && (
-          <p className="text-sm text-gray-500 mt-2">Speak now...</p>
+          <p className="text-sm text-text-muted mt-2">Speak now...</p>
         )}
       </div>
 
@@ -129,7 +131,7 @@ const PronunciationCard: React.FC<PronunciationCardProps> = ({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="mt-4 p-3 bg-indigo-50 dark:bg-indigo-900/30 rounded-xl"
+          className="mt-4 p-3 bg-indigo-50 dark:bg-indigo-900/30 rounded-control"
         >
           <p className="text-xs text-indigo-600 dark:text-indigo-400">You said:</p>
           <p className="text-gray-800 dark:text-white">{spokenText}</p>
@@ -143,7 +145,7 @@ const PronunciationCard: React.FC<PronunciationCardProps> = ({
           className="mt-4"
         >
           <ScoreDisplay score={score.overall} />
-          <p className="text-center text-sm text-gray-600 dark:text-gray-300 mt-2">
+          <p className="text-center text-sm text-gray-600 dark:text-text-muted mt-2">
             {score.feedback}
           </p>
         </motion.div>
@@ -151,19 +153,19 @@ const PronunciationCard: React.FC<PronunciationCardProps> = ({
 
       <div className="flex justify-center gap-3 mt-4">
         {score && (
-          <button
+          <Button variant="ghost"
             onClick={handleRetry}
-            className="flex items-center gap-1 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl text-sm hover:bg-gray-200 dark:hover:bg-gray-600"
+            className="flex items-center gap-1 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-text-muted rounded-control text-sm hover:bg-gray-200 dark:hover:bg-gray-600"
           >
             <RotateCcw size={16} /> Try again
-          </button>
+          </Button>
         )}
-        <button
+        <Button variant="primary"
           onClick={onNext}
-          className="flex items-center gap-1 px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm hover:bg-indigo-700"
+          className="flex items-center gap-1 px-4 py-2 bg-indigo-600 text-white rounded-control text-sm hover:bg-indigo-700"
         >
           Next <ChevronRight size={16} />
-        </button>
+        </Button>
       </div>
     </motion.div>
   );

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Play, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Article } from '../../types';
+import Button from '../ui/Button';
+
 
 interface ContinueReadingItem {
   articleId: string;
@@ -60,12 +62,12 @@ const ContinueReadingStrip: React.FC<ContinueReadingStripProps> = ({
           <div
             key={item.articleId}
             onClick={() => navigate(`/articles/${item.articleId}`)}
-            className="flex-shrink-0 w-56 p-3 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-600 hover:shadow-md transition-all cursor-pointer group"
+            className="flex-shrink-0 w-56 p-3 bg-white dark:bg-gray-800 rounded-control border border-gray-100 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-600 hover:shadow-md transition-all cursor-pointer group"
           >
             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate mb-0.5 group-hover:text-indigo-600 transition-colors">
               {item.title}
             </h3>
-            <p className="text-xs text-gray-400 truncate mb-2">{item.titleZh}</p>
+            <p className="text-xs text-text-muted truncate mb-2">{item.titleZh}</p>
 
             <div className="flex items-center gap-2 mb-2">
               <div className="flex-1 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
@@ -74,18 +76,18 @@ const ContinueReadingStrip: React.FC<ContinueReadingStripProps> = ({
                   style={{ width: `${item.progress}%` }}
                 />
               </div>
-              <span className="text-[10px] font-medium text-indigo-500">{item.progress}%</span>
+              <span className="text-2xs font-medium text-indigo-500">{item.progress}%</span>
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1 text-[10px] text-gray-400">
+              <span className="flex items-center gap-1 text-2xs text-text-muted">
                 <Clock className="w-3 h-3" />
                 {formatTimeAgo(item.lastReadAt)}
               </span>
-              <button className="flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20 rounded-full group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/40 transition-colors">
+              <Button variant="ghost" className="flex items-center gap-1 px-2 py-0.5 text-2xs font-medium text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20 rounded-full group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/40 transition-colors">
                 <Play className="w-2.5 h-2.5" />
                 Continue
-              </button>
+              </Button>
             </div>
           </div>
         ))}

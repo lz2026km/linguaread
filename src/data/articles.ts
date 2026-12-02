@@ -5,6 +5,7 @@ import { expansionArticles2 } from './articles-expansion-2';
 import { expansionArticles3 } from './articles-expansion-3';
 import { expansionArticles4 } from './articles-expansion-4';
 import { megaArticles } from './mega-articles';
+import { megaArticles2, recomputeWordCounts } from './mega-articles-2';
 import { megaLongArticles } from './mega-long-articles';
 
 // 短篇文章列表（不包含longArticles，避免重复）
@@ -4044,8 +4045,12 @@ Advances in neuroscience continue to inform philosophical debates.`,
   },
 ];
 
-// 合并长篇文章和短篇文章
-export const articles: Article[] = [...longArticles, ...shortArticles, ...expansionArticles1, ...expansionArticles2, ...expansionArticles3, ...expansionArticles4, ...megaArticles, ...megaLongArticles];
+// 合并长篇文章和短篇文章；wordCount 在聚合时按正文实际长度重算
+export const articles: Article[] = recomputeWordCounts([
+  ...longArticles, ...shortArticles, ...expansionArticles1, ...expansionArticles2,
+  ...expansionArticles3, ...expansionArticles4, ...megaArticles, ...megaArticles2,
+  ...megaLongArticles,
+]);
 
 // 根据等级获取文章（包含长文和短文）
 export const getArticlesByLevel = (level: string): Article[] => {
@@ -4055,7 +4060,7 @@ export const getArticlesByLevel = (level: string): Article[] => {
   // 获取该级别的长篇文章
   const longByLevel = getLongArticlesByLevel(level as Article['level']);
   // 获取该级别的短篇文章
-  const shortByLevel = [...shortArticles, ...expansionArticles1, ...expansionArticles2, ...expansionArticles3, ...expansionArticles4, ...megaArticles, ...megaLongArticles].filter(article =>
+  const shortByLevel = recomputeWordCounts([...shortArticles, ...expansionArticles1, ...expansionArticles2, ...expansionArticles3, ...expansionArticles4, ...megaArticles, ...megaArticles2, ...megaLongArticles]).filter(article =>
     article.level === level
   );
   // 合并并返回
@@ -4069,7 +4074,7 @@ export const getArticleById = (id: string): Article | undefined => {
   if (longArticle) return longArticle;
 
   // 再检查短篇文章（含扩展文章）
-  return [...shortArticles, ...expansionArticles1, ...expansionArticles2, ...expansionArticles3, ...expansionArticles4, ...megaArticles, ...megaLongArticles].find(article => article.id === id);
+  return [...shortArticles, ...expansionArticles1, ...expansionArticles2, ...expansionArticles3, ...expansionArticles4, ...megaArticles, ...megaArticles2, ...megaLongArticles].find(article => article.id === id);
 };
 
 // 根据分类获取文章

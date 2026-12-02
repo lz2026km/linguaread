@@ -6,6 +6,7 @@ import { Bell } from 'lucide-react';
 import Header from '../../components/Header';
 import PageContainer from '../../components/ui/PageContainer';
 import PageHeader from '../../components/ui/PageHeader';
+import { useToast } from '../../components/ui/useToast';
 
 interface NotificationSetting {
   id: string;
@@ -14,25 +15,74 @@ interface NotificationSetting {
   enabled: boolean;
 }
 
+const STORAGE_KEY = 'linguaread_notification_settings';
+
+const DEFAULT_SETTINGS: NotificationSetting[] = [
+  { id: 'lessons', label: 'Lesson Reminders', description: 'Get reminded before scheduled lessons', enabled: true },
+  { id: 'goals', label: 'Goal Progress', description: 'Updates on your goal progress', enabled: true },
+  { id: 'streak', label: 'Streak Reminders', description: 'Reminders to maintain your learning streak', enabled: true },
+  { id: 'messages', label: 'New Messages', description: 'Notifications for new chat messages', enabled: true },
+  { id: 'tutors', label: 'Tutor Responses', description: 'When a tutor responds to your message', enabled: true },
+  { id: 'achievements', label: 'Achievements', description: 'When you earn new badges or achievements', enabled: false },
+  { id: 'promotions', label: 'Promotions', description: 'Special offers and discounts', enabled: false },
+  { id: 'newsletter', label: 'Newsletter', description: 'Weekly learning tips and updates', enabled: false },
+];
+
+interface SavedPrefs {
+  settings: NotificationSetting[];
+  quietHoursEnabled: boolean;
+  quietStart: string;
+  quietEnd: string;
+}
+
+function loadPrefs(): SavedPrefs {
+  const fallback: SavedPrefs = {
+    settings: DEFAULT_SETTINGS,
+    quietHoursEnabled: false,
+    quietStart: '22:00',
+    quietEnd: '07:00',
+  };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<SavedPrefs>;
+      return {
+        settings: Array.isArray(saved.settings)
+          ? DEFAULT_SETTINGS.map((def) => ({
+              ...def,
+              enabled: saved.settings!.find((s) => s.id === def.id)?.enabled ?? def.enabled,
+            }))
+          : fallback.settings,
+        quietHoursEnabled: saved.quietHoursEnabled ?? fallback.quietHoursEnabled,
+        quietStart: saved.quietStart ?? fallback.quietStart,
+        quietEnd: saved.quietEnd ?? fallback.quietEnd,
+      };
+    }
+  } catch {
+    // Fall back to defaults if the stored preferences are corrupt.
+  }
+  return fallback;
+}
+
 export default function NotificationSettingsPage() {
   const { t } = useTranslation();
-  const [settings, setSettings] = useState<NotificationSetting[]>([
-    { id: 'lessons', label: 'Lesson Reminders', description: 'Get reminded before scheduled lessons', enabled: true },
-    { id: 'goals', label: 'Goal Progress', description: 'Updates on your goal progress', enabled: true },
-    { id: 'streak', label: 'Streak Reminders', description: 'Reminders to maintain your learning streak', enabled: true },
-    { id: 'messages', label: 'New Messages', description: 'Notifications for new chat messages', enabled: true },
-    { id: 'tutors', label: 'Tutor Responses', description: 'When a tutor responds to your message', enabled: true },
-    { id: 'achievements', label: 'Achievements', description: 'When you earn new badges or achievements', enabled: false },
-    { id: 'promotions', label: 'Promotions', description: 'Special offers and discounts', enabled: false },
-    { id: 'newsletter', label: 'Newsletter', description: 'Weekly learning tips and updates', enabled: false },
-  ]);
-
-  const [quietHoursEnabled, setQuietHoursEnabled] = useState(false);
-  const [quietStart, setQuietStart] = useState('22:00');
-  const [quietEnd, setQuietEnd] = useState('07:00');
+  const { toast } = useToast();
+  const [prefs, setPrefs] = useState<SavedPrefs>(loadPrefs);
 
   const toggleSetting = (id: string) => {
-    setSettings(prev => prev.map(s => s.id === id ? { ...s, enabled: !s.enabled } : s));
+    setPrefs((prev) => ({
+      ...prev,
+      settings: prev.settings.map((s) => s.id === id ? { ...s, enabled: !s.enabled } : s),
+    }));
+  };
+
+  const handleSave = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+      toast({ description: t('settings.notifications.saved', 'Notification settings saved'), variant: 'success' });
+    } catch {
+      toast({ description: t('settings.notifications.saveError', 'Could not save notification settings'), variant: 'error' });
+    }
   };
 
   return (
@@ -47,7 +97,7 @@ export default function NotificationSettingsPage() {
         />
         {/* Notification Settings */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
-          {settings.map(setting => (
+          {prefs.settings.map(setting => (
             <div key={setting.id} className="p-4 flex items-center justify-between">
               <div className="flex-1 mr-4">
                 <p className="font-medium text-gray-800 dark:text-white text-sm">{setting.label}</p>
@@ -79,20 +129,20 @@ export default function NotificationSettingsPage() {
               <p className="text-xs text-gray-500 dark:text-gray-400">{t('settings.notifications.quietHoursDesc', 'Pause notifications during specific hours')}</p>
             </div>
             <Button
-              onClick={() => setQuietHoursEnabled(!quietHoursEnabled)}
+              onClick={() => setPrefs(prev => ({ ...prev, quietHoursEnabled: !prev.quietHoursEnabled }))}
               role="switch"
-              aria-checked={quietHoursEnabled}
+              aria-checked={prefs.quietHoursEnabled}
               aria-label={t('settings.notifications.quietHours', 'Quiet Hours')}
-              className={`w-12 h-6 !px-0 rounded-full transition-colors ${quietHoursEnabled ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'}`}
+              className={`w-12 h-6 !px-0 rounded-full transition-colors ${prefs.quietHoursEnabled ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'}`}
             >
               <motion.div
-                animate={{ x: quietHoursEnabled ? 24 : 2 }}
+                animate={{ x: prefs.quietHoursEnabled ? 24 : 2 }}
                 className="w-5 h-5 bg-white rounded-full"
               />
             </Button>
           </div>
 
-          {quietHoursEnabled && (
+          {prefs.quietHoursEnabled && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
@@ -102,8 +152,8 @@ export default function NotificationSettingsPage() {
                 <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">From</label>
                 <input
                   type="time"
-                  value={quietStart}
-                  onChange={(e) => setQuietStart(e.target.value)}
+                  value={prefs.quietStart}
+                  onChange={(e) => setPrefs(prev => ({ ...prev, quietStart: e.target.value }))}
                   className="px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white text-sm focus:outline-none"
                 />
               </div>
@@ -111,8 +161,8 @@ export default function NotificationSettingsPage() {
                 <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">To</label>
                 <input
                   type="time"
-                  value={quietEnd}
-                  onChange={(e) => setQuietEnd(e.target.value)}
+                  value={prefs.quietEnd}
+                  onChange={(e) => setPrefs(prev => ({ ...prev, quietEnd: e.target.value }))}
                   className="px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white text-sm focus:outline-none"
                 />
               </div>
@@ -121,7 +171,7 @@ export default function NotificationSettingsPage() {
         </div>
 
         {/* Save */}
-        <Button size="lg" fullWidth className="rounded-xl">
+        <Button size="lg" fullWidth className="rounded-xl" onClick={handleSave}>
           {t('settings.notifications.save', 'Save Changes')}
         </Button>
       </PageContainer>

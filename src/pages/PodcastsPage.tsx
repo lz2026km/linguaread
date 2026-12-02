@@ -10,6 +10,9 @@ import {
 } from '../services/audio/audioAnalytics';
 import { allPodcastShows } from '../data/podcasts/index';
 import type { PodcastShow } from '../data/podcasts/podcast-shows';
+import Button from '../components/ui/Button';
+import PageContainer from '../components/ui/PageContainer';
+
 
 const CATEGORIES = ['全部', '新闻', '故事', '访谈', '文化', '科技', '商业'] as const;
 const LEVELS = ['全部', '初级', '中级', '高级'] as const;
@@ -228,73 +231,74 @@ const PodcastsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header title="英语播客" />
+      <PageContainer width="wide">
 
-      <div className={`pt-20 px-3 sm:px-4 max-w-4xl mx-auto ${activeEpisode ? 'pb-56' : 'pb-24'}`}>
+      <div className={`pt-20 px-3 sm:px-4 xl:px-8 max-w-4xl mx-auto ${activeEpisode ? 'pb-56' : 'pb-24'}`}>
         <div className="flex items-center gap-3 mb-6">
           <Headphones className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">英语播客</h1>
-          <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">{episodes.length} 期节目</span>
+          <h1 className="text-2xl font-bold xl:text-3xl text-gray-800 dark:text-gray-100">英语播客</h1>
+          <span className="ml-auto text-sm text-text-muted">{episodes.length} 期节目</span>
         </div>
 
         {/* 收听统计（audioAnalytics） */}
-        <div className="mb-5 grid grid-cols-3 gap-3">
-          <div className="rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-3 text-center">
+        <div className="mb-5 grid grid-cols-3 xl:grid-cols-4 gap-3">
+          <div className="rounded-control bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-3 text-center">
             <p className="text-lg font-bold text-indigo-600">{listeningStreak}</p>
-            <p className="text-[10px] text-gray-500">连续收听天数</p>
+            <p className="text-2xs text-text-muted">连续收听天数</p>
           </div>
-          <div className="rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-3 text-center">
+          <div className="rounded-control bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-3 text-center">
             <p className="text-lg font-bold text-indigo-600">{historyCount}</p>
-            <p className="text-[10px] text-gray-500">近 30 天收听</p>
+            <p className="text-2xs text-text-muted">近 30 天收听</p>
           </div>
-          <div className="rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-3 text-center">
+          <div className="rounded-control bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-3 text-center">
             <p className="text-sm font-bold text-indigo-600 truncate">
               {topCategories.map(c => c.category).join(' / ') || '暂无'}
             </p>
-            <p className="text-[10px] text-gray-500">常听分类</p>
+            <p className="text-2xs text-text-muted">常听分类</p>
           </div>
         </div>
 
         {/* 分类筛选 */}
         <div className="mb-3">
-          <p className="text-xs text-gray-400 dark:text-gray-500 mb-2">分类</p>
+          <p className="text-xs text-text-muted mb-2">分类</p>
           <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
             {CATEGORIES.map((cat) => (
-              <button
+              <Button variant="ghost"
                 key={cat}
                 onClick={() => setCategory(cat)}
                 className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors ${
                   category === cat
                     ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-indigo-100 dark:hover:bg-gray-600'
+                    : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-indigo-100 dark:hover:bg-gray-600'
                 }`}
               >
                 {cat}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
         {/* 难度筛选 */}
         <div className="mb-5">
-          <p className="text-xs text-gray-400 dark:text-gray-500 mb-2">难度</p>
+          <p className="text-xs text-text-muted mb-2">难度</p>
           <div className="flex gap-2">
             {LEVELS.map((item) => (
-              <button
+              <Button variant="ghost"
                 key={item}
                 onClick={() => setLevel(item)}
                 className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors ${
                   level === item
                     ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-indigo-100 dark:hover:bg-gray-600'
+                    : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-indigo-100 dark:hover:bg-gray-600'
                 }`}
               >
                 {item}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+        <p className="text-sm text-text-muted mb-4">
           {filtered.length === EPISODES.length ? '全部节目' : `找到 ${filtered.length} 期节目`}
         </p>
 
@@ -315,14 +319,14 @@ const PodcastsPage: React.FC = () => {
                     handlePlay(ep);
                   }
                 }}
-                className={`group cursor-pointer rounded-xl border bg-white dark:bg-gray-800 p-4 shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 ${
+                className={`group cursor-pointer rounded-control border bg-white dark:bg-gray-800 p-4 shadow-e1 transition-all hover:shadow-md hover:-translate-y-0.5 ${
                   isCurrent
                     ? 'border-indigo-300 dark:border-indigo-600 ring-1 ring-indigo-200 dark:ring-indigo-800'
                     : 'border-gray-100 dark:border-gray-700'
                 }`}
               >
                 <div className="flex items-center gap-3 sm:gap-4">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-indigo-100 to-violet-100 dark:from-indigo-900/40 dark:to-violet-900/40 flex items-center justify-center text-2xl sm:text-3xl flex-shrink-0">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-control bg-gradient-to-br from-indigo-100 to-violet-100 dark:from-indigo-900/40 dark:to-violet-900/40 flex items-center justify-center text-2xl sm:text-3xl flex-shrink-0">
                     {ep.cover}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -330,29 +334,29 @@ const PodcastsPage: React.FC = () => {
                       <h3 className="text-sm sm:text-base font-semibold text-gray-800 dark:text-gray-100 truncate">
                         {ep.title}
                       </h3>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] flex-shrink-0 ${LEVEL_BADGE[ep.level]}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-2xs flex-shrink-0 ${LEVEL_BADGE[ep.level]}`}>
                         {ep.level}
                       </span>
                       {cachedIds.has(ep.id) && (
-                        <span className="flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] flex-shrink-0 bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-300">
+                        <span className="flex items-center gap-0.5 px-2 py-0.5 rounded-full text-2xs flex-shrink-0 bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-300">
                           <CheckCircle2 className="w-3 h-3" />
                           已缓存
                         </span>
                       )}
                     </div>
-                    <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 truncate">{ep.titleZh}</p>
-                    <div className="flex items-center gap-3 mt-1.5 text-[11px] sm:text-xs text-gray-400 dark:text-gray-500">
+                    <p className="text-xs sm:text-sm text-text-muted truncate">{ep.titleZh}</p>
+                    <div className="flex items-center gap-3 mt-1.5 text-2xs sm:text-xs text-text-muted">
                       <span className="truncate">主讲：{ep.host}</span>
                       <span className="flex items-center gap-1 flex-shrink-0">
                         <Clock className="w-3 h-3" />
                         {ep.duration}
                       </span>
-                      <span className="hidden sm:inline px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 flex-shrink-0">
+                      <span className="hidden sm:inline px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-text-muted flex-shrink-0">
                         {ep.category}
                       </span>
                     </div>
                   </div>
-                  <button
+                  <Button variant="ghost"
                     onClick={(e) => {
                       e.stopPropagation();
                       handlePlay(ep);
@@ -369,7 +373,7 @@ const PodcastsPage: React.FC = () => {
                     ) : (
                       <Play className="w-5 h-5 ml-0.5" />
                     )}
-                  </button>
+                  </Button>
                 </div>
               </div>
             );
@@ -377,7 +381,7 @@ const PodcastsPage: React.FC = () => {
         </div>
 
         {filtered.length === 0 && (
-          <div className="text-center py-12 text-gray-400 dark:text-gray-500">
+          <div className="text-center py-12 text-text-muted">
             <p>未找到匹配的节目</p>
           </div>
         )}
@@ -386,16 +390,16 @@ const PodcastsPage: React.FC = () => {
       {/* 内嵌播放器 */}
       {activeEpisode && (
         <div className="fixed bottom-16 lg:bottom-0 left-0 right-0 z-30 border-t border-gray-200/60 dark:border-gray-700/60 bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
-          <div className="max-w-4xl mx-auto px-3 sm:px-4 py-3">
+          <div className="max-w-4xl mx-auto px-3 sm:px-4 xl:px-8 py-3">
             <div className="flex items-center gap-3">
               <div className="text-2xl sm:text-3xl flex-shrink-0">{activeEpisode.cover}</div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-800 dark:text-gray-100 truncate">{activeEpisode.title}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                <p className="text-xs text-text-muted truncate">
                   {activeEpisode.titleZh} · {activeEpisode.host}
                 </p>
               </div>
-              <button
+              <Button variant="ghost"
                 onClick={() => {
                   if (progress >= 100) setProgress(0);
                   setIsPlaying((prev) => !prev);
@@ -404,18 +408,18 @@ const PodcastsPage: React.FC = () => {
                 className="w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center flex-shrink-0 transition-colors active:scale-95"
               >
                 {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 onClick={closePlayer}
                 aria-label="关闭播放器"
-                className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+                className="p-1.5 rounded-full text-text-muted hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
 
             <div className="flex items-center gap-3 mt-2.5">
-              <span className="text-[11px] text-gray-400 dark:text-gray-500 w-9 text-right tabular-nums">
+              <span className="text-2xs text-text-muted w-9 text-right tabular-nums">
                 {formatTime(elapsedSeconds)}
               </span>
               <div className="flex-1 h-1.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
@@ -424,31 +428,31 @@ const PodcastsPage: React.FC = () => {
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <span className="text-[11px] text-gray-400 dark:text-gray-500 w-9 tabular-nums">
+              <span className="text-2xs text-text-muted w-9 tabular-nums">
                 {activeEpisode.duration}
               </span>
             </div>
 
             <div className="flex items-center justify-between mt-2">
-              <span className="text-[11px] text-gray-400 dark:text-gray-500">播放速度</span>
+              <span className="text-2xs text-text-muted">播放速度</span>
               <div className="flex gap-1.5">
                 {SPEEDS.map((item) => (
-                  <button
+                  <Button variant="primary"
                     key={item}
                     onClick={() => setSpeed(item)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] transition-colors ${
+                    className={`px-2.5 py-1 rounded-full text-2xs transition-colors ${
                       speed === item
                         ? 'bg-indigo-600 text-white'
-                        : 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 hover:bg-indigo-100 dark:hover:bg-gray-600'
+                        : 'bg-gray-100 dark:bg-gray-700 text-text-muted hover:bg-indigo-100 dark:hover:bg-gray-600'
                     }`}
                   >
                     {item}x
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 mt-2 text-[11px] text-gray-400 dark:text-gray-500">
+            <div className="flex items-center gap-1.5 mt-2 text-2xs text-text-muted">
               <HardDrive className="w-3 h-3 flex-shrink-0" />
               {cacheError ? (
                 <span className="text-amber-500">缓存服务暂不可用</span>
@@ -462,6 +466,8 @@ const PodcastsPage: React.FC = () => {
         </div>
       )}
 
+    
+      </PageContainer>
     </div>
   );
 };

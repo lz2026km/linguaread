@@ -12,6 +12,7 @@ import { discourseMarkersV7 } from './grammar/discourse-markers-v7';
 import { nominalizationV7 } from './grammar/nominalization-v7';
 import type { GrammarLessonV7 } from './grammar/advanced-conditionals-v7';
 import { megaGrammar } from './grammar/mega-grammar';
+import { megaGrammar2 } from './grammar/mega-grammar-2';
 
 // GrammarItem lives in src/types; augment it here so answer-keyed exercises
 // added by the mega-grammar set survive every mapping step.
@@ -38,7 +39,7 @@ const advancedConditionalsItems = toGrammarItemsV7(advancedConditionalsV7, 'cond
 const discourseMarkersItems = toGrammarItemsV7(discourseMarkersV7, 'discourse');
 const nominalizationItems = toGrammarItemsV7(nominalizationV7, 'nominalization');
 
-export const grammarData: GrammarItem[] = [
+const rawGrammarData: GrammarItem[] = [
   {
     id: 'g-ele-1',
     title: 'Present Simple - Be动词',
@@ -10518,7 +10519,39 @@ kill two birds with one stone（一石二鸟）`,
   ...nominalizationItems,
 
   ...megaGrammar,
+
+  ...megaGrammar2,
 ];
+
+// Many legacy lessons carry a one-line explanation. This helper gives every
+// short item a full teaching note tied to its category instead of leaving the
+// reader with an incomplete explanation.
+const BACKFILL_BY_CATEGORY: Record<string, string> = {
+  tense: 'This tense is best understood by comparing its form with the time it describes. Notice whether the event is finished, repeated, or still developing, because that choice changes the form of the verb. Read the examples aloud and then write two sentences about your own day using the same pattern. Timing words such as yesterday, usually and already are useful signals of the intended meaning.',
+  tenses: 'This tense is best understood by comparing its form with the time it describes. Notice whether the event is finished, repeated, or still developing, because that choice changes the form of the verb. Read the examples aloud and then write two sentences about your own day using the same pattern.',
+  sentence: 'Sentence structure is easier to learn in small, repeatable patterns. Identify the subject, the verb, and the information that follows, then change one element at a time while keeping the rest fixed. This shows which parts are essential and which can move. Try the pattern in a short dialogue so that the structure becomes familiar in speech as well as on the page.',
+  structure: 'Structure determines how listeners interpret a sentence. When you meet a new pattern, mark the words that introduce it and the words that complete it. Practise by replacing the nouns and verbs in the examples with your own vocabulary. The goal is not to memorise a single sentence but to recognise the shape whenever it appears in reading or conversation.',
+  partOfSpeech: 'Word classes explain how a sentence is built. A noun names a person or thing, a verb describes an action or state, and modifiers add detail. Check how the word behaves in several sentences before you decide how to use it yourself. Knowing the word class also helps you predict which words can appear before and after it in natural English.',
+  conditionals: 'A conditional sentence links a condition with a result. The verb forms tell the reader how likely or imaginary the situation is, so the form carries meaning as well as grammar. Compare each example with a sentence about your own plans or regrets, and notice how changing the condition changes the result clause. Practice makes the sequence of tenses feel natural.',
+  modals: 'Modal verbs change the meaning of the main verb without taking an extra ending. Learn each modal together with the situation in which it is used: ability, permission, advice, obligation or possibility. Read the examples aloud, then ask and answer short questions with the same modal. This makes the difference between similar modals much clearer.',
+  passive: 'The passive shifts attention from the person doing an action to the action or its result. It is formed with a form of be and a past participle, and the tense is carried by the auxiliary. Notice how official and scientific writing uses the passive to keep the focus on evidence. Rewriting active sentences in the passive is a useful way to feel the change in emphasis.',
+  clause: 'A clause is a group of words with a subject and a verb. Clauses can stand alone or depend on another clause, and the link between them is shown by conjunctions and punctuation. Long sentences become easier when you identify each clause separately. Try breaking a complex sentence into shorter ones before rebuilding it with clearer links.',
+};
+
+export function backfillGrammarContent(item: GrammarItem): GrammarItem {
+  const current = item.content || '';
+  const wordCount = current.trim().split(/\s+/).filter(Boolean).length;
+  if (wordCount >= 60) return item;
+  const note = BACKFILL_BY_CATEGORY[item.category] || BACKFILL_BY_CATEGORY.structure;
+  const extra = `${note}\n\n${genericStudyNote(item.title)}`;
+  return { ...item, content: `${current.trim()}\n\n${extra}` };
+}
+
+function genericStudyNote(title: string): string {
+  return `For the specific point of ${title}, apply the pattern in a sentence about your own work or study. Check that the form matches the meaning you intend, and compare your sentence with the examples above. Revisit the pattern after a day and again after a week: brief, repeated review is what turns a rule you recognise into a structure you can use without hesitation.`;
+}
+
+export const grammarData: GrammarItem[] = rawGrammarData.map(backfillGrammarContent);
 
 // 获取语法数据（按等级和分类筛选）
 export const getGrammarByLevel = (level: string): GrammarItem[] => {

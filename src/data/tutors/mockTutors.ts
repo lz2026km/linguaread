@@ -1,6 +1,7 @@
 // Content workstream C: 100 specialised + 50 new tutor profiles are appended below.
 import { specializedTutors } from './specializedTutors';
 import { megaTutors } from './mega-tutors';
+import { megaTutors2 } from './mega-tutors-2';
 
 export interface TutorProfile {
   id: string;
@@ -118,6 +119,7 @@ function generateTutor(index: number): TutorProfile {
 
 export const mockTutors: TutorProfile[] = Array.from({ length: 50 }, (_, i) => generateTutor(i));
 mockTutors.push(...(specializedTutors as unknown as TutorProfile[]), ...(megaTutors as unknown as TutorProfile[])); // +150 tutors
+mockTutors.push(...(megaTutors2 as unknown as TutorProfile[])); // +50 tutors
 
 export function getTutorById(id: string): TutorProfile | undefined {
   return mockTutors.find(t => t.id === id);

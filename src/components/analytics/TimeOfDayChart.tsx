@@ -22,11 +22,11 @@ const HOUR_LABELS = Array.from({ length: 24 }, (_, i) => {
 });
 
 function getBarColor(minutes: number, maxMinutes: number): string {
-  if (minutes === 0) return '#e5e7eb';
+  if (minutes === 0) return 'var(--border-default)';
   const ratio = minutes / maxMinutes;
-  if (ratio > 0.75) return '#16a34a';
-  if (ratio > 0.5) return '#22c55e';
-  if (ratio > 0.25) return '#4ade80';
+  if (ratio > 0.75) return 'var(--chart-green-strong)';
+  if (ratio > 0.5) return 'var(--color-success)';
+  if (ratio > 0.25) return 'var(--color-success)';
   return '#86efac';
 }
 
@@ -82,13 +82,13 @@ export default function TimeOfDayChart({ data }: TimeOfDayChartProps) {
   }, []);
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+    <div className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
           Study Time by Hour
         </h3>
         {peakHour.minutes > 0 && (
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+          <span className="text-xs text-text-muted">
             Peak: {HOUR_LABELS[peakHour.hour]} ({peakHour.minutes} min)
           </span>
         )}
@@ -102,19 +102,19 @@ export default function TimeOfDayChart({ data }: TimeOfDayChartProps) {
           >
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="#f0f0f0"
+              stroke="var(--chart-grid)"
               className="dark:stroke-gray-700"
             />
             <XAxis
               dataKey="hour"
               tickFormatter={(h: number) => HOUR_LABELS[h]}
-              tick={{ fontSize: 10, fill: '#9ca3af' }}
-              axisLine={{ stroke: '#e5e7eb' }}
+              tick={{ fontSize: 10, fill: 'var(--chart-axis)' }}
+              axisLine={{ stroke: 'var(--border-default)' }}
               tickLine={false}
             />
             <YAxis
               tickFormatter={formatYAxis}
-              tick={{ fontSize: 10, fill: '#9ca3af' }}
+              tick={{ fontSize: 10, fill: 'var(--chart-axis)' }}
               axisLine={false}
               tickLine={false}
             />

@@ -1,6 +1,8 @@
 import React, { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, XCircle, RotateCcw } from 'lucide-react';
+import Button from '../ui/Button';
+
 
 interface MatchPair {
   id: string;
@@ -81,10 +83,10 @@ const MatchPairs: React.FC<MatchPairsProps> = ({
 
   const bgClass = darkMode ? 'bg-gray-800' : 'bg-white';
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondary = darkMode ? 'text-gray-400' : 'text-gray-500';
+  const textSecondary = darkMode ? 'text-text-muted' : 'text-text-muted';
 
   return (
-    <div className={`${bgClass} rounded-xl p-4 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
+    <div className={`${bgClass} rounded-control p-4 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
       <div className="grid grid-cols-2 gap-3">
         {/* Left column */}
         <div className="space-y-2">
@@ -98,7 +100,7 @@ const MatchPairs: React.FC<MatchPairsProps> = ({
                 onClick={() => handleLeftClick(pair.id)}
                 disabled={isMatched}
                 animate={isWrong ? { x: [0, -5, 5, -5, 5, 0] } : {}}
-                className={`w-full p-3 rounded-xl text-sm text-left transition-all ${
+                className={`w-full p-3 rounded-control text-sm text-left transition-all ${
                   isMatched
                     ? 'bg-green-50 dark:bg-green-900/20 border border-green-300 dark:border-green-700 text-green-700 dark:text-green-300'
                     : isWrong
@@ -126,18 +128,18 @@ const MatchPairs: React.FC<MatchPairsProps> = ({
               return p?.right === pair.right;
             });
             return (
-              <button
+              <Button variant="ghost"
                 key={pair.id}
                 onClick={() => handleRightClick(pair)}
                 disabled={isMatched}
-                className={`w-full p-3 rounded-xl text-sm text-left transition-all ${
+                className={`w-full p-3 rounded-control text-sm text-left transition-all ${
                   isMatched
                     ? 'bg-green-50 dark:bg-green-900/20 border border-green-300 dark:border-green-700 text-green-700 dark:text-green-300'
                     : `${darkMode ? 'bg-gray-700 border-gray-600 hover:border-indigo-500' : 'bg-gray-50 border-gray-200 hover:border-indigo-300'} border`
                 }`}
               >
                 {pair.right}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -151,12 +153,12 @@ const MatchPairs: React.FC<MatchPairsProps> = ({
         >
           <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-500" />
           <p className={`text-sm font-medium ${textPrimary}`}>All matched!</p>
-          <button
+          <Button variant="ghost"
             onClick={handleReset}
             className="mt-2 flex items-center gap-1 mx-auto text-xs text-indigo-500 hover:text-indigo-600"
           >
             <RotateCcw className="w-3 h-3" /> Play again
-          </button>
+          </Button>
         </motion.div>
       )}
     </div>

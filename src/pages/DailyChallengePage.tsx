@@ -7,7 +7,6 @@ import { useApp } from '../context/useApp';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 import {
   getStreakInsurance,
   useStreakInsurance as consumeStreakInsurance,
@@ -15,6 +14,7 @@ import {
 } from '../services/gamification/streakInsurance';
 import { addXp } from '../services/gamification/xp';
 import { addNotification } from '../services/notifications';
+import Button from '../components/ui/Button';
 
 interface DailyChallengeData {
   id: string;
@@ -171,20 +171,20 @@ const DailyChallengePage: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           className="mb-6"
         >
-          <div className={`rounded-2xl p-6 bg-gradient-to-br ${getStreakColor()} text-white shadow-xl`}>
+          <div className={`rounded-card p-6 bg-gradient-to-br ${getStreakColor()} text-white shadow-xl`}>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="text-2xl font-bold flex items-center gap-2">
+                <h2 className="text-2xl font-bold xl:text-3xl flex items-center gap-2">
                   <Flame className="w-8 h-8" />
                   {streak.current}天连续
                 </h2>
-                <p className="text-white/80 text-sm mt-1">
+                <p className="text-white text-sm mt-1">
                   最长记录: {streak.longest}天
                 </p>
               </div>
               <div className="text-right">
                 <div className="text-3xl font-bold">{streak.current}</div>
-                <div className="text-xs text-white/70">当前连续</div>
+                <div className="text-xs text-white">当前连续</div>
               </div>
             </div>
 
@@ -210,7 +210,7 @@ const DailyChallengePage: React.FC = () => {
             </div>
 
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm text-white/80">
+              <div className="flex items-center gap-2 text-sm text-white">
                 <Gift className="w-4 h-4" />
                 {streak.insurance}次保险可用
               </div>
@@ -219,7 +219,7 @@ const DailyChallengePage: React.FC = () => {
                 disabled={streak.todayChecked}
                 variant={streak.todayChecked ? 'secondary' : 'primary'}
                 size="sm"
-                className={streak.todayChecked ? '!bg-white/20 !text-white/60' : '!bg-white !text-indigo-600 hover:!bg-white/90 shadow-lg'}
+                className={streak.todayChecked ? '!bg-white/20 !text-white' : '!bg-white !text-indigo-600 hover:!bg-white/90 shadow-lg'}
               >
                 {streak.todayChecked ? t('dailyChallenge.checkedIn', '已签到') : t('dailyChallenge.checkIn', '立即签到')}
               </Button>
@@ -231,13 +231,13 @@ const DailyChallengePage: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
-          className={`rounded-2xl p-4 mb-6 border ${
+          className={`rounded-card p-4 mb-6 border ${
             darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
           }`}
         >
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <ShieldCheck className={`w-5 h-5 ${insurance.hasInsurance ? 'text-emerald-500' : darkMode ? 'text-gray-500' : 'text-gray-400'}`} />
+              <ShieldCheck className={`w-5 h-5 ${insurance.hasInsurance ? 'text-emerald-500' : darkMode ? 'text-text-muted' : 'text-text-muted'}`} />
               <h3 className={`font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                 连续保护
               </h3>
@@ -245,29 +245,29 @@ const DailyChallengePage: React.FC = () => {
             <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
               insurance.hasInsurance
                 ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400'
-                : darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-500'
+                : darkMode ? 'bg-gray-700 text-text-muted' : 'bg-gray-100 text-text-muted'
             }`}>
               {insurance.hasInsurance ? '已投保' : '未投保'}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 mb-3">
-            <div className={`rounded-xl p-3 text-center ${darkMode ? 'bg-gray-700/50' : 'bg-gray-50'}`}>
+          <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 mb-3">
+            <div className={`rounded-control p-3 text-center ${darkMode ? 'bg-gray-700/50' : 'bg-gray-50'}`}>
               <p className={`text-xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                 {insurance.daysRemaining}
               </p>
-              <p className={`text-xs mt-0.5 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>可用次数</p>
+              <p className={`text-xs mt-0.5 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>可用次数</p>
             </div>
-            <div className={`rounded-xl p-3 text-center ${darkMode ? 'bg-gray-700/50' : 'bg-gray-50'}`}>
+            <div className={`rounded-control p-3 text-center ${darkMode ? 'bg-gray-700/50' : 'bg-gray-50'}`}>
               <p className={`text-xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                 {insurance.totalUsed}
               </p>
-              <p className={`text-xs mt-0.5 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>保护覆盖天数</p>
+              <p className={`text-xs mt-0.5 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>保护覆盖天数</p>
             </div>
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <p className={`text-xs flex-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`} role="status" aria-live="polite">
+            <p className={`text-xs flex-1 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`} role="status" aria-live="polite">
               {insuranceMsg ?? t('dailyChallenge.insuranceHint', '断签时消耗一次保护，维持连续记录')}
             </p>
             <Button onClick={handleUseInsurance} disabled={!insurance.hasInsurance} variant={insurance.hasInsurance ? 'success' : 'secondary'} size="sm">
@@ -280,7 +280,7 @@ const DailyChallengePage: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className={`rounded-2xl p-4 mb-6 border ${
+          className={`rounded-card p-4 mb-6 border ${
             darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
           }`}
         >
@@ -288,7 +288,7 @@ const DailyChallengePage: React.FC = () => {
             <h3 className={`font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               今日总进度
             </h3>
-            <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               {getDaysUntilReset()}后重置
             </span>
           </div>
@@ -301,7 +301,7 @@ const DailyChallengePage: React.FC = () => {
             />
           </div>
           <div className="flex justify-between mt-2 text-xs">
-            <span className={darkMode ? 'text-gray-400' : 'text-gray-500'}>
+            <span className={darkMode ? 'text-text-muted' : 'text-text-muted'}>
               完成度: {totalProgress}%
             </span>
             <span className="text-indigo-500 font-medium">
@@ -321,14 +321,14 @@ const DailyChallengePage: React.FC = () => {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.15 + index * 0.05 }}
-              className={`rounded-2xl p-4 border shadow-sm transition-colors ${
+              className={`rounded-card p-4 border shadow-e1 transition-colors ${
                 challenge.completed
                   ? darkMode ? 'bg-green-900/20 border-green-800' : 'bg-green-50 border-green-200'
                   : darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-control bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center flex-shrink-0">
                   {challenge.type === 'reading' ? <Newspaper className="w-5 h-5" /> : challenge.type === 'vocabulary' ? <BookOpen className="w-5 h-5" /> : challenge.type === 'quiz' ? <Target className="w-5 h-5" /> : <Headphones className="w-5 h-5" />}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -340,7 +340,7 @@ const DailyChallengePage: React.FC = () => {
                       <CheckCircle className="w-4 h-4 text-green-500" />
                     )}
                   </div>
-                  <p className={`text-xs mt-0.5 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                  <p className={`text-xs mt-0.5 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                     {challenge.descriptionZh}
                   </p>
                   <div className="mt-2">
@@ -355,7 +355,7 @@ const DailyChallengePage: React.FC = () => {
                       />
                     </div>
                     <div className="flex justify-between mt-1">
-                      <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                      <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                         {challenge.progress}/{challenge.target}
                       </span>
                       <span className="text-xs text-indigo-500 font-medium">
@@ -373,7 +373,7 @@ const DailyChallengePage: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className={`mt-6 rounded-2xl p-4 border ${
+          className={`mt-6 rounded-card p-4 border ${
             darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
           }`}
         >
@@ -386,7 +386,7 @@ const DailyChallengePage: React.FC = () => {
                 <h4 className={`font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                   每日奖励
                 </h4>
-                <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                <p className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                   签到即可领取 {dailyReward.amount} 金币
                 </p>
               </div>

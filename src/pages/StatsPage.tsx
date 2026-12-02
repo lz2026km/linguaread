@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 import ChartSkeleton from '../components/skeletons/ChartSkeleton';
 import {
   getTotalCheckInCount,
@@ -25,6 +24,7 @@ import { useApp } from '../context/useApp';
 import XpHistoryChart from '../components/gamification/XpHistoryChart';
 import StreakCalendar from '../components/gamification/StreakCalendar';
 import { getXpHistory } from '../services/gamification/xp';
+import Button from '../components/ui/Button';
 
 const StatsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -126,7 +126,7 @@ const StatsPage: React.FC = () => {
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 xl:gap-6 items-start">
           <div className="space-y-4">
         {/* 打卡卡片 */}
-        <section className={`rounded-2xl p-5 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+        <section className={`rounded-card p-5 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-indigo-500" />
@@ -153,47 +153,47 @@ const StatsPage: React.FC = () => {
           </Button>
           <div aria-live="polite" className="sr-only">{checkInSuccess ? t('stats.checkInSuccess', '打卡成功！') : ''}</div>
 
-          <p className={`text-center text-sm mt-3 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+          <p className={`text-center text-sm mt-3 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
             累计打卡 <span className="font-semibold text-indigo-500">{totalCheckIns}</span> 天
           </p>
         </section>
 
         {/* 统计概览 */}
         <section className="grid grid-cols-2 gap-3">
-          <div className={`rounded-2xl p-4 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
               <Clock className="w-4 h-4 text-amber-500" />
-              <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>今日学习时长</span>
+              <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>今日学习时长</span>
             </div>
             <p className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               {formatReadingTime(totalReadingTime)}
             </p>
           </div>
 
-          <div className={`rounded-2xl p-4 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
               <BookOpen className="w-4 h-4 text-green-500" />
-              <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>累计阅读</span>
+              <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>累计阅读</span>
             </div>
             <p className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               {totalReadArticles} 篇
             </p>
           </div>
 
-          <div className={`rounded-2xl p-4 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
               <TrendingUp className="w-4 h-4 text-indigo-500" />
-              <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>最长连续</span>
+              <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>最长连续</span>
             </div>
             <p className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               {streakData.longestStreak} 天
             </p>
           </div>
 
-          <div className={`rounded-2xl p-4 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <div className="flex items-center gap-2 mb-2">
               <Trophy className="w-4 h-4 text-amber-500" />
-              <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{t('stats.unlocked', '已解锁成就')}</span>
+              <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>{t('stats.unlocked', '已解锁成就')}</span>
             </div>
             <p className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               {unlockedCount}/{ACHIEVEMENTS.length}
@@ -205,7 +205,7 @@ const StatsPage: React.FC = () => {
 
           {/* 本周热力图 */}
         <div className="space-y-4">
-        <section className={`rounded-2xl p-5 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+        <section className={`rounded-card p-5 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-indigo-500" />
@@ -223,7 +223,7 @@ const StatsPage: React.FC = () => {
           {/* 星期标题 */}
           <div className="grid grid-cols-7 gap-1 mb-2">
             {weekDays.map(day => (
-              <div key={day} className={`text-center text-xs py-1 font-medium ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+              <div key={day} className={`text-center text-xs py-1 font-medium ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                 {day}
               </div>
             ))}
@@ -240,8 +240,8 @@ const StatsPage: React.FC = () => {
                     : cell.checked
                     ? 'bg-gradient-to-br from-green-400 to-emerald-500 text-white'
                     : darkMode
-                    ? 'bg-gray-700 text-gray-400'
-                    : 'bg-gray-100 text-gray-400'
+                    ? 'bg-gray-700 text-text-muted'
+                    : 'bg-gray-100 text-text-muted'
                 }`}
               >
                 {cell.day > 0 ? cell.day : ''}
@@ -253,11 +253,11 @@ const StatsPage: React.FC = () => {
           <div className="flex items-center justify-center gap-4 mt-4">
             <div className="flex items-center gap-1.5">
               <div className="w-4 h-4 rounded bg-gradient-to-br from-green-400 to-emerald-500" />
-              <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>已打卡</span>
+              <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>已打卡</span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className={`w-4 h-4 rounded ${darkMode ? 'bg-gray-700' : 'bg-gray-100'}`} />
-              <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>未打卡</span>
+              <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>未打卡</span>
             </div>
           </div>
         </section>
@@ -270,18 +270,18 @@ const StatsPage: React.FC = () => {
 
         {/* 最近解锁成就 */}
         {recentAchievements.length > 0 && (
-          <section className={`rounded-2xl p-5 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+          <section className={`rounded-card p-5 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
             <h2 className={`font-semibold mb-3 flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               <Trophy className="w-5 h-5 text-amber-500" />
               {t('stats.recentUnlocks', '最近解锁')}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 xl:gap-3">
               {recentAchievements.map(achievement => achievement && (
-                <div key={achievement.id} className={`flex items-center gap-3 p-3 rounded-xl ${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
+                <div key={achievement.id} className={`flex items-center gap-3 p-3 rounded-control ${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
                   <span className="text-2xl">{achievement.icon}</span>
                   <div>
                     <p className={`font-medium ${darkMode ? 'text-white' : 'text-gray-800'}`}>{achievement.titleZh}</p>
-                    <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{achievement.descriptionZh}</p>
+                    <p className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>{achievement.descriptionZh}</p>
                   </div>
                 </div>
               ))}

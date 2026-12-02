@@ -273,13 +273,13 @@ export function RegisterPage() {
                     />
                     <span className="text-sm text-gray-600 dark:text-gray-400">
                       {t('auth.register.terms', 'I agree to the')}{' '}
-                      <a href="/terms" className="text-indigo-600 hover:underline">
+                      <Link to="/terms" className="text-indigo-600 hover:underline">
                         {t('auth.register.termsLink', 'Terms of Service')}
-                      </a>{' '}
+                      </Link>{' '}
                       {t('auth.register.and', 'and')}{' '}
-                      <a href="/privacy" className="text-indigo-600 hover:underline">
+                      <Link to="/privacy" className="text-indigo-600 hover:underline">
                         {t('auth.register.privacyLink', 'Privacy Policy')}
-                      </a>
+                      </Link>
                     </span>
                   </div>
                   {errors.acceptTerms && <p className="text-sm text-red-500">{errors.acceptTerms}</p>}

@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { getTTSKaraokeService, type PlaybackState } from '../../services/ttsKaraoke';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
+import Button from '../ui/Button';
+
 
 interface ReadAlongProps {
   text: string;
@@ -122,7 +124,7 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
                 isCurrentWord
                   ? 'bg-yellow-300 dark:bg-yellow-600 text-gray-900 dark:text-gray-100 px-0.5 rounded'
                   : isPastWord
-                  ? 'text-gray-500 dark:text-gray-400'
+                  ? 'text-text-muted'
                   : ''
               }`}
             >
@@ -158,7 +160,7 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           {/* Skip Backward */}
-          <button
+          <Button variant="ghost"
             onClick={handleSkipBackward}
             disabled={currentSentenceIndex === 0}
             className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
@@ -167,10 +169,10 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.333 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z" />
             </svg>
-          </button>
+          </Button>
 
           {/* Play/Pause */}
-          <button
+          <Button variant="ghost"
             onClick={togglePlayPause}
             className="p-3 bg-green-500 hover:bg-green-600 text-white rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 active:scale-90"
             aria-label={isPlaying ? t('reader.pause') : t('reader.play')}
@@ -184,10 +186,10 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
                 <path d="M8 5v14l11-7z" />
               </svg>
             )}
-          </button>
+          </Button>
 
           {/* Skip Forward */}
-          <button
+          <Button variant="ghost"
             onClick={handleSkipForward}
             disabled={currentSentenceIndex >= sentences.length - 1}
             className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
@@ -196,10 +198,10 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4zM19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z" />
             </svg>
-          </button>
+          </Button>
 
           {/* Stop */}
-          <button
+          <Button variant="ghost"
             onClick={handleStop}
             className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 hover:bg-gray-100 dark:hover:bg-gray-700"
             aria-label={t('reader.stop')}
@@ -207,32 +209,32 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
               <path d="M6 6h12v12H6z" />
             </svg>
-          </button>
+          </Button>
         </div>
 
         {/* Speed Control */}
         <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-600 dark:text-gray-400">{t('reader.speed')}:</span>
+          <span className="text-sm text-gray-600 dark:text-text-muted">{t('reader.speed')}:</span>
           <div className="flex gap-1">
             {speeds.map((s) => (
-              <button
+              <Button variant="primary"
                 key={s}
                 onClick={() => changeSpeed(s)}
                 className={`px-2 py-1 text-xs rounded transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 ${
                   speed === s
                     ? 'bg-indigo-500 text-white'
-                    : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'
+                    : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-gray-200 dark:hover:bg-gray-600'
                 }`}
               >
                 {s}x
-              </button>
+              </Button>
             ))}
           </div>
         </div>
       </div>
 
       {/* Current Position */}
-      <div className="text-sm text-gray-500 dark:text-gray-400 text-center">
+      <div className="text-sm text-text-muted text-center">
         {t('reader.sentence')} {currentSentenceIndex + 1} / {sentences.length}
       </div>
 

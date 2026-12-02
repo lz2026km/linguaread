@@ -3,6 +3,8 @@ import { Bell } from 'lucide-react';
 import NotificationsCenter from './NotificationsCenter';
 import { getUnreadCount } from '../services/notifications';
 import { useApp } from '../context/useApp';
+import Button from './ui/Button';
+
 
 /**
  * 全局通知铃铛：显示未读数量，点击打开通知中心。
@@ -27,22 +29,22 @@ export default function NotificationBell() {
 
   return (
     <>
-      <button
+      <Button variant="ghost"
         onClick={() => setOpen(true)}
         aria-label={count > 0 ? `通知（${count}条未读）` : '通知'}
         className={`relative p-2 rounded-full transition-all focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 ${
           darkMode
-            ? 'text-gray-400 hover:text-indigo-400 hover:bg-gray-700'
-            : 'text-gray-500 hover:text-indigo-600 hover:bg-gray-100'
+            ? 'text-text-muted hover:text-indigo-400 hover:bg-gray-700'
+            : 'text-text-muted hover:text-indigo-600 hover:bg-gray-100'
         }`}
       >
         <Bell className="w-5 h-5" />
         {count > 0 && (
-          <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center">
+          <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-2xs font-semibold flex items-center justify-center">
             {count > 99 ? '99+' : count}
           </span>
         )}
-      </button>
+      </Button>
       <NotificationsCenter open={open} onClose={() => setOpen(false)} showBadge={false} />
     </>
   );

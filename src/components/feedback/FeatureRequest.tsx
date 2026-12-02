@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Lightbulb, Send, ThumbsUp, ChevronUp } from 'lucide-react';
+import { safeGet, safeSet } from '../../utils/storage';
+import { useToast } from '../ui/useToast';
+
+const REQUESTS_KEY = 'linguaread_feature_requests';
 
 interface FeatureRequestData {
   title: string;
@@ -36,6 +40,8 @@ const popularFeatures = [
 ];
 
 export default function FeatureRequest({ onSubmit }: FeatureRequestProps) {
+  const { toast } = useToast();
+  const [submitError, setSubmitError] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [data, setData] = useState<FeatureRequestData>({
     title: '',
@@ -56,11 +62,22 @@ export default function FeatureRequest({ onSubmit }: FeatureRequestProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitError('');
     try {
-      if (onSubmit) await onSubmit(data);
-      else await new Promise((r) => setTimeout(r, 1000));
+      if (onSubmit) {
+        await onSubmit(data);
+      } else {
+        const requests = safeGet<Array<FeatureRequestData & { id: string; submittedAt: string }>>(REQUESTS_KEY, []);
+        requests.push({ ...data, id: `feature-${Date.now()}`, submittedAt: new Date().toISOString() });
+        if (!safeSet(REQUESTS_KEY, requests)) throw new Error('Storage unavailable');
+      }
       setSubmitted(true);
-    } catch { /* */ } finally {
+      toast({ description: 'Feature request submitted. Thank you!', variant: 'success' });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Submission failed';
+      setSubmitError(message);
+      toast({ description: `Could not submit feature request: ${message}`, variant: 'error' });
+    } finally {
       setIsSubmitting(false);
     }
   };
@@ -115,7 +132,7 @@ export default function FeatureRequest({ onSubmit }: FeatureRequestProps) {
             <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Category</label>
             <div className="flex flex-wrap gap-2">
               {featureCategories.map((cat) => (
-                <button key={cat.id} type="button" onClick={() => setData((prev) => ({ ...prev, category: cat.id }))} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm transition-all ${data.category === cat.id ? 'border-indigo-500 bg-indigo-500/10 text-gray-800 dark:text-white' : 'border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600'}`}>
+                <button key={cat.id} type="button" onClick={() => setData((prev) => ({ ...prev, category: cat.id }))} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm transition-all ${data.category === cat.id ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600'}`}>
                   <span>{cat.icon}</span> {cat.label}
                 </button>
               ))}
@@ -141,6 +158,12 @@ export default function FeatureRequest({ onSubmit }: FeatureRequestProps) {
             <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Email (optional)</label>
             <input type="email" value={data.email} onChange={(e) => setData((prev) => ({ ...prev, email: e.target.value }))} placeholder="your@email.com" className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none" />
           </div>
+
+          {submitError && (
+            <p role="alert" className="p-3 rounded-lg bg-red-50 dark:bg-red-900/30 text-sm text-red-600 dark:text-red-400">
+              {submitError}
+            </p>
+          )}
 
           <div className="flex gap-2">
             <button type="button" onClick={() => setShowForm(false)} className="flex-1 py-2 border border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">Cancel</button>

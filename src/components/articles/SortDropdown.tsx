@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
+
   ArrowUpDown,
   Clock,
   BookOpen,
@@ -9,6 +10,7 @@ import {
   Star,
   ChevronDown,
 } from 'lucide-react';
+import Button from '../ui/Button';
 
 interface SortDropdownProps {
   value: string;
@@ -42,16 +44,16 @@ export default function SortDropdown({ value, onChange }: SortDropdownProps) {
 
   return (
     <div ref={dropdownRef} className="relative">
-      <button
+      <Button variant="ghost"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+        className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 dark:text-text-muted bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
       >
         <ArrowUpDown className="w-4 h-4" />
         <span className="hidden sm:inline">{currentOption.label}</span>
         <ChevronDown
           className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
         />
-      </button>
+      </Button>
 
       <AnimatePresence>
         {isOpen && (
@@ -60,11 +62,11 @@ export default function SortDropdown({ value, onChange }: SortDropdownProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.95 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg overflow-hidden z-50"
+            className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control shadow-lg overflow-hidden z-50"
           >
             <div className="p-1">
               {SORT_OPTIONS.map((option) => (
-                <button
+                <Button variant="ghost"
                   key={option.value}
                   onClick={() => {
                     onChange(option.value);
@@ -73,14 +75,14 @@ export default function SortDropdown({ value, onChange }: SortDropdownProps) {
                   className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-lg transition-colors ${
                     value === option.value
                       ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-medium'
-                      : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50'
+                      : 'text-gray-600 dark:text-text-muted hover:bg-gray-50 dark:hover:bg-gray-700/50'
                   }`}
                 >
-                  <span className={value === option.value ? 'text-indigo-500' : 'text-gray-400 dark:text-gray-500'}>
+                  <span className={value === option.value ? 'text-indigo-500' : 'text-text-muted'}>
                     {option.icon}
                   </span>
                   {option.label}
-                </button>
+                </Button>
               ))}
             </div>
           </motion.div>

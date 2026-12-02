@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, AlertTriangle, RotateCcw, ChevronDown, ChevronUp } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 import { scoreWriting, type WritingScore } from '../../services/ai/writingRubric';
+import Button from './Button';
+
 
 interface WritingFeedbackPanelProps {
   text: string;
@@ -53,7 +55,7 @@ const WritingFeedbackPanel: React.FC<WritingFeedbackPanelProps> = ({ text, onRes
   };
 
   return (
-    <div className={`rounded-2xl overflow-hidden border ${
+    <div className={`rounded-card overflow-hidden border ${
       darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
     }`}>
       <div className={`px-4 py-3 border-b ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
@@ -62,12 +64,12 @@ const WritingFeedbackPanel: React.FC<WritingFeedbackPanelProps> = ({ text, onRes
             Writing Feedback
           </span>
           {score && (
-            <button
+            <Button variant="ghost"
               onClick={() => { setScore(null); onReset?.(); }}
               className={`p-1.5 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
             >
               <RotateCcw className="w-4 h-4" />
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -75,15 +77,15 @@ const WritingFeedbackPanel: React.FC<WritingFeedbackPanelProps> = ({ text, onRes
       <div className="p-4">
         {!score ? (
           <div className="text-center py-6">
-            <button
+            <Button variant="ghost"
               onClick={handleAnalyze}
               disabled={!text.trim() || isAnalyzing}
-              className={`px-6 py-3 rounded-xl font-medium transition-all ${
+              className={`px-6 py-3 rounded-control font-medium transition-all ${
                 text.trim() && !isAnalyzing
                   ? 'bg-indigo-500 text-white hover:bg-indigo-600'
                   : darkMode
-                    ? 'bg-gray-700 text-gray-500'
-                    : 'bg-gray-200 text-gray-400'
+                    ? 'bg-gray-700 text-text-muted'
+                    : 'bg-gray-200 text-text-muted'
               }`}
             >
               {isAnalyzing ? (
@@ -98,9 +100,9 @@ const WritingFeedbackPanel: React.FC<WritingFeedbackPanelProps> = ({ text, onRes
               ) : (
                 'Analyze Writing'
               )}
-            </button>
+            </Button>
             {!text.trim() && (
-              <p className={`text-sm mt-2 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+              <p className={`text-sm mt-2 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                 Write some text to get feedback
               </p>
             )}
@@ -136,7 +138,7 @@ const WritingFeedbackPanel: React.FC<WritingFeedbackPanelProps> = ({ text, onRes
                     <span className={`text-2xl font-bold ${getScoreColor(score.overall)}`}>
                       {score.overall}
                     </span>
-                    <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>/100</span>
+                    <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>/100</span>
                   </div>
                 </div>
               </div>
@@ -150,9 +152,9 @@ const WritingFeedbackPanel: React.FC<WritingFeedbackPanelProps> = ({ text, onRes
                 const isExpanded = expandedCriteria.has(criterion.id);
                 return (
                   <div key={criterion.id}>
-                    <button
+                    <Button variant="ghost"
                       onClick={() => toggleCriteria(criterion.id)}
-                      className={`w-full flex items-center justify-between p-3 rounded-xl ${
+                      className={`w-full flex items-center justify-between p-3 rounded-control ${
                         darkMode ? 'bg-gray-700' : 'bg-gray-50'
                       }`}
                     >
@@ -168,13 +170,13 @@ const WritingFeedbackPanel: React.FC<WritingFeedbackPanelProps> = ({ text, onRes
                           <p className={`text-sm font-medium ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
                             {criterion.labelZh}
                           </p>
-                          <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                          <p className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                             {criterion.label}
                           </p>
                         </div>
                       </div>
-                      {isExpanded ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
-                    </button>
+                      {isExpanded ? <ChevronUp className="w-4 h-4 text-text-muted" /> : <ChevronDown className="w-4 h-4 text-text-muted" />}
+                    </Button>
 
                     <AnimatePresence>
                       {isExpanded && (
@@ -187,7 +189,7 @@ const WritingFeedbackPanel: React.FC<WritingFeedbackPanelProps> = ({ text, onRes
                           <div className="px-3 pb-3">
                             {criterion.score.details.map((detail, i) => (
                               <div key={i} className={`flex items-start gap-2 py-1.5 text-sm ${
-                                darkMode ? 'text-gray-300' : 'text-gray-600'
+                                darkMode ? 'text-text-muted' : 'text-gray-600'
                               }`}>
                                 {criterion.score.percentage >= 70 ? (
                                   <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
@@ -206,12 +208,12 @@ const WritingFeedbackPanel: React.FC<WritingFeedbackPanelProps> = ({ text, onRes
               })}
 
               {score.feedback.length > 0 && (
-                <div className={`p-3 rounded-xl ${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
+                <div className={`p-3 rounded-control ${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
                   <h4 className={`text-sm font-medium mb-2 ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
                     Feedback
                   </h4>
                   {score.feedback.map((fb, i) => (
-                    <p key={i} className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <p key={i} className={`text-sm ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>
                       {fb}
                     </p>
                   ))}
@@ -219,12 +221,12 @@ const WritingFeedbackPanel: React.FC<WritingFeedbackPanelProps> = ({ text, onRes
               )}
 
               {score.suggestions.length > 0 && (
-                <div className={`p-3 rounded-xl ${darkMode ? 'bg-indigo-900/20' : 'bg-indigo-50'}`}>
+                <div className={`p-3 rounded-control ${darkMode ? 'bg-indigo-900/20' : 'bg-indigo-50'}`}>
                   <h4 className={`text-sm font-medium mb-2 ${darkMode ? 'text-indigo-300' : 'text-indigo-700'}`}>
                     Suggestions
                   </h4>
                   {score.suggestions.map((suggestion, i) => (
-                    <p key={i} className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <p key={i} className={`text-sm ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>
                       {suggestion}
                     </p>
                   ))}

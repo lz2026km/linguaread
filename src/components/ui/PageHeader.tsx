@@ -24,7 +24,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({
     <div className={`flex items-start justify-between gap-4 mb-5 ${className}`}>
       <div className="flex items-center gap-3 min-w-0">
         {icon && (
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center flex-shrink-0 [&>svg]:w-5 [&>svg]:h-5">
+          <div className="w-10 h-10 rounded-control bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center flex-shrink-0 [&>svg]:w-5 [&>svg]:h-5">
             {icon}
           </div>
         )}
@@ -32,11 +32,11 @@ const PageHeader: React.FC<PageHeaderProps> = ({
           <h1 className="text-xl xl:text-2xl font-bold text-gray-800 dark:text-gray-100 truncate">
             {title}
             {count !== undefined && (
-              <span className="ml-2 text-sm font-normal text-gray-400 dark:text-gray-500">{count}</span>
+              <span className="ml-2 text-sm font-normal text-text-muted">{count}</span>
             )}
           </h1>
           {subtitle && (
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5 truncate">{subtitle}</p>
+            <p className="text-sm text-text-muted mt-0.5 truncate">{subtitle}</p>
           )}
         </div>
       </div>

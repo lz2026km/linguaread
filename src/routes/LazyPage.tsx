@@ -133,4 +133,8 @@ export const AIWorkbenchPage = lazy(() => import('../pages/AIWorkbenchPage'));
 export const StoryPlayerPage = lazy(() => import('../pages/StoryPlayerPage'));
 export const InfrastructurePage = lazy(() => import('../pages/InfrastructurePage'));
 
+// ===== Content workstream C: newly wired data pages =====
+export const CollocationsPage = lazy(() => import('../pages/CollocationsPage'));
+export const SynonymsPage = lazy(() => import('../pages/SynonymsPage'));
+
 export default LazyPage;

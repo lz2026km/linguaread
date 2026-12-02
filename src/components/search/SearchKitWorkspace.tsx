@@ -306,10 +306,7 @@ const SearchKitWorkspace: React.FC<SearchKitWorkspaceProps> = ({ query, onQueryC
           {applying && <p className="text-xs text-gray-500">检索中…</p>}
           <div className="grid gap-3 sm:grid-cols-2">
             {facetedResults.slice(0, 12).map((result, index) => (
-              <button key={`${result.entry.id}-${index}`} onClick={() => {
-                recordFeedback(result.entry.id);
-                navigate(`/${result.entry.type === 'article' ? 'articles' : result.entry.type}s/${result.entry.id}`);
-              }} className="text-left">
+              <div key={`${result.entry.id}-${index}`} className="text-left">
                 <SearchResultCard
                   id={result.entry.id}
                   title={result.entry.title}
@@ -319,8 +316,23 @@ const SearchKitWorkspace: React.FC<SearchKitWorkspaceProps> = ({ query, onQueryC
                   category={result.entry.type}
                   relevanceScore={result.score}
                   source="全文引擎"
+                  onClick={(id) => {
+                    recordFeedback(id);
+                    const type = result.entry.type;
+                    if (type === 'grammar') {
+                      navigate(`/grammar?id=${encodeURIComponent(id)}`);
+                    } else if (type === 'quiz') {
+                      navigate(`/quiz?id=${encodeURIComponent(id)}`);
+                    } else if (type === 'article') {
+                      navigate(`/articles/${id}`);
+                    } else if (type === 'course') {
+                      navigate(`/courses/${id}`);
+                    } else {
+                      navigate(`/search?q=${encodeURIComponent(result.entry.title)}`);
+                    }
+                  }}
                 />
-              </button>
+              </div>
             ))}
           </div>
           <SearchComparisonView

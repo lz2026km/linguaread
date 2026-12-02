@@ -75,7 +75,7 @@ function VirtualizedList<T>({
         ))}
       </div>
       {loading && (
-        <div className="flex items-center justify-center py-4 text-gray-500 dark:text-gray-400">
+        <div className="flex items-center justify-center py-4 text-text-muted">
           Loading...
         </div>
       )}

@@ -7,6 +7,8 @@ import { Command } from 'cmdk';
 import { useApp } from '../context/useApp';
 import { search, addRecentSearch, getRecentSearches, clearRecentSearches } from '../services/search';
 import { SearchResult } from '../services/search';
+import Button from './ui/Button';
+
 
 interface CommandPaletteProps {
   open: boolean;
@@ -169,31 +171,31 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
                   placeholder={t('commandPalette.placeholder')}
                   className="flex-1 h-12 bg-transparent text-sm outline-none text-text-primary placeholder:text-muted"
                 />
-                <button
+                <Button variant="outline"
                   onClick={onClose}
                   className="shrink-0 p-1 rounded-control text-xs text-muted hover:bg-surface-raised"
                 >
-                  <kbd className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-600 font-mono text-[10px]">ESC</kbd>
-                </button>
+                  <kbd className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-600 font-mono text-2xs">ESC</kbd>
+                </Button>
               </div>
 
               <Command.List className={`max-h-[50vh] overflow-y-auto p-2 ${
                 darkMode ? 'scrollbar-thin scrollbar-thumb-gray-600' : ''
               }`}>
-                <Command.Empty className={`py-8 text-center text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                <Command.Empty className={`py-8 text-center text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                   {t('commandPalette.noResults')}
                 </Command.Empty>
 
                 {!query.trim() && recentSearches.length > 0 && (
                   <Command.Group heading={t('commandPalette.recentSearches')}>
                     <div className="flex items-center justify-between px-2 mb-1">
-                      <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`} />
-                      <button
+                      <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`} />
+                      <Button variant="ghost"
                         onClick={handleClearRecent}
                         className="text-xs text-red-400 hover:text-red-500"
                       >
                         {t('search.clearHistory')}
-                      </button>
+                      </Button>
                     </div>
                     {recentSearches.slice(0, 5).map(term => (
                       <Command.Item
@@ -202,7 +204,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
                         onSelect={() => handleSelectRecent(term)}
                         className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-sm transition-colors ${
                           darkMode
-                            ? 'text-gray-300 hover:bg-gray-700'
+                            ? 'text-text-muted hover:bg-gray-700'
                             : 'text-gray-700 hover:bg-gray-100'
                         }`}
                       >
@@ -220,7 +222,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
                       onSelect={() => { toggleDarkMode(); onClose(); }}
                       className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-sm transition-colors ${
                         darkMode
-                          ? 'text-gray-300 hover:bg-gray-700'
+                          ? 'text-text-muted hover:bg-gray-700'
                           : 'text-gray-700 hover:bg-gray-100'
                       }`}
                     >
@@ -232,7 +234,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
                       onSelect={() => handleSelectPage('/settings')}
                       className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-sm transition-colors ${
                         darkMode
-                          ? 'text-gray-300 hover:bg-gray-700'
+                          ? 'text-text-muted hover:bg-gray-700'
                           : 'text-gray-700 hover:bg-gray-100'
                       }`}
                     >
@@ -244,7 +246,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
                       onSelect={onClose}
                       className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-sm transition-colors ${
                         darkMode
-                          ? 'text-gray-300 hover:bg-gray-700'
+                          ? 'text-text-muted hover:bg-gray-700'
                           : 'text-gray-700 hover:bg-gray-100'
                       }`}
                     >
@@ -263,12 +265,12 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
                         onSelect={() => handleSelectResult(result)}
                         className={`flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer text-sm transition-colors ${
                           darkMode
-                            ? 'text-gray-300 hover:bg-gray-700'
+                            ? 'text-text-muted hover:bg-gray-700'
                             : 'text-gray-700 hover:bg-gray-100'
                         }`}
                       >
                         <div className={`p-1.5 rounded-md ${
-                          darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-500'
+                          darkMode ? 'bg-gray-700 text-text-muted' : 'bg-gray-100 text-text-muted'
                         }`}>
                           {getIcon(result.type)}
                         </div>
@@ -277,18 +279,18 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
                             <span className={`font-medium truncate ${darkMode ? 'text-white' : 'text-gray-900'}`}>
                               {isZh ? result.titleZh : result.title}
                             </span>
-                            <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                              darkMode ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-500'
+                            <span className={`text-2xs px-1.5 py-0.5 rounded-full ${
+                              darkMode ? 'bg-gray-700 text-text-muted' : 'bg-gray-100 text-text-muted'
                             }`}>
                               {t(`commandPalette.${result.type === 'quiz' ? 'vocabulary' : result.type}`)}
                             </span>
                           </div>
-                          <p className={`text-xs truncate mt-0.5 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                          <p className={`text-xs truncate mt-0.5 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                             {result.excerpt}
                           </p>
                         </div>
                         <ArrowRight className={`w-4 h-4 shrink-0 opacity-0 group-hover:opacity-100 ${
-                          darkMode ? 'text-gray-500' : 'text-gray-400'
+                          darkMode ? 'text-text-muted' : 'text-text-muted'
                         }`} />
                       </Command.Item>
                     ))}
@@ -306,13 +308,13 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
                           onSelect={() => handleSelectPage(page.path)}
                           className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-sm transition-colors ${
                             darkMode
-                              ? 'text-gray-300 hover:bg-gray-700'
+                              ? 'text-text-muted hover:bg-gray-700'
                               : 'text-gray-700 hover:bg-gray-100'
                           }`}
                         >
                           <PageIcon className="w-4 h-4 opacity-60" />
                           <span>{isZh ? page.labelZh : page.labelEn}</span>
-                          <span className={`text-xs ml-auto ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                          <span className={`text-xs ml-auto ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                             {page.path}
                           </span>
                         </Command.Item>
@@ -332,13 +334,13 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
                           onSelect={() => handleSelectPage(page.path)}
                           className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-sm transition-colors ${
                             darkMode
-                              ? 'text-gray-300 hover:bg-gray-700'
+                              ? 'text-text-muted hover:bg-gray-700'
                               : 'text-gray-700 hover:bg-gray-100'
                           }`}
                         >
                           <PageIcon className="w-4 h-4 opacity-60" />
                           <span>{isZh ? page.labelZh : page.labelEn}</span>
-                          <span className={`text-xs ml-auto ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                          <span className={`text-xs ml-auto ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                             {page.path}
                           </span>
                         </Command.Item>
@@ -348,18 +350,18 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
                 )}
               </Command.List>
 
-              <div className={`flex items-center justify-between px-4 py-2 border-t text-[11px] ${
+              <div className={`flex items-center justify-between px-4 py-2 border-t text-2xs ${
                 darkMode
-                  ? 'border-gray-700 text-gray-500'
-                  : 'border-gray-200 text-gray-400'
+                  ? 'border-gray-700 text-text-muted'
+                  : 'border-gray-200 text-text-muted'
               }`}>
                 <div className="flex items-center gap-3">
                   <span className="flex items-center gap-1">
-                    <kbd className="px-1 py-0.5 rounded bg-gray-200 dark:bg-gray-600 font-mono text-[10px]">←→</kbd>
+                    <kbd className="px-1 py-0.5 rounded bg-gray-200 dark:bg-gray-600 font-mono text-2xs">←→</kbd>
                     navigate
                   </span>
                   <span className="flex items-center gap-1">
-                    <kbd className="px-1 py-0.5 rounded bg-gray-200 dark:bg-gray-600 font-mono text-[10px]">↵</kbd>
+                    <kbd className="px-1 py-0.5 rounded bg-gray-200 dark:bg-gray-600 font-mono text-2xs">↵</kbd>
                     select
                   </span>
                 </div>

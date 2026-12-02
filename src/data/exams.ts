@@ -4,6 +4,8 @@ import { examsExpansion2 } from './exams-expansion-2';
 import { examBanksAggregate, clozeTests500, translationQuestions500, writingPrompts500 } from './exams/index';
 import { expandedExams } from './exams/expanded-papers';
 import { megaExamPapers } from './mega-exams';
+import { megaExamPapers2 } from './mega-exams-2';
+import { enhanceExamPapers } from './exams/paperEnhancer';
 export { megaOrphanExamPapers, MEGA_ORPHAN_EXAMS_VERSION } from './exams/mega-orphans';
 
 export interface ExamQuestion {
@@ -13,6 +15,12 @@ export interface ExamQuestion {
   options: string[];
   correctAnswer: number; // 选项索引 0-3，填空题答案在 options 中
   explanation: string;
+  /** Workstream B: Chinese half of a bilingual explanation. */
+  explanationZh?: string;
+  /** Workstream B: skill tag such as Vocabulary, Grammar or Inference. */
+  skill?: string;
+  /** Workstream B: Easy | Medium | Hard. */
+  difficulty?: string;
 }
 
 export interface ExamPaper {
@@ -23,9 +31,14 @@ export interface ExamPaper {
   levelName: string;
   duration?: number;
   questions: ExamQuestion[];
+  /** True for a standalone item folded into a bundled practice paper. */
+  isBundleItem?: boolean;
+  /** True for an aggregated practice paper built from standalone items. */
+  isBundlePaper?: boolean;
+  sourceKey?: string;
 }
 
-export const exams: ExamPaper[] = [
+const rawExams: ExamPaper[] = [
   // ========== 小学试卷 ==========
   {
     id: 'elementary-1',
@@ -475,7 +488,7 @@ export const exams: ExamPaper[] = [
 ];
 
 // 新增试卷（从 getExamLevels 移出）
-exams.push(
+rawExams.push(
   {
     id: 'elementary-4',
     title: 'Elementary English Test 4',
@@ -958,16 +971,17 @@ exams.push(
   },
 );
 
-exams.push(...megaExamPapers); // content workstream C: +120 new exam papers
-exams.push(...examsExpansion1);
-exams.push(...examsExpansion2);
+rawExams.push(...megaExamPapers); // content workstream C: +120 new exam papers
+rawExams.push(...megaExamPapers2); // content workstream B: +315 new exam papers
+rawExams.push(...examsExpansion1);
+rawExams.push(...examsExpansion2);
 
 // 11 个此前未接入的数据集已通过 index.ts 的 examBanksAggregate 汇入 exams（954 项），并在此显式导出。
 // 已编写但此前未被引用的试卷库（v7 系列 + 各学段完整/套卷）
-exams.push(...(examBanksAggregate as unknown as ExamPaper[]));
+rawExams.push(...(examBanksAggregate as unknown as ExamPaper[]));
 
 // expanded-papers 与基础试卷存在 junior-6 / senior-6 等重复 ID，统一加前缀重编号
-exams.push(
+rawExams.push(
   ...expandedExams.map((paper) => ({
     ...paper,
     id: `xp-${paper.id}`,
@@ -1040,7 +1054,12 @@ const writingPapers: ExamPaper[] = writingPrompts500.map((w) => ({
   ],
 }));
 
-exams.push(...clozePapers, ...translationPapers, ...writingPapers);
+rawExams.push(...clozePapers, ...translationPapers, ...writingPapers);
+
+// Content workstream B: keep every original paper (tests rely on them), flag
+// single-question pseudo-papers, and expose grouped real practice papers.
+export const exams = enhanceExamPapers(rawExams);
+export { getPracticeExamPapers } from './exams/paperEnhancer';
 
 // 获取所有级别
 export const getExamLevels = () => {

@@ -52,12 +52,15 @@ import {
   type Reaction,
 } from '../services/social/reactions';
 import {
+
   exportAnnotations,
   getAnnotationStats,
   sortAnnotations,
   downloadFile,
   type Annotation,
 } from '../services/annotations';
+import Button from '../components/ui/Button';
+import PageContainer from '../components/ui/PageContainer';
 
 // 表情服务按段落设计，-1 表示文章级表情
 const ARTICLE_REACTION_INDEX = -1;
@@ -75,7 +78,7 @@ const READER_BACKGROUND_THEMES = [
   { id: 'elegant', name: '优雅', bgClass: 'bg-violet-50' },
   { id: 'luxury', name: '华丽', bgClass: 'bg-yellow-50' },
   { id: 'dark', name: '夜间', bgClass: 'bg-gray-900' },
-  { id: 'sepia', name: '护眼', bgClass: 'bg-[#f5ecd7]' },
+  { id: 'sepia', name: '护眼', bgClass: 'bg-[var(--paper-sepia)]' },
 ];
 
 function clampNumber(value: number, min: number, max: number): number {
@@ -1131,7 +1134,7 @@ const ArticleReaderPage: React.FC = () => {
   const renderKaraokeSentence = () => {
     if (!karaokeState) return null;
     const sentence = karaokeSentences[karaokeState.currentSentenceIndex];
-    if (!sentence) return <span className="text-gray-400">等待朗读...</span>;
+    if (!sentence) return <span className="text-text-muted">等待朗读...</span>;
     const tokens = sentence.text.split(/(\s+)/);
     let wordIndex = -1;
     return tokens.map((token, index) => {
@@ -1229,36 +1232,36 @@ const ArticleReaderPage: React.FC = () => {
             <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
               {comment.author}
             </span>
-            <span className="text-xs text-gray-400 dark:text-gray-500">
+            <span className="text-xs text-text-muted">
               {formatSocialTime(comment.createdAt)}
             </span>
           </div>
-          <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap mt-0.5">
+          <p className="text-sm text-gray-700 dark:text-text-muted whitespace-pre-wrap mt-0.5">
             {comment.content}
           </p>
           <div className="flex items-center gap-3 mt-1.5">
-            <button
+            <Button variant="ghost"
               onClick={() => handleToggleCommentLike(comment.id)}
               className={`flex items-center gap-1 text-xs transition-colors ${
-                liked ? 'text-red-500' : 'text-gray-400 hover:text-red-400'
+                liked ? 'text-red-500' : 'text-text-muted hover:text-red-400'
               }`}
               title={liked ? '取消点赞' : '点赞'}
               aria-label={liked ? '取消点赞' : '点赞'}
             >
               <Heart className={`w-3.5 h-3.5 ${liked ? 'fill-current' : ''}`} />
               <span>{comment.likes > 0 ? comment.likes : '赞'}</span>
-            </button>
+            </Button>
             {!isReply && (
-              <button
+              <Button variant="ghost"
                 onClick={() => {
                   setReplyTo(replyTo === comment.id ? null : comment.id);
                   setReplyContent('');
                 }}
-                className="flex items-center gap-1 text-xs text-gray-400 hover:text-indigo-500 transition-colors"
+                className="flex items-center gap-1 text-xs text-text-muted hover:text-indigo-500 transition-colors"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 回复
-              </button>
+              </Button>
             )}
           </div>
           {!isReply && replyTo === comment.id && (
@@ -1272,15 +1275,15 @@ const ArticleReaderPage: React.FC = () => {
                 }}
                 placeholder="回复..."
                 autoFocus
-                className="flex-1 px-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex-1 px-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
-              <button
+              <Button variant="ghost"
                 onClick={() => handleAddReply(comment.id)}
                 disabled={!replyContent.trim()}
                 className="px-3 py-1.5 bg-indigo-500 text-white text-sm rounded-lg hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <Send className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -1330,19 +1333,20 @@ const ArticleReaderPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <SkipLink href="#article-content" />
       <Header showBack title={article.titleZh} />
+      <PageContainer width="full" padded={false}>
 
       {/* 操作按钮：固定常用工具，其余收入溢出菜单（可自行置顶） */}
       <div className={`fixed top-14 right-0 z-30 w-full border-b px-3 py-2 backdrop-blur-sm ${darkMode ? 'border-gray-700 bg-gray-900/95' : 'border-gray-100 bg-white/95'}`}>
         <div className="flex items-center justify-end gap-2">
           <div className={`hidden items-center gap-1 rounded-full px-2 py-1 sm:flex ${darkMode ? 'bg-gray-700' : 'bg-gray-100'}`}>
-            <Search className="h-4 w-4 text-gray-500" />
+            <Search className="h-4 w-4 text-text-muted" />
             <input
               type="text"
               value={lookupWord}
               onChange={(event) => setLookupWord(event.target.value)}
               onKeyDown={(event) => { if (event.key === 'Enter') handleLookupSubmit(); }}
               placeholder="查词"
-              className={`w-20 bg-transparent text-sm focus:outline-none ${darkMode ? 'text-white placeholder-gray-500' : 'text-gray-700 placeholder-gray-400'}`}
+              className={`w-20 bg-transparent text-sm focus:outline-none ${darkMode ? 'text-white placeholder-gray-500' : 'text-gray-700 placeholder-text-muted'}`}
               aria-label="输入单词查询"
             />
           </div>
@@ -1355,7 +1359,7 @@ const ArticleReaderPage: React.FC = () => {
             </span>
           )}
           {pinnedReaderTools.map((tool) => (
-            <button
+            <Button variant="ghost"
               key={tool.id}
               onClick={tool.onClick}
               className={`flex h-11 w-11 items-center justify-center rounded-full transition-all ${tool.active ? 'bg-indigo-500 text-white' : darkMode ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
@@ -1364,10 +1368,10 @@ const ArticleReaderPage: React.FC = () => {
               aria-pressed={tool.active}
             >
               <tool.icon className="h-4.5 w-4.5" />
-            </button>
+            </Button>
           ))}
           <div className="relative">
-            <button
+            <Button variant="ghost"
               onClick={() => setShowMoreTools((prev) => !prev)}
               className={`flex h-11 w-11 items-center justify-center rounded-full transition-all ${showMoreTools ? 'bg-indigo-100 text-indigo-500' : darkMode ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
               title="更多工具"
@@ -1375,47 +1379,47 @@ const ArticleReaderPage: React.FC = () => {
               aria-expanded={showMoreTools}
             >
               <MoreHorizontal className="h-5 w-5" />
-            </button>
+            </Button>
             {showMoreTools && (
-              <div className={`absolute right-0 top-full z-40 mt-2 w-56 rounded-xl border p-2 shadow-xl ${darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white'}`}>
-                <p className={`px-2 py-1 text-[10px] font-medium ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+              <div className={`absolute right-0 top-full z-40 mt-2 w-56 rounded-control border p-2 shadow-xl ${darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white'}`}>
+                <p className={`px-2 py-1 text-2xs font-medium ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                   点击图钉可将工具固定在工具栏
                 </p>
                 <div className="max-h-[60vh] overflow-y-auto">
                   {overflowReaderTools.map((tool) => (
                     <div key={tool.id} className="flex items-center gap-1">
-                      <button
+                      <Button variant="ghost"
                         onClick={() => { tool.onClick(); setShowMoreTools(false); }}
                         className={`flex flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left text-sm transition-colors ${darkMode ? 'text-gray-200 hover:bg-gray-700' : 'text-gray-700 hover:bg-gray-100'}`}
                       >
                         <tool.icon className="h-4 w-4 text-indigo-500" /> {tool.label}
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="ghost"
                         onClick={() => togglePinnedTool(tool.id)}
-                        className="rounded p-1 text-gray-400 hover:text-indigo-500"
+                        className="rounded p-1 text-text-muted hover:text-indigo-500"
                         title="固定到工具栏"
                         aria-label={`固定${tool.label}到工具栏`}
                       >
                         <Pin className="h-3.5 w-3.5" />
-                      </button>
+                      </Button>
                     </div>
                   ))}
                   {pinnedReaderTools.map((tool) => (
                     <div key={`pinned-${tool.id}`} className="flex items-center gap-1">
-                      <button
+                      <Button variant="ghost"
                         onClick={() => { tool.onClick(); setShowMoreTools(false); }}
                         className={`flex flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left text-sm ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}
                       >
                         <tool.icon className="h-4 w-4 text-indigo-500" /> {tool.label}
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="ghost"
                         onClick={() => togglePinnedTool(tool.id)}
                         className="rounded p-1 text-indigo-500"
                         title="取消固定"
                         aria-label={`取消固定${tool.label}`}
                       >
                         <Pin className="h-3.5 w-3.5 fill-current" />
-                      </button>
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -1426,13 +1430,13 @@ const ArticleReaderPage: React.FC = () => {
       </div>
 
       <div
-        id="article-content" className="pt-32 pb-8 px-3 sm:px-4 max-w-3xl mx-auto min-h-screen"
+        id="article-content" className="pt-32 pb-8 px-3 sm:px-4 xl:px-8 max-w-3xl mx-auto min-h-screen"
         onMouseUp={handleTextSelection}
         onTouchEnd={handleTextSelection}
       >
         {/* 跟读模式面板 */}
         {karaokeEnabled && karaokeState && (
-          <div className={`mb-4 rounded-xl border shadow-sm overflow-hidden ${
+          <div className={`mb-4 rounded-control border shadow-e1 overflow-hidden ${
             darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
           }`}>
             <div className={`flex items-center justify-between px-4 py-3 border-b ${
@@ -1443,49 +1447,49 @@ const ArticleReaderPage: React.FC = () => {
                 <span className={`text-sm font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                   跟读模式
                 </span>
-                <span className="text-xs text-gray-400 flex-shrink-0">
+                <span className="text-xs text-text-muted flex-shrink-0">
                   第 {karaokeState.currentSentenceIndex + 1} / {karaokeSentences.length} 句
                 </span>
               </div>
               <div className="flex items-center gap-1.5 flex-shrink-0">
-                <button
+                <Button variant="ghost"
                   onClick={handleKaraokePrev}
                   className={`p-1.5 rounded-full transition-colors ${
-                    darkMode ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-500 hover:bg-gray-100'
+                    darkMode ? 'text-text-muted hover:bg-gray-700' : 'text-text-muted hover:bg-gray-100'
                   }`}
                   title="上一句"
                   aria-label="上一句"
                 >
                   <SkipBack className="w-4 h-4" />
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   onClick={handleKaraokePlayPause}
                   className="p-1.5 rounded-full bg-indigo-500 text-white hover:bg-indigo-600 transition-colors"
                   title={karaokeState.isPlaying ? '暂停' : '播放'}
                   aria-label={karaokeState.isPlaying ? '暂停' : '播放'}
                 >
                   {karaokeState.isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   onClick={handleKaraokeNext}
                   className={`p-1.5 rounded-full transition-colors ${
-                    darkMode ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-500 hover:bg-gray-100'
+                    darkMode ? 'text-text-muted hover:bg-gray-700' : 'text-text-muted hover:bg-gray-100'
                   }`}
                   title="下一句"
                   aria-label="下一句"
                 >
                   <SkipForward className="w-4 h-4" />
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   onClick={handleToggleKaraoke}
                   className={`p-1.5 rounded-full transition-colors ${
-                    darkMode ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-500 hover:bg-gray-100'
+                    darkMode ? 'text-text-muted hover:bg-gray-700' : 'text-text-muted hover:bg-gray-100'
                   }`}
                   title="退出跟读模式"
                   aria-label="退出跟读模式"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </Button>
               </div>
             </div>
             <div className="px-4 py-3">
@@ -1502,7 +1506,7 @@ const ArticleReaderPage: React.FC = () => {
 
         {/* 逐句跟读面板（speechSynthesis） */}
         {showReadAlong && (
-          <div className={`mb-4 rounded-xl border shadow-sm overflow-hidden ${
+          <div className={`mb-4 rounded-control border shadow-e1 overflow-hidden ${
             darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
           }`}>
             <div className={`flex items-center justify-between px-4 py-3 border-b ${
@@ -1513,20 +1517,20 @@ const ArticleReaderPage: React.FC = () => {
                 <span className={`text-sm font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                   逐句跟读
                 </span>
-                <span className="text-xs text-gray-400 flex-shrink-0 hidden sm:inline">
+                <span className="text-xs text-text-muted flex-shrink-0 hidden sm:inline">
                   点击播放，逐句高亮朗读
                 </span>
               </div>
-              <button
+              <Button variant="ghost"
                 onClick={() => setShowReadAlong(false)}
                 className={`p-1.5 rounded-full transition-colors flex-shrink-0 ${
-                  darkMode ? 'text-gray-300 hover:bg-gray-700' : 'text-gray-500 hover:bg-gray-100'
+                  darkMode ? 'text-text-muted hover:bg-gray-700' : 'text-text-muted hover:bg-gray-100'
                 }`}
                 title="关闭逐句跟读"
                 aria-label="关闭逐句跟读"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
             <div className="px-4 py-3">
               <ReadAlong text={article.contentEn} />
@@ -1538,10 +1542,10 @@ const ArticleReaderPage: React.FC = () => {
           <ImmersiveMode
             active={immersive}
             onExit={() => setImmersive(false)}
-            backgroundClass={readerBackgroundTheme === 'dark' ? 'bg-gray-900' : readerBackgroundTheme === 'sepia' ? 'bg-[#f5ecd7]' : 'bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900'}
+            backgroundClass={readerBackgroundTheme === 'dark' ? 'bg-gray-900' : readerBackgroundTheme === 'sepia' ? 'bg-[var(--paper-sepia)]' : 'bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900'}
           >
             {showBilingual ? (
-              <div className={`rounded-xl shadow-sm border p-4 sm:p-6 ${darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-100 bg-white'}`}>
+              <div className={`rounded-control shadow-e1 border p-4 sm:p-6 ${darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-100 bg-white'}`}>
                 <BilingualSplit
                   englishText={article.contentEn}
                   chineseText={article.contentZh}
@@ -1602,7 +1606,7 @@ const ArticleReaderPage: React.FC = () => {
               const reaction = reactions.find((r) => r.emoji === emoji);
               const reacted = (reaction?.users ?? []).includes(SOCIAL_CURRENT_USER);
               return (
-                <button
+                <Button variant="ghost"
                   key={emoji}
                   onClick={() => handleToggleReaction(emoji)}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-sm transition-colors ${
@@ -1615,11 +1619,11 @@ const ArticleReaderPage: React.FC = () => {
                 >
                   <span>{emoji}</span>
                   {reaction && reaction.count > 0 && (
-                    <span className="text-xs text-gray-600 dark:text-gray-300">
+                    <span className="text-xs text-gray-600 dark:text-text-muted">
                       {reaction.count}
                     </span>
                   )}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -1634,21 +1638,21 @@ const ArticleReaderPage: React.FC = () => {
                 if (e.key === 'Enter') handleAddComment();
               }}
               placeholder="写下你的评论..."
-              className="flex-1 px-3 py-2 text-sm rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="flex-1 px-3 py-2 text-sm rounded-control border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
-            <button
+            <Button variant="primary"
               onClick={handleAddComment}
               disabled={!newComment.trim()}
-              className="flex items-center gap-1 px-4 py-2 bg-indigo-500 text-white text-sm font-medium rounded-xl hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center gap-1 px-4 py-2 bg-indigo-500 text-white text-sm font-medium rounded-control hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <Send className="w-4 h-4" />
               发表
-            </button>
+            </Button>
           </div>
 
           {/* 评论列表 */}
           {comments.length === 0 ? (
-            <p className="text-sm text-gray-400 dark:text-gray-500 text-center py-6">
+            <p className="text-sm text-text-muted text-center py-6">
               还没有评论，来发表第一条吧
             </p>
           ) : (
@@ -1673,7 +1677,7 @@ const ArticleReaderPage: React.FC = () => {
       {/* 文章底部查看笔记按钮 */}
       {articleNotes.length > 0 && (
         <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-30">
-          <button
+          <Button variant="outline"
             onClick={() => setShowNotesList(!showNotesList)}
             className={`flex items-center space-x-2 px-4 py-2 rounded-full shadow-lg transition-all ${
               darkMode
@@ -1683,7 +1687,7 @@ const ArticleReaderPage: React.FC = () => {
           >
             <FileText className="w-4 h-4" />
             <span className="text-sm font-medium">查看笔记 ({articleNotes.length})</span>
-          </button>
+          </Button>
         </div>
       )}
 
@@ -1707,47 +1711,47 @@ const ArticleReaderPage: React.FC = () => {
                   笔记列表 ({articleNotes.length})
                 </h3>
                 {articleAnnotationStats && (
-                  <p className={`text-xs mt-0.5 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                  <p className={`text-xs mt-0.5 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                     近一周新增 {articleAnnotationStats.recentCount} · 含批注 {articleAnnotationStats.withNotes}
                   </p>
                 )}
               </div>
               <div className="flex items-center gap-1.5 flex-shrink-0">
-                <button
+                <Button variant="ghost"
                   onClick={() => handleExportNotes('markdown')}
                   className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                     darkMode ? 'bg-indigo-900 text-indigo-300 hover:bg-indigo-800' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200'
                   }`}
                 >
                   导出 Markdown
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   onClick={() => handleExportNotes('anki')}
                   className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                     darkMode ? 'bg-emerald-900 text-emerald-300 hover:bg-emerald-800' : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
                   }`}
                 >
                   导出 Anki
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   onClick={() => handleExportNotes('json')}
                   className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
-                    darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    darkMode ? 'bg-gray-700 text-text-muted hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                   aria-label="导出 JSON 笔记"
                 >
                   JSON
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   onClick={() => handleExportNotes('csv')}
                   className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
-                    darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    darkMode ? 'bg-gray-700 text-text-muted hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                   aria-label="导出 CSV 笔记"
                 >
                   CSV
-                </button>
-                <label className="cursor-pointer rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-300" title="导入 JSON 笔记">
+                </Button>
+                <label className="cursor-pointer rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-gray-700 dark:text-text-muted" title="导入 JSON 笔记">
                   导入
                   <input
                     type="file"
@@ -1761,12 +1765,12 @@ const ArticleReaderPage: React.FC = () => {
                     aria-label="导入 JSON 笔记"
                   />
                 </label>
-                <button
+                <Button variant="ghost"
                   onClick={() => setShowNotesList(false)}
-                  className={`p-1 rounded-full ${darkMode ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-100 text-gray-500'}`}
+                  className={`p-1 rounded-full ${darkMode ? 'hover:bg-gray-700 text-text-muted' : 'hover:bg-gray-100 text-text-muted'}`}
                 >
                   <X className="w-5 h-5" />
-                </button>
+                </Button>
               </div>
             </div>
             {/* 笔记列表 */}
@@ -1780,16 +1784,16 @@ const ArticleReaderPage: React.FC = () => {
                     <p className={`text-sm flex-1 ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
                       {note.content}
                     </p>
-                    <button
+                    <Button variant="ghost"
                       onClick={() => handleDeleteNote(note.id)}
                       className={`ml-2 p-1 rounded-full hover:bg-red-100 transition-colors flex-shrink-0 ${
-                        darkMode ? 'text-gray-500 hover:text-red-400' : 'text-gray-400 hover:text-red-500'
+                        darkMode ? 'text-text-muted hover:text-red-400' : 'text-text-muted hover:text-red-500'
                       }`}
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </Button>
                   </div>
-                  <p className={`text-xs mt-2 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                  <p className={`text-xs mt-2 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                     {formatTime(note.createdAt)}
                   </p>
                 </div>
@@ -1808,14 +1812,14 @@ const ArticleReaderPage: React.FC = () => {
           <div className={`flex items-center space-x-2 px-4 py-2 rounded-full shadow-xl ${
             darkMode ? 'bg-indigo-600' : 'bg-indigo-500'
           }`}>
-            <button
+            <Button variant="ghost"
               onClick={handleAddToNotes}
               className="flex items-center space-x-2 text-white"
             >
               <FileText className="w-4 h-4" />
               <span className="text-sm font-medium">添加到笔记</span>
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               onClick={() => {
                 try {
                   if (!window.speechSynthesis) {
@@ -1835,14 +1839,14 @@ const ArticleReaderPage: React.FC = () => {
             >
               <Volume2 className="h-4 w-4" />
               <span className="text-sm font-medium">朗读</span>
-            </button>
+            </Button>
             <div className={`w-px h-4 ${darkMode ? 'bg-indigo-400' : 'bg-indigo-300'}`} />
-            <button
+            <Button variant="ghost"
               onClick={handleCloseNoteToolbar}
-              className="text-white/80 hover:text-white p-1"
+              className="text-white hover:text-white p-1"
             >
               <X className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -1916,15 +1920,15 @@ const ArticleReaderPage: React.FC = () => {
             darkMode={darkMode}
           />
           {showBackgroundMenu && (
-            <div className={`p-3 rounded-xl shadow-lg border ${
+            <div className={`p-3 rounded-control shadow-lg border ${
               darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
             }`}>
-              <p className={`text-xs font-medium mb-2 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+              <p className={`text-xs font-medium mb-2 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                 背景主题
               </p>
               <div className="grid grid-cols-4 gap-2">
                 {READER_BACKGROUND_THEMES.map((theme) => (
-                  <button
+                  <Button variant="ghost"
                     key={theme.id}
                     onClick={() => {
                       handleReaderBackgroundThemeChange(theme.id);
@@ -1937,7 +1941,7 @@ const ArticleReaderPage: React.FC = () => {
                     }`}
                     title={theme.name}
                     aria-label={theme.name}
-                  />
+                   />
                 ))}
               </div>
             </div>
@@ -2007,7 +2011,7 @@ const ArticleReaderPage: React.FC = () => {
       {/* 查词历史面板 */}
       {showLookupHistory && (
         <div
-          className={`fixed top-44 md:top-28 right-3 z-40 w-80 max-w-[calc(100vw-1.5rem)] h-96 max-h-[60vh] rounded-2xl border shadow-xl overflow-hidden ${
+          className={`fixed top-44 md:top-28 right-3 z-40 w-80 max-w-[calc(100vw-1.5rem)] h-96 max-h-[60vh] rounded-card border shadow-xl overflow-hidden ${
             darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
           }`}
         >
@@ -2041,19 +2045,19 @@ const ArticleReaderPage: React.FC = () => {
         >
           <div className="absolute inset-0 bg-black/50" />
           <div
-            className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl"
+            className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-card bg-white p-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-base font-semibold text-gray-800">生成分享卡片</h3>
-              <button
+              <Button variant="ghost"
                 onClick={() => setShowShareCard(false)}
-                className="p-1.5 rounded-full text-gray-500 hover:bg-gray-100 transition-colors"
+                className="p-1.5 rounded-full text-text-muted hover:bg-gray-100 transition-colors"
                 title="关闭"
                 aria-label="关闭"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </Button>
             </div>
             <ShareCard text={shareQuote} author={article.author} source={article.titleZh} />
           </div>
@@ -2077,14 +2081,14 @@ const ArticleReaderPage: React.FC = () => {
           >
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-gray-200 bg-gray-50">
               <span className="text-sm font-semibold text-gray-800">书签管理</span>
-              <button
+              <Button variant="ghost"
                 onClick={() => setShowBookmarkManager(false)}
-                className="p-1.5 rounded-full text-gray-500 hover:bg-gray-200 transition-colors"
+                className="p-1.5 rounded-full text-text-muted hover:bg-gray-200 transition-colors"
                 title="关闭"
                 aria-label="关闭"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
             <div className="flex-1 min-h-0">
               <BookmarkManager
@@ -2133,6 +2137,8 @@ const ArticleReaderPage: React.FC = () => {
       />
 
       <LiveRegion message={readerMessage || actionToast || karaokeError || notesExportMessage} />
+    
+      </PageContainer>
     </div>
   );
 };

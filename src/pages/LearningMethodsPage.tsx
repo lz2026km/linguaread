@@ -5,6 +5,46 @@ import Button from '../components/ui/Button';
 import React, { useState } from 'react';
 import { BookOpen, Headphones, PenTool, Users, Video, Mic, Globe, GraduationCap, ChevronDown, ChevronUp, Play, Sparkles } from 'lucide-react';
 import Header from '../components/Header';
+import { useNavigate } from 'react-router-dom';
+
+// The resource list lives in a data file that is not owned here; map names to
+// real destinations locally so the chips can become working links.
+const RESOURCE_URLS: Record<string, string> = {
+  '书虫系列': 'https://www.oupin.com/',
+  '牛津书虫': 'https://www.oup.com/',
+  '床头灯系列': 'https://www.douban.com/search?q=%E5%BA%8A%E5%A4%B4%E7%81%AF%E8%8B%B1%E8%AF%AD',
+  'VOA慢速英语': 'https://learningenglish.voanews.com/',
+  'BBC Learning English': 'https://www.bbc.co.uk/learningenglish',
+  'TED演讲': 'https://www.ted.com/talks',
+  '英语流利说': 'https://www.liulishuo.com/',
+  '多邻国': 'https://www.duolingo.com/',
+  'HelloTalk': 'https://www.hellotalk.com/',
+  ' Grammarly': 'https://www.grammarly.com/',
+  '作文批改网': 'https://www.pigai.org/',
+  'Lang-8': 'https://lang-8.com/',
+  '剑桥英语语法': 'https://www.cambridge.org/',
+  'English Grammar in Use': 'https://www.englishgrammar.org/',
+  '旋元佑文法': 'https://www.books.com.tw/search/query/key/%E6%97%8B%E5%85%83%E4%BD%91',
+  'YouTube': 'https://www.youtube.com/results?search_query=english+learning',
+  'Netflix': 'https://www.netflix.com/',
+  'B站英语区': 'https://search.bilibili.com/all?keyword=%E8%8B%B1%E8%AF%AD%E5%AD%A6%E4%B9%A0',
+  'Tandem': 'https://www.tandem.net/',
+  'Speaky': 'https://www.speaky.com/',
+  '牛津高阶词典': 'https://www.oald.com/',
+  '朗文当代词典': 'https://www.ldoceonline.com/',
+  '柯林斯词典': 'https://www.collinsdictionary.com/',
+};
+
+const METHOD_ROUTES: Record<number, string> = {
+  1: '/books',
+  2: '/listening',
+  3: '/speaking',
+  4: '/writing',
+  5: '/grammar',
+  6: '/video-learning',
+  7: '/study-groups',
+  8: '/vocabulary',
+};
 
 interface LearningMethod {
   id: number;
@@ -174,6 +214,7 @@ const learningMethods: LearningMethod[] = [
 
 const LearningMethodsPage: React.FC = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   const toggleExpand = (id: number) => {
@@ -249,20 +290,32 @@ const LearningMethodsPage: React.FC = () => {
                   <div>
                     <h4 className="text-sm font-medium text-gray-800 mb-2">📚 推荐资源</h4>
                     <div className="flex flex-wrap gap-2">
-                      {method.resources.map((resource, index) => (
-                        <Button
-                          key={index}
-                          variant="soft"
-                          className="px-3 py-1.5 bg-amber-50 text-amber-800 text-xs rounded-full hover:bg-amber-100 transition-colors"
-                        >
-                          {resource.name}
-                        </Button>
-                      ))}
+                      {method.resources.map((resource, index) => {
+                        const href = resource.url || RESOURCE_URLS[resource.name];
+                        return href ? (
+                          <a
+                            key={index}
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 bg-amber-50 text-amber-800 text-xs rounded-full hover:bg-amber-100 transition-colors"
+                          >
+                            {resource.name}
+                          </a>
+                        ) : (
+                          <span key={index} className="px-3 py-1.5 bg-gray-50 text-gray-600 text-xs rounded-full">
+                            {resource.name}
+                          </span>
+                        );
+                      })}
                     </div>
                   </div>
 
                   {/* 开始学习按钮 */}
-                  <Button className="w-full mt-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-sm rounded-lg hover:from-amber-600 hover:to-orange-700 flex items-center justify-center gap-2">
+                  <Button
+                    onClick={() => navigate(METHOD_ROUTES[method.id] || '/articles')}
+                    className="w-full mt-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-sm rounded-lg hover:from-amber-600 hover:to-orange-700 flex items-center justify-center gap-2"
+                  >
                     <Play className="w-4 h-4" />
                     开始学习
                   </Button>

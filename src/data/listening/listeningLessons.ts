@@ -15,6 +15,8 @@ import { intermediateAdvancedListening30 } from './intermediate-advanced-30';
 import { lecturesReal } from './lectures-real';
 import { podcastsReal } from './podcasts-real';
 import { megaListeningLessons } from './mega-lessons';
+import { megaListeningLessons2 } from './mega-lessons-2';
+import { withSynthesizedAudio, type AudioEnabledLesson } from './listeningAudioHelper';
 
 export interface ComprehensionQuestion {
   id: string;
@@ -49,10 +51,14 @@ export interface ListeningLesson {
   segments: TranscriptSegment[];
   questions: ComprehensionQuestion[];
   vocabulary: { word: string; meaning: string }[];
+  /** TTS fallback URL (`tts://en/<id>`) when no audio file is bundled. */
+  audioUrl?: string;
+  audioSynthesized?: true;
 }
 
-export const listeningLessons: ListeningLesson[] = [
+export const listeningLessons: AudioEnabledLesson[] = withSynthesizedAudio([
   ...megaListeningLessons,
+  ...megaListeningLessons2,
   // ===== BEGINNER =====
   {
     id: 'b001',
@@ -553,7 +559,7 @@ export const listeningLessons: ListeningLesson[] = [
   ...intermediateAdvancedListening30,
   ...lecturesReal,
   ...podcastsReal,
-];
+] as ListeningLesson[]);
 
 export const getListeningLessonsByLevel = (level: string): ListeningLesson[] => {
   return listeningLessons.filter(l => l.level === level);

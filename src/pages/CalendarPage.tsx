@@ -4,6 +4,10 @@ import { useTranslation } from 'react-i18next';
 import MonthView from '../components/calendar/MonthView';
 import Header from '../components/Header';
 import { getCheckInRecords, getQuizHistory, getReadingHistory, safeGet, safeSet } from '../utils/storage';
+import Button from '../components/ui/Button';
+import PageContainer from '../components/ui/PageContainer';
+import { CalendarDays, List } from 'lucide-react';
+
 
 const STORAGE_KEY = 'linguaread_calendar_events';
 
@@ -144,52 +148,53 @@ export default function CalendarPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
       <Header title="学习日历" />
+      <PageContainer width="wide">
       {/* Header */}
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 pt-20">
+      <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 pb-4">
         <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-500 bg-clip-text text-transparent">
+              <h1 className="text-2xl font-bold xl:text-3xl bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-500 bg-clip-text text-transparent">
                 {t('calendar.title', 'Study Calendar')}
               </h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+              <p className="text-sm text-text-muted mt-0.5">
                 {t('calendar.subtitle', 'Track your learning journey')}
               </p>
             </div>
 
             <div className="flex items-center gap-2">
-              <button
+              <Button variant="primary"
                 onClick={() => setViewMode('month')}
-                className={`px-3 py-1.5 rounded-lg text-sm ${viewMode === 'month' ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}
+                className={`px-3 py-1.5 rounded-lg text-sm ${viewMode === 'month' ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted'}`}
               >
-                📅
-              </button>
-              <button
+                <CalendarDays className="w-4 h-4" />
+              </Button>
+              <Button variant="primary"
                 onClick={() => setViewMode('list')}
-                className={`px-3 py-1.5 rounded-lg text-sm ${viewMode === 'list' ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}
+                className={`px-3 py-1.5 rounded-lg text-sm ${viewMode === 'list' ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted'}`}
               >
-                ☰
-              </button>
+                <List className="w-4 h-4" />
+              </Button>
             </div>
           </div>
 
           {/* Stats */}
           <div className="grid grid-cols-4 gap-3">
-            <div className="p-3 bg-white dark:bg-gray-800 rounded-xl text-center border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div className="p-3 bg-white dark:bg-gray-800 rounded-control text-center border border-gray-200 dark:border-gray-700 shadow-e1">
               <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{stats.totalLessons}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('calendar.lessons', 'Lessons')}</p>
+              <p className="text-xs text-text-muted">{t('calendar.lessons', 'Lessons')}</p>
             </div>
-            <div className="p-3 bg-white dark:bg-gray-800 rounded-xl text-center border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div className="p-3 bg-white dark:bg-gray-800 rounded-control text-center border border-gray-200 dark:border-gray-700 shadow-e1">
               <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{stats.completedLessons}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('calendar.completed', 'Completed')}</p>
+              <p className="text-xs text-text-muted">{t('calendar.completed', 'Completed')}</p>
             </div>
-            <div className="p-3 bg-white dark:bg-gray-800 rounded-xl text-center border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div className="p-3 bg-white dark:bg-gray-800 rounded-control text-center border border-gray-200 dark:border-gray-700 shadow-e1">
               <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{stats.streakDays}🔥</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('calendar.streak', 'Streak')}</p>
+              <p className="text-xs text-text-muted">{t('calendar.streak', 'Streak')}</p>
             </div>
-            <div className="p-3 bg-white dark:bg-gray-800 rounded-xl text-center border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div className="p-3 bg-white dark:bg-gray-800 rounded-control text-center border border-gray-200 dark:border-gray-700 shadow-e1">
               <p className="text-2xl font-bold text-violet-600 dark:text-violet-400">{stats.milestones}🏆</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('calendar.milestones', 'Milestones')}</p>
+              <p className="text-xs text-text-muted">{t('calendar.milestones', 'Milestones')}</p>
             </div>
           </div>
         </div>
@@ -201,24 +206,24 @@ export default function CalendarPage() {
           <div className="flex-1">
             {/* Navigation */}
             <div className="flex items-center justify-between mb-4">
-              <button
+              <Button variant="outline"
                 onClick={goToPrevMonth}
                 className="p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
               >
                 ←
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 onClick={goToToday}
                 className="px-4 py-2 bg-indigo-50 text-indigo-600 dark:bg-indigo-600/20 dark:text-indigo-400 rounded-lg text-sm hover:bg-indigo-100 dark:hover:bg-indigo-600/30 transition-colors"
               >
                 {t('calendar.today', 'Today')}
-              </button>
-              <button
+              </Button>
+              <Button variant="outline"
                 onClick={goToNextMonth}
                 className="p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
               >
                 →
-              </button>
+              </Button>
             </div>
 
             {viewMode === 'month' ? (
@@ -229,26 +234,26 @@ export default function CalendarPage() {
                 onDateClick={setSelectedDate}
               />
             ) : (
-              <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-4 max-h-[520px] overflow-y-auto">
+              <div className="bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-e1 p-4 max-h-[520px] overflow-y-auto">
                 <h2 className="text-lg font-bold text-gray-800 dark:text-white mb-3">
                   {year} 年 {month + 1} 月记录
                 </h2>
                 {events
                   .filter(e => e.date.startsWith(`${year}-${String(month + 1).padStart(2, '0')}`))
                   .map(event => (
-                    <button
+                    <Button variant="ghost"
                       key={event.id}
                       onClick={() => setSelectedDate(event.date)}
                       className="w-full flex items-center gap-3 py-2 px-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-left"
                     >
                       <span>{eventTypeIcons[event.type]}</span>
                       <span className="flex-1 text-sm text-gray-700 dark:text-gray-200">{event.title}</span>
-                      <span className="text-xs text-gray-400">{event.date}</span>
+                      <span className="text-xs text-text-muted">{event.date}</span>
                       {event.completed && <span className="text-emerald-500">✓</span>}
-                    </button>
+                    </Button>
                   ))}
                 {events.filter(e => e.date.startsWith(`${year}-${String(month + 1).padStart(2, '0')}`)).length === 0 && (
-                  <p className="text-sm text-gray-400 text-center py-8">本月暂无学习记录</p>
+                  <p className="text-sm text-text-muted text-center py-8">本月暂无学习记录</p>
                 )}
               </div>
             )}
@@ -263,7 +268,7 @@ export default function CalendarPage() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
-                  className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-4"
+                  className="bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-e1 p-4"
                 >
                   <h3 className="font-bold text-gray-800 dark:text-white mb-1">
                     {new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', {
@@ -272,12 +277,12 @@ export default function CalendarPage() {
                       day: 'numeric',
                     })}
                   </h3>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+                  <p className="text-xs text-text-muted mb-4">
                     {selectedDateEvents.length} {t('calendar.events', 'events')}
                   </p>
 
                   {selectedDateEvents.length === 0 ? (
-                    <p className="text-sm text-gray-500 text-center py-4">
+                    <p className="text-sm text-text-muted text-center py-4">
                       {t('calendar.noEvents', 'No events on this day')}
                     </p>
                   ) : (
@@ -285,7 +290,7 @@ export default function CalendarPage() {
                       {selectedDateEvents.map(event => (
                         <div
                           key={event.id}
-                          className={`p-3 rounded-xl border ${eventTypeColors[event.type]}`}
+                          className={`p-3 rounded-control border ${eventTypeColors[event.type]}`}
                         >
                           <div className="flex items-center gap-2">
                             <span>{eventTypeIcons[event.type]}</span>
@@ -293,7 +298,7 @@ export default function CalendarPage() {
                             {event.completed && <span className="text-emerald-600 dark:text-emerald-400">✓</span>}
                           </div>
                           {event.time && (
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 ml-6">{event.time}</p>
+                            <p className="text-xs text-text-muted mt-1 ml-6">{event.time}</p>
                           )}
                         </div>
                       ))}
@@ -304,10 +309,10 @@ export default function CalendarPage() {
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-6 text-center"
+                  className="bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-e1 p-6 text-center"
                 >
                   <p className="text-4xl mb-3">📅</p>
-                  <p className="text-gray-500 dark:text-gray-400 text-sm">
+                  <p className="text-text-muted text-sm">
                     {t('calendar.selectDate', 'Select a date to see details')}
                   </p>
                 </motion.div>
@@ -315,7 +320,7 @@ export default function CalendarPage() {
             </AnimatePresence>
 
             {/* 添加自定义日程 */}
-            <div className="mt-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-4">
+            <div className="mt-6 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-e1 p-4">
               <h3 className="font-bold text-gray-800 dark:text-white mb-3">添加日程</h3>
               <input
                 value={newEventTitle}
@@ -335,18 +340,18 @@ export default function CalendarPage() {
                   <option value="milestone">里程碑</option>
                   <option value="streak">打卡</option>
                 </select>
-                <button
+                <Button variant="primary"
                   onClick={addEvent}
                   disabled={!newEventTitle.trim()}
                   className="flex-1 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm disabled:opacity-50"
                 >
                   添加
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Upcoming */}
-            <div className="mt-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-4">
+            <div className="mt-6 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-e1 p-4">
               <h3 className="font-bold text-gray-800 dark:text-white mb-3">{t('calendar.upcoming', 'Upcoming')}</h3>
               <div className="space-y-2">
                 {events
@@ -355,8 +360,8 @@ export default function CalendarPage() {
                   .map(event => (
                     <div key={event.id} className="flex items-center gap-3 text-sm">
                       <span>{eventTypeIcons[event.type]}</span>
-                      <span className="text-gray-600 dark:text-gray-300 flex-1">{event.title}</span>
-                      <span className="text-xs text-gray-500">
+                      <span className="text-gray-600 dark:text-text-muted flex-1">{event.title}</span>
+                      <span className="text-xs text-text-muted">
                         {new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                       </span>
                     </div>
@@ -366,6 +371,8 @@ export default function CalendarPage() {
           </div>
         </div>
       </div>
+    
+      </PageContainer>
     </div>
   );
 }

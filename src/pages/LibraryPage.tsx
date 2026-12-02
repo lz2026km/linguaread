@@ -1,5 +1,6 @@
 import Button from '../components/ui/Button';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { LayoutGrid, List, BookOpen, Star } from 'lucide-react';
@@ -13,12 +14,36 @@ type SortOption = 'newest' | 'popular' | 'difficulty';
 
 export default function LibraryPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const collectionParam = searchParams.get('collection');
+
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [sortBy, setSortBy] = useState<SortOption>('popular');
   const [expandedCollection, setExpandedCollection] = useState<string | null>(null);
+
+  // Deep link: /library?collection=<id> opens that collection's detail view.
+  useEffect(() => {
+    if (collectionParam && collections.some((c) => c.id === collectionParam)) {
+      setExpandedCollection(collectionParam);
+    }
+  }, [collectionParam]);
+
+  const openCollection = (id: string) => {
+    setExpandedCollection(id);
+    navigate(`/library?collection=${encodeURIComponent(id)}`);
+  };
+
+  const openItem = (itemId: string, type: string) => {
+    if (type === 'video') navigate('/video-learning');
+    else if (type === 'quiz') navigate(`/quiz?id=${encodeURIComponent(itemId)}`);
+    else if (type === 'exercise') navigate('/reading-comp');
+    else if (type === 'podcast') navigate('/podcasts');
+    else navigate(`/articles/${itemId}`);
+  };
 
   const categories = useMemo(() => {
     const cats = new Set(collections.map(c => c.category));
@@ -202,14 +227,32 @@ export default function LibraryPage() {
                     className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700"
                   >
                     <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">{col.description}</p>
-                    <Button className="w-full py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-500 transition-colors">
+                    <div className="max-h-40 overflow-y-auto mb-3 space-y-1">
+                      {col.items.map((item) => (
+                        <button
+                          key={item.id}
+                          onClick={() => openItem(item.id, item.type)}
+                          className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-left text-xs bg-gray-50 dark:bg-gray-900/50 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 text-gray-700 dark:text-gray-300"
+                        >
+                          <span className="truncate">{item.title}</span>
+                          <span className="ml-2 shrink-0 text-indigo-500">{item.type}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <Button
+                      onClick={() => col.items[0] && openItem(col.items[0].id, col.items[0].type)}
+                      className="w-full py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-500 transition-colors"
+                    >
                       {t('library.startCollection', 'Start Collection')}
                     </Button>
                   </motion.div>
                 )}
 
                 <Button
-                  onClick={() => setExpandedCollection(expandedCollection === col.id ? null : col.id)}
+                  onClick={() => {
+                    if (expandedCollection === col.id) setExpandedCollection(null);
+                    else openCollection(col.id);
+                  }}
                   className="mt-2 text-xs text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
                 >
                   {expandedCollection === col.id ? t('library.showLess', 'Show less') : t('library.showMore', 'Show more')}

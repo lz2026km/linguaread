@@ -4,7 +4,6 @@ import { Play, CheckCircle, XCircle, History, Volume2, ThumbsUp, Smile, Dumbbell
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import QuizSkeleton from '../components/skeletons/QuizSkeleton';
 import { QuizQuestion, QuizHistory } from '../types';
@@ -14,6 +13,7 @@ import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 import { getVoiceSettings } from '../utils/storage';
 import { addXp } from '../services/gamification/xp';
 import { addNotification } from '../services/notifications';
+import Button from '../components/ui/Button';
 
 type QuizState = 'setup' | 'playing' | 'result';
 
@@ -145,9 +145,9 @@ const QuizPage: React.FC = () => {
             quizHistory.length > 0 ? (
               <div className="space-y-3">
                 {quizHistory.map((history) => (
-                  <div key={history.id} className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md">
+                  <div key={history.id} className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm text-gray-500 dark:text-gray-400">{new Date(history.date).toLocaleDateString('zh-CN')}</span>
+                      <span className="text-sm text-text-muted">{new Date(history.date).toLocaleDateString('zh-CN')}</span>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                         history.correctAnswers / history.totalQuestions >= 0.8 ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
                           : history.correctAnswers / history.totalQuestions >= 0.6 ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
@@ -171,13 +171,13 @@ const QuizPage: React.FC = () => {
               />
             )
           ) : (
-            <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+            <div className="bg-white dark:bg-gray-800 rounded-card p-6 shadow-e1 border border-gray-100 dark:border-gray-700 mb-6">
               <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-6 text-center">{t('quiz.startTitle', '开始测试')}</h2>
 
               {/* 选择题数 */}
               <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">{t('quiz.countLabel', '选择题目数量')}</label>
-                <div className="grid grid-cols-3 gap-3">
+                <label className="block text-sm font-medium text-gray-700 dark:text-text-muted mb-3">{t('quiz.countLabel', '选择题目数量')}</label>
+                <div className="grid grid-cols-3 xl:grid-cols-4 gap-3">
                   {[20, 50, 100].map((count) => (
                     <Button
                       key={count}
@@ -185,8 +185,8 @@ const QuizPage: React.FC = () => {
                       variant={questionCount === count ? 'soft' : 'outline'}
                       className={`flex-col h-auto py-4 border-2 transition-all ${questionCount === count ? '!border-indigo-500' : 'border-transparent hover:border-gray-300'}`}
                     >
-                      <span className="text-2xl font-bold">{count}</span>
-                      <span className="text-xs text-gray-500 dark:text-gray-400">{t('quiz.questionsUnit', '道题')}</span>
+                      <span className="text-2xl font-bold xl:text-3xl">{count}</span>
+                      <span className="text-xs text-text-muted">{t('quiz.questionsUnit', '道题')}</span>
                     </Button>
                   ))}
                 </div>
@@ -194,8 +194,8 @@ const QuizPage: React.FC = () => {
 
               {/* 选择难度 */}
               <div className="mb-8">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">{t('quiz.levelLabel', '选择难度')}</label>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                <label className="block text-sm font-medium text-gray-700 dark:text-text-muted mb-3">{t('quiz.levelLabel', '选择难度')}</label>
+                <div className="grid grid-cols-2 xl:grid-cols-3 md:grid-cols-4 gap-2">
                   {[
                     { id: 'all', name: t('quiz.levelAll', '全部') },
                     { id: 'elementary', name: t('quiz.levelElementary', '小学') },
@@ -238,10 +238,10 @@ const QuizPage: React.FC = () => {
               </div>
 
               {/* 单词卡片 */}
-              <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+              <div className="bg-white dark:bg-gray-800 rounded-card p-6 shadow-e1 border border-gray-100 dark:border-gray-700 mb-6">
                 <div className="text-center">
                   <div className="text-4xl font-bold text-gray-800 dark:text-gray-100 mb-2">{currentQuestion.word}</div>
-                  {currentQuestion.phonetic && <div className="text-lg text-gray-500 dark:text-gray-400">{currentQuestion.phonetic}</div>}
+                  {currentQuestion.phonetic && <div className="text-lg text-text-muted">{currentQuestion.phonetic}</div>}
                 </div>
                 <div className="flex justify-center mt-4">
                   <Button
@@ -269,7 +269,7 @@ const QuizPage: React.FC = () => {
                   } else if (isSelected) {
                     optionClass += '!border-red-500 !bg-red-50 dark:!bg-red-900/30 !text-red-700';
                   } else {
-                    optionClass += '!border-gray-200 !bg-gray-50 !text-gray-400';
+                    optionClass += '!border-gray-200 !bg-gray-50 !text-text-muted';
                   }
                   return (
                     <Button key={index} onClick={() => handleSelectAnswer(option)} disabled={isAnswered} variant="outline" className={optionClass}>
@@ -311,13 +311,13 @@ const QuizPage: React.FC = () => {
             subtitle={t('quiz.resultSubtitle', '每一次测试都是进步的见证')}
             icon={<ListChecks className="w-5 h-5" />}
           />
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 text-center">
+          <div className="bg-white dark:bg-gray-800 rounded-card p-6 shadow-e1 border border-gray-100 dark:border-gray-700 text-center">
             {/* 分数 */}
             <div className="mb-6">
               <div className={`text-5xl font-bold mb-2 ${percentage >= 80 ? 'text-green-500' : percentage >= 60 ? 'text-amber-500' : 'text-red-500'}`}>
                 {score}/{questions.length}
               </div>
-              <div className="text-gray-500 dark:text-gray-400" aria-live="polite">{t('quiz.accuracy', '正确率')}{percentage}%</div>
+              <div className="text-text-muted" aria-live="polite">{t('quiz.accuracy', '正确率')}{percentage}%</div>
             </div>
 
             {/* 评价 */}
@@ -336,7 +336,7 @@ const QuizPage: React.FC = () => {
             {/* 错词列表 */}
             {wrongWords.length > 0 && (
               <div className="mb-8 text-left">
-                <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">{t('quiz.wrongWords', '错误单词')}：</h3>
+                <h3 className="text-sm font-medium text-gray-700 dark:text-text-muted mb-3">{t('quiz.wrongWords', '错误单词')}：</h3>
                 <div className="flex flex-wrap gap-2">
                   {wrongWords.map((word, index) => (
                     <span key={index} className="px-3 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-full text-sm">{word}</span>

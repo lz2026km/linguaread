@@ -2,6 +2,8 @@ import React, { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Bell, Mail, Smartphone, BookOpen, Trophy, Users } from 'lucide-react';
 import { useApp } from '../../context/useApp';
+import Button from '../ui/Button';
+
 
 interface NotificationPrefs {
   pushEnabled: boolean;
@@ -86,12 +88,12 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ prefs, onSa
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: index * 0.05 }}
-          className={`flex items-center justify-between p-4 rounded-xl border transition-colors ${
+          className={`flex items-center justify-between p-4 rounded-control border transition-colors ${
             darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
           }`}
         >
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+            <div className={`w-10 h-10 rounded-control flex items-center justify-center ${
               darkMode ? 'bg-gray-700' : 'bg-gray-50'
             }`}>
               {item.icon}
@@ -100,13 +102,13 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ prefs, onSa
               <span className={`text-sm font-medium ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                 {item.label}
               </span>
-              <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+              <p className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                 {item.description}
               </p>
             </div>
           </div>
 
-          <button
+          <Button variant="ghost"
             onClick={() => toggle(item.key)}
             role="switch"
             aria-checked={localPrefs[item.key]}
@@ -118,11 +120,11 @@ const NotificationSettings: React.FC<NotificationSettingsProps> = ({ prefs, onSa
             <motion.span
               layout
               transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-              className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm ${
+              className={`inline-block h-4 w-4 rounded-full bg-white shadow-e1 ${
                 localPrefs[item.key] ? 'translate-x-6' : 'translate-x-1'
               }`}
             />
-          </button>
+          </Button>
         </motion.div>
       ))}
     </div>

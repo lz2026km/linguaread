@@ -7,9 +7,9 @@ interface ScoreDisplayProps {
 }
 
 function getColor(score: number): string {
-  if (score >= 80) return '#22c55e';
-  if (score >= 50) return '#eab308';
-  return '#ef4444';
+  if (score >= 80) return 'var(--color-success)';
+  if (score >= 50) return 'var(--chart-yellow)';
+  return 'var(--color-danger)';
 }
 
 function getLabel(score: number): string {
@@ -54,7 +54,7 @@ const ScoreDisplay: React.FC<ScoreDisplayProps> = ({ score, size = 100 }) => {
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#e5e7eb"
+            stroke="var(--border-default)"
             strokeWidth={strokeWidth}
           />
           <motion.circle

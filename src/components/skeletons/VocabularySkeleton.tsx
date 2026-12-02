@@ -4,7 +4,7 @@ const VocabularySkeleton: React.FC = () => {
   return (
     <div className="space-y-4 p-4">
       {[1, 2, 3, 4, 5].map(i => (
-        <div key={i} className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 animate-pulse">
+        <div key={i} className="bg-white dark:bg-gray-800 rounded-control p-4 border border-gray-200 dark:border-gray-700 animate-pulse">
           <div className="flex items-start gap-4">
             <div className="h-10 w-10 bg-gray-200 dark:bg-gray-700 rounded-lg" />
             <div className="flex-1 space-y-2">

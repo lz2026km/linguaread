@@ -13,6 +13,8 @@ import {
   FileText,
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
+import Button from '../ui/Button';
+
 
 export interface AnnotationItem {
   id: string;
@@ -43,7 +45,7 @@ const categoryColors: Record<string, string> = {
   生词: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400',
   佳句: 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400',
   疑问: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-  全部: 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400',
+  全部: 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-text-muted',
 };
 
 export default function AnnotationSidebar({
@@ -178,44 +180,44 @@ export default function AnnotationSidebar({
           <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
             Annotations
           </h2>
-          <span className="px-1.5 py-0.5 text-[10px] font-medium bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 rounded-full">
+          <span className="px-1.5 py-0.5 text-2xs font-medium bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 rounded-full">
             {annotations.length}
           </span>
         </div>
-        <button
+        <Button variant="ghost"
           onClick={onClose}
-          className="p-1 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+          className="p-1 rounded-lg text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
         >
           <X className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
 
       {/* Search & Filters */}
       <div className="px-4 py-3 space-y-2 border-b border-gray-100 dark:border-gray-700/50">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-muted" />
           <input
             type="text"
             placeholder="Search annotations..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 dark:text-white placeholder-gray-400"
+            className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 dark:text-white placeholder-text-muted"
           />
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <Button variant="outline"
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           >
             <Filter className="w-3 h-3" />
             Filter
             {selectedCategory !== 'All' && (
-              <span className="px-1 py-0.5 text-[10px] bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 rounded">
+              <span className="px-1 py-0.5 text-2xs bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 rounded">
                 1
               </span>
             )}
-          </button>
+          </Button>
 
           <div className="relative">
             <select
@@ -225,7 +227,7 @@ export default function AnnotationSidebar({
                 setSortField(field as SortField);
                 setSortOrder(order as SortOrder);
               }}
-              className="appearance-none px-2.5 py-1.5 pr-6 text-xs font-medium rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+              className="appearance-none px-2.5 py-1.5 pr-6 text-xs font-medium rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
             >
               <option value="date-desc">Newest</option>
               <option value="date-asc">Oldest</option>
@@ -233,7 +235,7 @@ export default function AnnotationSidebar({
               <option value="position-desc">Position ↓</option>
               <option value="category-asc">Category A-Z</option>
             </select>
-            <SortAsc className="absolute right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400 pointer-events-none" />
+            <SortAsc className="absolute right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 text-text-muted pointer-events-none" />
           </div>
         </div>
 
@@ -249,17 +251,17 @@ export default function AnnotationSidebar({
             >
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {CATEGORIES.map((cat) => (
-                  <button
+                  <Button variant="ghost"
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
-                    className={`px-2 py-1 text-[11px] font-medium rounded-full transition-colors ${
+                    className={`px-2 py-1 text-2xs font-medium rounded-full transition-colors ${
                       selectedCategory === cat
                         ? 'bg-indigo-500 text-white'
-                        : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                        : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-gray-200 dark:hover:bg-gray-600'
                     }`}
                   >
                     {cat}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </motion.div>
@@ -280,20 +282,20 @@ export default function AnnotationSidebar({
               {selectedIds.size} selected
             </span>
             <div className="flex items-center gap-2">
-              <button
+              <Button variant="ghost"
                 onClick={handleExport}
-                className="flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-800/30 rounded transition-colors"
+                className="flex items-center gap-1 px-2 py-1 text-2xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-800/30 rounded transition-colors"
               >
                 <Download className="w-3 h-3" />
                 Export
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 onClick={handleBulkDelete}
-                className="flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded transition-colors"
+                className="flex items-center gap-1 px-2 py-1 text-2xs font-medium text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded transition-colors"
               >
                 <Trash2 className="w-3 h-3" />
                 Delete
-              </button>
+              </Button>
             </div>
           </div>
         </motion.div>
@@ -302,7 +304,7 @@ export default function AnnotationSidebar({
       {/* Annotations List */}
       <div className="flex-1 overflow-y-auto">
         {filteredAnnotations.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-40 text-gray-400">
+          <div className="flex flex-col items-center justify-center h-40 text-text-muted">
             <FileText className="w-8 h-8 mb-2 opacity-50" />
             <p className="text-sm">No annotations found</p>
           </div>
@@ -334,84 +336,84 @@ export default function AnnotationSidebar({
                       className="w-full px-2 py-1.5 text-xs bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:text-white"
                     />
                     <div className="flex justify-end gap-1.5">
-                      <button
+                      <Button variant="ghost"
                         onClick={() => setEditingId(null)}
-                        className="px-2 py-1 text-[11px] font-medium text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-600 rounded transition-colors"
+                        className="px-2 py-1 text-2xs font-medium text-text-muted hover:bg-gray-100 dark:hover:bg-gray-600 rounded transition-colors"
                       >
                         Cancel
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="primary"
                         onClick={handleSaveEdit}
-                        className="px-2 py-1 text-[11px] font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded transition-colors"
+                        className="px-2 py-1 text-2xs font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded transition-colors"
                       >
                         Save
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ) : (
                   <>
                     <div className="flex items-start gap-2">
-                      <button
+                      <Button variant="ghost"
                         onClick={() => handleToggleSelect(annotation.id)}
-                        className="mt-0.5 shrink-0 text-gray-400 hover:text-indigo-500 transition-colors"
+                        className="mt-0.5 shrink-0 text-text-muted hover:text-indigo-500 transition-colors"
                       >
                         {selectedIds.has(annotation.id) ? (
                           <CheckSquare className="w-3.5 h-3.5 text-indigo-500" />
                         ) : (
                           <Square className="w-3.5 h-3.5" />
                         )}
-                      </button>
+                      </Button>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm text-gray-800 dark:text-gray-200 line-clamp-2">
                           {annotation.text}
                         </p>
                         {annotation.note && (
-                          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 italic line-clamp-1">
+                          <p className="mt-1 text-xs text-text-muted italic line-clamp-1">
                             {annotation.note}
                           </p>
                         )}
                         <div className="flex items-center gap-2 mt-1.5">
                           <span
-                            className={`px-1.5 py-0.5 text-[10px] font-medium rounded-full ${
+                            className={`px-1.5 py-0.5 text-2xs font-medium rounded-full ${
                               categoryColors[annotation.category] || categoryColors.Other
                             }`}
                           >
                             {annotation.category}
                           </span>
-                          <span className="text-[10px] text-gray-400 dark:text-gray-500">
+                          <span className="text-2xs text-text-muted">
                             {formatDate(annotation.createdAt)}
                           </span>
                         </div>
                       </div>
                       <div className="shrink-0 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button
+                        <Button variant="ghost"
                           onClick={() => handleStartEdit(annotation)}
-                          className="p-1 text-gray-400 hover:text-indigo-500 rounded transition-colors"
+                          className="p-1 text-text-muted hover:text-indigo-500 rounded transition-colors"
                         >
                           <Edit3 className="w-3 h-3" />
-                        </button>
+                        </Button>
                         {deleteConfirmId === annotation.id ? (
                           <div className="flex items-center gap-1">
-                            <button
+                            <Button variant="danger"
                               onClick={() => handleDeleteConfirm(annotation.id)}
-                              className="px-1.5 py-0.5 text-[10px] font-medium text-white bg-red-500 rounded hover:bg-red-600 transition-colors"
+                              className="px-1.5 py-0.5 text-2xs font-medium text-white bg-red-500 rounded hover:bg-red-600 transition-colors"
                             >
                               Yes
-                            </button>
-                            <button
+                            </Button>
+                            <Button variant="ghost"
                               onClick={() => setDeleteConfirmId(null)}
-                              className="px-1.5 py-0.5 text-[10px] font-medium text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
+                              className="px-1.5 py-0.5 text-2xs font-medium text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
                             >
                               No
-                            </button>
+                            </Button>
                           </div>
                         ) : (
-                          <button
+                          <Button variant="ghost"
                             onClick={() => setDeleteConfirmId(annotation.id)}
-                            className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors"
+                            className="p-1 text-text-muted hover:text-red-500 rounded transition-colors"
                           >
                             <Trash2 className="w-3 h-3" />
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </div>
@@ -426,9 +428,9 @@ export default function AnnotationSidebar({
       {/* Footer */}
       <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
-          <button
+          <Button variant="ghost"
             onClick={handleSelectAll}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
           >
             {selectedIds.size === filteredAnnotations.length && filteredAnnotations.length > 0 ? (
               <CheckSquare className="w-3 h-3 text-indigo-500" />
@@ -436,14 +438,14 @@ export default function AnnotationSidebar({
               <Square className="w-3 h-3" />
             )}
             Select All
-          </button>
-          <button
+          </Button>
+          <Button variant="primary"
             onClick={handleExport}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded-lg transition-colors"
           >
             <Download className="w-3 h-3" />
             Export All
-          </button>
+          </Button>
         </div>
       </div>
     </div>

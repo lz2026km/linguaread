@@ -6,6 +6,7 @@ import { Languages } from 'lucide-react';
 import Header from '../../components/Header';
 import PageContainer from '../../components/ui/PageContainer';
 import PageHeader from '../../components/ui/PageHeader';
+import { useToast } from '../../components/ui/useToast';
 
 const languages = [
   { code: 'en', name: 'English', nativeName: 'English', flag: '🇺🇸' },
@@ -22,14 +23,59 @@ const languages = [
   { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', flag: '🇮🇳' },
 ];
 
+const STORAGE_KEY = 'linguaread_language_settings';
+
+interface LanguagePrefs {
+  uiLanguage: string;
+  targetLanguage: string;
+}
+
+function toI18nLanguage(code: string): string {
+  return code === 'zh' ? 'zh-CN' : code === 'en' ? 'en-US' : `${code}-${code.toUpperCase()}`;
+}
+
+function loadPrefs(i18nLanguage: string): LanguagePrefs {
+  const fallback: LanguagePrefs = {
+    uiLanguage: (i18nLanguage || 'en').split('-')[0].toLowerCase(),
+    targetLanguage: 'es',
+  };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<LanguagePrefs>;
+      return {
+        uiLanguage: saved.uiLanguage || fallback.uiLanguage,
+        targetLanguage: saved.targetLanguage || fallback.targetLanguage,
+      };
+    }
+  } catch {
+    // Fall back to defaults if the stored preferences are corrupt.
+  }
+  return fallback;
+}
+
 export default function LanguageSettingsPage() {
   const { t, i18n } = useTranslation();
-  const [uiLanguage, setUiLanguage] = useState(i18n.language || 'en');
-  const [targetLanguage, setTargetLanguage] = useState('es');
+  const { toast } = useToast();
+  const [prefs, setPrefs] = useState<LanguagePrefs>(() => loadPrefs(i18n.language));
 
   const handleUILanguageChange = (code: string) => {
-    setUiLanguage(code);
-    i18n.changeLanguage(code);
+    setPrefs((prev) => ({ ...prev, uiLanguage: code }));
+    void i18n.changeLanguage(toI18nLanguage(code));
+  };
+
+  const handleTargetLanguageChange = (code: string) => {
+    setPrefs((prev) => ({ ...prev, targetLanguage: code }));
+  };
+
+  const handleSave = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+      localStorage.setItem('language', toI18nLanguage(prefs.uiLanguage));
+      toast({ description: t('settings.language.saved', 'Language settings saved'), variant: 'success' });
+    } catch {
+      toast({ description: t('settings.language.saveError', 'Could not save language settings'), variant: 'error' });
+    }
   };
 
   return (
@@ -48,13 +94,14 @@ export default function LanguageSettingsPage() {
           <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">{t('settings.language.uiLanguageDesc', 'Choose the language for the app interface')}</p>
 
           <div className="grid grid-cols-2 gap-2">
-            {languages.map(lang => (
+            {languages.map((lang) => (
               <motion.button
                 key={lang.code}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => handleUILanguageChange(lang.code)}
+                aria-pressed={prefs.uiLanguage === lang.code}
                 className={`p-3 rounded-xl flex items-center gap-3 transition-colors ${
-                  uiLanguage === lang.code
+                  prefs.uiLanguage === lang.code
                     ? 'bg-indigo-50 dark:bg-indigo-600/20 border border-indigo-500/50'
                     : 'bg-white dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
                 }`}
@@ -75,13 +122,14 @@ export default function LanguageSettingsPage() {
           <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">{t('settings.language.targetLanguageDesc', 'Select the language you want to learn')}</p>
 
           <div className="grid grid-cols-2 gap-2">
-            {languages.slice(1).map(lang => (
+            {languages.slice(1).map((lang) => (
               <motion.button
                 key={lang.code}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => setTargetLanguage(lang.code)}
+                onClick={() => handleTargetLanguageChange(lang.code)}
+                aria-pressed={prefs.targetLanguage === lang.code}
                 className={`p-3 rounded-xl flex items-center gap-3 transition-colors ${
-                  targetLanguage === lang.code
+                  prefs.targetLanguage === lang.code
                     ? 'bg-emerald-50 dark:bg-emerald-600/20 border border-emerald-500/50'
                     : 'bg-white dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
                 }`}
@@ -97,7 +145,7 @@ export default function LanguageSettingsPage() {
         </div>
 
         {/* Save */}
-        <Button size="lg" fullWidth className="rounded-xl">
+        <Button size="lg" fullWidth className="rounded-xl" onClick={handleSave}>
           {t('settings.language.save', 'Save Changes')}
         </Button>
       </PageContainer>

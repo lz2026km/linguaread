@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { RefreshCw, X } from 'lucide-react';
 import { applyUpdate } from '../../services/pwa';
+import Button from './Button';
+
 
 const UpdatePrompt: React.FC = () => {
   const [show, setShow] = useState(false);
@@ -31,22 +33,22 @@ const UpdatePrompt: React.FC = () => {
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
           className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[60] flex justify-center px-4 w-full max-w-lg pointer-events-none"
         >
-          <div className="pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-gray-200 shadow-xl dark:bg-gray-800 dark:border-gray-700">
+          <div className="pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-control bg-white border border-gray-200 shadow-xl dark:bg-gray-800 dark:border-gray-700">
             <RefreshCw size={16} className="text-indigo-600 dark:text-indigo-400 flex-shrink-0" />
             <p className="text-sm font-medium text-gray-900 dark:text-gray-100">发现新版本</p>
-            <button
+            <Button variant="primary"
               onClick={update}
               className="px-3 py-1.5 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors flex-shrink-0"
             >
               立即更新
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               onClick={() => setShow(false)}
-              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 flex-shrink-0"
+              className="text-text-muted hover:text-gray-600 dark:hover:text-text-muted flex-shrink-0"
               aria-label="稍后"
             >
               <X size={14} />
-            </button>
+            </Button>
           </div>
         </motion.div>
       )}

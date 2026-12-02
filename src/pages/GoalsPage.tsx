@@ -6,11 +6,11 @@ import { MessageSquare, Headphones, BookOpen, PenLine, NotebookPen, BookMarked, 
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
 import { getGoals, createGoal, deleteGoal, incrementGoalProgress, getCompletionRate } from '../services/goals/goalService';
 import type { Goal } from '../services/goals/goalService';
+import Button from '../components/ui/Button';
 
 type GoalType = 'all' | 'daily' | 'weekly' | 'monthly' | 'custom';
 
@@ -110,16 +110,16 @@ export default function GoalsPage() {
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-3">
-            <div className="p-3 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('goals.totalGoals', 'Total Goals')}</p>
+            <div className="p-3 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-e1">
+              <p className="text-xs text-text-muted">{t('goals.totalGoals', 'Total Goals')}</p>
               <p className="text-xl font-bold">{goals.length}</p>
             </div>
-            <div className="p-3 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('goals.completed', 'Completed')}</p>
+            <div className="p-3 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-e1">
+              <p className="text-xs text-text-muted">{t('goals.completed', 'Completed')}</p>
               <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{goals.filter(g => g.completed).length}</p>
             </div>
-            <div className="p-3 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('goals.completionRate', 'Completion Rate')}</p>
+            <div className="p-3 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-e1">
+              <p className="text-xs text-text-muted">{t('goals.completionRate', 'Completion Rate')}</p>
               <p className="text-xl font-bold text-indigo-600 dark:text-indigo-400">{completionRate}%</p>
             </div>
           </div>
@@ -142,7 +142,7 @@ export default function GoalsPage() {
         {/* Goals Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" aria-busy={isLoading}>
           {isLoading
-            ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-40 w-full rounded-2xl" />)
+            ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-40 w-full rounded-card" />)
             : filteredGoals.map((goal) => {
             const progress = goal.target > 0 ? (goal.current / goal.target) * 100 : 0;
 
@@ -150,13 +150,13 @@ export default function GoalsPage() {
               <motion.div
                 key={goal.id}
                 layout
-                className={`p-5 rounded-2xl border shadow-sm transition-colors ${
+                className={`p-5 rounded-card border shadow-e1 transition-colors ${
                   goal.completed ? 'border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/5' : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800'
                 }`}
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${typeColors[goal.type]} flex items-center justify-center text-white`}>
+                    <div className={`w-10 h-10 rounded-control bg-gradient-to-br ${typeColors[goal.type]} flex items-center justify-center text-white`}>
                       {categoryIcons[goal.category] || <Target className="w-5 h-5" />}
                     </div>
                     <div>
@@ -164,7 +164,7 @@ export default function GoalsPage() {
                         {goal.title}
                         {goal.completed && <CheckCircle className="inline w-4 h-4 ml-1 text-emerald-500" aria-hidden="true" />}
                       </h3>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{goal.description}</p>
+                      <p className="text-xs text-text-muted">{goal.description}</p>
                     </div>
                   </div>
 
@@ -172,7 +172,7 @@ export default function GoalsPage() {
                     onClick={() => handleDelete(goal.id)}
                     variant="ghost"
                     size="sm"
-                    className="!px-1.5 !text-gray-500 hover:!text-red-500 dark:!text-gray-400"
+                    className="!px-1.5 !text-text-muted hover:!text-red-500 dark:!text-text-muted"
                     aria-label={t('goals.delete', '删除目标')}
                   >
                     <X className="w-4 h-4" />
@@ -181,7 +181,7 @@ export default function GoalsPage() {
 
                 {/* Progress Bar */}
                 <div className="mb-3">
-                  <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
+                  <div className="flex items-center justify-between text-xs text-text-muted mb-1">
                     <span>{goal.current} / {goal.target} {goal.unit}</span>
                     <span>{Math.round(progress)}%</span>
                   </div>
@@ -202,7 +202,7 @@ export default function GoalsPage() {
 
                 {/* Actions */}
                 <div className="flex items-center justify-between">
-                  <span className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-[10px] text-gray-500 dark:text-gray-400">
+                  <span className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-2xs text-text-muted">
                     {goal.type}
                   </span>
 
@@ -247,28 +247,28 @@ export default function GoalsPage() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl p-6"
+              className="w-full max-w-md bg-white dark:bg-gray-800 rounded-card p-6"
             >
               <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">{t('goals.createGoal', 'Create New Goal')}</h2>
 
               <div className="space-y-4">
                 <div>
-                  <label className="text-sm text-gray-500 dark:text-gray-400 mb-1 block">{t('goals.title', 'Title')}</label>
+                  <label className="text-sm text-text-muted mb-1 block">{t('goals.title', 'Title')}</label>
                   <input
                     type="text"
                     value={newGoal.title}
                     onChange={(e) => setNewGoal(prev => ({ ...prev, title: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500"
+                    className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control text-gray-800 dark:text-white placeholder-text-muted dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500"
                     placeholder="e.g., Learn 20 new words"
                   />
                 </div>
 
                 <div>
-                  <label className="text-sm text-gray-500 dark:text-gray-400 mb-1 block">{t('goals.description', 'Description')}</label>
+                  <label className="text-sm text-text-muted mb-1 block">{t('goals.description', 'Description')}</label>
                   <textarea
                     value={newGoal.description}
                     onChange={(e) => setNewGoal(prev => ({ ...prev, description: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500 resize-none"
+                    className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control text-gray-800 dark:text-white placeholder-text-muted dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500 resize-none"
                     rows={2}
                     placeholder="Optional description"
                   />
@@ -276,11 +276,11 @@ export default function GoalsPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-sm text-gray-500 dark:text-gray-400 mb-1 block">Type</label>
+                    <label className="text-sm text-text-muted mb-1 block">Type</label>
                     <select
                       value={newGoal.type}
                       onChange={(e) => setNewGoal(prev => ({ ...prev, type: e.target.value as Goal['type'] }))}
-                      className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white focus:outline-none"
+                      className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control text-gray-800 dark:text-white focus:outline-none"
                     >
                       <option value="daily">Daily</option>
                       <option value="weekly">Weekly</option>
@@ -290,11 +290,11 @@ export default function GoalsPage() {
                   </div>
 
                   <div>
-                    <label className="text-sm text-gray-500 dark:text-gray-400 mb-1 block">Category</label>
+                    <label className="text-sm text-text-muted mb-1 block">Category</label>
                     <select
                       value={newGoal.category}
                       onChange={(e) => setNewGoal(prev => ({ ...prev, category: e.target.value as Goal['category'] }))}
-                      className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white focus:outline-none"
+                      className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control text-gray-800 dark:text-white focus:outline-none"
                     >
                       <option value="vocabulary">Vocabulary</option>
                       <option value="speaking">Speaking</option>
@@ -309,23 +309,23 @@ export default function GoalsPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-sm text-gray-500 dark:text-gray-400 mb-1 block">Target</label>
+                    <label className="text-sm text-text-muted mb-1 block">Target</label>
                     <input
                       type="number"
                       min="1"
                       value={newGoal.target}
                       onChange={(e) => setNewGoal(prev => ({ ...prev, target: Number(e.target.value) }))}
-                      className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white focus:outline-none"
+                      className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control text-gray-800 dark:text-white focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="text-sm text-gray-500 dark:text-gray-400 mb-1 block">Unit</label>
+                    <label className="text-sm text-text-muted mb-1 block">Unit</label>
                     <input
                       type="text"
                       value={newGoal.unit}
                       onChange={(e) => setNewGoal(prev => ({ ...prev, unit: e.target.value }))}
-                      className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none"
+                      className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control text-gray-800 dark:text-white placeholder-text-muted dark:placeholder-gray-500 focus:outline-none"
                       placeholder="e.g., words, minutes"
                     />
                   </div>

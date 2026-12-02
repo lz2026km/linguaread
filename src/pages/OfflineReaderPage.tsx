@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { WifiOff, BookOpen, Trash2, Save } from 'lucide-react';
 import Header from '../components/Header';
 import {
@@ -14,13 +14,14 @@ import type { ArticleRecord } from '../services/cache/idb';
 
 const OfflineReaderPage: React.FC = () => {
   const [params] = useSearchParams();
-  const requestedId = params.get('id') || '';
+  const { id: pathId } = useParams<{ id: string }>();
+  const requestedId = params.get('id') || pathId || '';
   const [articles, setArticles] = useState<ArticleRecord[]>([]);
   const [active, setActive] = useState<ArticleRecord | null>(null);
   const [progress, setProgress] = useState<ReadingProgress | null>(null);
   const [notice, setNotice] = useState('');
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     try {
       const all = await getAllCachedArticles();
       setArticles(all);
@@ -36,9 +37,9 @@ const OfflineReaderPage: React.FC = () => {
     } catch {
       setNotice('离线缓存不可用（IndexedDB 初始化失败）');
     }
-  };
+  }, [requestedId]);
 
-  useEffect(() => { void refresh(); }, [requestedId]);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   const selectArticle = async (article: ArticleRecord) => {
     setActive(article);
@@ -52,10 +53,15 @@ const OfflineReaderPage: React.FC = () => {
 
   const saveProgress = async (percentage: number) => {
     if (!active) return;
-    await cacheReadingProgress(active.id, {
-      scrollPosition: Math.round((percentage / 100) * 1000),
-      readPercentage: percentage,
-    }).catch(() => undefined);
+    try {
+      await cacheReadingProgress(active.id, {
+        scrollPosition: Math.round((percentage / 100) * 1000),
+        readPercentage: percentage,
+      });
+    } catch {
+      setNotice('进度保存失败：离线缓存不可用，本次进度未写入');
+      return;
+    }
     setProgress({
       articleId: active.id,
       scrollPosition: Math.round((percentage / 100) * 1000),
@@ -97,9 +103,13 @@ const OfflineReaderPage: React.FC = () => {
                     <span className="block text-[10px] text-gray-400">{article.level}</span>
                   </button>
                   <button aria-label="删除缓存" onClick={async () => {
-                    await removeCachedArticle(article.id).catch(() => undefined);
-                    if (active?.id === article.id) setActive(null);
-                    await refresh();
+                    try {
+                      await removeCachedArticle(article.id);
+                      if (active?.id === article.id) setActive(null);
+                      await refresh();
+                    } catch {
+                      setNotice('删除缓存失败，请重试');
+                    }
                   }} className="p-1 text-gray-400 hover:text-red-500">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

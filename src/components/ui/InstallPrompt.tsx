@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Download, X } from 'lucide-react';
 import { safeGet, safeSet } from '../../utils/storage';
+import Button from './Button';
+
 
 const STORAGE_KEY = 'linguaread_install_dismissed';
 
@@ -51,20 +53,20 @@ const InstallPrompt: React.FC = () => {
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
           className="fixed bottom-0 inset-x-0 z-50 p-4"
         >
-          <div className="mx-auto max-w-md flex items-center gap-3 p-4 rounded-xl bg-white border border-gray-200 shadow-lg dark:bg-gray-800 dark:border-gray-700">
+          <div className="mx-auto max-w-md flex items-center gap-3 p-4 rounded-control bg-white border border-gray-200 shadow-lg dark:bg-gray-800 dark:border-gray-700">
             <Download size={20} className="text-indigo-600 shrink-0" />
             <p className="flex-1 text-sm font-medium text-gray-900 dark:text-gray-100">
               Add LinguaRead to your home screen
             </p>
-            <button
+            <Button variant="primary"
               onClick={install}
               className="px-3 py-1.5 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
             >
               Install
-            </button>
-            <button onClick={dismiss} className="text-gray-400 hover:text-gray-600">
+            </Button>
+            <Button variant="ghost" onClick={dismiss} className="text-text-muted hover:text-gray-600">
               <X size={16} />
-            </button>
+            </Button>
           </div>
         </motion.div>
       )}

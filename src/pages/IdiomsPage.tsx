@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
 import { idioms } from '../data/idioms';
@@ -13,6 +12,7 @@ import { idiomsExpansion1 } from '../data/idioms-expansion-1';
 import { idiomsExpansion2 } from '../data/idioms-expansion-2';
 import { aggregatedIdioms } from '../data/idioms/index';
 import { Search, Languages, SearchX } from 'lucide-react';
+import Button from '../components/ui/Button';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -169,9 +169,9 @@ const IdiomsPage: React.FC = () => {
         />
 
         <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={1} className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
           <input type="text" placeholder={t('idioms.searchPlaceholder', '搜索习语（支持中英文）...')} value={search} onChange={e => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2.5 rounded-control border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
             aria-label="搜索习语" />
         </motion.div>
 
@@ -188,33 +188,33 @@ const IdiomsPage: React.FC = () => {
           ))}
         </motion.div>
 
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+        <p className="text-sm text-text-muted mb-4">
           {filtered.length === allIdioms.length ? t('idioms.all', '全部习语 · ' + allIdioms.length + ' 条') : t('idioms.found', '找到 ' + filtered.length + ' 条相关习语')}
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy={isLoading}>
           {isLoading
             ? Array.from({ length: 9 }).map((_, i) => (
-                <div key={i} className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+                <div key={i} className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-gray-100 dark:border-gray-700">
                   <div className="flex gap-3"><Skeleton className="w-8 h-8 rounded-full flex-shrink-0" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-1/2" /></div></div>
                 </div>
               ))
             : filtered.map((idiom, idx) => (
             <motion.div key={idiom.key} initial="hidden" animate="visible" variants={fadeUp} custom={Math.min(idx, 20)}
-              className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 card-hover transition-colors hover:border-indigo-300">
+              className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-gray-100 dark:border-gray-700 card-hover transition-colors hover:border-indigo-300">
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900 flex items-center justify-center flex-shrink-0 mt-0.5">
                   <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{idx + 1}</span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="text-base font-semibold text-gray-800 dark:text-gray-100 mb-1">{idiom.phrase}</h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-300">{idiom.meaning}</p>
+                  <p className="text-sm text-gray-600 dark:text-text-muted">{idiom.meaning}</p>
                   {idiom.meaningZh && (
                     <p className="text-sm text-indigo-500 dark:text-indigo-400 mb-1">{idiom.meaningZh}</p>
                   )}
-                  <p className="text-xs text-gray-500 dark:text-gray-400 italic mt-1">"{idiom.example}"</p>
+                  <p className="text-xs text-text-muted italic mt-1">"{idiom.example}"</p>
                   {idiom.exampleZh && (
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{idiom.exampleZh}</p>
+                    <p className="text-xs text-text-muted mt-0.5">{idiom.exampleZh}</p>
                   )}
                 </div>
               </div>

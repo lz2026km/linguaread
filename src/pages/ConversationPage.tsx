@@ -5,9 +5,9 @@ import { MessageCircle, BookOpen, Volume2, PenTool, Globe } from 'lucide-react';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 import ConversationSimulator from '../components/ui/ConversationSimulator';
 import { useApp } from '../context/useApp';
+import Button from '../components/ui/Button';
 
 type Topic = 'grammar' | 'vocabulary' | 'pronunciation' | 'writing' | 'general' | 'culture';
 
@@ -37,7 +37,7 @@ const ConversationPage: React.FC = () => {
     return (
       <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
         <Header showBack={true} title={t('conversation.title', 'AI 对话')} />
-        <PageContainer width="narrow" className="!max-w-2xl h-[calc(100vh-8rem)]">
+        <PageContainer width="narrow" className="!max-w-2xl xl:max-w-4xl h-[calc(100vh-8rem)]">
           <PageHeader title={t('conversation.heading', 'AI 对话练习')} icon={<MessageCircle />} />
           <ConversationSimulator
             topic={selectedTopic}
@@ -52,7 +52,7 @@ const ConversationPage: React.FC = () => {
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header showBack={true} title={t('conversation.practiceTitle', '对话练习')} />
-      <PageContainer width="narrow" className="!max-w-2xl">
+      <PageContainer width="narrow" className="!max-w-2xl xl:max-w-4xl">
         <PageHeader
           title={t('conversation.heading', 'AI 对话练习')}
           subtitle={t('conversation.subtitle', '与 AI 导师练习英语对话')}
@@ -63,20 +63,20 @@ const ConversationPage: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           className="space-y-6"
         >
-          <div className={`rounded-2xl p-6 shadow-sm ${darkMode ? 'bg-gray-800' : 'bg-white'} border ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+          <div className={`rounded-card p-6 shadow-e1 ${darkMode ? 'bg-gray-800' : 'bg-white'} border ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
 
             <div className="space-y-4">
               <div>
-                <label className={`block text-sm font-medium mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                <label className={`block text-sm font-medium mb-2 ${darkMode ? 'text-text-muted' : 'text-gray-700'}`}>
                   Topic 话题
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 xl:grid-cols-3 gap-2">
                   {TOPICS.map((topic) => (
                     <Button
                       key={topic.id}
                       onClick={() => setSelectedTopic(topic.id)}
                       variant="outline"
-                      className={`!h-auto !p-3 !rounded-xl !justify-start flex-col !items-start text-left transition-all ${
+                      className={`!h-auto !p-3 !rounded-control !justify-start flex-col !items-start text-left transition-all ${
                         selectedTopic === topic.id
                           ? 'ring-2 ring-indigo-500 ' + (darkMode ? '!bg-gray-700' : '!bg-gray-50')
                           : darkMode ? '!bg-gray-700/50 hover:!bg-gray-700' : '!bg-gray-50 hover:!bg-gray-100'
@@ -88,7 +88,7 @@ const ConversationPage: React.FC = () => {
                           <p className={`text-sm font-medium ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
                             {t('conversation.topic.' + topic.id, topic.labelZh)}
                           </p>
-                          <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                          <p className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                             {topic.label}
                           </p>
                         </div>
@@ -99,7 +99,7 @@ const ConversationPage: React.FC = () => {
               </div>
 
               <div>
-                <label className={`block text-sm font-medium mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                <label className={`block text-sm font-medium mb-2 ${darkMode ? 'text-text-muted' : 'text-gray-700'}`}>
                   Level 水平
                 </label>
                 <div className="flex gap-2">
@@ -109,8 +109,8 @@ const ConversationPage: React.FC = () => {
                       onClick={() => setSelectedLevel(level.id)}
                       variant={selectedLevel === level.id ? 'primary' : 'secondary'}
                       size="sm"
-                      className={`flex-1 !h-auto !py-2.5 !rounded-xl !text-sm ${
-                        darkMode ? 'dark:bg-gray-700 dark:text-gray-300' : ''
+                      className={`flex-1 !h-auto !py-2.5 !rounded-control !text-sm ${
+                        darkMode ? 'dark:bg-gray-700 dark:text-text-muted' : ''
                       }`}
                     >
                       {t('conversation.level.' + level.id, level.labelZh)}
@@ -125,11 +125,11 @@ const ConversationPage: React.FC = () => {
             </div>
           </div>
 
-          <div className={`rounded-2xl p-4 shadow-sm ${darkMode ? 'bg-gray-800' : 'bg-white'} border ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
-            <h3 className={`text-sm font-medium mb-3 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+          <div className={`rounded-card p-4 shadow-e1 ${darkMode ? 'bg-gray-800' : 'bg-white'} border ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+            <h3 className={`text-sm font-medium mb-3 ${darkMode ? 'text-text-muted' : 'text-gray-700'}`}>
               Features 功能
             </h3>
-            <ul className={`space-y-2 text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            <ul className={`space-y-2 text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
                 Multi-turn context awareness 多轮对话上下文感知

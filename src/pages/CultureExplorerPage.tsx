@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 import {
   ArrowLeft,
   Calendar,
@@ -17,6 +16,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import Button from '../components/ui/Button';
 
 interface Country {
   id: string;
@@ -288,7 +288,7 @@ interface DetailSectionProps {
 }
 
 const DetailSection: React.FC<DetailSectionProps> = ({ icon: Icon, title, children }) => (
-  <section className="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+  <section className="bg-white dark:bg-gray-800 rounded-control p-4 sm:p-5 shadow-e1 border border-gray-100 dark:border-gray-700">
     <div className="flex items-center gap-2 mb-3">
       <div className="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center">
         <Icon className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
@@ -302,7 +302,7 @@ const DetailSection: React.FC<DetailSectionProps> = ({ icon: Icon, title, childr
 const BulletList: React.FC<{ items: string[] }> = ({ items }) => (
   <ul className="space-y-2">
     {items.map((item) => (
-      <li key={item} className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-300">
+      <li key={item} className="flex items-start gap-2 text-sm text-gray-600 dark:text-text-muted">
         <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0" />
         <span className="leading-relaxed">{item}</span>
       </li>
@@ -334,7 +334,7 @@ const CultureExplorerPage: React.FC = () => {
             />
 
             {/* 每日文化小知识 */}
-            <div className="mb-5 p-4 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border border-amber-100 dark:border-amber-800/50">
+            <div className="mb-5 p-4 rounded-control bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border border-amber-100 dark:border-amber-800/50">
               <div className="flex items-start gap-3">
                 <div className="w-9 h-9 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center flex-shrink-0">
                   <Lightbulb className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -360,28 +360,28 @@ const CultureExplorerPage: React.FC = () => {
                     window.scrollTo({ top: 0 });
                   }}
                   variant="outline"
-                  className="!w-full !h-auto !p-4 sm:!p-5 !rounded-2xl !text-left flex-col !items-start shadow-sm hover:shadow-md active:scale-[0.99]"
+                  className="!w-full !h-auto !p-4 sm:!p-5 !rounded-card !text-left flex-col !items-start shadow-e1 hover:shadow-md active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3 mb-3">
                     <span className="text-4xl leading-none">{country.flag}</span>
                     <div>
                       <h3 className="font-bold text-gray-800 dark:text-gray-100">{country.nameZh}</h3>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">{country.nameEn}</p>
+                      <p className="text-sm text-text-muted">{country.nameEn}</p>
                     </div>
                   </div>
 
                   <div className="space-y-1.5">
-                    <p className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                    <p className="flex items-center gap-2 text-sm text-gray-600 dark:text-text-muted">
                       <MapPin className="w-4 h-4 text-indigo-500 flex-shrink-0" />
                       <span className="truncate">首都：{country.capital}</span>
                     </p>
-                    <p className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                    <p className="flex items-center gap-2 text-sm text-gray-600 dark:text-text-muted">
                       <Users className="w-4 h-4 text-indigo-500 flex-shrink-0" />
                       人口：{country.population}
                     </p>
                   </div>
 
-                  <p className="mt-3 text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 rounded-xl p-2 leading-relaxed flex items-start gap-1.5">
+                  <p className="mt-3 text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 rounded-control p-2 leading-relaxed flex items-start gap-1.5">
                     <Lightbulb className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" aria-hidden="true" />
                     {country.funFact}
                   </p>
@@ -402,7 +402,7 @@ const CultureExplorerPage: React.FC = () => {
               subtitle={selected.nameEn}
               icon={<span className="text-xl" aria-hidden="true">{selected.flag}</span>}
             />
-            <div className="bg-gradient-to-r from-indigo-500 to-violet-600 rounded-2xl p-5 mb-5 text-white shadow-sm">
+            <div className="bg-gradient-to-r from-indigo-500 to-violet-600 rounded-card p-5 mb-5 text-white shadow-e1">
               <div className="mt-2 space-y-0.5 text-sm text-white/90">
                 <p>{t('culture.capital', '首都：')}{selected.capital}</p>
                 <p>{t('culture.population', '人口：')}{selected.population}</p>
@@ -437,7 +437,7 @@ const CultureExplorerPage: React.FC = () => {
                       <span className="text-sm font-medium text-indigo-700 dark:text-indigo-300">
                         {expr.en}
                       </span>
-                      <span className="text-sm text-gray-600 dark:text-gray-400">{expr.zh}</span>
+                      <span className="text-sm text-gray-600 dark:text-text-muted">{expr.zh}</span>
                     </li>
                   ))}
                 </ul>

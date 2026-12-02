@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Lock, Star, X } from 'lucide-react';
 import { ACHIEVEMENTS, Achievement } from '../../data/achievements';
 import { getUnlockedAchievements } from '../../utils/storage';
+import Button from '../ui/Button';
+
 
 interface AchievementGridProps {
   filterCategory?: string;
@@ -43,22 +45,22 @@ export default function AchievementGrid({ filterCategory = 'all' }: AchievementG
       {/* Category Filter */}
       <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
         {CATEGORIES.map((cat) => (
-          <button
+          <Button variant="ghost"
             key={cat}
             onClick={() => setSelectedCategory(cat)}
             className={`px-3 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-colors ${
               selectedCategory === cat
                 ? 'bg-indigo-500 text-white'
-                : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-gray-200 dark:hover:bg-gray-600'
             }`}
           >
             {categoryLabels[cat]}
-          </button>
+          </Button>
         ))}
       </div>
 
       {/* Progress */}
-      <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+      <div className="flex items-center justify-between text-xs text-text-muted">
         <span>
           {unlockedCount}/{filteredAchievements.length} unlocked
         </span>
@@ -79,19 +81,19 @@ export default function AchievementGrid({ filterCategory = 'all' }: AchievementG
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: i * 0.03 }}
               onClick={() => setSelectedAchievement(achievement)}
-              className={`relative flex flex-col items-center p-3 rounded-xl border transition-all ${
+              className={`relative flex flex-col items-center p-3 rounded-control border transition-all ${
                 isUnlocked
                   ? 'bg-gradient-to-b from-amber-50 to-white dark:from-amber-900/20 dark:to-gray-800 border-amber-200 dark:border-amber-700/50 hover:shadow-md'
                   : 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 opacity-60 hover:opacity-80'
               }`}
             >
               <span className="text-2xl mb-1">{achievement.icon}</span>
-              <span className="text-[10px] font-medium text-gray-600 dark:text-gray-300 text-center line-clamp-2">
+              <span className="text-2xs font-medium text-gray-600 dark:text-text-muted text-center line-clamp-2">
                 {achievement.titleZh}
               </span>
               {!isUnlocked && (
                 <div className="absolute top-1.5 right-1.5">
-                  <Lock className="w-3 h-3 text-gray-400" />
+                  <Lock className="w-3 h-3 text-text-muted" />
                 </div>
               )}
               {isUnlocked && (
@@ -121,21 +123,21 @@ export default function AchievementGrid({ filterCategory = 'all' }: AchievementG
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="relative z-10 w-full max-w-sm bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl"
+              className="relative z-10 w-full max-w-sm bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl"
             >
-              <button
+              <Button variant="ghost"
                 onClick={() => setSelectedAchievement(null)}
-                className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                className="absolute top-4 right-4 p-1 text-text-muted hover:text-gray-600 dark:hover:text-text-muted"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </Button>
 
               <div className="text-center space-y-3">
                 <span className="text-5xl">{selectedAchievement.icon}</span>
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white">
                   {selectedAchievement.titleZh}
                 </h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
+                <p className="text-sm text-text-muted">
                   {selectedAchievement.descriptionZh}
                 </p>
                 <div className="flex items-center justify-center gap-2">
@@ -144,7 +146,7 @@ export default function AchievementGrid({ filterCategory = 'all' }: AchievementG
                       Unlocked
                     </span>
                   ) : (
-                    <span className="px-3 py-1 text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-full">
+                    <span className="px-3 py-1 text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-text-muted rounded-full">
                       Requirement: {selectedAchievement.requirement}
                     </span>
                   )}

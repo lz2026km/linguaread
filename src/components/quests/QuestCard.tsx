@@ -20,12 +20,12 @@ const QuestCard: React.FC<QuestCardProps> = ({
 
   const bgClass = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100';
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondary = darkMode ? 'text-gray-400' : 'text-gray-500';
+  const textSecondary = darkMode ? 'text-text-muted' : 'text-text-muted';
 
   const progressPercent = quest.target > 0 ? Math.min(100, (quest.progress / quest.target) * 100) : 0;
 
   return (
-    <div className={`${bgClass} rounded-xl p-4 border ${quest.completed ? 'opacity-70' : ''}`}>
+    <div className={`${bgClass} rounded-control p-4 border ${quest.completed ? 'opacity-70' : ''}`}>
       <div className="flex items-start gap-3">
         <div className="text-2xl shrink-0">{quest.icon}</div>
         <div className="flex-1 min-w-0">
@@ -68,7 +68,7 @@ const QuestCard: React.FC<QuestCardProps> = ({
                 <CheckCircle className="w-3 h-3" /> Completed
               </span>
             ) : (
-              <span className="flex items-center gap-1 text-xs text-gray-400">
+              <span className="flex items-center gap-1 text-xs text-text-muted">
                 <Clock className="w-3 h-3" /> Expires soon
               </span>
             )}

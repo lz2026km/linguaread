@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v10';
+const CACHE_VERSION = 'v11';
 const STATIC_CACHE = `lingua-static-${CACHE_VERSION}`;
 const API_CACHE = `lingua-api-${CACHE_VERSION}`;
 const SYNC_QUEUE = 'lingua-sync-queue';

@@ -102,7 +102,8 @@ export function ForgotPasswordPage() {
                   setIsSent(false);
                   setEmail('');
                 }}
-                className="text-indigo-600 hover:underline"
+                variant="ghost"
+                className="text-indigo-600 dark:text-indigo-300 hover:underline"
               >
                 {t('auth.forgot.sent.tryAgain', 'Try a different email')}
               </Button>

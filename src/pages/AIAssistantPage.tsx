@@ -12,6 +12,7 @@ import { createAIProvider } from '../services/ai';
 import { getMasteryReport } from '../services/ai/adaptiveEngine';
 import { getAvailableStories, type StoryTemplate } from '../services/ai/storyGenerator';
 import { getUsageStats, trackUsage, type UsageStats } from '../services/ai/usageTracker';
+import { useToast } from '../components/ui/useToast';
 
 const aiProvider = createAIProvider({ type: 'mock' });
 
@@ -62,6 +63,7 @@ const AIAssistantPage: React.FC = () => {
   const [usageStats, setUsageStats] = useState<UsageStats | null>(null);
   const [storyTopic, setStoryTopic] = useState('');
   const [storyMatches, setStoryMatches] = useState<StoryTemplate[] | null>(null);
+  const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -74,13 +76,15 @@ const AIAssistantPage: React.FC = () => {
       setMasteryReport(getMasteryReport());
     } catch {
       setMasteryReport(null);
+      toast({ description: '掌握度报告暂不可用', variant: 'warning' });
     }
     try {
       setUsageStats(getUsageStats());
     } catch {
       setUsageStats(null);
+      toast({ description: '用量统计暂不可用', variant: 'warning' });
     }
-  }, []);
+  }, [toast]);
 
   const handleSend = async () => {
     if (!inputText.trim() || isLoading) return;
@@ -117,9 +121,10 @@ const AIAssistantPage: React.FC = () => {
         });
         setUsageStats(getUsageStats());
       } catch {
-        // ignore usage tracking failures
+        toast({ description: '用量记录失败，不影响本次对话', variant: 'warning' });
       }
     } catch {
+      toast({ description: 'AI 服务暂不可用，已返回降级提示', variant: 'error' });
       const aiResponse: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
@@ -137,10 +142,14 @@ const AIAssistantPage: React.FC = () => {
     inputRef.current?.focus();
   };
 
-  const handleCopy = (content: string, id: string) => {
-    navigator.clipboard.writeText(content);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+  const handleCopy = async (content: string, id: string) => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      toast({ description: '复制失败，请检查浏览器剪贴板权限', variant: 'error' });
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -166,6 +175,7 @@ const AIAssistantPage: React.FC = () => {
       setStoryMatches(matches);
     } catch {
       setStoryMatches([]);
+      toast({ description: '故事推荐暂不可用，请稍后重试', variant: 'warning' });
     }
   };
 
@@ -258,7 +268,7 @@ const AIAssistantPage: React.FC = () => {
                           <Volume2 className="w-4 h-4" />
                         </Button>
                         <Button
-                          onClick={() => handleCopy(message.content, message.id)}
+                          onClick={() => void handleCopy(message.content, message.id)}
                           variant="ghost"
                           size="sm"
                           className="!px-1.5 !rounded-lg"

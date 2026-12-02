@@ -19,7 +19,7 @@ export const ArticleReaderSkeleton: React.FC = () => {
     <div className="min-h-screen bg-white dark:bg-gray-900">
       <div className="sticky top-0 z-40 border-b border-gray-100 dark:border-gray-800 bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg">
         <div className="flex items-center justify-between px-4 py-3 max-w-3xl mx-auto">
-          <Skeleton className="w-10 h-10 rounded-xl" />
+          <Skeleton className="w-10 h-10 rounded-control" />
           <div className="flex items-center gap-2">
             <Skeleton className="w-8 h-8 rounded-lg" />
             <Skeleton className="w-8 h-8 rounded-lg" />
@@ -40,7 +40,7 @@ export const ArticleReaderSkeleton: React.FC = () => {
           <Skeleton className="w-12 h-4" />
         </div>
 
-        <Skeleton className="w-full h-48 sm:h-64 rounded-2xl mb-8" />
+        <Skeleton className="w-full h-48 sm:h-64 rounded-card mb-8" />
 
         <div className="space-y-3">
           {Array.from({ length: 12 }).map((_, i) => (

@@ -65,7 +65,7 @@ export default function ArticleListCard({
     <motion.div
       whileHover={{ x: 2 }}
       onClick={handleClick}
-      className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-600 hover:shadow-md transition-all duration-200 cursor-pointer group"
+      className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-100 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-600 hover:shadow-md transition-all duration-200 cursor-pointer group"
     >
       {/* Thumbnail */}
       <div className="flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-gradient-to-br from-indigo-100 to-violet-100 dark:from-indigo-900/30 dark:to-violet-900/30 flex items-center justify-center text-lg sm:text-xl relative">
@@ -86,11 +86,11 @@ export default function ArticleListCard({
             {article.title}
           </h3>
         </div>
-        <p className="text-xs text-gray-500 dark:text-gray-400 truncate mb-1.5">
+        <p className="text-xs text-text-muted truncate mb-1.5">
           {article.titleZh} · {article.author}
         </p>
-        <div className="flex items-center gap-3 text-xs text-gray-400 dark:text-gray-500">
-          <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${getLevelBadgeColor(article.level)}`}>
+        <div className="flex items-center gap-3 text-xs text-text-muted">
+          <span className={`px-1.5 py-0.5 rounded text-2xs font-medium ${getLevelBadgeColor(article.level)}`}>
             {article.level}
           </span>
           <span className="flex items-center gap-1">
@@ -108,7 +108,7 @@ export default function ArticleListCard({
       <div className="flex-shrink-0 flex items-center gap-2">
         {progress > 0 && progress < 100 && (
           <div className="hidden sm:flex flex-col items-end gap-1">
-            <span className="text-[10px] text-gray-400 dark:text-gray-500">
+            <span className="text-2xs text-text-muted">
               {Math.round(progress)}%
             </span>
             <div className="w-12 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
@@ -119,7 +119,7 @@ export default function ArticleListCard({
             </div>
           </div>
         )}
-        <ChevronRight className="w-4 h-4 text-gray-300 dark:text-gray-600 group-hover:text-indigo-500 transition-colors" />
+        <ChevronRight className="w-4 h-4 text-text-muted dark:text-gray-600 group-hover:text-indigo-500 transition-colors" />
       </div>
     </motion.div>
   );

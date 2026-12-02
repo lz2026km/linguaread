@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, Clock, Target, RotateCcw, X } from 'lucide-react';
+import { Trophy, Clock, Target, RotateCcw, X, PartyPopper } from 'lucide-react';
 
 interface ReviewSessionProps {
   cardsReviewed: number;
@@ -50,51 +50,51 @@ const ReviewSession: React.FC<ReviewSessionProps> = ({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-6"
+      className="bg-white dark:bg-gray-800 rounded-card shadow-lg p-6 mb-6"
     >
       <div className="text-center mb-6">
-        <div className="text-5xl mb-3">🎉</div>
+        <PartyPopper className="w-14 h-14 mx-auto mb-3 text-indigo-500" aria-hidden="true" />
         <h2 className="text-2xl font-bold text-gray-800 dark:text-white">
           Session Complete!
         </h2>
-        <p className="text-gray-500 dark:text-gray-400 mt-1">
+        <p className="text-text-muted mt-1">
           {getMessage(accuracy)}
         </p>
       </div>
 
       <div className="grid grid-cols-2 gap-4 mb-6">
-        <div className="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-xl">
+        <div className="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-control">
           <Target className="mx-auto text-indigo-600 mb-1" size={20} />
           <p className="text-2xl font-bold text-gray-800 dark:text-white">{cardsReviewed}</p>
-          <p className="text-xs text-gray-500">Cards</p>
+          <p className="text-xs text-text-muted">Cards</p>
         </div>
-        <div className="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-xl">
+        <div className="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-control">
           <Trophy className="mx-auto text-green-600 mb-1" size={20} />
           <p className="text-2xl font-bold text-gray-800 dark:text-white">{animatedAccuracy}%</p>
-          <p className="text-xs text-gray-500">Accuracy</p>
+          <p className="text-xs text-text-muted">Accuracy</p>
         </div>
-        <div className="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-xl">
+        <div className="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-control">
           <Clock className="mx-auto text-indigo-600 mb-1" size={20} />
           <p className="text-2xl font-bold text-gray-800 dark:text-white">{formatTime(totalTime)}</p>
-          <p className="text-xs text-gray-500">Time</p>
+          <p className="text-xs text-text-muted">Time</p>
         </div>
-        <div className="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-xl">
+        <div className="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-control">
           <p className="text-2xl font-bold text-indigo-600">{avgRating}</p>
-          <p className="text-xs text-gray-500">Avg Rating</p>
+          <p className="text-xs text-text-muted">Avg Rating</p>
         </div>
       </div>
 
       <div className="flex gap-3">
         <motion.button
           onClick={onContinue}
-          className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white py-3 rounded-xl font-medium hover:bg-indigo-700 transition-colors"
+          className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white py-3 rounded-control font-medium hover:bg-indigo-700 transition-colors"
           whileTap={{ scale: 0.97 }}
         >
           <RotateCcw size={18} /> Continue
         </motion.button>
         <motion.button
           onClick={onStop}
-          className="flex-1 flex items-center justify-center gap-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 py-3 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+          className="flex-1 flex items-center justify-center gap-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-text-muted py-3 rounded-control font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
           whileTap={{ scale: 0.97 }}
         >
           <X size={18} /> Stop

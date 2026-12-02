@@ -2,6 +2,10 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
+import Button from '../ui/Button';
+import { BarChart3 } from 'lucide-react';
+import EmojiIcon from '../ui/EmojiIcon';
+
 
 interface ReadingStatsOverlayProps {
   totalWords: number;
@@ -76,7 +80,7 @@ export const ReadingStatsOverlay: React.FC<ReadingStatsOverlayProps> = ({
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: 20, scale: 0.95 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
-            className={`rounded-xl shadow-2xl overflow-hidden min-w-[200px] ${
+            className={`rounded-control shadow-2xl overflow-hidden min-w-[200px] ${
               darkMode ? 'bg-gray-800 border border-gray-700' : 'bg-white border border-gray-200'
             }`}
           >
@@ -90,16 +94,16 @@ export const ReadingStatsOverlay: React.FC<ReadingStatsOverlayProps> = ({
               <h3 className={`text-sm font-semibold ${darkMode ? 'text-gray-200' : 'text-gray-800'}`}>
                 {t('reader.readingStats')}
               </h3>
-              <button
+              <Button variant="ghost"
                 className={`p-1 rounded-md transition-colors ${
-                  darkMode ? 'hover:bg-gray-600 text-gray-400' : 'hover:bg-gray-200 text-gray-500'
+                  darkMode ? 'hover:bg-gray-600 text-text-muted' : 'hover:bg-gray-200 text-text-muted'
                 }`}
                 aria-label={t('reader.collapseStats')}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
-              </button>
+              </Button>
             </div>
 
             {/* Progress Bar */}
@@ -112,7 +116,7 @@ export const ReadingStatsOverlay: React.FC<ReadingStatsOverlayProps> = ({
                   transition={{ duration: 0.3 }}
                 />
               </div>
-              <p className={`text-xs mt-1 mb-2 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+              <p className={`text-xs mt-1 mb-2 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                 {stats.percentComplete}% {t('reader.complete')}
               </p>
             </div>
@@ -164,7 +168,7 @@ export const ReadingStatsOverlay: React.FC<ReadingStatsOverlayProps> = ({
           }`}
           aria-label={t('reader.showStats')}
         >
-          <span className="text-lg">📊</span>
+          <BarChart3 className="w-5 h-5" />
           <span className="text-sm font-medium">{stats.wpm} WPM</span>
         </motion.button>
       )}
@@ -182,8 +186,8 @@ interface StatItemProps {
 const StatItem: React.FC<StatItemProps> = ({ label, value, icon, darkMode }) => (
   <div className={`p-2 rounded-lg ${darkMode ? 'bg-gray-700' : 'bg-gray-100'}`}>
     <div className="flex items-center gap-1 mb-1">
-      <span className="text-sm">{icon}</span>
-      <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{label}</span>
+      <EmojiIcon emoji={icon} size={14} className="text-sm" />
+      <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>{label}</span>
     </div>
     <p className={`text-sm font-semibold ${darkMode ? 'text-gray-200' : 'text-gray-800'}`}>{value}</p>
   </div>

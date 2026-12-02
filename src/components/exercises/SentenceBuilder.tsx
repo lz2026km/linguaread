@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, RotateCcw, GripVertical, ChevronRight } from 'lucide-react';
+import Button from '../ui/Button';
+
 
 interface SentenceBuilderProps {
   sentence: string;
@@ -59,15 +61,15 @@ const SentenceBuilder: React.FC<SentenceBuilderProps> = ({
 
   const bgClass = darkMode ? 'bg-gray-800' : 'bg-white';
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondary = darkMode ? 'text-gray-400' : 'text-gray-500';
+  const textSecondary = darkMode ? 'text-text-muted' : 'text-text-muted';
 
   return (
-    <div className={`${bgClass} rounded-xl p-4 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
+    <div className={`${bgClass} rounded-control p-4 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
       <p className={`text-xs ${textSecondary} mb-2`}>{sentenceZh}</p>
 
       {/* Selected words area */}
       <div
-        className={`min-h-[48px] p-2 rounded-xl border-2 border-dashed mb-3 flex flex-wrap gap-1 items-center ${
+        className={`min-h-[48px] p-2 rounded-control border-2 border-dashed mb-3 flex flex-wrap gap-1 items-center ${
           isSubmitted
             ? isCorrect
               ? 'border-green-400 bg-green-50 dark:bg-green-900/20'
@@ -76,7 +78,7 @@ const SentenceBuilder: React.FC<SentenceBuilderProps> = ({
         }`}
       >
         {selectedWords.length === 0 && (
-          <span className="text-xs text-gray-400">Tap words to build the sentence</span>
+          <span className="text-xs text-text-muted">Tap words to build the sentence</span>
         )}
         {selectedWords.map((word, i) => (
           <motion.button
@@ -100,31 +102,31 @@ const SentenceBuilder: React.FC<SentenceBuilderProps> = ({
             availableWords.filter(w => w === word).length;
 
           return (
-            <button
+            <Button variant="ghost"
               key={`${word}-${i}`}
               onClick={() => handleSelect(word)}
               disabled={isUsed || isSubmitted}
               className={`px-3 py-1.5 rounded-lg text-sm transition-all ${
                 isUsed || isSubmitted
                   ? 'opacity-30 cursor-not-allowed'
-                  : `${darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'} cursor-pointer`
+                  : `${darkMode ? 'bg-gray-700 text-text-muted hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'} cursor-pointer`
               }`}
             >
               {word}
-            </button>
+            </Button>
           );
         })}
       </div>
 
       {/* Actions */}
       {!isSubmitted ? (
-        <button
+        <Button variant="primary"
           onClick={handleSubmit}
           disabled={selectedWords.length === 0}
-          className="w-full py-2 bg-indigo-500 text-white rounded-xl text-sm font-medium hover:bg-indigo-600 disabled:opacity-50 transition-all"
+          className="w-full py-2 bg-indigo-500 text-white rounded-control text-sm font-medium hover:bg-indigo-600 disabled:opacity-50 transition-all"
         >
           Check Sentence
-        </button>
+        </Button>
       ) : (
         <div>
           <div className={`flex items-center gap-2 mb-2 ${isCorrect ? 'text-green-600' : 'text-red-600'}`}>
@@ -132,16 +134,16 @@ const SentenceBuilder: React.FC<SentenceBuilderProps> = ({
             <span className="text-sm font-medium">{isCorrect ? 'Correct!' : 'Try again'}</span>
           </div>
           {!isCorrect && (
-            <p className="text-xs text-gray-500 mb-2">
+            <p className="text-xs text-text-muted mb-2">
               Correct: {sentence}
             </p>
           )}
-          <button
+          <Button variant="ghost"
             onClick={handleReset}
             className="flex items-center gap-1 text-xs text-indigo-500"
           >
             <RotateCcw className="w-3 h-3" /> Reset
-          </button>
+          </Button>
         </div>
       )}
     </div>

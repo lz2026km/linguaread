@@ -134,7 +134,7 @@ export const Slider: React.FC<SliderProps> = ({
   return (
     <div className={`relative ${className}`}>
       {showLabels && (
-        <div className="flex justify-between text-xs text-gray-400 mb-2">
+        <div className="flex justify-between text-xs text-text-muted mb-2">
           <span>{formatValue ? formatValue(min) : min}</span>
           <span>{formatValue ? formatValue(max) : max}</span>
         </div>
@@ -169,7 +169,7 @@ export const Slider: React.FC<SliderProps> = ({
       {value.length > 0 && (
         <div className="flex justify-between mt-2">
           {value.map((val, index) => (
-            <span key={index} className="text-xs font-medium text-gray-600 dark:text-gray-300">
+            <span key={index} className="text-xs font-medium text-gray-600 dark:text-text-muted">
               {formatValue ? formatValue(val) : val}
             </span>
           ))}

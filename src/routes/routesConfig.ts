@@ -93,6 +93,8 @@
   ReadingToolsPage,
   SearchInsightsPage,
   PhrasalVerbsPage,
+  CollocationsPage,
+  SynonymsPage,
   KnowledgeGraphPage,
   SavedSearchesPage,
   ExperimentAdminPage,
@@ -221,6 +223,8 @@ export const routes: RouteConfig[] = [
   // ===== v7.1.21 =====
   { path: '/search/insights', element: SearchInsightsPage, label: 'Search Insights', labelZh: '搜索洞察', icon: 'line-chart' },
   { path: '/phrasal-verbs', element: PhrasalVerbsPage, label: 'Phrasal Verbs', labelZh: '短语动词', icon: 'layers', showInSidebar: true },
+  { path: '/collocations', element: CollocationsPage, label: 'Collocations', labelZh: '搭配词库', icon: 'layers-3', showInSidebar: true },
+  { path: '/synonyms', element: SynonymsPage, label: 'Synonyms', labelZh: '同义词与反义词', icon: 'book-marked', showInSidebar: true },
   // ===== Feature workstream routes =====
   { path: '/knowledge-graph', element: KnowledgeGraphPage, label: 'Knowledge Graph', labelZh: '知识图谱', icon: 'network', showInSidebar: true },
   { path: '/saved-searches', element: SavedSearchesPage, label: 'Saved Searches', labelZh: '已保存搜索', icon: 'bookmark' },

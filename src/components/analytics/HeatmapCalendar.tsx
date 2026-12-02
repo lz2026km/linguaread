@@ -114,12 +114,12 @@ export default function HeatmapCalendar({ data, year }: HeatmapCalendarProps) {
   const gridHeight = 7 * (cellSize + cellGap);
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+    <div className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
           Activity Heatmap
         </h3>
-        <span className="text-xs text-gray-500 dark:text-gray-400">
+        <span className="text-xs text-text-muted">
           {totalCount.toLocaleString()} total actions in {targetYear}
         </span>
       </div>
@@ -191,7 +191,7 @@ export default function HeatmapCalendar({ data, year }: HeatmapCalendarProps) {
 
       {/* Legend */}
       <div className="mt-3 flex items-center justify-end gap-1.5">
-        <span className="text-[10px] text-gray-500 dark:text-gray-400">Less</span>
+        <span className="text-2xs text-text-muted">Less</span>
         {ACTIVITY_LEVELS.map((level, i) => (
           <div
             key={i}
@@ -199,7 +199,7 @@ export default function HeatmapCalendar({ data, year }: HeatmapCalendarProps) {
             title={level.label}
           />
         ))}
-        <span className="text-[10px] text-gray-500 dark:text-gray-400">More</span>
+        <span className="text-2xs text-text-muted">More</span>
       </div>
 
       {/* Tooltip */}

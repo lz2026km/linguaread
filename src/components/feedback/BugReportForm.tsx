@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Bug, Send, Monitor, Globe, Smartphone } from 'lucide-react';
+import { safeGet, safeSet } from '../../utils/storage';
+import { useToast } from '../ui/useToast';
+
+const BUG_REPORTS_KEY = 'linguaread_bug_reports';
 
 interface BugReportData {
   title: string;
@@ -49,6 +53,8 @@ function detectOS(): string {
 }
 
 export default function BugReportForm({ onSubmit }: BugReportFormProps) {
+  const { toast } = useToast();
+  const [submitError, setSubmitError] = useState('');
   const [data, setData] = useState<BugReportData>({
     title: '',
     description: '',
@@ -67,15 +73,23 @@ export default function BugReportForm({ onSubmit }: BugReportFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitError('');
     try {
       if (onSubmit) {
         await onSubmit(data);
       } else {
-        await new Promise((r) => setTimeout(r, 1200));
+        // No backend is wired up: persist the report locally so it is still
+        // captured and can be exported with the rest of the user's data.
+        const reports = safeGet<Array<BugReportData & { id: string; submittedAt: string }>>(BUG_REPORTS_KEY, []);
+        reports.push({ ...data, id: `bug-${Date.now()}`, submittedAt: new Date().toISOString() });
+        if (!safeSet(BUG_REPORTS_KEY, reports)) throw new Error('Storage unavailable');
       }
       setSubmitted(true);
-    } catch {
-      // handle error
+      toast({ description: 'Bug report submitted. Thank you!', variant: 'success' });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Submission failed';
+      setSubmitError(message);
+      toast({ description: `Could not submit bug report: ${message}`, variant: 'error' });
     } finally {
       setIsSubmitting(false);
     }
@@ -153,6 +167,12 @@ export default function BugReportForm({ onSubmit }: BugReportFormProps) {
         <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Email (for follow-up)</label>
         <input type="email" value={data.email} onChange={(e) => setData((prev) => ({ ...prev, email: e.target.value }))} placeholder="your@email.com" className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none" />
       </div>
+
+      {submitError && (
+        <p role="alert" className="p-3 rounded-lg bg-red-50 dark:bg-red-900/30 text-sm text-red-600 dark:text-red-400">
+          {submitError}
+        </p>
+      )}
 
       <button type="submit" disabled={isSubmitting || !data.title.trim() || !data.description.trim() || !data.steps.trim()} className="w-full flex items-center justify-center gap-2 py-3 bg-red-600 hover:bg-red-500 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-700 dark:disabled:text-gray-500 text-white rounded-xl font-medium transition-colors">
         {isSubmitting ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <><Send className="w-4 h-4" /> Submit Bug Report</>}

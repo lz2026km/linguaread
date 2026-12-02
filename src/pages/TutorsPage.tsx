@@ -1,4 +1,3 @@
-import Button from '../components/ui/Button';
 import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -10,6 +9,8 @@ import Header from '../components/Header';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import TutorSkeleton from '../components/skeletons/TutorSkeleton';
+import Button from '../components/ui/Button';
+import PageContainer from '../components/ui/PageContainer';
 
 type SortOption = 'rating' | 'price' | 'experience' | 'students';
 
@@ -67,8 +68,9 @@ export default function TutorsPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
       <Header title={t('tutors.pageTitle', '导师列表')} />
+      <PageContainer width="wide">
       {/* Header */}
-      <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 pt-20">
+      <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 pb-4">
         <div className="max-w-5xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto px-4 lg:px-6 xl:px-8 py-4">
           <PageHeader
             title={t('tutors.title', 'Browse Tutors')}
@@ -87,12 +89,12 @@ export default function TutorsPage() {
               placeholder={t('tutors.search', 'Search tutors...')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="flex-1 px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500"
+              className="flex-1 px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control text-gray-800 dark:text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500"
             />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white focus:outline-none focus:border-indigo-500"
+              className="px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control text-gray-800 dark:text-white focus:outline-none focus:border-indigo-500"
             >
               <option value="rating">{t('tutors.sort.rating', 'Top Rated')}</option>
               <option value="price">{t('tutors.sort.price', 'Lowest Price')}</option>
@@ -107,7 +109,7 @@ export default function TutorsPage() {
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 selectedSpecialization === 'all'
                   ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                  : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700'
               }`}
             >
               {t('tutors.all', 'All')}
@@ -119,7 +121,7 @@ export default function TutorsPage() {
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                   selectedSpecialization === spec
                     ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                    : 'bg-gray-50 dark:bg-gray-800/50 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700'
                 }`}
               >
                 {spec}
@@ -129,7 +131,7 @@ export default function TutorsPage() {
 
           <div className="flex items-center gap-4">
             <div className="flex-1">
-              <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">
+              <label className="text-xs text-text-muted mb-1 block">
                 {t('tutors.maxPrice', 'Max Price')}: ${maxPrice}/hr
               </label>
               <input
@@ -142,7 +144,7 @@ export default function TutorsPage() {
               />
             </div>
             <div className="flex-1">
-              <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">
+              <label className="text-xs text-text-muted mb-1 block">
                 {t('tutors.minRating', 'Min Rating')}: {minRating || 'Any'}
               </label>
               <input
@@ -159,7 +161,7 @@ export default function TutorsPage() {
         </div>
 
         {/* Results count */}
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+        <p className="text-sm text-text-muted mb-4">
           {filteredTutors.length} {t('tutors.results', 'tutors found')}
         </p>
 
@@ -173,7 +175,7 @@ export default function TutorsPage() {
               role="button"
               tabIndex={0}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedTutor(tutor); } }}
-              className="p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 cursor-pointer hover:border-indigo-500/50 hover:shadow-md transition-all"
+              className="p-4 bg-white dark:bg-gray-800 rounded-card shadow-e1 border border-gray-200 dark:border-gray-700 cursor-pointer hover:border-indigo-500/50 hover:shadow-md transition-all"
             >
               <div className="flex items-start gap-3">
                 <div className="relative">
@@ -196,29 +198,29 @@ export default function TutorsPage() {
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{tutor.nationality}</p>
+                  <p className="text-xs text-text-muted">{tutor.nationality}</p>
                 </div>
 
                 <div className="text-right">
                   <div className="text-lg font-bold text-emerald-400">${tutor.hourlyRate}</div>
-                  <div className="text-[10px] text-gray-500">/hour</div>
+                  <div className="text-2xs text-text-muted">/hour</div>
                 </div>
               </div>
 
-              <p className="mt-3 text-xs text-gray-500 dark:text-gray-400 line-clamp-2">{tutor.bio}</p>
+              <p className="mt-3 text-xs text-text-muted line-clamp-2">{tutor.bio}</p>
 
               <div className="mt-3 flex flex-wrap gap-1">
                 {tutor.specializations.slice(0, 3).map(spec => (
                   <span
                     key={spec}
-                    className="px-2 py-0.5 bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300 rounded text-[10px]"
+                    className="px-2 py-0.5 bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300 rounded text-2xs"
                   >
                     {spec}
                   </span>
                 ))}
               </div>
 
-              <div className="mt-3 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+              <div className="mt-3 flex items-center justify-between text-xs text-text-muted">
                 <div className="flex items-center gap-1">
                   <Star className="w-3.5 h-3.5 text-yellow-400 fill-current" />
                   <span>{tutor.rating}</span>
@@ -258,7 +260,7 @@ export default function TutorsPage() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg bg-white dark:bg-gray-800 rounded-2xl p-6 max-h-[80vh] overflow-y-auto"
+              className="w-full max-w-lg bg-white dark:bg-gray-800 rounded-card p-6 max-h-[80vh] overflow-y-auto"
             >
               <div className="flex items-start gap-4 mb-4">
                 <img
@@ -268,43 +270,43 @@ export default function TutorsPage() {
                 />
                 <div className="flex-1">
                   <h2 className="text-xl font-bold text-gray-800 dark:text-white">{selectedTutor.name}</h2>
-                  <p className="text-gray-500 dark:text-gray-400">{selectedTutor.nationality}</p>
+                  <p className="text-text-muted">{selectedTutor.nationality}</p>
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-yellow-400 inline-flex items-center gap-1"><Star className="w-4 h-4 fill-current" />{selectedTutor.rating}</span>
-                    <span className="text-gray-500">({selectedTutor.reviewCount} reviews)</span>
+                    <span className="text-text-muted">({selectedTutor.reviewCount} reviews)</span>
                   </div>
                 </div>
                 <Button
                   onClick={() => setSelectedTutor(null)}
-                  className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                  className="text-text-muted hover:text-gray-900 dark:hover:text-white"
                 >
                   <X className="w-5 h-5" />
                 </Button>
               </div>
 
-              <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{selectedTutor.bio}</p>
+              <p className="text-sm text-gray-600 dark:text-text-muted mb-4">{selectedTutor.bio}</p>
 
               <div className="grid grid-cols-2 gap-3 mb-4">
                 <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                  <div className="text-xs text-gray-500 dark:text-gray-400">Experience</div>
+                  <div className="text-xs text-text-muted">Experience</div>
                   <div className="font-semibold">{selectedTutor.experience} years</div>
                 </div>
                 <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                  <div className="text-xs text-gray-500 dark:text-gray-400">Students</div>
+                  <div className="text-xs text-text-muted">Students</div>
                   <div className="font-semibold">{selectedTutor.totalStudents}</div>
                 </div>
                 <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                  <div className="text-xs text-gray-500 dark:text-gray-400">Lessons</div>
+                  <div className="text-xs text-text-muted">Lessons</div>
                   <div className="font-semibold">{selectedTutor.totalLessons}</div>
                 </div>
                 <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                  <div className="text-xs text-gray-500 dark:text-gray-400">Response Time</div>
+                  <div className="text-xs text-text-muted">Response Time</div>
                   <div className="font-semibold">{selectedTutor.responseTime}</div>
                 </div>
               </div>
 
               <div className="mb-4">
-                <h4 className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Specializations</h4>
+                <h4 className="text-sm font-medium text-gray-600 dark:text-text-muted mb-2">Specializations</h4>
                 <div className="flex flex-wrap gap-1">
                   {selectedTutor.specializations.map(spec => (
                     <span key={spec} className="px-2 py-1 bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300 rounded text-xs">
@@ -315,7 +317,7 @@ export default function TutorsPage() {
               </div>
 
               <div className="mb-4">
-                <h4 className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Certifications</h4>
+                <h4 className="text-sm font-medium text-gray-600 dark:text-text-muted mb-2">Certifications</h4>
                 <div className="flex flex-wrap gap-1">
                   {selectedTutor.certifications.map(cert => (
                     <span key={cert} className="px-2 py-1 bg-emerald-500/10 text-emerald-300 rounded text-xs">
@@ -329,14 +331,14 @@ export default function TutorsPage() {
                 <Link
                   to={`/tutors/${selectedTutor.id}`}
                   onClick={() => setSelectedTutor(null)}
-                  className="flex-1 py-3 bg-indigo-600 text-white rounded-xl text-center font-medium hover:bg-indigo-500 transition-colors"
+                  className="flex-1 py-3 bg-indigo-600 text-white rounded-control text-center font-medium hover:bg-indigo-500 transition-colors"
                 >
                   {t('tutors.viewProfile', 'View Profile')}
                 </Link>
                 <Link
                   to={`/tutors/${selectedTutor.id}`}
                   onClick={() => setSelectedTutor(null)}
-                  className="flex-1 py-3 bg-emerald-600 text-white rounded-xl text-center font-medium hover:bg-emerald-500 transition-colors"
+                  className="flex-1 py-3 bg-emerald-600 text-white rounded-control text-center font-medium hover:bg-emerald-500 transition-colors"
                 >
                   {t('tutors.bookNow', 'Book Now')} - ${selectedTutor.hourlyRate}/hr
                 </Link>
@@ -346,6 +348,8 @@ export default function TutorsPage() {
         )}
       </AnimatePresence>
 
+    
+      </PageContainer>
     </div>
   );
 }

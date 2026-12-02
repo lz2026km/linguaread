@@ -1,7 +1,6 @@
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import { useTranslation } from 'react-i18next';
-import Button from '../components/ui/Button';
 import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { TrendingUp, Info, ArrowUp, ArrowDown, Timer, Sparkles } from 'lucide-react';
@@ -10,6 +9,7 @@ import Header from '../components/Header';
 import LeagueTable from '../components/leagues/LeagueTable';
 import LeagueBadge, { LeagueTier, leaguePoints } from '../components/leagues/LeagueBadge';
 import { getLeagueTier, getNextTier } from '../components/leagues/leagueUtils';
+import Button from '../components/ui/Button';
 
 interface LeagueEntry {
   userId: string;
@@ -80,7 +80,7 @@ const LeaguePage: React.FC = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className={`rounded-2xl p-6 mb-6 border ${
+          className={`rounded-card p-6 mb-6 border ${
             darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
           }`}
         >
@@ -89,11 +89,11 @@ const LeaguePage: React.FC = () => {
               <LeagueBadge tier={currentTier} size="lg" showLabel />
             </div>
             <div className="text-right">
-              <div className="flex items-center gap-1 text-sm text-gray-500">
+              <div className="flex items-center gap-1 text-sm text-text-muted">
                 <Timer className="w-4 h-4" />
                 {getDaysText()}
               </div>
-              <div className={`text-2xl font-bold mt-1 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+              <div className={`text-2xl font-bold xl:text-3xl mt-1 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                 {currentXp.toLocaleString()} XP
               </div>
             </div>
@@ -102,7 +102,7 @@ const LeaguePage: React.FC = () => {
           {nextTier && (
             <div className="mt-4">
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className={darkMode ? 'text-gray-400' : 'text-gray-500'}>
+                <span className={darkMode ? 'text-text-muted' : 'text-text-muted'}>
                   距{nextTier === 'gold' ? '黄金' : nextTier === 'diamond' ? '钻石' : '王者'} 还需 {leaguePoints(nextTier) - currentXp} XP
                 </span>
                 <span className="text-indigo-500">{Math.round(progressToNext)}%</span>
@@ -139,7 +139,7 @@ const LeaguePage: React.FC = () => {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.15 + index * 0.05 }}
-                  className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${
+                  className={`flex items-center gap-3 p-3 rounded-control border transition-all ${
                     isCurrentLeague
                       ? darkMode ? 'bg-indigo-500/10 border-indigo-500/30' : 'bg-indigo-50 border-indigo-200'
                       : darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
@@ -157,7 +157,7 @@ const LeaguePage: React.FC = () => {
                         <span className="px-1.5 py-0.5 text-xs bg-indigo-500 text-white rounded">当前</span>
                       )}
                     </div>
-                    <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                       {league.minXP > 0 ? `${league.minXP.toLocaleString()}+ XP` : '所有玩家'} · {league.members}名成员
                     </span>
                   </div>
@@ -172,15 +172,15 @@ const LeaguePage: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
         >
-          <div className={`flex gap-1 p-1 rounded-xl mb-4 ${darkMode ? 'bg-gray-800' : 'bg-gray-100'}`}>
+          <div className={`flex gap-1 p-1 rounded-control mb-4 ${darkMode ? 'bg-gray-800' : 'bg-gray-100'}`}>
             {(['weekly', 'monthly', 'alltime'] as const).map(tab => (
               <Button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${
                   activeTab === tab
-                    ? 'bg-white dark:bg-gray-700 shadow-sm text-indigo-500'
-                    : darkMode ? 'text-gray-400' : 'text-gray-500'
+                    ? 'bg-white dark:bg-gray-700 shadow-e1 text-indigo-500'
+                    : darkMode ? 'text-text-muted' : 'text-text-muted'
                 }`}
               >
                 {tab === 'weekly' ? '每周' : tab === 'monthly' ? '每月' : '总计'}
@@ -195,7 +195,7 @@ const LeaguePage: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className={`mt-6 rounded-2xl p-4 border ${
+          className={`mt-6 rounded-card p-4 border ${
             darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
           }`}
         >
@@ -205,7 +205,7 @@ const LeaguePage: React.FC = () => {
               联赛规则
             </h4>
           </div>
-          <ul className={`text-xs space-y-1.5 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+          <ul className={`text-xs space-y-1.5 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
             <li className="flex items-start gap-2">
               <ArrowUp className="w-3 h-3 text-green-500 mt-0.5 flex-shrink-0" />
               每周排名前2名晋级更高联赛

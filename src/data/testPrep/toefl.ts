@@ -13,6 +13,7 @@ import { pteExpanded } from './pte-expanded';
 import { becExpanded } from './bec-expanded';
 import { caeExpanded } from './cae-expanded';
 import { megaTestPreps } from './mega-testprep';
+import { megaTestPreps2 } from './mega-testprep-2';
 
 export interface TestQuestion {
   id: string;
@@ -450,5 +451,6 @@ export const getAllTestPreps = (): TestPrep[] => {
       estimatedHours: 14,
     },
     ...(megaTestPreps as unknown as TestPrep[]), // content workstream C: +200 questions across 7 exams
+    ...(megaTestPreps2 as unknown as TestPrep[]), // content workstream C: +353 questions incl. error ID, equivalence and essays
   ];
 };

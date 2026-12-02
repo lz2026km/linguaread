@@ -4,6 +4,8 @@ import { ArrowLeft, Share2, Bookmark, Clock, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/useApp';
 import { sanitizeContent } from '../../services/security/sanitize';
+import Button from '../ui/Button';
+
 
 interface BlogContent {
   id: string;
@@ -44,57 +46,57 @@ const BlogReader: React.FC<BlogReaderProps> = ({
         darkMode ? 'bg-gray-900/80 border-gray-800' : 'bg-white/80 border-gray-100'
       }`}>
         <div className="flex items-center justify-between px-4 py-3 max-w-3xl mx-auto">
-          <button
+          <Button variant="ghost"
             onClick={() => navigate(-1)}
-            className={`p-2 rounded-xl transition-colors ${
-              darkMode ? 'hover:bg-gray-800 text-gray-300' : 'hover:bg-gray-100 text-gray-600'
+            className={`p-2 rounded-control transition-colors ${
+              darkMode ? 'hover:bg-gray-800 text-text-muted' : 'hover:bg-gray-100 text-gray-600'
             }`}
           >
             <ArrowLeft className="w-5 h-5" />
-          </button>
+          </Button>
 
           <div className="flex items-center gap-2">
-            <button
+            <Button variant="ghost"
               onClick={decreaseFontSize}
               className={`w-8 h-8 rounded-lg text-sm font-medium ${
-                darkMode ? 'bg-gray-800 text-gray-300' : 'bg-gray-100 text-gray-600'
+                darkMode ? 'bg-gray-800 text-text-muted' : 'bg-gray-100 text-gray-600'
               }`}
             >
               A-
-            </button>
-            <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+            </Button>
+            <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               {fontSize}px
             </span>
-            <button
+            <Button variant="ghost"
               onClick={increaseFontSize}
               className={`w-8 h-8 rounded-lg text-sm font-medium ${
-                darkMode ? 'bg-gray-800 text-gray-300' : 'bg-gray-100 text-gray-600'
+                darkMode ? 'bg-gray-800 text-text-muted' : 'bg-gray-100 text-gray-600'
               }`}
             >
               A+
-            </button>
+            </Button>
 
             <div className="w-px h-6 mx-1 bg-gray-200 dark:bg-gray-700" />
 
-            <button
+            <Button variant="ghost"
               onClick={onBookmark}
-              className={`p-2 rounded-xl transition-colors ${
+              className={`p-2 rounded-control transition-colors ${
                 isBookmarked
                   ? 'text-indigo-500 bg-indigo-50 dark:bg-indigo-900/20'
-                  : darkMode ? 'hover:bg-gray-800 text-gray-300' : 'hover:bg-gray-100 text-gray-600'
+                  : darkMode ? 'hover:bg-gray-800 text-text-muted' : 'hover:bg-gray-100 text-gray-600'
               }`}
             >
               <Bookmark className={`w-5 h-5 ${isBookmarked ? 'fill-current' : ''}`} />
-            </button>
+            </Button>
 
-            <button
+            <Button variant="ghost"
               onClick={onShare}
-              className={`p-2 rounded-xl transition-colors ${
-                darkMode ? 'hover:bg-gray-800 text-gray-300' : 'hover:bg-gray-100 text-gray-600'
+              className={`p-2 rounded-control transition-colors ${
+                darkMode ? 'hover:bg-gray-800 text-text-muted' : 'hover:bg-gray-100 text-gray-600'
               }`}
             >
               <Share2 className="w-5 h-5" />
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -126,18 +128,18 @@ const BlogReader: React.FC<BlogReaderProps> = ({
                   )}`;
                 }}
               />
-              <span className={`text-sm font-medium ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+              <span className={`text-sm font-medium ${darkMode ? 'text-text-muted' : 'text-gray-700'}`}>
                 {article.author}
               </span>
             </div>
-            <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+            <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               {new Date(article.publishedAt).toLocaleDateString('zh-CN')}
             </span>
-            <span className={`text-xs flex items-center gap-1 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+            <span className={`text-xs flex items-center gap-1 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               <Clock className="w-3 h-3" />
               {article.readTime}鍒嗛挓
             </span>
-            <span className={`text-xs flex items-center gap-1 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+            <span className={`text-xs flex items-center gap-1 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               <Eye className="w-3 h-3" />
               {article.views}
             </span>
@@ -148,7 +150,7 @@ const BlogReader: React.FC<BlogReaderProps> = ({
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="mb-8 rounded-2xl overflow-hidden"
+            className="mb-8 rounded-card overflow-hidden"
           >
             <img
               src={article.coverImage}

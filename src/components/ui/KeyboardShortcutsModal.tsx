@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Keyboard } from 'lucide-react';
 import { useApp } from '../../context/useApp';
+import Button from './Button';
+
 
 interface ShortcutCategory {
   title: string;
@@ -98,7 +100,7 @@ const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ open, o
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className={`relative z-50 w-full max-w-lg max-h-[80vh] rounded-2xl shadow-2xl overflow-hidden border ${
+            className={`relative z-50 w-full max-w-lg max-h-[80vh] rounded-card shadow-2xl overflow-hidden border ${
               darkMode
                 ? 'bg-gray-800 border-gray-700 shadow-black/50'
                 : 'bg-white border-gray-200 shadow-gray-300/30'
@@ -108,21 +110,21 @@ const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ open, o
               darkMode ? 'border-gray-700' : 'border-gray-200'
             }`}>
               <div className="flex items-center gap-2">
-                <Keyboard className={`w-5 h-5 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`} />
+                <Keyboard className={`w-5 h-5 ${darkMode ? 'text-text-muted' : 'text-gray-600'}`} />
                 <h2 className={`text-base font-semibold ${darkMode ? 'text-white' : 'text-gray-900'}`}>
                   {t('shortcuts.title')}
                 </h2>
               </div>
-              <button
+              <Button variant="ghost"
                 onClick={onClose}
                 className={`p-1.5 rounded-lg transition-colors ${
                   darkMode
-                    ? 'text-gray-400 hover:bg-gray-700 hover:text-white'
-                    : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
+                    ? 'text-text-muted hover:bg-gray-700 hover:text-white'
+                    : 'text-text-muted hover:bg-gray-100 hover:text-gray-700'
                 }`}
               >
                 <X className="w-5 h-5" />
-              </button>
+              </Button>
             </div>
 
             <div className="overflow-y-auto max-h-[calc(80vh-60px)] p-6">
@@ -130,7 +132,7 @@ const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ open, o
                 {SHORTCUT_CATEGORIES.map(category => (
                   <div key={category.title}>
                     <h3 className={`text-xs font-semibold uppercase tracking-wider mb-3 ${
-                      darkMode ? 'text-gray-400' : 'text-gray-500'
+                      darkMode ? 'text-text-muted' : 'text-text-muted'
                     }`}>
                       {t(category.titleKey)}
                     </h3>
@@ -142,7 +144,7 @@ const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ open, o
                             darkMode ? 'hover:bg-gray-700/50' : 'hover:bg-gray-50'
                           }`}
                         >
-                          <span className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                          <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-gray-700'}`}>
                             {t(shortcut.descKey)}
                           </span>
                           <div className="flex items-center gap-1">
@@ -156,7 +158,7 @@ const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ open, o
                                   {key}
                                 </kbd>
                                 {kidx < shortcut.keys.length - 1 && (
-                                  <span className={`text-[10px] ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>+</span>
+                                  <span className={`text-2xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>+</span>
                                 )}
                               </React.Fragment>
                             ))}

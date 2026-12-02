@@ -2,6 +2,8 @@ import React, { useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Bell, Info, AlertTriangle, X, Check } from 'lucide-react';
 import { useApp } from '../../context/useApp';
+import Button from '../ui/Button';
+
 
 export interface Notification {
   id: string;
@@ -23,7 +25,7 @@ const typeConfig = {
   achievement: { icon: Trophy, color: 'text-yellow-500', bg: 'bg-yellow-50 dark:bg-yellow-900/20' },
   reminder: { icon: Bell, color: 'text-indigo-500', bg: 'bg-indigo-50 dark:bg-indigo-900/20' },
   update: { icon: AlertTriangle, color: 'text-orange-500', bg: 'bg-orange-50 dark:bg-orange-900/20' },
-  info: { icon: Info, color: 'text-gray-500', bg: 'bg-gray-50 dark:bg-gray-700/30' },
+  info: { icon: Info, color: 'text-text-muted', bg: 'bg-gray-50 dark:bg-gray-700/30' },
 };
 
 const NotificationItem: React.FC<NotificationItemProps> = ({
@@ -75,12 +77,12 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
           )}
         </div>
         <p className={`text-xs mt-0.5 line-clamp-2 ${
-          darkMode ? 'text-gray-400' : 'text-gray-500'
+          darkMode ? 'text-text-muted' : 'text-text-muted'
         }`}>
           {notification.message}
         </p>
         <span className={`text-xs mt-1 inline-block ${
-          darkMode ? 'text-gray-500' : 'text-gray-400'
+          darkMode ? 'text-text-muted' : 'text-text-muted'
         }`}>
           {timeAgo()}
         </span>
@@ -88,25 +90,25 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
 
       <div className="flex items-center gap-1 flex-shrink-0">
         {!notification.read && (
-          <button
+          <Button variant="ghost"
             onClick={(e) => { e.stopPropagation(); onMarkRead(notification.id); }}
             className={`p-1 rounded-lg transition-colors ${
-              darkMode ? 'hover:bg-gray-600 text-gray-400' : 'hover:bg-gray-200 text-gray-500'
+              darkMode ? 'hover:bg-gray-600 text-text-muted' : 'hover:bg-gray-200 text-text-muted'
             }`}
             title="标为已读"
           >
             <Check className="w-3 h-3" />
-          </button>
+          </Button>
         )}
-        <button
+        <Button variant="ghost"
           onClick={(e) => { e.stopPropagation(); onDelete(notification.id); }}
           className={`p-1 rounded-lg transition-colors ${
-            darkMode ? 'hover:bg-gray-600 text-gray-400' : 'hover:bg-gray-200 text-gray-500'
+            darkMode ? 'hover:bg-gray-600 text-text-muted' : 'hover:bg-gray-200 text-text-muted'
           }`}
           title="删除"
         >
           <X className="w-3 h-3" />
-        </button>
+        </Button>
       </div>
     </motion.div>
   );

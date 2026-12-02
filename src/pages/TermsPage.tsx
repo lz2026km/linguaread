@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FileText } from 'lucide-react';
 import Header from '../components/Header';
@@ -47,7 +48,7 @@ export default function TermsPage() {
 
         <div className="mt-12 p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 text-center">
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            {t('terms.questions', 'Questions?')} <a href="/contact" className="text-indigo-600 dark:text-indigo-400 hover:underline">{t('terms.contact', 'Contact us')}</a>
+            {t('terms.questions', 'Questions?')} <Link to="/contact" className="text-indigo-600 dark:text-indigo-400 hover:underline">{t('terms.contact', 'Contact us')}</Link>
           </p>
         </div>
       </PageContainer>

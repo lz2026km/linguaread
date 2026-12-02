@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useApp } from '../../context/useApp';
+import { BookOpen } from 'lucide-react';
 
 interface LoadingSequenceProps {
   isLoading: boolean;
@@ -75,7 +76,7 @@ const LoadingSequence: React.FC<LoadingSequenceProps> = ({
                   transition={{ duration: 1.5, repeat: Infinity }}
                   className="text-2xl"
                 >
-                  📚
+        <BookOpen className="w-10 h-10 mx-auto text-indigo-500" aria-hidden="true" />
                 </motion.span>
               </div>
             </div>
@@ -95,7 +96,7 @@ const LoadingSequence: React.FC<LoadingSequenceProps> = ({
               initial={{ y: 10, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.4 }}
-              className={`text-sm mb-6 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}
+              className={`text-sm mb-6 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}
             >
               让阅读成为习惯            </motion.p>
 
@@ -113,7 +114,7 @@ const LoadingSequence: React.FC<LoadingSequenceProps> = ({
               <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className={`text-xs text-center mt-2 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}
+                className={`text-xs text-center mt-2 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}
               >
                 {progress < 100 ? '加载中..' : '准备完成'}
               </motion.p>

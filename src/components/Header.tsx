@@ -7,6 +7,8 @@ import { routes } from '../routes/routesConfig';
 import { useApp } from '../context/useApp';
 import NotificationBell from './NotificationBell';
 import SearchModal from './search/SearchModal';
+import Button from './ui/Button';
+
 
 interface HeaderProps {
   title?: string;
@@ -90,7 +92,7 @@ const Header: React.FC<HeaderProps> = ({
           <div className="h-12 sm:h-14 flex items-center justify-between px-3 sm:px-4">
             <div className="flex items-center min-w-0">
               {showBack ? (
-                <button
+                <Button variant="ghost"
                   onClick={() => {
                     if (onBack) {
                       onBack();
@@ -110,9 +112,9 @@ const Header: React.FC<HeaderProps> = ({
                 >
                   <ChevronLeft className="w-5 h-5" />
                   <span className="text-sm hidden sm:inline">{translate('common.back', '返回')}</span>
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button variant="ghost"
                   onClick={() => navigate('/')}
                   aria-label={translate('nav.home', '返回首页')}
                   className="flex items-center gap-2 p-1 -ml-1 rounded-lg hover:scale-105 hover:rotate-2 transition-transform duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-95"
@@ -121,7 +123,7 @@ const Header: React.FC<HeaderProps> = ({
                     <BookOpen className="w-4 h-4 text-white" />
                   </div>
                   <span className="font-bold text-lg hidden sm:block text-text-primary">老刘爱英语</span>
-                </button>
+                </Button>
               )}
             </div>
 
@@ -131,24 +133,24 @@ const Header: React.FC<HeaderProps> = ({
 
             <div className="flex items-center gap-1">
               {showSearch && (
-                <button
+                <Button variant="ghost"
                   onClick={() => setSearchOpen(true)}
                   aria-label={translate('nav.search', '搜索')}
                   className="p-2 rounded-full transition-all duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 text-muted hover:text-indigo-600 hover:bg-surface-raised"
                 >
                   <Search className="w-5 h-5" />
-                </button>
+                </Button>
               )}
 
-              <button
+              <Button variant="ghost"
                 onClick={() => navigate('/vocabulary')}
                 aria-label={translate('nav.vocabulary', '收藏')}
                 className="p-2 rounded-full transition-all duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 text-muted hover:text-indigo-600 hover:bg-surface-raised"
               >
                 <Heart className="w-5 h-5" />
-              </button>
+              </Button>
 
-              <button
+              <Button variant="ghost"
                 onClick={toggleDarkMode}
                 aria-label={darkMode
                   ? translate('header.lightMode', '切换到亮色模式')
@@ -156,7 +158,7 @@ const Header: React.FC<HeaderProps> = ({
                 className="p-2 rounded-full transition-all duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 text-muted hover:text-amber-500 hover:bg-surface-raised"
               >
                 {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-              </button>
+              </Button>
 
               <NotificationBell />
 

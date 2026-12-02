@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Volume2, Copy, Check, Quote, SkipForward } from 'lucide-react';
 import { useApp } from '../../context/useApp';
+import Button from '../ui/Button';
+
 
 interface QuoteData {
   text: string;
@@ -80,12 +82,12 @@ const QuoteOfTheDay: React.FC<QuoteOfTheDayProps> = ({ quotes }) => {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className={`p-5 rounded-2xl text-center ${
+        className={`p-5 rounded-card text-center ${
           darkMode ? 'bg-gray-800' : 'bg-white'
-        } shadow-sm border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}
+        } shadow-e1 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}
       >
-        <Quote className={`w-8 h-8 mx-auto mb-2 ${darkMode ? 'text-gray-600' : 'text-gray-300'}`} />
-        <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+        <Quote className={`w-8 h-8 mx-auto mb-2 ${darkMode ? 'text-gray-600' : 'text-text-muted'}`} />
+        <p className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
           {lang === 'zh-CN' ? '暂无名言数据' : 'No quotes available'}
         </p>
       </motion.div>
@@ -114,7 +116,7 @@ const QuoteOfTheDay: React.FC<QuoteOfTheDayProps> = ({ quotes }) => {
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -20 }}
           transition={{ duration: 0.3 }}
-          className="relative overflow-hidden rounded-2xl"
+          className="relative overflow-hidden rounded-card"
         >
           <div className={`absolute inset-0 ${
             darkMode
@@ -133,14 +135,14 @@ const QuoteOfTheDay: React.FC<QuoteOfTheDayProps> = ({ quotes }) => {
                 {currentQuote.category}
               </span>
               <div className="flex items-center gap-1">
-                <button
+                <Button variant="ghost"
                   onClick={handleSpeak}
                   className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
                   aria-label="Listen"
                 >
                   <Volume2 className="w-3.5 h-3.5 text-white" />
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   onClick={handleCopy}
                   className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
                   aria-label="Copy"
@@ -150,7 +152,7 @@ const QuoteOfTheDay: React.FC<QuoteOfTheDayProps> = ({ quotes }) => {
                   ) : (
                     <Copy className="w-3.5 h-3.5 text-white" />
                   )}
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -161,16 +163,16 @@ const QuoteOfTheDay: React.FC<QuoteOfTheDayProps> = ({ quotes }) => {
             </blockquote>
 
             <div className="flex items-center justify-between">
-              <p className="text-white/70 text-sm font-medium">
+              <p className="text-white text-sm font-medium">
                 —{currentQuote.author}
               </p>
-              <button
+              <Button variant="ghost"
                 onClick={handleNextQuote}
-                className="flex items-center gap-1 text-xs text-white/60 hover:text-white/90 transition-colors"
+                className="flex items-center gap-1 text-xs text-white hover:text-white/90 transition-colors"
               >
                 <SkipForward className="w-3 h-3" />
                 {lang === 'zh-CN' ? '换一个' : 'Next'}
-              </button>
+              </Button>
             </div>
           </div>
         </motion.div>

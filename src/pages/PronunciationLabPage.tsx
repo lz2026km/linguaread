@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import Button from '../components/ui/Button';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Volume2, Target, TrendingUp, Mic, Square } from 'lucide-react';
@@ -17,6 +16,7 @@ import {
   type PronunciationScore,
 } from '../services/speech/pronunciationScorer';
 import { getPronunciationStats, trackPronunciation } from '../services/audio/audioAnalytics';
+import Button from '../components/ui/Button';
 
 interface ShadowingScorePanelProps {
   words: string[];
@@ -125,13 +125,13 @@ const ShadowingScorePanel: React.FC<ShadowingScorePanelProps> = ({ words, darkMo
     : [];
 
   return (
-    <div className={`rounded-2xl p-4 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+    <div className={`rounded-card p-4 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
       <div className="flex items-center gap-2 mb-3">
         <Mic className={`w-5 h-5 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
         <h3 className={`text-sm font-medium ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
           跟读评分
         </h3>
-        <span className={`ml-auto text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+        <span className={`ml-auto text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
           录音次数 {stats.totalAttempts} · 平均分 {stats.averageScore}
         </span>
       </div>
@@ -156,7 +156,7 @@ const ShadowingScorePanel: React.FC<ShadowingScorePanelProps> = ({ words, darkMo
                   targetWord === word
                     ? 'bg-indigo-600 text-white'
                     : darkMode
-                      ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                      ? 'bg-gray-700 text-text-muted hover:bg-gray-600'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -168,14 +168,14 @@ const ShadowingScorePanel: React.FC<ShadowingScorePanelProps> = ({ words, darkMo
           <div className="flex items-center gap-3 mb-3">
             <Button
               onClick={handleToggleRecording}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white transition-colors ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-control text-sm font-medium text-white transition-colors ${
                 isRecording ? 'bg-red-500 hover:bg-red-600' : 'bg-indigo-600 hover:bg-indigo-700'
               }`}
             >
               {isRecording ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               {isRecording ? '停止录音' : '开始跟读'}
             </Button>
-            <span className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+            <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>
               目标词：<span className="font-medium">{targetWord}</span>
             </span>
           </div>
@@ -183,18 +183,18 @@ const ShadowingScorePanel: React.FC<ShadowingScorePanelProps> = ({ words, darkMo
           {error && <p className="text-xs text-red-500 dark:text-red-400 mb-2">{error}</p>}
 
           {transcript && (
-            <p className={`text-sm mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+            <p className={`text-sm mb-2 ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>
               识别结果：<span className="italic">{transcript}</span>
             </p>
           )}
 
           {score && (
-            <div className={`rounded-xl p-3 ${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
+            <div className={`rounded-control p-3 ${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
               <div className="flex items-baseline justify-between mb-2">
-                <span className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>
                   综合得分
                 </span>
-                <span className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+                <span className="text-2xl font-bold xl:text-3xl text-indigo-600 dark:text-indigo-400">
                   {score.overall}
                 </span>
               </div>
@@ -202,10 +202,10 @@ const ShadowingScorePanel: React.FC<ShadowingScorePanelProps> = ({ words, darkMo
                 {metrics.map((metric) => (
                   <div key={metric.label}>
                     <div className="flex justify-between text-xs mb-1">
-                      <span className={darkMode ? 'text-gray-400' : 'text-gray-500'}>
+                      <span className={darkMode ? 'text-text-muted' : 'text-text-muted'}>
                         {metric.label}
                       </span>
-                      <span className={darkMode ? 'text-gray-300' : 'text-gray-600'}>
+                      <span className={darkMode ? 'text-text-muted' : 'text-gray-600'}>
                         {metric.value}%
                       </span>
                     </div>
@@ -218,7 +218,7 @@ const ShadowingScorePanel: React.FC<ShadowingScorePanelProps> = ({ words, darkMo
                   </div>
                 ))}
               </div>
-              <p className={`mt-2 text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+              <p className={`mt-2 text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                 {score.feedback}
               </p>
             </div>
@@ -279,15 +279,15 @@ const PronunciationLabPage: React.FC = () => {
           />
 
           <div className="space-y-3">
-            <h3 className={`text-sm font-medium ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+            <h3 className={`text-sm font-medium ${darkMode ? 'text-text-muted' : 'text-gray-700'}`}>
               Word Sets 词汇组
             </h3>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 xl:grid-cols-3 gap-2">
               {WORD_SETS.map((wordSet) => (
                 <Button
                   key={wordSet.id}
                   onClick={() => setSelectedSet(wordSet.id)}
-                  className={`p-3 rounded-xl text-left transition-all ${
+                  className={`p-3 rounded-control text-left transition-all ${
                     selectedSet === wordSet.id
                       ? 'ring-2 ring-indigo-500 ' + (darkMode ? 'bg-gray-700' : 'bg-gray-50')
                       : darkMode
@@ -298,7 +298,7 @@ const PronunciationLabPage: React.FC = () => {
                   <p className={`text-sm font-medium ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
                     {wordSet.labelZh}
                   </p>
-                  <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                  <p className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                     {wordSet.words.length} words
                   </p>
                 </Button>
@@ -310,10 +310,10 @@ const PronunciationLabPage: React.FC = () => {
 
           <ShadowingScorePanel words={currentWords} darkMode={darkMode} />
 
-          <div className={`rounded-2xl p-4 ${darkMode ? 'bg-gray-800' : 'bg-white'} border ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
-            <h3 className={`text-sm font-medium mb-3 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+          <div className={`rounded-card p-4 ${darkMode ? 'bg-gray-800' : 'bg-white'} border ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+            <h3 className={`text-sm font-medium mb-3 ${darkMode ? 'text-text-muted' : 'text-gray-700'}`}>
               Pronunciation Tips 发音技巧            </h3>
-            <ul className={`space-y-2 text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            <ul className={`space-y-2 text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               <li className="flex items-start gap-2">
                 <Target className="w-4 h-4 text-indigo-500 flex-shrink-0 mt-0.5" />
                 <span>Focus on stress patterns in multi-syllable words 关注多音节词的重音模式</span>

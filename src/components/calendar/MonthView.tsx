@@ -59,13 +59,13 @@ export default function MonthView({ year, month, events, onDateClick }: MonthVie
   const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-4">
+    <div className="bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-e1 p-4">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-bold text-gray-800 dark:text-white">
           {new Date(year, month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
         </h2>
-        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+        <div className="flex items-center gap-2 text-xs text-text-muted">
           {Object.entries(typeColors).map(([type, color]) => (
             <span key={type} className="flex items-center gap-1">
               <span className={`w-2 h-2 rounded-full ${color}`} />
@@ -78,7 +78,7 @@ export default function MonthView({ year, month, events, onDateClick }: MonthVie
       {/* Weekday Headers */}
       <div className="grid grid-cols-7 gap-1 mb-2">
         {weekDays.map(day => (
-          <div key={day} className="text-center text-xs text-gray-500 py-2 font-medium">
+          <div key={day} className="text-center text-xs text-text-muted py-2 font-medium">
             {day}
           </div>
         ))}
@@ -97,10 +97,10 @@ export default function MonthView({ year, month, events, onDateClick }: MonthVie
               onClick={() => onDateClick?.(date)}
               className={`relative aspect-square rounded-lg flex flex-col items-center justify-center text-sm transition-colors ${
                 !isCurrentMonth
-                  ? 'text-gray-400 dark:text-gray-600'
+                  ? 'text-text-muted dark:text-gray-600'
                   : isToday
                   ? 'bg-indigo-600 text-white font-bold'
-                  : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                  : 'text-gray-700 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700'
               }`}
             >
               <span>{day}</span>

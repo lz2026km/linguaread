@@ -28,12 +28,12 @@ const getLevelTitle = (level: number, lang: string): string => {
 };
 
 const getLevelColor = (level: number): { from: string; to: string; text: string } => {
-  if (level >= 50) return { from: '#f59e0b', to: '#ef4444', text: 'from-yellow-400 to-red-500' };
-  if (level >= 40) return { from: '#7c3aed', to: '#ec4899', text: 'from-violet-400 to-pink-500' };
-  if (level >= 30) return { from: '#4f46e5', to: '#7c3aed', text: 'from-indigo-400 to-violet-500' };
-  if (level >= 20) return { from: '#22c55e', to: '#4f46e5', text: 'from-green-400 to-indigo-500' };
-  if (level >= 10) return { from: '#06b6d4', to: '#22c55e', text: 'from-cyan-400 to-green-500' };
-  return { from: '#94a3b8', to: '#64748b', text: 'from-slate-400 to-slate-500' };
+  if (level >= 50) return { from: 'var(--color-warning)', to: 'var(--color-danger)', text: 'from-yellow-400 to-red-500' };
+  if (level >= 40) return { from: 'var(--brand-violet)', to: 'var(--chart-pink)', text: 'from-violet-400 to-pink-500' };
+  if (level >= 30) return { from: 'var(--brand-indigo)', to: 'var(--brand-violet)', text: 'from-indigo-400 to-violet-500' };
+  if (level >= 20) return { from: 'var(--color-success)', to: 'var(--brand-indigo)', text: 'from-green-400 to-indigo-500' };
+  if (level >= 10) return { from: 'var(--chart-cyan)', to: 'var(--color-success)', text: 'from-cyan-400 to-green-500' };
+  return { from: 'var(--chart-axis)', to: 'var(--chart-axis)', text: 'from-slate-400 to-slate-500' };
 };
 
 const XpLevelBar: React.FC<XpLevelBarProps> = ({ xp, level, xpToNext }) => {
@@ -55,9 +55,9 @@ const XpLevelBar: React.FC<XpLevelBarProps> = ({ xp, level, xpToNext }) => {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className={`p-4 rounded-2xl ${
+      className={`p-4 rounded-card ${
         darkMode ? 'bg-gray-800' : 'bg-white'
-      } shadow-sm border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}
+      } shadow-e1 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}
     >
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
@@ -68,7 +68,7 @@ const XpLevelBar: React.FC<XpLevelBarProps> = ({ xp, level, xpToNext }) => {
             <p className={`text-sm font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               {lang === 'zh-CN' ? '等级' : 'Level'} {level}
             </p>
-            <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            <p className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               {levelTitle}
             </p>
           </div>
@@ -78,7 +78,7 @@ const XpLevelBar: React.FC<XpLevelBarProps> = ({ xp, level, xpToNext }) => {
           <span className={`text-sm font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
             {xp.toLocaleString()}
           </span>
-          <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+          <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
             XP
           </span>
         </div>
@@ -106,10 +106,10 @@ const XpLevelBar: React.FC<XpLevelBarProps> = ({ xp, level, xpToNext }) => {
       </div>
 
       <div className="flex items-center justify-between mt-2">
-        <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+        <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
           {xp.toLocaleString()} / {xpToNext.toLocaleString()} XP
         </span>
-        <span className={`text-xs font-medium ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+        <span className={`text-xs font-medium ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
           {remaining.toLocaleString()} XP {lang === 'zh-CN' ? '到下一级' : 'to next level'}
         </span>
       </div>

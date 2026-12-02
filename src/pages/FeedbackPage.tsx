@@ -6,6 +6,11 @@ import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
+import { safeGet, safeSet } from '../utils/storage';
+import { useToast } from '../components/ui/useToast';
+
+const FEEDBACK_KEY = 'linguaread_feedback';
+const LIKES_KEY = 'linguaread_feedback_likes';
 
 interface FeedbackItem {
   rating: number;
@@ -31,17 +36,45 @@ const recentFeedback = [
 
 export default function FeedbackPage() {
   const { t } = useTranslation();
+  const { toast } = useToast();
   const [feedback, setFeedback] = useState<FeedbackItem>({ rating: 0, category: '', message: '', email: '' });
   const [hoveredStar, setHoveredStar] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [likes, setLikes] = useState<Record<number, number>>(() => {
+    const saved = safeGet<Record<number, number>>(`${LIKES_KEY}_counts`, {});
+    return Object.fromEntries(recentFeedback.map((item) => [item.id, saved[item.id] ?? item.likes]));
+  });
+  const [liked, setLiked] = useState<number[]>(() => safeGet<number[]>(LIKES_KEY, []));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    await new Promise((r) => setTimeout(r, 1000));
-    setIsSubmitting(false);
-    setSubmitted(true);
+    try {
+      const items = safeGet<Array<FeedbackItem & { id: string; submittedAt: string }>>(FEEDBACK_KEY, []);
+      items.push({ ...feedback, id: `fb-${Date.now()}`, submittedAt: new Date().toISOString() });
+      if (!safeSet(FEEDBACK_KEY, items)) throw new Error('Storage unavailable');
+      setSubmitted(true);
+      toast({ description: t('feedback.submitSuccess', 'Thanks for your feedback!'), variant: 'success' });
+    } catch {
+      toast({ description: t('feedback.submitError', 'Could not save your feedback. Please try again.'), variant: 'error' });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleLike = (id: number) => {
+    const alreadyLiked = liked.includes(id);
+    const nextLiked = alreadyLiked ? liked.filter((x) => x !== id) : [...liked, id];
+    const nextLikes = {
+      ...likes,
+      [id]: Math.max(0, (likes[id] ?? 0) + (alreadyLiked ? -1 : 1)),
+    };
+    setLiked(nextLiked);
+    setLikes(nextLikes);
+    if (!safeSet(LIKES_KEY, nextLiked) || !safeSet(`${LIKES_KEY}_counts`, nextLikes)) {
+      toast({ description: t('feedback.likeError', 'Could not save your like'), variant: 'error' });
+    }
   };
 
   return (
@@ -119,8 +152,16 @@ export default function FeedbackPage() {
                       <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{item.message}</p>
                       <div className="flex items-center justify-between text-xs text-gray-500">
                         <span>{item.date}</span>
-                        <Button variant="ghost" size="xs" className="!text-xs" icon={<ThumbsUp className="w-3 h-3" />} aria-label={t('feedback.like', '点赞')}>
-                          {item.likes}
+                        <Button
+                          variant="ghost"
+                          size="xs"
+                          className="!text-xs"
+                          icon={<ThumbsUp className={`w-3 h-3 ${liked.includes(item.id) ? 'fill-indigo-500 text-indigo-500' : ''}`} />}
+                          aria-label={t('feedback.like', '点赞')}
+                          aria-pressed={liked.includes(item.id)}
+                          onClick={() => handleLike(item.id)}
+                        >
+                          {likes[item.id] ?? item.likes}
                         </Button>
                       </div>
                     </div>

@@ -1,13 +1,14 @@
-import Button from '../components/ui/Button';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, Layers, ChevronDown, ChevronUp, ListFilter } from 'lucide-react';
+import { Search, Layers, ChevronDown, ChevronUp } from 'lucide-react';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
+import NoResultsIllustration from '../components/ui/illustrations/NoResultsIllustration';
 import { allPhrasalVerbs } from '../data/phrasalVerbs';
 import { useApp } from '../context/useApp';
+import Button from '../components/ui/Button';
 
 const PhrasalVerbsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -40,12 +41,12 @@ const PhrasalVerbsPage: React.FC = () => {
 
   const cardBg = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100';
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondary = darkMode ? 'text-gray-400' : 'text-gray-500';
+  const textSecondary = darkMode ? 'text-text-muted' : 'text-text-muted';
 
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       <Header />
-      <PageContainer width="wide">
+      <PageContainer width="wide" className="xl:px-12">
         <PageHeader
           title={t('phrasal.title', '短语动词')}
           subtitle={t('phrasal.subtitle', '共 {{count}} 个高频短语动词 · 适合口语与写作提分', { count: allPhrasalVerbs.length })}
@@ -53,8 +54,8 @@ const PhrasalVerbsPage: React.FC = () => {
         />
 
         {/* 搜索 */}
-        <div className={`flex items-center gap-2 rounded-xl px-3 py-2 mb-3 border ${cardBg}`}>
-          <Search className="w-4 h-4 text-gray-400" />
+        <div className={`flex items-center gap-2 rounded-control px-3 py-2 mb-3 border ${cardBg}`}>
+          <Search className="w-4 h-4 text-text-muted" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -73,7 +74,7 @@ const PhrasalVerbsPage: React.FC = () => {
                 category === cat
                   ? 'bg-indigo-600 text-white'
                   : darkMode
-                    ? 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                    ? 'bg-gray-800 text-text-muted hover:bg-gray-700'
                     : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
               }`}
             >
@@ -86,7 +87,7 @@ const PhrasalVerbsPage: React.FC = () => {
 
         {filtered.length === 0 ? (
           <EmptyState
-            icon={<ListFilter className="w-12 h-12" />}
+            illustration={<NoResultsIllustration size={96} />}
             title={t('phrasal.emptyTitle', '没有匹配的短语动词')}
             description={t('phrasal.emptyDesc', '试试更换关键词或分类筛选')}
             action={{ label: t('phrasal.reset', '重置筛选'), onClick: () => { setQuery(''); setCategory('all'); } }}
@@ -99,7 +100,7 @@ const PhrasalVerbsPage: React.FC = () => {
               <Button
                 key={p.id}
                 onClick={() => setExpandedId(expanded ? null : p.id)}
-                className={`w-full text-left rounded-xl p-4 border transition-shadow hover:shadow-md ${cardBg}`}
+                className={`w-full text-left rounded-control p-4 border transition-shadow hover:shadow-md ${cardBg}`}
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
@@ -107,10 +108,10 @@ const PhrasalVerbsPage: React.FC = () => {
                     <p className={`text-sm ${textSecondary} truncate`}>{p.meaningZh || p.meaning}</p>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">
+                    <span className="text-2xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">
                       {p.level || 'B1'}
                     </span>
-                    {expanded ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
+                    {expanded ? <ChevronUp className="w-4 h-4 text-text-muted" /> : <ChevronDown className="w-4 h-4 text-text-muted" />}
                   </div>
                 </div>
                 {expanded && (

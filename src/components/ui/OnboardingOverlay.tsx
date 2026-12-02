@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { safeGet, safeSet } from '../../utils/storage';
+import Button from './Button';
+
 
 interface Step {
   title: string;
@@ -77,25 +79,25 @@ const OnboardingOverlay: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.2 }}
-          className="absolute z-10 w-72 -translate-x-1/2 rounded-xl bg-white p-4 shadow-xl dark:bg-gray-800"
+          className="absolute z-10 w-72 -translate-x-1/2 rounded-control bg-white p-4 shadow-xl dark:bg-gray-800"
           style={{ top, left }}
         >
           <div className="absolute -top-2 left-1/2 -translate-x-1/2 h-3 w-3 rotate-45 bg-white dark:bg-gray-800" />
           <div className="flex items-center justify-between mb-2">
             <h3 className="font-semibold text-gray-900 dark:text-gray-100">{current.title}</h3>
-            <button onClick={complete} className="text-gray-400 hover:text-gray-600"><X size={16} /></button>
+            <Button variant="ghost" onClick={complete} className="text-text-muted hover:text-gray-600"><X size={16} /></Button>
           </div>
-          <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{current.description}</p>
+          <p className="text-sm text-gray-600 dark:text-text-muted mb-4">{current.description}</p>
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-400">{step + 1}/{STEPS.length}</span>
+            <span className="text-xs text-text-muted">{step + 1}/{STEPS.length}</span>
             <div className="flex gap-2">
-              <button onClick={complete} className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400">Skip</button>
-              <button
+              <Button variant="ghost" onClick={complete} className="text-sm text-text-muted hover:text-gray-700 dark:text-text-muted">Skip</Button>
+              <Button variant="ghost"
                 onClick={() => (isLast ? complete() : setStep((s) => s + 1))}
                 className="px-3 py-1.5 text-sm font-medium rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
               >
                 {isLast ? 'Done' : 'Next'}
-              </button>
+              </Button>
             </div>
           </div>
         </motion.div>

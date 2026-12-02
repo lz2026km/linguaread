@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Article, Level, CATEGORIES } from '../../types';
 import Chip from '../ui/Chip';
 import { safeGet, safeSet } from '../../utils/storage';
+import Button from '../ui/Button';
+
 
 interface FilterState {
   levels: Level[];
@@ -156,10 +158,10 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 mb-4">
+    <div className="bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700 mb-4">
       <div className="flex items-center justify-between px-4 py-3">
         <div className="flex items-center gap-2">
-          <button
+          <Button variant="ghost"
             onClick={() => setIsExpanded(!isExpanded)}
             className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm font-medium text-gray-700 dark:text-gray-200"
           >
@@ -173,7 +175,7 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
             <ChevronDown
               className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
             />
-          </button>
+          </Button>
 
           <select
             value={filters.sort}
@@ -189,17 +191,17 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
 
           <div className="flex items-center border border-gray-200 dark:border-gray-600 rounded-lg overflow-hidden">
             {(Object.keys(viewIcons) as Array<keyof typeof viewIcons>).map((mode) => (
-              <button
+              <Button variant="ghost"
                 key={mode}
                 onClick={() => updateFilters({ viewMode: mode })}
                 className={`p-1.5 transition-colors ${
                   filters.viewMode === mode
                     ? 'bg-indigo-500 text-white'
-                    : 'bg-white dark:bg-gray-700 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-600'
+                    : 'bg-white dark:bg-gray-700 text-text-muted hover:bg-gray-100 dark:hover:bg-gray-600'
                 }`}
               >
                 {viewIcons[mode]}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -216,96 +218,96 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
           >
             <div className="px-4 pb-4 space-y-4 border-t border-gray-200 dark:border-gray-700 pt-4">
               <div>
-                <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+                <h4 className="text-xs font-semibold text-text-muted uppercase tracking-wide mb-2">
                   {t('gamification.level')}
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {(['elementary', 'junior', 'senior', 'university'] as Level[]).map((level) => (
-                    <button
+                    <Button variant="ghost"
                       key={level}
                       onClick={() => toggleLevel(level)}
                       className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                         filters.levels.includes(level)
                           ? 'bg-indigo-500 text-white'
-                          : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                          : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-gray-200 dark:hover:bg-gray-600'
                       }`}
                     >
                       {level}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+                <h4 className="text-xs font-semibold text-text-muted uppercase tracking-wide mb-2">
                   {t('nav.articles')}
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {CATEGORIES.filter((c) => c.id !== 'all').map((cat) => (
-                    <button
+                    <Button variant="ghost"
                       key={cat.id}
                       onClick={() => toggleCategory(cat.id)}
                       className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                         filters.categories.includes(cat.id)
                           ? 'bg-indigo-500 text-white'
-                          : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                          : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-gray-200 dark:hover:bg-gray-600'
                       }`}
                     >
                       {cat.nameEn}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+                <h4 className="text-xs font-semibold text-text-muted uppercase tracking-wide mb-2">
                   Author
                 </h4>
                 <div className="flex flex-wrap gap-2 max-h-24 overflow-y-auto">
                   {authors.map((author) => (
-                    <button
+                    <Button variant="ghost"
                       key={author}
                       onClick={() => toggleAuthor(author)}
                       className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                         filters.authors.includes(author)
                           ? 'bg-indigo-500 text-white'
-                          : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                          : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-gray-200 dark:hover:bg-gray-600'
                       }`}
                     >
                       {author}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+                <h4 className="text-xs font-semibold text-text-muted uppercase tracking-wide mb-2">
                   {t('reader.readAlong')}
                 </h4>
                 <div className="flex gap-2">
                   {(['all', 'read', 'unread'] as const).map((status) => (
-                    <button
+                    <Button variant="ghost"
                       key={status}
                       onClick={() => updateFilters({ readStatus: status })}
                       className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                         filters.readStatus === status
                           ? 'bg-indigo-500 text-white'
-                          : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                          : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-gray-200 dark:hover:bg-gray-600'
                       }`}
                     >
                       {status === 'all' ? 'All' : status === 'read' ? 'Read' : 'Unread'}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
 
               {activeCount > 0 && (
-                <button
+                <Button variant="ghost"
                   onClick={clearAll}
                   className="text-sm text-red-500 hover:text-red-600 font-medium"
                 >
                   {t('common.clear')} All Filters
-                </button>
+                </Button>
               )}
             </div>
           </motion.div>

@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
+import Button from '../ui/Button';
+
 
 export interface TOCItem {
   id: string;
@@ -62,9 +64,9 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
   return (
     <div className="relative">
       {/* Toggle Button for Mobile */}
-      <button
+      <Button variant="ghost"
         onClick={() => setIsCollapsed(!isCollapsed)}
-        className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 md:hidden"
+        className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 dark:text-text-muted hover:text-gray-900 dark:hover:text-gray-100 bg-white dark:bg-gray-800 rounded-lg shadow-e1 border border-gray-200 dark:border-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 md:hidden"
         aria-expanded={!isCollapsed}
         aria-label={t('reader.toggleTableOfContents')}
       >
@@ -77,7 +79,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
         </svg>
         {t('reader.tableOfContents')}
-      </button>
+      </Button>
 
       {/* TOC Content */}
       <AnimatePresence>
@@ -90,33 +92,33 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
             className={`${isMobile ? 'absolute top-full left-0 right-0 mt-2 z-20' : ''}`}
             aria-label={t('reader.tableOfContents')}
           >
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="bg-white dark:bg-gray-800 rounded-control shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
               {/* Header */}
               <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
                 <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
                   {t('reader.tableOfContents')}
                 </h3>
-                <button
+                <Button variant="ghost"
                   onClick={() => setIsCollapsed(true)}
-                  className="p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  className="p-1 rounded text-text-muted hover:text-gray-600 dark:hover:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                   aria-label={t('reader.closeTableOfContents')}
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
-                </button>
+                </Button>
               </div>
 
               {/* Items List */}
               <div className="max-h-96 overflow-y-auto py-2">
                 {items.map((item) => (
-                  <button
+                  <Button variant="ghost"
                     key={item.id}
                     onClick={() => handleItemClick(item.id)}
                     className={`w-full text-left px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-inset ${
                       activeId === item.id
                         ? 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 border-l-2 border-indigo-500'
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750'
+                        : 'text-gray-700 dark:text-text-muted hover:bg-gray-50 dark:hover:bg-gray-750'
                     }`}
                     style={{ paddingLeft: `${(item.level - 1) * 16 + 16}px` }}
                   >
@@ -126,7 +128,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
                     {visited.has(item.id) && (
                       <span className="ml-2 inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" title="已阅读" aria-label="已阅读" />
                     )}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>

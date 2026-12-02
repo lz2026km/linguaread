@@ -8,6 +8,7 @@ import { modernSlang500 } from './modern-slang-500';
 import { regionalBritish300 } from './regional-british-300';
 import { sportsIdioms } from './sports-idioms';
 import { megaIdioms } from './mega-idioms';
+import { megaIdioms2 } from './mega-idioms-2';
 
 export interface AggregatedIdiom {
   key: string;
@@ -17,6 +18,30 @@ export interface AggregatedIdiom {
   example: string;
   exampleZh?: string;
   category: string;
+}
+
+// Seventy fragmented source categories are consolidated to twelve canonical
+// labels so filters stay useful regardless of which dataset an idiom came from.
+const CATEGORY_GROUPS: Record<string, string[]> = {
+  academic: ['academic', 'wisdom', 'knowledge', 'correctness', 'skepticism', 'education'],
+  business: ['business', 'money', 'work', 'success', 'decision', 'progress', 'action', 'responsibility', 'risk', 'control', 'skill', 'time'],
+  everyday: ['everyday', 'common', 'fortune', 'misfortune', 'frequency', 'postponement', 'experience', 'adaptability', 'change'],
+  slang: ['slang', 'modern', 'informal'],
+  regional: ['british', 'regional', 'australian', 'american'],
+  story: ['story', 'karma', 'secrets'],
+  sports: ['sports', 'game', 'competition'],
+  emotions: ['emotions', 'courage', 'caution', 'trust', 'optimism', 'effort', 'attitude', 'agreement', 'understanding', 'mistake', 'restraint', 'nervousness', 'regret', 'discomfort', 'recovery', 'uncertainty', 'patience', 'alertness', 'affection', 'death', 'energy', 'humor', 'flattery', 'challenge', 'weakness', 'comfort', 'happiness'],
+  nature: ['nature', 'weather', 'animals', 'food', 'body', 'rest', 'health'],
+  communication: ['communication', 'conversation', 'encouragement', 'good luck', 'advice'],
+};
+const CANONICAL_CATEGORIES = ['academic', 'business', 'everyday', 'slang', 'regional', 'story', 'sports', 'emotions', 'nature', 'communication', 'work', 'other'];
+
+export function canonicalIdiomCategory(raw: string): string {
+  if (CANONICAL_CATEGORIES.includes(raw)) return raw;
+  for (const [canonical, names] of Object.entries(CATEGORY_GROUPS)) {
+    if (names.includes(raw)) return canonical;
+  }
+  return 'other';
 }
 
 const normalize = (
@@ -32,7 +57,7 @@ const normalize = (
     meaningZh: entry.meaningZh,
     example: entry.example,
     exampleZh: entry.exampleZh,
-    category: getCategory(entry),
+    category: canonicalIdiomCategory(getCategory(entry)),
   }));
 
 const rawAggregatedIdioms: AggregatedIdiom[] = [
@@ -46,6 +71,7 @@ const rawAggregatedIdioms: AggregatedIdiom[] = [
   ...normalize('brit', regionalBritish300, () => 'british'),
   ...normalize('sports', sportsIdioms, (e) => e.category || 'sports'),
   ...normalize('mega', megaIdioms, (e) => e.category || 'common'),
+  ...normalize('mega2', megaIdioms2 as unknown as Array<{ [key: string]: any }>, (e) => e.category || 'everyday'),
 ];
 
 // 汇总 src/data/idioms/ 下此前未被引用的 9 个习语数据集，并按规范化短语去重
@@ -75,4 +101,4 @@ export const aggregatedIdioms: AggregatedIdiom[] = (() => {
   return result;
 })();
 
-export { academicIdioms300, businessIdioms, everydayIdioms500, expandedIdioms1000, expandedIdioms2000, idiomStories, modernSlang500, regionalBritish300, sportsIdioms, megaIdioms };
+export { academicIdioms300, businessIdioms, everydayIdioms500, expandedIdioms1000, expandedIdioms2000, idiomStories, modernSlang500, regionalBritish300, sportsIdioms, megaIdioms, megaIdioms2 };

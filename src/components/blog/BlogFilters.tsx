@@ -24,7 +24,7 @@ const BlogFilters: React.FC<BlogFiltersProps> = ({
           activeCategory === 'all'
             ? 'bg-indigo-500 text-white'
             : darkMode
-              ? 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+              ? 'bg-gray-800 text-text-muted hover:bg-gray-700'
               : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
         }`}
       >
@@ -40,7 +40,7 @@ const BlogFilters: React.FC<BlogFiltersProps> = ({
             activeCategory === category
               ? 'bg-indigo-500 text-white'
               : darkMode
-                ? 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                ? 'bg-gray-800 text-text-muted hover:bg-gray-700'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
           }`}
         >

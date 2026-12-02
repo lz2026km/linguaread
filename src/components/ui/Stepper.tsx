@@ -1,5 +1,7 @@
 import React from 'react';
 import { Plus, Minus } from 'lucide-react';
+import Button from './Button';
+
 
 interface StepperProps {
   value: number;
@@ -75,7 +77,7 @@ export const Stepper: React.FC<StepperProps> = ({
 
   return (
     <div className={`inline-flex items-center ${className}`}>
-      <button
+      <Button variant="ghost"
         type="button"
         onClick={decrement}
         disabled={disabled || isMin}
@@ -84,7 +86,7 @@ export const Stepper: React.FC<StepperProps> = ({
           ${disabled || isMin ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
       >
         <Minus className={config.icon} />
-      </button>
+      </Button>
 
       <input
         type="number"
@@ -98,7 +100,7 @@ export const Stepper: React.FC<StepperProps> = ({
         className={`${config.input} text-center border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
       />
 
-      <button
+      <Button variant="ghost"
         type="button"
         onClick={increment}
         disabled={disabled || isMax}
@@ -107,7 +109,7 @@ export const Stepper: React.FC<StepperProps> = ({
           ${disabled || isMax ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
       >
         <Plus className={config.icon} />
-      </button>
+      </Button>
     </div>
   );
 };

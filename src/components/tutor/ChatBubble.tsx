@@ -60,7 +60,7 @@ export default function ChatBubble({
           <div className="flex-1">
             {/* Message bubble */}
             <div
-              className={`rounded-2xl px-4 py-3 ${
+              className={`rounded-card px-4 py-3 ${
                 isUser
                   ? 'bg-indigo-600 text-white rounded-br-md'
                   : 'bg-white/10 text-gray-100 rounded-bl-md'
@@ -91,7 +91,7 @@ export default function ChatBubble({
 
             {/* Timestamp */}
             {timestamp && (
-              <p className={`text-xs text-gray-500 mt-1 ${isUser ? 'text-right' : 'text-left'}`}>
+              <p className={`text-xs text-text-muted mt-1 ${isUser ? 'text-right' : 'text-left'}`}>
                 {formatTime(timestamp)}
               </p>
             )}
@@ -121,7 +121,7 @@ export default function ChatBubble({
                 animate={{ opacity: 1, height: 'auto' }}
                 className="mt-2 space-y-1"
               >
-                <p className="text-xs text-gray-400 font-medium">Corrections:</p>
+                <p className="text-xs text-text-muted font-medium">Corrections:</p>
                 {corrections.map((correction) => (
                   <div
                     key={correction.id}
@@ -131,7 +131,7 @@ export default function ChatBubble({
                     <span className="line-through opacity-60">{correction.original}</span>
                     <span className="mx-1">→</span>
                     <span className="font-medium">{correction.corrected}</span>
-                    <span className="block text-[10px] opacity-70 mt-0.5">
+                    <span className="block text-2xs opacity-70 mt-0.5">
                       {correction.explanation}
                     </span>
                   </div>

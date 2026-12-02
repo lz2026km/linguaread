@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import Button from './Button';
+
 
 /**
  * Icon policy: EmptyState icons must be lucide React components, never raw
@@ -73,7 +75,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
       {(action || secondaryAction) && (
         <div className="mt-4 flex items-center gap-3">
           {action && (
-            <button
+            <Button variant="ghost"
               onClick={action.onClick}
               className={
                 action.variant === 'secondary'
@@ -82,15 +84,15 @@ const EmptyState: React.FC<EmptyStateProps> = ({
               }
             >
               {action.label}
-            </button>
+            </Button>
           )}
           {secondaryAction && (
-            <button
+            <Button variant="ghost"
               onClick={secondaryAction.onClick}
               className="px-4 py-2 text-sm font-medium rounded-control text-muted hover:text-text-primary transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500"
             >
               {secondaryAction.label}
-            </button>
+            </Button>
           )}
         </div>
       )}

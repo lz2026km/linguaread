@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
+
   Bell,
   Clock,
   Trophy,
@@ -8,6 +9,7 @@ import {
   BarChart3,
   Save,
 } from 'lucide-react';
+import Button from '../ui/Button';
 
 interface NotificationSettingsProps {
   settings: {
@@ -47,7 +49,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
     enabled: boolean;
     onToggle: () => void;
   }) => (
-    <button
+    <Button variant="ghost"
       onClick={onToggle}
       className={`relative w-11 h-6 rounded-full transition-colors ${
         enabled ? 'bg-indigo-500' : 'bg-gray-300 dark:bg-gray-600'
@@ -56,9 +58,9 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
       <motion.div
         animate={{ x: enabled ? 20 : 2 }}
         transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-        className="absolute top-1 w-4 h-4 bg-white rounded-full shadow-sm"
+        className="absolute top-1 w-4 h-4 bg-white rounded-full shadow-e1"
       />
-    </button>
+    </Button>
   );
 
   return (
@@ -71,7 +73,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
       </div>
 
       {/* Daily Reminder */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
@@ -79,7 +81,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
             </div>
             <div>
               <p className="text-sm font-medium text-gray-900 dark:text-white">Daily Reminder</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-text-muted">
                 Get reminded to study every day
               </p>
             </div>
@@ -95,7 +97,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
             animate={{ height: 'auto', opacity: 1 }}
             className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700"
           >
-            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+            <label className="block text-xs font-medium text-text-muted mb-1.5">
               Reminder Time
             </label>
             <input
@@ -109,7 +111,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
       </div>
 
       {/* Achievement Notifications */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-900/20">
@@ -119,7 +121,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
               <p className="text-sm font-medium text-gray-900 dark:text-white">
                 Achievement Notifications
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-text-muted">
                 Get notified when you unlock achievements
               </p>
             </div>
@@ -132,7 +134,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
       </div>
 
       {/* Study Reminder */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-green-50 dark:bg-green-900/20">
@@ -142,7 +144,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
               <p className="text-sm font-medium text-gray-900 dark:text-white">
                 Study Reminder
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-text-muted">
                 Remind me to continue reading
               </p>
             </div>
@@ -155,7 +157,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
       </div>
 
       {/* Weekly Report */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-violet-50 dark:bg-violet-900/20">
@@ -165,7 +167,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
               <p className="text-sm font-medium text-gray-900 dark:text-white">
                 Weekly Report
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-text-muted">
                 Receive a weekly learning summary
               </p>
             </div>
@@ -178,10 +180,10 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
       </div>
 
       {/* Save Button */}
-      <button
+      <Button variant="ghost"
         onClick={handleSave}
         disabled={saved}
-        className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl transition-colors ${
+        className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-control transition-colors ${
           saved
             ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
             : 'bg-indigo-500 text-white hover:bg-indigo-600'
@@ -189,7 +191,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
       >
         <Save className="w-4 h-4" />
         {saved ? 'Saved!' : 'Save Preferences'}
-      </button>
+      </Button>
     </div>
   );
 }

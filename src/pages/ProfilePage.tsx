@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import Header from '../components/Header';
@@ -208,7 +209,7 @@ export function ProfilePage() {
                 {subscription?.status === 'active' ? t('profile.subscription.active', 'Active') : t('profile.subscription.free', 'Free Plan')}
               </div>
             </div>
-            <a href="/pricing" className="text-sm text-indigo-600 hover:underline">{t('profile.subscription.manage', 'Manage')}</a>
+            <Link to="/pricing" className="text-sm text-indigo-600 hover:underline">{t('profile.subscription.manage', 'Manage')}</Link>
           </div>
         </motion.div>
 

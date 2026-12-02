@@ -1,4 +1,6 @@
 import React, { useId, useRef, useEffect } from 'react';
+import Button from './Button';
+
 
 interface Tab {
   id: string;
@@ -54,7 +56,7 @@ const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onTabChange, children }) =
       <div className="relative border-b border-subtle">
         <div className="flex gap-1 overflow-x-auto scrollbar-hide" role="tablist" aria-label="标签页">
           {tabs.map((tab) => (
-            <button
+            <Button variant="ghost"
               key={tab.id}
               ref={(el) => {
                 if (el) tabRefs.current.set(tab.id, el);
@@ -69,12 +71,12 @@ const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onTabChange, children }) =
               className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
                 activeTab === tab.id
                   ? 'text-indigo-600 dark:text-indigo-400'
-                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+                  : 'text-text-muted hover:text-gray-700 dark:hover:text-gray-200'
               }`}
             >
               {tab.icon}
               {tab.label}
-            </button>
+            </Button>
           ))}
         </div>
         <div

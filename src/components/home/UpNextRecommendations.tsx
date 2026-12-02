@@ -98,7 +98,7 @@ const UpNextRecommendations: React.FC = () => {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 + idx * 0.08, duration: 0.4 }}
-            className={`group relative rounded-xl overflow-hidden border transition-all hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer ${
+            className={`group relative rounded-control overflow-hidden border transition-all hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer ${
               darkMode
                 ? 'bg-gray-800 border-gray-700 hover:border-indigo-500/50'
                 : 'bg-white border-gray-100 hover:border-indigo-200'
@@ -114,7 +114,7 @@ const UpNextRecommendations: React.FC = () => {
                   </span>
                 </div>
                 <div className="relative group/tooltip">
-                  <Info className={`w-3.5 h-3.5 cursor-help ${darkMode ? 'text-gray-500' : 'text-gray-400'}`} />
+                  <Info className={`w-3.5 h-3.5 cursor-help ${darkMode ? 'text-text-muted' : 'text-text-muted'}`} />
                   <div className={`absolute right-0 top-full mt-1 w-48 px-2.5 py-1.5 rounded-lg text-xs pointer-events-none opacity-0 group-hover/tooltip:opacity-100 transition-opacity z-10 ${
                     darkMode ? 'bg-gray-700 text-gray-200' : 'bg-gray-800 text-white'
                   }`}>
@@ -129,7 +129,7 @@ const UpNextRecommendations: React.FC = () => {
                 {lang === 'zh-CN' ? rec.article.titleZh : rec.article.title}
               </h3>
 
-              <p className={`text-xs line-clamp-2 mb-3 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+              <p className={`text-xs line-clamp-2 mb-3 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                 {lang === 'zh-CN'
                   ? rec.article.contentZh.slice(0, 80) + '...'
                   : rec.article.contentEn.slice(0, 80) + '...'}
@@ -137,17 +137,17 @@ const UpNextRecommendations: React.FC = () => {
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <span className={`text-xs flex items-center gap-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                  <span className={`text-xs flex items-center gap-1 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                     <BookOpen className="w-3 h-3" />
                     {rec.article.wordCount} {lang === 'zh-CN' ? '词' : 'words'}
                   </span>
-                  <span className={`text-xs flex items-center gap-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                  <span className={`text-xs flex items-center gap-1 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                     <Clock className="w-3 h-3" />
                     {Math.ceil(rec.article.wordCount / 200)}m
                   </span>
                 </div>
                 <ArrowRight className={`w-4 h-4 transition-transform group-hover:translate-x-1 ${
-                  darkMode ? 'text-gray-500 group-hover:text-indigo-400' : 'text-gray-400 group-hover:text-indigo-600'
+                  darkMode ? 'text-text-muted group-hover:text-indigo-400' : 'text-text-muted group-hover:text-indigo-600'
                 }`} />
               </div>
             </div>

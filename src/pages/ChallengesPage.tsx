@@ -11,6 +11,9 @@ import {
   getTotalXpFromQuests,
 } from '../services/quests/questService';
 import QuestCard from '../components/quests/QuestCard';
+import Button from '../components/ui/Button';
+import PageContainer from '../components/ui/PageContainer';
+
 
 const MOCK_CHALLENGES: Challenge[] = [
   {
@@ -134,26 +137,27 @@ export default function ChallengesPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
       <Header showBack title="挑战" />
-      <div className="mx-auto max-w-2xl px-4 py-6">
+      <PageContainer width="default">
+      <div className="mx-auto max-w-2xl xl:max-w-4xl px-4 py-6">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           className="mb-6"
         >
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-2xl font-bold xl:text-3xl text-gray-900 dark:text-white">
             Challenges
           </h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-sm text-text-muted">
             Complete challenges to earn XP rewards
           </p>
         </motion.div>
 
-        <div className="mb-6 grid grid-cols-3 gap-3">
+        <div className="mb-6 grid grid-cols-3 xl:grid-cols-4 gap-3">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
+            className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
           >
             <div className="flex items-center gap-2 text-amber-500">
               <Trophy className="h-4 w-4" />
@@ -168,7 +172,7 @@ export default function ChallengesPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
+            className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
           >
             <div className="flex items-center gap-2 text-green-500">
               <CheckCircle className="h-4 w-4" />
@@ -183,7 +187,7 @@ export default function ChallengesPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
+            className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
           >
             <div className="flex items-center gap-2 text-indigo-500">
               <Zap className="h-4 w-4" />
@@ -199,10 +203,10 @@ export default function ChallengesPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
-          className="mb-6 flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-800"
+          className="mb-6 flex items-center gap-2 rounded-control border border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-800"
         >
           <Calendar className="h-4 w-4 text-violet-500" />
-          <span className="text-sm text-gray-600 dark:text-gray-300">
+          <span className="text-sm text-gray-600 dark:text-text-muted">
             Weekly reset in
           </span>
           <span className="text-sm font-semibold text-gray-900 dark:text-white">
@@ -214,20 +218,20 @@ export default function ChallengesPage() {
           </span>
         </motion.div>
 
-        <div className="mb-4 flex gap-1 rounded-xl bg-gray-100 p-1 dark:bg-gray-800">
+        <div className="mb-4 flex gap-1 rounded-control bg-gray-100 p-1 dark:bg-gray-800">
           {tabs.map((tab) => (
-            <button
+            <Button variant="outline"
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                 activeTab === tab.id
                   ? 'bg-white text-gray-900 shadow dark:bg-gray-700 dark:text-white'
-                  : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+                  : 'text-text-muted hover:text-gray-700 dark:text-text-muted dark:hover:text-gray-200'
               }`}
             >
               {tab.label}
-              <span className="ml-1.5 text-xs text-gray-400">({tab.count})</span>
-            </button>
+              <span className="ml-1.5 text-xs text-text-muted">({tab.count})</span>
+            </Button>
           ))}
         </div>
 
@@ -289,7 +293,7 @@ export default function ChallengesPage() {
                     className="relative"
                   >
                     <ChallengeCard challenge={challenge} />
-                    <button
+                    <Button variant="ghost"
                       onClick={() => {
                         setActiveTab('active');
                       }}
@@ -297,7 +301,7 @@ export default function ChallengesPage() {
                     >
                       <Plus className="h-3 w-3" />
                       Start
-                    </button>
+                    </Button>
                   </motion.div>
                 ))}
               </>
@@ -309,7 +313,7 @@ export default function ChallengesPage() {
         <div className="mt-8">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-lg font-bold text-gray-900 dark:text-white">每日 / 每周任务</h2>
-            <span className="text-xs text-gray-500">可获 {questXp} XP</span>
+            <span className="text-xs text-text-muted">可获 {questXp} XP</span>
           </div>
           <div className="space-y-3">
             {quests.map(quest => (
@@ -318,15 +322,17 @@ export default function ChallengesPage() {
           </div>
         </div>
       </div>
+    
+      </PageContainer>
     </div>
   );
 }
 
 function EmptyState({ message }: { message: string }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 py-12 dark:border-gray-600">
-      <Clock className="mb-3 h-8 w-8 text-gray-300 dark:text-gray-600" />
-      <p className="text-sm text-gray-500 dark:text-gray-400">{message}</p>
+    <div className="flex flex-col items-center justify-center rounded-control border border-dashed border-gray-300 py-12 dark:border-gray-600">
+      <Clock className="mb-3 h-8 w-8 text-text-muted dark:text-gray-600" />
+      <p className="text-sm text-text-muted">{message}</p>
     </div>
   );
 }

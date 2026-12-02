@@ -5,12 +5,12 @@ import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import GrammarSkeleton from '../components/skeletons/GrammarSkeleton';
 import { GRAMMAR_CATEGORIES } from '../types';
 import { getGrammarByCategory } from '../data/grammar';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
+import Button from '../components/ui/Button';
 
 const GrammarPage: React.FC = () => {
   const [selectedLevel, setSelectedLevel] = useState('elementary');
@@ -70,8 +70,8 @@ const GrammarPage: React.FC = () => {
         {/* 等级选择 */}
         <div className="mb-4 sm:mb-6">
           <div className="flex items-center space-x-2 mb-3">
-            <Filter className="w-4 h-4 text-gray-400" />
-            <span className="text-sm text-gray-500">选择年级</span>
+            <Filter className="w-4 h-4 text-text-muted" />
+            <span className="text-sm text-text-muted">选择年级</span>
           </div>
           <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
             {levels.map((level) => (
@@ -118,7 +118,7 @@ const GrammarPage: React.FC = () => {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25 }}
-                className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden"
+                className="bg-white dark:bg-gray-800 rounded-card shadow-e1 border border-gray-100 dark:border-gray-700 overflow-hidden"
               >
                 <Button
                   onClick={() => toggleExpand(item.id)}
@@ -132,14 +132,14 @@ const GrammarPage: React.FC = () => {
                       <span className={`px-2 py-0.5 rounded text-xs font-medium ${getLevelColor(item.level)}`}>
                         {item.level === 'elementary' ? '小学' : item.level === 'junior' ? '初中' : item.level === 'senior' ? '高中' : '大学'}
                       </span>
-                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                      <span className="text-xs text-text-muted">
                         {GRAMMAR_CATEGORIES.find(c => c.id === item.category)?.name}
                       </span>
                     </div>
                     <h3 className="text-base font-semibold text-gray-800">{item.titleZh}</h3>
-                    <p className="text-sm text-gray-500">{item.title}</p>
+                    <p className="text-sm text-text-muted">{item.title}</p>
                   </div>
-                  <div className="text-gray-500 dark:text-gray-400">
+                  <div className="text-text-muted">
                     {expandedId === item.id ? (
                       <ChevronUp className="w-5 h-5" />
                     ) : (
@@ -155,7 +155,7 @@ const GrammarPage: React.FC = () => {
                         {item.content}
                       </div>
                       {item.contentZh && (
-                        <div className="text-sm text-gray-500 whitespace-pre-line bg-gray-50 rounded-lg p-3 mb-4">
+                        <div className="text-sm text-text-muted whitespace-pre-line bg-gray-50 rounded-lg p-3 mb-4">
                           {item.contentZh}
                         </div>
                       )}

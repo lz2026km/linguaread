@@ -15,12 +15,12 @@ import {
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
 import WritingFeedbackPanel from '../components/ui/WritingFeedbackPanel';
 import { checkGrammar, getSuggestions } from '../services/writing/grammarChecker';
 import { scoreWriting, type WritingScore } from '../services/ai/writingRubric';
+import Button from '../components/ui/Button';
 
 type TabKey = 'practice' | 'models' | 'mine';
 type Difficulty = '初级' | '中级' | '高级';
@@ -278,13 +278,13 @@ const WritingLabPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header title={t('writing.title', '写作实验室')} />
 
-      <PageContainer width="default">
+      <PageContainer width="default" className="xl:px-12">
         <PageHeader
           title={t('writing.title', '写作实验室')}
           subtitle={t('writing.subtitle', '智能批改 · 范文参考 · 写作进阶')}
           icon={<PenTool className="w-5 h-5" />}
         />
-        <div className="flex bg-white dark:bg-gray-800 rounded-2xl p-1 shadow-sm border border-gray-100 dark:border-gray-700 mb-5" role="tablist" aria-label={t('writing.tabsLabel', '写作栏目')}>
+        <div className="flex bg-white dark:bg-gray-800 rounded-card p-1 shadow-e1 border border-gray-100 dark:border-gray-700 mb-5" role="tablist" aria-label={t('writing.tabsLabel', '写作栏目')}>
           {TAB_ITEMS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
@@ -297,7 +297,7 @@ const WritingLabPage: React.FC = () => {
                 variant={isActive ? 'soft' : 'ghost'}
                 size="sm"
                 icon={<Icon className="w-4 h-4" />}
-                className="flex-1 rounded-xl transition-all"
+                className="flex-1 rounded-control transition-all"
               >
                 {tab.label}
               </Button>
@@ -308,20 +308,20 @@ const WritingLabPage: React.FC = () => {
         {checking && (
           <div className="space-y-3 mb-5" aria-live="polite">
             <Skeleton className="h-6 w-1/3" />
-            <Skeleton className="h-28 w-full rounded-xl" />
+            <Skeleton className="h-28 w-full rounded-control" />
             <Skeleton className="h-4 w-2/3" />
           </div>
         )}
 
         {activeTab === 'practice' && !activeExercise && (
           <div className="space-y-3">
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-text-muted">
               共 {EXERCISES.length} 个写作练习
             </p>
             {EXERCISES.map((exercise) => (
               <div
                 key={exercise.id}
-                className="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 shadow-sm"
+                className="bg-white dark:bg-gray-800 rounded-card p-4 border border-gray-100 dark:border-gray-700 shadow-e1"
               >
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <span
@@ -334,14 +334,14 @@ const WritingLabPage: React.FC = () => {
                   >
                     {exercise.difficulty}
                   </span>
-                  <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">
+                  <span className="ml-auto text-xs text-text-muted">
                     {exercise.wordRange} 词
                   </span>
                 </div>
                 <h3 className="font-semibold text-gray-800 dark:text-gray-100 mb-1">
                   {exercise.title}
                 </h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                <p className="text-sm text-text-muted mb-3">
                   {exercise.promptZh}
                 </p>
                 <Button onClick={() => startWriting(exercise)} size="sm" className="w-full sm:w-auto">
@@ -353,7 +353,7 @@ const WritingLabPage: React.FC = () => {
         )}
 
         {activeTab === 'practice' && activeExercise && (
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
+          <div className="bg-white dark:bg-gray-800 rounded-card p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-e1">
             {submitted ? (
               <div className="space-y-4">
                 <div className="text-center py-6" role="status" aria-live="polite">
@@ -361,27 +361,27 @@ const WritingLabPage: React.FC = () => {
                   <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-1">
                     {t('writing.submitSuccess', '提交成功，已完成智能批改')}
                   </h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-sm text-text-muted">
                     下面是本次作文的语法检查与写作评分
                   </p>
                 </div>
 
                 {checkError && (
-                  <div className="p-4 rounded-xl border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-sm text-amber-700 dark:text-amber-300">
+                  <div className="p-4 rounded-control border bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-sm text-amber-700 dark:text-amber-300">
                     {checkError}
                   </div>
                 )}
 
                 {grammarReport && (
-                  <div className="p-4 rounded-xl border bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+                  <div className="p-4 rounded-control border bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
                     <div className="flex items-center gap-2 mb-2">
                       <AlertTriangle className="w-5 h-5 text-amber-500" />
                       <h3 className="font-semibold text-gray-800 dark:text-gray-100">语法问题</h3>
-                      <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">
+                      <span className="ml-auto text-sm text-text-muted">
                         语法得分 {grammarReport.score}
                       </span>
                     </div>
-                    <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                    <p className="text-sm text-gray-600 dark:text-text-muted mb-3">
                       {grammarReport.summaryZh}
                     </p>
                     {grammarReport.issues.length === 0 ? (
@@ -397,12 +397,12 @@ const WritingLabPage: React.FC = () => {
                               <span className={`text-xs px-2 py-0.5 rounded-full ${SEVERITY_STYLES[issue.severity]}`}>
                                 {ISSUE_TYPE_LABELS[issue.type] ?? issue.type}
                               </span>
-                              <span className="text-xs text-gray-500 dark:text-gray-400">
+                              <span className="text-xs text-text-muted">
                                 位置 {issue.start}-{issue.end}
                               </span>
                             </div>
                             <p className="text-sm text-gray-700 dark:text-gray-200">{issue.messageZh}</p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                            <p className="text-xs text-text-muted mt-0.5">
                               建议：
                               <span className="font-medium text-indigo-600 dark:text-indigo-400">
                                 {issue.suggestion || '—'}
@@ -416,11 +416,11 @@ const WritingLabPage: React.FC = () => {
                 )}
 
                 {rubricScore && (
-                  <div className="p-4 rounded-xl border bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+                  <div className="p-4 rounded-control border bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
                     <div className="flex items-center gap-2 mb-3">
                       <BarChart3 className="w-5 h-5 text-indigo-500" />
                       <h3 className="font-semibold text-gray-800 dark:text-gray-100">写作评分</h3>
-                      <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">
+                      <span className="ml-auto text-sm text-text-muted">
                         综合 {rubricScore.overall}/100
                       </span>
                     </div>
@@ -430,10 +430,10 @@ const WritingLabPage: React.FC = () => {
                         return (
                           <div key={key}>
                             <div className="flex justify-between text-sm mb-1">
-                              <span className="text-gray-600 dark:text-gray-300">{label}</span>
+                              <span className="text-gray-600 dark:text-text-muted">{label}</span>
                               <span className="font-medium text-gray-800 dark:text-gray-100">
                                 {criterion.score}
-                                <span className="text-gray-500 dark:text-gray-400 font-normal">/{criterion.maxScore}</span>
+                                <span className="text-text-muted font-normal">/{criterion.maxScore}</span>
                               </span>
                             </div>
                             <div className="h-2 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
@@ -447,7 +447,7 @@ const WritingLabPage: React.FC = () => {
                       })}
                     </div>
                     {[...getSuggestions(draft), ...rubricScore.suggestions].length > 0 && (
-                      <div className="mt-4 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800">
+                      <div className="mt-4 p-3 rounded-control bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800">
                         <h4 className="text-sm font-semibold text-indigo-800 dark:text-indigo-200 mb-2 flex items-center gap-1.5">
                           <Lightbulb className="w-4 h-4" /> 改进建议
                         </h4>
@@ -509,7 +509,7 @@ const WritingLabPage: React.FC = () => {
                       >
                         {activeExercise.difficulty}
                       </span>
-                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                      <span className="text-xs text-text-muted">
                         要求 {activeExercise.wordRange} 词
                       </span>
                     </div>
@@ -527,11 +527,11 @@ const WritingLabPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800 mb-4">
+                <div className="p-3 rounded-control bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800 mb-4">
                   <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed">
                     {activeExercise.promptEn}
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1.5">
+                  <p className="text-xs text-text-muted mt-1.5">
                     {activeExercise.promptZh}
                   </p>
                 </div>
@@ -541,11 +541,11 @@ const WritingLabPage: React.FC = () => {
                   onChange={(e) => setDraft(e.target.value)}
                   rows={10}
                   placeholder="用英语开始你的写作..."
-                  className="w-full p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-800 dark:text-gray-100 text-sm leading-relaxed resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full p-4 rounded-control border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-800 dark:text-gray-100 text-sm leading-relaxed resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-3">
-                  <span className="text-sm text-gray-500 dark:text-gray-400">
+                  <span className="text-sm text-text-muted">
                     已写{' '}
                     <span className="font-semibold text-indigo-600 dark:text-indigo-400">
                       {wordCount}
@@ -568,7 +568,7 @@ const WritingLabPage: React.FC = () => {
 
         {activeTab === 'models' && !openEssay && (
           <div className="space-y-3">
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-text-muted">
               精选 {MODEL_ESSAYS.length} 篇范文，点击查看全文与译文
             </p>
             {MODEL_ESSAYS.map((essay) => (
@@ -576,10 +576,10 @@ const WritingLabPage: React.FC = () => {
                 key={essay.id}
                 onClick={() => setOpenEssay(essay)}
                 variant="outline"
-                className="w-full h-auto justify-start p-4 text-left bg-white dark:bg-gray-800 rounded-2xl shadow-sm hover:!border-indigo-300 dark:hover:!border-indigo-700 transition-colors"
+                className="w-full h-auto justify-start p-4 text-left bg-white dark:bg-gray-800 rounded-card shadow-e1 hover:!border-indigo-300 dark:hover:!border-indigo-700 transition-colors"
               >
                 <div className="flex items-center gap-3 w-full">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 rounded-control bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center flex-shrink-0">
                     <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -590,12 +590,12 @@ const WritingLabPage: React.FC = () => {
                       <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">
                         {essay.level}
                       </span>
-                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                      <span className="text-xs text-text-muted">
                         {essay.wordCount} 词
                       </span>
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-gray-300 dark:text-gray-600 flex-shrink-0" />
+                  <ChevronRight className="w-5 h-5 text-text-muted dark:text-gray-600 flex-shrink-0" />
                 </div>
               </Button>
             ))}
@@ -603,7 +603,7 @@ const WritingLabPage: React.FC = () => {
         )}
 
         {activeTab === 'models' && openEssay && (
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
+          <div className="bg-white dark:bg-gray-800 rounded-card p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-e1">
             <Button
               onClick={() => setOpenEssay(null)}
               variant="ghost"
@@ -617,12 +617,12 @@ const WritingLabPage: React.FC = () => {
             <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100">
               {openEssay.title}
             </h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">{openEssay.titleZh}</p>
+            <p className="text-sm text-text-muted mb-2">{openEssay.titleZh}</p>
             <div className="flex items-center gap-2 mb-5">
               <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">
                 {openEssay.level}
               </span>
-              <span className="text-xs text-gray-500 dark:text-gray-400">
+              <span className="text-xs text-text-muted">
                 {openEssay.wordCount} 词
               </span>
             </div>
@@ -638,7 +638,7 @@ const WritingLabPage: React.FC = () => {
               ))}
             </div>
 
-            <div className="mt-6 p-4 rounded-xl bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700">
+            <div className="mt-6 p-4 rounded-control bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700">
               <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3">
                 参考译文
               </h3>
@@ -646,7 +646,7 @@ const WritingLabPage: React.FC = () => {
                 {openEssay.contentZh.split('\n\n').map((paragraph) => (
                   <p
                     key={paragraph.slice(0, 24)}
-                    className="text-sm text-gray-600 dark:text-gray-300 leading-7 whitespace-pre-line"
+                    className="text-sm text-gray-600 dark:text-text-muted leading-7 whitespace-pre-line"
                   >
                     {paragraph}
                   </p>

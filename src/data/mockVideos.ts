@@ -1,5 +1,6 @@
 // Content workstream C: +20 new videos
 import { megaVideos } from './mega-videos';
+import { megaVideos2 } from './mega-videos-2';
 
 export interface VideoCategory {
   id: string;
@@ -191,6 +192,7 @@ export const videoList: VideoItem[] = [
 ];
 
 videoList.push(...(megaVideos as unknown as VideoItem[])); // +20 videos
+videoList.push(...(megaVideos2 as unknown as VideoItem[])); // +48 videos
 
 export function getVideosByCategory(category: string): VideoItem[] {
   return videoList.filter((video) => video.category === category);

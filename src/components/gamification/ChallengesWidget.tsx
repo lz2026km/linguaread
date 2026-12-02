@@ -36,7 +36,7 @@ function ChallengeItem({ challenge }: { challenge: Challenge }) {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
+      className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
     >
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
@@ -47,7 +47,7 @@ function ChallengeItem({ challenge }: { challenge: Challenge }) {
             <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
               {challenge.title}
             </h4>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-text-muted">
               {challenge.description}
             </p>
           </div>
@@ -60,7 +60,7 @@ function ChallengeItem({ challenge }: { challenge: Challenge }) {
       </div>
 
       <div className="mt-3">
-        <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+        <div className="flex items-center justify-between text-xs text-text-muted">
           <span>
             {challenge.progress}/{challenge.target}
           </span>
@@ -87,8 +87,8 @@ export default function ChallengesWidget({ challenges }: ChallengesWidgetProps) 
 
   if (activeChallenges.length === 0) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white p-6 text-center dark:border-gray-700 dark:bg-gray-800">
-        <p className="text-sm text-gray-500 dark:text-gray-400">
+      <div className="rounded-control border border-gray-200 bg-white p-6 text-center dark:border-gray-700 dark:bg-gray-800">
+        <p className="text-sm text-text-muted">
           No active challenges. Start one now!
         </p>
       </div>

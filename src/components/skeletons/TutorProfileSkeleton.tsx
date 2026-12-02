@@ -30,7 +30,7 @@ export const TutorProfileSkeleton: React.FC = () => {
 
         <div className="grid grid-cols-3 gap-4 mt-6">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="bg-white dark:bg-gray-800 rounded-xl p-4 text-center border border-gray-100 dark:border-gray-700">
+            <div key={i} className="bg-white dark:bg-gray-800 rounded-control p-4 text-center border border-gray-100 dark:border-gray-700">
               <Skeleton className="w-8 h-8 mx-auto mb-2 rounded-full" />
               <Skeleton className="w-16 h-4 mx-auto mb-1" />
               <Skeleton className="w-12 h-3 mx-auto" />
@@ -39,14 +39,14 @@ export const TutorProfileSkeleton: React.FC = () => {
         </div>
 
         <div className="mt-6 space-y-4">
-          <Skeleton className="w-full h-32 rounded-2xl" />
-          <Skeleton className="w-full h-20 rounded-2xl" />
+          <Skeleton className="w-full h-32 rounded-card" />
+          <Skeleton className="w-full h-20 rounded-card" />
         </div>
 
         <div className="mt-6 space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3 p-3 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700">
-              <Skeleton className="w-10 h-10 rounded-xl" />
+            <div key={i} className="flex items-center gap-3 p-3 bg-white dark:bg-gray-800 rounded-control border border-gray-100 dark:border-gray-700">
+              <Skeleton className="w-10 h-10 rounded-control" />
               <Skeleton className="flex-1 h-4" />
             </div>
           ))}

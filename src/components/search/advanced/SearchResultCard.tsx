@@ -1,4 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useToast } from '../../ui/useToast';
+import { useShare } from '../../../hooks/useShare';
+import { addFavoriteWord, getFavoriteWords, removeFavoriteWord } from '../../../utils/storage';
+import { addCardsToSchedule, loadSchedule } from '../../../services/srs/scheduler';
 
 interface SearchResultCardProps {
   id: string;
@@ -25,6 +29,13 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = ({
   source,
   onClick,
 }) => {
+  const { toast } = useToast();
+  const { share, isSupported } = useShare();
+  const [isFavorite, setIsFavorite] = useState(() =>
+    getFavoriteWords().some((word) => word.id === id || word.word.toLowerCase() === title.toLowerCase())
+  );
+  const [isSavingCard, setIsSavingCard] = useState(false);
+
   const getLevelBadgeClass = (level?: string) => {
     switch (level?.toLowerCase()) {
       case 'a1': return 'level-a1';
@@ -45,8 +56,77 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = ({
     return `${(score * 100).toFixed(0)}%`;
   };
 
+  const handleFavorite = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      if (isFavorite) {
+        removeFavoriteWord(id);
+        setIsFavorite(false);
+        toast({ description: 'Removed from favorites', variant: 'success' });
+      } else {
+        addFavoriteWord({
+          id,
+          word: title,
+          definition: snippet,
+          partOfSpeech: category || 'search result',
+          exampleSentence: '',
+          articleTitle: title,
+          createdAt: new Date().toISOString(),
+        });
+        setIsFavorite(true);
+        toast({ description: 'Added to favorites', variant: 'success' });
+      }
+    } catch {
+      toast({ description: 'Could not update favorites', variant: 'error' });
+    }
+  };
+
+  const handleFlashcard = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      setIsSavingCard(true);
+      const exists = loadSchedule().some((card) => card.word.toLowerCase() === title.toLowerCase());
+      if (exists) {
+        toast({ description: 'Already in your flashcard deck', variant: 'info' });
+        return;
+      }
+      addCardsToSchedule([{ word: title, definition: snippet }]);
+      toast({ description: 'Added to flashcards', variant: 'success' });
+    } catch {
+      toast({ description: 'Could not add to flashcards', variant: 'error' });
+    } finally {
+      setIsSavingCard(false);
+    }
+  };
+
+  const handleShare = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const url = `${window.location.origin}/search?q=${encodeURIComponent(title)}`;
+    try {
+      if (isSupported) {
+        const ok = await share({ title, text: snippet.slice(0, 160), url });
+        if (ok) return;
+      }
+      await navigator.clipboard.writeText(url);
+      toast({ description: 'Link copied to clipboard', variant: 'success' });
+    } catch {
+      toast({ description: 'Sharing is unavailable in this browser', variant: 'error' });
+    }
+  };
+
   return (
-    <div className="search-result-card" onClick={() => onClick?.(id)} role="button" tabIndex={0}>
+    <div
+      className="search-result-card"
+      onClick={() => onClick?.(id)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick?.(id);
+        }
+      }}
+      role="button"
+      tabIndex={0}
+    >
       <div className="result-header">
         <h3 className="result-title">{title}</h3>
         {titleZh && <span className="result-title-zh">{titleZh}</span>}
@@ -80,9 +160,32 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = ({
       )}
 
       <div className="result-actions">
-        <button className="action-btn" title="Add to favorites">★</button>
-        <button className="action-btn" title="Add to flashcards">📋</button>
-        <button className="action-btn" title="Share">↗</button>
+        <button
+          type="button"
+          className="action-btn"
+          title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+          aria-pressed={isFavorite}
+          onClick={handleFavorite}
+        >
+          {isFavorite ? '★' : '☆'}
+        </button>
+        <button
+          type="button"
+          className="action-btn"
+          title="Add to flashcards"
+          onClick={handleFlashcard}
+          disabled={isSavingCard}
+        >
+          📋
+        </button>
+        <button
+          type="button"
+          className="action-btn"
+          title="Share"
+          onClick={(e) => void handleShare(e)}
+        >
+          ↗
+        </button>
       </div>
     </div>
   );

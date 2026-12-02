@@ -7,13 +7,15 @@ import Header from '../components/Header';
 import ArticleCard from '../components/ArticleCard';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
+import EmptySearch from '../components/ui/empty/EmptySearch';
+import EmptyArticles from '../components/ui/empty/EmptyArticles';
 import Skeleton from '../components/skeletons/Skeleton';
 import { LEVELS, CATEGORIES } from '../types';
 import { getArticlesByCategory } from '../data/articles';
 import { useApp } from '../context/useApp';
 import { getReadingHistory, clearReadingHistory, ReadingHistoryItem } from '../utils/storage';
+import Button from '../components/ui/Button';
 
 const ArticlesListPage: React.FC = () => {
   const { selectedLevel, setSelectedLevel } = useApp();
@@ -149,7 +151,7 @@ const ArticlesListPage: React.FC = () => {
           <Button
             onClick={() => setShowSearch(true)}
             variant="outline"
-            className="flex-1 text-gray-500"
+            className="flex-1 text-text-muted"
             icon={<Search className="w-4 h-4" />}
             aria-label={t('articles.searchArticles', '搜索文章')}
           >
@@ -158,7 +160,7 @@ const ArticlesListPage: React.FC = () => {
           <Button
             onClick={loadReadingHistory}
             variant="outline"
-            className="text-gray-500"
+            className="text-text-muted"
             icon={<Clock className="w-4 h-4" />}
             aria-label={t('articles.history', '阅读历史')}
           >
@@ -168,7 +170,7 @@ const ArticlesListPage: React.FC = () => {
 
         {/* 级别切换 */}
         <div className="mb-4">
-          <div className="flex gap-2 p-1 bg-white border border-gray-200 rounded-xl">
+          <div className="flex gap-2 p-1 bg-white border border-gray-200 rounded-control">
             {LEVELS.map(level => (
               <Button
                 key={level.id}
@@ -197,8 +199,8 @@ const ArticlesListPage: React.FC = () => {
         {/* 分类筛选 */}
         <div className="mb-5 sm:mb-6">
           <div className="flex items-center space-x-2 mb-3">
-            <Filter className="w-4 h-4 text-gray-400" />
-            <span className="text-sm text-gray-500">分类筛选</span>
+            <Filter className="w-4 h-4 text-text-muted" />
+            <span className="text-sm text-text-muted">分类筛选</span>
           </div>
           <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-hide">
             {CATEGORIES.map((category) => (
@@ -219,8 +221,8 @@ const ArticlesListPage: React.FC = () => {
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy="true">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 shadow-sm">
-                <Skeleton className="h-40 w-full rounded-xl mb-3" />
+              <div key={i} className="bg-white dark:bg-gray-800 rounded-card p-4 border border-gray-100 dark:border-gray-700 shadow-e1">
+                <Skeleton className="h-40 w-full rounded-control mb-3" />
                 <Skeleton className="h-5 w-3/4 mb-2" />
                 <Skeleton className="h-4 w-1/2" />
               </div>
@@ -251,13 +253,10 @@ const ArticlesListPage: React.FC = () => {
               </div>
             )}
           </>
+        ) : hasSearchCondition ? (
+          <EmptySearch query={searchQuery} onClearSearch={handleCloseSearch} />
         ) : (
-          <EmptyState
-            icon={<BookOpen />}
-            title={hasSearchCondition ? t('articles.noResults', '未找到相关文章') : t('articles.empty', '暂无文章')}
-            description={hasSearchCondition ? t('articles.adjustFilters', '试试调整搜索条件') : t('articles.comingSoon', '该分类下还没有文章，敬请期待')}
-            action={{ label: t('articles.resetFilters', '重置筛选'), onClick: handleCloseSearch }}
-          />
+          <EmptyArticles onBrowse={handleCloseSearch} />
         )}
       </PageContainer>
 
@@ -267,8 +266,8 @@ const ArticlesListPage: React.FC = () => {
           <div className="pt-12 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
             {/* 搜索头部 */}
             <div className="flex items-center gap-3 mb-4">
-              <div className="flex-1 flex items-center gap-2 px-4 py-2.5 bg-gray-100 rounded-xl">
-                <Search className="w-4 h-4 text-gray-400" />
+              <div className="flex-1 flex items-center gap-2 px-4 py-2.5 bg-gray-100 rounded-control">
+                <Search className="w-4 h-4 text-text-muted" />
                 <input
                   type="text"
                   placeholder="搜索文章名.."
@@ -285,7 +284,7 @@ const ArticlesListPage: React.FC = () => {
                     className="!px-1.5"
                     aria-label={t('common.clear', '清除')}
                   >
-                    <X className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                    <X className="w-4 h-4 text-text-muted" />
                   </Button>
                 )}
               </div>
@@ -296,7 +295,7 @@ const ArticlesListPage: React.FC = () => {
 
             {/* 难度筛选 */}
             <div className="mb-4">
-              <p className="text-sm text-gray-500 mb-2">难度筛选</p>
+              <p className="text-sm text-text-muted mb-2">难度筛选</p>
               <div className="flex flex-wrap gap-2">
                 <Button
                   onClick={() => setSearchLevel('all')}
@@ -322,7 +321,7 @@ const ArticlesListPage: React.FC = () => {
 
             {/* 作者筛选 */}
             <div className="mb-4">
-              <p className="text-sm text-gray-500 mb-2">作者筛选</p>
+              <p className="text-sm text-text-muted mb-2">作者筛选</p>
               <div className="flex flex-wrap gap-2">
                 <Button
                   onClick={() => setSearchAuthor('')}
@@ -348,7 +347,7 @@ const ArticlesListPage: React.FC = () => {
 
             {/* 搜索结果 */}
             <div className="mt-4">
-              <p className="text-sm text-gray-500 mb-2">
+              <p className="text-sm text-text-muted mb-2">
                 找到 {filteredArticles.length} 篇文章
               </p>
               {filteredArticles.length > 0 ? (
@@ -413,16 +412,16 @@ const ArticlesListPage: React.FC = () => {
                         setShowHistory(false);
                       }
                     }}
-                    className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-2xl cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                    className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-card cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                   >
                     <div className="flex-1 min-w-0">
                       <h3 className="font-medium text-gray-800 truncate">{item.titleZh}</h3>
-                      <p className="text-sm text-gray-500 truncate">{item.title}</p>
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="text-sm text-text-muted truncate">{item.title}</p>
+                      <p className="text-xs text-text-muted mt-1">
                         {item.author} · {new Date(item.readAt).toLocaleDateString('zh-CN')}
                       </p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
+                    <ChevronRight className="w-5 h-5 text-text-muted flex-shrink-0" />
                   </div>
                 ))}
               </div>

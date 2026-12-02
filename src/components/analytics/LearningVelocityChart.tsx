@@ -19,7 +19,7 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
 
   return (
     <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-lg dark:border-gray-600 dark:bg-gray-800">
-      <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
+      <p className="text-xs text-text-muted">{label}</p>
       <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
         {payload[0].value.toLocaleString()} words/week
       </p>
@@ -67,15 +67,15 @@ export default function LearningVelocityChart({ data }: LearningVelocityChartPro
   }, [data, stats]);
 
   const trendArrow = stats.trend === 'up' ? '\u2191' : stats.trend === 'down' ? '\u2193' : '\u2192';
-  const trendColor = stats.trend === 'up' ? 'text-green-600 dark:text-green-400' : stats.trend === 'down' ? 'text-red-500 dark:text-red-400' : 'text-gray-500 dark:text-gray-400';
+  const trendColor = stats.trend === 'up' ? 'text-green-600 dark:text-green-400' : stats.trend === 'down' ? 'text-red-500 dark:text-red-400' : 'text-text-muted';
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+    <div className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
           Learning Velocity
         </h3>
-        <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+        <div className="flex items-center gap-3 text-xs text-text-muted">
           <span>Avg: <strong className="text-gray-900 dark:text-white">{stats.avg}</strong>/wk</span>
           <span>Total: <strong className="text-gray-900 dark:text-white">{stats.total.toLocaleString()}</strong></span>
           <span className={trendColor}>{trendArrow} {stats.trend}</span>
@@ -90,49 +90,49 @@ export default function LearningVelocityChart({ data }: LearningVelocityChartPro
           >
             <defs>
               <linearGradient id={velocityGradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#4f46e5" stopOpacity={0.02} />
+                <stop offset="5%" stopColor="var(--brand-indigo)" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="var(--brand-indigo)" stopOpacity={0.02} />
               </linearGradient>
               <linearGradient id={trendGradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.15} />
-                <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.02} />
+                <stop offset="5%" stopColor="var(--color-warning)" stopOpacity={0.15} />
+                <stop offset="95%" stopColor="var(--color-warning)" stopOpacity={0.02} />
               </linearGradient>
             </defs>
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="#f0f0f0"
+              stroke="var(--chart-grid)"
               className="dark:stroke-gray-700"
             />
             <XAxis
               dataKey="week"
-              tick={{ fontSize: 10, fill: '#9ca3af' }}
-              axisLine={{ stroke: '#e5e7eb' }}
+              tick={{ fontSize: 10, fill: 'var(--chart-axis)' }}
+              axisLine={{ stroke: 'var(--border-default)' }}
               tickLine={false}
             />
             <YAxis
               domain={[0, domainMax]}
-              tick={{ fontSize: 10, fill: '#9ca3af' }}
+              tick={{ fontSize: 10, fill: 'var(--chart-axis)' }}
               axisLine={false}
               tickLine={false}
             />
             <Tooltip content={<CustomTooltip />} />
             <ReferenceLine
               y={stats.avg}
-              stroke="#d1d5db"
+              stroke="var(--border-strong)"
               strokeDasharray="4 4"
               strokeWidth={1}
               label={{
                 value: `avg ${stats.avg}`,
                 position: 'right',
                 fontSize: 9,
-                fill: '#9ca3af',
+                fill: 'var(--chart-axis)',
               }}
             />
             {data.length >= 2 && (
               <Area
                 type="monotone"
                 dataKey="trend"
-                stroke="#f59e0b"
+                stroke="var(--color-warning)"
                 strokeWidth={1.5}
                 fill={`url(#${trendGradientId})`}
                 dot={false}
@@ -141,17 +141,17 @@ export default function LearningVelocityChart({ data }: LearningVelocityChartPro
             <Area
               type="monotone"
               dataKey="wordsPerWeek"
-              stroke="#4f46e5"
+              stroke="var(--brand-indigo)"
               strokeWidth={2}
               fill={`url(#${velocityGradientId})`}
-              dot={{ r: 3, fill: '#4f46e5', stroke: '#fff', strokeWidth: 1.5 }}
-              activeDot={{ r: 5, fill: '#4f46e5', stroke: '#fff', strokeWidth: 2 }}
+              dot={{ r: 3, fill: 'var(--brand-indigo)', stroke: 'var(--surface)', strokeWidth: 1.5 }}
+              activeDot={{ r: 5, fill: 'var(--brand-indigo)', stroke: 'var(--surface)', strokeWidth: 2 }}
             />
           </AreaChart>
         </ResponsiveContainer>
       </div>
 
-      <div className="mt-2 flex items-center justify-center gap-4 text-[10px] text-gray-400 dark:text-gray-500">
+      <div className="mt-2 flex items-center justify-center gap-4 text-2xs text-text-muted">
         <span className="flex items-center gap-1">
           <span className="inline-block h-0.5 w-3 bg-indigo-500" />
           Words per week

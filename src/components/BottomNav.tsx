@@ -85,7 +85,7 @@ const BottomNav: React.FC = () => {
                   </Badge>
                 )}
 
-                <span className={`text-[10px] sm:text-xs leading-none transition-colors duration-base text-muted ${isActive ? 'font-semibold !text-indigo-600 dark:!text-indigo-400' : ''}`}>
+                <span className={`text-2xs sm:text-xs leading-none transition-colors duration-base text-muted ${isActive ? 'font-semibold !text-indigo-600 dark:!text-indigo-400' : ''}`}>
                   {translate(item)}
                 </span>
               </div>

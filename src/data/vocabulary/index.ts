@@ -1,6 +1,9 @@
 export { coreVocabulary } from './core-1000';
 export type { VocabularyEntry } from './core-1000';
 export { megaCoreVocabulary } from './mega-core';
+export { megaCoreVocabulary2 } from './mega-core-2';
+export type { MegaCoreVocabularyEntry2 } from './mega-core-2';
+export { assignCefr, levelFromFrequency, withAssignedCefr } from './assignCefr';
 export { advancedVocabulary } from './advanced-2000';
 export type { AdvancedVocabularyEntry } from './advanced-2000';
 export { businessVocabulary } from './business-1000';
@@ -40,6 +43,8 @@ export { toeflEssentialVocab } from './toefl-essential';
 
 import { coreVocabulary, VocabularyEntry } from './core-1000';
 import { megaCoreVocabulary } from './mega-core';
+import { megaCoreVocabulary2 } from './mega-core-2';
+import { withAssignedCefr } from './assignCefr';
 import { advancedVocabulary, AdvancedVocabularyEntry } from './advanced-2000';
 import { businessVocabulary } from './business-1000';
 import { academicVocabulary } from './academic-1000';
@@ -92,6 +97,7 @@ export function getAllVocabulary(): AllVocabularyEntry[] {
   const merged: AllVocabularyEntry[] = [
     ...coreVocabulary,
     ...megaCoreVocabulary,
+    ...megaCoreVocabulary2,
     ...advancedVocabulary,
     ...businessVocabulary,
     ...businessAdvancedVocab,
@@ -161,7 +167,9 @@ export function getAllVocabulary(): AllVocabularyEntry[] {
       byWord.set(word, v);
     }
   }
-  return result;
+  // 3) Repair legacy levels (missing levels and the invalid "senior" stage)
+  // deterministically at aggregation time, so the source files stay untouched.
+  return withAssignedCefr(result);
 }
 
 export function getVocabularyByCategory(category: string): AllVocabularyEntry[] {

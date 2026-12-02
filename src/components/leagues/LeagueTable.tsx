@@ -30,7 +30,7 @@ const LeagueTable: React.FC<LeagueTableProps> = ({
   const getRankChangeIcon = (change: number) => {
     if (change > 0) return <TrendingUp className="w-3 h-3 text-green-500" />;
     if (change < 0) return <TrendingDown className="w-3 h-3 text-red-500" />;
-    return <Minus className="w-3 h-3 text-gray-400" />;
+    return <Minus className="w-3 h-3 text-text-muted" />;
   };
 
   const getRankBadge = (rank: number) => {
@@ -41,7 +41,7 @@ const LeagueTable: React.FC<LeagueTableProps> = ({
   };
 
   return (
-    <div className={`rounded-2xl border overflow-hidden ${
+    <div className={`rounded-card border overflow-hidden ${
       darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
     }`}>
       {showHeader && (
@@ -52,7 +52,7 @@ const LeagueTable: React.FC<LeagueTableProps> = ({
               本周赛事排名
             </h3>
           </div>
-<p className={`text-xs mt-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+<p className={`text-xs mt-1 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
             每周一重置 · 前3名晋级 · 后3名降级
           </p>
         </div>
@@ -61,8 +61,8 @@ const LeagueTable: React.FC<LeagueTableProps> = ({
       <div className="divide-y divide-gray-100 dark:divide-gray-700/50">
         {entries.length === 0 ? (
           <div className="p-8 text-center">
-            <Trophy className={`w-12 h-12 mx-auto mb-2 ${darkMode ? 'text-gray-600' : 'text-gray-300'}`} />
-            <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            <Trophy className={`w-12 h-12 mx-auto mb-2 ${darkMode ? 'text-gray-600' : 'text-text-muted'}`} />
+            <p className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               暂无排名数据
             </p>
           </div>
@@ -86,7 +86,7 @@ const LeagueTable: React.FC<LeagueTableProps> = ({
                 } ${isTop3 ? 'bg-gradient-to-r from-yellow-50/50 to-transparent dark:from-yellow-900/10' : ''}`}
               >
                 <div className={`w-8 text-center font-bold text-sm ${
-                  isTop3 ? 'text-yellow-500' : darkMode ? 'text-gray-400' : 'text-gray-500'
+                  isTop3 ? 'text-yellow-500' : darkMode ? 'text-text-muted' : 'text-text-muted'
                 }`}>
                   {getRankBadge(entry.rank)}
                 </div>
@@ -115,7 +115,7 @@ const LeagueTable: React.FC<LeagueTableProps> = ({
                   </div>
                   <div className="flex items-center gap-2 mt-0.5">
                     <LeagueBadge tier={entry.tier} size="sm" animate={false} />
-                    <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                       {entry.xp.toLocaleString()} XP
                     </span>
                   </div>
@@ -124,7 +124,7 @@ const LeagueTable: React.FC<LeagueTableProps> = ({
                 <div className="flex items-center gap-1">
                   {getRankChangeIcon(entry.change)}
                   <span className={`text-xs font-medium ${
-                    entry.change > 0 ? 'text-green-500' : entry.change < 0 ? 'text-red-500' : 'text-gray-400'
+                    entry.change > 0 ? 'text-green-500' : entry.change < 0 ? 'text-red-500' : 'text-text-muted'
                   }`}>
                     {entry.change > 0 ? `+${entry.change}` : entry.change === 0 ? '-' : entry.change}
                   </span>

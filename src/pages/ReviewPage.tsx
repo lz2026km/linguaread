@@ -257,7 +257,8 @@ const ReviewPage: React.FC = () => {
             </div>
             <Button
               onClick={handleRefreshSrs}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-gray-700 transition-colors"
+              variant="ghost"
+              className="p-1.5 rounded-lg hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors"
               title="刷新数据"
             >
               <RefreshCw className="w-4 h-4" />

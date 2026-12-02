@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
+
   Accessibility,
   Type,
   AlignJustify,
@@ -8,6 +9,7 @@ import {
   Eye,
   Save,
 } from 'lucide-react';
+import Button from '../ui/Button';
 
 interface AccessibilitySettingsProps {
   settings: {
@@ -53,7 +55,7 @@ export default function AccessibilitySettings({
     enabled: boolean;
     onToggle: () => void;
   }) => (
-    <button
+    <Button variant="ghost"
       onClick={onToggle}
       className={`relative w-11 h-6 rounded-full transition-colors ${
         enabled ? 'bg-indigo-500' : 'bg-gray-300 dark:bg-gray-600'
@@ -62,9 +64,9 @@ export default function AccessibilitySettings({
       <motion.div
         animate={{ x: enabled ? 20 : 2 }}
         transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-        className="absolute top-1 w-4 h-4 bg-white rounded-full shadow-sm"
+        className="absolute top-1 w-4 h-4 bg-white rounded-full shadow-e1"
       />
-    </button>
+    </Button>
   );
 
   return (
@@ -77,14 +79,14 @@ export default function AccessibilitySettings({
       </div>
 
       {/* Font Size */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
         <div className="flex items-center gap-3 mb-3">
           <div className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
             <Type className="w-4 h-4 text-indigo-500" />
           </div>
           <div>
             <p className="text-sm font-medium text-gray-900 dark:text-white">Font Size</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-text-muted">
               Current: {localSettings.fontSize}px
             </p>
           </div>
@@ -98,21 +100,21 @@ export default function AccessibilitySettings({
           onChange={(e) => handleSliderChange('fontSize', Number(e.target.value))}
           className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full appearance-none cursor-pointer accent-indigo-500"
         />
-        <div className="flex justify-between mt-1 text-[10px] text-gray-400">
+        <div className="flex justify-between mt-1 text-2xs text-text-muted">
           <span>12px</span>
           <span>24px</span>
         </div>
       </div>
 
       {/* Line Height */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
         <div className="flex items-center gap-3 mb-3">
           <div className="p-2 rounded-lg bg-green-50 dark:bg-green-900/20">
             <AlignJustify className="w-4 h-4 text-green-500" />
           </div>
           <div>
             <p className="text-sm font-medium text-gray-900 dark:text-white">Line Height</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-text-muted">
               Current: {localSettings.lineHeight.toFixed(1)}
             </p>
           </div>
@@ -126,14 +128,14 @@ export default function AccessibilitySettings({
           onChange={(e) => handleSliderChange('lineHeight', Number(e.target.value))}
           className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full appearance-none cursor-pointer accent-indigo-500"
         />
-        <div className="flex justify-between mt-1 text-[10px] text-gray-400">
+        <div className="flex justify-between mt-1 text-2xs text-text-muted">
           <span>1.2</span>
           <span>2.4</span>
         </div>
       </div>
 
       {/* Reduced Motion */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-900/20">
@@ -143,7 +145,7 @@ export default function AccessibilitySettings({
               <p className="text-sm font-medium text-gray-900 dark:text-white">
                 Reduced Motion
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-text-muted">
                 Minimize animations throughout the app
               </p>
             </div>
@@ -156,7 +158,7 @@ export default function AccessibilitySettings({
       </div>
 
       {/* High Contrast */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-violet-50 dark:bg-violet-900/20">
@@ -166,7 +168,7 @@ export default function AccessibilitySettings({
               <p className="text-sm font-medium text-gray-900 dark:text-white">
                 High Contrast Mode
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-text-muted">
                 Increase contrast for better visibility
               </p>
             </div>
@@ -179,7 +181,7 @@ export default function AccessibilitySettings({
       </div>
 
       {/* Screen Reader Mode */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
@@ -189,7 +191,7 @@ export default function AccessibilitySettings({
               <p className="text-sm font-medium text-gray-900 dark:text-white">
                 Screen Reader Mode
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-text-muted">
                 Optimize layout for screen readers
               </p>
             </div>
@@ -202,10 +204,10 @@ export default function AccessibilitySettings({
       </div>
 
       {/* Save Button */}
-      <button
+      <Button variant="ghost"
         onClick={handleSave}
         disabled={saved}
-        className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl transition-colors ${
+        className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-control transition-colors ${
           saved
             ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
             : 'bg-indigo-500 text-white hover:bg-indigo-600'
@@ -213,7 +215,7 @@ export default function AccessibilitySettings({
       >
         <Save className="w-4 h-4" />
         {saved ? 'Saved!' : 'Save Settings'}
-      </button>
+      </Button>
     </div>
   );
 }

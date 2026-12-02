@@ -55,7 +55,7 @@ export default function XpHistoryChart({ history }: XpHistoryChartProps) {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
+      className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
@@ -72,13 +72,13 @@ export default function XpHistoryChart({ history }: XpHistoryChartProps) {
           <BarChart data={data} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
             <XAxis
               dataKey="label"
-              tick={{ fontSize: 10, fill: '#9ca3af' }}
+              tick={{ fontSize: 10, fill: 'var(--chart-axis)' }}
               tickLine={false}
               axisLine={false}
               interval={4}
             />
             <YAxis
-              tick={{ fontSize: 10, fill: '#9ca3af' }}
+              tick={{ fontSize: 10, fill: 'var(--chart-axis)' }}
               tickLine={false}
               axisLine={false}
             />
@@ -87,7 +87,7 @@ export default function XpHistoryChart({ history }: XpHistoryChartProps) {
               {data.map((entry, index) => (
                 <Cell
                   key={`cell-${index}`}
-                  fill={entry.amount > 0 ? '#6366f1' : '#e5e7eb'}
+                  fill={entry.amount > 0 ? 'var(--chart-indigo)' : 'var(--border-default)'}
                   className="dark:fill-gray-700"
                 />
               ))}

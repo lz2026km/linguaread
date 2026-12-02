@@ -8,9 +8,13 @@ import PageContainer from '../../components/ui/PageContainer';
 import PageHeader from '../../components/ui/PageHeader';
 import { authService } from '../../services/auth/authService';
 import BackButton from '../../components/ui/BackButton';
+import { useNavigate } from 'react-router-dom';
+import { useToast } from '../../components/ui/useToast';
 
 export function AccountSettingsPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { toast } = useToast();
 
   const [activeTab, setActiveTab] = useState<'email' | 'password' | '2fa' | 'danger'>('email');
   const [currentEmail, setCurrentEmail] = useState('');
@@ -21,6 +25,37 @@ export function AccountSettingsPage() {
   const [message, setMessage] = useState({ type: '' as 'success' | 'error' | '', text: '' });
   const [isLoading, setIsLoading] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    setIsLoading(true);
+    setMessage({ type: '', text: '' });
+    try {
+      // Remove the current user from the local account store, then clear all
+      // app data and the active session before leaving the app.
+      const user = authService.getCurrentUser();
+      const rawUsers = localStorage.getItem('linguaread_mock_users');
+      if (user && rawUsers) {
+        try {
+          const users = JSON.parse(rawUsers) as Record<string, unknown>;
+          delete users[user.email.toLowerCase()];
+          localStorage.setItem('linguaread_mock_users', JSON.stringify(users));
+        } catch {
+          // Corrupt store: clearing below is still the safest outcome.
+        }
+      }
+      authService.logout();
+      const appKeys = Object.keys(localStorage).filter((key) => key.startsWith('linguaread_'));
+      appKeys.forEach((key) => localStorage.removeItem(key));
+      setMessage({ type: 'success', text: t('settings.danger.deleteSuccess', 'Account deleted. Redirecting...') });
+      toast({ description: t('settings.danger.deleteSuccess', 'Account deleted. Redirecting...'), variant: 'success' });
+      navigate('/landing', { replace: true });
+    } catch {
+      setMessage({ type: 'error', text: t('settings.danger.deleteError', 'Failed to delete account. Please try again.') });
+      toast({ description: t('settings.danger.deleteError', 'Failed to delete account. Please try again.'), variant: 'error' });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleChangeEmail = async () => {
     setIsLoading(true);
@@ -174,8 +209,14 @@ export function AccountSettingsPage() {
                       className="px-4 py-2 border border-gray-300 dark:border-gray-600 dark:text-gray-300 rounded-lg text-sm">
                       {t('common.cancel', 'Cancel')}
                     </Button>
-                    <Button className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">
-                      {t('settings.danger.confirmDelete', 'Yes, Delete Everything')}
+                    <Button
+                      onClick={handleDeleteAccount}
+                      disabled={isLoading}
+                      className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700 disabled:opacity-50"
+                    >
+                      {isLoading
+                        ? t('common.deleting', 'Deleting...')
+                        : t('settings.danger.confirmDelete', 'Yes, Delete Everything')}
                     </Button>
                   </div>
                 )}

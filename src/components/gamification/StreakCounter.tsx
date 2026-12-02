@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Shield } from 'lucide-react';
+import { Shield, Flame } from 'lucide-react';
 
 interface StreakCounterProps {
   streak: number;
@@ -39,7 +39,7 @@ export default function StreakCounter({ streak, lastCheckIn, insuranceDays = 0 }
   }, [streak]);
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+    <div className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <motion.span
@@ -48,7 +48,7 @@ export default function StreakCounter({ streak, lastCheckIn, insuranceDays = 0 }
             animate={{ scale: 1 }}
             className="text-3xl"
           >
-            🔥
+      <Flame className="w-5 h-5 text-orange-500" aria-hidden="true" />
           </motion.span>
           <div>
             <motion.p
@@ -59,7 +59,7 @@ export default function StreakCounter({ streak, lastCheckIn, insuranceDays = 0 }
             >
               {streak}
             </motion.p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-text-muted">
               Day Streak
             </p>
           </div>
@@ -78,7 +78,7 @@ export default function StreakCounter({ streak, lastCheckIn, insuranceDays = 0 }
       <div className="mt-4 flex items-center justify-between gap-1">
         {calendarDays.map((day, i) => (
           <div key={i} className="flex flex-col items-center gap-1">
-            <span className="text-[10px] text-gray-400">
+            <span className="text-2xs text-text-muted">
               {day.date.toLocaleDateString('en', { weekday: 'short' }).charAt(0)}
             </span>
             <motion.div
@@ -89,7 +89,7 @@ export default function StreakCounter({ streak, lastCheckIn, insuranceDays = 0 }
                   ? 'bg-amber-500 text-white'
                   : day.isToday
                   ? 'border-2 border-amber-500 text-amber-500'
-                  : 'bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500'
+                  : 'bg-gray-100 text-text-muted dark:bg-gray-700 dark:text-text-muted'
               }`}
             >
               {day.date.getDate()}
@@ -98,7 +98,7 @@ export default function StreakCounter({ streak, lastCheckIn, insuranceDays = 0 }
         ))}
       </div>
 
-      <p className="mt-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400">
+      <p className="mt-3 text-center text-xs font-medium text-text-muted">
         {encouragement}
       </p>
     </div>

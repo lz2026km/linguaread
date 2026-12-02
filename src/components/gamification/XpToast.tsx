@@ -44,14 +44,14 @@ export default function XpToast({ amount, source, show, onComplete }: XpToastPro
         >
           <div
             onClick={handleDismiss}
-            className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-3 shadow-lg shadow-amber-500/30 cursor-pointer hover:scale-105 transition-transform"
+            className="flex items-center gap-3 rounded-control bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-3 shadow-lg shadow-amber-500/30 cursor-pointer hover:scale-105 transition-transform"
           >
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
               <span className="text-sm font-bold text-white">+{amount}</span>
             </div>
             <div className="flex flex-col">
               <span className="text-sm font-bold text-white">+{amount} XP</span>
-              <span className="text-xs text-white/80">{label}</span>
+              <span className="text-xs text-white">{label}</span>
             </div>
           </div>
         </motion.div>

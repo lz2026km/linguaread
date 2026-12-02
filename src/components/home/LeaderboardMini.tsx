@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Trophy, ChevronRight, Medal } from 'lucide-react';
 import { useApp } from '../../context/useApp';
+import Button from '../ui/Button';
+
 
 interface LeaderboardUser {
   rank: number;
@@ -70,9 +72,9 @@ const LeaderboardMini: React.FC<LeaderboardMiniProps> = ({ users }) => {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.35 }}
-      className={`rounded-2xl overflow-hidden border ${
+      className={`rounded-card overflow-hidden border ${
         darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
-      } shadow-sm`}
+      } shadow-e1`}
     >
       <div className={`px-4 py-3 flex items-center justify-between border-b ${
         darkMode ? 'border-gray-700' : 'border-gray-100'
@@ -83,7 +85,7 @@ const LeaderboardMini: React.FC<LeaderboardMiniProps> = ({ users }) => {
             {lang === 'zh-CN' ? '排行榜' : 'Leaderboard'}
           </h3>
         </div>
-        <button
+        <Button variant="ghost"
           onClick={handleViewAll}
           className={`flex items-center gap-0.5 text-xs font-medium transition-colors ${
             darkMode
@@ -93,7 +95,7 @@ const LeaderboardMini: React.FC<LeaderboardMiniProps> = ({ users }) => {
         >
           {lang === 'zh-CN' ? '查看全部' : 'View All'}
           <ChevronRight className="w-3.5 h-3.5" />
-        </button>
+        </Button>
       </div>
 
       <div className="divide-y divide-gray-100 dark:divide-gray-700/50">
@@ -116,7 +118,7 @@ const LeaderboardMini: React.FC<LeaderboardMiniProps> = ({ users }) => {
               }`}
             >
               <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${
-                isTop3 ? '' : darkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-600'
+                isTop3 ? '' : darkMode ? 'bg-gray-700 text-text-muted' : 'bg-gray-100 text-gray-600'
               }`}>
                 {isTop3 ? (
                   <span className="text-base">{rankStyle?.icon}</span>
@@ -144,11 +146,11 @@ const LeaderboardMini: React.FC<LeaderboardMiniProps> = ({ users }) => {
               </div>
 
               <div className="flex items-center gap-1 flex-shrink-0">
-                <Medal className={`w-3.5 h-3.5 ${isTop3 ? 'text-amber-500' : darkMode ? 'text-gray-500' : 'text-gray-400'}`} />
+                <Medal className={`w-3.5 h-3.5 ${isTop3 ? 'text-amber-500' : darkMode ? 'text-text-muted' : 'text-text-muted'}`} />
                 <span className={`text-sm font-bold ${
                   isTop3
                     ? 'text-amber-600 dark:text-amber-400'
-                    : darkMode ? 'text-gray-300' : 'text-gray-600'
+                    : darkMode ? 'text-text-muted' : 'text-gray-600'
                 }`}>
                   {user.score.toLocaleString()}
                 </span>

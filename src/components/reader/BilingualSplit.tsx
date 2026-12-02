@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 import { alignSentences, splitParagraphs } from './readerText';
 import type { TranslationTypography } from './TranslationPanel';
+import Button from '../ui/Button';
+
 
 interface BilingualSplitProps {
   englishText: string;
@@ -116,13 +118,13 @@ export const BilingualSplit: React.FC<BilingualSplitProps> = ({
   return (
     <div ref={containerRef} className="w-full">
       <div className="mb-4 flex justify-end">
-        <button
+        <Button variant="ghost"
           onClick={toggleMode}
           className="flex items-center gap-2 rounded-lg bg-gray-100 px-4 py-2 text-sm transition-colors hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-95"
           aria-label={t('reader.toggleBilingualMode')}
         >
           {mode === 'side-by-side' ? t('reader.stackedView') : t('reader.splitView')}
-        </button>
+        </Button>
       </div>
 
       <AnimatePresence mode="wait">
@@ -147,7 +149,7 @@ export const BilingualSplit: React.FC<BilingualSplitProps> = ({
           >
             <div className="mb-3 flex items-center gap-2">
               <span className="text-lg">🇬🇧</span>
-              <h3 className="text-sm font-semibold text-gray-600 dark:text-gray-400">
+              <h3 className="text-sm font-semibold text-gray-600 dark:text-text-muted">
                 {t('reader.english')}
               </h3>
             </div>
@@ -170,7 +172,7 @@ export const BilingualSplit: React.FC<BilingualSplitProps> = ({
           <div>
             <div className="mb-3 flex items-center gap-2">
               <span className="text-lg">🇨🇳</span>
-              <h3 className="text-sm font-semibold text-gray-600 dark:text-gray-400">
+              <h3 className="text-sm font-semibold text-gray-600 dark:text-text-muted">
                 {t('reader.chinese')}
               </h3>
             </div>

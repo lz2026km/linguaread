@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Tag, ChevronDown, ChevronUp, ExternalLink, Sparkles, Bug, Zap, Shield, Palette } from 'lucide-react';
+import Button from '../ui/Button';
+
 
 interface ChangelogEntry {
   version: string;
@@ -143,7 +145,7 @@ export default function ChangelogPage() {
           <h1 className="text-2xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
             Changelog
           </h1>
-          <p className="text-sm text-gray-400 mt-1">See what&apos;s new in LinguaRead</p>
+          <p className="text-sm text-text-muted mt-1">See what&apos;s new in LinguaRead</p>
         </div>
       </div>
 
@@ -162,19 +164,19 @@ export default function ChangelogPage() {
               >
                 <div className="absolute left-4 top-6 w-5 h-5 rounded-full bg-gray-900 border-2 border-indigo-500 z-10" />
 
-                <div className="bg-gray-800/50 rounded-xl border border-white/5 overflow-hidden">
-                  <button onClick={() => toggleVersion(entry.version)} className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors">
+                <div className="bg-gray-800/50 rounded-control border border-white/5 overflow-hidden">
+                  <Button variant="outline" onClick={() => toggleVersion(entry.version)} className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors">
                     <div className="flex items-center gap-3">
                       <span className={`px-2 py-0.5 text-xs font-medium rounded-md border ${typeColors[entry.type]}`}>
                         v{entry.version}
                       </span>
-                      <span className="text-sm text-gray-400">{entry.date}</span>
+                      <span className="text-sm text-text-muted">{entry.date}</span>
                       <span className={`px-2 py-0.5 text-xs rounded-md ${typeColors[entry.type]}`}>
                         {entry.type}
                       </span>
                     </div>
-                    {expandedVersions.has(entry.version) ? <ChevronUp className="w-5 h-5 text-gray-400" /> : <ChevronDown className="w-5 h-5 text-gray-400" />}
-                  </button>
+                    {expandedVersions.has(entry.version) ? <ChevronUp className="w-5 h-5 text-text-muted" /> : <ChevronDown className="w-5 h-5 text-text-muted" />}
+                  </Button>
 
                   {expandedVersions.has(entry.version) && (
                     <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} className="border-t border-white/5">
@@ -186,7 +188,7 @@ export default function ChangelogPage() {
                               <span className={`text-xs font-medium mr-2 ${change.category === 'added' ? 'text-green-400' : change.category === 'improved' ? 'text-indigo-400' : change.category === 'fixed' ? 'text-yellow-400' : 'text-red-400'}`}>
                                 {categoryLabels[change.category]}
                               </span>
-                              <span className="text-sm text-gray-300">{change.description}</span>
+                              <span className="text-sm text-text-muted">{change.description}</span>
                             </div>
                           </div>
                         ))}

@@ -1,4 +1,6 @@
 import { Printer, X } from 'lucide-react';
+import Button from './ui/Button';
+
 
 interface PrintLayoutProps {
   children: React.ReactNode;
@@ -72,7 +74,7 @@ export default function PrintLayout({ children, title, author }: PrintLayoutProp
             font-style: italic;
           }
           .print-area pre {
-            background: #f5f5f5;
+            background: var(--print-surface);
             border: 1px solid #ddd;
             padding: 1em;
             overflow-x: auto;
@@ -99,25 +101,25 @@ export default function PrintLayout({ children, title, author }: PrintLayoutProp
         }
       `}</style>
 
-      <div className="no-print mb-4 flex items-center justify-between rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-3 print:hidden">
+      <div className="no-print mb-4 flex items-center justify-between rounded-control border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-3 print:hidden">
         <div className="flex items-center gap-3">
-          <Printer className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+          <Printer className="w-5 h-5 text-text-muted" />
           <div>
             <p className="text-sm font-medium text-gray-900 dark:text-white">Print Article</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-text-muted">
               {title && <span>{title}</span>}
               {title && author && <span> by </span>}
               {author && <span>{author}</span>}
             </p>
           </div>
         </div>
-        <button
+        <Button variant="outline"
           onClick={handlePrint}
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-medium hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors"
         >
           <Printer className="w-4 h-4" />
           Print
-        </button>
+        </Button>
       </div>
 
       <div className="print-area">

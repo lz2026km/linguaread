@@ -66,7 +66,7 @@ const Breadcrumbs: React.FC = () => {
   return (
     <nav
       aria-label="Breadcrumb"
-      className={`flex items-center gap-1 px-4 py-2 text-sm overflow-x-auto ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}
+      className={`flex items-center gap-1 px-4 py-2 text-sm overflow-x-auto ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}
     >
       <Link
         to="/"

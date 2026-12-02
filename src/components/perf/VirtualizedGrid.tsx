@@ -103,7 +103,7 @@ export default function VirtualizedGrid<T>({
 
   if (items.length === 0) {
     return (
-      <div className={`flex items-center justify-center py-16 text-gray-500 ${className}`}>
+      <div className={`flex items-center justify-center py-16 text-text-muted ${className}`}>
         {emptyMessage}
       </div>
     );

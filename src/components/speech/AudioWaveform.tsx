@@ -8,9 +8,21 @@ interface AudioWaveformProps {
   gap?: number;
 }
 
+/** Canvas cannot resolve CSS custom properties — resolve them to a literal color. */
+function resolveColor(value: string): string {
+  const match = value.match(/^var\((--[^)]+)\)$/);
+  if (!match) return value;
+  try {
+    const resolved = getComputedStyle(document.documentElement).getPropertyValue(match[1]).trim();
+    return resolved || '#4f46e5';
+  } catch {
+    return '#4f46e5';
+  }
+}
+
 const AudioWaveform: React.FC<AudioWaveformProps> = ({
   isActive,
-  color = '#6366f1',
+  color = 'var(--chart-indigo)',
   height = 80,
   barWidth = 3,
   gap = 2,
@@ -58,10 +70,11 @@ const AudioWaveform: React.FC<AudioWaveformProps> = ({
       const x = i * (barWidth + gap);
       const y = (height - barHeight) / 2;
 
+      const resolvedColor = resolveColor(color);
       const gradient = ctx.createLinearGradient(x, y, x, y + barHeight);
-      gradient.addColorStop(0, color);
-      gradient.addColorStop(0.5, color);
-      gradient.addColorStop(1, color + '80');
+      gradient.addColorStop(0, resolvedColor);
+      gradient.addColorStop(0.5, resolvedColor);
+      gradient.addColorStop(1, /^#[0-9a-f]{6}$/i.test(resolvedColor) ? resolvedColor + '80' : resolvedColor);
 
       ctx.fillStyle = gradient;
       ctx.beginPath();

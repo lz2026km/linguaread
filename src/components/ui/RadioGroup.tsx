@@ -111,7 +111,7 @@ export const RadioGroupItem: React.FC<RadioGroupItemProps> = ({
         tabIndex={0}
         onKeyDown={handleKeyDown}
         className={`
-          flex items-start gap-3 p-4 rounded-xl border-2 transition-all duration-200
+          flex items-start gap-3 p-4 rounded-control border-2 transition-all duration-200
           ${isSelected ? 'border-primary bg-primary/5' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'}
           ${isDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
           ${className}
@@ -152,7 +152,7 @@ export const RadioGroupItem: React.FC<RadioGroupItemProps> = ({
         className="sr-only"
       />
       {radioInput}
-      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{children}</span>
+      <span className="text-sm font-medium text-gray-700 dark:text-text-muted">{children}</span>
     </label>
   );
 };

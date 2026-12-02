@@ -1,5 +1,7 @@
 import React from 'react';
 import { RotateCcw, ArrowLeft } from 'lucide-react';
+import Button from '../ui/Button';
+
 
 interface QuizResultProps {
   score: number;
@@ -37,7 +39,7 @@ export default function QuizResult({
 
   return (
     <div
-      className={`max-w-md mx-auto p-6 rounded-2xl shadow-lg ${
+      className={`max-w-md mx-auto p-6 rounded-card shadow-lg ${
         darkMode ? 'bg-gray-800 text-white' : 'bg-white text-gray-900'
       }`}
     >
@@ -55,7 +57,7 @@ export default function QuizResult({
         <p className={`text-lg font-semibold ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
           {feedback.message}
         </p>
-        <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+        <p className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
           正确率 {percentage}%
         </p>
       </div>
@@ -64,7 +66,7 @@ export default function QuizResult({
         <div className="mb-6">
           <h3
             className={`text-sm font-medium mb-2 ${
-              darkMode ? 'text-gray-300' : 'text-gray-600'
+              darkMode ? 'text-text-muted' : 'text-gray-600'
             }`}
           >
             错误单词 ({wrongWords.length})
@@ -89,24 +91,24 @@ export default function QuizResult({
       )}
 
       <div className="flex gap-3">
-        <button
+        <Button variant="ghost"
           onClick={onBack}
-          className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-medium transition-colors ${
+          className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-control font-medium transition-colors ${
             darkMode
-              ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+              ? 'bg-gray-700 text-text-muted hover:bg-gray-600'
               : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
           }`}
         >
           <ArrowLeft size={16} />
           返回
-        </button>
-        <button
+        </Button>
+        <Button variant="primary"
           onClick={onRetry}
-          className="flex-1 flex items-center justify-center gap-2 bg-indigo-500 hover:bg-indigo-600 text-white py-3 rounded-xl font-medium transition-colors"
+          className="flex-1 flex items-center justify-center gap-2 bg-indigo-500 hover:bg-indigo-600 text-white py-3 rounded-control font-medium transition-colors"
         >
           <RotateCcw size={16} />
           重新测试
-        </button>
+        </Button>
       </div>
     </div>
   );

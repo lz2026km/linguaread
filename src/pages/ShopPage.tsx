@@ -267,6 +267,7 @@ const ShopPage = () => {
       setServiceUnavailable(true);
       setWallet({ credit: FALLBACK_BALANCE, spent: 0 });
       setTransactions([]);
+      setToast('积分服务暂不可用，已切换到本地钱包');
     }
   }, []);
 
@@ -301,12 +302,23 @@ const ShopPage = () => {
       setServiceUnavailable(true);
       setWallet((prev) => ({ ...prev, credit: prev.credit + 10 }));
       setCheckedIn(true);
-      showToast('签到成功，获得 10 金币！');
+      showToast('签到服务暂不可用，已发放 10 金币本地补偿');
     }
   };
 
   const handleBuy = (item: ShopItem) => {
-    if (owned.includes(item.id) || coins < item.price || (stock[item.id] ?? 0) <= 0) return;
+    if (owned.includes(item.id)) {
+      showToast('你已拥有该商品');
+      return;
+    }
+    if (coins < item.price) {
+      showToast('金币不足，请先签到或完成任务');
+      return;
+    }
+    if ((stock[item.id] ?? 0) <= 0) {
+      showToast('该商品已售罄');
+      return;
+    }
 
     let serviceHandled = false;
     try {
@@ -325,6 +337,7 @@ const ShopPage = () => {
       }
     } catch {
       setServiceUnavailable(true);
+      showToast('积分服务暂不可用，本次兑换已记入本地钱包');
     }
 
     if (!serviceHandled) {

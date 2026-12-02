@@ -58,12 +58,17 @@ module.exports = {
         'surface-raised': 'var(--surface-raised)',
         'text-primary': 'var(--text-primary)',
         'text-secondary': 'var(--text-secondary)',
+        'text-muted': 'var(--text-muted)',
+        'border-subtle': 'var(--border-subtle)',
         'border-default': 'var(--border-default)',
         brand: {
           indigo: 'var(--brand-indigo)',
           violet: 'var(--brand-violet)',
           accent: 'var(--brand-accent)',
         },
+      },
+      fontSize: {
+        '2xs': ['0.625rem', { lineHeight: '0.875rem' }],
       },
       maxWidth: {
         narrow: 'var(--content-narrow)',

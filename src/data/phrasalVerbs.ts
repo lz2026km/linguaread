@@ -2,6 +2,7 @@ import { phrasalVerbs } from './phrasal-verbs';
 import { phrasalVerbsV7 } from './phrasal-verbs-v7';
 import { expandedPhrasalVerbs } from './phrasal-verb-expanded';
 import { megaPhrasalVerbs } from './mega-phrasal';
+import { megaPhrasalVerbs2 } from './mega-phrasal-2';
 
 export interface MergedPhrasalVerb {
   id: string;
@@ -64,6 +65,7 @@ export const allPhrasalVerbs: MergedPhrasalVerb[] = [
   ...phrasalVerbsV7Merged,
   ...expandedPhrasalVerbsMerged,
   ...megaPhrasalVerbs,
+  ...megaPhrasalVerbs2,
 ];
 
 export function getAllPhrasalVerbs(): MergedPhrasalVerb[] {

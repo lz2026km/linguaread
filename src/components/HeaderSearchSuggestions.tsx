@@ -6,11 +6,13 @@ import { Search, Clock, TrendingUp, ArrowRight, BookOpen, GraduationCap, Hash } 
 import { useApp } from '../context/useApp';
 import { safeGet } from '../utils/storage';
 import {
+
   getRealtimeSuggestions,
   recordSuggestionClick,
   type RealtimeSuggestion,
   type SuggestionType,
 } from '../services/search/advanced/realtimeSuggestions';
+import Button from './ui/Button';
 
 interface HeaderSearchSuggestionsProps {
   query: string;
@@ -191,7 +193,7 @@ const HeaderSearchSuggestions: React.FC<HeaderSearchSuggestionsProps> = ({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -4 }}
         transition={{ duration: 0.12 }}
-        className={`absolute top-full left-0 right-0 mt-1 rounded-xl shadow-xl border overflow-hidden z-50 ${
+        className={`absolute top-full left-0 right-0 mt-1 rounded-control shadow-xl border overflow-hidden z-50 ${
           darkMode
             ? 'bg-gray-800 border-gray-700 shadow-black/40'
             : 'bg-white border-gray-200 shadow-gray-200/60'
@@ -203,27 +205,27 @@ const HeaderSearchSuggestions: React.FC<HeaderSearchSuggestionsProps> = ({
             <div>
               {suggestions.some(s => s.type === 'page') && (
                 <>
-                  <div className={`px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider ${
-                    darkMode ? 'text-gray-500' : 'text-gray-400'
+                  <div className={`px-3 py-1.5 text-2xs font-semibold uppercase tracking-wider ${
+                    darkMode ? 'text-text-muted' : 'text-text-muted'
                   }`}>
                     {t('commandPalette.pages')}
                   </div>
                   {suggestions.filter(s => s.type === 'page').map((item, idx) => {
                     const Icon = item.icon;
                     return (
-                      <button
+                      <Button variant="ghost"
                         key={item.id}
                         onClick={item.action}
                         className={`w-full flex items-center gap-3 px-3 py-2 text-sm transition-colors ${
                           idx === selectedIdx
                             ? darkMode ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-900'
-                            : darkMode ? 'text-gray-300 hover:bg-gray-700/50' : 'text-gray-700 hover:bg-gray-50'
+                            : darkMode ? 'text-text-muted hover:bg-gray-700/50' : 'text-gray-700 hover:bg-gray-50'
                         }`}
                       >
                         <Icon className="w-4 h-4 opacity-50" />
                         <span className="flex-1 text-left">{item.text}</span>
                         <ArrowRight className="w-3.5 h-3.5 opacity-30" />
-                      </button>
+                      </Button>
                     );
                   })}
                 </>
@@ -231,8 +233,8 @@ const HeaderSearchSuggestions: React.FC<HeaderSearchSuggestionsProps> = ({
 
               {suggestions.some(s => s.type === 'realtime') && (
                 <>
-                  <div className={`px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider ${
-                    darkMode ? 'text-gray-500' : 'text-gray-400'
+                  <div className={`px-3 py-1.5 text-2xs font-semibold uppercase tracking-wider ${
+                    darkMode ? 'text-text-muted' : 'text-text-muted'
                   }`}>
                     {isZh ? '实时建议' : 'Live Suggestions'}
                   </div>
@@ -240,19 +242,19 @@ const HeaderSearchSuggestions: React.FC<HeaderSearchSuggestionsProps> = ({
                     const Icon = item.icon;
                     const offset = suggestions.filter(s => s.type === 'page').length;
                     return (
-                      <button
+                      <Button variant="ghost"
                         key={item.id}
                         onClick={item.action}
                         className={`w-full flex items-center gap-3 px-3 py-2 text-sm transition-colors ${
                           idx + offset === selectedIdx
                             ? darkMode ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-900'
-                            : darkMode ? 'text-gray-300 hover:bg-gray-700/50' : 'text-gray-700 hover:bg-gray-50'
+                            : darkMode ? 'text-text-muted hover:bg-gray-700/50' : 'text-gray-700 hover:bg-gray-50'
                         }`}
                       >
                         <Icon className="w-4 h-4 opacity-50" />
                         <span className="flex-1 text-left">{item.text}</span>
                         <ArrowRight className="w-3.5 h-3.5 opacity-30" />
-                      </button>
+                      </Button>
                     );
                   })}
                 </>
@@ -262,34 +264,34 @@ const HeaderSearchSuggestions: React.FC<HeaderSearchSuggestionsProps> = ({
             <>
               {recentSearches.length > 0 && (
                 <div>
-                  <div className={`px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider ${
-                    darkMode ? 'text-gray-500' : 'text-gray-400'
+                  <div className={`px-3 py-1.5 text-2xs font-semibold uppercase tracking-wider ${
+                    darkMode ? 'text-text-muted' : 'text-text-muted'
                   }`}>
                     {t('search.recent')}
                   </div>
                   {suggestions.filter(s => s.type === 'recent').map((item, idx) => {
                     const Icon = item.icon;
                     return (
-                      <button
+                      <Button variant="ghost"
                         key={item.id}
                         onClick={item.action}
                         className={`w-full flex items-center gap-3 px-3 py-2 text-sm transition-colors ${
                           idx === selectedIdx
                             ? darkMode ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-900'
-                            : darkMode ? 'text-gray-300 hover:bg-gray-700/50' : 'text-gray-700 hover:bg-gray-50'
+                            : darkMode ? 'text-text-muted hover:bg-gray-700/50' : 'text-gray-700 hover:bg-gray-50'
                         }`}
                       >
                         <Icon className="w-4 h-4 opacity-50" />
                         <span className="flex-1 text-left">{item.text}</span>
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
               )}
 
               <div>
-                <div className={`px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider ${
-                  darkMode ? 'text-gray-500' : 'text-gray-400'
+                <div className={`px-3 py-1.5 text-2xs font-semibold uppercase tracking-wider ${
+                  darkMode ? 'text-text-muted' : 'text-text-muted'
                 }`}>
                   {t('search.trending')}
                 </div>
@@ -297,18 +299,18 @@ const HeaderSearchSuggestions: React.FC<HeaderSearchSuggestionsProps> = ({
                   const Icon = item.icon;
                   const offset = recentSearches.slice(0, 3).length;
                   return (
-                    <button
+                    <Button variant="ghost"
                       key={item.id}
                       onClick={item.action}
                       className={`w-full flex items-center gap-3 px-3 py-2 text-sm transition-colors ${
                         idx + offset === selectedIdx
                           ? darkMode ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-900'
-                          : darkMode ? 'text-gray-300 hover:bg-gray-700/50' : 'text-gray-700 hover:bg-gray-50'
+                          : darkMode ? 'text-text-muted hover:bg-gray-700/50' : 'text-gray-700 hover:bg-gray-50'
                       }`}
                     >
                       <Icon className="w-4 h-4 opacity-50" />
                       <span className="flex-1 text-left">{item.text}</span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>

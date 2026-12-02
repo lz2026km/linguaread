@@ -11,6 +11,8 @@ import {
   Target,
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
+import Button from '../ui/Button';
+
 
 interface ReadingProgressSidebarProps {
   currentParagraph: number;
@@ -72,7 +74,7 @@ export default function ReadingProgressSidebar({
         {/* Overall Progress */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+            <span className="text-xs font-medium text-text-muted">
               Reading Progress
             </span>
             <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
@@ -87,7 +89,7 @@ export default function ReadingProgressSidebar({
               className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full"
             />
           </div>
-          <div className="flex items-center justify-between text-[11px] text-gray-400 dark:text-gray-500">
+          <div className="flex items-center justify-between text-2xs text-text-muted">
             <span>Paragraph {currentParagraph} of {totalParagraphs}</span>
             <span>{totalParagraphs - currentParagraph} remaining</span>
           </div>
@@ -99,11 +101,11 @@ export default function ReadingProgressSidebar({
             initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
-            className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/30"
+            className="p-3 rounded-control bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/30"
           >
             <div className="flex items-center gap-2 mb-1">
               <Clock className="w-3.5 h-3.5 text-indigo-500" />
-              <span className="text-[10px] font-medium text-indigo-600 dark:text-indigo-400">
+              <span className="text-2xs font-medium text-indigo-600 dark:text-indigo-400">
                 Session
               </span>
             </div>
@@ -116,11 +118,11 @@ export default function ReadingProgressSidebar({
             initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
-            className="p-3 rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/30"
+            className="p-3 rounded-control bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/30"
           >
             <div className="flex items-center gap-2 mb-1">
               <Zap className="w-3.5 h-3.5 text-green-500" />
-              <span className="text-[10px] font-medium text-green-600 dark:text-green-400">
+              <span className="text-2xs font-medium text-green-600 dark:text-green-400">
                 WPM
               </span>
             </div>
@@ -133,11 +135,11 @@ export default function ReadingProgressSidebar({
             initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
-            className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800/30 col-span-2"
+            className="p-3 rounded-control bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800/30 col-span-2"
           >
             <div className="flex items-center gap-2 mb-1">
               <Timer className="w-3.5 h-3.5 text-amber-500" />
-              <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
+              <span className="text-2xs font-medium text-amber-600 dark:text-amber-400">
                 Est. Time Remaining
               </span>
             </div>
@@ -158,17 +160,17 @@ export default function ReadingProgressSidebar({
             </div>
             <div className="space-y-1">
               {bookmarks.slice(0, 5).map((bm) => (
-                <button
+                <Button variant="ghost"
                   key={bm.id}
                   onClick={() => onJumpToParagraph(bm.position)}
                   className="w-full flex items-center gap-2 px-2.5 py-2 text-left rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors group"
                 >
                   <Bookmark className="w-3 h-3 text-amber-400 shrink-0" />
-                  <span className="text-xs text-gray-600 dark:text-gray-300 truncate flex-1">
+                  <span className="text-xs text-gray-600 dark:text-text-muted truncate flex-1">
                     {bm.label}
                   </span>
-                  <ChevronRight className="w-3 h-3 text-gray-300 dark:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </button>
+                  <ChevronRight className="w-3 h-3 text-text-muted dark:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                </Button>
               ))}
             </div>
           </div>
@@ -185,17 +187,17 @@ export default function ReadingProgressSidebar({
             </div>
             <div className="space-y-1">
               {notes.slice(0, 5).map((note) => (
-                <button
+                <Button variant="ghost"
                   key={note.id}
                   onClick={() => onJumpToParagraph(note.paragraphIndex)}
                   className="w-full flex items-start gap-2 px-2.5 py-2 text-left rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors group"
                 >
                   <StickyNote className="w-3 h-3 text-violet-400 shrink-0 mt-0.5" />
-                  <span className="text-xs text-gray-600 dark:text-gray-300 line-clamp-2 flex-1">
+                  <span className="text-xs text-gray-600 dark:text-text-muted line-clamp-2 flex-1">
                     {note.content}
                   </span>
-                  <ChevronRight className="w-3 h-3 text-gray-300 dark:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-0.5" />
-                </button>
+                  <ChevronRight className="w-3 h-3 text-text-muted dark:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-0.5" />
+                </Button>
               ))}
             </div>
           </div>
@@ -212,17 +214,17 @@ export default function ReadingProgressSidebar({
             </div>
             <div className="space-y-1">
               {annotations.slice(0, 5).map((ann) => (
-                <button
+                <Button variant="ghost"
                   key={ann.id}
                   onClick={() => onJumpToParagraph(ann.position)}
                   className="w-full flex items-start gap-2 px-2.5 py-2 text-left rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors group"
                 >
                   <FileText className="w-3 h-3 text-indigo-400 shrink-0 mt-0.5" />
-                  <span className="text-xs text-gray-600 dark:text-gray-300 line-clamp-2 flex-1">
+                  <span className="text-xs text-gray-600 dark:text-text-muted line-clamp-2 flex-1">
                     {ann.text}
                   </span>
-                  <ChevronRight className="w-3 h-3 text-gray-300 dark:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-0.5" />
-                </button>
+                  <ChevronRight className="w-3 h-3 text-text-muted dark:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-0.5" />
+                </Button>
               ))}
             </div>
           </div>
@@ -237,13 +239,13 @@ export default function ReadingProgressSidebar({
             {[0, 25, 50, 75].map((pct) => {
               const targetPara = Math.round((pct / 100) * totalParagraphs);
               return (
-                <button
+                <Button variant="outline"
                   key={pct}
                   onClick={() => onJumpToParagraph(targetPara)}
-                  className="px-2 py-2 text-[11px] font-medium text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-700/50 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                  className="px-2 py-2 text-2xs font-medium text-gray-600 dark:text-text-muted bg-gray-50 dark:bg-gray-700/50 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                 >
                   {pct}%
-                </button>
+                </Button>
               );
             })}
           </div>

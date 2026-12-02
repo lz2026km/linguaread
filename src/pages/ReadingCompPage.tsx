@@ -6,7 +6,6 @@ import {
   Lightbulb, Pause, Play, Link2, Sparkles,
 } from 'lucide-react';
 import Header from '../components/Header';
-import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import {
   readingComprehensions, getReadingComprehensionsByLevel, READING_LEVELS,
@@ -14,6 +13,8 @@ import {
 } from '../data/reading/readingComprehensions';
 import { articles } from '../data/articles';
 import { useApp } from '../context/useApp';
+import Button from '../components/ui/Button';
+import PageContainer from '../components/ui/PageContainer';
 
 const COMPREHENSION_PROGRESS_KEY = 'linguaread_reading_comprehension_progress';
 
@@ -176,7 +177,7 @@ const ReadingCompPage: React.FC = () => {
   const bgClass = darkMode ? 'bg-gray-900' : 'bg-gray-50';
   const cardBg = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100';
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondary = darkMode ? 'text-gray-400' : 'text-gray-500';
+  const textSecondary = darkMode ? 'text-text-muted' : 'text-text-muted';
 
   const startPassage = (passage: ReadingComprehension) => {
     setActivePassage(passage);
@@ -353,14 +354,15 @@ const ReadingCompPage: React.FC = () => {
     return (
       <div className={`min-h-screen ${bgClass}`}>
         <Header title={activePassage.titleZh} />
-        <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto space-y-4">
+      <PageContainer width="default">
+        <div className="pt-20 pb-24 px-3 sm:px-4 xl:px-8 max-w-3xl mx-auto space-y-4">
           <div className="flex items-center justify-between">
-            <button onClick={handleBack} className="flex items-center gap-2 text-sm text-indigo-500">
+            <Button variant="ghost" onClick={handleBack} className="flex items-center gap-2 text-sm text-indigo-500">
               <ArrowLeft className="w-4 h-4" /> Back
-            </button>
+            </Button>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-400">本题 {formatTime(questionElapsed)}</span>
-              <span className="flex items-center gap-1 text-sm text-gray-500">
+              <span className="text-xs text-text-muted">本题 {formatTime(questionElapsed)}</span>
+              <span className="flex items-center gap-1 text-sm text-text-muted">
                 <Clock className="h-4 w-4" /> {formatTime(elapsedTime)}
               </span>
               <Button
@@ -384,7 +386,7 @@ const ReadingCompPage: React.FC = () => {
           </div>
 
           {/* Passage */}
-          <div className={`${cardBg} rounded-xl p-4 border`}>
+          <div className={`${cardBg} rounded-control p-4 border`}>
             <div className="mb-3 flex items-start justify-between gap-2">
               <h2 className={`text-lg font-bold ${textPrimary}`}>{activePassage.title}</h2>
               {linkedArticle && (
@@ -401,11 +403,11 @@ const ReadingCompPage: React.FC = () => {
             </div>
             {scoreHistory.length >= 2 && (
               <div className="mb-2 flex items-center gap-2">
-                <span className="text-[10px] text-gray-400">成绩趋势</span>
+                <span className="text-2xs text-text-muted">成绩趋势</span>
                 <svg viewBox="0 0 100 24" className="h-6 w-28" role="img" aria-label="成绩趋势图">
                   <polyline
                     fill="none"
-                    stroke="#6366f1"
+                    stroke="var(--chart-indigo)"
                     strokeWidth="2"
                     points={scoreHistory
                       .map((entry, index) => `${(index / Math.max(1, scoreHistory.length - 1)) * 100},${24 - entry.score * 0.22}`)
@@ -426,17 +428,17 @@ const ReadingCompPage: React.FC = () => {
             </div>
             {showTranslation && (
               <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
-                <p className="text-sm text-gray-500 dark:text-gray-400 whitespace-pre-line">
+                <p className="text-sm text-text-muted whitespace-pre-line">
                   {activePassage.passageZh}
                 </p>
               </div>
             )}
-            <button
+            <Button variant="ghost"
               onClick={() => setShowTranslation(!showTranslation)}
               className="mt-3 text-xs text-indigo-500 hover:text-indigo-600"
             >
               {showTranslation ? 'Hide' : 'Show'} Translation
-            </button>
+            </Button>
             {activePassage.vocabulary && activePassage.vocabulary.length > 0 && (
               <div className="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700">
                 <h3 className={`text-sm font-semibold ${textPrimary} mb-2`}>核心词汇</h3>
@@ -453,31 +455,31 @@ const ReadingCompPage: React.FC = () => {
           </div>
 
           {/* Tabs */}
-          <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-xl">
+          <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-control">
             {[
               { id: 'mcq' as const, label: 'Multiple Choice' },
               { id: 'fill' as const, label: 'Fill in Blank' },
               { id: 'match' as const, label: 'Matching' },
             ].map(tab => (
-              <button
+              <Button variant="ghost"
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex-1 py-2 text-xs font-medium rounded-lg transition-colors ${
                   activeTab === tab.id
                     ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow'
-                    : 'text-gray-500 hover:text-gray-700'
+                    : 'text-text-muted hover:text-gray-700'
                 }`}
               >
                 {tab.label}
-              </button>
+              </Button>
             ))}
           </div>
 
           {/* MCQ */}
           {activeTab === 'mcq' && !isComplete && (
-            <div className={`${cardBg} rounded-xl p-4 border`}>
+            <div className={`${cardBg} rounded-control p-4 border`}>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <span className="text-sm font-medium text-gray-700 dark:text-text-muted">
                   Q{currentQuestionIndex + 1} / {questions.length}
                 </span>
                 <div className="flex gap-1">
@@ -533,37 +535,37 @@ const ReadingCompPage: React.FC = () => {
                         style = isSelected ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' : 'hover:border-gray-300';
                       }
                       return (
-                        <button
+                        <Button variant="outline"
                           key={originalIndex}
                           onClick={() => handleAnswer(originalIndex)}
                           disabled={showResult}
-                          className={`w-full rounded-xl border border-gray-200 p-3 text-left text-sm transition-all dark:border-gray-700 ${style}`}
+                          className={`w-full rounded-control border border-gray-200 p-3 text-left text-sm transition-all dark:border-gray-700 ${style}`}
                         >
                           <span className="mr-2 font-medium">{String.fromCharCode(65 + displayIndex)}.</span>
                           {showChinese && optZh ? optZh : opt}
                           {showResult && isCorrect && <CheckCircle className="ml-2 inline h-4 w-4 text-green-500" />}
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
                   {showResult && (
-                    <div className="mt-3 rounded-xl bg-gray-50 p-3 dark:bg-gray-700/50">
-                      <p className="text-xs text-gray-600 dark:text-gray-400">
+                    <div className="mt-3 rounded-control bg-gray-50 p-3 dark:bg-gray-700/50">
+                      <p className="text-xs text-gray-600 dark:text-text-muted">
                         {showChinese && currentQuestion.explanationZh
                           ? currentQuestion.explanationZh
                           : currentQuestion.explanation}
                       </p>
                       {lineReference && (
                         <>
-                          <button
+                          <Button variant="ghost"
                             onClick={() => setShowLineReference((prev) => !prev)}
-                            className="mt-2 text-[11px] font-medium text-indigo-500"
+                            className="mt-2 text-2xs font-medium text-indigo-500"
                             aria-label="查看原文依据"
                           >
                             {showLineReference ? '收起原文依据' : '查看原文依据（定位到文章句子）'}
-                          </button>
+                          </Button>
                           {showLineReference && (
-                            <p className="mt-1 border-l-2 border-indigo-400 pl-2 text-xs italic text-gray-500">
+                            <p className="mt-1 border-l-2 border-indigo-400 pl-2 text-xs italic text-text-muted">
                               “{lineReference}”
                             </p>
                           )}
@@ -584,31 +586,31 @@ const ReadingCompPage: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+                  <div className="p-3 rounded-control bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
                     <p className="text-xs text-amber-700 dark:text-amber-300">
                       开放性问题：请根据原文自行组织答案，本题不计入选择题得分。
                     </p>
                   </div>
-                  <button
+                  <Button variant="ghost"
                     onClick={() => setShowReference((prev) => !prev)}
-                    className="mt-3 w-full py-2.5 border border-indigo-500 text-indigo-600 dark:text-indigo-400 rounded-xl hover:bg-indigo-50 dark:hover:bg-indigo-900/20 text-sm font-medium"
+                    className="mt-3 w-full py-2.5 border border-indigo-500 text-indigo-600 dark:text-indigo-400 rounded-control hover:bg-indigo-50 dark:hover:bg-indigo-900/20 text-sm font-medium"
                   >
                     {showReference ? '隐藏答案' : '查看参考答案'}
-                  </button>
+                  </Button>
                   {showReference && (
-                    <div className="mt-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-700/50">
-                      <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">
+                    <div className="mt-3 p-3 rounded-control bg-gray-50 dark:bg-gray-700/50">
+                      <p className="text-sm text-gray-700 dark:text-text-muted whitespace-pre-line">
                         {questions[currentQuestionIndex].referenceAnswer
                           || '本题为开放式问答题，没有唯一答案。请结合文章内容，用自己的话作答。'}
                       </p>
                     </div>
                   )}
-                  <button
+                  <Button variant="ghost"
                     onClick={handleNext}
-                    className="mt-4 w-full py-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 text-sm font-medium"
+                    className="mt-4 w-full py-2.5 bg-indigo-500 text-white rounded-control hover:bg-indigo-600 text-sm font-medium"
                   >
                     {currentQuestionIndex < questions.length - 1 ? 'Next Question' : 'See Results'}
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
@@ -616,7 +618,7 @@ const ReadingCompPage: React.FC = () => {
 
           {/* Fill in blank */}
           {activeTab === 'fill' && (
-            <div className={`${cardBg} rounded-xl p-4 border`}>
+            <div className={`${cardBg} rounded-control p-4 border`}>
               <div className="flex items-center justify-between mb-3">
                 <h3 className={`text-sm font-semibold ${textPrimary}`}>Fill in the Blanks</h3>
                 {fillTotal > 0 && fillChecked && (
@@ -634,8 +636,8 @@ const ReadingCompPage: React.FC = () => {
                       const value = fillAnswers[fb.id] ?? '';
                       const isCorrect = normalize(value) === normalize(fb.correctAnswer);
                       return (
-                        <div key={fb.id} className="p-3 rounded-xl bg-gray-50 dark:bg-gray-700/50">
-                          <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">{fb.sentence}</p>
+                        <div key={fb.id} className="p-3 rounded-control bg-gray-50 dark:bg-gray-700/50">
+                          <p className="text-sm text-gray-700 dark:text-text-muted mb-2">{fb.sentence}</p>
                           <input
                             type="text"
                             value={value}
@@ -655,7 +657,7 @@ const ReadingCompPage: React.FC = () => {
                           {!fillChecked && fb.options.length > 0 && (
                             <div className="flex flex-wrap gap-2 mt-2">
                               {fb.options.map((opt, j) => (
-                                <button
+                                <Button variant="ghost"
                                   key={j}
                                   type="button"
                                   onClick={() =>
@@ -664,7 +666,7 @@ const ReadingCompPage: React.FC = () => {
                                   className="px-3 py-1 text-xs bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 rounded-full"
                                 >
                                   {opt}
-                                </button>
+                                </Button>
                               ))}
                             </div>
                           )}
@@ -673,7 +675,7 @@ const ReadingCompPage: React.FC = () => {
                               <p className={isCorrect ? 'text-green-600' : 'text-red-500'}>
                                 {isCorrect ? 'Correct' : `Answer: ${fb.correctAnswer}`}
                               </p>
-                              <p className="mt-1 text-gray-500 dark:text-gray-400">
+                              <p className="mt-1 text-text-muted">
                                 {showChinese && fb.explanationZh ? fb.explanationZh : fb.explanation}
                               </p>
                             </div>
@@ -682,16 +684,16 @@ const ReadingCompPage: React.FC = () => {
                       );
                     })}
                   </div>
-                  <button
+                  <Button variant="ghost"
                     onClick={fillChecked ? () => setFillChecked(false) : handleCheckFill}
-                    className={`mt-4 w-full py-2.5 rounded-xl text-sm font-medium ${
+                    className={`mt-4 w-full py-2.5 rounded-control text-sm font-medium ${
                       fillChecked
                         ? 'border border-indigo-500 text-indigo-600 dark:text-indigo-400'
                         : 'bg-indigo-500 text-white hover:bg-indigo-600'
                     }`}
                   >
                     {fillChecked ? '重做' : 'Check Answers'}
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
@@ -699,7 +701,7 @@ const ReadingCompPage: React.FC = () => {
 
           {/* Match pairs */}
           {activeTab === 'match' && (
-            <div className={`${cardBg} rounded-xl p-4 border`}>
+            <div className={`${cardBg} rounded-control p-4 border`}>
               <div className="flex items-center justify-between mb-3">
                 <h3 className={`text-sm font-semibold ${textPrimary}`}>Match the Pairs</h3>
                 {matchTotal > 0 && matchChecked && (
@@ -713,7 +715,7 @@ const ReadingCompPage: React.FC = () => {
               ) : (
                 <>
                   <p className={`text-xs ${textSecondary} mb-3`}>先点左侧，再点右侧完成配对</p>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 xl:grid-cols-3 gap-3">
                     <div className="space-y-2">
                       {activePassage.matchPairs.map((pair) => {
                         const assigned = matchAssignments[pair.id];
@@ -723,7 +725,7 @@ const ReadingCompPage: React.FC = () => {
                           ? activePassage.matchPairs.find((p) => p.id === assigned)?.right ?? ''
                           : '';
                         return (
-                          <button
+                          <Button variant="primary"
                             key={pair.id}
                             type="button"
                             onClick={() => handleSelectLeft(pair.id)}
@@ -740,9 +742,9 @@ const ReadingCompPage: React.FC = () => {
                           >
                             <span className="block">{pair.left}</span>
                             {assigned && !matchChecked && (
-                              <span className="block text-[10px] opacity-70">→ {assignedRight}</span>
+                              <span className="block text-2xs opacity-70">→ {assignedRight}</span>
                             )}
-                          </button>
+                          </Button>
                         );
                       })}
                     </div>
@@ -751,33 +753,33 @@ const ReadingCompPage: React.FC = () => {
                         const used = Object.values(matchAssignments).includes(pair.id);
                         const highlight = !used && !matchChecked && selectedLeft;
                         return (
-                          <button
+                          <Button variant="ghost"
                             key={pair.id}
                             type="button"
                             onClick={() => handleSelectRight(pair.id)}
                             disabled={matchChecked || used}
                             className={`w-full p-2 rounded-lg text-sm text-center transition-all ${
                               used
-                                ? 'bg-gray-200 dark:bg-gray-600 text-gray-400 cursor-not-allowed'
+                                ? 'bg-gray-200 dark:bg-gray-600 text-text-muted cursor-not-allowed'
                                 : 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 hover:bg-amber-100'
                             } ${highlight ? 'ring-2 ring-indigo-400' : ''}`}
                           >
                             {pair.right}
-                          </button>
+                          </Button>
                         );
                       })}
                     </div>
                   </div>
-                  <button
+                  <Button variant="ghost"
                     onClick={matchChecked ? () => setMatchChecked(false) : handleCheckMatch}
-                    className={`mt-4 w-full py-2.5 rounded-xl text-sm font-medium ${
+                    className={`mt-4 w-full py-2.5 rounded-control text-sm font-medium ${
                       matchChecked
                         ? 'border border-indigo-500 text-indigo-600 dark:text-indigo-400'
                         : 'bg-indigo-500 text-white hover:bg-indigo-600'
                     }`}
                   >
                     {matchChecked ? '重做' : 'Check Answers'}
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
@@ -788,7 +790,7 @@ const ReadingCompPage: React.FC = () => {
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className={`${cardBg} rounded-xl p-6 border text-center`}
+              className={`${cardBg} rounded-control p-6 border text-center`}
             >
               <Trophy className="w-12 h-12 mx-auto mb-3 text-amber-500" />
               <h3 className={`text-lg font-bold ${textPrimary} mb-1`}>Reading Complete!</h3>
@@ -807,25 +809,27 @@ const ReadingCompPage: React.FC = () => {
                 <p className={`text-sm ${textSecondary} mb-1`}>配对：{matchCorrect} / {matchTotal}（{matchScore}%）</p>
               )}
               <p className={`text-xs ${textSecondary} mb-4`}>Time: {formatTime(elapsedTime)}</p>
-              <button
+              <Button variant="primary"
                 onClick={handleBack}
-                className="px-6 py-2 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 text-sm font-medium"
+                className="px-6 py-2 bg-indigo-500 text-white rounded-control hover:bg-indigo-600 text-sm font-medium"
               >
                 Back to List
-              </button>
+              </Button>
             </motion.div>
           )}
         </div>
-      </div>
+      
+      </PageContainer>
+    </div>
     );
   }
 
   return (
     <div className={`min-h-screen ${bgClass}`}>
       <Header title="阅读理解" />
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-4xl mx-auto space-y-4">
+      <div className="pt-20 pb-24 px-3 sm:px-4 xl:px-8 max-w-4xl mx-auto space-y-4">
         <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 bg-indigo-100 dark:bg-indigo-900 rounded-xl">
+          <div className="p-2 bg-indigo-100 dark:bg-indigo-900 rounded-control">
             <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
           </div>
           <div>
@@ -836,7 +840,7 @@ const ReadingCompPage: React.FC = () => {
 
         <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
           {READING_LEVELS.map(level => (
-            <button
+            <Button variant="ghost"
               key={level.id}
               onClick={() => setSelectedLevel(level.id)}
               className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
@@ -846,7 +850,7 @@ const ReadingCompPage: React.FC = () => {
               }`}
             >
               {level.nameZh}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -861,7 +865,7 @@ const ReadingCompPage: React.FC = () => {
             错题复习（{wrongQueue.filter((entry) => new Date(entry.dueAt) <= new Date()).length}）
           </Button>
           {reviewOnly && (
-            <span className="text-xs text-gray-400">已混合到期错题与未练习的新篇章</span>
+            <span className="text-xs text-text-muted">已混合到期错题与未练习的新篇章</span>
           )}
         </div>
 
@@ -882,7 +886,7 @@ const ReadingCompPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
               onClick={() => startPassage(passage)}
-              className={`w-full text-left ${cardBg} rounded-xl p-4 border hover:shadow-md transition-all`}
+              className={`w-full text-left ${cardBg} rounded-control p-4 border hover:shadow-md transition-all`}
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
@@ -895,30 +899,30 @@ const ReadingCompPage: React.FC = () => {
                     }`}>
                       {READING_LEVELS.find(l => l.id === passage.level)?.nameZh}
                     </span>
-                    <span className="text-xs text-gray-400">{passage.categoryZh}</span>
+                    <span className="text-xs text-text-muted">{passage.categoryZh}</span>
                   </div>
                   <h3 className={`font-semibold ${textPrimary}`}>{passage.title}</h3>
                   <p className={`text-sm ${textSecondary}`}>{passage.titleZh}</p>
                   <div className="flex items-center gap-3 mt-2">
-                    <span className="flex items-center gap-1 text-xs text-gray-400">
+                    <span className="flex items-center gap-1 text-xs text-text-muted">
                       <Clock className="w-3 h-3" /> ~{passage.estimatedMinutes} min
                     </span>
-                    <span className="text-xs text-gray-400">{passage.wordCount} words</span>
-                    <span className="text-xs text-gray-400">{passage.questions.length} questions</span>
+                    <span className="text-xs text-text-muted">{passage.wordCount} words</span>
+                    <span className="text-xs text-text-muted">{passage.questions.length} questions</span>
                     {allProgress[passage.id] && (
-                      <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+                      <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-2xs font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
                         <CheckCircle className="h-3 w-3" />
                         已完成 {allProgress[passage.id].mcqScore ?? 0}%
                       </span>
                     )}
                     {wrongQueue.some((entry) => entry.passageId === passage.id && new Date(entry.dueAt) <= new Date()) && (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-2xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
                         待复习
                       </span>
                     )}
                   </div>
                 </div>
-                <ChevronRight className="w-5 h-5 text-gray-400 mt-1" />
+                <ChevronRight className="w-5 h-5 text-text-muted mt-1" />
               </div>
             </motion.button>
           ))}

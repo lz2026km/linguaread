@@ -2,6 +2,8 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { LevelInfo } from '../types';
+import Button from './ui/Button';
+
 
 interface LevelCardProps {
   level: LevelInfo;
@@ -18,9 +20,9 @@ const LevelCard: React.FC<LevelCardProps> = ({ level, isSelected, onClick }) => 
   };
 
   return (
-    <button
+    <Button variant="ghost"
       onClick={handleClick}
-      className={`relative overflow-hidden rounded-2xl p-4 sm:p-6 text-left transition-all duration-300 hover:shadow-xl hover:-translate-y-1 active:scale-95 touch-manipulation min-h-[120px] ${
+      className={`relative overflow-hidden rounded-card p-4 sm:p-6 text-left transition-all duration-300 hover:shadow-xl hover:-translate-y-1 active:scale-95 touch-manipulation min-h-[120px] ${
         isSelected ? 'ring-4 ring-indigo-300 ring-offset-2' : ''
       }`}
     >
@@ -37,10 +39,10 @@ const LevelCard: React.FC<LevelCardProps> = ({ level, isSelected, onClick }) => 
           <div>
             <div className="text-3xl sm:text-4xl mb-2 sm:mb-3">{level.icon}</div>
             <h3 className="text-white text-lg sm:text-xl font-bold mb-1">{level.nameZh}</h3>
-            <p className="text-white/80 text-xs sm:text-sm mb-1 sm:mb-2">{level.name}</p>
-            <p className="text-white/70 text-xs hidden sm:block">{level.description}</p>
+            <p className="text-white text-xs sm:text-sm mb-1 sm:mb-2">{level.name}</p>
+            <p className="text-white text-xs hidden sm:block">{level.description}</p>
           </div>
-          <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 text-white/60" />
+          <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
         </div>
       </div>
 
@@ -52,7 +54,7 @@ const LevelCard: React.FC<LevelCardProps> = ({ level, isSelected, onClick }) => 
           </svg>
         </div>
       )}
-    </button>
+    </Button>
   );
 };
 

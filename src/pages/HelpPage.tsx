@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { CircleHelp, ChevronDown, SearchX } from 'lucide-react';
@@ -126,12 +127,12 @@ export default function HelpPage() {
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
             {t('help.contactMessage', "Our support team is here to help you.")}
           </p>
-          <a
-            href="/contact"
+          <Link
+            to="/contact"
             className="inline-block px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition-colors"
           >
             {t('help.contactUs', 'Contact Us')}
-          </a>
+          </Link>
         </div>
       </PageContainer>
     </div>

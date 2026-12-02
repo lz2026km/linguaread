@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Cookie, X, Settings, ShieldCheck } from 'lucide-react';
 import { safeGet, safeSet } from '../../utils/storage';
+import Button from '../ui/Button';
+
 
 interface CookieConsentProps {
   onAccept?: (preferences: CookiePreferences) => void;
@@ -66,7 +68,7 @@ export default function CookieConsent({ onAccept, onReject }: CookieConsentProps
         exit={{ y: 100, opacity: 0 }}
         className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6"
       >
-        <div className="max-w-2xl mx-auto bg-gray-900 rounded-2xl border border-white/10 shadow-2xl overflow-hidden">
+        <div className="max-w-2xl mx-auto bg-gray-900 rounded-card border border-white/10 shadow-2xl overflow-hidden">
           <div className="p-4 md:p-6">
             <div className="flex items-start gap-3">
               <div className="p-2 bg-indigo-500/10 rounded-lg shrink-0">
@@ -74,7 +76,7 @@ export default function CookieConsent({ onAccept, onReject }: CookieConsentProps
               </div>
               <div className="flex-1">
                 <h3 className="text-lg font-semibold text-white mb-1">Cookie Preferences</h3>
-                <p className="text-sm text-gray-400 leading-relaxed">
+                <p className="text-sm text-text-muted leading-relaxed">
                   We use cookies to enhance your learning experience, analyze site traffic, and personalize content.
                   You can choose which cookies you allow below.
                 </p>
@@ -97,9 +99,9 @@ export default function CookieConsent({ onAccept, onReject }: CookieConsentProps
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium text-white">{item.label}</span>
-                        {item.always && <span className="text-[10px] px-1.5 py-0.5 bg-gray-700 text-gray-400 rounded">Always On</span>}
+                        {item.always && <span className="text-2xs px-1.5 py-0.5 bg-gray-700 text-text-muted rounded">Always On</span>}
                       </div>
-                      <p className="text-xs text-gray-500 mt-0.5">{item.desc}</p>
+                      <p className="text-xs text-text-muted mt-0.5">{item.desc}</p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                       <input
@@ -118,22 +120,22 @@ export default function CookieConsent({ onAccept, onReject }: CookieConsentProps
           </div>
 
           <div className="flex items-center gap-2 p-4 border-t border-white/5 bg-gray-900/50">
-            <button onClick={() => setShowDetails(!showDetails)} className="flex items-center gap-1.5 px-3 py-2 text-sm text-gray-400 hover:text-white transition-colors">
+            <Button variant="ghost" onClick={() => setShowDetails(!showDetails)} className="flex items-center gap-1.5 px-3 py-2 text-sm text-text-muted hover:text-white transition-colors">
               <Settings className="w-4 h-4" />
               {showDetails ? 'Hide Details' : 'Customize'}
-            </button>
+            </Button>
             <div className="flex-1" />
-            <button onClick={handleReject} className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors">
+            <Button variant="ghost" onClick={handleReject} className="px-4 py-2 text-sm text-text-muted hover:text-white transition-colors">
               Reject All
-            </button>
+            </Button>
             {showDetails ? (
-              <button onClick={handleSavePreferences} className="px-4 py-2 text-sm bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-medium transition-colors">
+              <Button variant="primary" onClick={handleSavePreferences} className="px-4 py-2 text-sm bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-medium transition-colors">
                 Save Preferences
-              </button>
+              </Button>
             ) : (
-              <button onClick={handleAcceptAll} className="px-4 py-2 text-sm bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-medium transition-colors">
+              <Button variant="primary" onClick={handleAcceptAll} className="px-4 py-2 text-sm bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-medium transition-colors">
                 Accept All
-              </button>
+              </Button>
             )}
           </div>
         </div>

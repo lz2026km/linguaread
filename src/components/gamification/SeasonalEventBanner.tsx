@@ -2,6 +2,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, Gift, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import Button from '../ui/Button';
+
 
 interface SeasonalEvent {
   name: string;
@@ -37,7 +39,7 @@ const SeasonalEventBanner: React.FC<SeasonalEventBannerProps> = ({ event, onJoin
     <motion.div
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative overflow-hidden rounded-2xl mb-6"
+      className="relative overflow-hidden rounded-card mb-6"
     >
       <div className="absolute inset-0 bg-gradient-to-r from-violet-600 via-pink-500 to-orange-400" />
       <div className="absolute inset-0 opacity-20">
@@ -69,8 +71,8 @@ const SeasonalEventBanner: React.FC<SeasonalEventBannerProps> = ({ event, onJoin
               <Sparkles className="w-5 h-5 text-yellow-200" />
               <h3 className="text-lg font-bold text-white">{event.name}</h3>
             </div>
-            <p className="text-sm text-white/80 mb-2">{event.description}</p>
-            <div className="flex items-center gap-4 text-xs text-white/70">
+            <p className="text-sm text-white mb-2">{event.description}</p>
+            <div className="flex items-center gap-4 text-xs text-white">
               <span className="flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5" />
                 {getTimeRemaining()}
@@ -82,12 +84,12 @@ const SeasonalEventBanner: React.FC<SeasonalEventBannerProps> = ({ event, onJoin
             </div>
           </div>
 
-          <button
+          <Button variant="outline"
             onClick={onJoin}
-            className="flex-shrink-0 px-5 py-2.5 bg-white text-violet-600 font-semibold rounded-xl hover:bg-white/90 transition-colors shadow-lg"
+            className="flex-shrink-0 px-5 py-2.5 bg-white text-violet-600 font-semibold rounded-control hover:bg-white/90 transition-colors shadow-lg"
           >
             Join Event
-          </button>
+          </Button>
         </div>
       </div>
     </motion.div>

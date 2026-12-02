@@ -3,6 +3,8 @@ import { Volume2, Star, Layers, BookOpen, X, Check } from 'lucide-react';
 import type { VocabularyItem } from '../../types';
 import { addFavoriteWord, isWordFavorited } from '../../utils/storage';
 import { addCardsToSchedule, recordReview } from '../../services/srs/scheduler';
+import Button from '../ui/Button';
+
 
 interface VocabularyPopoverProps {
   word: string;
@@ -139,7 +141,7 @@ const VocabularyPopover: React.FC<VocabularyPopoverProps> = ({
       role="dialog"
       aria-modal="false"
       aria-label={`单词释义：${word}`}
-      className={`fixed z-[70] w-72 max-w-[calc(100vw-1rem)] rounded-xl border p-4 shadow-2xl ${
+      className={`fixed z-[70] w-72 max-w-[calc(100vw-1rem)] rounded-control border p-4 shadow-2xl ${
         darkMode
           ? 'border-gray-600 bg-gray-800 text-gray-100'
           : 'border-gray-200 bg-white text-gray-800'
@@ -157,7 +159,7 @@ const VocabularyPopover: React.FC<VocabularyPopoverProps> = ({
             <h4 className="truncate text-lg font-bold text-indigo-600 dark:text-indigo-300">
               {vocab.word}
             </h4>
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={speak}
               className="rounded-full p-1 text-indigo-500 hover:bg-indigo-50 dark:hover:bg-gray-700"
@@ -165,13 +167,13 @@ const VocabularyPopover: React.FC<VocabularyPopoverProps> = ({
               aria-label="朗读发音"
             >
               <Volume2 className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
-          <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+          <p className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
             {vocab.phonetic}
           </p>
         </div>
-        <button
+        <Button variant="ghost"
           ref={closeRef}
           type="button"
           onClick={onClose}
@@ -179,14 +181,14 @@ const VocabularyPopover: React.FC<VocabularyPopoverProps> = ({
           aria-label="关闭单词卡片"
         >
           <X className="h-4 w-4" />
-        </button>
+        </Button>
       </div>
 
       <div className="mb-2 flex flex-wrap gap-1.5">
-        <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
+        <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-2xs font-medium text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
           {guessPartOfSpeech(word)}
         </span>
-        <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+        <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-2xs font-medium text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
           CEFR {guessCefr(word)}
         </span>
       </div>
@@ -198,17 +200,17 @@ const VocabularyPopover: React.FC<VocabularyPopoverProps> = ({
       {vocab.example && (
         <div
           className={`rounded-lg p-2 text-xs ${
-            darkMode ? 'bg-gray-700 text-gray-300' : 'bg-indigo-50 text-indigo-700'
+            darkMode ? 'bg-gray-700 text-text-muted' : 'bg-indigo-50 text-indigo-700'
           }`}
         >
           <p className="italic">{vocab.example}</p>
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => setShowExampleGloss((prev) => !prev)}
-            className="mt-1 text-[10px] font-medium text-indigo-500 underline"
+            className="mt-1 text-2xs font-medium text-indigo-500 underline"
           >
             {showExampleGloss ? '隐藏参考释义' : '查看例句参考释义'}
-          </button>
+          </Button>
           {showExampleGloss && (
             <p className="mt-1 border-t border-indigo-200 pt-1 dark:border-gray-600">
               参考：{vocab.meaning}
@@ -218,7 +220,7 @@ const VocabularyPopover: React.FC<VocabularyPopoverProps> = ({
       )}
 
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={handleFavorite}
           className={`flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors ${
@@ -231,18 +233,18 @@ const VocabularyPopover: React.FC<VocabularyPopoverProps> = ({
         >
           {favorited ? <Check className="h-3.5 w-3.5" /> : <Star className="h-3.5 w-3.5" />}
           {favorited ? '已收藏' : '收藏'}
-        </button>
-        <button
+        </Button>
+        <Button variant="primary"
           type="button"
           onClick={() => onOpenDictionary(word)}
           className="flex items-center justify-center gap-1 rounded-lg bg-indigo-500 px-2 py-1.5 text-xs font-medium text-white hover:bg-indigo-600"
         >
           <BookOpen className="h-3.5 w-3.5" />
           详细释义
-        </button>
+        </Button>
       </div>
 
-      <div className="mt-2 flex items-center justify-between text-[10px] text-gray-400">
+      <div className="mt-2 flex items-center justify-between text-2xs text-text-muted">
         <span className="flex items-center gap-1">
           <Layers className="h-3 w-3" />
           {inDeck ? '已加入 FSRS 复习卡组' : '收藏后自动加入复习计划'}

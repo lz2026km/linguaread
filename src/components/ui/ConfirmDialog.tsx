@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useCallback, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, Info, X, AlertCircle } from 'lucide-react';
+import Button from './Button';
+
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -105,16 +107,16 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="relative z-10 w-full max-w-md mx-4 bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden"
+            className="relative z-10 w-full max-w-md mx-4 bg-white dark:bg-gray-800 rounded-card shadow-xl overflow-hidden"
           >
             {/* Close button */}
-            <button
+            <Button variant="ghost"
               onClick={() => onOpenChange(false)}
               aria-label="关闭对话框"
-              className="absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors z-10"
+              className="absolute top-4 right-4 p-1 text-text-muted hover:text-gray-600 dark:hover:text-text-muted rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors z-10"
             >
               <X className="w-4 h-4" />
-            </button>
+            </Button>
 
             <div className="p-6">
               {/* Icon */}
@@ -137,7 +139,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               {/* Description */}
               <p
                 id={descriptionId}
-                className="mt-2 text-sm text-gray-500 dark:text-gray-400 text-center"
+                className="mt-2 text-sm text-text-muted text-center"
               >
                 {description}
               </p>
@@ -145,16 +147,16 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
             {/* Actions */}
             <div className="flex gap-3 p-6 pt-0">
-              <button
+              <Button variant="ghost"
                 onClick={() => onOpenChange(false)}
-                className="flex-1 px-4 py-2.5 text-sm font-medium rounded-xl border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600"
+                className="flex-1 px-4 py-2.5 text-sm font-medium rounded-control border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-text-muted hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600"
               >
                 {cancelText}
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 ref={confirmButtonRef}
                 onClick={handleConfirm}
-                className={`flex-1 px-4 py-2.5 text-sm font-medium rounded-xl text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-800 ${config.bg} ${
+                className={`flex-1 px-4 py-2.5 text-sm font-medium rounded-control text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-800 ${config.bg} ${
                   variant === 'destructive'
                     ? 'focus:ring-red-500'
                     : variant === 'warning'
@@ -163,7 +165,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 }`}
               >
                 {confirmText}
-              </button>
+              </Button>
             </div>
           </motion.div>
         </div>

@@ -16,6 +16,8 @@ import {
   ThumbsDown,
 } from 'lucide-react';
 import { splitParagraphs, alignSentences } from './readerText';
+import Button from '../ui/Button';
+
 
 export interface TranslationTypography {
   fontFamily?: string;
@@ -153,19 +155,19 @@ export default function TranslationPanel({
     const isHidden = hiddenParagraphs.has(index);
     return (
       <div key={index} className="rounded-lg border border-transparent hover:border-gray-200 dark:hover:border-gray-700 p-1">
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={() => toggleParagraph(index)}
-          className="flex w-full items-center gap-1 text-[10px] font-medium text-gray-400 hover:text-indigo-500"
+          className="flex w-full items-center gap-1 text-2xs font-medium text-text-muted hover:text-indigo-500"
           aria-label={isHidden ? '显示该段译文' : '隐藏该段译文'}
           aria-expanded={!isHidden}
         >
           {isHidden ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
           {isHidden ? '段落译文已隐藏' : `段落 ${index + 1}`}
-        </button>
+        </Button>
         {pair && (
           <div className={isHidden ? 'hidden' : ''}>
-            <p style={textStyle} className="leading-relaxed text-gray-700 dark:text-gray-300">
+            <p style={textStyle} className="leading-relaxed text-gray-700 dark:text-text-muted">
               {pair.en}
             </p>
             {pair.zh ? (
@@ -178,15 +180,15 @@ export default function TranslationPanel({
                 {pair.zh}
               </p>
             ) : (
-              <p className="mt-1 text-xs italic text-gray-400">暂无对应译文</p>
+              <p className="mt-1 text-xs italic text-text-muted">暂无对应译文</p>
             )}
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => void handleCopy(pair.zh || pair.en)}
-              className="mt-1 text-[10px] text-gray-400 hover:text-indigo-500"
+              className="mt-1 text-2xs text-text-muted hover:text-indigo-500"
             >
               复制此段
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -203,77 +205,77 @@ export default function TranslationPanel({
         <div className="flex items-center gap-2">
           <Languages className="h-4 w-4 text-indigo-500" />
           <h2 className={`text-sm font-semibold ${darkMode ? 'text-white' : 'text-gray-900'}`}>全文翻译</h2>
-          {narrow && <span className="text-[10px] text-gray-400">窄屏已自动切换上下布局</span>}
+          {narrow && <span className="text-2xs text-text-muted">窄屏已自动切换上下布局</span>}
         </div>
         <div className="flex items-center gap-1.5">
           <div className={`flex items-center rounded-lg p-0.5 ${darkMode ? 'bg-gray-700' : 'bg-gray-100'}`}>
-            <button
+            <Button variant="ghost"
               onClick={() => onLayoutChange('side-by-side')}
               className={`rounded-md p-1.5 transition-colors ${
                 layout === 'side-by-side'
                   ? darkMode
                     ? 'bg-gray-600 text-indigo-300'
-                    : 'bg-white text-indigo-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
+                    : 'bg-white text-indigo-600 shadow-e1'
+                  : 'text-text-muted hover:text-gray-700'
               }`}
               title="并排显示"
               aria-label="并排显示"
             >
               <AlignLeft className="h-3.5 w-3.5" />
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               onClick={() => onLayoutChange('stacked')}
               className={`rounded-md p-1.5 transition-colors ${
                 layout === 'stacked'
                   ? darkMode
                     ? 'bg-gray-600 text-indigo-300'
-                    : 'bg-white text-indigo-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
+                    : 'bg-white text-indigo-600 shadow-e1'
+                  : 'text-text-muted hover:text-gray-700'
               }`}
               title="上下显示"
               aria-label="上下显示"
             >
               <AlignJustify className="h-3.5 w-3.5" />
-            </button>
+            </Button>
           </div>
           {onFontSizeChange && (
             <div className="flex items-center gap-0.5">
-              <button onClick={() => handleFontSize(-2)} className="rounded p-1 text-gray-400 hover:text-gray-600" aria-label="减小翻译字号">
+              <Button variant="ghost" onClick={() => handleFontSize(-2)} className="rounded p-1 text-text-muted hover:text-gray-600" aria-label="减小翻译字号">
                 <Minus className="h-3 w-3" />
-              </button>
-              <span className="w-4 text-center text-[10px] text-gray-400">{fontSize}</span>
-              <button onClick={() => handleFontSize(2)} className="rounded p-1 text-gray-400 hover:text-gray-600" aria-label="增大翻译字号">
+              </Button>
+              <span className="w-4 text-center text-2xs text-text-muted">{fontSize}</span>
+              <Button variant="ghost" onClick={() => handleFontSize(2)} className="rounded p-1 text-text-muted hover:text-gray-600" aria-label="增大翻译字号">
                 <Plus className="h-3 w-3" />
-              </button>
+              </Button>
             </div>
           )}
           {onClose && (
-            <button onClick={onClose} className="rounded p-1 text-gray-400 hover:text-gray-600" aria-label="关闭翻译面板">
+            <Button variant="ghost" onClick={onClose} className="rounded p-1 text-text-muted hover:text-gray-600" aria-label="关闭翻译面板">
               <X className="h-4 w-4" />
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       <div ref={setContentRef} className="min-h-0 flex-1 overflow-y-auto p-4">
         {isLoading ? (
-          <div className="flex h-40 flex-col items-center justify-center text-gray-400">
+          <div className="flex h-40 flex-col items-center justify-center text-text-muted">
             <Loader2 className="mb-2 h-6 w-6 animate-spin" />
             <p className="text-sm">翻译中...</p>
           </div>
         ) : !translation.trim() ? (
-          <div className="flex h-40 flex-col items-center justify-center text-gray-400">
+          <div className="flex h-40 flex-col items-center justify-center text-text-muted">
             <Languages className="mb-2 h-8 w-8 opacity-50" />
             <p className="text-center text-sm">暂无对应译文（原文可能缺少中文内容）</p>
           </div>
         ) : effectiveLayout === 'side-by-side' ? (
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <span className="text-[10px] font-medium uppercase tracking-wider text-gray-400">原文</span>
+              <span className="text-2xs font-medium uppercase tracking-wider text-text-muted">原文</span>
               {aligned.map((_, index) => renderParagraph(index, false))}
             </div>
             <div className="border-l border-gray-100 pl-4 dark:border-gray-700">
-              <span className="text-[10px] font-medium uppercase tracking-wider text-indigo-400">译文</span>
+              <span className="text-2xs font-medium uppercase tracking-wider text-indigo-400">译文</span>
               {aligned.map((_, index) => renderParagraph(index, true))}
             </div>
           </div>
@@ -285,11 +287,11 @@ export default function TranslationPanel({
 
         {sentencePairs.length > 0 && (
           <details className="mt-4 rounded-lg bg-gray-50 p-3 dark:bg-gray-700/50">
-            <summary className="cursor-pointer text-xs font-medium text-gray-500">逐句对照</summary>
+            <summary className="cursor-pointer text-xs font-medium text-text-muted">逐句对照</summary>
             <ul className="mt-2 space-y-2">
               {sentencePairs.map((pair, index) => (
                 <li key={index} className="text-xs">
-                  <p className="text-gray-700 dark:text-gray-300">{pair.en}</p>
+                  <p className="text-gray-700 dark:text-text-muted">{pair.en}</p>
                   <p className="text-indigo-600 dark:text-indigo-300">{pair.zh || '暂无对应译文'}</p>
                 </li>
               ))}
@@ -300,9 +302,9 @@ export default function TranslationPanel({
 
       {translation && (
         <div className="border-t border-gray-200 px-4 py-3 dark:border-gray-700">
-          <div className="mb-2 flex items-center gap-2 text-[10px] text-gray-400">
+          <div className="mb-2 flex items-center gap-2 text-2xs text-text-muted">
             <span>翻译质量：</span>
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => {
                 setFeedback('good');
@@ -312,8 +314,8 @@ export default function TranslationPanel({
               aria-label="翻译质量好"
             >
               <ThumbsUp className="h-3.5 w-3.5" />
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               type="button"
               onClick={() => {
                 setFeedback('bad');
@@ -323,11 +325,11 @@ export default function TranslationPanel({
               aria-label="翻译质量差"
             >
               <ThumbsDown className="h-3.5 w-3.5" />
-            </button>
+            </Button>
             {feedback && <span>感谢反馈</span>}
           </div>
           <div className="flex items-center gap-2">
-            <button
+            <Button variant="ghost"
               onClick={() => void handleCopy(translation)}
               disabled={copied}
               className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
@@ -340,16 +342,16 @@ export default function TranslationPanel({
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? '已复制' : '复制'}
-            </button>
+            </Button>
             {onSaveAsNote && (
-              <button
+              <Button variant="ghost"
                 onClick={handleSave}
                 disabled={saved}
                 className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-indigo-500 px-3 py-2 text-xs font-medium text-white hover:bg-indigo-600 disabled:opacity-60"
               >
                 {saved ? <Check className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
                 {saved ? '已保存' : '存为笔记'}
-              </button>
+              </Button>
             )}
           </div>
         </div>

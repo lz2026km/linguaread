@@ -2,9 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Header from '../components/Header';
 import { Clock, Coins, Flame, Gift, Medal, Shield, Trophy, Users } from 'lucide-react';
 import {
+
   getTotalXp,
   getXpHistoryByDateRange,
 } from '../services/gamification/xp';
+import Button from '../components/ui/Button';
+import PageContainer from '../components/ui/PageContainer';
 
 type Tab = 'leaderboard' | 'rules' | 'prizes';
 
@@ -97,13 +100,13 @@ const pad = (n: number): string => String(Math.max(0, n)).padStart(2, '0');
 
 const PlayerRow: React.FC<{ player: Player; isMe?: boolean }> = ({ player, isMe = false }) => (
   <div
-    className={`flex items-center gap-3 px-3 sm:px-4 py-3 rounded-xl ${
+    className={`flex items-center gap-3 px-3 sm:px-4 xl:px-8 py-3 rounded-control ${
       isMe
         ? 'bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-700'
         : 'bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700'
     }`}
   >
-    <span className="w-8 text-center text-sm font-semibold text-gray-500 dark:text-gray-400">
+    <span className="w-8 text-center text-sm font-semibold text-text-muted">
       {player.rank <= 3 ? MEDALS[player.rank - 1] : player.rank}
     </span>
     <span className="w-9 h-9 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-lg flex-shrink-0">
@@ -113,18 +116,18 @@ const PlayerRow: React.FC<{ player: Player; isMe?: boolean }> = ({ player, isMe 
       <p className="flex items-center gap-2 text-sm font-medium text-gray-800 dark:text-gray-100 truncate">
         {player.name}
         {isMe && (
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-600 text-white flex-shrink-0">
+          <span className="px-1.5 py-0.5 rounded-full text-2xs font-semibold bg-indigo-600 text-white flex-shrink-0">
             我
           </span>
         )}
       </p>
-      <p className="text-xs text-gray-500 dark:text-gray-400">{player.xp.toLocaleString()} XP</p>
+      <p className="text-xs text-text-muted">{player.xp.toLocaleString()} XP</p>
     </div>
     <div className="text-right">
       <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
         {player.score.toLocaleString()}
       </p>
-      <p className="text-xs text-gray-400 dark:text-gray-500">得分</p>
+      <p className="text-xs text-text-muted">得分</p>
     </div>
   </div>
 );
@@ -181,10 +184,11 @@ const TournamentPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="锦标赛" />
+      <PageContainer width="default">
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 xl:px-8 max-w-3xl mx-auto">
         {/* 锦标赛横幅 */}
-        <div className="rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-4 sm:p-5 text-white shadow-md mb-5">
+        <div className="rounded-card bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-4 sm:p-5 text-white shadow-md mb-5">
           <div className="flex items-center gap-2 mb-3">
             <Trophy className="w-6 h-6 text-yellow-300" />
             <h1 className="text-lg font-bold">本周锦标赛</h1>
@@ -203,44 +207,44 @@ const TournamentPage: React.FC = () => {
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-xl bg-white/15 backdrop-blur-sm py-2 text-center"
+                className="rounded-control bg-white/15 backdrop-blur-sm py-2 text-center"
               >
-                <p className="text-xl sm:text-2xl font-bold tabular-nums">{pad(item.value)}</p>
-                <p className="text-xs text-white/80">{item.label}</p>
+                <p className="text-xl sm:text-2xl font-bold xl:text-3xl tabular-nums">{pad(item.value)}</p>
+                <p className="text-xs text-white">{item.label}</p>
               </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex items-center gap-2 rounded-xl bg-white/15 px-3 py-2">
+          <div className="grid grid-cols-2 xl:grid-cols-3 gap-3">
+            <div className="flex items-center gap-2 rounded-control bg-white/15 px-3 py-2">
               <Coins className="w-4 h-4 text-yellow-300 flex-shrink-0" />
               <div>
                 <p className="text-sm font-semibold">奖池 5000 XP</p>
-                <p className="text-xs text-white/75">前 10 名瓜分</p>
+                <p className="text-xs text-white">前 10 名瓜分</p>
               </div>
             </div>
-            <div className="flex items-center gap-2 rounded-xl bg-white/15 px-3 py-2">
+            <div className="flex items-center gap-2 rounded-control bg-white/15 px-3 py-2">
               <Users className="w-4 h-4 text-yellow-300 flex-shrink-0" />
               <div>
                 <p className="text-sm font-semibold">{participants.toLocaleString()} 人</p>
-                <p className="text-xs text-white/75">参赛人数</p>
+                <p className="text-xs text-white">参赛人数</p>
               </div>
             </div>
           </div>
 
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => setJoined(true)}
             disabled={joined}
-            className={`mt-4 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold transition-all active:scale-[0.99] ${
+            className={`mt-4 w-full flex items-center justify-center gap-2 py-2.5 rounded-control font-semibold transition-all active:scale-[0.99] ${
               joined
-                ? 'bg-white/20 text-white/80 cursor-default'
+                ? 'bg-white/20 text-white cursor-default'
                 : 'bg-white text-indigo-600 hover:bg-indigo-50'
             }`}
           >
             <Flame className={`w-4 h-4 ${joined ? '' : 'text-orange-500'}`} />
             {joined ? '已参加' : '参加锦标赛'}
-          </button>
+          </Button>
         </div>
 
         {/* 标签页 */}
@@ -249,19 +253,19 @@ const TournamentPage: React.FC = () => {
             const Icon = item.icon;
             const active = tab === item.key;
             return (
-              <button
+              <Button variant="ghost"
                 key={item.key}
                 type="button"
                 onClick={() => setTab(item.key)}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-sm font-medium transition-colors ${
+                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-control text-sm font-medium transition-colors ${
                   active
                     ? 'bg-indigo-600 text-white'
-                    : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-100 dark:border-gray-700 hover:bg-indigo-50 dark:hover:bg-gray-700'
+                    : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-text-muted border border-gray-100 dark:border-gray-700 hover:bg-indigo-50 dark:hover:bg-gray-700'
                 }`}
               >
                 <Icon className="w-4 h-4" />
                 {item.label}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -275,7 +279,7 @@ const TournamentPage: React.FC = () => {
 
             <div className="flex items-center gap-3 py-2">
               <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700" />
-              <span className="text-xs text-gray-400 dark:text-gray-500">···</span>
+              <span className="text-xs text-text-muted">···</span>
               <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700" />
             </div>
 
@@ -285,7 +289,7 @@ const TournamentPage: React.FC = () => {
 
         {/* 规则 */}
         {tab === 'rules' && (
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+          <div className="bg-white dark:bg-gray-800 rounded-control p-4 sm:p-5 shadow-e1 border border-gray-100 dark:border-gray-700">
             <h2 className="flex items-center gap-2 font-semibold text-gray-800 dark:text-gray-100 mb-4">
               <Shield className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               锦标赛规则
@@ -296,7 +300,7 @@ const TournamentPage: React.FC = () => {
                   <span className="w-5 h-5 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-xs font-semibold flex items-center justify-center flex-shrink-0 mt-0.5">
                     {index + 1}
                   </span>
-                  <span className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                  <span className="text-sm text-gray-600 dark:text-text-muted leading-relaxed">
                     {rule}
                   </span>
                 </li>
@@ -311,7 +315,7 @@ const TournamentPage: React.FC = () => {
             {PRIZES.map((prize) => (
               <div
                 key={prize.title}
-                className={`rounded-xl p-4 sm:p-5 bg-gradient-to-r border shadow-sm ${prize.wrapperClass}`}
+                className={`rounded-control p-4 sm:p-5 bg-gradient-to-r border shadow-e1 ${prize.wrapperClass}`}
               >
                 <div className="flex items-center gap-3">
                   <span className="text-4xl leading-none">{prize.emoji}</span>
@@ -328,13 +332,15 @@ const TournamentPage: React.FC = () => {
               </div>
             ))}
 
-            <p className="text-xs text-gray-500 dark:text-gray-400 text-center pt-1">
+            <p className="text-xs text-text-muted text-center pt-1">
               奖励将在每周一 00:00 后自动发放到你的账户
             </p>
           </div>
         )}
       </div>
 
+    
+      </PageContainer>
     </div>
   );
 };

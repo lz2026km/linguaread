@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, RotateCcw } from 'lucide-react';
+import Button from '../ui/Button';
+
 
 interface ImageOption {
   id: string;
@@ -46,10 +48,10 @@ const ImageWordMatch: React.FC<ImageWordMatchProps> = ({
 
   const bgClass = darkMode ? 'bg-gray-800' : 'bg-white';
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondary = darkMode ? 'text-gray-400' : 'text-gray-500';
+  const textSecondary = darkMode ? 'text-text-muted' : 'text-text-muted';
 
   return (
-    <div className={`${bgClass} rounded-xl p-4 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
+    <div className={`${bgClass} rounded-control p-4 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
       <div className="text-center mb-4">
         <p className={`text-lg font-bold ${textPrimary}`}>{word}</p>
         <p className={`text-sm ${textSecondary}`}>{wordZh}</p>
@@ -68,7 +70,7 @@ const ImageWordMatch: React.FC<ImageWordMatchProps> = ({
               disabled={isSubmitted}
               whileHover={!isSubmitted ? { scale: 1.02 } : {}}
               whileTap={!isSubmitted ? { scale: 0.98 } : {}}
-              className={`relative p-3 rounded-xl border-2 transition-all ${
+              className={`relative p-3 rounded-control border-2 transition-all ${
                 showCorrect
                   ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
                   : showWrong
@@ -108,12 +110,12 @@ const ImageWordMatch: React.FC<ImageWordMatchProps> = ({
               The correct answer is: {options.find(o => o.isCorrect)?.label}
             </p>
           )}
-          <button
+          <Button variant="ghost"
             onClick={handleReset}
             className="mt-2 flex items-center gap-1 mx-auto text-xs text-indigo-500"
           >
             <RotateCcw className="w-3 h-3" /> Try again
-          </button>
+          </Button>
         </motion.div>
       )}
     </div>

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
   SearchX,
@@ -25,6 +25,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import Header from '../components/Header';
+import { useToast } from '../components/ui/useToast';
 import { articles, getArticlesByLevel } from '../data/articles';
 import { grammarData } from '../data/grammar';
 import { courses } from '../data/courses';
@@ -616,6 +617,7 @@ const SearchPage: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const lastTrackedRef = useRef('');
   const { darkMode } = useApp();
+  const { toast } = useToast();
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -625,8 +627,9 @@ const SearchPage: React.FC = () => {
     } catch {
       setHistory([]);
       setTopInterests([]);
+      toast({ description: '搜索历史暂不可用，已使用空历史', variant: 'warning' });
     }
-  }, []);
+  }, [toast]);
 
   // 意图识别 + 相关搜索（防抖）
   useEffect(() => {
@@ -662,12 +665,15 @@ const SearchPage: React.FC = () => {
         if (!cancelled) setSemantic(result);
       })
       .catch(() => {
-        if (!cancelled) setSemantic(null);
+        if (!cancelled) {
+          setSemantic(null);
+          toast({ description: '语义分析服务暂不可用，已降级为基础搜索', variant: 'warning' });
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, [query, semanticMode]);
+  }, [query, semanticMode, toast]);
 
   // 全文搜索引擎（防抖，失败或空结果时回退到快速搜索）
   useEffect(() => {
@@ -686,6 +692,7 @@ const SearchPage: React.FC = () => {
             setEngineResults(applyHybridRanking(mapEngineResults(results, query), query));
           } catch {
             setEngineResults([]);
+            toast({ description: '结果排序失败，已显示原始结果', variant: 'warning' });
           }
           try {
             setEngineStats(getSearchAnalytics());
@@ -694,7 +701,10 @@ const SearchPage: React.FC = () => {
           }
         })
         .catch(() => {
-          if (!cancelled) setEngineResults([]);
+          if (!cancelled) {
+            setEngineResults([]);
+            toast({ description: '全文检索失败，可切换为基础搜索', variant: 'error' });
+          }
         })
         .finally(() => {
           if (!cancelled) setEngineLoading(false);
@@ -704,7 +714,7 @@ const SearchPage: React.FC = () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [engineMode, query]);
+  }, [engineMode, query, toast]);
 
   // 向量语义（semanticSearch.ts）：首次使用时初始化并索引本地文章，再检索
   useEffect(() => {
@@ -791,14 +801,17 @@ const SearchPage: React.FC = () => {
           if (!cancelled) setPathResult(result);
         })
         .catch(() => {
-          if (!cancelled) setPathResult(null);
+          if (!cancelled) {
+            setPathResult(null);
+            toast({ description: '学习路径推荐暂不可用', variant: 'warning' });
+          }
         });
     }, 400);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [query, showAdvanced]);
+  }, [query, showAdvanced, toast]);
 
   // 知识图谱：选中结果时推荐相关知识主题
   useEffect(() => {
@@ -1935,9 +1948,9 @@ const SearchPage: React.FC = () => {
             <Search className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />快速搜索弹窗
           </button>
           <SearchVoiceButton onResult={applyQuery} />
-          <a href="/saved-searches" className={`px-3 py-1.5 rounded-full text-xs ${chipClass}`}>
+          <Link to="/saved-searches" className={`px-3 py-1.5 rounded-full text-xs ${chipClass}`}>
             已保存搜索 ({getSavedSearchCount()})
-          </a>
+          </Link>
         </div>
 
         {kitOpen && (

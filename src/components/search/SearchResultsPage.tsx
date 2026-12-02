@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, SlidersHorizontal, X, Loader2, ChevronDown } from 'lucide-react';
+import { Search, SlidersHorizontal, X, Loader2 } from 'lucide-react';
 import { search, type SearchResult, type SearchOptions } from '../../services/search';
 import { Level } from '../../types';
 import SearchFilters from './SearchFilters';
@@ -27,6 +27,7 @@ const ITEMS_PER_PAGE = 10;
 const SearchResultsPage: React.FC = () => {
   const { i18n } = useTranslation();
   const isZh = i18n.language.startsWith('zh');
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [debouncedQuery, setDebouncedQuery] = useState(query);
@@ -86,6 +87,26 @@ const SearchResultsPage: React.FC = () => {
   };
 
   const hasActiveFilters = selectedTypes.length > 0 || selectedLevels.length > 0 || sortBy !== 'relevance';
+
+  const handleResultClick = (result: SearchResult) => {
+    const entry = result.entry;
+    switch (entry.type) {
+      case 'article':
+        navigate(`/articles/${entry.id}`);
+        break;
+      case 'grammar':
+        navigate(`/grammar?id=${encodeURIComponent(entry.id)}`);
+        break;
+      case 'quiz':
+        navigate(`/quiz?id=${encodeURIComponent(entry.id)}`);
+        break;
+      case 'course':
+        navigate(`/courses/${entry.id}`);
+        break;
+      default:
+        navigate(`/search?q=${encodeURIComponent(entry.title)}`);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -218,7 +239,16 @@ const SearchResultsPage: React.FC = () => {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05 }}
-                    className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow cursor-pointer"
+                    onClick={() => handleResultClick(result)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleResultClick(result);
+                      }
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                   >
                     <div className="flex items-start gap-4">
                       <span className="text-2xl mt-1">{CATEGORY_LABELS[result.entry.type]?.icon || '📄'}</span>

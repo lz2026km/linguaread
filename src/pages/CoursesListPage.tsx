@@ -47,12 +47,12 @@ const CoursesListPage: React.FC = () => {
         />
         {/* 课程简介 */}
         <motion.div
-          className="mb-6 p-4 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-2xl text-white shadow-sm"
+          className="mb-6 p-4 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-card text-white shadow-e1"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <p className="text-sm text-white/80">
+          <p className="text-sm text-white">
             {t('courses.intro', '涵盖 {{courses}} 门课程，{{units}} 个教学单元')
               .replace('{{courses}}', String(courses.length))
               .replace('{{units}}', String(courses.reduce((s, c) => s + c.units.length, 0)))}
@@ -63,7 +63,7 @@ const CoursesListPage: React.FC = () => {
         <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" variants={stagger} initial="hidden" animate="visible" aria-busy={isLoading}>
           {isLoading ? (
             Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 shadow-sm">
+              <div key={i} className="bg-white dark:bg-gray-800 rounded-card p-4 border border-gray-100 dark:border-gray-700 shadow-e1">
                 <Skeleton className="h-2 w-full rounded-full mb-4" />
                 <Skeleton className="h-5 w-3/4 mb-2" />
                 <Skeleton className="h-4 w-1/2 mb-4" />
@@ -85,7 +85,7 @@ const CoursesListPage: React.FC = () => {
                 tabIndex={0}
                 onClick={() => handleCourseClick(course.id)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCourseClick(course.id); } }}
-                className="card-hover bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden cursor-pointer transition-colors hover:border-indigo-300"
+                className="card-hover bg-white dark:bg-gray-800 rounded-card shadow-e1 border border-gray-100 dark:border-gray-700 overflow-hidden cursor-pointer transition-colors hover:border-indigo-300"
               >
                 <div className={`h-2 bg-gradient-to-r ${course.coverColor}`} />
                 <div className="p-4">
@@ -93,21 +93,21 @@ const CoursesListPage: React.FC = () => {
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">{levelInfo?.nameZh}</span>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">{course.grade}</span>
+                        <span className="text-xs text-text-muted">{course.grade}</span>
                       </div>
                       <h3 className="text-lg font-semibold text-gray-800">{course.titleZh}</h3>
-                      <p className="text-sm text-gray-500">{course.title}</p>
+                      <p className="text-sm text-text-muted">{course.title}</p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                    <ChevronRight className="w-5 h-5 text-text-muted" />
                   </div>
 
                   <div className="mt-3">
                     <div className="flex items-center justify-between mb-1">
-                      <div className="flex items-center gap-1 text-xs text-gray-500">
+                      <div className="flex items-center gap-1 text-xs text-text-muted">
                         <BookOpen className="w-3 h-3" />
                         <span>{course.units.length}个单元</span>
                       </div>
-                      <div className="flex items-center gap-1 text-xs text-gray-500">
+                      <div className="flex items-center gap-1 text-xs text-text-muted">
                         <Clock className="w-3 h-3" />
                         <span>{progress}% 完成</span>
                       </div>
@@ -122,7 +122,7 @@ const CoursesListPage: React.FC = () => {
 
                   {lastUnitId && (
                     <div className="mt-3 pt-3 border-t border-gray-100">
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-text-muted">
                         最近学习：{course.units.find(u => u.id === lastUnitId)?.titleZh || '继续学习'}
                       </p>
                     </div>

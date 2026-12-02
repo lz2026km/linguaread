@@ -2,6 +2,8 @@ import React, { useEffect, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import FocusTrap from './FocusTrap';
+import Button from './Button';
+
 
 interface ModalProps {
   open: boolean;
@@ -69,13 +71,13 @@ const Modal: React.FC<ModalProps> = ({
                     </h2>
                   )}
                   {showClose && (
-                    <button
+                    <Button variant="ghost"
                       onClick={onClose}
                       aria-label="关闭"
-                      className="ml-auto rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300 transition-colors"
+                      className="ml-auto rounded-lg p-1.5 text-text-muted hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-text-muted transition-colors"
                     >
                       <X className="h-5 w-5" />
-                    </button>
+                    </Button>
                   )}
                 </div>
               )}

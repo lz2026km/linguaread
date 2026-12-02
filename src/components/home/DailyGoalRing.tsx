@@ -11,9 +11,9 @@ interface DailyGoalRingProps {
 }
 
 const getProgressColor = (ratio: number) => {
-  if (ratio >= 1) return { start: '#22c55e', end: '#16a34a', text: 'text-green-600 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-900/20' };
-  if (ratio >= 0.5) return { start: '#f59e0b', end: '#d97706', text: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/20' };
-  return { start: '#ef4444', end: '#dc2626', text: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-900/20' };
+  if (ratio >= 1) return { start: 'var(--color-success)', end: 'var(--chart-green-strong)', text: 'text-green-600 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-900/20' };
+  if (ratio >= 0.5) return { start: 'var(--color-warning)', end: 'var(--chart-amber-dark)', text: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/20' };
+  return { start: 'var(--color-danger)', end: 'var(--chart-red-strong)', text: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-900/20' };
 };
 
 const DailyGoalRing: React.FC<DailyGoalRingProps> = ({
@@ -51,9 +51,9 @@ const DailyGoalRing: React.FC<DailyGoalRingProps> = ({
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.5, type: 'spring', stiffness: 200 }}
-      className={`flex flex-col items-center p-5 rounded-2xl ${
+      className={`flex flex-col items-center p-5 rounded-card ${
         darkMode ? 'bg-gray-800' : 'bg-white'
-      } shadow-sm border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}
+      } shadow-e1 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}
     >
       <div className="relative inline-flex items-center justify-center">
         <svg width={ringSize} height={ringSize} className="-rotate-90">
@@ -76,7 +76,7 @@ const DailyGoalRing: React.FC<DailyGoalRingProps> = ({
             cy={ringSize / 2}
             r={radius}
             fill="none"
-            stroke={darkMode ? '#374151' : '#f3f4f6'}
+            stroke={darkMode ? 'var(--text-secondary)' : 'var(--chart-grid)'}
             strokeWidth={strokeWidth}
           />
 
@@ -111,7 +111,7 @@ const DailyGoalRing: React.FC<DailyGoalRingProps> = ({
             <span className={`text-3xl font-bold ${darkMode ? 'text-white' : 'text-gray-900'}`}>
               {percentage}%
             </span>
-            <span className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            <span className="text-xs text-text-muted mt-0.5">
               {current} / {goal} min
             </span>
           </motion.div>

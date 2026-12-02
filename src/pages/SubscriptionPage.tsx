@@ -151,7 +151,8 @@ export function SubscriptionPage() {
             <Button
               onClick={handleDowngrade}
               disabled={isLoading || isActing}
-              className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
+              variant="outline"
+              className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium disabled:opacity-50"
             >
               {t('subscription.downgrade', 'Downgrade')}
             </Button>
@@ -159,7 +160,8 @@ export function SubscriptionPage() {
           <Button
             onClick={handleCancel}
             disabled={isLoading || isActing || subscription.status === 'canceled'}
-            className="px-4 py-2 border border-red-300 text-red-600 rounded-lg text-sm font-medium hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50"
+            variant="danger"
+            className="px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50"
           >
             {t('subscription.cancel', 'Cancel Subscription')}
           </Button>

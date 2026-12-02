@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mic, Square, Play } from 'lucide-react';
+import Button from '../ui/Button';
+
 
 interface ShadowingRecorderProps {
   referenceText: string;
@@ -79,35 +81,35 @@ const ShadowingRecorder: React.FC<ShadowingRecorderProps> = ({ referenceText, da
     <div className={`rounded-lg border p-2 text-xs ${darkMode ? 'border-gray-600' : 'border-gray-200'}`}>
       <div className="mb-2 flex items-center justify-between">
         <span className="font-medium">跟读录音对比</span>
-        <span className="text-[10px] text-gray-400">A/B 对比原句与自己的发音</span>
+        <span className="text-2xs text-text-muted">A/B 对比原句与自己的发音</span>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         {status === 'recording' ? (
-          <button onClick={stopRecording} className="flex items-center gap-1 rounded bg-red-500 px-2 py-1 text-white" aria-label="停止录音">
+          <Button variant="danger" onClick={stopRecording} className="flex items-center gap-1 rounded bg-red-500 px-2 py-1 text-white" aria-label="停止录音">
             <Square className="h-3 w-3" /> 停止
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button variant="ghost"
             onClick={() => void startRecording()}
             className={`flex items-center gap-1 rounded px-2 py-1 ${darkMode ? 'bg-gray-600' : 'bg-gray-200'}`}
             aria-label="开始录音"
           >
             <Mic className="h-3 w-3" /> 录音
-          </button>
+          </Button>
         )}
-        <button onClick={playReference} className="flex items-center gap-1 rounded bg-indigo-500 px-2 py-1 text-white" aria-label="播放原句">
+        <Button variant="primary" onClick={playReference} className="flex items-center gap-1 rounded bg-indigo-500 px-2 py-1 text-white" aria-label="播放原句">
           <Play className="h-3 w-3" /> 原句
-        </button>
-        <button
+        </Button>
+        <Button variant="success"
           onClick={playRecording}
           disabled={!audioUrl}
           className="flex items-center gap-1 rounded bg-emerald-500 px-2 py-1 text-white disabled:opacity-40"
           aria-label="播放我的录音"
         >
           <Play className="h-3 w-3" /> 我的录音
-        </button>
+        </Button>
       </div>
-      {message && <p className="mt-1 text-[10px] text-gray-400">{message}</p>}
+      {message && <p className="mt-1 text-2xs text-text-muted">{message}</p>}
     </div>
   );
 };

@@ -17,7 +17,7 @@ const TYPE_CONFIG = {
 const STATUS_CONFIG = {
   active: { icon: Clock, color: 'text-amber-500', label: 'Active' },
   completed: { icon: CheckCircle, color: 'text-green-500', label: 'Completed' },
-  expired: { icon: XCircle, color: 'text-gray-400', label: 'Expired' },
+  expired: { icon: XCircle, color: 'text-text-muted', label: 'Expired' },
 };
 
 export default function ChallengeCard({ challenge, compact = false }: ChallengeCardProps) {
@@ -63,7 +63,7 @@ export default function ChallengeCard({ challenge, compact = false }: ChallengeC
   return (
     <motion.div
       whileHover={{ scale: 1.02 }}
-      className={`rounded-xl border p-5 ${
+      className={`rounded-control border p-5 ${
         challenge.status === 'completed'
           ? 'border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/20'
           : challenge.status === 'expired'
@@ -73,14 +73,14 @@ export default function ChallengeCard({ challenge, compact = false }: ChallengeC
     >
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
-          <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${typeConfig.bg}`}>
+          <div className={`flex h-12 w-12 items-center justify-center rounded-control ${typeConfig.bg}`}>
             <TypeIcon className={`h-6 w-6 ${typeConfig.color}`} />
           </div>
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-white">
               {challenge.title}
             </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-text-muted">
               {challenge.description}
             </p>
           </div>
@@ -95,7 +95,7 @@ export default function ChallengeCard({ challenge, compact = false }: ChallengeC
 
       <div className="mt-4">
         <div className="flex items-center justify-between text-sm">
-          <span className="text-gray-600 dark:text-gray-300">
+          <span className="text-gray-600 dark:text-text-muted">
             Progress: {challenge.progress}/{challenge.target}
           </span>
           <span className="font-bold text-amber-600 dark:text-amber-400">
@@ -110,7 +110,7 @@ export default function ChallengeCard({ challenge, compact = false }: ChallengeC
             className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500"
           />
         </div>
-        <div className="mt-1 text-right text-xs text-gray-400">
+        <div className="mt-1 text-right text-xs text-text-muted">
           {percentage}%
         </div>
       </div>

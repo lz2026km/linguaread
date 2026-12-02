@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { Sparkles } from 'lucide-react';
 
 interface LevelTestStepProps {
   selected: string;
@@ -65,14 +66,14 @@ const LevelTestStep: React.FC<LevelTestStepProps> = ({ selected, onSelect }) => 
     };
     return (
       <div className="text-center">
-        <div className="text-5xl mb-4">✨</div>
+        <Sparkles className="w-14 h-14 mb-4 mx-auto text-indigo-500" aria-hidden="true" />
         <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">
           Your Level
         </h2>
         <p className="text-3xl font-bold text-indigo-600 mb-4">
           {levelNames[selected] || selected}
         </p>
-        <p className="text-gray-500 dark:text-gray-400">
+        <p className="text-text-muted">
           We&apos;ll customize content for your level. You can change this later.
         </p>
       </div>
@@ -83,7 +84,7 @@ const LevelTestStep: React.FC<LevelTestStepProps> = ({ selected, onSelect }) => 
 
   return (
     <div>
-      <div className="flex justify-between text-sm text-gray-500 dark:text-gray-400 mb-2">
+      <div className="flex justify-between text-sm text-text-muted mb-2">
         <span>Question {currentQ + 1} / {questions.length}</span>
         <span>Score: {score}</span>
       </div>
@@ -110,7 +111,7 @@ const LevelTestStep: React.FC<LevelTestStepProps> = ({ selected, onSelect }) => 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
-              className={`p-4 rounded-xl text-center font-medium transition-all ${bg} text-gray-800 dark:text-white`}
+              className={`p-4 rounded-control text-center font-medium transition-all ${bg} text-gray-800 dark:text-white`}
               disabled={answered !== null}
             >
               {opt}

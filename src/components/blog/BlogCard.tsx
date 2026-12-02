@@ -34,7 +34,7 @@ const BlogCard: React.FC<BlogCardProps> = ({
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.98 }}
       onClick={onClick}
-      className={`rounded-2xl overflow-hidden border cursor-pointer transition-shadow hover:shadow-lg ${
+      className={`rounded-card overflow-hidden border cursor-pointer transition-shadow hover:shadow-lg ${
         darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
       }`}
     >
@@ -63,22 +63,22 @@ const BlogCard: React.FC<BlogCardProps> = ({
           {title}
         </h3>
         <p className={`text-sm line-clamp-2 mb-3 ${
-          darkMode ? 'text-gray-400' : 'text-gray-500'
+          darkMode ? 'text-text-muted' : 'text-text-muted'
         }`}>
           {excerpt}
         </p>
 
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               {author}
             </span>
-            <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+            <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               {new Date(publishedAt).toLocaleDateString('zh-CN')}
             </span>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-gray-400">
+          <div className="flex items-center gap-3 text-xs text-text-muted">
             <span className="flex items-center gap-1">
               <Clock className="w-3 h-3" />
               {readTime}鍒嗛挓

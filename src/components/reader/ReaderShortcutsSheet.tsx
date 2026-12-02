@@ -1,5 +1,7 @@
 import React from 'react';
 import FocusTrap from '../ui/FocusTrap';
+import Button from '../ui/Button';
+
 
 export interface ShortcutDefinition {
   keys: string[];
@@ -39,13 +41,13 @@ const ReaderShortcutsSheet: React.FC<ReaderShortcutsSheetProps> = ({
       <FocusTrap
         active={open}
         onEscape={onClose}
-        className={`relative max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-2xl p-5 shadow-2xl outline-none ${
+        className={`relative max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-card p-5 shadow-2xl outline-none ${
           darkMode ? 'bg-gray-800 text-gray-100 ring-1 ring-gray-700' : 'bg-white text-gray-800'
         }`}
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-base font-semibold">键盘快捷键</h2>
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={onClose}
             className={`rounded-lg p-1.5 transition-colors ${
@@ -54,12 +56,12 @@ const ReaderShortcutsSheet: React.FC<ReaderShortcutsSheetProps> = ({
             aria-label="关闭快捷键说明"
           >
             ✕
-          </button>
+          </Button>
         </div>
         <ul className="space-y-2">
           {shortcuts.map((shortcut) => (
             <li key={shortcut.label} className="flex items-center justify-between gap-4 text-sm">
-              <span className={darkMode ? 'text-gray-300' : 'text-gray-700'}>{shortcut.label}</span>
+              <span className={darkMode ? 'text-text-muted' : 'text-gray-700'}>{shortcut.label}</span>
               <span className="flex shrink-0 gap-1">
                 {shortcut.keys.map((key) => (
                   <kbd

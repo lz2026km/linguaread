@@ -14,6 +14,7 @@ import type { Category } from '../components/reader/HighlightTaxonomy';
 import Citations from '../components/reader/Citations';
 import { exportAnnotations } from '../services/annotations';
 import {
+
   getReadingTime,
   getReadingHistory,
   getBookmarksByArticle,
@@ -28,6 +29,7 @@ import {
   type Note,
   type ReadingHistoryItem,
 } from '../utils/storage';
+import Button from '../components/ui/Button';
 
 interface ReadingGoals {
   dailyReading: { current: number; target: number };
@@ -79,10 +81,10 @@ const DEFAULT_GOAL_TARGETS: GoalTargets = {
 
 // 中文高亮分类：重点 / 生词 / 佳句 / 疑问
 const HIGHLIGHT_CATEGORIES: Category[] = [
-  { id: 'important', label: '重点', color: '#EF4444', icon: '⭐', isDefault: true },
-  { id: 'vocab', label: '生词', color: '#4f46e5', icon: '📖', isDefault: true },
-  { id: 'quote', label: '佳句', color: '#7c3aed', icon: '💬', isDefault: true },
-  { id: 'question', label: '疑问', color: '#F59E0B', icon: '❓', isDefault: true },
+  { id: 'important', label: '重点', color: 'var(--color-danger)', icon: '⭐', isDefault: true },
+  { id: 'vocab', label: '生词', color: 'var(--brand-indigo)', icon: '📖', isDefault: true },
+  { id: 'quote', label: '佳句', color: 'var(--brand-violet)', icon: '💬', isDefault: true },
+  { id: 'question', label: '疑问', color: 'var(--color-warning)', icon: '❓', isDefault: true },
 ];
 
 // 将笔记映射到中文分类
@@ -375,7 +377,7 @@ const ReadingToolsPage: React.FC = () => {
   }, [recentArticle]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="阅读工具" />
 
       <PageContainer width="wide">
@@ -393,22 +395,22 @@ const ReadingToolsPage: React.FC = () => {
           </section>
 
           {/* 高亮分类 + 标注列表 */}
-          <section className="rounded-xl border border-gray-200 bg-white p-4">
+          <section className="rounded-control border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <Highlighter className="w-4 h-4 text-indigo-500" />
-                <h2 className="text-sm font-semibold text-gray-900">标注与高亮</h2>
+                <h2 className="text-sm font-semibold text-gray-900 dark:text-white">标注与高亮</h2>
               </div>
               <div className="flex items-center gap-2">
                 {selectedCategory && (
-                  <button
+                  <Button variant="ghost"
                     onClick={() => setSelectedCategory('')}
                     className="px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-colors"
                   >
                     显示全部
-                  </button>
+                  </Button>
                 )}
-                <span className="text-xs text-gray-400">{visibleAnnotations.length} 条</span>
+                <span className="text-xs text-text-muted">{visibleAnnotations.length} 条</span>
               </div>
             </div>
 
@@ -420,7 +422,7 @@ const ReadingToolsPage: React.FC = () => {
 
             <div className="mt-4">
               {showAnnotations ? (
-                <div className="h-[460px] rounded-lg border border-gray-200 overflow-hidden">
+                <div className="h-[460px] rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
                   <AnnotationSidebar
                     annotations={visibleAnnotations}
                     onUpdate={handleUpdateAnnotation}
@@ -431,15 +433,15 @@ const ReadingToolsPage: React.FC = () => {
                   />
                 </div>
               ) : (
-                <button
+                <Button variant="outline"
                   onClick={() => setShowAnnotations(true)}
-                  className="w-full py-6 rounded-lg border border-dashed border-gray-300 text-sm text-gray-500 hover:border-indigo-300 hover:text-indigo-600 transition-colors"
+                  className="w-full py-6 rounded-lg border border-dashed border-gray-300 text-sm text-text-muted hover:border-indigo-300 hover:text-indigo-600 transition-colors"
                 >
                   显示标注列表 ({visibleAnnotations.length})
-                </button>
+                </Button>
               )}
               {annotations.length === 0 && (
-                <p className="mt-2 text-xs text-gray-400 text-center">
+                <p className="mt-2 text-xs text-text-muted text-center">
                   暂无标注，阅读文章时选中文本即可高亮并添加标注
                 </p>
               )}
@@ -447,19 +449,19 @@ const ReadingToolsPage: React.FC = () => {
           </section>
 
           {/* 最近阅读进度 */}
-          <section className="rounded-xl border border-gray-200 bg-white overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+          <section className="rounded-control border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-700">
               <div className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-indigo-500" />
-                <h2 className="text-sm font-semibold text-gray-900">最近阅读进度</h2>
+                <h2 className="text-sm font-semibold text-gray-900 dark:text-white">最近阅读进度</h2>
               </div>
               {recentArticle && !showProgress && (
-                <button
+                <Button variant="ghost"
                   onClick={() => setShowProgress(true)}
                   className="text-xs font-medium text-indigo-600 hover:text-indigo-700 transition-colors"
                 >
                   展开
-                </button>
+                </Button>
               )}
             </div>
             {recentArticle ? (
@@ -478,12 +480,12 @@ const ReadingToolsPage: React.FC = () => {
                   />
                 </div>
               ) : (
-                <p className="px-4 py-8 text-sm text-gray-400 text-center">已收起阅读进度面板</p>
+                <p className="px-4 py-8 text-sm text-text-muted text-center">已收起阅读进度面板</p>
               )
             ) : (
               <div className="px-4 py-10 text-center">
-                <BookOpen className="w-8 h-8 mx-auto text-gray-300 mb-2" />
-                <p className="text-sm text-gray-400">暂无阅读记录，先去阅读一篇文章吧</p>
+                <BookOpen className="w-8 h-8 mx-auto text-text-muted mb-2" />
+                <p className="text-sm text-text-muted">暂无阅读记录，先去阅读一篇文章吧</p>
                 <Link
                   to="/articles"
                   className="inline-block mt-3 px-4 py-2 rounded-lg bg-indigo-500 text-white text-sm font-medium hover:bg-indigo-600 transition-colors"
@@ -495,12 +497,12 @@ const ReadingToolsPage: React.FC = () => {
           </section>
 
           {/* 引用格式 */}
-          <section className="rounded-xl border border-gray-200 bg-white p-4">
+          <section className="rounded-control border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
             <div className="flex items-center gap-2 mb-3">
               <Quote className="w-4 h-4 text-indigo-500" />
-              <h2 className="text-sm font-semibold text-gray-900">引用格式</h2>
+              <h2 className="text-sm font-semibold text-gray-900 dark:text-white">引用格式</h2>
               {recentArticle && (
-                <span className="text-xs text-gray-400 truncate">
+                <span className="text-xs text-text-muted truncate">
                   {recentArticle.titleZh || recentArticle.title}
                 </span>
               )}
@@ -508,7 +510,7 @@ const ReadingToolsPage: React.FC = () => {
             {citationArticle ? (
               <Citations article={citationArticle} />
             ) : (
-              <p className="py-8 text-sm text-gray-400 text-center">
+              <p className="py-8 text-sm text-text-muted text-center">
                 暂无可引用的文章，阅读后这里会显示 APA / MLA / BibTeX 引用
               </p>
             )}

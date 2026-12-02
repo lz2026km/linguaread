@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp, ArrowDown, X } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 import LeagueBadge, { LeagueTier } from './LeagueBadge';
+import Button from '../ui/Button';
+
 
 interface PromotionModalProps {
   isOpen: boolean;
@@ -40,18 +42,18 @@ const PromotionModal: React.FC<PromotionModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 30 }}
             transition={{ type: 'spring', damping: 20, stiffness: 300 }}
-            className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-sm rounded-2xl p-6 shadow-2xl ${
+            className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-sm rounded-card p-6 shadow-2xl ${
               darkMode ? 'bg-gray-800' : 'bg-white'
             }`}
           >
-            <button
+            <Button variant="ghost"
               onClick={onClose}
               className={`absolute top-3 right-3 p-1 rounded-lg transition-colors ${
-                darkMode ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-100 text-gray-500'
+                darkMode ? 'hover:bg-gray-700 text-text-muted' : 'hover:bg-gray-100 text-text-muted'
               }`}
             >
               <X className="w-5 h-5" />
-            </button>
+            </Button>
 
             <div className="text-center">
               <motion.div
@@ -79,7 +81,7 @@ const PromotionModal: React.FC<PromotionModalProps> = ({
                 {isPromotion ? '🎉 晋级成功！' : '😞 不幸降级'}
               </h2>
 
-              <p className={`text-sm mb-4 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className={`text-sm mb-4 ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>
                 {isPromotion
                   ? `恭喜！你从 ${fromTier} 晋级到了 ${toTier}！`
                   : `很遗憾，你从 ${fromTier} 降级到了 ${toTier}`}
@@ -97,19 +99,19 @@ const PromotionModal: React.FC<PromotionModalProps> = ({
                 </div>
               </div>
 
-              <p className={`text-xs mb-4 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+              <p className={`text-xs mb-4 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                 本周排名第 {rank} 名              </p>
 
-              <button
+              <Button variant="primary"
                 onClick={onClose}
-                className={`w-full py-3 rounded-xl font-medium transition-colors ${
+                className={`w-full py-3 rounded-control font-medium transition-colors ${
                   isPromotion
                     ? 'bg-green-500 text-white hover:bg-green-600'
                     : 'bg-indigo-500 text-white hover:bg-indigo-600'
                 }`}
               >
                 继续加油
-              </button>
+              </Button>
             </div>
           </motion.div>
         </>

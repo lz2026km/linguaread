@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock } from 'lucide-react';
 import type { Achievement } from '../../types';
+import Button from '../ui/Button';
+
 
 interface AchievementBadgeProps {
   achievement: Achievement;
@@ -21,7 +23,7 @@ export default function AchievementBadge({ achievement, unlocked, progress = 0 }
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setShowDetails(true)}
-        className={`relative flex flex-col items-center gap-2 rounded-xl p-3 transition-colors ${
+        className={`relative flex flex-col items-center gap-2 rounded-control p-3 transition-colors ${
           unlocked
             ? 'bg-amber-50 dark:bg-amber-900/20'
             : 'bg-gray-100 dark:bg-gray-800'
@@ -34,7 +36,7 @@ export default function AchievementBadge({ achievement, unlocked, progress = 0 }
               cy="32"
               r={radius}
               fill="none"
-              stroke={unlocked ? '#f59e0b' : '#e5e7eb'}
+              stroke={unlocked ? 'var(--color-warning)' : 'var(--border-default)'}
               strokeWidth="3"
               className="dark:stroke-gray-700"
             />
@@ -44,7 +46,7 @@ export default function AchievementBadge({ achievement, unlocked, progress = 0 }
                 cy="32"
                 r={radius}
                 fill="none"
-                stroke="#d1d5db"
+                stroke="var(--border-strong)"
                 strokeWidth="3"
                 strokeDasharray={circumference}
                 strokeDashoffset={strokeDashoffset}
@@ -59,7 +61,7 @@ export default function AchievementBadge({ achievement, unlocked, progress = 0 }
               unlocked ? '' : ' grayscale opacity-40'
             }`}
           >
-            {unlocked ? achievement.icon : <Lock className="h-5 w-5 text-gray-400" />}
+            {unlocked ? achievement.icon : <Lock className="h-5 w-5 text-text-muted" />}
           </div>
 
           {unlocked && (
@@ -68,14 +70,14 @@ export default function AchievementBadge({ achievement, unlocked, progress = 0 }
               animate={{ scale: 1 }}
               className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-green-500 shadow"
             >
-              <span className="text-[10px] text-white">✓</span>
+              <span className="text-2xs text-white">✓</span>
             </motion.div>
           )}
         </div>
 
         <span
           className={`max-w-[80px] truncate text-center text-xs font-medium ${
-            unlocked ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'
+            unlocked ? 'text-gray-900 dark:text-white' : 'text-text-muted'
           }`}
         >
           {achievement.title}
@@ -96,7 +98,7 @@ export default function AchievementBadge({ achievement, unlocked, progress = 0 }
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.8, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xs rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-800"
+              className="w-full max-w-xs rounded-card bg-white p-6 shadow-2xl dark:bg-gray-800"
             >
               <div className="flex flex-col items-center text-center">
                 <div
@@ -104,17 +106,17 @@ export default function AchievementBadge({ achievement, unlocked, progress = 0 }
                     unlocked ? '' : ' grayscale opacity-40'
                   }`}
                 >
-                  {unlocked ? achievement.icon : <Lock className="h-10 w-10 text-gray-400" />}
+                  {unlocked ? achievement.icon : <Lock className="h-10 w-10 text-text-muted" />}
                 </div>
 
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white">
                   {achievement.title}
                 </h3>
-                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                <p className="mt-1 text-xs text-text-muted">
                   {achievement.titleZh}
                 </p>
 
-                <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">
+                <p className="mt-3 text-sm text-gray-600 dark:text-text-muted">
                   {achievement.description}
                 </p>
 
@@ -126,7 +128,7 @@ export default function AchievementBadge({ achievement, unlocked, progress = 0 }
                   </div>
                 ) : (
                   <div className="mt-4 w-full">
-                    <div className="flex items-center justify-between text-xs text-gray-500">
+                    <div className="flex items-center justify-between text-xs text-text-muted">
                       <span>Progress</span>
                       <span>{Math.round(progress)}%</span>
                     </div>
@@ -139,12 +141,12 @@ export default function AchievementBadge({ achievement, unlocked, progress = 0 }
                   </div>
                 )}
 
-                <button
+                <Button variant="ghost"
                   onClick={() => setShowDetails(false)}
-                  className="mt-5 w-full rounded-xl bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                  className="mt-5 w-full rounded-control bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
                 >
                   Close
-                </button>
+                </Button>
               </div>
             </motion.div>
           </motion.div>

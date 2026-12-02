@@ -3,6 +3,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronRight, ChevronLeft } from 'lucide-react';
 import { safeGet, safeSet } from '../../utils/storage';
 import { defaultSteps, TOUR_KEY, type TourStep } from './tourSteps';
+import Button from '../ui/Button';
+import EmojiIcon from '../ui/EmojiIcon';
+
 
 interface TourGuideProps {
   steps?: TourStep[];
@@ -68,37 +71,37 @@ export default function TourGuide({ steps = defaultSteps, onComplete, onSkip, au
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md"
         >
-          <div className="bg-gray-900 rounded-2xl border border-white/10 shadow-2xl overflow-hidden mx-4">
+          <div className="bg-gray-900 rounded-card border border-white/10 shadow-2xl overflow-hidden mx-4">
             <div className="h-1 bg-gray-800">
               <motion.div className="h-full bg-gradient-to-r from-indigo-500 to-violet-500" initial={{ width: 0 }} animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }} />
             </div>
 
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <span className="text-xs text-gray-500 font-medium">Step {currentStep + 1} of {steps.length}</span>
-                <button onClick={handleSkip} className="text-gray-500 hover:text-white transition-colors"><X className="w-5 h-5" /></button>
+                <span className="text-xs text-text-muted font-medium">Step {currentStep + 1} of {steps.length}</span>
+                <Button variant="ghost" onClick={handleSkip} className="text-text-muted hover:text-white transition-colors"><X className="w-5 h-5" /></Button>
               </div>
 
               <div className="text-center mb-6">
-                <div className="text-4xl mb-3">{step.icon || '✨'}</div>
+                <EmojiIcon emoji={step.icon || '✨'} size={40} className="mb-3 mx-auto" />
                 <h3 className="text-xl font-bold text-white mb-2">{step.title}</h3>
-                {step.titleZh && <p className="text-sm text-gray-400">{step.titleZh}</p>}
+                {step.titleZh && <p className="text-sm text-text-muted">{step.titleZh}</p>}
               </div>
 
-              <p className="text-gray-300 text-center leading-relaxed mb-2">{step.content}</p>
-              {step.contentZh && <p className="text-gray-500 text-sm text-center mb-4">{step.contentZh}</p>}
+              <p className="text-text-muted text-center leading-relaxed mb-2">{step.content}</p>
+              {step.contentZh && <p className="text-text-muted text-sm text-center mb-4">{step.contentZh}</p>}
 
               <div className="flex items-center gap-2 mt-6">
                 {currentStep > 0 && (
-                  <button onClick={handlePrev} className="flex items-center gap-1 px-4 py-2 text-gray-400 hover:text-white transition-colors text-sm">
+                  <Button variant="ghost" onClick={handlePrev} className="flex items-center gap-1 px-4 py-2 text-text-muted hover:text-white transition-colors text-sm">
                     <ChevronLeft className="w-4 h-4" /> Back
-                  </button>
+                  </Button>
                 )}
                 <div className="flex-1" />
-                <button onClick={handleSkip} className="px-4 py-2 text-gray-500 hover:text-white transition-colors text-sm">Skip Tour</button>
-                <button onClick={handleNext} className="flex items-center gap-1 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-medium transition-colors">
+                <Button variant="ghost" onClick={handleSkip} className="px-4 py-2 text-text-muted hover:text-white transition-colors text-sm">Skip Tour</Button>
+                <Button variant="ghost" onClick={handleNext} className="flex items-center gap-1 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-control text-sm font-medium transition-colors">
                   {currentStep === steps.length - 1 ? 'Finish' : 'Next'} <ChevronRight className="w-4 h-4" />
-                </button>
+                </Button>
               </div>
             </div>
           </div>

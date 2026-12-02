@@ -46,7 +46,7 @@ const ArticleRow: React.FC<ArticleRowProps> = ({
   return (
     <div
       onClick={handleClick}
-      className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-600 hover:shadow-md transition-all duration-200 cursor-pointer group"
+      className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-100 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-600 hover:shadow-md transition-all duration-200 cursor-pointer group"
     >
       <div className="flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-gradient-to-br from-indigo-100 to-violet-100 dark:from-indigo-900/30 dark:to-violet-900/30 flex items-center justify-center text-lg sm:text-xl">
         {article.category === 'literature' && '📖'}
@@ -69,16 +69,16 @@ const ArticleRow: React.FC<ArticleRowProps> = ({
             {article.title}
           </h3>
           {isRead && (
-            <span className="flex-shrink-0 px-1.5 py-0.5 text-[10px] font-medium bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400 rounded">
+            <span className="flex-shrink-0 px-1.5 py-0.5 text-2xs font-medium bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400 rounded">
               READ
             </span>
           )}
         </div>
-        <p className="text-xs text-gray-500 dark:text-gray-400 truncate mb-1.5">
+        <p className="text-xs text-text-muted truncate mb-1.5">
           {article.titleZh} · {article.author}
         </p>
-        <div className="flex items-center gap-3 text-xs text-gray-400 dark:text-gray-500">
-          <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${getLevelBadgeColor(article.level)}`}>
+        <div className="flex items-center gap-3 text-xs text-text-muted">
+          <span className={`px-1.5 py-0.5 rounded text-2xs font-medium ${getLevelBadgeColor(article.level)}`}>
             {article.level}
           </span>
           <span className="flex items-center gap-1">
@@ -101,7 +101,7 @@ const ArticleRow: React.FC<ArticleRowProps> = ({
             />
           </div>
         )}
-        <ChevronRight className="w-4 h-4 text-gray-300 dark:text-gray-600 group-hover:text-indigo-500 transition-colors" />
+        <ChevronRight className="w-4 h-4 text-text-muted dark:text-gray-600 group-hover:text-indigo-500 transition-colors" />
       </div>
     </div>
   );

@@ -3,6 +3,9 @@ import Header from '../components/Header';
 import { Play, Pause, Search, Clock, Eye, Heart, X } from 'lucide-react';
 import { allMockVideos } from '../data/mockContent';
 import type { VideoItem } from '../data/mockVideos';
+import Button from '../components/ui/Button';
+import PageContainer from '../components/ui/PageContainer';
+
 
 type Level = '初级' | '中级' | '高级';
 
@@ -269,68 +272,69 @@ const VideoLibraryPage = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="视频库" />
+      <PageContainer width="default">
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 xl:px-8 max-w-3xl mx-auto">
         {/* 搜索框 */}
         <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
           <input
             type="text"
             placeholder="搜索视频标题..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full pl-10 pr-4 py-2.5 rounded-control border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
 
         {/* 分类筛选 */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-3 scrollbar-hide">
           {ALL_CATEGORIES.map((cat) => (
-            <button
+            <Button variant="ghost"
               key={cat}
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors ${
                 selectedCategory === cat
                   ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-indigo-100 dark:hover:bg-gray-600'
+                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-indigo-100 dark:hover:bg-gray-600'
               }`}
             >
               {cat}
-            </button>
+            </Button>
           ))}
         </div>
 
         {/* 难度筛选 */}
         <div className="flex gap-2 mb-4">
           {(['全部', ...LEVELS] as const).map((level) => (
-            <button
+            <Button variant="ghost"
               key={level}
               onClick={() => setSelectedLevel(level)}
               className={`px-3 py-1 rounded-full text-xs transition-colors ${
                 selectedLevel === level
                   ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-indigo-100 dark:hover:bg-gray-600'
+                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-indigo-100 dark:hover:bg-gray-600'
               }`}
             >
               {level}
-            </button>
+            </Button>
           ))}
         </div>
 
         {/* 结果统计 */}
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+        <p className="text-sm text-text-muted mb-4">
           {filteredVideos.length === ALL_VIDEOS.length
             ? `共 ${ALL_VIDEOS.length} 个视频`
             : `找到 ${filteredVideos.length} 个视频`}
         </p>
 
         {/* 视频列表 */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {filteredVideos.map((video) => (
-            <button
+            <Button variant="ghost"
               key={video.id}
               onClick={() => openVideo(video)}
-              className="text-left bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition-shadow active:scale-[0.99]"
+              className="text-left bg-white dark:bg-gray-800 rounded-control overflow-hidden shadow-e1 border border-gray-100 dark:border-gray-700 hover:shadow-md transition-shadow active:scale-[0.99]"
             >
               <div
                 className={`relative h-36 bg-gradient-to-br ${video.gradient} flex items-center justify-center`}
@@ -339,11 +343,11 @@ const VideoLibraryPage = () => {
                   <Play className="w-6 h-6 text-white fill-white ml-0.5" />
                 </div>
                 <span
-                  className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-medium ${LEVEL_STYLES[video.level]}`}
+                  className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-2xs font-medium ${LEVEL_STYLES[video.level]}`}
                 >
                   {video.level}
                 </span>
-                <span className="absolute bottom-2 right-2 flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px]">
+                <span className="absolute bottom-2 right-2 flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/60 text-white text-2xs">
                   <Clock className="w-3 h-3" />
                   {video.duration}
                 </span>
@@ -353,11 +357,11 @@ const VideoLibraryPage = () => {
                 <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate">
                   {video.title}
                 </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
+                <p className="text-xs text-text-muted truncate mt-0.5">
                   {video.titleZh}
                 </p>
                 <div className="flex items-center justify-between mt-2">
-                  <span className="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500">
+                  <span className="flex items-center gap-1 text-xs text-text-muted">
                     <Eye className="w-3.5 h-3.5" />
                     {formatViews(video.views)}
                   </span>
@@ -366,12 +370,12 @@ const VideoLibraryPage = () => {
                   </span>
                 </div>
               </div>
-            </button>
+            </Button>
           ))}
         </div>
 
         {filteredVideos.length === 0 && (
-          <div className="text-center py-12 text-gray-400 dark:text-gray-500">
+          <div className="text-center py-12 text-text-muted">
             <p>未找到匹配的视频</p>
           </div>
         )}
@@ -384,14 +388,14 @@ const VideoLibraryPage = () => {
           onClick={() => setSelectedVideo(null)}
         >
           <div
-            className="w-full max-w-lg bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-2xl"
+            className="w-full max-w-lg bg-white dark:bg-gray-800 rounded-card overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* 占位播放区域 */}
             <div
               className={`relative h-52 sm:h-64 bg-gradient-to-br ${selectedVideo.gradient} flex items-center justify-center`}
             >
-              <button
+              <Button variant="ghost"
                 onClick={() => setIsPlaying((prev) => !prev)}
                 aria-label={isPlaying ? '暂停' : '播放'}
                 className="w-16 h-16 rounded-full bg-white/25 backdrop-blur flex items-center justify-center hover:scale-105 transition-transform"
@@ -401,7 +405,7 @@ const VideoLibraryPage = () => {
                 ) : (
                   <Play className="w-8 h-8 text-white fill-white ml-1" />
                 )}
-              </button>
+              </Button>
               <span className="absolute bottom-3 left-3 px-2 py-0.5 rounded-md bg-black/50 text-white text-xs">
                 {isPlaying ? '正在播放...' : '点击播放'}
               </span>
@@ -409,13 +413,13 @@ const VideoLibraryPage = () => {
                 <Clock className="w-3 h-3" />
                 {selectedVideo.duration}
               </span>
-              <button
+              <Button variant="ghost"
                 onClick={() => setSelectedVideo(null)}
                 aria-label="关闭"
                 className="absolute top-3 right-3 p-1.5 rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
 
             {/* 视频信息 */}
@@ -425,7 +429,7 @@ const VideoLibraryPage = () => {
                   <h2 className="text-base font-bold text-gray-800 dark:text-gray-100 truncate">
                     {selectedVideo.title}
                   </h2>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 truncate mt-0.5">
+                  <p className="text-sm text-text-muted truncate mt-0.5">
                     {selectedVideo.titleZh}
                   </p>
                 </div>
@@ -436,7 +440,7 @@ const VideoLibraryPage = () => {
                 </span>
               </div>
 
-              <div className="flex items-center gap-4 mt-2 text-xs text-gray-400 dark:text-gray-500">
+              <div className="flex items-center gap-4 mt-2 text-xs text-text-muted">
                 <span className="flex items-center gap-1">
                   <Eye className="w-3.5 h-3.5" />
                   {formatViews(selectedVideo.views)}次观看
@@ -444,13 +448,13 @@ const VideoLibraryPage = () => {
                 <span>{selectedVideo.category}</span>
               </div>
 
-              <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mt-3">
+              <p className="text-sm text-gray-600 dark:text-text-muted leading-relaxed mt-3">
                 {selectedVideo.description}
               </p>
 
-              <button
+              <Button variant="ghost"
                 onClick={() => toggleFavorite(selectedVideo.id)}
-                className={`mt-4 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                className={`mt-4 w-full flex items-center justify-center gap-2 py-2.5 rounded-control text-sm font-semibold transition-colors ${
                   favorites.includes(selectedVideo.id)
                     ? 'bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300'
                     : 'bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98]'
@@ -462,12 +466,14 @@ const VideoLibraryPage = () => {
                   }`}
                 />
                 {favorites.includes(selectedVideo.id) ? '已收藏' : '收藏'}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
+    
+      </PageContainer>
     </div>
   );
 };

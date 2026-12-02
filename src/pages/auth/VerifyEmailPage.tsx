@@ -114,7 +114,7 @@ export function VerifyEmailPage() {
 
           <div className="text-sm text-gray-500 dark:text-gray-400">
             {canResend ? (
-              <Button onClick={handleResend} className="text-indigo-600 hover:underline">
+              <Button onClick={handleResend} variant="ghost" className="hover:text-indigo-600 dark:hover:text-indigo-300 hover:underline">
                 {t('auth.verify.resend', 'Resend Code')}
               </Button>
             ) : (

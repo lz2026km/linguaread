@@ -1,5 +1,7 @@
 import { useCallback } from 'react';
 import { Download } from 'lucide-react';
+import Button from '../ui/Button';
+
 
 interface ReportStats {
   dateRange: { start: string; end: string };
@@ -46,21 +48,21 @@ function generatePrintHtml(stats: ReportStats): string {
   <style>
     @page { margin: 1.5cm; size: A4; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #1f2937; line-height: 1.5; padding: 40px; }
-    h1 { font-size: 24px; color: #111827; border-bottom: 2px solid #4f46e5; padding-bottom: 8px; margin-bottom: 4px; }
-    .subtitle { font-size: 13px; color: #6b7280; margin-bottom: 32px; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: var(--surface); line-height: 1.5; padding: 40px; }
+    h1 { font-size: 24px; color: #111827; border-bottom: 2px solid var(--brand-indigo); padding-bottom: 8px; margin-bottom: 4px; }
+    .subtitle { font-size: 13px; color: var(--chart-axis); margin-bottom: 32px; }
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
-    .stat-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; text-align: center; }
-    .stat-value { font-size: 28px; font-weight: 700; color: #4f46e5; }
-    .stat-label { font-size: 12px; color: #6b7280; margin-top: 4px; }
+    .stat-card { background: #f9fafb; border: 1px solid var(--border-default); border-radius: 8px; padding: 16px; text-align: center; }
+    .stat-value { font-size: 28px; font-weight: 700; color: var(--brand-indigo); }
+    .stat-label { font-size: 12px; color: var(--chart-axis); margin-top: 4px; }
     .section { margin-bottom: 28px; }
-    .section-title { font-size: 16px; font-weight: 600; color: #111827; margin-bottom: 12px; padding-bottom: 4px; border-bottom: 1px solid #e5e7eb; }
+    .section-title { font-size: 16px; font-weight: 600; color: #111827; margin-bottom: 12px; padding-bottom: 4px; border-bottom: 1px solid var(--border-default); }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th { text-align: left; padding: 8px 12px; background: #f3f4f6; font-weight: 600; border-bottom: 1px solid #e5e7eb; }
-    td { padding: 6px 12px; border-bottom: 1px solid #f3f4f6; }
+    th { text-align: left; padding: 8px 12px; background: var(--chart-grid); font-weight: 600; border-bottom: 1px solid var(--border-default); }
+    td { padding: 6px 12px; border-bottom: 1px solid var(--chart-grid); }
     ul { padding-left: 20px; font-size: 13px; }
     li { margin-bottom: 4px; }
-    .footer { margin-top: 40px; text-align: center; font-size: 11px; color: #9ca3af; border-top: 1px solid #e5e7eb; padding-top: 12px; }
+    .footer { margin-top: 40px; text-align: center; font-size: 11px; color: var(--chart-axis); border-top: 1px solid var(--border-default); padding-top: 12px; }
     @media print { body { padding: 0; } }
   </style>
 </head>
@@ -91,7 +93,7 @@ function generatePrintHtml(stats: ReportStats): string {
     <div class="section-title">Weekly Activity</div>
     <table>
       <thead><tr><th>Week</th><th style="text-align:right">Articles</th></tr></thead>
-      <tbody>${weeklyRows || '<tr><td colspan="2" style="text-align:center;color:#9ca3af">No data</td></tr>'}</tbody>
+      <tbody>${weeklyRows || '<tr><td colspan="2" style="text-align:center;color:var(--chart-axis)">No data</td></tr>'}</tbody>
     </table>
   </div>
 
@@ -99,13 +101,13 @@ function generatePrintHtml(stats: ReportStats): string {
     <div class="section-title">Vocabulary Growth</div>
     <table>
       <thead><tr><th>Week</th><th style="text-align:right">New Words</th></tr></thead>
-      <tbody>${vocabRows || '<tr><td colspan="2" style="text-align:center;color:#9ca3af">No data</td></tr>'}</tbody>
+      <tbody>${vocabRows || '<tr><td colspan="2" style="text-align:center;color:var(--chart-axis)">No data</td></tr>'}</tbody>
     </table>
   </div>
 
   <div class="section">
     <div class="section-title">Achievements Unlocked</div>
-    ${achievementRows ? `<ul>${achievementRows}</ul>` : '<p style="font-size:13px;color:#9ca3af">No achievements unlocked in this period.</p>'}
+    ${achievementRows ? `<ul>${achievementRows}</ul>` : '<p style="font-size:13px;color:var(--chart-axis)">No achievements unlocked in this period.</p>'}
   </div>
 
   <div class="footer">
@@ -130,41 +132,41 @@ export default function ReportPdfExport({ stats }: ReportPdfExportProps) {
   }, [stats]);
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+    <div className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
           Export Report
         </h3>
       </div>
 
-      <p className="mb-4 text-xs text-gray-500 dark:text-gray-400">
+      <p className="mb-4 text-xs text-text-muted">
         Generate a printable PDF report with your learning stats, charts, and achievements.
       </p>
 
       <div className="mb-4 grid grid-cols-2 gap-2 text-xs">
         <div className="rounded-lg bg-gray-50 p-2.5 dark:bg-gray-700/50">
-          <span className="text-gray-500 dark:text-gray-400">Period</span>
+          <span className="text-text-muted">Period</span>
           <p className="font-medium text-gray-900 dark:text-white">
             {stats.dateRange.start} &ndash; {stats.dateRange.end}
           </p>
         </div>
         <div className="rounded-lg bg-gray-50 p-2.5 dark:bg-gray-700/50">
-          <span className="text-gray-500 dark:text-gray-400">Achievements</span>
+          <span className="text-text-muted">Achievements</span>
           <p className="font-medium text-gray-900 dark:text-white">
             {stats.achievements.filter((a) => a.unlockedAt).length} unlocked
           </p>
         </div>
       </div>
 
-      <button
+      <Button variant="primary"
         onClick={handleDownload}
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-600 active:bg-indigo-700"
       >
         <Download className="h-4 w-4" />
         Download PDF Report
-      </button>
+      </Button>
 
-      <p className="mt-2 text-center text-[10px] text-gray-400 dark:text-gray-500">
+      <p className="mt-2 text-center text-2xs text-text-muted">
         Opens print dialog &mdash; select &quot;Save as PDF&quot; as destination
       </p>
     </div>

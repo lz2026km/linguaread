@@ -7,6 +7,8 @@ import { businessPassages } from './business-passages';
 import { culturalEssaysV7 } from './cultural-essays-v7';
 import { expandedReadingPassages } from './expanded-passages';
 import { megaReadingPassages } from './mega-passages';
+import { megaReadingPassages2 } from './mega-passages-2';
+import { withReadingBackfills } from './readingExplanationBackfill';
 import { literaryPassages } from './literary-passages';
 import { professionalPassages50 } from './professional-passages-50';
 import { satStylePassages } from './sat-style';
@@ -356,7 +358,7 @@ const baseReadingComprehensions: ReadingComprehension[] = [
   },
 ];
 
-export const readingComprehensions: ReadingComprehension[] = [
+export const readingComprehensions: ReadingComprehension[] = withReadingBackfills([
   ...baseReadingComprehensions,
   ...readingExpansion1,
   ...readingExpansion2,
@@ -371,7 +373,8 @@ export const readingComprehensions: ReadingComprehension[] = [
   ...culturalEssaysComprehensions,
   ...scientificPapersComprehensions,
   ...megaReadingPassages,
-];
+  ...megaReadingPassages2,
+]);
 
 const allReadingComprehensions: ReadingComprehension[] = readingComprehensions;
 

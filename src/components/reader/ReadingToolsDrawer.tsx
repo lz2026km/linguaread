@@ -16,6 +16,8 @@ import {
   safeSet,
 } from '../../utils/storage';
 import { downloadFile } from '../../services/annotations';
+import Button from '../ui/Button';
+
 
 type ToolTab = 'progress' | 'goals' | 'annotations' | 'categories' | 'citations';
 
@@ -117,7 +119,7 @@ const ReadingToolsDrawer: React.FC<ReadingToolsDrawerProps> = ({
         <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-700">
           <h2 className="text-sm font-semibold">阅读工具箱</h2>
           <div className="flex items-center gap-1">
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => {
                 const bundle: Record<string, unknown> = {};
@@ -143,21 +145,21 @@ const ReadingToolsDrawer: React.FC<ReadingToolsDrawerProps> = ({
               title="导出完整阅读数据"
             >
               导出数据
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
             type="button"
             onClick={onClose}
-            className="rounded-full p-1.5 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700"
+            className="rounded-full p-1.5 text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700"
             aria-label="关闭阅读工具箱"
           >
             <X className="h-4 w-4" />
-          </button>
+          </Button>
           </div>
         </div>
 
         <div className="flex gap-1 overflow-x-auto border-b border-gray-200 px-2 py-2 dark:border-gray-700">
           {tabs.map((item) => (
-            <button
+            <Button variant="ghost"
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
@@ -165,13 +167,13 @@ const ReadingToolsDrawer: React.FC<ReadingToolsDrawerProps> = ({
                 tab === item.id
                   ? 'bg-indigo-500 text-white'
                   : darkMode
-                    ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                    ? 'bg-gray-700 text-text-muted hover:bg-gray-600'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
               {item.icon}
               {item.label}
-            </button>
+            </Button>
           ))}
         </div>
 

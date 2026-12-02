@@ -33,6 +33,7 @@ const ParagraphReactions: React.FC<ParagraphReactionsProps> = ({
   }, [articleId]);
 
   const [allReactions, setAllReactions] = useState<ParagraphReaction[]>(getStoredReactions);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const paragraphReaction = useMemo(() => {
     return allReactions.find((r) => r.paragraphId === paragraphId) || { paragraphId, reactions: {} };
@@ -48,6 +49,7 @@ const ParagraphReactions: React.FC<ParagraphReactionsProps> = ({
 
   const handleToggleReaction = useCallback(
     (emoji: string) => {
+      setPickerOpen(false);
       const existing = paragraphReaction.reactions[emoji] || { count: 0, users: [] };
       const hasReacted = existing.users.includes(currentUserId);
 
@@ -107,23 +109,33 @@ const ParagraphReactions: React.FC<ParagraphReactionsProps> = ({
         </motion.button>
       ))}
 
-      <div className="relative group">
-        <button className="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-xs text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+      <div className="relative">
+        <button
+          type="button"
+          aria-label="Add reaction"
+          aria-expanded={pickerOpen}
+          onClick={() => setPickerOpen((open) => !open)}
+          className="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-xs text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+        >
           +
         </button>
 
-        <div className="absolute bottom-full left-0 mb-1 hidden group-hover:flex items-center gap-1 p-1 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-10">
-          {REACTIONS.map((r) => (
-            <button
-              key={r.emoji}
-              onClick={() => handleToggleReaction(r.emoji)}
-              className="w-8 h-8 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center justify-center text-lg transition-colors"
-              title={r.label}
-            >
-              {r.emoji}
-            </button>
-          ))}
-        </div>
+        {pickerOpen && (
+          <div className="absolute bottom-full left-0 mb-1 flex items-center gap-1 p-1 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-10">
+            {REACTIONS.map((r) => (
+              <button
+                key={r.emoji}
+                type="button"
+                onClick={() => handleToggleReaction(r.emoji)}
+                className="w-8 h-8 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center justify-center text-lg transition-colors"
+                title={r.label}
+                aria-label={r.label}
+              >
+                {r.emoji}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {totalReactions > 0 && (

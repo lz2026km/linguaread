@@ -1,6 +1,8 @@
 import React from 'react';
 import { Volume2, User, Settings } from 'lucide-react';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
+import Button from './ui/Button';
+
 
 interface VoiceSelectorProps {
   onTestVoice?: () => void;
@@ -15,7 +17,7 @@ const VoiceSelector: React.FC<VoiceSelectorProps> = ({ onTestVoice }) => {
   };
 
   return (
-    <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
+    <div className="bg-white rounded-card p-4 sm:p-6 shadow-e1 border border-gray-100">
       <div className="flex items-center mb-4">
         <Volume2 className="w-5 h-5 text-indigo-600 mr-2" />
         <h3 className="text-lg font-semibold text-gray-800">语音设置</h3>
@@ -28,9 +30,9 @@ const VoiceSelector: React.FC<VoiceSelectorProps> = ({ onTestVoice }) => {
           语音类型
         </label>
         <div className="grid grid-cols-2 gap-3">
-          <button
+          <Button variant="outline"
             onClick={() => updateVoiceSettings({ voiceGender: 'female' })}
-            className={`p-3 rounded-xl border-2 transition-all flex items-center justify-center space-x-2 ${
+            className={`p-3 rounded-control border-2 transition-all flex items-center justify-center space-x-2 ${
               voiceSettings.voiceGender === 'female'
                 ? 'border-pink-500 bg-pink-50 text-pink-700'
                 : 'border-gray-200 hover:border-gray-300'
@@ -38,10 +40,10 @@ const VoiceSelector: React.FC<VoiceSelectorProps> = ({ onTestVoice }) => {
           >
             <span className="text-2xl">👩</span>
             <span className="font-medium">女声</span>
-          </button>
-          <button
+          </Button>
+          <Button variant="outline"
             onClick={() => updateVoiceSettings({ voiceGender: 'male' })}
-            className={`p-3 rounded-xl border-2 transition-all flex items-center justify-center space-x-2 ${
+            className={`p-3 rounded-control border-2 transition-all flex items-center justify-center space-x-2 ${
               voiceSettings.voiceGender === 'male'
                 ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                 : 'border-gray-200 hover:border-gray-300'
@@ -49,7 +51,7 @@ const VoiceSelector: React.FC<VoiceSelectorProps> = ({ onTestVoice }) => {
           >
             <span className="text-2xl">👨</span>
             <span className="font-medium">男声</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -63,7 +65,7 @@ const VoiceSelector: React.FC<VoiceSelectorProps> = ({ onTestVoice }) => {
           <select
             value={voiceSettings.voiceURI}
             onChange={(e) => updateVoiceSettings({ voiceURI: e.target.value })}
-            className="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full p-3 border border-gray-200 rounded-control focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <option value="">默认</option>
             {voices
@@ -91,7 +93,7 @@ const VoiceSelector: React.FC<VoiceSelectorProps> = ({ onTestVoice }) => {
           onChange={(e) => updateVoiceSettings({ speechRate: parseFloat(e.target.value) })}
           className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
         />
-        <div className="flex justify-between text-xs text-gray-400 mt-1">
+        <div className="flex justify-between text-xs text-text-muted mt-1">
           <span>慢</span>
           <span>正常</span>
           <span>快</span>
@@ -99,18 +101,18 @@ const VoiceSelector: React.FC<VoiceSelectorProps> = ({ onTestVoice }) => {
       </div>
 
       {/* 测试按钮 */}
-      <button
+      <Button variant="ghost"
         onClick={handleTestVoice}
-        className="w-full py-2.5 bg-indigo-100 text-indigo-700 rounded-xl font-medium hover:bg-indigo-200 transition-all flex items-center justify-center space-x-2"
+        className="w-full py-2.5 bg-indigo-100 text-indigo-700 rounded-control font-medium hover:bg-indigo-200 transition-all flex items-center justify-center space-x-2"
       >
         <Volume2 className="w-4 h-4" />
         <span>测试语音</span>
-      </button>
+      </Button>
 
       {/* 测试时自动播放 */}
       <div className="mt-4 flex items-center justify-between">
         <span className="text-sm text-gray-700">测试时自动播放读音</span>
-        <button
+        <Button variant="ghost"
           onClick={() => updateVoiceSettings({ autoPlayInQuiz: !voiceSettings.autoPlayInQuiz })}
           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
             voiceSettings.autoPlayInQuiz ? 'bg-indigo-600' : 'bg-gray-300'
@@ -121,7 +123,7 @@ const VoiceSelector: React.FC<VoiceSelectorProps> = ({ onTestVoice }) => {
               voiceSettings.autoPlayInQuiz ? 'translate-x-6' : 'translate-x-1'
             }`}
           />
-        </button>
+        </Button>
       </div>
     </div>
   );

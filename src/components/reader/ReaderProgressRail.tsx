@@ -1,4 +1,6 @@
 import React from 'react';
+import Button from '../ui/Button';
+
 
 interface ReaderProgressRailProps {
   progress: number;
@@ -39,7 +41,7 @@ const ReaderProgressRail: React.FC<ReaderProgressRailProps> = ({
       }`}
     >
       <span
-        className={`mb-1 text-[10px] font-semibold tabular-nums ${
+        className={`mb-1 text-2xs font-semibold tabular-nums ${
           darkMode ? 'text-indigo-300' : 'text-indigo-600'
         }`}
         aria-label={`已阅读 ${percentage}%`}
@@ -61,7 +63,7 @@ const ReaderProgressRail: React.FC<ReaderProgressRailProps> = ({
           const isCurrent = paragraphIndex === currentParagraph;
           const isVisited = visited.has(paragraphIndex);
           return (
-            <button
+            <Button variant="ghost"
               key={paragraphIndex}
               type="button"
               onClick={() => onJump(paragraphIndex)}
@@ -77,7 +79,7 @@ const ReaderProgressRail: React.FC<ReaderProgressRailProps> = ({
                       ? 'bg-gray-600'
                       : 'bg-gray-300'
               }`}
-            />
+             />
           );
         })}
       </div>

@@ -1,6 +1,8 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { GripVertical, CheckCircle, XCircle, RotateCcw } from 'lucide-react';
+import Button from '../ui/Button';
+
 
 interface FillInBlankProps {
   sentence: string;
@@ -69,10 +71,10 @@ const FillInBlank: React.FC<FillInBlankProps> = ({
 
   const bgClass = darkMode ? 'bg-gray-800' : 'bg-white';
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondary = darkMode ? 'text-gray-400' : 'text-gray-500';
+  const textSecondary = darkMode ? 'text-text-muted' : 'text-text-muted';
 
   return (
-    <div className={`${bgClass} rounded-xl p-4 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
+    <div className={`${bgClass} rounded-control p-4 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
       {/* Sentence */}
       <div className={`text-sm ${textPrimary} mb-3 leading-relaxed`}>
         {parts[0]}
@@ -89,7 +91,7 @@ const FillInBlank: React.FC<FillInBlankProps> = ({
                   ? 'border-green-500 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300'
                   : 'border-red-500 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300'
                 : 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-300'
-              : 'border-gray-300 dark:border-gray-600 text-gray-400'
+              : 'border-gray-300 dark:border-gray-600 text-text-muted'
           }`}
         >
           {selected || '___'}
@@ -109,7 +111,7 @@ const FillInBlank: React.FC<FillInBlankProps> = ({
             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm cursor-grab active:cursor-grabbing transition-all ${
               selected === option
                 ? 'bg-indigo-500 text-white shadow-md'
-                : `${darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`
+                : `${darkMode ? 'bg-gray-700 text-text-muted hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`
             } ${isSubmitted && option === correctAnswer ? 'ring-2 ring-green-500' : ''}`}
           >
             <GripVertical className="w-3 h-3 opacity-50" />
@@ -120,27 +122,27 @@ const FillInBlank: React.FC<FillInBlankProps> = ({
 
       {/* Submit / Result */}
       {!isSubmitted ? (
-        <button
+        <Button variant="primary"
           onClick={handleSubmit}
           disabled={!selected}
-          className="w-full py-2 bg-indigo-500 text-white rounded-xl text-sm font-medium hover:bg-indigo-600 disabled:opacity-50 transition-all"
+          className="w-full py-2 bg-indigo-500 text-white rounded-control text-sm font-medium hover:bg-indigo-600 disabled:opacity-50 transition-all"
         >
           Check Answer
-        </button>
+        </Button>
       ) : (
         <div>
           <div className={`flex items-center gap-2 mb-2 ${isCorrect ? 'text-green-600' : 'text-red-600'}`}>
             {isCorrect ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
             <span className="text-sm font-medium">{isCorrect ? 'Correct!' : 'Incorrect'}</span>
           </div>
-          <p className="text-xs text-gray-500 mb-1">{explanation}</p>
-          <p className="text-xs text-gray-400 mb-3">{explanationZh}</p>
-          <button
+          <p className="text-xs text-text-muted mb-1">{explanation}</p>
+          <p className="text-xs text-text-muted mb-3">{explanationZh}</p>
+          <Button variant="ghost"
             onClick={handleReset}
             className="flex items-center gap-1 text-xs text-indigo-500 hover:text-indigo-600"
           >
             <RotateCcw className="w-3 h-3" /> Try again
-          </button>
+          </Button>
         </div>
       )}
     </div>

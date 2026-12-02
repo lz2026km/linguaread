@@ -1,7 +1,6 @@
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import { useTranslation } from 'react-i18next';
-import Button from '../components/ui/Button';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, RotateCcw, Volume2, Sparkles } from 'lucide-react';
@@ -20,6 +19,7 @@ import {
 } from '../services/speech/pronunciationScorer';
 import { AudioRecorder } from '../services/speech/audioRecorder';
 import { getPronunciationStats, trackPronunciation } from '../services/audio/audioAnalytics';
+import Button from '../components/ui/Button';
 
 interface SentenceItem {
   id: string;
@@ -281,7 +281,7 @@ const SpeakingPracticePage: React.FC = () => {
               className={`px-3 py-1 rounded-full text-sm whitespace-nowrap transition-all ${
                 selectedCategory === cat
                   ? 'bg-indigo-600 text-white'
-                  : 'bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300'
+                  : 'bg-white dark:bg-gray-700 text-gray-600 dark:text-text-muted'
               }`}
             >
               {cat}
@@ -291,33 +291,33 @@ const SpeakingPracticePage: React.FC = () => {
 
         {/* 浏览器兼容提示 */}
         {!speechSupported && (
-          <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/30 p-3 text-sm text-amber-700 dark:text-amber-300">
+          <div className="mb-4 rounded-control border border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/30 p-3 text-sm text-amber-700 dark:text-amber-300">
             当前浏览器不支持语音识别（webkitSpeechRecognition），跟读评分功能暂不可用。建议使用 Chrome / Edge 最新版。
           </div>
         )}
 
         {/* 录音统计 */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-4 mb-4">
-          <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">录音统计</h3>
-          <div className="grid grid-cols-3 gap-2 text-center">
+        <div className="bg-white dark:bg-gray-800 rounded-control p-4 mb-4">
+          <h3 className="text-sm font-semibold text-gray-700 dark:text-text-muted mb-3">录音统计</h3>
+          <div className="grid grid-cols-3 xl:grid-cols-4 gap-2 text-center">
             <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-2">
               <div className="text-lg font-bold text-indigo-600 dark:text-indigo-400">
                 {analytics.totalAttempts}
               </div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">录音次数</div>
+              <div className="text-xs text-text-muted">录音次数</div>
             </div>
             <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-2">
               <div className="text-lg font-bold text-indigo-600 dark:text-indigo-400">
                 {analytics.averageScore}
                 <span className="text-xs font-normal ml-0.5">分</span>
               </div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">平均分</div>
+              <div className="text-xs text-text-muted">平均分</div>
             </div>
             <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-2">
               <div className="text-lg font-bold text-indigo-600 dark:text-indigo-400">
                 {analytics.uniqueWords}
               </div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">练习内容</div>
+              <div className="text-xs text-text-muted">练习内容</div>
             </div>
           </div>
         </div>
@@ -329,20 +329,20 @@ const SpeakingPracticePage: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-6"
+            className="bg-white dark:bg-gray-800 rounded-card shadow-lg p-6 mb-6"
           >
             <div className="flex items-center justify-between mb-4">
               <span className={`px-2 py-1 rounded-full text-xs font-medium ${difficultyColor(currentSentence.difficulty)}`}>
                 {currentSentence.difficulty}
               </span>
-              <span className="text-xs text-gray-500 dark:text-gray-400">
+              <span className="text-xs text-text-muted">
                 {currentIndex + 1} / {filteredSentences.length}
               </span>
             </div>
             <p className="text-lg font-medium text-gray-800 dark:text-white mb-1">
               {currentSentence.text}
             </p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-text-muted">
               Category: {currentSentence.category}
             </p>
             <Button
@@ -359,15 +359,15 @@ const SpeakingPracticePage: React.FC = () => {
         </AnimatePresence>
 
         {/* 跟读录音面板 */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 mb-6">
+        <div className="bg-white dark:bg-gray-800 rounded-card p-4 mb-6">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">跟读录音</h3>
-            <span className="text-xs text-gray-500 dark:text-gray-400">
+            <h3 className="text-sm font-semibold text-gray-700 dark:text-text-muted">跟读录音</h3>
+            <span className="text-xs text-text-muted">
               点击麦克风开始，再次点击结束并评分
             </span>
           </div>
           <div className="flex flex-col items-center">
-            <AudioWaveform isActive={isRecording} color="#6366f1" />
+            <AudioWaveform isActive={isRecording} color="var(--chart-indigo)" />
             {isRecording && (
               <div className="mt-2 h-1.5 w-32 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden" aria-hidden="true">
                 <div className="h-full rounded-full bg-indigo-500 transition-[width] duration-100" style={{ width: `${Math.min(100, inputLevel * 100)}%` }} />
@@ -387,7 +387,7 @@ const SpeakingPracticePage: React.FC = () => {
               </Button>
             </div>
             {isRecording && (
-              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+              <p className="mt-2 text-sm text-text-muted">
                 Listening... Speak now
               </p>
             )}
@@ -406,7 +406,7 @@ const SpeakingPracticePage: React.FC = () => {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="bg-indigo-50 dark:bg-indigo-900/30 rounded-xl p-4 mb-4"
+              className="bg-indigo-50 dark:bg-indigo-900/30 rounded-control p-4 mb-4"
             >
               <p className="text-xs text-indigo-600 dark:text-indigo-400 mb-1">You said:</p>
               <p className="text-gray-800 dark:text-white">{recognizedText}</p>
@@ -424,37 +424,37 @@ const SpeakingPracticePage: React.FC = () => {
               className="mb-6"
             >
               <ScoreDisplay score={score.overall} />
-              <p className="text-center text-sm text-gray-600 dark:text-gray-300 mt-2">
+              <p className="text-center text-sm text-gray-600 dark:text-text-muted mt-2">
                 {score.feedback}
               </p>
               <div className="flex justify-center gap-3 mt-4">
                 {audioUrl && (
                   <Button
                     onClick={handlePlayAudio}
-                    className="flex items-center gap-1 px-4 py-2 bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 rounded-xl text-sm"
+                    className="flex items-center gap-1 px-4 py-2 bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 rounded-control text-sm"
                   >
                     <Volume2 size={16} /> Play
                   </Button>
                 )}
                 <Button
                   onClick={handleRetry}
-                  className="flex items-center gap-1 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl text-sm"
+                  className="flex items-center gap-1 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-text-muted rounded-control text-sm"
                 >
                   <RotateCcw size={16} /> Retry
                 </Button>
               </div>
-              <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+              <div className="mt-3 grid grid-cols-3 xl:grid-cols-4 gap-2 text-center text-xs">
                 <div className="bg-white dark:bg-gray-800 rounded-lg p-2">
                   <div className="font-bold text-indigo-600 dark:text-indigo-400">{score.characterAccuracy}%</div>
-                  <div className="text-gray-500 dark:text-gray-400">准确度</div>
+                  <div className="text-text-muted">准确度</div>
                 </div>
                 <div className="bg-white dark:bg-gray-800 rounded-lg p-2">
                   <div className="font-bold text-indigo-600 dark:text-indigo-400">{score.wordAccuracy}%</div>
-                  <div className="text-gray-500 dark:text-gray-400">单词准确</div>
+                  <div className="text-text-muted">单词准确</div>
                 </div>
                 <div className="bg-white dark:bg-gray-800 rounded-lg p-2">
                   <div className="font-bold text-indigo-600 dark:text-indigo-400">{score.fluencyScore}%</div>
-                  <div className="text-gray-500 dark:text-gray-400">流利度</div>
+                  <div className="text-text-muted">流利度</div>
                 </div>
               </div>
             </motion.div>
@@ -463,8 +463,8 @@ const SpeakingPracticePage: React.FC = () => {
 
         {/* Attempt History */}
         {sentenceAttempts.length > 0 && (
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+          <div className="bg-white dark:bg-gray-800 rounded-control p-4">
+            <h3 className="text-sm font-semibold text-gray-700 dark:text-text-muted mb-3">
               Attempt History
             </h3>
             <div className="space-y-2 max-h-40 overflow-y-auto">
@@ -473,7 +473,7 @@ const SpeakingPracticePage: React.FC = () => {
                   key={attempt.id}
                   className="flex items-center justify-between text-sm p-2 bg-gray-50 dark:bg-gray-700 rounded-lg"
                 >
-                  <span className="truncate text-gray-600 dark:text-gray-300 max-w-[60%]">
+                  <span className="truncate text-gray-600 dark:text-text-muted max-w-[60%]">
                     {attempt.spoken}
                   </span>
                   <span

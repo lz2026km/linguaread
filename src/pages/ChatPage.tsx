@@ -17,6 +17,9 @@ import {
   getContactById,
 } from '../services/messaging/chatService';
 import type { Message, Contact, Chat } from '../services/messaging/chatService';
+import { useToast } from '../components/ui/useToast';
+
+const EMOJIS = ['😀', '😂', '😍', '👍', '🎉', '🙏', '🤔', '❤️', '🚀', '✨'];
 
 const CURRENT_USER_ID = 'current-user';
 
@@ -54,7 +57,10 @@ export default function ChatPage() {
   const [inputText, setInputText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [showContactList, setShowContactList] = useState(false);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!selectedChatId) return;
@@ -143,6 +149,26 @@ export default function ChatPage() {
       }
     }, 2000);
   }, [inputText, selectedChatId, chats]);
+
+  const handleCall = (feature: string) => {
+    toast({
+      description: t('chat.comingSoon', '{{feature}} 功能即将上线', { feature }),
+      variant: 'info',
+    });
+  };
+
+  const handleEmoji = (emoji: string) => {
+    setInputText((prev) => prev + emoji);
+    setShowEmojiPicker(false);
+  };
+
+  const handleAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setInputText((prev) => `${prev}${prev ? ' ' : ''}📎 ${file.name}`);
+    toast({ description: t('chat.attachReady', '附件已加入消息，发送即可分享文件名'), variant: 'info' });
+    e.target.value = '';
+  };
 
   const getContactForChat = (chat: Chat): Contact | undefined => {
     const otherId = chat.participants.find((p: string) => p !== CURRENT_USER_ID);
@@ -263,8 +289,8 @@ export default function ChatPage() {
                   {selectedContact.status === 'online' ? 'Online' : `Last seen ${selectedContact.lastSeen ? new Date(selectedContact.lastSeen).toLocaleTimeString() : 'recently'}`}
                 </p>
               </div>
-              <Button variant="ghost" size="sm" className="!px-2" aria-label={t('chat.call', '语音通话')}><Phone className="w-4 h-4" /></Button>
-              <Button variant="ghost" size="sm" className="!px-2" aria-label={t('chat.videoCall', '视频通话')}><Video className="w-4 h-4" /></Button>
+              <Button onClick={() => handleCall(t('chat.call', '语音通话'))} variant="ghost" size="sm" className="!px-2" aria-label={t('chat.call', '语音通话')}><Phone className="w-4 h-4" /></Button>
+              <Button onClick={() => handleCall(t('chat.videoCall', '视频通话'))} variant="ghost" size="sm" className="!px-2" aria-label={t('chat.videoCall', '视频通话')}><Video className="w-4 h-4" /></Button>
             </div>
 
             {/* Messages */}
@@ -293,8 +319,26 @@ export default function ChatPage() {
 
             {/* Input */}
             <div className="p-3 border-t border-gray-200 dark:border-gray-700">
-              <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" className="!px-2" aria-label={t('chat.emoji', '表情')}><Smile className="w-5 h-5" /></Button>
+              <div className="flex items-center gap-2 relative">
+                <Button
+                  onClick={() => setShowEmojiPicker((open) => !open)}
+                  variant="ghost"
+                  size="sm"
+                  className="!px-2"
+                  aria-label={t('chat.emoji', '表情')}
+                  aria-expanded={showEmojiPicker}
+                >
+                  <Smile className="w-5 h-5" />
+                </Button>
+                {showEmojiPicker && (
+                  <div className="absolute bottom-full left-0 mb-2 z-10 flex flex-wrap gap-1 p-2 w-56 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg">
+                    {EMOJIS.map((emoji) => (
+                      <button key={emoji} onClick={() => handleEmoji(emoji)} className="w-8 h-8 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-lg">
+                        {emoji}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <input
                   type="text"
                   value={inputText}
@@ -303,7 +347,8 @@ export default function ChatPage() {
                   placeholder={t('chat.typeMessage', 'Type a message...')}
                   className="flex-1 px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500"
                 />
-                <Button variant="ghost" size="sm" className="!px-2" aria-label={t('chat.attach', '附件')}><Paperclip className="w-5 h-5" /></Button>
+                <Button onClick={() => fileInputRef.current?.click()} variant="ghost" size="sm" className="!px-2" aria-label={t('chat.attach', '附件')}><Paperclip className="w-5 h-5" /></Button>
+                <input ref={fileInputRef} type="file" className="hidden" onChange={handleAttach} aria-label={t('chat.attach', '附件')} />
                 <Button onClick={handleSendMessage} disabled={!inputText.trim()} className="!px-2.5" aria-label={t('chat.send', '发送')}>
                   <Send className="w-5 h-5" />
                 </Button>

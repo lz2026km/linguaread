@@ -22,14 +22,14 @@ const ProgressSteps: React.FC<ProgressStepsProps> = ({ steps, currentStep, darkM
                     ? 'bg-indigo-600 text-white'
                     : active
                       ? `border-2 border-indigo-600 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`
-                      : `border-2 ${darkMode ? 'border-gray-600 text-gray-500' : 'border-gray-300 text-gray-400'}`
+                      : `border-2 ${darkMode ? 'border-gray-600 text-text-muted' : 'border-gray-300 text-text-muted'}`
                 }`}
               >
                 {completed ? <Check size={16} /> : i + 1}
               </div>
               <span
                 className={`mt-1.5 text-xs whitespace-nowrap ${
-                  active ? (darkMode ? 'text-gray-100' : 'text-gray-900') : darkMode ? 'text-gray-500' : 'text-gray-400'
+                  active ? (darkMode ? 'text-gray-100' : 'text-gray-900') : darkMode ? 'text-text-muted' : 'text-text-muted'
                 }`}
               >
                 {label}

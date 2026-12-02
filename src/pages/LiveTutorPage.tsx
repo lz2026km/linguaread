@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import Button from '../components/ui/Button';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Search, Star, Clock, Users, X, GraduationCap, MessageCircle, Radio, Headphones } from 'lucide-react';
 import Header from '../components/Header';
@@ -11,6 +10,7 @@ import {
   cancelBooking,
   getAvailableSlots,
 } from '../services/live/bookingService';
+import Button from '../components/ui/Button';
 
 const CURRENT_STUDENT_ID = 'current-user';
 
@@ -297,12 +297,12 @@ const LiveTutorPage: React.FC = () => {
   const onlineBadge = (online: boolean) =>
     online
       ? 'bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400'
-      : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400';
+      : 'bg-gray-100 text-text-muted dark:bg-gray-700 dark:text-text-muted';
 
   const levelBadge = (tag?: string) =>
     tag
       ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-400'
-      : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300';
+      : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-text-muted';
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -315,20 +315,20 @@ const LiveTutorPage: React.FC = () => {
           icon={<Radio className="w-5 h-5" />}
         />
         {/* 顶部横幅 */}
-        <div className="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-5 mb-5 shadow-lg">
+        <div className="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-card p-5 mb-5 shadow-lg">
           <div className="flex items-center gap-2 mb-1">
             <Headphones className="w-6 h-6 text-white" />
             <h2 className="text-xl font-bold text-white">{t('liveTutor.banner', '找一位专属外教')}</h2>
           </div>
           <p className="text-sm text-indigo-100 mb-4">{t('liveTutor.bannerDesc', '与外教实时互动，快速提升口语流利度')}</p>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
             <input
               type="text"
               placeholder="搜索导师姓名、国家或专长..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-white/70"
+              className="w-full pl-10 pr-4 py-2.5 rounded-control bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-white/70"
             />
           </div>
         </div>
@@ -342,7 +342,7 @@ const LiveTutorPage: React.FC = () => {
               className={`px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors ${
                 filter === item
                   ? 'bg-indigo-600 text-white'
-                  : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-indigo-50 dark:hover:bg-gray-700'
+                  : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-text-muted border border-gray-200 dark:border-gray-700 hover:bg-indigo-50 dark:hover:bg-gray-700'
               }`}
             >
               {item}
@@ -350,7 +350,7 @@ const LiveTutorPage: React.FC = () => {
           ))}
         </div>
 
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">共 {filteredTutors.length} 位导师</p>
+        <p className="text-sm text-text-muted mb-4">共 {filteredTutors.length} 位导师</p>
 
         {/* 导师列表 */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -358,7 +358,7 @@ const LiveTutorPage: React.FC = () => {
             <div
               key={tutor.id}
               onClick={() => setSelectedTutor(tutor)}
-              className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 cursor-pointer hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-500/50 transition-all"
+              className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-gray-100 dark:border-gray-700 cursor-pointer hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-500/50 transition-all"
             >
               <div className="flex items-start gap-3">
                 <div className="relative flex-shrink-0">
@@ -376,21 +376,21 @@ const LiveTutorPage: React.FC = () => {
                     <h3 className="font-semibold text-sm text-gray-800 dark:text-gray-100 truncate">
                       {tutor.name}
                     </h3>
-                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-medium ${onlineBadge(tutor.online)}`}>
+                    <span className={`px-1.5 py-0.5 rounded-full text-2xs font-medium ${onlineBadge(tutor.online)}`}>
                       {tutor.online ? '在线' : '离线'}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                  <p className="text-xs text-text-muted mt-0.5">
                     {tutor.flag} {tutor.country}
                   </p>
                 </div>
                 <div className="text-right flex-shrink-0">
                   <p className="text-base font-bold text-orange-500">¥{tutor.price}</p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400">/小时</p>
+                  <p className="text-2xs text-text-muted">/小时</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 mt-3 text-xs text-gray-500 dark:text-gray-400">
+              <div className="flex items-center gap-3 mt-3 text-xs text-text-muted">
                 <span className="flex items-center gap-1">
                   <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
                   {tutor.rating}
@@ -405,7 +405,7 @@ const LiveTutorPage: React.FC = () => {
                 {tutor.specialties.map(tag => (
                   <span
                     key={tag}
-                    className="px-2 py-0.5 rounded-full text-[10px] bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300"
+                    className="px-2 py-0.5 rounded-full text-2xs bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300"
                   >
                     {tag}
                   </span>
@@ -417,7 +417,7 @@ const LiveTutorPage: React.FC = () => {
                   e.stopPropagation();
                   handleBook(tutor);
                 }}
-                className={`mt-3 w-full py-2 rounded-xl text-xs font-medium transition-colors ${
+                className={`mt-3 w-full py-2 rounded-control text-xs font-medium transition-colors ${
                   bookedTutors[tutor.id]
                     ? 'bg-green-50 text-green-600 dark:bg-green-500/10 dark:text-green-400'
                     : 'bg-indigo-600 text-white hover:bg-indigo-500'
@@ -430,7 +430,7 @@ const LiveTutorPage: React.FC = () => {
         </div>
 
         {filteredTutors.length === 0 && (
-          <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+          <div className="text-center py-12 text-text-muted">
             <p className="text-3xl mb-2">🔍</p>
             <p className="text-sm">没有找到符合条件的导师</p>
           </div>
@@ -445,7 +445,7 @@ const LiveTutorPage: React.FC = () => {
         >
           <div
             onClick={e => e.stopPropagation()}
-            className="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-t-3xl sm:rounded-2xl p-5"
+            className="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-t-3xl sm:rounded-card p-5"
           >
             <div className="flex items-start gap-3 mb-4">
               <div className="w-16 h-16 rounded-full bg-indigo-50 dark:bg-gray-700 flex items-center justify-center text-4xl flex-shrink-0">
@@ -456,14 +456,14 @@ const LiveTutorPage: React.FC = () => {
                   <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100 truncate">
                     {selectedTutor.name}
                   </h2>
-                  <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-medium ${onlineBadge(selectedTutor.online)}`}>
+                  <span className={`px-1.5 py-0.5 rounded-full text-2xs font-medium ${onlineBadge(selectedTutor.online)}`}>
                     {selectedTutor.online ? '在线' : '离线'}
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                <p className="text-xs text-text-muted mt-0.5">
                   {selectedTutor.flag} {selectedTutor.country}
                 </p>
-                <div className="flex items-center gap-2 mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                <div className="flex items-center gap-2 mt-1.5 text-xs text-text-muted">
                   <span className="flex items-center gap-1 font-medium text-yellow-500">
                     <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
                     {selectedTutor.rating}
@@ -481,7 +481,7 @@ const LiveTutorPage: React.FC = () => {
               <Button
                 onClick={() => setSelectedTutor(null)}
                 aria-label="关闭"
-                className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-700"
+                className="p-1.5 rounded-full text-text-muted hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-700"
               >
                 <X className="w-5 h-5" />
               </Button>
@@ -489,12 +489,12 @@ const LiveTutorPage: React.FC = () => {
 
             <div className="mb-4">
               <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-1.5">导师简介</h4>
-              <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{selectedTutor.bio}</p>
+              <p className="text-sm text-gray-600 dark:text-text-muted leading-relaxed">{selectedTutor.bio}</p>
             </div>
 
             <div className="mb-4">
               <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-1.5">教育背景</h4>
-              <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+              <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-text-muted">
                 <GraduationCap className="w-4 h-4 text-indigo-500" />
                 <span>{selectedTutor.education}</span>
               </div>
@@ -509,7 +509,7 @@ const LiveTutorPage: React.FC = () => {
                     className={`px-2 py-0.5 rounded-full text-xs ${
                       tag === '口语' || tag === '雅思' || tag === '托福' || tag === '商务' || tag === '少儿'
                         ? levelBadge(selectedTutor.specialties[0])
-                        : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
+                        : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-text-muted'
                     }`}
                   >
                     {tag}
@@ -525,7 +525,7 @@ const LiveTutorPage: React.FC = () => {
               </h4>
               <div className="space-y-2">
                 {selectedTutor.reviews.map((review, index) => (
-                  <div key={index} className="p-3 rounded-xl bg-gray-50 dark:bg-gray-700/50">
+                  <div key={index} className="p-3 rounded-control bg-gray-50 dark:bg-gray-700/50">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-lg">{review.avatar}</span>
                       <span className="text-xs font-medium text-gray-700 dark:text-gray-200">{review.user}</span>
@@ -534,9 +534,9 @@ const LiveTutorPage: React.FC = () => {
                           <Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" />
                         ))}
                       </span>
-                      <span className="ml-auto text-[10px] text-gray-500 dark:text-gray-400">{review.date}</span>
+                      <span className="ml-auto text-2xs text-text-muted">{review.date}</span>
                     </div>
-                    <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{review.content}</p>
+                    <p className="text-xs text-gray-600 dark:text-text-muted leading-relaxed">{review.content}</p>
                   </div>
                 ))}
               </div>
@@ -545,11 +545,11 @@ const LiveTutorPage: React.FC = () => {
             <div className="flex items-center gap-3">
               <div className="flex-shrink-0">
                 <p className="text-lg font-bold text-orange-500">¥{selectedTutor.price}</p>
-                <p className="text-[10px] text-gray-500 dark:text-gray-400">/小时</p>
+                <p className="text-2xs text-text-muted">/小时</p>
               </div>
               <Button
                 onClick={() => handleBook(selectedTutor)}
-                className={`flex-1 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                className={`flex-1 py-3 rounded-control text-sm font-semibold transition-colors ${
                   bookedTutors[selectedTutor.id]
                     ? 'bg-green-100 text-green-600 dark:bg-green-500/10 dark:text-green-400'
                     : 'bg-indigo-600 text-white hover:bg-indigo-500'

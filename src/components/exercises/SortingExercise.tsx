@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle, RotateCcw, GripVertical } from 'lucide-react';
+import Button from '../ui/Button';
+
 
 interface SortingCategory {
   id: string;
@@ -86,10 +88,10 @@ const SortingExercise: React.FC<SortingExerciseProps> = ({
 
   const bgClass = darkMode ? 'bg-gray-800' : 'bg-white';
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondary = darkMode ? 'text-gray-400' : 'text-gray-500';
+  const textSecondary = darkMode ? 'text-text-muted' : 'text-text-muted';
 
   return (
-    <div className={`${bgClass} rounded-xl p-4 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
+    <div className={`${bgClass} rounded-control p-4 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
       <p className={`text-sm ${textSecondary} mb-3`}>Drag items to the correct category</p>
 
       {/* Unsorted items */}
@@ -103,7 +105,7 @@ const SortingExercise: React.FC<SortingExerciseProps> = ({
             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm cursor-grab active:cursor-grabbing transition-all ${
               draggedItem?.id === item.id
                 ? 'bg-indigo-500 text-white shadow-md scale-105'
-                : `${darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`
+                : `${darkMode ? 'bg-gray-700 text-text-muted hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`
             }`}
           >
             <GripVertical className="w-3 h-3 opacity-50" />
@@ -111,7 +113,7 @@ const SortingExercise: React.FC<SortingExerciseProps> = ({
           </div>
         ))}
         {unsortedItems.length === 0 && !isComplete && (
-          <span className="text-xs text-gray-400">All items sorted!</span>
+          <span className="text-xs text-text-muted">All items sorted!</span>
         )}
       </div>
 
@@ -122,7 +124,7 @@ const SortingExercise: React.FC<SortingExerciseProps> = ({
             key={category.id}
             onDragOver={e => e.preventDefault()}
             onDrop={() => handleDrop(category.id)}
-            className={`p-3 rounded-xl border-2 border-dashed min-h-[80px] transition-all ${
+            className={`p-3 rounded-control border-2 border-dashed min-h-[80px] transition-all ${
               draggedItem ? 'border-indigo-400 bg-indigo-50/50 dark:bg-indigo-900/10' : 'border-gray-200 dark:border-gray-700'
             }`}
           >
@@ -158,12 +160,12 @@ const SortingExercise: React.FC<SortingExerciseProps> = ({
         >
           <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-500" />
           <p className={`text-sm font-medium ${textPrimary}`}>Sorting complete!</p>
-          <button
+          <Button variant="ghost"
             onClick={handleReset}
             className="mt-2 flex items-center gap-1 mx-auto text-xs text-indigo-500"
           >
             <RotateCcw className="w-3 h-3" /> Try again
-          </button>
+          </Button>
         </motion.div>
       )}
     </div>

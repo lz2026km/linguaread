@@ -46,7 +46,7 @@ const StudyHeatmapCard: React.FC<StudyHeatmapCardProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-4">
+    <div className="bg-white dark:bg-gray-800 rounded-card border border-gray-100 dark:border-gray-700 p-4">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
           <Flame className="w-4 h-4 text-orange-500" />
@@ -76,10 +76,10 @@ const StudyHeatmapCard: React.FC<StudyHeatmapCardProps> = ({
       </div>
 
       <div className="flex items-center justify-between mt-3">
-        <p className="text-xs text-gray-500 dark:text-gray-400">
+        <p className="text-xs text-text-muted">
           {totalStudyDays} study days this year
         </p>
-        <div className="flex items-center gap-1 text-[10px] text-gray-400">
+        <div className="flex items-center gap-1 text-2xs text-text-muted">
           <div className="w-2.5 h-2.5 rounded-sm bg-gray-100 dark:bg-gray-800" />
           <span>Less</span>
           <div className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />

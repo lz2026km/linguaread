@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { safeGet, safeSet } from '../../utils/storage';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
+import Button from '../ui/Button';
+
 
 export interface Category {
   id: string;
@@ -20,16 +22,16 @@ interface HighlightTaxonomyProps {
 }
 
 const DEFAULT_CATEGORIES: Category[] = [
-  { id: 'vocab', label: 'Vocab', color: '#4f46e5', icon: '📖', isDefault: true },
-  { id: 'grammar', label: 'Grammar', color: '#10B981', icon: '✏️', isDefault: true },
-  { id: 'quote', label: 'Quote', color: '#7c3aed', icon: '💬', isDefault: true },
-  { id: 'question', label: 'Question', color: '#F59E0B', icon: '❓', isDefault: true },
-  { id: 'important', label: 'Important', color: '#EF4444', icon: '⭐', isDefault: true },
+  { id: 'vocab', label: 'Vocab', color: 'var(--brand-indigo)', icon: '📖', isDefault: true },
+  { id: 'grammar', label: 'Grammar', color: 'var(--chart-emerald)', icon: '✏️', isDefault: true },
+  { id: 'quote', label: 'Quote', color: 'var(--brand-violet)', icon: '💬', isDefault: true },
+  { id: 'question', label: 'Question', color: 'var(--color-warning)', icon: '❓', isDefault: true },
+  { id: 'important', label: 'Important', color: 'var(--color-danger)', icon: '⭐', isDefault: true },
 ];
 
 const COLOR_OPTIONS = [
-  '#4f46e5', '#10B981', '#7c3aed', '#F59E0B', '#EF4444',
-  '#EC4899', '#06B6D4', '#84CC16', '#F97316', '#6366F1',
+  'var(--brand-indigo)', 'var(--chart-emerald)', 'var(--brand-violet)', 'var(--color-warning)', 'var(--color-danger)',
+  'var(--chart-pink)', 'var(--chart-cyan)', 'var(--chart-lime)', 'var(--chart-orange)', 'var(--chart-indigo)',
 ];
 
 const ICON_OPTIONS = ['📖', '✏️', '💬', '❓', '⭐', '📝', '💡', '🎯', '📚', '🔑'];
@@ -132,19 +134,19 @@ export const HighlightTaxonomy: React.FC<HighlightTaxonomyProps> = ({
         <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
           {t('reader.highlightCategories')}
         </h3>
-        <button
+        <Button variant="ghost"
           onClick={() => {
             setIsAdding(true);
             setEditingCategory(null);
             setNewCategory({ label: '', color: COLOR_OPTIONS[0], icon: ICON_OPTIONS[0] });
           }}
-          className="p-1.5 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          className="p-1.5 rounded-lg text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           aria-label={t('reader.addCategory')}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
-        </button>
+        </Button>
       </div>
 
       {/* Category List */}
@@ -171,35 +173,35 @@ export const HighlightTaxonomy: React.FC<HighlightTaxonomyProps> = ({
                 style={{ backgroundColor: category.color }}
               />
               <span className="text-lg">{category.icon}</span>
-              <span className="flex-1 text-sm font-medium text-gray-700 dark:text-gray-300">
+              <span className="flex-1 text-sm font-medium text-gray-700 dark:text-text-muted">
                 {category.label}
               </span>
               {!category.isDefault && (
                 <div className="flex items-center gap-1">
-                  <button
+                  <Button variant="ghost"
                     onClick={(e) => {
                       e.stopPropagation();
                       startEditing(category);
                     }}
-                    className="p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                    className="p-1 rounded text-text-muted hover:text-gray-600 dark:hover:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                     aria-label={t('reader.editCategory')}
                   >
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                     </svg>
-                  </button>
-                  <button
+                  </Button>
+                  <Button variant="ghost"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleDeleteCategory(category.id);
                     }}
-                    className="p-1 rounded text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                    className="p-1 rounded text-text-muted hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                     aria-label={t('reader.deleteCategory')}
                   >
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
@@ -219,7 +221,7 @@ export const HighlightTaxonomy: React.FC<HighlightTaxonomyProps> = ({
           >
             <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-sm font-medium text-gray-700 dark:text-text-muted mb-1">
                   {t('reader.categoryLabel')}
                 </label>
                 <input
@@ -232,12 +234,12 @@ export const HighlightTaxonomy: React.FC<HighlightTaxonomyProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-gray-700 dark:text-text-muted mb-2">
                   {t('reader.color')}
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {COLOR_OPTIONS.map((color) => (
-                    <button
+                    <Button variant="ghost"
                       key={color}
                       onClick={() => setNewCategory((prev) => ({ ...prev, color }))}
                       className={`w-6 h-6 rounded-full transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
@@ -245,18 +247,18 @@ export const HighlightTaxonomy: React.FC<HighlightTaxonomyProps> = ({
                       }`}
                       style={{ backgroundColor: color }}
                       aria-label={color}
-                    />
+                     />
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-gray-700 dark:text-text-muted mb-2">
                   {t('reader.icon')}
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {ICON_OPTIONS.map((icon) => (
-                    <button
+                    <Button variant="ghost"
                       key={icon}
                       onClick={() => setNewCategory((prev) => ({ ...prev, icon }))}
                       className={`w-8 h-8 rounded-lg text-lg flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
@@ -266,28 +268,28 @@ export const HighlightTaxonomy: React.FC<HighlightTaxonomyProps> = ({
                       }`}
                     >
                       {icon}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
 
               <div className="flex gap-2">
-                <button
+                <Button variant="ghost"
                   onClick={editingCategory ? () => handleUpdateCategory(editingCategory) : handleAddCategory}
                   disabled={!newCategory.label.trim()}
                   className="flex-1 px-4 py-2 bg-indigo-500 hover:bg-indigo-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
                 >
                   {editingCategory ? t('reader.update') : t('reader.add')}
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   onClick={() => {
                     setIsAdding(false);
                     setEditingCategory(null);
                   }}
-                  className="px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-500"
+                  className="px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-text-muted rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-500"
                 >
                   {t('reader.cancel')}
-                </button>
+                </Button>
               </div>
             </div>
           </motion.div>

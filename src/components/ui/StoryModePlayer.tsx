@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, RotateCcw, ChevronRight, Trophy, Star, Zap } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 import {
+
   getAvailableStories,
   startStory,
   makeChoice,
@@ -11,6 +12,7 @@ import {
   type StoryNode,
   type StoryState,
 } from '../../services/ai/storyGenerator';
+import Button from './Button';
 
 interface StoryModePlayerProps {
   storyId?: string;
@@ -63,7 +65,7 @@ const StoryModePlayer: React.FC<StoryModePlayerProps> = ({ storyId, onClose }) =
 
   if (!selectedStory) {
     return (
-      <div className={`rounded-2xl overflow-hidden border ${
+      <div className={`rounded-card overflow-hidden border ${
         darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
       }`}>
         <div className={`px-4 py-3 border-b ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
@@ -74,10 +76,10 @@ const StoryModePlayer: React.FC<StoryModePlayerProps> = ({ storyId, onClose }) =
         </div>
         <div className="p-4 space-y-3">
           {stories.map((story) => (
-            <button
+            <Button variant="ghost"
               key={story.id}
               onClick={() => handleStartStory(story.id)}
-              className={`w-full text-left p-4 rounded-xl border transition-all ${
+              className={`w-full text-left p-4 rounded-control border transition-all ${
                 darkMode
                   ? 'bg-gray-700 border-gray-600 hover:border-indigo-500'
                   : 'bg-gray-50 border-gray-200 hover:border-indigo-400'
@@ -88,7 +90,7 @@ const StoryModePlayer: React.FC<StoryModePlayerProps> = ({ storyId, onClose }) =
                   <h3 className={`font-medium ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
                     {story.titleZh}
                   </h3>
-                  <p className={`text-sm mt-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                  <p className={`text-sm mt-1 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                     {story.descriptionZh}
                   </p>
                   <div className="flex items-center gap-2 mt-2">
@@ -101,14 +103,14 @@ const StoryModePlayer: React.FC<StoryModePlayerProps> = ({ storyId, onClose }) =
                     }`}>
                       {story.difficulty}
                     </span>
-                    <span className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                    <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                       {story.category}
                     </span>
                   </div>
                 </div>
-                <ChevronRight className={`w-5 h-5 flex-shrink-0 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`} />
+                <ChevronRight className={`w-5 h-5 flex-shrink-0 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`} />
               </div>
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -116,28 +118,28 @@ const StoryModePlayer: React.FC<StoryModePlayerProps> = ({ storyId, onClose }) =
   }
 
   return (
-    <div className={`rounded-2xl overflow-hidden border ${
+    <div className={`rounded-card overflow-hidden border ${
       darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
     }`}>
       <div className={`px-4 py-3 border-b ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <button
+            <Button variant="ghost"
               onClick={handleBack}
               className={`p-1.5 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
             >
               <ChevronRight className="w-4 h-4 rotate-180" />
-            </button>
+            </Button>
             <span className={`font-medium ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
               {selectedStory.titleZh}
             </span>
           </div>
-          <button
+          <Button variant="ghost"
             onClick={handleRestart}
             className={`p-1.5 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
           >
             <RotateCcw className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -151,7 +153,7 @@ const StoryModePlayer: React.FC<StoryModePlayerProps> = ({ storyId, onClose }) =
                 {stat === 'sanity' && <Trophy className="w-3 h-3 text-violet-500" />}
                 {stat === 'resources' && <BookOpen className="w-3 h-3 text-green-500" />}
                 {stat === 'clue' && <ChevronRight className="w-3 h-3 text-orange-500" />}
-                <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                   {stat}: {value}
                 </span>
               </div>
@@ -174,7 +176,7 @@ const StoryModePlayer: React.FC<StoryModePlayerProps> = ({ storyId, onClose }) =
               </p>
 
               {currentNode.isEnding && (
-                <div className={`mb-4 p-3 rounded-xl ${
+                <div className={`mb-4 p-3 rounded-control ${
                   currentNode.endingType === 'good'
                     ? 'bg-green-50 border border-green-200'
                     : currentNode.endingType === 'bad'
@@ -209,11 +211,11 @@ const StoryModePlayer: React.FC<StoryModePlayerProps> = ({ storyId, onClose }) =
                         transition={{ delay: index * 0.1 }}
                         onClick={() => handleChoice(choice.id)}
                         disabled={isDisabled}
-                        className={`w-full text-left p-3 rounded-xl border transition-all ${
+                        className={`w-full text-left p-3 rounded-control border transition-all ${
                           isDisabled
                             ? darkMode
-                              ? 'bg-gray-700/50 border-gray-600 text-gray-500 cursor-not-allowed'
-                              : 'bg-gray-50 border-gray-200 text-gray-400 cursor-not-allowed'
+                              ? 'bg-gray-700/50 border-gray-600 text-text-muted cursor-not-allowed'
+                              : 'bg-gray-50 border-gray-200 text-text-muted cursor-not-allowed'
                             : darkMode
                               ? 'bg-gray-700 border-gray-600 hover:border-indigo-500 hover:bg-gray-650'
                               : 'bg-gray-50 border-gray-200 hover:border-indigo-400 hover:bg-gray-100'
@@ -233,7 +235,7 @@ const StoryModePlayer: React.FC<StoryModePlayerProps> = ({ storyId, onClose }) =
                             </div>
                           )}
                         </div>
-                        <p className={`text-xs mt-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                        <p className={`text-xs mt-1 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                           {choice.text}
                         </p>
                       </motion.button>

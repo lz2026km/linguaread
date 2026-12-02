@@ -17,7 +17,7 @@ export const ArticleProse: React.FC<ProseProps> = ({ children, className = '' })
   return (
     <div className={`prose prose-gray dark:prose-invert max-w-none
       prose-headings:scroll-mt-20
-      prose-p:text-base prose-p:leading-relaxed prose-p:text-gray-700 dark:prose-p:text-gray-300
+      prose-p:text-base prose-p:leading-relaxed prose-p:text-gray-700 dark:prose-p:text-text-muted
       prose-h1:text-3xl prose-h1:font-bold prose-h1:mb-6
       prose-h2:text-2xl prose-h2:font-semibold prose-h2:mt-8 prose-h2:mb-4
       prose-h3:text-xl prose-h3:font-medium prose-h3:mt-6 prose-h3:mb-3

@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Bell } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/useApp';
+import Button from '../ui/Button';
+
 
 interface NotificationsBadgeProps {
   count: number;
@@ -13,12 +15,12 @@ const NotificationsBadge: React.FC<NotificationsBadgeProps> = ({ count }) => {
   const { darkMode } = useApp();
 
   return (
-    <button
+    <Button variant="ghost"
       onClick={() => navigate('/settings/notifications')}
       className={`relative p-2 rounded-full transition-all focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 ${
         darkMode
-          ? 'text-gray-400 hover:text-indigo-400 hover:bg-gray-700'
-          : 'text-gray-500 hover:text-indigo-600 hover:bg-gray-100'
+          ? 'text-text-muted hover:text-indigo-400 hover:bg-gray-700'
+          : 'text-text-muted hover:text-indigo-600 hover:bg-gray-100'
       }`}
       aria-label={`Notifications: ${count}`}
     >
@@ -29,7 +31,7 @@ const NotificationsBadge: React.FC<NotificationsBadgeProps> = ({ count }) => {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             exit={{ scale: 0 }}
-            className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold px-1"
+            className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-red-500 text-white text-2xs font-bold px-1"
           >
             <motion.span
               animate={{ scale: [1, 1.2, 1] }}
@@ -41,7 +43,7 @@ const NotificationsBadge: React.FC<NotificationsBadgeProps> = ({ count }) => {
           </motion.span>
         )}
       </AnimatePresence>
-    </button>
+    </Button>
   );
 };
 

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import Button from '../components/ui/Button';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Plus,
   Users,
@@ -15,6 +15,11 @@ import Header from '../components/Header';
 import PageHeader from '../components/ui/PageHeader';
 import PageContainer from '../components/ui/PageContainer';
 import EmptyState from '../components/ui/EmptyState';
+import { safeGet, safeSet } from '../utils/storage';
+import { useToast } from '../components/ui/useToast';
+
+const GROUPS_KEY = 'linguaread_study_groups';
+const JOINED_KEY = 'linguaread_study_groups_joined';
 
 type GroupCategory = '每日打卡' | '考试互助' | '口语练习' | '阅读共读';
 
@@ -213,14 +218,18 @@ const SAMPLE_GROUPS: StudyGroup[] = [
 
 const StudyGroupsPage: React.FC = () => {
   const { t } = useTranslation();
+  const { toast } = useToast();
   const [selectedCategory, setSelectedCategory] = useState<'全部' | GroupCategory>('全部');
-  const [joinedIds, setJoinedIds] = useState<number[]>([1, 6, 9]);
+  const [joinedIds, setJoinedIds] = useState<number[]>(() => safeGet<number[]>(JOINED_KEY, [1, 6, 9]));
   const [selectedGroup, setSelectedGroup] = useState<StudyGroup | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newName, setNewName] = useState('');
   const [newDescription, setNewDescription] = useState('');
   const [newCategory, setNewCategory] = useState<GroupCategory>('每日打卡');
-  const [customGroups, setCustomGroups] = useState<StudyGroup[]>([]);
+  const [customGroups, setCustomGroups] = useState<StudyGroup[]>(() => safeGet<StudyGroup[]>(GROUPS_KEY, []));
+
+  useEffect(() => { safeSet(GROUPS_KEY, customGroups); }, [customGroups]);
+  useEffect(() => { safeSet(JOINED_KEY, joinedIds); }, [joinedIds]);
 
   const allGroups = useMemo(() => [...customGroups, ...SAMPLE_GROUPS], [customGroups]);
 
@@ -263,6 +272,7 @@ const StudyGroupsPage: React.FC = () => {
     setNewDescription('');
     setNewCategory('每日打卡');
     setShowCreateModal(false);
+    toast({ description: t('studyGroups.created', '小组已创建并加入'), variant: 'success' });
   };
 
   return (

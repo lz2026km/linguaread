@@ -3,10 +3,10 @@ import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import VocabularySkeleton from '../components/skeletons/VocabularySkeleton';
 import { useTranslation } from 'react-i18next';
-import Button from '../components/ui/Button';
 import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, ChevronDown, Lightbulb, Search, X, Sparkles } from 'lucide-react';
 import Header from '../components/Header';
+import Button from '../components/ui/Button';
 
 type RootCategory = '拉丁词根' | '希腊词根' | '前缀' | '后缀';
 
@@ -895,7 +895,7 @@ const WordFamilyPage: React.FC = () => {
       <PageContainer width="wide">
         <PageHeader title={t('wordFamily.title', '词族学习')} subtitle={t('wordFamily.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
 
-        <div className="flex items-start gap-3 p-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-lg mb-5">
+        <div className="flex items-start gap-3 p-4 rounded-card bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-lg mb-5">
           <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
             <Lightbulb className="w-5 h-5" />
           </div>
@@ -908,13 +908,13 @@ const WordFamilyPage: React.FC = () => {
         </div>
 
         <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
           <input
             type="text"
             placeholder="搜索词根、含义或衍生词..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full pl-10 pr-4 py-2.5 rounded-control border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
 
@@ -926,7 +926,7 @@ const WordFamilyPage: React.FC = () => {
               className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors ${
                 category === item
                   ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-indigo-100 dark:hover:bg-gray-600'
+                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-indigo-100 dark:hover:bg-gray-600'
               }`}
             >
               {item}
@@ -934,7 +934,7 @@ const WordFamilyPage: React.FC = () => {
           ))}
         </div>
 
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+        <p className="text-sm text-text-muted mb-4">
           {keywordLabel(search, filteredRoots.length)}
         </p>
 
@@ -946,7 +946,7 @@ const WordFamilyPage: React.FC = () => {
               <React.Fragment key={root.id}>
                 <Button
                   onClick={() => toggleRoot(root.id)}
-                  className={`text-left bg-white dark:bg-gray-800 rounded-2xl p-4 border shadow-sm transition-all ${
+                  className={`text-left bg-white dark:bg-gray-800 rounded-card p-4 border shadow-e1 transition-all ${
                     isExpanded
                       ? 'border-indigo-400 dark:border-indigo-500 ring-2 ring-indigo-200 dark:ring-indigo-900'
                       : 'border-gray-100 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-700'
@@ -957,26 +957,26 @@ const WordFamilyPage: React.FC = () => {
                       {root.root}
                     </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-gray-400 transition-transform ${
+                      className={`w-4 h-4 text-text-muted transition-transform ${
                         isExpanded ? 'rotate-180' : ''
                       }`}
                     />
                   </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-300">{root.meaning}</p>
+                  <p className="text-sm text-gray-600 dark:text-text-muted">{root.meaning}</p>
                   <div className="flex items-center justify-between mt-3">
                     <span
                       className={`text-xs px-2 py-0.5 rounded-full ${ORIGIN_STYLES[root.origin]}`}
                     >
                       {root.origin}
                     </span>
-                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                    <span className="text-xs text-text-muted">
                       衍生词 {root.words.length} 个
                     </span>
                   </div>
                 </Button>
 
                 {isExpanded && (
-                  <div className="col-span-1 sm:col-span-2 xl:col-span-3 bg-white dark:bg-gray-800 rounded-2xl border border-indigo-100 dark:border-indigo-900 shadow-sm p-4 sm:p-5">
+                  <div className="col-span-1 sm:col-span-2 xl:col-span-3 bg-white dark:bg-gray-800 rounded-card border border-indigo-100 dark:border-indigo-900 shadow-e1 p-4 sm:p-5">
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-2 min-w-0">
                         <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400 flex-shrink-0" />
@@ -987,7 +987,7 @@ const WordFamilyPage: React.FC = () => {
                       <Button
                         onClick={() => setExpandedId(null)}
                         aria-label="收起详情"
-                        className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors"
+                        className="p-1.5 rounded-full text-text-muted hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors"
                       >
                         <X className="w-4 h-4" />
                       </Button>
@@ -997,7 +997,7 @@ const WordFamilyPage: React.FC = () => {
                       {root.words.map((item) => (
                         <div
                           key={item.word}
-                          className="p-3 rounded-xl bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700"
+                          className="p-3 rounded-control bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700"
                         >
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-semibold text-gray-800 dark:text-gray-100">
@@ -1006,17 +1006,17 @@ const WordFamilyPage: React.FC = () => {
                             <span className="text-xs px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">
                               {item.pos}
                             </span>
-                            <span className="text-xs text-gray-500 dark:text-gray-400">
+                            <span className="text-xs text-text-muted">
                               {item.phonetic}
                             </span>
                           </div>
-                          <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                          <p className="text-sm text-gray-600 dark:text-text-muted mt-1">
                             {item.meaning}
                           </p>
-                          <p className="text-sm text-gray-500 dark:text-gray-400 mt-2 italic">
+                          <p className="text-sm text-text-muted mt-2 italic">
                             {item.example}
                           </p>
-                          <p className="text-sm text-gray-500 dark:text-gray-400">
+                          <p className="text-sm text-text-muted">
                             {item.exampleZh}
                           </p>
                         </div>

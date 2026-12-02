@@ -13,9 +13,9 @@ import {
 } from '../utils/storage';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 import { useApp } from '../context/useApp';
-import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import PageContainer from '../components/ui/PageContainer';
+import Button from '../components/ui/Button';
 
 // 可选的英文字体
 const fontFamilies = [
@@ -166,7 +166,7 @@ const CourseReaderPage: React.FC = () => {
 
   if (!course || !unit) {
     return (
-      <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+      <div className={`min-h-screen dark:bg-gray-900 dark:text-gray-100 ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
         <PageContainer width="narrow">
           <Button onClick={() => navigate('/courses')} variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
             {t('common.back', '返回')}
@@ -178,7 +178,7 @@ const CourseReaderPage: React.FC = () => {
   }
 
   return (
-    <div className={`min-h-screen flex flex-col ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+    <div className={`min-h-screen flex flex-col dark:bg-gray-900 dark:text-gray-100 ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       {/* 顶部导航 */}
       <div className={`fixed top-0 left-0 right-0 z-40 border-b ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
         <div className="pt-10 px-4 pb-3 flex items-center justify-between">
@@ -187,7 +187,7 @@ const CourseReaderPage: React.FC = () => {
           </Button>
           <div className="flex-1 text-center mx-4">
             <span className={`block text-sm font-medium truncate ${darkMode ? 'text-white' : 'text-gray-800'}`}>{unit.titleZh}</span>
-            <span className={`block text-xs truncate ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{unit.title}</span>
+            <span className={`block text-xs truncate ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>{unit.title}</span>
           </div>
           <Button onClick={() => setShowSettings(true)} variant="ghost" size="sm" className="!px-2" aria-label={t('reader.settings', '阅读设置')}>
             <Settings className="w-5 h-5" />
@@ -196,7 +196,7 @@ const CourseReaderPage: React.FC = () => {
 
         {/* 进度条 */}
         <div className="px-4 pb-3">
-          <div className={`flex items-center justify-between text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'} mb-1`}>
+          <div className={`flex items-center justify-between text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'} mb-1`}>
             <span>{t('reader.progress', '阅读进度')}</span>
             <span>{readProgress}%</span>
           </div>
@@ -218,14 +218,14 @@ const CourseReaderPage: React.FC = () => {
         <PageContainer width="narrow" className="!pt-28 !pb-24">
           {/* 标题 */}
           <div className="mb-6">
-            <h1 className={`text-2xl font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>{unit.titleZh}</h1>
-            <p className={`text-lg ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>{unit.title}</p>
+            <h1 className={`text-2xl font-bold xl:text-3xl mb-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>{unit.titleZh}</h1>
+            <p className={`text-lg ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>{unit.title}</p>
           </div>
 
           {/* 英文内容 */}
           <div className="mb-6">
             <div className="flex items-center justify-between mb-3">
-              <span className={`text-sm font-medium ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>English</span>
+              <span className={`text-sm font-medium ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>English</span>
               <Button
                 onClick={() => speak(unit.contentEn)}
                 variant="ghost"
@@ -238,7 +238,7 @@ const CourseReaderPage: React.FC = () => {
             </div>
             <div className="prose prose-lg max-w-none">
               {unit.contentEn.split('\n\n').map((paragraph, pIndex) => (
-                <p key={pIndex} className={`mb-4 leading-relaxed ${currentFontClass}`} style={{ fontSize: `${fontSize}px`, color: darkMode ? '#e5e7eb' : undefined }}>
+                <p key={pIndex} className={`mb-4 leading-relaxed ${currentFontClass}`} style={{ fontSize: `${fontSize}px`, color: darkMode ? 'var(--border-default)' : undefined }}>
                   {paragraph.split(' ').map((word, wIndex) => (
                     <span
                       key={wIndex}
@@ -263,10 +263,10 @@ const CourseReaderPage: React.FC = () => {
           {/* 中文翻译 */}
           {showTranslation && (
             <div className={`mb-6 pt-6 border-t ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
-              <span className={`text-sm font-medium mb-3 block ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{t('reader.translation', '中文译文')}</span>
+              <span className={`text-sm font-medium mb-3 block ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>{t('reader.translation', '中文译文')}</span>
               <div className="prose prose-lg max-w-none">
                 {unit.contentZh.split('\n\n').map((paragraph, pIndex) => (
-                  <p key={pIndex} className={`mb-4 leading-relaxed ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <p key={pIndex} className={`mb-4 leading-relaxed ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>
                     {paragraph}
                   </p>
                 ))}
@@ -288,7 +288,7 @@ const CourseReaderPage: React.FC = () => {
 
       {/* 底部工具栏 */}
       <div className={`fixed bottom-0 left-0 right-0 border-t px-4 py-3 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
-        <div className="max-w-2xl mx-auto flex items-center justify-between">
+        <div className="max-w-2xl xl:max-w-4xl mx-auto flex items-center justify-between">
           {/* 字体设置 */}
           <div className="flex items-center gap-1">
             <Button onClick={cycleFont} variant="ghost" size="sm" className="!px-2" aria-label={t('reader.fontFamily', '字体: ' + currentFontName)} title={t('reader.fontFamily', '字体: ' + currentFontName)}>
@@ -297,7 +297,7 @@ const CourseReaderPage: React.FC = () => {
             <Button onClick={decreaseFontSize} variant="ghost" size="sm" className="!px-2" aria-label={t('reader.shrinkText', '减小字体')} title={t('reader.shrinkText', '减小字体')}>
               <Type className="w-4 h-4" />
             </Button>
-            <span className="text-xs text-gray-500 dark:text-gray-400 px-1">{fontSize}px</span>
+            <span className="text-xs text-text-muted px-1">{fontSize}px</span>
             <Button onClick={increaseFontSize} variant="ghost" size="sm" className="!px-2" aria-label={t('reader.enlargeText', '增大字体')} title={t('reader.enlargeText', '增大字体')}>
               <Type className="w-5 h-5" />
             </Button>
@@ -323,7 +323,7 @@ const CourseReaderPage: React.FC = () => {
       {/* 设置浮层 */}
       {showSettings && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-end">
-          <div className={`rounded-t-2xl w-full p-4 max-w-2xl mx-auto ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
+          <div className={`rounded-t-2xl w-full p-4 max-w-2xl xl:max-w-4xl mx-auto ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
             <div className="flex items-center justify-between mb-4">
               <h3 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>{t('reader.settings', '阅读设置')}</h3>
               <Button onClick={() => setShowSettings(false)} variant="ghost" size="sm" className="!px-2" aria-label={t('common.close', '关闭')}>
@@ -332,7 +332,7 @@ const CourseReaderPage: React.FC = () => {
             </div>
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className={darkMode ? 'text-gray-300' : 'text-gray-600'}>{t('reader.showTranslation', '显示译文')}</span>
+                <span className={darkMode ? 'text-text-muted' : 'text-gray-600'}>{t('reader.showTranslation', '显示译文')}</span>
                 <Button
                   onClick={() => setShowTranslation(!showTranslation)}
                   variant={showTranslation ? 'primary' : 'secondary'}

@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, Volume2, RotateCcw, CheckCircle, XCircle, ChevronRight } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 import { analyzePronunciation, type PronunciationAnalysis } from '../../services/ai/pronunciationAnalyzer';
+import Button from './Button';
+
 
 interface PronunciationLabProps {
   words?: string[];
@@ -63,7 +65,7 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
   const correctCount = Object.values(attempts).filter(a => a === 'correct').length;
 
   return (
-    <div className={`rounded-2xl overflow-hidden border ${
+    <div className={`rounded-card overflow-hidden border ${
       darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
     }`}>
       <div className={`px-4 py-3 border-b ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
@@ -75,36 +77,36 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               {correctCount}/{Object.keys(attempts).length}
             </span>
-            <button
+            <Button variant="ghost"
               onClick={handleReset}
               className={`p-1.5 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
             >
               <RotateCcw className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       <div className="p-4">
         <div className="flex items-center justify-between mb-4">
-          <button
+          <Button variant="ghost"
             onClick={handlePrev}
             className={`p-2 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
           >
             <ChevronRight className="w-5 h-5 rotate-180" />
-          </button>
-          <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+          </Button>
+          <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
             {currentIndex + 1} / {words.length}
           </span>
-          <button
+          <Button variant="ghost"
             onClick={handleNext}
             className={`p-2 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
           >
             <ChevronRight className="w-5 h-5" />
-          </button>
+          </Button>
         </div>
 
         <div className="text-center mb-6">
@@ -134,16 +136,16 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
         </div>
 
         <div className="flex justify-center gap-3 mb-6">
-          <button
+          <Button variant="primary"
             onClick={handleAnalyze}
-            className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+            className={`px-4 py-2 rounded-control text-sm font-medium transition-all ${
               darkMode
                 ? 'bg-indigo-600 text-white hover:bg-indigo-500'
                 : 'bg-indigo-500 text-white hover:bg-indigo-600'
             }`}
           >
             Show IPA & Tips
-          </button>
+          </Button>
         </div>
 
         <AnimatePresence>
@@ -154,7 +156,7 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
               exit={{ height: 0, opacity: 0 }}
               className="overflow-hidden"
             >
-              <div className={`p-4 rounded-xl mb-4 ${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
+              <div className={`p-4 rounded-control mb-4 ${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
                 <div className="text-center mb-3">
                   <p className={`text-2xl font-mono ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`}>
                     {analysis.phoneticTranscription}
@@ -163,7 +165,7 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
 
                 <div className="space-y-3">
                   <div>
-                    <p className={`text-xs font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <p className={`text-xs font-medium mb-1 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                       Syllables
                     </p>
                     <div className="flex gap-1.5 justify-center">
@@ -174,7 +176,7 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
                             syllable.stressed
                               ? 'bg-indigo-500 text-white font-bold'
                               : darkMode
-                                ? 'bg-gray-600 text-gray-300'
+                                ? 'bg-gray-600 text-text-muted'
                                 : 'bg-gray-200 text-gray-600'
                           }`}
                         >
@@ -185,21 +187,21 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
                   </div>
 
                   <div>
-                    <p className={`text-xs font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <p className={`text-xs font-medium mb-1 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                       Stress Pattern
                     </p>
-                    <p className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <p className={`text-sm ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>
                       {analysis.stressPattern.description}
                     </p>
                   </div>
 
                   {analysis.commonErrors.length > 0 && (
                     <div>
-                      <p className={`text-xs font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <p className={`text-xs font-medium mb-1 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                         Common Errors
                       </p>
                       {analysis.commonErrors.map((error, i) => (
-                        <div key={i} className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                        <div key={i} className={`text-sm ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>
                           <p className="font-medium">{error.description}</p>
                           <p className="text-xs opacity-75">{error.example}</p>
                         </div>
@@ -209,11 +211,11 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
 
                   {analysis.improvementSuggestions.length > 0 && (
                     <div>
-                      <p className={`text-xs font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <p className={`text-xs font-medium mb-1 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                         Tips
                       </p>
                       {analysis.improvementSuggestions.map((tip, i) => (
-                        <p key={i} className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                        <p key={i} className={`text-sm ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>
                           {tip}
                         </p>
                       ))}
@@ -223,20 +225,20 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
               </div>
 
               <div className="flex gap-2 justify-center">
-                <button
+                <Button variant="success"
                   onClick={() => handleCheck(true)}
-                  className="px-4 py-2 rounded-xl bg-green-500 text-white text-sm font-medium hover:bg-green-600"
+                  className="px-4 py-2 rounded-control bg-green-500 text-white text-sm font-medium hover:bg-green-600"
                 >
                   <CheckCircle className="w-4 h-4 inline mr-1" />
                   Got it right
-                </button>
-                <button
+                </Button>
+                <Button variant="danger"
                   onClick={() => handleCheck(false)}
-                  className="px-4 py-2 rounded-xl bg-red-500 text-white text-sm font-medium hover:bg-red-600"
+                  className="px-4 py-2 rounded-control bg-red-500 text-white text-sm font-medium hover:bg-red-600"
                 >
                   <XCircle className="w-4 h-4 inline mr-1" />
                   Need practice
-                </button>
+                </Button>
               </div>
             </motion.div>
           )}
@@ -245,7 +247,7 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
         <div className="mt-4">
           <div className="flex gap-1.5 justify-center">
             {words.map((_, i) => (
-              <button
+              <Button variant="ghost"
                 key={i}
                 onClick={() => {
                   setCurrentIndex(i);
@@ -263,7 +265,7 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
                         ? 'bg-gray-600'
                         : 'bg-gray-300'
                 }`}
-              />
+               />
             ))}
           </div>
         </div>

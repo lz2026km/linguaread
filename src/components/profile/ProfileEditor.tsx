@@ -1,7 +1,7 @@
-import React, { useState, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useCallback, useRef } from 'react';
 import { Camera, Save, X } from 'lucide-react';
 import { useApp } from '../../context/useApp';
+import { useToast } from '../ui/useToast';
 
 interface ProfileData {
   name: string;
@@ -19,8 +19,33 @@ interface ProfileEditorProps {
 
 const ProfileEditor: React.FC<ProfileEditorProps> = ({ initialData, onSave, onCancel }) => {
   const { darkMode } = useApp();
+  const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState(initialData);
   const [saving, setSaving] = useState(false);
+
+  const handleAvatarChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast({ description: '请选择图片文件', variant: 'error' });
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast({ description: '图片不能超过 5MB', variant: 'warning' });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setFormData((prev) => ({ ...prev, avatar: reader.result as string }));
+        toast({ description: '头像已更新，记得保存', variant: 'success' });
+      }
+    };
+    reader.onerror = () => toast({ description: '读取图片失败，请重试', variant: 'error' });
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  }, [toast]);
 
   const handleChange = useCallback((field: keyof ProfileData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -74,10 +99,20 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ initialData, onSave, onCa
           />
           <button
             type="button"
-            className="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+            aria-label="更换头像"
+            onClick={() => fileInputRef.current?.click()}
+            className="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity flex items-center justify-center"
           >
             <Camera className="w-6 h-6 text-white" />
           </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            aria-label="选择头像图片"
+            onChange={handleAvatarChange}
+          />
         </div>
       </div>
 

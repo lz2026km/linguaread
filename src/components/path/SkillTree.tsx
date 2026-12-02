@@ -96,7 +96,7 @@ const SkillTree: React.FC<SkillTreeProps> = ({
             y1={line.y1}
             x2={line.x2}
             y2={line.y2}
-            stroke={line.completed ? '#22c55e' : '#d1d5db'}
+            stroke={line.completed ? 'var(--color-success)' : 'var(--border-strong)'}
             strokeWidth="2"
             strokeDasharray={line.completed ? 'none' : '4 4'}
           />

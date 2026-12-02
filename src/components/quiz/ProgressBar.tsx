@@ -14,14 +14,14 @@ export default function ProgressBar({ current, total, darkMode }: ProgressBarPro
       <div className="flex justify-between mb-1">
         <span
           className={`text-sm font-medium ${
-            darkMode ? 'text-gray-300' : 'text-gray-700'
+            darkMode ? 'text-text-muted' : 'text-gray-700'
           }`}
         >
           问题 {current} / {total}
         </span>
         <span
           className={`text-sm ${
-            darkMode ? 'text-gray-400' : 'text-gray-500'
+            darkMode ? 'text-text-muted' : 'text-text-muted'
           }`}
         >
           {Math.round(percentage)}%

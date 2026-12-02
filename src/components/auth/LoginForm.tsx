@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
+import Button from '../ui/Button';
+
 
 interface LoginFormProps {
   onSubmit: (email: string, password: string) => Promise<void>;
@@ -36,7 +38,7 @@ export function LoginForm({ onSubmit, isLoading = false }: LoginFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+        <label className="block text-sm font-medium text-gray-700 dark:text-text-muted mb-1">
           {t('auth.login.email', 'Email')}
         </label>
         <input
@@ -51,7 +53,7 @@ export function LoginForm({ onSubmit, isLoading = false }: LoginFormProps) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+        <label className="block text-sm font-medium text-gray-700 dark:text-text-muted mb-1">
           {t('auth.login.password', 'Password')}
         </label>
         <input
@@ -73,7 +75,7 @@ export function LoginForm({ onSubmit, isLoading = false }: LoginFormProps) {
             onChange={(e) => setRememberMe(e.target.checked)}
             className="h-4 w-4 text-indigo-600 rounded"
           />
-          <span className="text-sm text-gray-600 dark:text-gray-400">
+          <span className="text-sm text-gray-600 dark:text-text-muted">
             {t('auth.login.rememberMe', 'Remember me')}
           </span>
         </label>
@@ -82,13 +84,13 @@ export function LoginForm({ onSubmit, isLoading = false }: LoginFormProps) {
         </Link>
       </div>
 
-      <button
+      <Button variant="ghost"
         type="submit"
         disabled={isLoading}
         className="w-full py-3 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50 transition"
       >
         {isLoading ? t('auth.login.signingIn', 'Signing in...') : t('auth.login.signIn', 'Sign In')}
-      </button>
+      </Button>
     </form>
   );
 }

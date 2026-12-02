@@ -2,12 +2,15 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Play, Clock, Users, CalendarDays } from 'lucide-react';
 import Header from '../components/Header';
 import {
+
   createBooking,
   cancelBooking,
   getBookings,
   type Booking,
   type TimeSlot,
 } from '../services/live/bookingService';
+import Button from '../components/ui/Button';
+import PageContainer from '../components/ui/PageContainer';
 
 interface LiveNow {
   id: string;
@@ -154,25 +157,26 @@ const LiveLessonPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="直播课" />
+      <PageContainer width="default">
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 xl:px-8 max-w-3xl mx-auto">
         {/* 日期选择 */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-5 scrollbar-hide">
           {days.map(day => (
-            <button
+            <Button variant="ghost"
               key={day.offset}
               onClick={() => setSelectedDay(day.offset)}
-              className={`flex-shrink-0 flex flex-col items-center px-4 py-2 rounded-2xl border transition-colors ${
+              className={`flex-shrink-0 flex flex-col items-center px-4 py-2 rounded-card border transition-colors ${
                 selectedDay === day.offset
                   ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
-                  : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-indigo-300 dark:hover:border-indigo-500/50'
+                  : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-text-muted hover:border-indigo-300 dark:hover:border-indigo-500/50'
               }`}
             >
               <span className="text-xs font-semibold">{day.label}</span>
-              <span className={`text-[10px] mt-0.5 ${selectedDay === day.offset ? 'text-indigo-100' : 'text-gray-400'}`}>
+              <span className={`text-2xs mt-0.5 ${selectedDay === day.offset ? 'text-indigo-100' : 'text-text-muted'}`}>
                 {day.date}
               </span>
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -184,30 +188,30 @@ const LiveLessonPage: React.FC = () => {
               <span className="relative inline-flex w-2.5 h-2.5 rounded-full bg-red-500" />
             </span>
             <h2 className="text-base font-semibold text-gray-800 dark:text-gray-100">正在直播</h2>
-            <span className="text-xs text-gray-400 dark:text-gray-500">{LIVE_NOW.length} 场</span>
+            <span className="text-xs text-text-muted">{LIVE_NOW.length} 场</span>
           </div>
           <div className="space-y-3">
             {LIVE_NOW.map(live => (
               <div
                 key={live.id}
-                className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-red-100 dark:border-red-500/30"
+                className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-red-100 dark:border-red-500/30"
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-red-50 dark:bg-red-500/10 flex items-center justify-center text-2xl flex-shrink-0">
+                  <div className="w-11 h-11 rounded-control bg-red-50 dark:bg-red-500/10 flex items-center justify-center text-2xl flex-shrink-0">
                     {live.avatar}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500 text-white text-2xs font-bold">
                         <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                         LIVE
                       </span>
-                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${levelBadge(live.level)}`}>
+                      <span className={`px-1.5 py-0.5 rounded text-2xs font-medium ${levelBadge(live.level)}`}>
                         {live.level}
                       </span>
                     </div>
                     <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate">{live.title}</h3>
-                    <div className="flex items-center gap-3 mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    <div className="flex items-center gap-3 mt-1 text-xs text-text-muted">
                       <span>{live.teacher}</span>
                       <span className="flex items-center gap-1">
                         <Users className="w-3.5 h-3.5" />
@@ -219,9 +223,9 @@ const LiveLessonPage: React.FC = () => {
                       </span>
                     </div>
                   </div>
-                  <button
+                  <Button variant="ghost"
                     onClick={() => toggleJoin(live.id)}
-                    className={`flex-shrink-0 flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                    className={`flex-shrink-0 flex items-center gap-1 px-3 py-2 rounded-control text-xs font-medium transition-colors ${
                       joined.includes(live.id)
                         ? 'bg-green-50 text-green-600 dark:bg-green-500/10 dark:text-green-400'
                         : 'bg-red-500 text-white hover:bg-red-600'
@@ -229,7 +233,7 @@ const LiveLessonPage: React.FC = () => {
                   >
                     <Play className="w-3.5 h-3.5" />
                     {joined.includes(live.id) ? '已进入' : '进入课堂'}
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
@@ -239,17 +243,17 @@ const LiveLessonPage: React.FC = () => {
         {/* 筛选标签 */}
         <div className="flex gap-2 mb-4">
           {FILTERS.map(item => (
-            <button
+            <Button variant="ghost"
               key={item}
               onClick={() => setFilter(item)}
               className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 filter === item
                   ? 'bg-indigo-600 text-white'
-                  : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-indigo-50 dark:hover:bg-gray-700'
+                  : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-text-muted border border-gray-200 dark:border-gray-700 hover:bg-indigo-50 dark:hover:bg-gray-700'
               }`}
             >
               {item}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -259,33 +263,33 @@ const LiveLessonPage: React.FC = () => {
           <h2 className="text-base font-semibold text-gray-800 dark:text-gray-100">
             {days[selectedDay].label}的课程
           </h2>
-          <span className="ml-auto text-xs text-gray-400 dark:text-gray-500">{dayLessons.length} 节</span>
+          <span className="ml-auto text-xs text-text-muted">{dayLessons.length} 节</span>
         </div>
 
         <div className="space-y-3">
           {dayLessons.map(lesson => (
             <div
               key={lesson.id}
-              className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700"
+              className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-gray-100 dark:border-gray-700"
             >
               <div className="flex items-start gap-3">
                 <div className="w-14 flex-shrink-0 text-center pt-0.5">
                   <p className="text-base font-bold text-indigo-600 dark:text-indigo-400">{lesson.time}</p>
-                  <p className="text-[10px] text-gray-400 dark:text-gray-500">{lesson.duration} 分钟</p>
+                  <p className="text-2xs text-text-muted">{lesson.duration} 分钟</p>
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-1 truncate">
                     {lesson.title}
                   </h3>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                  <p className="text-xs text-text-muted mb-2">
                     {lesson.avatar} {lesson.teacher}
                   </p>
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${levelBadge(lesson.level)}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-2xs font-medium ${levelBadge(lesson.level)}`}>
                       {lesson.level}
                     </span>
                     <span
-                      className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                      className={`px-1.5 py-0.5 rounded text-2xs font-medium ${
                         lesson.type === '免费'
                           ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400'
                           : 'bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-400'
@@ -293,31 +297,31 @@ const LiveLessonPage: React.FC = () => {
                     >
                       {lesson.type}
                     </span>
-                    <span className={`text-gray-400 dark:text-gray-500 ${lesson.seatsLeft <= 5 ? 'text-red-500 dark:text-red-400' : ''}`}>
+                    <span className={`text-text-muted ${lesson.seatsLeft <= 5 ? 'text-red-500 dark:text-red-400' : ''}`}>
                       {lesson.seatsLeft > 0 ? `剩余 ${lesson.seatsLeft} 名额` : '名额已满'}
                     </span>
                   </div>
                 </div>
-                <button
+                <Button variant="ghost"
                   onClick={() => toggleReserve(lesson)}
                   disabled={lesson.seatsLeft === 0}
-                  className={`flex-shrink-0 px-4 py-2 rounded-xl text-xs font-medium transition-colors ${
+                  className={`flex-shrink-0 px-4 py-2 rounded-control text-xs font-medium transition-colors ${
                     lesson.seatsLeft === 0
-                      ? 'bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500 cursor-not-allowed'
+                      ? 'bg-gray-100 text-text-muted dark:bg-gray-700 dark:text-text-muted cursor-not-allowed'
                       : reserved.includes(lesson.id)
                         ? 'bg-green-50 text-green-600 dark:bg-green-500/10 dark:text-green-400'
                         : 'bg-indigo-600 text-white hover:bg-indigo-500'
                   }`}
                 >
                   {lesson.seatsLeft === 0 ? '已满' : reserved.includes(lesson.id) ? '已预约' : '预约'}
-                </button>
+                </Button>
               </div>
             </div>
           ))}
         </div>
 
         {dayLessons.length === 0 && (
-          <div className="text-center py-10 text-gray-400 dark:text-gray-500">
+          <div className="text-center py-10 text-text-muted">
             <p className="text-3xl mb-2">🗓️</p>
             <p className="text-sm">当天暂无符合筛选条件的课程</p>
           </div>
@@ -325,7 +329,7 @@ const LiveLessonPage: React.FC = () => {
 
         {/* 我的直播课预约（bookingService） */}
         {myBookings.length > 0 && (
-          <section className="mt-8 bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+          <section className="mt-8 bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-gray-100 dark:border-gray-700">
             <h2 className="text-base font-semibold text-gray-800 dark:text-gray-100 mb-3 flex items-center gap-2">
               <CalendarDays className="w-4 h-4 text-indigo-500" />我的预约
             </h2>
@@ -335,7 +339,7 @@ const LiveLessonPage: React.FC = () => {
                   <span className="text-gray-700 dark:text-gray-200">
                     {booking.date} {booking.startTime} · {LESSONS.find(l => lessonBookingKey(l.id) === booking.notes)?.title ?? '直播课'}
                   </span>
-                  <button
+                  <Button variant="ghost"
                     onClick={() => {
                       cancelBooking(booking.id);
                       refreshBookings();
@@ -343,7 +347,7 @@ const LiveLessonPage: React.FC = () => {
                     className="text-xs text-red-500 hover:underline"
                   >
                     取消
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -351,6 +355,8 @@ const LiveLessonPage: React.FC = () => {
         )}
       </div>
 
+    
+      </PageContainer>
     </div>
   );
 };

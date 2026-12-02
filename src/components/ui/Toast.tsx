@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, XCircle, AlertTriangle, Info, X } from 'lucide-react';
 import { ToastContext, type ToastContextType } from './ToastContextObject';
 import type { Toast } from './ToastContextTypes';
+import Button from './Button';
+
 
 export type { Toast, ToastOptions, ToastAction } from './ToastContextTypes';
 
@@ -181,7 +183,7 @@ const ToastItemBase: React.FC<ToastItemProps> = ({
           {t.title && <p className="font-semibold text-sm">{t.title}</p>}
           <p className="text-sm">{t.description}</p>
           {t.action && (
-            <button
+            <Button variant="ghost"
               onClick={() => {
                 t.action!.onClick();
                 onDismiss(t.id);
@@ -189,15 +191,15 @@ const ToastItemBase: React.FC<ToastItemProps> = ({
               className="mt-1.5 text-xs font-medium underline underline-offset-2 opacity-90 hover:opacity-100"
             >
               {t.action.label}
-            </button>
+            </Button>
           )}
         </div>
-        <button
+        <Button variant="ghost"
           onClick={() => onDismiss(t.id)}
           className="shrink-0 opacity-70 hover:opacity-100 transition-opacity"
         >
           <X size={14} />
-        </button>
+        </Button>
       </div>
       <motion.div
         className={`absolute bottom-0 left-0 h-1 ${config.progress}`}

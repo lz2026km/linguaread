@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
+import Button from '../ui/Button';
+
 
 interface ImmersiveModeProps {
   active: boolean;
@@ -104,17 +106,17 @@ export const ImmersiveMode: React.FC<ImmersiveModeProps> = ({
               onClick={handleToolbarInteraction}
             >
               <div className="flex items-center gap-2 px-4 py-2 bg-gray-800/90 backdrop-blur-sm rounded-full shadow-2xl border border-gray-700">
-                <span className="text-gray-400 text-sm">{t('reader.immersiveMode')}</span>
+                <span className="text-text-muted text-sm">{t('reader.immersiveMode')}</span>
                 <div className="w-px h-4 bg-gray-600" />
-                <button
+                <Button variant="ghost"
                   onClick={(e) => {
                     e.stopPropagation();
                     onExit();
                   }}
-                  className="px-3 py-1 text-sm text-gray-300 hover:text-white hover:bg-gray-700 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  className="px-3 py-1 text-sm text-text-muted hover:text-white hover:bg-gray-700 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                 >
                   {t('reader.exitImmersive')} (Esc)
-                </button>
+                </Button>
               </div>
             </motion.div>
           )}
@@ -135,7 +137,7 @@ export const ImmersiveMode: React.FC<ImmersiveModeProps> = ({
               animate={{ opacity: 0.5 }}
               exit={{ opacity: 0 }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
-              className="fixed bottom-4 left-1/2 transform -translate-x-1/2 text-gray-500 text-sm"
+              className="fixed bottom-4 left-1/2 transform -translate-x-1/2 text-text-muted text-sm"
             >
               点击任意处或按 Esc 退出
             </motion.div>

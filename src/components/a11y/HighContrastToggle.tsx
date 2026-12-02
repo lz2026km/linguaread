@@ -4,6 +4,8 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 import { useScreenReader } from './useScreenReader';
 import { safeGet, safeSet } from '../../utils/storage';
+import Button from '../ui/Button';
+
 
 const HIGH_CONTRAST_KEY = 'linguaread_high_contrast';
 
@@ -62,7 +64,7 @@ const HighContrastToggle: React.FC<HighContrastToggleProps> = ({ showLabel = fal
 
   return (
     <div className="flex items-center gap-3">
-      <button
+      <Button variant="ghost"
         onClick={toggle}
         role="switch"
         aria-checked={enabled}
@@ -74,22 +76,22 @@ const HighContrastToggle: React.FC<HighContrastToggleProps> = ({ showLabel = fal
         <motion.span
           layout
           transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-          className={`${thumbClasses[size]} rounded-full bg-white shadow-sm ${
+          className={`${thumbClasses[size]} rounded-full bg-white shadow-e1 ${
             enabled
               ? size === 'sm' ? 'ml-4' : size === 'md' ? 'ml-6' : 'ml-8'
               : 'ml-1'
           }`}
         />
-      </button>
+      </Button>
 
       <div className="flex items-center gap-2">
         {enabled ? (
           <Eye className={`w-4 h-4 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
         ) : (
-          <EyeOff className={`w-4 h-4 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`} />
+          <EyeOff className={`w-4 h-4 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`} />
         )}
         {showLabel && (
-          <span className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+          <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-gray-700'}`}>
             高对比度
           </span>
         )}

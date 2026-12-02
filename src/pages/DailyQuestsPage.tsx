@@ -7,7 +7,6 @@ import {
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
 import QuestCard from '../components/quests/QuestCard';
@@ -18,6 +17,7 @@ import {
 import { addXp } from '../services/gamification/xp';
 import { addNotification } from '../services/notifications';
 import { useApp } from '../context/useApp';
+import Button from '../components/ui/Button';
 
 const DailyQuestsPage: React.FC = () => {
   const { darkMode } = useApp();
@@ -42,7 +42,7 @@ const DailyQuestsPage: React.FC = () => {
   const bgClass = darkMode ? 'bg-gray-900' : 'bg-gray-50';
   const cardBg = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100';
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondary = darkMode ? 'text-gray-400' : 'text-gray-500';
+  const textSecondary = darkMode ? 'text-text-muted' : 'text-text-muted';
 
   const handleQuestComplete = (questId: string) => {
     const quest = currentQuests.find(q => q.id === questId);
@@ -77,17 +77,17 @@ const DailyQuestsPage: React.FC = () => {
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3">
-          <div className={`${cardBg} rounded-2xl p-3 border shadow-sm text-center`}>
+          <div className={`${cardBg} rounded-card p-3 border shadow-e1 text-center`}>
             <Flame className="w-5 h-5 mx-auto mb-1 text-orange-500" />
             <p className={`text-lg font-bold ${textPrimary}`}>{completedToday}</p>
             <p className={`text-xs ${textSecondary}`}>{t('quests.completed', '已完成')}</p>
           </div>
-          <div className={`${cardBg} rounded-2xl p-3 border shadow-sm text-center`}>
+          <div className={`${cardBg} rounded-card p-3 border shadow-e1 text-center`}>
             <Target className="w-5 h-5 mx-auto mb-1 text-indigo-500" />
             <p className={`text-lg font-bold ${textPrimary}`}>{progress}%</p>
             <p className={`text-xs ${textSecondary}`}>{t('quests.progress', '进度')}</p>
           </div>
-          <div className={`${cardBg} rounded-2xl p-3 border shadow-sm text-center`}>
+          <div className={`${cardBg} rounded-card p-3 border shadow-e1 text-center`}>
             <Trophy className="w-5 h-5 mx-auto mb-1 text-amber-500" />
             <p className={`text-lg font-bold ${textPrimary}`}>{totalXp}</p>
             <p className={`text-xs ${textSecondary}`}>{t('quests.xpEarned', '获得 XP')}</p>
@@ -95,7 +95,7 @@ const DailyQuestsPage: React.FC = () => {
         </div>
 
         {/* Progress bar */}
-        <div className={`${cardBg} rounded-xl p-4 border`}>
+        <div className={`${cardBg} rounded-control p-4 border`}>
           <div className="flex items-center justify-between mb-2">
             <span className={`text-sm font-medium ${textPrimary}`}>{t('quests.overallProgress', '总进度')}</span>
             <span className={`text-sm ${textSecondary}`}>{progress}%</span>
@@ -111,7 +111,7 @@ const DailyQuestsPage: React.FC = () => {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-xl">
+        <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-control">
           {[
             { id: 'daily' as const, label: 'Daily', icon: Calendar },
             { id: 'weekly' as const, label: 'Weekly', icon: Clock },
@@ -132,7 +132,7 @@ const DailyQuestsPage: React.FC = () => {
         {/* Quest list */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy={isLoading}>
           {isLoading
-            ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-2xl" />)
+            ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-card" />)
             : currentQuests.length === 0
               ? <EmptyState className="col-span-full" icon={<Target />} title={t('quests.empty', '暂无任务')} description={t('quests.emptyHint', '稍后再来看看吧')} />
               : currentQuests.map((quest, i) => (

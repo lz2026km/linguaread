@@ -3,7 +3,7 @@ import React from 'react';
 const QuizSkeleton: React.FC = () => {
   return (
     <div className="space-y-4 p-4">
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 animate-pulse">
+      <div className="bg-white dark:bg-gray-800 rounded-control p-6 border border-gray-200 dark:border-gray-700 animate-pulse">
         <div className="flex items-center justify-between mb-6">
           <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-1/4" />
           <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-1/6" />
@@ -20,7 +20,7 @@ const QuizSkeleton: React.FC = () => {
         </div>
       </div>
       {[1, 2, 3].map(i => (
-        <div key={i} className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 animate-pulse">
+        <div key={i} className="bg-white dark:bg-gray-800 rounded-control p-4 border border-gray-200 dark:border-gray-700 animate-pulse">
           <div className="h-5 bg-gray-200 dark:bg-gray-700 rounded w-1/3 mb-3" />
           <div className="h-12 bg-gray-200 dark:bg-gray-700 rounded-lg mb-2" />
           <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/2" />

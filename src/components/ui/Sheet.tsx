@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useId, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
+import Button from './Button';
+
 
 type SheetSide = 'bottom' | 'left' | 'right' | 'top';
 
@@ -137,13 +139,13 @@ export const Sheet: React.FC<SheetProps> = ({
                   <h2 id={titleId} className="text-lg font-semibold text-text-primary">{title}</h2>
                 )}
                 {showClose && (
-                  <button
+                  <Button variant="ghost"
                     onClick={onClose}
                     aria-label="关闭"
                     className="ml-auto p-1.5 rounded-control text-muted hover:bg-surface-raised hover:text-text-primary transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500"
                   >
                     <X className="h-5 w-5" />
-                  </button>
+                  </Button>
                 )}
               </div>
             )}

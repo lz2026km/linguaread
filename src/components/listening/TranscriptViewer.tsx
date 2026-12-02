@@ -2,6 +2,8 @@ import React, { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, BookOpen } from 'lucide-react';
 import type { TranscriptSegment } from '../../data/listening/listeningLessons';
+import Button from '../ui/Button';
+
 
 interface TranscriptViewerProps {
   segments: TranscriptSegment[];
@@ -47,10 +49,10 @@ const TranscriptViewer: React.FC<TranscriptViewerProps> = ({
   };
 
   return (
-    <div className={`relative rounded-2xl overflow-hidden ${darkMode ? 'bg-gray-800' : 'bg-white'} shadow-sm border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
+    <div className={`relative rounded-card overflow-hidden ${darkMode ? 'bg-gray-800' : 'bg-white'} shadow-e1 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
       <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-100 dark:border-gray-700">
         <BookOpen className="w-4 h-4 text-indigo-500" />
-        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Transcript</span>
+        <span className="text-sm font-medium text-gray-700 dark:text-text-muted">Transcript</span>
       </div>
 
       <div
@@ -65,7 +67,7 @@ const TranscriptViewer: React.FC<TranscriptViewerProps> = ({
             <div
               key={segment.id}
               ref={isActive ? activeSegmentRef : undefined}
-              className={`p-3 rounded-xl transition-all duration-300 ${
+              className={`p-3 rounded-control transition-all duration-300 ${
                 isActive
                   ? 'bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-700'
                   : isPast
@@ -75,21 +77,21 @@ const TranscriptViewer: React.FC<TranscriptViewerProps> = ({
             >
               <div className="flex flex-wrap gap-1 mb-1">
                 {segment.words.map((word, wi) => (
-                  <button
+                  <Button variant="ghost"
                     key={wi}
                     onClick={() => handleWordClick(word)}
                     className={`text-sm px-1 py-0.5 rounded transition-colors ${
                       isActive
                         ? 'text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-800'
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                        : 'text-gray-700 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700'
                     } ${selectedWord === word ? 'bg-yellow-100 dark:bg-yellow-900/30' : ''}`}
                   >
                     {word}
-                  </button>
+                  </Button>
                 ))}
               </div>
               {showTranslation && (
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 pl-1">
+                <p className="text-xs text-text-muted mt-1 pl-1">
                   {segment.textZh}
                 </p>
               )}
@@ -110,15 +112,15 @@ const TranscriptViewer: React.FC<TranscriptViewerProps> = ({
               <div>
                 <span className="font-medium text-gray-900 dark:text-white">{selectedWord}</span>
                 {wordDefinition && (
-                  <span className="ml-2 text-sm text-gray-500 dark:text-gray-400">{wordDefinition}</span>
+                  <span className="ml-2 text-sm text-text-muted">{wordDefinition}</span>
                 )}
               </div>
-              <button
+              <Button variant="ghost"
                 onClick={() => { setSelectedWord(null); setWordDefinition(null); }}
                 className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
           </motion.div>
         )}

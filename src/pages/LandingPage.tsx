@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight, BookOpen, Brain, Check, ChevronDown, GraduationCap,
@@ -129,6 +129,7 @@ const faqs = [
 ];
 
 const LandingPage: React.FC = () => {
+  const navigate = useNavigate();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [locale] = useState<'zh' | 'en'>('zh');
   const zh = locale === 'zh';
@@ -314,7 +315,11 @@ const LandingPage: React.FC = () => {
             <h2 className="text-3xl sm:text-4xl font-bold">{zh ? '选择适合你的方案' : 'Pick the plan that fits'}</h2>
             <p className="mt-3 text-muted">{zh ? '随时可升级或取消，年付更划算。' : 'Upgrade or cancel anytime. Annual billing saves more.'}</p>
           </div>
-          <PricingTable plans={plans} locale={zh ? 'zh' : 'en'} />
+          <PricingTable
+            plans={plans}
+            locale={zh ? 'zh' : 'en'}
+            onSelect={(plan) => navigate(`/register?plan=${encodeURIComponent(plan.id)}`)}
+          />
         </div>
       </section>
 

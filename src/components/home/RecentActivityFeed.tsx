@@ -59,7 +59,7 @@ const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
   }, [activities, maxItems]);
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-4">
+    <div className="bg-white dark:bg-gray-800 rounded-card border border-gray-100 dark:border-gray-700 p-4">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">{t('common.recentActivity', 'Recent Activity')}</h3>
         <Link
@@ -80,10 +80,10 @@ const RecentActivityFeed: React.FC<RecentActivityFeedProps> = ({
               {activityIcons[activity.type] || activityIcons.read}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm text-gray-700 dark:text-gray-300 truncate">
+              <p className="text-sm text-gray-700 dark:text-text-muted truncate">
                 {activity.title}
               </p>
-              <p className="text-[10px] text-gray-400 dark:text-gray-500">
+              <p className="text-2xs text-text-muted">
                 {formatTimeAgo(activity.timestamp)}
               </p>
             </div>

@@ -5,12 +5,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Bell, Check, CheckCheck, Trash2, Trophy, Clock, RefreshCw, Info, Inbox } from 'lucide-react';
 import { useApp } from '../context/useApp';
 import {
+
   getNotifications,
   markAsRead,
   markAllAsRead,
   deleteNotification,
   AppNotification,
 } from '../services/notifications';
+import Button from './ui/Button';
 
 interface NotificationsCenterProps {
   open: boolean;
@@ -29,7 +31,7 @@ const NOTIF_COLORS: Record<AppNotification['type'], string> = {
   achievement: 'text-yellow-500 bg-yellow-500/10',
   reminder: 'text-indigo-500 bg-indigo-500/10',
   update: 'text-green-500 bg-green-500/10',
-  info: 'text-gray-500 bg-gray-500/10',
+  info: 'text-text-muted bg-gray-500/10',
 };
 
 function timeAgo(dateStr: string, t: (key: string) => string): string {
@@ -150,7 +152,7 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
       {showBadge && unreadCount > 0 && (
         <div className="relative">
           <Bell className="w-5 h-5" />
-          <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+          <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-red-500 text-white text-2xs font-bold rounded-full flex items-center justify-center">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         </div>
@@ -183,7 +185,7 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                 darkMode ? 'border-gray-700' : 'border-gray-200'
               }`}>
                 <div className="flex items-center gap-2">
-                  <Bell className={`w-5 h-5 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`} />
+                  <Bell className={`w-5 h-5 ${darkMode ? 'text-text-muted' : 'text-gray-700'}`} />
                   <h2 className={`text-base font-semibold ${darkMode ? 'text-white' : 'text-gray-900'}`}>
                     {t('notifications.title')}
                   </h2>
@@ -195,24 +197,24 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                 </div>
                 <div className="flex items-center gap-2">
                   {unreadCount > 0 && (
-                    <button
+                    <Button variant="ghost"
                       onClick={handleMarkAll}
                       className="flex items-center gap-1 text-xs text-indigo-500 hover:text-indigo-600 transition-colors"
                     >
                       <CheckCheck className="w-3.5 h-3.5" />
                       {t('notifications.markAllRead')}
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button variant="ghost"
                     onClick={onClose}
                     className={`p-1.5 rounded-lg transition-colors ${
                       darkMode
-                        ? 'text-gray-400 hover:bg-gray-700 hover:text-white'
-                        : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
+                        ? 'text-text-muted hover:bg-gray-700 hover:text-white'
+                        : 'text-text-muted hover:bg-gray-100 hover:text-gray-700'
                     }`}
                   >
                     <X className="w-5 h-5" />
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -222,12 +224,12 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                     <div className={`w-16 h-16 rounded-full flex items-center justify-center mb-4 ${
                       darkMode ? 'bg-gray-800' : 'bg-gray-100'
                     }`}>
-                      <Inbox className={`w-8 h-8 ${darkMode ? 'text-gray-600' : 'text-gray-300'}`} />
+                      <Inbox className={`w-8 h-8 ${darkMode ? 'text-gray-600' : 'text-text-muted'}`} />
                     </div>
-                    <p className={`text-sm font-medium mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <p className={`text-sm font-medium mb-1 ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>
                       {t('notifications.empty')}
                     </p>
-                    <p className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                    <p className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
                       {t('notifications.emptyDesc')}
                     </p>
                   </div>
@@ -236,8 +238,8 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                     <div key={label}>
                       <div className={`px-5 py-2 text-xs font-semibold sticky top-0 z-10 ${
                         darkMode
-                          ? 'bg-gray-900 text-gray-400'
-                          : 'bg-gray-50 text-gray-500'
+                          ? 'bg-gray-900 text-text-muted'
+                          : 'bg-gray-50 text-text-muted'
                       }`}>
                         {label}
                       </div>
@@ -272,37 +274,37 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                                 )}
                               </div>
                               <p className={`text-xs mt-0.5 line-clamp-2 ${
-                                darkMode ? 'text-gray-400' : 'text-gray-500'
+                                darkMode ? 'text-text-muted' : 'text-text-muted'
                               }`}>
                                 {notif.message}
                               </p>
-                              <span className={`text-[11px] mt-1 inline-block ${
-                                darkMode ? 'text-gray-500' : 'text-gray-400'
+                              <span className={`text-2xs mt-1 inline-block ${
+                                darkMode ? 'text-text-muted' : 'text-text-muted'
                               }`}>
                                 {timeAgo(notif.createdAt, t)}
                               </span>
                             </div>
                             <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                               {!notif.read && (
-                                <button
+                                <Button variant="ghost"
                                   onClick={(e) => { e.stopPropagation(); handleMarkRead(notif.id); }}
                                   className={`p-1 rounded-md transition-colors ${
-                                    darkMode ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-200 text-gray-500'
+                                    darkMode ? 'hover:bg-gray-700 text-text-muted' : 'hover:bg-gray-200 text-text-muted'
                                   }`}
                                   title={t('notifications.markAllRead')}
                                 >
                                   <Check className="w-3.5 h-3.5" />
-                                </button>
+                                </Button>
                               )}
-                              <button
+                              <Button variant="ghost"
                                 onClick={(e) => { e.stopPropagation(); handleDelete(notif.id); }}
                                 className={`p-1 rounded-md transition-colors ${
-                                  darkMode ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-200 text-gray-500'
+                                  darkMode ? 'hover:bg-gray-700 text-text-muted' : 'hover:bg-gray-200 text-text-muted'
                                 }`}
                                 title={t('notifications.delete')}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
-                              </button>
+                              </Button>
                             </div>
                           </motion.div>
                         );

@@ -1,4 +1,3 @@
-import Button from '../components/ui/Button';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -32,6 +31,7 @@ import {
   getReadingTime,
   getQuizHistory,
 } from '../utils/storage';
+import Button from '../components/ui/Button';
 
 type StageStatus = 'completed' | 'active' | 'locked';
 
@@ -131,7 +131,7 @@ const TIPS = [
 const PRIORITY_STYLES: Record<SkillGap['priority'], string> = {
   high: 'bg-red-100 text-red-600 dark:bg-red-500/10 dark:text-red-400',
   medium: 'bg-amber-100 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400',
-  low: 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400',
+  low: 'bg-gray-100 text-text-muted dark:bg-gray-700 dark:text-text-muted',
 };
 
 const SKILL_LABELS_ZH: Record<string, string> = {
@@ -212,7 +212,7 @@ const LearningPathPage: React.FC = () => {
     if (status === 'active') {
       return 'bg-indigo-100 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400';
     }
-    return 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400';
+    return 'bg-gray-100 text-text-muted dark:bg-gray-700 dark:text-text-muted';
   };
 
   const getStatusText = (status: StageStatus) => {
@@ -232,20 +232,20 @@ const LearningPathPage: React.FC = () => {
           icon={<Target className="w-5 h-5" />}
         />
         {/* 总体进度 */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+        <div className="bg-white dark:bg-gray-800 rounded-card p-5 shadow-e1 border border-gray-100 dark:border-gray-700 mb-6">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-control bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center">
                 <Trophy className="w-5 h-5 text-white" />
               </div>
               <div>
                 <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">总体进度</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-text-muted">
                   已完成 {completedUnits}/{totalUnits} 单元
                 </p>
               </div>
             </div>
-            <span className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{percent}%</span>
+            <span className="text-2xl font-bold xl:text-3xl text-indigo-600 dark:text-indigo-400">{percent}%</span>
           </div>
           <div className="h-2.5 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
             <div
@@ -253,44 +253,44 @@ const LearningPathPage: React.FC = () => {
               style={{ width: `${percent}%` }}
             />
           </div>
-          <div className="grid grid-cols-3 gap-3 mt-4">
+          <div className="grid grid-cols-3 xl:grid-cols-4 gap-3 mt-4">
             <div className="text-center">
               <div className="flex items-center justify-center gap-1 text-sm font-semibold text-gray-800 dark:text-gray-100">
                 <CheckCircle className="w-4 h-4 text-green-500" />
                 {completedUnits}
               </div>
-              <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">完成单元</p>
+              <p className="text-2xs text-text-muted mt-0.5">完成单元</p>
             </div>
             <div className="text-center">
               <div className="flex items-center justify-center gap-1 text-sm font-semibold text-gray-800 dark:text-gray-100">
                 <Zap className="w-4 h-4 text-amber-500" />
                 4200
               </div>
-              <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">获得经验</p>
+              <p className="text-2xs text-text-muted mt-0.5">获得经验</p>
             </div>
             <div className="text-center">
               <div className="flex items-center justify-center gap-1 text-sm font-semibold text-gray-800 dark:text-gray-100">
                 <Flame className="w-4 h-4 text-orange-500" />
                 12
               </div>
-              <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">连续学习</p>
+              <p className="text-2xs text-text-muted mt-0.5">连续学习</p>
             </div>
           </div>
         </div>
 
         {/* 个性化学习路径（基于真实历史数据生成） */}
         {hasPersonalizedPath && learningPath && (
-          <section className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 mb-6">
+          <section className="bg-white dark:bg-gray-800 rounded-card p-5 shadow-e1 border border-gray-100 dark:border-gray-700 mb-6">
             <div className="flex items-center gap-2 mb-1">
               <Target className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               <h2 className="text-base font-semibold text-gray-800 dark:text-gray-100">
                 {learningPath.nameZh}
               </h2>
             </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+            <p className="text-xs text-text-muted leading-relaxed">
               {learningPath.descriptionZh}
             </p>
-            <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-gray-500 dark:text-gray-400">
+            <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-text-muted">
               <span className="flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" /> 约 {learningPath.totalDuration} 分钟
               </span>
@@ -308,7 +308,7 @@ const LearningPathPage: React.FC = () => {
                 {skillGaps.slice(0, 5).map(gap => (
                   <span
                     key={gap.skill}
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${PRIORITY_STYLES[gap.priority]}`}
+                    className={`px-2 py-0.5 rounded-full text-2xs font-medium ${PRIORITY_STYLES[gap.priority]}`}
                   >
                     {SKILL_LABELS_ZH[gap.skill] || gap.skill}{' '}
                     {Math.round(gap.currentLevel * 100)} → {Math.round(gap.targetLevel * 100)}
@@ -334,11 +334,11 @@ const LearningPathPage: React.FC = () => {
                       <span className="text-sm font-medium text-gray-800 dark:text-gray-100">
                         {node.titleZh}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400">
+                      <span className="px-2 py-0.5 rounded-full text-2xs font-medium bg-gray-100 text-text-muted dark:bg-gray-700 dark:text-text-muted">
                         {node.type === 'assessment' ? '测评' : node.type === 'review' ? '复习' : node.type === 'exercise' ? '练习' : '模块'}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                    <p className="text-xs text-text-muted mt-0.5">
                       难度 {Math.round(node.difficulty * 100)}% · 约 {node.estimatedDuration} 分钟
                     </p>
                   </div>
@@ -372,7 +372,7 @@ const LearningPathPage: React.FC = () => {
                         ? 'bg-green-500 text-white'
                         : isActive
                           ? 'bg-indigo-600 text-white'
-                          : 'bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500'
+                          : 'bg-gray-200 dark:bg-gray-700 text-text-muted'
                     }`}
                   >
                     {isCompleted ? (
@@ -388,7 +388,7 @@ const LearningPathPage: React.FC = () => {
                     type="button"
                     disabled={isLocked}
                     onClick={() => handleStageClick(stage)}
-                    className={`flex-1 text-left bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border transition-all ${
+                    className={`flex-1 text-left bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border transition-all ${
                       isActive
                         ? 'border-indigo-300 dark:border-indigo-500/50 ring-1 ring-indigo-200 dark:ring-indigo-500/30'
                         : 'border-gray-100 dark:border-gray-700'
@@ -400,7 +400,7 @@ const LearningPathPage: React.FC = () => {
                   >
                     <div className="flex items-start gap-3">
                       <div
-                        className={`w-10 h-10 rounded-xl bg-gradient-to-br ${stage.gradient} flex items-center justify-center flex-shrink-0 ${
+                        className={`w-10 h-10 rounded-control bg-gradient-to-br ${stage.gradient} flex items-center justify-center flex-shrink-0 ${
                           isLocked ? 'grayscale' : ''
                         }`}
                       >
@@ -409,11 +409,11 @@ const LearningPathPage: React.FC = () => {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="font-semibold text-gray-800 dark:text-gray-100">{stage.title}</h3>
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${getBadgeClass(stage.status)}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-2xs font-medium ${getBadgeClass(stage.status)}`}>
                             {getStatusText(stage.status)}
                           </span>
                         </div>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
+                        <p className="text-xs text-text-muted mt-1 leading-relaxed">
                           {stage.description}
                         </p>
                       </div>
@@ -421,11 +421,11 @@ const LearningPathPage: React.FC = () => {
 
                     <div className="mt-3">
                       <div className="flex items-center justify-between text-xs mb-1.5">
-                        <span className="text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                        <span className="text-text-muted flex items-center gap-1">
                           <BookOpen className="w-3.5 h-3.5" />
                           完成 {stage.completed}/{stage.units} 单元
                         </span>
-                        <span className="text-gray-400 dark:text-gray-500 flex items-center gap-1">
+                        <span className="text-text-muted flex items-center gap-1">
                           <Zap className="w-3.5 h-3.5 text-amber-500" />
                           +{stage.xp} XP
                         </span>
@@ -439,7 +439,7 @@ const LearningPathPage: React.FC = () => {
                     </div>
 
                     <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
-                      <span className="text-xs text-gray-400 dark:text-gray-500">
+                      <span className="text-xs text-text-muted">
                         第 {stage.id} 阶段 · 共 {stage.units} 单元
                       </span>
                       {isCompleted && (
@@ -455,7 +455,7 @@ const LearningPathPage: React.FC = () => {
                         </span>
                       )}
                       {isLocked && (
-                        <span className="text-xs text-gray-400 dark:text-gray-500 flex items-center gap-1">
+                        <span className="text-xs text-text-muted flex items-center gap-1">
                           <Lock className="w-3.5 h-3.5" />
                           完成上一阶段解锁
                         </span>
@@ -475,20 +475,20 @@ const LearningPathPage: React.FC = () => {
             <Star className="w-5 h-5 text-amber-500" />
             学习建议
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
             {TIPS.map((tip, index) => {
               const TipIcon = tip.icon;
               return (
                 <div
                   key={index}
-                  className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 flex items-start gap-3"
+                  className="bg-white dark:bg-gray-800 rounded-control p-4 shadow-e1 border border-gray-100 dark:border-gray-700 flex items-start gap-3"
                 >
                   <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 flex items-center justify-center flex-shrink-0">
                     <TipIcon className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100">{tip.title}</h3>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
+                    <p className="text-xs text-text-muted mt-1 leading-relaxed">
                       {tip.content}
                     </p>
                   </div>

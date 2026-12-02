@@ -52,7 +52,7 @@ export default function GoalProgress({ goals }: GoalProgressProps) {
   );
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+    <div className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
           Goals Progress
@@ -85,7 +85,7 @@ export default function GoalProgress({ goals }: GoalProgressProps) {
                       {goal.label}
                     </span>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] text-gray-500 dark:text-gray-400">
+                      <span className="text-2xs text-text-muted">
                         {goal.current.toLocaleString()}/{goal.target.toLocaleString()} {goal.unit}
                       </span>
                       {goal.completed && (

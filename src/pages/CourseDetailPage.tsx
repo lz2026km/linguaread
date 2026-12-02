@@ -6,12 +6,12 @@ import { BookOpen, CheckCircle, Circle, ChevronRight, Volume2 } from 'lucide-rea
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
 import { getCourseById } from '../data/courses';
 import { getCourseOverallProgress, getCourseProgress } from '../utils/storage';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
+import Button from '../components/ui/Button';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -83,11 +83,11 @@ const CourseDetailPage: React.FC = () => {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
-          className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6"
+          className="bg-white rounded-card shadow-e1 border border-gray-100 overflow-hidden mb-6"
         >
           <div className={`h-3 bg-gradient-to-r ${course.coverColor}`} />
           <div className="p-4">
-            <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mb-4">
+            <div className="flex items-center gap-4 text-sm text-text-muted mb-4">
               <span>{course.grade}</span>
               <span>·</span>
               <span>{course.units.length}{t('courseDetail.unitUnit', '个单元')}</span>
@@ -98,7 +98,7 @@ const CourseDetailPage: React.FC = () => {
             {/* Progress bar */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-600 dark:text-gray-300">{t('courseDetail.progress', '学习进度')}</span>
+                <span className="text-sm text-gray-600 dark:text-text-muted">{t('courseDetail.progress', '学习进度')}</span>
                 <span className="text-sm font-medium text-indigo-600">{progress}%</span>
               </div>
               <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
@@ -124,7 +124,7 @@ const CourseDetailPage: React.FC = () => {
             aria-busy={isLoading}
           >
             {isLoading
-              ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)
+              ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-card" />)
               : course.units.map((unit, index) => {
               const unitProgress = getCourseProgress(course.id, unit.id);
               const isCompleted = unitProgress?.completed || false;
@@ -138,7 +138,7 @@ const CourseDetailPage: React.FC = () => {
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleUnitClick(unit.id); } }}
-                  className="card-hover bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-4 cursor-pointer transition-colors hover:border-indigo-300"
+                  className="card-hover bg-white dark:bg-gray-800 rounded-card shadow-e1 border border-gray-100 dark:border-gray-700 p-4 cursor-pointer transition-colors hover:border-indigo-300"
                 >
                   <div className="flex items-center gap-3">
                     <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
@@ -149,7 +149,7 @@ const CourseDetailPage: React.FC = () => {
                       ) : hasStarted ? (
                         <span className="text-sm font-medium text-indigo-600">{index + 1}</span>
                       ) : (
-                        <Circle className="w-5 h-5 text-gray-400" />
+                        <Circle className="w-5 h-5 text-text-muted" />
                       )}
                     </div>
 
@@ -162,7 +162,7 @@ const CourseDetailPage: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <p className="text-sm text-gray-500 truncate">{unit.title}</p>
+                      <p className="text-sm text-text-muted truncate">{unit.title}</p>
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -170,17 +170,17 @@ const CourseDetailPage: React.FC = () => {
                         onClick={(e) => handlePreview(e, unit.contentEn.substring(0, 100))}
                         variant="ghost"
                         size="sm"
-                        className="!px-2 text-gray-500 hover:text-indigo-600 dark:text-gray-400"
+                        className="!px-2 text-text-muted hover:text-indigo-600 dark:text-text-muted"
                         title={t('courseDetail.preview', '预览朗读')}
                         aria-label={t('courseDetail.readAloud', '朗读 ' + unit.titleZh)}
                       >
                         <Volume2 className="w-4 h-4" />
                       </Button>
-                      <ChevronRight className="w-5 h-5 text-gray-400" />
+                      <ChevronRight className="w-5 h-5 text-text-muted" />
                     </div>
                   </div>
 
-                  <div className="mt-3 pt-3 border-t border-gray-50 flex items-center justify-between text-xs text-gray-500">
+                  <div className="mt-3 pt-3 border-t border-gray-50 flex items-center justify-between text-xs text-text-muted">
                     <span>{unit.wordCount} 词</span>
                     <span>Unit {index + 1}</span>
                   </div>

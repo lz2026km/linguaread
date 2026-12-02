@@ -6,6 +6,17 @@ import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
+import { safeGet, safeSet } from '../utils/storage';
+import { useToast } from '../components/ui/useToast';
+
+const MESSAGES_KEY = 'linguaread_contact_messages';
+
+const socialLinks = [
+  { id: 'twitter', label: 'Twitter', href: 'https://twitter.com/linguaread', icon: Twitter, className: 'text-sky-500' },
+  { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/linguaread', icon: Facebook, className: 'text-indigo-600' },
+  { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/linguaread', icon: Instagram, className: 'text-pink-500' },
+  { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/company/linguaread', icon: Linkedin, className: 'text-indigo-700' },
+];
 
 interface FormData {
   name: string;
@@ -26,6 +37,7 @@ const categories = [
 
 export default function ContactPage() {
   const { t } = useTranslation();
+  const { toast } = useToast();
   const [form, setForm] = useState<FormData>({
     name: '',
     email: '',
@@ -49,8 +61,15 @@ export default function ContactPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (validate()) {
+    if (!validate()) return;
+    try {
+      const messages = safeGet<Array<FormData & { id: string; sentAt: string }>>(MESSAGES_KEY, []);
+      messages.push({ ...form, id: `msg-${Date.now()}`, sentAt: new Date().toISOString() });
+      if (!safeSet(MESSAGES_KEY, messages)) throw new Error('Storage unavailable');
       setSubmitted(true);
+      toast({ description: t('contact.submitSuccess', 'Message saved. We will be in touch!'), variant: 'success' });
+    } catch {
+      toast({ description: t('contact.submitError', 'Could not send your message. Please try again.'), variant: 'error' });
     }
   };
 
@@ -114,10 +133,18 @@ export default function ContactPage() {
               <Smartphone className="w-6 h-6 mb-2 text-indigo-500" />
               <h3 className="font-medium text-gray-800 dark:text-white mb-1">{t('contact.social', 'Social Media')}</h3>
               <div className="flex gap-3 mt-2">
-                <Button variant="ghost" size="sm" className="!px-1.5" aria-label="Twitter" icon={<Twitter className="text-sky-500" />} />
-                <Button variant="ghost" size="sm" className="!px-1.5" aria-label="Facebook" icon={<Facebook className="text-indigo-600" />} />
-                <Button variant="ghost" size="sm" className="!px-1.5" aria-label="Instagram" icon={<Instagram className="text-pink-500" />} />
-                <Button variant="ghost" size="sm" className="!px-1.5" aria-label="LinkedIn" icon={<Linkedin className="text-indigo-700" />} />
+                {socialLinks.map(({ id, label, href, icon: Icon, className }) => (
+                  <a
+                    key={id}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="inline-flex items-center justify-center p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  >
+                    <Icon className={`w-5 h-5 ${className}`} />
+                  </a>
+                ))}
               </div>
             </div>
           </div>

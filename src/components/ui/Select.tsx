@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
+import Button from './Button';
+
 
 interface SelectOption {
   value: string;
@@ -139,7 +141,7 @@ export const Select: React.FC<SelectProps> = ({
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
-      <button
+      <Button variant="outline"
         type="button"
         role="combobox"
         aria-expanded={isOpen}
@@ -154,30 +156,30 @@ export const Select: React.FC<SelectProps> = ({
       >
         <div className="flex items-center gap-2 truncate">
           {selectedOption?.icon}
-          <span className={`truncate ${selectedOption ? 'text-gray-900 dark:text-gray-100' : 'text-gray-400'}`}>
+          <span className={`truncate ${selectedOption ? 'text-gray-900 dark:text-gray-100' : 'text-text-muted'}`}>
             {selectedOption?.label || placeholder}
           </span>
         </div>
 
         <div className="flex items-center gap-1">
           {clearable && value && !disabled && (
-            <button
+            <Button variant="ghost"
               onClick={handleClear}
               className="p-0.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700"
             >
-              <span className="text-gray-400 text-xs">&times;</span>
-            </button>
+              <span className="text-text-muted text-xs">&times;</span>
+            </Button>
           )}
           <ChevronDown
-            className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+            className={`h-4 w-4 text-text-muted transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
           />
         </div>
-      </button>
+      </Button>
 
       {isOpen && (
         <div
           ref={listRef}
-          className="absolute z-50 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg overflow-hidden animate-scale-in max-h-60 overflow-y-auto"
+          className="absolute z-50 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control shadow-lg overflow-hidden animate-scale-in max-h-60 overflow-y-auto"
         >
           {searchable && (
             <div className="p-2 border-b border-gray-100 dark:border-gray-700">
@@ -193,10 +195,10 @@ export const Select: React.FC<SelectProps> = ({
           )}
 
           {filteredOptions.length === 0 ? (
-            <div className="p-4 text-center text-sm text-gray-400">无结果</div>
+            <div className="p-4 text-center text-sm text-text-muted">无结果</div>
           ) : (
             filteredOptions.map((option, index) => (
-              <button
+              <Button variant="primary"
                 key={option.value}
                 type="button"
                 onClick={() => {
@@ -209,7 +211,7 @@ export const Select: React.FC<SelectProps> = ({
                 onMouseEnter={() => setHighlightedIndex(index)}
                 disabled={option.disabled}
                 className={`flex items-center gap-2 w-full px-3 py-2 text-left text-sm transition-colors
-                  ${option.value === value ? 'bg-primary/10 text-primary' : 'text-gray-700 dark:text-gray-300'}
+                  ${option.value === value ? 'bg-primary/10 text-primary' : 'text-gray-700 dark:text-text-muted'}
                   ${highlightedIndex === index ? 'bg-gray-50 dark:bg-gray-700' : ''}
                   ${option.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700'}`}
               >
@@ -217,11 +219,11 @@ export const Select: React.FC<SelectProps> = ({
                 <div className="flex-1 min-w-0">
                   <div className="truncate">{option.label}</div>
                   {option.description && (
-                    <div className="text-xs text-gray-400 truncate">{option.description}</div>
+                    <div className="text-xs text-text-muted truncate">{option.description}</div>
                   )}
                 </div>
                 {option.value === value && <Check className="h-4 w-4 flex-shrink-0 text-primary" />}
-              </button>
+              </Button>
             ))
           )}
         </div>

@@ -10,6 +10,8 @@ import {
   Check,
 } from 'lucide-react';
 import ConfirmDialog from '../ui/ConfirmDialog';
+import Button from '../ui/Button';
+
 
 interface CacheSettingsProps {
   onClearArticleCache?: () => void;
@@ -95,14 +97,14 @@ export default function CacheSettings({
       </div>
 
       {/* Cache Size */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
             <HardDrive className="w-4 h-4 text-indigo-500" />
           </div>
           <div>
             <p className="text-sm font-medium text-gray-900 dark:text-white">Cache Size</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-text-muted">
               Estimated storage used: {cacheSize}
             </p>
           </div>
@@ -110,22 +112,22 @@ export default function CacheSettings({
       </div>
 
       {/* Clear Article Cache */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-gray-900 dark:text-white">
               Article Cache
             </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-text-muted">
               Clear cached article data
             </p>
           </div>
-          <button
+          <Button variant="ghost"
             onClick={() => handleClear('article', onClearArticleCache)}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
               cleared === 'article'
                 ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
-                : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-gray-200 dark:hover:bg-gray-600'
             }`}
           >
             {cleared === 'article' ? (
@@ -135,25 +137,25 @@ export default function CacheSettings({
             ) : (
               'Clear'
             )}
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Clear Audio Cache */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-gray-900 dark:text-white">Audio Cache</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-text-muted">
               Clear cached audio files
             </p>
           </div>
-          <button
+          <Button variant="ghost"
             onClick={() => handleClear('audio', onClearAudioCache)}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
               cleared === 'audio'
                 ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
-                : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-gray-200 dark:hover:bg-gray-600'
             }`}
           >
             {cleared === 'audio' ? (
@@ -163,33 +165,33 @@ export default function CacheSettings({
             ) : (
               'Clear'
             )}
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Export / Import */}
-      <div className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 space-y-3">
+      <div className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700 space-y-3">
         <p className="text-sm font-medium text-gray-900 dark:text-white">Data Management</p>
         <div className="flex gap-3">
-          <button
+          <Button variant="ghost"
             onClick={handleExport}
-            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-gray-600 dark:text-text-muted bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
             Export Data
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             onClick={handleImport}
-            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-gray-600 dark:text-text-muted bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
           >
             <Upload className="w-3.5 h-3.5" />
             Import Data
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Clear All */}
-      <div className="p-4 bg-red-50 dark:bg-red-900/10 rounded-xl border border-red-200 dark:border-red-800/30">
+      <div className="p-4 bg-red-50 dark:bg-red-900/10 rounded-control border border-red-200 dark:border-red-800/30">
         <div className="flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
           <div className="flex-1">
@@ -199,13 +201,13 @@ export default function CacheSettings({
             <p className="text-xs text-red-600/70 dark:text-red-400/70 mt-0.5">
               This will permanently delete all your data including progress, bookmarks, and notes.
             </p>
-            <button
+            <Button variant="danger"
               onClick={() => setShowClearAllConfirm(true)}
               className="mt-3 flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-red-500 hover:bg-red-600 rounded-lg transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Clear All Data
-            </button>
+            </Button>
           </div>
         </div>
       </div>

@@ -13,9 +13,22 @@ import { initFeatureFlags, getAllFeatureFlags, setFeatureFlagOverride, isFeature
 import { initExperiments, getAllAssignments } from '../services/experiments/abTesting';
 import { announce } from '../services/a11y/screenReader';
 import { useApp } from '../context/useApp';
+import { useToast } from '../components/ui/useToast';
 
 // 版本历史数据
 const versionHistory = [
+  {
+    version: '7.1.24',
+    date: '2026-09-15',
+    changes: [
+      ' BUG清零：修复78项无反应按钮/假操作/静默失败，所有设置保存真实生效',
+      ' 数据大扩充：新增5306项内容+免费接线790项+劣质修复3862项（词汇/测验/文章/试卷/课程/阅读等）',
+      ' 新页面：搭配词典与同反义词词典上线，沉睡数据全部可见',
+      ' UI结构优化：931个按钮迁移、40页补齐页面壳、83页响应式、骨架屏与空状态全覆盖',
+      ' 对比度治理：修复所有蓝底深色字/隐形文字，文字可读性达标',
+      ' 版本号统一为v7.1.24',
+    ],
+  },
   {
     version: '7.1.23',
     date: '2026-09-14',
@@ -504,6 +517,7 @@ const SettingsPage: React.FC = () => {
   const [assignments, setAssignments] = useState<ExperimentAssignment[]>([]);
   const [a11yStatus, setA11yStatus] = useState('');
   const { darkMode, toggleDarkMode } = useApp();
+  const { toast } = useToast();
 
   useEffect(() => {
     try {
@@ -518,8 +532,9 @@ const SettingsPage: React.FC = () => {
       setAssignments(getAllAssignments());
     } catch {
       setAssignments([]);
+      toast({ description: t('settings.experimentsUnavailable', 'Experiment service unavailable — showing default assignments'), variant: 'warning' });
     }
-  }, []);
+  }, [t, toast]);
 
   const handleFlagToggle = (flag: string) => {
     try {

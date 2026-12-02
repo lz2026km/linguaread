@@ -32,7 +32,7 @@ export default function ScenarioCard({ scenario, onSelect, isSelected }: Scenari
       whileHover={{ scale: 1.02, y: -2 }}
       whileTap={{ scale: 0.98 }}
       onClick={() => onSelect(scenario)}
-      className={`relative w-full text-left p-4 rounded-xl border transition-all duration-200 ${
+      className={`relative w-full text-left p-4 rounded-control border transition-all duration-200 ${
         isSelected
           ? 'border-indigo-500 bg-indigo-500/10 shadow-lg shadow-indigo-500/20'
           : 'border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10'
@@ -61,7 +61,7 @@ export default function ScenarioCard({ scenario, onSelect, isSelected }: Scenari
             <span className="text-xs">{categoryIcons[scenario.category]}</span>
           </div>
 
-          <p className="text-sm text-gray-400 line-clamp-2 mb-2">
+          <p className="text-sm text-text-muted line-clamp-2 mb-2">
             {t(scenario.descriptionKey)}
           </p>
 
@@ -70,7 +70,7 @@ export default function ScenarioCard({ scenario, onSelect, isSelected }: Scenari
               {t(`difficulty.${scenario.difficulty}`)}
             </span>
 
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-text-muted">
               {scenario.estimatedMinutes} min
             </span>
 
@@ -87,12 +87,12 @@ export default function ScenarioCard({ scenario, onSelect, isSelected }: Scenari
           animate={{ opacity: 1, height: 'auto' }}
           className="mt-3 pt-3 border-t border-white/10"
         >
-          <p className="text-xs text-gray-400 mb-2">
+          <p className="text-xs text-text-muted mb-2">
             {t('scenario.preview')}:
           </p>
           <div className="space-y-1">
             {scenario.prompts.slice(0, 3).map((prompt, i) => (
-              <div key={i} className="text-xs text-gray-300 bg-white/5 rounded px-2 py-1">
+              <div key={i} className="text-xs text-text-muted bg-white/5 rounded px-2 py-1">
                 "{prompt}"
               </div>
             ))}

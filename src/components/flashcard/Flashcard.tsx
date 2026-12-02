@@ -2,6 +2,8 @@ import React, { useRef } from 'react';
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
 import { Card } from '../../services/srs/fsrs';
 import { Volume2 } from 'lucide-react';
+import Button from '../ui/Button';
+
 
 interface FlashcardProps {
   card: Card;
@@ -73,7 +75,7 @@ const Flashcard: React.FC<FlashcardProps> = ({
         whileHover={{ scale: 1.02 }}
       >
         <motion.div
-          className={`w-full rounded-2xl shadow-xl border-2 ${stateColor} min-h-[300px] p-6 ${
+          className={`w-full rounded-card shadow-xl border-2 ${stateColor} min-h-[300px] p-6 ${
             isFlipped ? 'bg-white dark:bg-gray-800' : 'bg-white dark:bg-gray-800'
           }`}
           style={{
@@ -87,22 +89,22 @@ const Flashcard: React.FC<FlashcardProps> = ({
             className="flex flex-col items-center justify-center min-h-[250px]"
             style={{ backfaceVisibility: 'hidden' }}
           >
-            <span className="text-xs font-medium text-gray-400 dark:text-gray-500 mb-2">
+            <span className="text-xs font-medium text-text-muted mb-2">
               {card.state.toUpperCase()}
             </span>
             <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-2">
               {card.word}
             </h2>
             {card.phonetic && (
-              <p className="text-gray-500 dark:text-gray-400 font-mono">{card.phonetic}</p>
+              <p className="text-text-muted font-mono">{card.phonetic}</p>
             )}
-            <button
+            <Button variant="ghost"
               onClick={handleSpeak}
               className="mt-4 p-2 rounded-full bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 hover:bg-indigo-200 dark:hover:bg-indigo-800/30"
             >
               <Volume2 size={20} />
-            </button>
-            <p className="text-xs text-gray-400 mt-4">Tap to reveal</p>
+            </Button>
+            <p className="text-xs text-text-muted mt-4">Tap to reveal</p>
           </div>
 
           {/* Back */}
@@ -114,18 +116,18 @@ const Flashcard: React.FC<FlashcardProps> = ({
               {card.word}
             </h3>
             {card.definition && (
-              <p className="text-gray-600 dark:text-gray-300 text-center mb-3">
+              <p className="text-gray-600 dark:text-text-muted text-center mb-3">
                 {card.definition}
               </p>
             )}
             {card.example && (
-              <div className="bg-gray-50 dark:bg-gray-700 rounded-xl p-3 mt-2">
-                <p className="text-sm text-gray-500 dark:text-gray-400 italic">
+              <div className="bg-gray-50 dark:bg-gray-700 rounded-control p-3 mt-2">
+                <p className="text-sm text-text-muted italic">
                   &quot;{card.example}&quot;
                 </p>
               </div>
             )}
-            <div className="flex items-center gap-4 mt-4 text-xs text-gray-400">
+            <div className="flex items-center gap-4 mt-4 text-xs text-text-muted">
               <span>Reviews: {card.reviewCount}</span>
               <span>Lapses: {card.lapses}</span>
             </div>

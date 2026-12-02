@@ -2,7 +2,6 @@ import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import { useTranslation } from 'react-i18next';
-import Button from '../components/ui/Button';
 import React, { useState, useEffect } from 'react';
 import { AlertCircle, CheckCircle, Trash2, RefreshCw, Filter, Sparkles, ClipboardList } from 'lucide-react';
 import Header from '../components/Header';
@@ -15,6 +14,7 @@ import {
   clearAllWrongWords,
   getUnmasteredWrongWordCount,
 } from '../utils/storage';
+import Button from '../components/ui/Button';
 
 const WrongBookPage: React.FC = () => {
   const { t } = useTranslation();
@@ -71,7 +71,7 @@ const WrongBookPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="错题本" />
 
       <PageContainer width="wide">
@@ -79,40 +79,40 @@ const WrongBookPage: React.FC = () => {
 
         {/* 统计卡片 */}
         <div className="grid grid-cols-3 gap-3 xl:gap-4 mb-5 sm:mb-6">
-          <div className="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100">
+          <div className="bg-white dark:bg-gray-800 rounded-control p-3 sm:p-4 shadow-e1 border border-gray-100 dark:border-gray-700">
             <div className="flex items-center space-x-2 mb-1 sm:mb-2">
               <div className="w-6 sm:w-8 h-6 sm:h-8 bg-red-100 rounded-lg flex items-center justify-center">
                 <AlertCircle className="w-3 sm:w-4 h-3 sm:h-4 text-red-600" />
               </div>
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-gray-800">{wrongWords.length}</p>
-            <p className="text-xs text-gray-500">总错题</p>
+            <p className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">{wrongWords.length}</p>
+            <p className="text-xs text-text-muted">总错题</p>
           </div>
-          <div className="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100">
+          <div className="bg-white dark:bg-gray-800 rounded-control p-3 sm:p-4 shadow-e1 border border-gray-100 dark:border-gray-700">
             <div className="flex items-center space-x-2 mb-1 sm:mb-2">
               <div className="w-6 sm:w-8 h-6 sm:h-8 bg-orange-100 rounded-lg flex items-center justify-center">
                 <RefreshCw className="w-3 sm:w-4 h-3 sm:h-4 text-orange-600" />
               </div>
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-gray-800">{unmasteredCount}</p>
-            <p className="text-xs text-gray-500">待复习</p>
+            <p className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">{unmasteredCount}</p>
+            <p className="text-xs text-text-muted">待复习</p>
           </div>
-          <div className="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100">
+          <div className="bg-white dark:bg-gray-800 rounded-control p-3 sm:p-4 shadow-e1 border border-gray-100 dark:border-gray-700">
             <div className="flex items-center space-x-2 mb-1 sm:mb-2">
               <div className="w-6 sm:w-8 h-6 sm:h-8 bg-green-100 rounded-lg flex items-center justify-center">
                 <CheckCircle className="w-3 sm:w-4 h-3 sm:h-4 text-green-600" />
               </div>
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-gray-800">{wrongWords.filter(w => w.mastered).length}</p>
-            <p className="text-xs text-gray-500">已掌握</p>
+            <p className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">{wrongWords.filter(w => w.mastered).length}</p>
+            <p className="text-xs text-text-muted">已掌握</p>
           </div>
         </div>
 
         {/* 筛选栏 */}
-        <div className="bg-white rounded-xl p-3 shadow-sm border border-gray-100 mb-5">
+        <div className="bg-white dark:bg-gray-800 rounded-control p-3 shadow-e1 border border-gray-100 dark:border-gray-700 mb-5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center space-x-2">
-              <Filter className="w-4 h-4 text-gray-500" />
+              <Filter className="w-4 h-4 text-text-muted" />
               <span className="text-sm text-gray-600">筛选</span>
             </div>
             <div className="flex items-center space-x-2">
@@ -121,7 +121,7 @@ const WrongBookPage: React.FC = () => {
                 className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                   showMastered
                     ? 'bg-indigo-100 text-indigo-700'
-                    : 'bg-gray-100 text-gray-500'
+                    : 'bg-gray-100 text-text-muted'
                 }`}
               >
                 {showMastered ? '显示已掌握' : '隐藏已掌握'}
@@ -180,15 +180,15 @@ const WrongBookPage: React.FC = () => {
               return (
                 <div
                   key={word.id}
-                  className={`bg-white rounded-xl p-4 shadow-sm border transition-all ${
+                  className={`bg-white dark:bg-gray-800 rounded-control p-4 shadow-e1 border transition-all ${
                     word.mastered
                       ? 'border-green-200 bg-green-50/50'
-                      : 'border-gray-100 hover:border-red-200'
+                      : 'border-gray-100 dark:border-gray-700 hover:border-red-200'
                   }`}
                 >
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center space-x-2">
-                      <span className="text-lg font-semibold text-gray-800">{word.word}</span>
+                      <span className="text-lg font-semibold text-gray-800 dark:text-gray-100">{word.word}</span>
                       <span className={`px-2 py-0.5 rounded text-xs flex items-center space-x-1 ${
                         word.mastered
                           ? 'bg-green-100 text-green-700'
@@ -210,7 +210,7 @@ const WrongBookPage: React.FC = () => {
                         className={`p-1.5 rounded-lg transition-colors ${
                           word.mastered
                             ? 'text-green-600 hover:bg-green-100'
-                            : 'text-gray-400 hover:bg-gray-100'
+                            : 'text-text-muted hover:bg-gray-100'
                         }`}
                         title={word.mastered ? '标记为未掌握' : '标记为已掌握'}
                       >
@@ -218,7 +218,7 @@ const WrongBookPage: React.FC = () => {
                       </Button>
                       <Button
                         onClick={() => handleDelete(word.id)}
-                        className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                        className="p-1.5 rounded-lg text-text-muted hover:text-red-600 hover:bg-red-50 transition-colors"
                         title="删除"
                       >
                         <Trash2 className="w-5 h-5" />
@@ -228,16 +228,16 @@ const WrongBookPage: React.FC = () => {
 
                   <div className="text-sm space-y-1">
                     <div className="flex items-start">
-                      <span className="text-gray-500 w-16 flex-shrink-0">错误答案：</span>
+                      <span className="text-text-muted w-16 flex-shrink-0">错误答案：</span>
                       <span className="text-red-600 line-through">{word.wrongAnswer}</span>
                     </div>
                     <div className="flex items-start">
-                      <span className="text-gray-500 w-16 flex-shrink-0">正确答案：</span>
+                      <span className="text-text-muted w-16 flex-shrink-0">正确答案：</span>
                       <span className="text-green-600 font-medium">{word.correctAnswer}</span>
                     </div>
                   </div>
 
-                  <div className="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between text-xs text-gray-400">
+                  <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between text-xs text-text-muted">
                     <span>复习次数：{word.reviewCount}</span>
                     <span>添加时间：{new Date(word.createdAt).toLocaleDateString()}</span>
                   </div>
@@ -261,21 +261,21 @@ const WrongBookPage: React.FC = () => {
       {/* 清空确认弹窗 */}
       {showClearConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-sm w-full">
-            <h3 className="text-lg font-semibold text-gray-800 mb-2">确认清空</h3>
+          <div className="bg-white dark:bg-gray-800 rounded-card p-6 max-w-sm w-full">
+            <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">确认清空</h3>
             <p className="text-gray-600 text-sm mb-4">
               确定要清空所有错题吗？此操作不可撤销。
             </p>
             <div className="flex space-x-3">
               <Button
                 onClick={() => setShowClearConfirm(false)}
-                className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-medium hover:bg-gray-200 transition-colors"
+                className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 dark:text-gray-200 rounded-control font-medium hover:bg-gray-200 transition-colors"
               >
                 取消
               </Button>
               <Button
                 onClick={handleClearAll}
-                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-xl font-medium hover:bg-red-700 transition-colors"
+                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-control font-medium hover:bg-red-700 transition-colors"
               >
                 清空
               </Button>

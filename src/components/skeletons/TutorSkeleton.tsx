@@ -4,7 +4,7 @@ const TutorSkeleton: React.FC = () => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
       {[1, 2, 3, 4, 5, 6].map(i => (
-        <div key={i} className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200 dark:border-gray-700 animate-pulse">
+        <div key={i} className="bg-white dark:bg-gray-800 rounded-control p-5 border border-gray-200 dark:border-gray-700 animate-pulse">
           <div className="flex items-center gap-4 mb-4">
             <div className="h-14 w-14 bg-gray-200 dark:bg-gray-700 rounded-full" />
             <div className="flex-1">

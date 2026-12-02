@@ -27,7 +27,7 @@ const InterestsStep: React.FC<InterestsStepProps> = ({ selected, onToggle }) => 
       <h2 className="text-2xl font-bold text-gray-800 dark:text-white text-center mb-2">
         Pick your interests
       </h2>
-      <p className="text-gray-500 dark:text-gray-400 text-center mb-6">
+      <p className="text-text-muted text-center mb-6">
         Choose at least one. We&apos;ll recommend articles you&apos;ll enjoy.
       </p>
       <div className="flex flex-wrap gap-2 justify-center">
@@ -43,7 +43,7 @@ const InterestsStep: React.FC<InterestsStepProps> = ({ selected, onToggle }) => 
               className={`px-4 py-2.5 rounded-full text-sm font-medium transition-all ${
                 isSelected
                   ? 'bg-indigo-600 text-white shadow-md'
-                  : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                  : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700'
               }`}
             >
               <span className="mr-1">{interest.emoji}</span> {interest.label}

@@ -1,5 +1,7 @@
 import React from 'react';
 import { Check, Minus } from 'lucide-react';
+import Button from './Button';
+
 
 type CheckState = 'checked' | 'unchecked' | 'indeterminate';
 
@@ -41,7 +43,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   };
 
   const checkboxElement = (
-    <button
+    <Button variant="ghost"
       type="button"
       role="checkbox"
       aria-checked={state === 'indeterminate' ? 'mixed' : state === 'checked'}
@@ -57,14 +59,14 @@ export const Checkbox: React.FC<CheckboxProps> = ({
     >
       {state === 'checked' && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
       {state === 'indeterminate' && <Minus className="w-3.5 h-3.5" strokeWidth={3} />}
-    </button>
+    </Button>
   );
 
   if (label) {
     return (
       <label className={`inline-flex items-center gap-2 ${disabled ? 'opacity-50' : 'cursor-pointer'}`}>
         {checkboxElement}
-        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{label}</span>
+        <span className="text-sm font-medium text-gray-700 dark:text-text-muted">{label}</span>
       </label>
     );
   }

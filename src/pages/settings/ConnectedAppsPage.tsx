@@ -6,6 +6,10 @@ import { Plug } from 'lucide-react';
 import Header from '../../components/Header';
 import PageContainer from '../../components/ui/PageContainer';
 import PageHeader from '../../components/ui/PageHeader';
+import { useToast } from '../../components/ui/useToast';
+import { forceSyncNow, getSyncStatus } from '../../services/offline/syncManager';
+
+const STORAGE_KEY = 'linguaread_connected_apps';
 
 interface ConnectedApp {
   id: string;
@@ -70,20 +74,78 @@ const availableApps: ConnectedApp[] = [
   },
 ];
 
+function loadApps(): ConnectedApp[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw) as ConnectedApp[];
+      if (Array.isArray(saved)) {
+        return availableApps.map((app) => {
+          const match = saved.find((s) => s.id === app.id);
+          return match ? { ...app, connected: match.connected, lastSync: match.lastSync } : app;
+        });
+      }
+    }
+  } catch {
+    // Fall back to the default app list if the stored data is corrupt.
+  }
+  return availableApps;
+}
+
 export default function ConnectedAppsPage() {
   const { t } = useTranslation();
-  const [apps, setApps] = useState<ConnectedApp[]>(availableApps);
+  const { toast } = useToast();
+  const [apps, setApps] = useState<ConnectedApp[]>(loadApps);
+  const [syncingId, setSyncingId] = useState<string | null>(null);
+
+  const saveApps = (next: ConnectedApp[]) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next.map(({ id, connected, lastSync }) => ({ id, connected, lastSync }))));
+    } catch {
+      toast({ description: t('settings.apps.persistError', 'Could not save connected apps locally'), variant: 'warning' });
+    }
+  };
 
   const toggleConnection = (appId: string) => {
-    setApps(prev => prev.map(app =>
-      app.id === appId
-        ? {
-            ...app,
-            connected: !app.connected,
-            lastSync: !app.connected ? new Date().toISOString() : undefined,
-          }
-        : app
-    ));
+    setApps((prev) => {
+      const next = prev.map((app) => (
+        app.id === appId
+          ? {
+              ...app,
+              connected: !app.connected,
+              lastSync: !app.connected ? new Date().toISOString() : undefined,
+            }
+          : app
+      ));
+      saveApps(next);
+      return next;
+    });
+  };
+
+  const handleSync = async (appId: string, appName: string) => {
+    setSyncingId(appId);
+    try {
+      if (!navigator.onLine) throw new Error(t('settings.apps.offline', 'You are offline. Sync will resume when you reconnect.'));
+      await forceSyncNow();
+      const status = getSyncStatus();
+      if (status.failedItems > 0) {
+        throw new Error(t('settings.apps.syncFailed', 'Sync failed for one or more items. Please retry.'));
+      }
+      const now = new Date().toISOString();
+      setApps((prev) => {
+        const next = prev.map((app) => app.id === appId ? { ...app, lastSync: now } : app);
+        saveApps(next);
+        return next;
+      });
+      toast({ description: t('settings.apps.syncSuccess', '{{name}} synced successfully', { name: appName }), variant: 'success' });
+    } catch (error) {
+      toast({
+        description: error instanceof Error ? error.message : t('settings.apps.syncFailed', 'Sync failed. Please retry.'),
+        variant: 'error',
+      });
+    } finally {
+      setSyncingId(null);
+    }
   };
 
   const connectedCount = apps.filter(a => a.connected).length;
@@ -152,8 +214,14 @@ export default function ConnectedAppsPage() {
                   </Button>
 
                   {app.connected && (
-                    <Button className="px-4 py-1.5 bg-gray-50 dark:bg-gray-800/50 text-gray-800 dark:text-white rounded-lg text-xs hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                      {t('settings.connectedApps.sync', 'Sync Now')}
+                    <Button
+                      onClick={() => void handleSync(app.id, app.name)}
+                      disabled={syncingId === app.id}
+                      className="px-4 py-1.5 bg-gray-50 dark:bg-gray-800/50 text-gray-800 dark:text-white rounded-lg text-xs hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
+                    >
+                      {syncingId === app.id
+                        ? t('settings.connectedApps.syncing', 'Syncing...')
+                        : t('settings.connectedApps.sync', 'Sync Now')}
                     </Button>
                   )}
                 </div>

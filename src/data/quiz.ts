@@ -3,6 +3,8 @@ import { quizExpansion1 } from './quiz-expansion-1';
 import { quizExpansion2 } from './quiz-expansion-2';
 import { getAllQuizQuestions } from './quiz/index';
 import { megaQuizQuestions } from './mega-quiz';
+import { megaQuizQuestions2 } from './mega-quiz-2';
+import { withQuizMetadata, QuizQuestionMeta } from './quizExplanations';
 
 // 小学词汇测试题库
 const elementaryQuestions: QuizQuestion[] = [
@@ -424,8 +426,15 @@ const synonymQuestions: QuizQuestion[] = [
   { id: 'syn-30', word: 'This method proves highly ____.', phonetic: '/ˌef.ɪˈkeɪ.ʃəs/', correctAnswer: 'efficacious', options: ['efficacious', 'effective', 'efficient', 'successful'], level: 'university' },
 ];
 
-// 合并所有题库
-export const quizQuestions: QuizQuestion[] = [
+// 470+ typed questions are exposed with an app-compatible level so that the
+// existing level filters keep working; their CEFR band stays in `cefr`.
+const megaQuestions2AppCompatible = megaQuizQuestions2.map((q) => ({
+  ...q,
+  level: q.appLevel,
+}));
+
+// 合并所有题库，并在导出时补全解释与题型（不改动原始题库文件）
+export const quizQuestions: QuizQuestion[] = withQuizMetadata([
   ...elementaryQuestions,
   ...juniorQuestions,
   ...seniorQuestions,
@@ -435,7 +444,8 @@ export const quizQuestions: QuizQuestion[] = [
   ...quizExpansion2,
   ...getAllQuizQuestions(),
   ...megaQuizQuestions,
-];
+  ...megaQuestions2AppCompatible,
+] as unknown as QuizQuestionMeta[]) as unknown as QuizQuestion[];
 
 // 根据等级获取题目
 export const getQuestionsByLevel = (level: string): QuizQuestion[] => {

@@ -2,8 +2,7 @@ import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import EmptyState from '../components/ui/EmptyState';
+import EmptyVocabulary from '../components/ui/empty/EmptyVocabulary';
 import VocabularySkeleton from '../components/skeletons/VocabularySkeleton';
 import { BookOpen, Calendar, Lightbulb, Sparkles } from 'lucide-react';
 import Header from '../components/Header';
@@ -12,7 +11,6 @@ import { useApp } from '../context/useApp';
 
 const NewWordsPage: React.FC = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { favorites, removeFromFavorites } = useApp();
   const [loading, setLoading] = useState(true);
 
@@ -32,7 +30,7 @@ const NewWordsPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header title="生词词本" />
 
       <PageContainer width="wide">
@@ -40,29 +38,29 @@ const NewWordsPage: React.FC = () => {
 
         {/* 统计卡片 */}
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 xl:gap-4 mb-5 sm:mb-6">
-          <div className="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 xl:col-span-2">
+          <div className="bg-white dark:bg-gray-800 rounded-control p-3 sm:p-4 shadow-e1 border border-gray-100 dark:border-gray-700 xl:col-span-2">
             <div className="flex items-center space-x-2 mb-1 sm:mb-2">
               <div className="w-6 sm:w-8 h-6 sm:h-8 bg-green-100 rounded-lg flex items-center justify-center">
                 <BookOpen className="w-3 sm:w-4 h-3 sm:h-4 text-green-600" />
               </div>
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-gray-800">{favorites.length}</p>
-            <p className="text-xs text-gray-500">总计生词</p>
+            <p className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">{favorites.length}</p>
+            <p className="text-xs text-text-muted">总计生词</p>
           </div>
-          <div className="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-gray-100 xl:col-span-2">
+          <div className="bg-white dark:bg-gray-800 rounded-control p-3 sm:p-4 shadow-e1 border border-gray-100 dark:border-gray-700 xl:col-span-2">
             <div className="flex items-center space-x-2 mb-1 sm:mb-2">
               <div className="w-6 sm:w-8 h-6 sm:h-8 bg-amber-100 rounded-lg flex items-center justify-center">
                 <Calendar className="w-4 h-4 text-amber-600" />
               </div>
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-gray-800">{todayCount}</p>
-            <p className="text-xs text-gray-500">今日新增</p>
+            <p className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">{todayCount}</p>
+            <p className="text-xs text-text-muted">今日新增</p>
           </div>
         </div>
 
         {/* 提示信息 */}
         {favorites.length > 0 && (
-          <div className="mb-4 p-3 bg-amber-50 border border-amber-100 rounded-xl">
+          <div className="mb-4 p-3 bg-amber-50 border border-amber-100 rounded-control">
             <p className="text-sm text-amber-700 flex items-center gap-1.5">
               <Lightbulb className="w-4 h-4 shrink-0" />点击单词可听发音，点击删除按钮可移除生词
             </p>
@@ -75,12 +73,7 @@ const NewWordsPage: React.FC = () => {
         ) : favorites.length > 0 ? (
           <VocabularyList favorites={favorites} onDelete={handleDeleteWord} />
         ) : (
-          <EmptyState
-            icon={<BookOpen className="w-12 h-12" />}
-            title={t('newWords.emptyTitle', '生词本为空')}
-            description={t('newWords.emptyDesc', '阅读文章时点击不认识的单词，即可加入生词本')}
-            action={{ label: t('newWords.goRead', '去阅读'), onClick: () => navigate('/articles') }}
-          />
+          <EmptyVocabulary />
         )}
       </PageContainer>
 

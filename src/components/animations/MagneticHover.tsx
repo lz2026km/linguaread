@@ -1,6 +1,8 @@
 import React, { useRef, useState, useCallback, useEffect, ReactNode } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'framer-motion';
 import { useApp } from '../../context/useApp';
+import Button from '../ui/Button';
+
 
 interface MagneticHoverProps {
   children: ReactNode;
@@ -90,7 +92,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   const variantClasses = {
     primary: 'bg-indigo-500 text-white hover:bg-indigo-600',
     secondary: darkMode ? 'bg-gray-700 text-white hover:bg-gray-600' : 'bg-gray-100 text-gray-800 hover:bg-gray-200',
-    ghost: darkMode ? 'text-gray-300 hover:bg-gray-800' : 'text-gray-600 hover:bg-gray-100',
+    ghost: darkMode ? 'text-text-muted hover:bg-gray-800' : 'text-gray-600 hover:bg-gray-100',
   };
 
   const sizeClasses = {
@@ -101,13 +103,13 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
 
   return (
     <MagneticHover strength={0.2} disabled={disabled}>
-      <button
+      <Button variant="ghost"
         onClick={onClick}
         disabled={disabled}
-        className={`rounded-xl font-medium transition-colors ${variantClasses[variant]} ${sizeClasses[size]} ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
+        className={`rounded-control font-medium transition-colors ${variantClasses[variant]} ${sizeClasses[size]} ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`}
       >
         {children}
-      </button>
+      </Button>
     </MagneticHover>
   );
 };

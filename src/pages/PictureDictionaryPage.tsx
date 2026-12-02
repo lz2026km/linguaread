@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import Button from '../components/ui/Button';
 import React, { useMemo, useState } from 'react';
 import { Search, Volume2, X, Images } from 'lucide-react';
 import Header from '../components/Header';
 import PageHeader from '../components/ui/PageHeader';
 import PageContainer from '../components/ui/PageContainer';
 import EmptyState from '../components/ui/EmptyState';
+import Button from '../components/ui/Button';
 
 const THEME_NAMES = ['动物', '食物', '交通', '家居', '职业', '自然', '运动', '服装'] as const;
 type ThemeName = (typeof THEME_NAMES)[number];
@@ -177,13 +177,13 @@ const PictureDictionaryPage: React.FC = () => {
 
         {/* 搜索框 */}
         <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
           <input
             type="text"
             placeholder={t('picture.searchPlaceholder', '搜索单词或中文释义...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full pl-10 pr-4 py-2.5 rounded-control border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
 
@@ -199,7 +199,7 @@ const PictureDictionaryPage: React.FC = () => {
               className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors ${
                 !isSearching && theme === name
                   ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-indigo-100 dark:hover:bg-gray-600'
+                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-indigo-100 dark:hover:bg-gray-600'
               }`}
             >
               <span>{THEME_EMOJI[name]}</span>
@@ -208,7 +208,7 @@ const PictureDictionaryPage: React.FC = () => {
           ))}
         </div>
 
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+        <p className="text-sm text-text-muted mb-4">
           {isSearching
             ? `找到 ${words.length} 个单词`
             : `${theme} · 共 ${words.length} 个单词，点击卡片查看例句`}
@@ -228,16 +228,16 @@ const PictureDictionaryPage: React.FC = () => {
                   setDetail(item);
                 }
               }}
-              className="flex flex-col items-center bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-4 shadow-sm cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5"
+              className="flex flex-col items-center bg-white dark:bg-gray-800 rounded-card border border-gray-100 dark:border-gray-700 p-4 shadow-e1 cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5"
             >
               <span className="text-4xl sm:text-5xl mb-2">{item.emoji}</span>
               <span className="text-sm sm:text-base font-semibold text-gray-800 dark:text-gray-100 text-center break-words">
                 {item.word}
               </span>
-              <span className="text-[11px] font-mono text-gray-400 dark:text-gray-500 mt-0.5">{item.phonetic}</span>
-              <span className="text-xs text-gray-500 dark:text-gray-400 mt-1">{item.zh}</span>
+              <span className="text-2xs font-mono text-text-muted mt-0.5">{item.phonetic}</span>
+              <span className="text-xs text-text-muted mt-1">{item.zh}</span>
               {isSearching && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 mt-1.5">
+                <span className="text-2xs px-1.5 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-text-muted mt-1.5">
                   {item.theme}
                 </span>
               )}
@@ -273,13 +273,13 @@ const PictureDictionaryPage: React.FC = () => {
           onClick={() => setDetail(null)}
         >
           <div
-            className="relative w-full max-w-sm bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6"
+            className="relative w-full max-w-sm bg-white dark:bg-gray-800 rounded-card shadow-xl p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <Button
               onClick={() => setDetail(null)}
               aria-label="关闭"
-              className="absolute top-3 right-3 p-1.5 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              className="absolute top-3 right-3 p-1.5 rounded-full text-text-muted hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             >
               <X className="w-4 h-4" />
             </Button>
@@ -296,15 +296,15 @@ const PictureDictionaryPage: React.FC = () => {
                   <Volume2 className="w-4 h-4" />
                 </Button>
               </div>
-              <p className="text-sm font-mono text-gray-400 dark:text-gray-500 mt-1">{detail.phonetic}</p>
-              <p className="text-base text-gray-600 dark:text-gray-300 mt-2">{detail.zh}</p>
-              <span className="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 mt-3">
+              <p className="text-sm font-mono text-text-muted mt-1">{detail.phonetic}</p>
+              <p className="text-base text-gray-600 dark:text-text-muted mt-2">{detail.zh}</p>
+              <span className="text-2xs px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 mt-3">
                 {detail.theme}
               </span>
-              <div className="w-full mt-5 text-left bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4">
-                <p className="text-xs text-gray-400 dark:text-gray-500 mb-1.5">例句</p>
+              <div className="w-full mt-5 text-left bg-gray-50 dark:bg-gray-700/50 rounded-control p-4">
+                <p className="text-xs text-text-muted mb-1.5">例句</p>
                 <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed">{detail.example}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1.5">{detail.exampleZh}</p>
+                <p className="text-xs text-text-muted mt-1.5">{detail.exampleZh}</p>
               </div>
             </div>
           </div>

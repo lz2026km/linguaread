@@ -1,10 +1,10 @@
-import Button from '../components/ui/Button';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Gamepad2, Volume2, CheckCircle, XCircle, RefreshCw, Star, Zap, Target, Brain, Flame, Trophy, Lightbulb } from 'lucide-react';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 
 interface GameQuestion {
   word: string;
@@ -174,7 +174,7 @@ const WordGamePage: React.FC = () => {
             actions={<span className="rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 px-3 py-1 text-xs font-medium">{t('wordGame.score', '得分')} {score}</span>}
           />
           {/* 游戏进度 */}
-          <div className="bg-white rounded-xl p-4 mb-4 shadow-sm">
+          <div className="bg-white rounded-control p-4 mb-4 shadow-e1">
             <div className="flex justify-between items-center mb-2">
               <span className="text-sm text-gray-600">题目 {currentQuestion + 1}/{gameQuestions.length}</span>
               <span className="text-sm text-gray-600">得分: {score}</span>
@@ -193,9 +193,9 @@ const WordGamePage: React.FC = () => {
           </div>
 
           {/* 单词显示 */}
-          <div className="bg-white rounded-xl p-8 mb-4 shadow-sm text-center">
+          <div className="bg-white rounded-control p-8 mb-4 shadow-e1 text-center">
             <h2 className="text-3xl font-bold text-indigo-600 mb-2">{question.word}</h2>
-            <p className="text-gray-500">请选择正确的中文翻译</p>
+            <p className="text-text-muted">请选择正确的中文翻译</p>
           </div>
 
           {/* 选项 */}
@@ -216,7 +216,7 @@ const WordGamePage: React.FC = () => {
                   key={index}
                   onClick={() => handleAnswer(option)}
                   disabled={showResult}
-                  className={`p-4 rounded-xl border-2 transition-all text-lg font-medium ${buttonClass} ${
+                  className={`p-4 rounded-control border-2 transition-all text-lg font-medium ${buttonClass} ${
                     showResult ? 'cursor-default' : 'hover:border-indigo-500 hover:shadow-md'
                   }`}
                 >
@@ -235,7 +235,7 @@ const WordGamePage: React.FC = () => {
           {/* 重新开始按钮 */}
           <Button
             onClick={restartGame}
-            className="w-full mt-6 py-3 bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 flex items-center justify-center gap-2"
+            className="w-full mt-6 py-3 bg-gray-100 text-gray-600 rounded-control hover:bg-gray-200 flex items-center justify-center gap-2"
           >
             <RefreshCw className="w-5 h-5" />
             重新开始
@@ -257,19 +257,19 @@ const WordGamePage: React.FC = () => {
             subtitle={t('wordGame.resultSubtitle', '每一次挑战都让你更进一步')}
             icon={<Trophy className="w-5 h-5" />}
           />
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-sm text-center">
+          <div className="bg-white dark:bg-gray-800 rounded-card p-8 shadow-e1 text-center">
             <Trophy className="w-14 h-14 mx-auto mb-4 text-amber-500" />
             <div className="text-5xl font-bold text-indigo-600 mb-2">{score}</div>
-            <p className="text-gray-500 mb-6">最终得分</p>
+            <p className="text-text-muted mb-6">最终得分</p>
 
             <div className="flex justify-center gap-4 mb-6">
               <div className="text-center">
                 <div className="text-2xl font-bold text-green-500">{Math.round((score / (gameQuestions.length * 10)) * 100)}%</div>
-                <div className="text-sm text-gray-500">正确率</div>
+                <div className="text-sm text-text-muted">正确率</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-orange-500">{streak}</div>
-                <div className="text-sm text-gray-500">最高连击</div>
+                <div className="text-sm text-text-muted">最高连击</div>
               </div>
             </div>
 
@@ -309,19 +309,19 @@ const WordGamePage: React.FC = () => {
             <Button
               key={method.id}
               onClick={() => startGame(method.id)}
-              className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:border-indigo-300 hover:shadow-md transition-all text-left"
+              className="bg-white rounded-control p-4 shadow-e1 border border-gray-100 hover:border-indigo-300 hover:shadow-md transition-all text-left"
             >
               <div className={`w-12 h-12 ${method.color} rounded-lg flex items-center justify-center text-white mb-3`}>
                 {getIconComponent(method.icon)}
               </div>
               <h3 className="font-semibold text-gray-800 mb-1">{method.title}</h3>
-              <p className="text-xs text-gray-500">{method.description}</p>
+              <p className="text-xs text-text-muted">{method.description}</p>
             </Button>
           ))}
         </div>
 
         {/* 学习技巧 */}
-        <div className="mt-6 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-2xl p-4 text-white shadow-sm">
+        <div className="mt-6 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-card p-4 text-white shadow-e1">
           <h3 className="font-semibold mb-2 flex items-center gap-1.5"><Lightbulb className="w-4 h-4" />{t('wordGame.tips', '学习小贴士')}</h3>
           <ul className="text-sm space-y-1 opacity-90">
             <li>• 每天坚持学习10个新单词</li>

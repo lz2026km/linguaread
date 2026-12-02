@@ -4,11 +4,11 @@ import { ChevronRight, Eye, EyeOff, BookOpen, CheckCircle, ListChecks, SearchX }
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
 import { exams, ExamPaper, ExamQuestion } from '../data/exams';
 import { LEVELS } from '../types';
+import Button from '../components/ui/Button';
 
 type LevelFilter = 'elementary' | 'junior' | 'senior' | 'university';
 
@@ -16,10 +16,10 @@ type LevelFilter = 'elementary' | 'junior' | 'senior' | 'university';
 const ChoiceQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: number }> = ({ q, showAnswer, index }) => {
   const letters = ['A', 'B', 'C', 'D'];
   return (
-    <div className="mb-5 p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
+    <div className="mb-5 p-4 bg-white dark:bg-gray-800 rounded-card border border-gray-100 dark:border-gray-700 shadow-e1">
       <p className="font-medium text-gray-800 mb-3">
         <span className="text-indigo-600 font-bold">{index}.</span> {q.question}
-        {q.questionZh && <span className="text-gray-500 text-sm ml-2">（{q.questionZh}）</span>}
+        {q.questionZh && <span className="text-text-muted text-sm ml-2">（{q.questionZh}）</span>}
       </p>
       <div className="space-y-2 ml-4">
         {q.options.map((opt, i) => {
@@ -61,10 +61,10 @@ const ChoiceQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: nu
 // 填空题渲染
 const FillBlankQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: number }> = ({ q, showAnswer, index }) => {
   return (
-    <div className="mb-5 p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
+    <div className="mb-5 p-4 bg-white dark:bg-gray-800 rounded-card border border-gray-100 dark:border-gray-700 shadow-e1">
       <p className="font-medium text-gray-800 mb-3">
         <span className="text-indigo-600 font-bold">{index}.</span> {q.question}
-        {q.questionZh && <span className="text-gray-500 text-sm ml-2">（{q.questionZh}）</span>}
+        {q.questionZh && <span className="text-text-muted text-sm ml-2">（{q.questionZh}）</span>}
       </p>
       {showAnswer && (
         <div className="mt-3 flex items-start gap-2 p-3 bg-green-50 rounded-lg">
@@ -89,13 +89,13 @@ const ReadingComprehension: React.FC<{
 }> = ({ passage, passageZh, questions, showAnswer, startIndex }) => {
   return (
     <div className="mb-6">
-      <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-4 mb-4">
+      <div className="bg-indigo-50 border border-indigo-100 rounded-control p-4 mb-4">
         <div className="flex items-center gap-2 mb-2">
           <BookOpen className="w-4 h-4 text-indigo-600" />
           <span className="text-sm font-semibold text-indigo-700">阅读理解</span>
         </div>
         <p className="text-gray-800 text-sm leading-relaxed mb-2">{passage}</p>
-        {passageZh && <p className="text-gray-500 text-xs leading-relaxed">{passageZh}</p>}
+        {passageZh && <p className="text-text-muted text-xs leading-relaxed">{passageZh}</p>}
       </div>
       {questions.map((q, i) => (
         <ChoiceQuestion key={q.id} q={q} showAnswer={showAnswer} index={startIndex + i} />
@@ -193,13 +193,13 @@ const ExamPapersPage: React.FC = () => {
             {/* 试卷列表 */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy={isLoading}>
               {isLoading
-                ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)
+                ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-card" />)
                 : filteredPapers.map((paper, idx) => (
                 <Button
                   key={paper.id}
                   onClick={() => setSelectedPaper(paper)}
                   variant="outline"
-                  className="!w-full !h-auto !p-4 !rounded-2xl !text-left flex-col !items-start shadow-sm hover:shadow-md"
+                  className="!w-full !h-auto !p-4 !rounded-card !text-left flex-col !items-start shadow-e1 hover:shadow-md"
                 >
                   <span className="flex items-center justify-between w-full">
                     <span className="flex items-center gap-3">
@@ -208,10 +208,10 @@ const ExamPapersPage: React.FC = () => {
                       </span>
                       <span className="text-left">
                         <span className="block font-semibold text-gray-800 dark:text-gray-100">{paper.titleZh}</span>
-                        <span className="block text-xs text-gray-500 dark:text-gray-400 mt-0.5">{paper.levelName} · {paper.questions.length}{t('examPapers.questionUnit', '题')}</span>
+                        <span className="block text-xs text-text-muted mt-0.5">{paper.levelName} · {paper.questions.length}{t('examPapers.questionUnit', '题')}</span>
                       </span>
                     </span>
-                    <ChevronRight className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                    <ChevronRight className="w-5 h-5 text-text-muted" />
                   </span>
                 </Button>
                 ))}

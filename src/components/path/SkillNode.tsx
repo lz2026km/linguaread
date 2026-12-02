@@ -42,7 +42,7 @@ const SkillNode: React.FC<SkillNodeProps> = ({
   };
 
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondary = darkMode ? 'text-gray-400' : 'text-gray-500';
+  const textSecondary = darkMode ? 'text-text-muted' : 'text-text-muted';
 
   return (
     <motion.div
@@ -51,17 +51,17 @@ const SkillNode: React.FC<SkillNodeProps> = ({
       whileHover={status !== 'locked' ? { scale: 1.05 } : {}}
       whileTap={status !== 'locked' ? { scale: 0.95 } : {}}
       onClick={() => status !== 'locked' && onClick?.(id)}
-      className={`relative w-20 h-20 rounded-2xl border-2 flex flex-col items-center justify-center transition-all ${statusStyles[status]}`}
+      className={`relative w-20 h-20 rounded-card border-2 flex flex-col items-center justify-center transition-all ${statusStyles[status]}`}
     >
       {status === 'completed' && (
         <CheckCircle className="absolute -top-1.5 -right-1.5 w-5 h-5 text-green-500 bg-white dark:bg-gray-800 rounded-full" />
       )}
       {status === 'locked' && (
-        <Lock className="absolute -top-1.5 -right-1.5 w-4 h-4 text-gray-400 bg-white dark:bg-gray-800 rounded-full" />
+        <Lock className="absolute -top-1.5 -right-1.5 w-4 h-4 text-text-muted bg-white dark:bg-gray-800 rounded-full" />
       )}
 
       <span className="text-2xl mb-0.5">{icon}</span>
-      <span className={`text-[10px] font-medium ${textPrimary} text-center leading-tight px-1`}>
+      <span className={`text-2xs font-medium ${textPrimary} text-center leading-tight px-1`}>
         {titleZh}
       </span>
 

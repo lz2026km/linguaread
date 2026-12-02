@@ -1,5 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
+import Button from './Button';
+
 
 interface DatePickerProps {
   value?: Date | null;
@@ -95,33 +97,33 @@ export const DatePicker: React.FC<DatePickerProps> = ({
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
-      <button
+      <Button variant="outline"
         type="button"
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
         className="flex items-center gap-2 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100 hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 transition-colors"
       >
-        <Calendar className="h-4 w-4 text-gray-400" />
-        <span className={value ? '' : 'text-gray-400'}>
+        <Calendar className="h-4 w-4 text-text-muted" />
+        <span className={value ? '' : 'text-text-muted'}>
           {value ? `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}` : placeholder}
         </span>
-      </button>
+      </Button>
 
       {isOpen && (
-        <div className="absolute z-50 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg p-3 w-72 animate-scale-in">
+        <div className="absolute z-50 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control shadow-lg p-3 w-72 animate-scale-in">
           <div className="flex items-center justify-between mb-3">
-            <button onClick={handlePrevMonth} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+            <Button variant="ghost" onClick={handlePrevMonth} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
               <ChevronLeft className="h-4 w-4" />
-            </button>
+            </Button>
             <span className="text-sm font-medium">{year}年 {MONTH_NAMES[month]}</span>
-            <button onClick={handleNextMonth} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+            <Button variant="ghost" onClick={handleNextMonth} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
               <ChevronRight className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
 
           <div className="grid grid-cols-7 gap-0.5 mb-1">
             {DAY_NAMES.map((d) => (
-              <div key={d} className="text-center text-xs font-medium text-gray-400 py-1">{d}</div>
+              <div key={d} className="text-center text-xs font-medium text-text-muted py-1">{d}</div>
             ))}
           </div>
 
@@ -130,7 +132,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               day === null ? (
                 <div key={`empty-${i}`} />
               ) : (
-                <button
+                <Button variant="ghost"
                   key={day}
                   onClick={() => handleDayClick(day)}
                   disabled={isDisabled(day)}
@@ -141,24 +143,24 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                     ${isDisabled(day) ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer'}`}
                 >
                   {day}
-                </button>
+                </Button>
               )
             )}
           </div>
 
           <div className="flex justify-between mt-2 pt-2 border-t border-gray-100 dark:border-gray-700">
-            <button
+            <Button variant="ghost"
               onClick={() => { onChange?.(new Date()); setIsOpen(false); }}
               className="text-xs text-primary hover:underline"
             >
               今天
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               onClick={() => { onChange?.(null); setIsOpen(false); }}
-              className="text-xs text-gray-400 hover:text-gray-600"
+              className="text-xs text-text-muted hover:text-gray-600"
             >
               清除
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -227,31 +229,31 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
-      <button
+      <Button variant="ghost"
         type="button"
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
         className="flex items-center gap-2 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100 hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 transition-colors"
       >
-        <Calendar className="h-4 w-4 text-gray-400" />
-        <span className={value?.start ? '' : 'text-gray-400'}>{formatRange()}</span>
-      </button>
+        <Calendar className="h-4 w-4 text-text-muted" />
+        <span className={value?.start ? '' : 'text-text-muted'}>{formatRange()}</span>
+      </Button>
 
       {isOpen && (
-        <div className="absolute z-50 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg p-3 w-72 animate-scale-in">
+        <div className="absolute z-50 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control shadow-lg p-3 w-72 animate-scale-in">
           <div className="flex items-center justify-between mb-3">
-            <button onClick={() => setViewDate(new Date(year, month - 1, 1))} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+            <Button variant="ghost" onClick={() => setViewDate(new Date(year, month - 1, 1))} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
               <ChevronLeft className="h-4 w-4" />
-            </button>
+            </Button>
             <span className="text-sm font-medium">{year}年 {MONTH_NAMES[month]}</span>
-            <button onClick={() => setViewDate(new Date(year, month + 1, 1))} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+            <Button variant="ghost" onClick={() => setViewDate(new Date(year, month + 1, 1))} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
               <ChevronRight className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
 
           <div className="grid grid-cols-7 gap-0.5 mb-1">
             {DAY_NAMES.map((d) => (
-              <div key={d} className="text-center text-xs font-medium text-gray-400 py-1">{d}</div>
+              <div key={d} className="text-center text-xs font-medium text-text-muted py-1">{d}</div>
             ))}
           </div>
 
@@ -260,7 +262,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
               day === null ? (
                 <div key={`empty-${i}`} />
               ) : (
-                <button
+                <Button variant="ghost"
                   key={day}
                   onClick={() => handleDayClick(day)}
                   onMouseEnter={() => setHoverDate(new Date(year, month, day))}
@@ -274,21 +276,21 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                       : 'hover:bg-gray-100 dark:hover:bg-gray-700'}`}
                 >
                   {day}
-                </button>
+                </Button>
               )
             )}
           </div>
 
           <div className="flex justify-between mt-2 pt-2 border-t border-gray-100 dark:border-gray-700">
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-text-muted">
               {selecting === 'start' ? '选择开始日期' : '选择结束日期'}
             </span>
-            <button
+            <Button variant="ghost"
               onClick={() => { onChange?.({ start: null, end: null }); setIsOpen(false); setSelecting('start'); }}
-              className="text-xs text-gray-400 hover:text-gray-600"
+              className="text-xs text-text-muted hover:text-gray-600"
             >
               清除
-            </button>
+            </Button>
           </div>
         </div>
       )}

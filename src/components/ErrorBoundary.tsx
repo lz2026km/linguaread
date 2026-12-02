@@ -1,5 +1,7 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import Button from './ui/Button';
+
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -59,20 +61,20 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       return (
         <div className="min-h-[60vh] flex items-center justify-center p-4">
           <div className="w-full max-w-lg">
-            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-8 text-center">
+            <div className="bg-white dark:bg-gray-800 rounded-card shadow-xl border border-gray-200 dark:border-gray-700 p-8 text-center">
               <div className="w-16 h-16 mx-auto mb-4 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
                 <AlertTriangle className="w-8 h-8 text-red-600 dark:text-red-400" />
               </div>
               <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
                 页面出错了
               </h2>
-              <p className="text-gray-600 dark:text-gray-400 text-sm mb-6">
+              <p className="text-gray-600 dark:text-text-muted text-sm mb-6">
                 {isDev ? errorMsg : '发生了意外错误，请尝试刷新页面。'}
               </p>
 
               {isDev && stackTrace && (
                 <details className="mb-6 text-left">
-                  <summary className="text-xs text-gray-500 dark:text-gray-400 cursor-pointer hover:text-gray-700 dark:hover:text-gray-300">
+                  <summary className="text-xs text-text-muted cursor-pointer hover:text-gray-700 dark:hover:text-text-muted">
                     查看错误详情
                   </summary>
                   <pre className="mt-2 p-3 bg-gray-100 dark:bg-gray-900 rounded-lg text-xs text-red-600 dark:text-red-400 overflow-auto max-h-48 whitespace-pre-wrap">
@@ -82,20 +84,20 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               )}
 
               <div className="flex gap-3 justify-center">
-                <button
+                <Button variant="primary"
                   onClick={this.handleReset}
                   className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
                 >
                   <RefreshCw className="w-4 h-4" />
                   重试
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   onClick={this.handleGoHome}
-                  className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm font-medium"
+                  className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-text-muted rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm font-medium"
                 >
                   <Home className="w-4 h-4" />
                   返回首页
-                </button>
+                </Button>
               </div>
             </div>
           </div>

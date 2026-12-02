@@ -28,8 +28,8 @@ function CustomDot(props: DotProps & { payload?: { day: number; retentionRate: n
         cx={cx}
         cy={cy}
         r={5}
-        fill={isAboveTarget ? '#16a34a' : '#f59e0b'}
-        stroke="#fff"
+        fill={isAboveTarget ? 'var(--chart-green-strong)' : 'var(--color-warning)'}
+        stroke="var(--surface)"
         strokeWidth={2}
       />
       <text
@@ -53,7 +53,7 @@ function CustomTooltip({ active, payload }: { active?: boolean; payload?: Array<
 
   return (
     <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-lg dark:border-gray-600 dark:bg-gray-800">
-      <p className="text-xs text-gray-500 dark:text-gray-400">
+      <p className="text-xs text-text-muted">
         Day {day}
       </p>
       <p className={`text-sm font-bold ${isAbove ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}>
@@ -86,24 +86,24 @@ export default function RetentionCurve({ data }: RetentionCurveProps) {
   }, [sortedData]);
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+    <div className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
           Word Retention Curve
         </h3>
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+          <span className="flex items-center gap-1 text-xs text-text-muted">
             <span className="inline-block h-2 w-2 rounded-full bg-amber-500" />
             Below target
           </span>
-          <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+          <span className="flex items-center gap-1 text-xs text-text-muted">
             <span className="inline-block h-2 w-2 rounded-full bg-green-500" />
             Above target
           </span>
         </div>
       </div>
 
-      <div className="mb-2 flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
+      <div className="mb-2 flex items-center gap-4 text-xs text-text-muted">
         <span>Avg: <strong className="text-gray-900 dark:text-white">{averageRetention}%</strong></span>
         <span>{pointsAboveTarget}/{sortedData.length} above {RETENTION_TARGET}%</span>
       </div>
@@ -116,50 +116,50 @@ export default function RetentionCurve({ data }: RetentionCurveProps) {
           >
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="#f0f0f0"
+              stroke="var(--chart-grid)"
               className="dark:stroke-gray-700"
             />
             <XAxis
               dataKey="day"
               tickFormatter={(d: number) => `D${d}`}
-              tick={{ fontSize: 10, fill: '#9ca3af' }}
-              axisLine={{ stroke: '#e5e7eb' }}
+              tick={{ fontSize: 10, fill: 'var(--chart-axis)' }}
+              axisLine={{ stroke: 'var(--border-default)' }}
               tickLine={false}
               label={{
                 value: 'Days since first encounter',
                 position: 'insideBottom',
                 offset: -4,
                 fontSize: 10,
-                fill: '#9ca3af',
+                fill: 'var(--chart-axis)',
               }}
             />
             <YAxis
               domain={[0, domainMax]}
               tickFormatter={(v: number) => `${v}%`}
-              tick={{ fontSize: 10, fill: '#9ca3af' }}
+              tick={{ fontSize: 10, fill: 'var(--chart-axis)' }}
               axisLine={false}
               tickLine={false}
             />
             <Tooltip content={<CustomTooltip />} />
             <ReferenceLine
               y={RETENTION_TARGET}
-              stroke="#ef4444"
+              stroke="var(--color-danger)"
               strokeDasharray="6 4"
               strokeWidth={1.5}
               label={{
                 value: `${RETENTION_TARGET}% Target`,
                 position: 'right',
                 fontSize: 10,
-                fill: '#ef4444',
+                fill: 'var(--color-danger)',
               }}
             />
             <Line
               type="monotone"
               dataKey="retentionRate"
-              stroke="#16a34a"
+              stroke="var(--chart-green-strong)"
               strokeWidth={2.5}
               dot={<CustomDot />}
-              activeDot={{ r: 7, fill: '#16a34a', stroke: '#fff', strokeWidth: 2 }}
+              activeDot={{ r: 7, fill: 'var(--chart-green-strong)', stroke: 'var(--surface)', strokeWidth: 2 }}
             />
           </LineChart>
         </ResponsiveContainer>

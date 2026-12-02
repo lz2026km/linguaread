@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Download, Book, Trash2, Clock, User, FileText, HardDrive, Plus } from 'lucide-react';
 import Header from '../components/Header';
 import { getAvailableBooks, getDownloadBooks, addDownloadBook, deleteDownloadBook, BookDownload } from '../utils/storage';
 import { cacheArticle, removeCachedArticle, getCachedArticleCount } from '../services/cache/articleCache';
+import { useToast } from '../components/ui/useToast';
 
 const BooksPage: React.FC = () => {
+  const { toast } = useToast();
   const [availableBooks, setAvailableBooks] = useState<BookDownload[]>([]);
   const [downloadedBooks, setDownloadedBooks] = useState<BookDownload[]>([]);
   const [showDownloaded, setShowDownloaded] = useState(false);
@@ -13,15 +15,20 @@ const BooksPage: React.FC = () => {
   const [cachedCount, setCachedCount] = useState(0);
   const [newBook, setNewBook] = useState({ title: '', author: '', description: '', fileSize: '' });
 
-  const refresh = () => {
+  const refresh = useCallback(() => {
     setAvailableBooks(getAvailableBooks());
     setDownloadedBooks(getDownloadBooks());
-    void getCachedArticleCount().then(setCachedCount).catch(() => setCachedCount(0));
-  };
+    void getCachedArticleCount()
+      .then(setCachedCount)
+      .catch(() => {
+        setCachedCount(0);
+        toast({ description: '无法读取离线缓存统计', variant: 'warning' });
+      });
+  }, [toast]);
 
   useEffect(() => {
     refresh();
-  }, []);
+  }, [refresh]);
 
   // 添加自定义书籍（内联表单，替代 prompt）
   const handleAddCustomBook = () => {
@@ -52,7 +59,8 @@ const BooksPage: React.FC = () => {
         cachedAt: Date.now(),
       });
     } catch {
-      // IndexedDB 不可用时仍保留本地下载记录
+      // IndexedDB unavailable: keep the local download record and tell the user.
+      toast({ description: '离线缓存不可用，已保留本地下载记录', variant: 'warning' });
     }
     addDownloadBook({
       title: book.title,
@@ -68,7 +76,9 @@ const BooksPage: React.FC = () => {
   // 删除下载的书籍
   const handleDelete = (bookId: string) => {
     deleteDownloadBook(bookId);
-    void removeCachedArticle(bookId).catch(() => undefined);
+    void removeCachedArticle(bookId).catch(() => {
+      toast({ description: '本地下载记录已删除，但离线缓存清理失败', variant: 'warning' });
+    });
     refresh();
   };
 

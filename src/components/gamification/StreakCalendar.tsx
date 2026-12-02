@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Flame } from 'lucide-react';
 import { getCheckInDatesByMonth } from '../../utils/storage';
+import Button from '../ui/Button';
+
 
 interface StreakCalendarProps {
   currentStreak?: number;
@@ -63,7 +65,7 @@ export default function StreakCalendar({ currentStreak = 0 }: StreakCalendarProp
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
+      className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
@@ -83,27 +85,27 @@ export default function StreakCalendar({ currentStreak = 0 }: StreakCalendarProp
 
       {/* Month Navigation */}
       <div className="flex items-center justify-between mb-3">
-        <button
+        <Button variant="ghost"
           onClick={goToPrevMonth}
-          className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+          className="p-1.5 text-text-muted hover:text-gray-600 dark:hover:text-text-muted rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
-        </button>
+        </Button>
         <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
           {monthName} {viewYear}
         </span>
-        <button
+        <Button variant="ghost"
           onClick={goToNextMonth}
-          className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+          className="p-1.5 text-text-muted hover:text-gray-600 dark:hover:text-text-muted rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
         >
           <ChevronRight className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
 
       {/* Weekday Headers */}
       <div className="grid grid-cols-7 gap-1 mb-2">
         {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, i) => (
-          <div key={i} className="text-center text-[10px] font-medium text-gray-400 dark:text-gray-500 py-1">
+          <div key={i} className="text-center text-2xs font-medium text-text-muted py-1">
             {day}
           </div>
         ))}
@@ -131,7 +133,7 @@ export default function StreakCalendar({ currentStreak = 0 }: StreakCalendarProp
                   ? 'bg-orange-500 text-white font-medium'
                   : isToday
                     ? 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-medium'
-                    : 'text-gray-600 dark:text-gray-400'
+                    : 'text-gray-600 dark:text-text-muted'
               }`}
             >
               {day}
@@ -144,7 +146,7 @@ export default function StreakCalendar({ currentStreak = 0 }: StreakCalendarProp
       </div>
 
       {/* Stats */}
-      <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+      <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between text-xs text-text-muted">
         <span>
           {checkedInCount} check-ins this month
         </span>

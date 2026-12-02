@@ -61,7 +61,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
-      className="relative overflow-hidden rounded-2xl p-5 sm:p-6"
+      className="relative overflow-hidden rounded-card p-5 sm:p-6"
     >
       <div
         className={`absolute inset-0 ${
@@ -92,7 +92,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3, duration: 0.5 }}
-              className="text-white/70 text-sm mt-1"
+              className="text-white text-sm mt-1"
             >
               {formattedDate}
             </motion.p>
@@ -125,11 +125,11 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 + idx * 0.1, duration: 0.3 }}
-              className="bg-white/10 backdrop-blur-sm rounded-xl px-3 py-2.5 text-center"
+              className="bg-white/10 backdrop-blur-sm rounded-control px-3 py-2.5 text-center"
             >
-              <stat.icon className="w-4 h-4 text-white/70 mx-auto mb-1" />
+              <stat.icon className="w-4 h-4 text-white mx-auto mb-1" />
               <div className="text-white font-bold text-lg leading-tight">{stat.value}</div>
-              <div className="text-white/60 text-xs mt-0.5 truncate">{stat.label}</div>
+              <div className="text-white text-xs mt-0.5 truncate">{stat.label}</div>
             </motion.div>
           ))}
         </motion.div>

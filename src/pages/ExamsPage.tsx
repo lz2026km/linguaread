@@ -369,7 +369,7 @@ const ExamsPage: React.FC = () => {
                     <div className="flex items-center space-x-2 mb-2">
                       <span className="text-sm text-green-600">正确答案：{wa.question.options[wa.correctIndex]}</span>
                     </div>
-                    <div className="text-sm text-gray-500 bg-indigo-50 p-3 rounded-lg">
+                    <div className="text-sm text-indigo-700 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-900/30 p-3 rounded-lg">
                       解析：{wa.question.explanation}
                     </div>
                   </div>

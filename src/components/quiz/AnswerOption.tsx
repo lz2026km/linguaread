@@ -1,5 +1,7 @@
 import React from 'react';
 import { Check, X } from 'lucide-react';
+import Button from '../ui/Button';
+
 
 interface AnswerOptionProps {
   text: string;
@@ -36,7 +38,7 @@ export default function AnswerOption({
   };
 
   return (
-    <button
+    <Button variant="ghost"
       onClick={onClick}
       disabled={disabled}
       className={`w-full flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left ${getButtonStyle()} ${
@@ -45,7 +47,7 @@ export default function AnswerOption({
     >
       <span
         className={`w-8 h-8 flex items-center justify-center rounded-full text-sm font-bold shrink-0 ${
-          darkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-600'
+          darkMode ? 'bg-gray-700 text-text-muted' : 'bg-gray-100 text-gray-600'
         }`}
       >
         {letters[index]}
@@ -53,6 +55,6 @@ export default function AnswerOption({
       <span className="flex-1 text-sm">{text}</span>
       {showResult && correct && <Check size={16} className="text-green-500 shrink-0" />}
       {showResult && selected && !correct && <X size={16} className="text-red-500 shrink-0" />}
-    </button>
+    </Button>
   );
 }

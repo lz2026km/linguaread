@@ -3,6 +3,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 import Slider from '../ui/Slider';
+import Button from '../ui/Button';
+import { Moon, Sun, Palette, Languages, PenLine, BookOpen, BarChart3 } from 'lucide-react';
+
 
 interface ReaderToolbarProps {
   fontSize: number;
@@ -86,13 +89,13 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
-      className={`flex flex-wrap items-center gap-2 p-3 rounded-xl shadow-lg ${
+      className={`flex flex-wrap items-center gap-2 p-3 rounded-control shadow-lg ${
         darkMode ? 'bg-gray-800 border border-gray-700' : 'bg-white border border-gray-200'
       }`}
     >
       {/* Font Size Slider（替代重复的 A-/A+ 按钮） */}
       <div className="flex min-w-[9rem] flex-1 items-center gap-2">
-        <span className={`text-xs ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>字号</span>
+        <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>字号</span>
         <div className="flex-1">
           <Slider
             value={[fontSize]}
@@ -102,7 +105,7 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
             onValueChange={([value]) => onFontSizeChange(value)}
           />
         </div>
-        <span className={`min-w-[2.5rem] text-right text-xs tabular-nums ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+        <span className={`min-w-[2.5rem] text-right text-xs tabular-nums ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
           {fontSize}px
         </span>
       </div>
@@ -111,7 +114,7 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
 
       {/* Font Family */}
       <div className="relative" ref={fontMenuRef}>
-        <button
+        <Button variant="ghost"
           onClick={() => setShowFontMenu(!showFontMenu)}
           className={buttonClass}
           aria-label={t('reader.changeFontFamily')}
@@ -119,7 +122,7 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
           <span style={{ fontFamily: fontFamilies.find((f) => f.name === fontFamily)?.value }}>
             Aa
           </span>
-        </button>
+        </Button>
         <AnimatePresence>
           {showFontMenu && (
             <motion.div
@@ -132,7 +135,7 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
               }`}
             >
               {fontFamilies.map((f) => (
-                <button
+                <Button variant="primary"
                   key={f.name}
                   onClick={() => {
                     onFontFamilyChange(f.name);
@@ -150,7 +153,7 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
                   style={{ fontFamily: f.value }}
                 >
                   {t(`reader.fontFamily.${f.name}`)}
-                </button>
+                </Button>
               ))}
             </motion.div>
           )}
@@ -162,7 +165,7 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
       {/* Typography: line height / letter spacing / content width */}
       <div className={`w-full space-y-1.5 rounded-lg p-2 ${darkMode ? 'bg-gray-700/60' : 'bg-gray-50'}`}>
         <label className="flex items-center gap-2 text-xs">
-          <span className={`w-16 shrink-0 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>行高</span>
+          <span className={`w-16 shrink-0 ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>行高</span>
           <input
             type="range"
             min={1.4}
@@ -173,12 +176,12 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
             className="flex-1 accent-indigo-500"
             aria-label="行高"
           />
-          <span className={`w-10 text-right tabular-nums ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+          <span className={`w-10 text-right tabular-nums ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
             {lineHeight.toFixed(1)}
           </span>
         </label>
         <label className="flex items-center gap-2 text-xs">
-          <span className={`w-16 shrink-0 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>字间距</span>
+          <span className={`w-16 shrink-0 ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>字间距</span>
           <input
             type="range"
             min={0}
@@ -189,12 +192,12 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
             className="flex-1 accent-indigo-500"
             aria-label="字间距"
           />
-          <span className={`w-10 text-right tabular-nums ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+          <span className={`w-10 text-right tabular-nums ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
             {letterSpacing.toFixed(2)}
           </span>
         </label>
         <label className="flex items-center gap-2 text-xs">
-          <span className={`w-16 shrink-0 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>内容宽度</span>
+          <span className={`w-16 shrink-0 ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>内容宽度</span>
           <input
             type="range"
             min={640}
@@ -205,7 +208,7 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
             className="flex-1 accent-indigo-500"
             aria-label="内容宽度"
           />
-          <span className={`w-10 text-right tabular-nums ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+          <span className={`w-10 text-right tabular-nums ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
             {contentWidth}
           </span>
         </label>
@@ -214,57 +217,57 @@ export const ReaderToolbar: React.FC<ReaderToolbarProps> = ({
       <div className={`w-px h-6 ${darkMode ? 'bg-gray-600' : 'bg-gray-300'}`} />
 
       {/* Toggle Buttons */}
-      <button
+      <Button variant="ghost"
         onClick={onToggleNightMode}
         className={darkMode ? activeButtonClass : buttonClass}
         aria-label={darkMode ? t('reader.dayMode') : t('reader.nightMode')}
         aria-pressed={darkMode}
       >
-        {darkMode ? '🌙' : '☀️'}
-      </button>
+        {darkMode ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+      </Button>
 
-      <button
+      <Button variant="ghost"
         onClick={onOpenBackgroundMenu}
         className={buttonClass}
         aria-label={t('reader.changeBackground')}
       >
-        🎨
-      </button>
+        <Palette className="w-4 h-4" />
+      </Button>
 
-      <button
+      <Button variant="ghost"
         onClick={onToggleTranslation}
         className={showTranslation ? activeButtonClass : buttonClass}
         aria-label={showTranslation ? t('reader.hideTranslation') : t('reader.showTranslation')}
         aria-pressed={showTranslation}
       >
-        🌐
-      </button>
+        <Languages className="w-4 h-4" />
+      </Button>
 
-      <button
+      <Button variant="ghost"
         onClick={onToggleNotes}
         className={buttonClass}
         aria-label={t('reader.toggleNotes')}
       >
-        📝
-      </button>
+        <PenLine className="w-4 h-4" />
+      </Button>
 
       <div className={`w-px h-6 ${darkMode ? 'bg-gray-600' : 'bg-gray-300'}`} />
 
-      <button
+      <Button variant="ghost"
         onClick={onToggleImmersive}
         className={buttonClass}
         aria-label={t('reader.toggleImmersive')}
       >
-        📖
-      </button>
+        <BookOpen className="w-4 h-4" />
+      </Button>
 
-      <button
+      <Button variant="ghost"
         onClick={onToggleStats}
         className={buttonClass}
         aria-label={t('reader.toggleStats')}
       >
-        📊
-      </button>
+        <BarChart3 className="w-4 h-4" />
+      </Button>
     </motion.div>
   );
 };

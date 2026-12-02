@@ -5,7 +5,6 @@ import { Trophy, Target, PartyPopper, Layers3 } from 'lucide-react';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
 import Flashcard from '../components/flashcard/Flashcard';
@@ -14,6 +13,7 @@ import StatsPanel from '../components/flashcard/StatsPanel';
 import { Card, Grade } from '../services/srs/fsrs';
 import { getTodayDeck, recordReview, getDeckStats } from '../services/srs/scheduler';
 import ConfettiEffect from '../components/ui/ConfettiEffect';
+import Button from '../components/ui/Button';
 
 interface SessionRecord {
   cardId: string;
@@ -116,15 +116,15 @@ const FlashcardPage: React.FC = () => {
         <PageContainer width="narrow" className="!max-w-xl">
           <PageHeader title={t('flashcard.heading', '单词卡片复习')} subtitle={t('flashcard.subtitle', '间隔重复，高效记忆')} icon={<Layers3 />} />
           {/* Deck Stats */}
-          <div className="grid grid-cols-2 gap-3 mb-6">
-            <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm">
+          <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 mb-6">
+            <div className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1">
               <div className="flex items-center gap-2 text-indigo-600 mb-1">
                 <Target size={18} />
                 <span className="text-sm font-medium">{t('flashcard.dueToday', '今日待复习')}</span>
               </div>
               <p className="text-3xl font-bold text-gray-800 dark:text-white">{deckStats.due}</p>
             </div>
-            <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm">
+            <div className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1">
               <div className="flex items-center gap-2 text-green-600 mb-1">
                 <Trophy size={18} />
                 <span className="text-sm font-medium">{t('flashcard.mastered', '已掌握')}</span>
@@ -133,18 +133,18 @@ const FlashcardPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 mb-6">
-            <div className="bg-white dark:bg-gray-800 rounded-2xl p-3 text-center shadow-sm">
+          <div className="grid grid-cols-3 xl:grid-cols-4 gap-3 mb-6">
+            <div className="bg-white dark:bg-gray-800 rounded-card p-3 text-center shadow-e1">
               <p className="text-lg font-bold text-indigo-600">{deckStats.newCards}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('flashcard.new', '新词')}</p>
+              <p className="text-xs text-text-muted">{t('flashcard.new', '新词')}</p>
             </div>
-            <div className="bg-white dark:bg-gray-800 rounded-2xl p-3 text-center shadow-sm">
+            <div className="bg-white dark:bg-gray-800 rounded-card p-3 text-center shadow-e1">
               <p className="text-lg font-bold text-yellow-600">{deckStats.learning}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('flashcard.learning', '学习中')}</p>
+              <p className="text-xs text-text-muted">{t('flashcard.learning', '学习中')}</p>
             </div>
-            <div className="bg-white dark:bg-gray-800 rounded-2xl p-3 text-center shadow-sm">
+            <div className="bg-white dark:bg-gray-800 rounded-card p-3 text-center shadow-e1">
               <p className="text-lg font-bold text-green-600">{deckStats.review}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('flashcard.review', '复习中')}</p>
+              <p className="text-xs text-text-muted">{t('flashcard.review', '复习中')}</p>
             </div>
           </div>
 
@@ -159,7 +159,7 @@ const FlashcardPage: React.FC = () => {
               onClick={handleStartSession}
               size="lg"
               fullWidth
-              className="!rounded-2xl !text-lg active:scale-[0.98]"
+              className="!rounded-card !text-lg active:scale-[0.98]"
             >
               {t('flashcard.startReview', '开始复习（' + deckStats.due + ' 张）')}
             </Button>
@@ -204,7 +204,7 @@ const FlashcardPage: React.FC = () => {
         <PageHeader title={t('flashcard.review', '复习')} subtitle={t('flashcard.progress', '进度 ' + Math.round(progress) + '%')} icon={<Layers3 />} />
         {/* Progress */}
         <div className="mb-6">
-          <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
+          <div className="flex justify-between text-sm text-gray-600 dark:text-text-muted mb-2">
             <span>{currentIndex + 1} / {cards.length}</span>
             <span>{Math.round(progress)}%</span>
           </div>
@@ -228,7 +228,7 @@ const FlashcardPage: React.FC = () => {
             onSwipeRight={handleSwipeRight}
           />
         ) : (
-          <div aria-busy="true"><Skeleton className="h-64 w-full rounded-2xl" /></div>
+          <div aria-busy="true"><Skeleton className="h-64 w-full rounded-card" /></div>
         )}
 
         {/* Rating Buttons */}
@@ -243,7 +243,7 @@ const FlashcardPage: React.FC = () => {
               key={grade}
               onClick={() => handleRate(grade)}
               variant="soft"
-              className={`!h-auto !py-3 !rounded-xl !text-sm active:scale-95 ${color}`}
+              className={`!h-auto !py-3 !rounded-control !text-sm active:scale-95 ${color}`}
               aria-label={t('flashcard.grade', '评分 ' + label)}
             >
               {label}
@@ -256,7 +256,7 @@ const FlashcardPage: React.FC = () => {
           onClick={handleStopSession}
           variant="ghost"
           fullWidth
-          className="mt-4 !text-gray-500 dark:!text-gray-400"
+          className="mt-4 !text-text-muted dark:!text-text-muted"
         >
           {t('flashcard.endSession', 'End Session')}
         </Button>

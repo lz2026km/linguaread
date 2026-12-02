@@ -1,4 +1,6 @@
 import React from 'react';
+import Button from './Button';
+
 
 interface SwitchProps {
   checked: boolean;
@@ -33,7 +35,7 @@ export const Switch: React.FC<SwitchProps> = ({
   };
 
   const switchElement = (
-    <button
+    <Button variant="ghost"
       type="button"
       role="switch"
       aria-checked={checked}
@@ -47,18 +49,18 @@ export const Switch: React.FC<SwitchProps> = ({
         ${className}`}
     >
       <span
-        className={`absolute left-0.5 top-0.5 rounded-full bg-white shadow-sm transition-transform duration-200
+        className={`absolute left-0.5 top-0.5 rounded-full bg-white shadow-e1 transition-transform duration-200
           ${config.thumb}
           ${checked ? config.translate : 'translate-x-0'}`}
       />
-    </button>
+    </Button>
   );
 
   if (label) {
     return (
       <label className={`inline-flex items-center gap-2 ${disabled ? 'opacity-50' : 'cursor-pointer'}`}>
         {switchElement}
-        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{label}</span>
+        <span className="text-sm font-medium text-gray-700 dark:text-text-muted">{label}</span>
       </label>
     );
   }

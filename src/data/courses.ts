@@ -37,6 +37,8 @@ import { travelEnglishUnits } from './courses/expanded/travel-english';
 import { universityExtraUnits } from './courses/expanded/university-extra';
 import { writingMasterUnits } from './courses/expanded/writing-master';
 import { megaCourseUnits } from './courses/mega-units';
+import { megaCourseUnits2 } from './courses/mega-units-2';
+import { withCourseEnhancements } from './courses/courseEnhancer';
 
 // ============================================================
 // 人教版小学英语 PEP（三年级起点）3-6年级共24个单元
@@ -3181,4 +3183,17 @@ megaCourseUnits.forEach((unit, index) => {
   if (course) {
     course.units.push(unit as unknown as CourseUnit);
   }
+});
+
+// Content workstream B: attach 249 rich units round-robin to real courses.
+megaCourseUnits2.forEach((unit, index) => {
+  const course = courses[index % courses.length];
+  if (course) {
+    course.units.push(unit as unknown as CourseUnit);
+  }
+});
+
+// Repair boilerplate bodies and generate comprehension drills for every unit.
+courses.forEach((course) => {
+  course.units = withCourseEnhancements(course.units) as CourseUnit[];
 });

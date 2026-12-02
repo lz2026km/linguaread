@@ -5,6 +5,8 @@ import Button from '../components/ui/Button';
 import React, { useState } from 'react';
 import { Check, Copy, Gift, Trophy, Users, Sparkles } from 'lucide-react';
 import Header from '../components/Header';
+import { useShare } from '../hooks/useShare';
+import { useToast } from '../components/ui/useToast';
 
 const REFERRAL_CODE = 'LZ2026ABC';
 const INVITED_COUNT = 2;
@@ -69,26 +71,53 @@ const RECORDS: ReferralRecord[] = [
 
 const ReferralsPage: React.FC = () => {
   const { t } = useTranslation();
+  const { toast } = useToast();
+  const { share, isSupported } = useShare();
   const [copied, setCopied] = useState(false);
   const [activeShare, setActiveShare] = useState<string | null>(null);
 
   const progress = Math.min(100, Math.round((INVITED_COUNT / INVITE_TARGET) * 100));
+  const inviteUrl = `https://laoliu-english.com/invite/${REFERRAL_CODE}`;
 
-  const copyToClipboard = (text: string) => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).catch(() => undefined);
+  const copyToClipboard = async (text: string): Promise<boolean> => {
+    try {
+      if (!navigator.clipboard) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      toast({ description: t('referrals.copyFailed', '复制失败，请手动复制'), variant: 'error' });
+      return false;
     }
   };
 
   const handleCopyCode = () => {
-    copyToClipboard(REFERRAL_CODE);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
+    void copyToClipboard(REFERRAL_CODE).then((ok) => {
+      if (!ok) return;
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    });
   };
 
-  const handleShare = (option: ShareOption) => {
-    if (option.key === 'link') {
-      copyToClipboard(`https://laoliu-english.com/invite/${REFERRAL_CODE}`);
+  const handleShare = async (option: ShareOption) => {
+    const ok = isSupported
+      ? await share({ title: t('referrals.shareTitle', 'Join me on LinguaRead'), text: t('referrals.shareText', 'Use my invite code to learn together!'), url: inviteUrl })
+      : false;
+
+    if (!ok) {
+      if (option.key === 'qq') {
+        window.open(`https://connect.qq.com/widget/shareqq/index.html?url=${encodeURIComponent(inviteUrl)}&title=${encodeURIComponent('LinguaRead 邀请')}`, '_blank', 'noopener,noreferrer');
+      } else if (option.key === 'weibo') {
+        window.open(`https://service.weibo.com/share/share.php?url=${encodeURIComponent(inviteUrl)}&title=${encodeURIComponent('LinguaRead 邀请')}`, '_blank', 'noopener,noreferrer');
+      } else {
+        const copiedOk = await copyToClipboard(inviteUrl);
+        if (!copiedOk) return;
+        toast({
+          description: option.key === 'wechat'
+            ? t('referrals.wechatHint', '链接已复制，打开微信粘贴给好友')
+            : t('referrals.linkCopied', '邀请链接已复制'),
+          variant: 'success',
+        });
+      }
     }
     setActiveShare(option.key);
     window.setTimeout(() => setActiveShare(null), 2000);
@@ -146,7 +175,7 @@ const ReferralsPage: React.FC = () => {
               return (
                 <Button
                   key={option.key}
-                  onClick={() => handleShare(option)}
+                  onClick={() => void handleShare(option)}
                   className={`flex flex-col items-center gap-1.5 py-3 rounded-xl border transition-colors ${
                     isActive
                       ? 'border-green-300 bg-green-50 dark:border-green-700 dark:bg-green-900/30'

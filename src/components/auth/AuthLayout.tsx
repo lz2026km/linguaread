@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, BookOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface AuthLayoutProps {
@@ -29,7 +29,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           transition={{ duration: 0.8 }}
           className="relative text-center text-white z-10 p-12"
         >
-          <div className="text-6xl mb-6">📚</div>
+          <BookOpen className="w-16 h-16 mb-6 mx-auto text-indigo-100" aria-hidden="true" />
           <h1 className="text-4xl font-bold mb-4">LinguaRead</h1>
           <p className="text-xl text-indigo-100 max-w-md">
             Master languages through immersive reading. Build vocabulary, improve comprehension, and track your progress.
@@ -54,7 +54,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
         <Link
           to="/"
           aria-label="返回首页"
-          className="absolute top-6 left-6 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-800 transition-colors"
+          className="absolute top-6 left-6 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-text-muted dark:hover:text-white dark:hover:bg-gray-800 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           返回首页

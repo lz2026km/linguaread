@@ -7,7 +7,10 @@ import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
-import { getDownloadBooks, deleteDownloadBook, BookDownload, getAvailableBooks } from '../utils/storage';
+import { getDownloadBooks, deleteDownloadBook, BookDownload, getAvailableBooks, addDownloadBook } from '../utils/storage';
+import { useNavigate } from 'react-router-dom';
+import { useToast } from '../components/ui/useToast';
+import { downloadBlob } from '../services/dataExport';
 import { getCacheStats, clearAllCache } from '../services/cache/articleCache';
 import { getSyncStatus, onSyncStatusChange, forceSyncNow } from '../services/offline/syncManager';
 import { getAssetLoader } from '../services/cdn/assetLoader';
@@ -20,6 +23,8 @@ const CORE_ASSET_PATHS = ['/', '/articles', '/courses', '/new-words'];
 
 const DownloadPage: React.FC = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { toast } = useToast();
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [downloadedBooks, setDownloadedBooks] = useState<BookDownload[]>([]);
   const [availableBooks, setAvailableBooks] = useState<BookDownload[]>([]);
@@ -96,31 +101,45 @@ const DownloadPage: React.FC = () => {
     }
   }, [loadCacheStats, loadAssetStats]);
 
-  // 处理下载
-  const handleDownload = (book: BookDownload) => {
+  // 处理下载：优先获取真实文件；没有下载地址时生成真实的 JSON 副本文件
+  const handleDownload = async (book: BookDownload) => {
     if (!isOnline) {
-      alert('当前处于离线状态，无法下载');
+      toast({ description: '当前处于离线状态，无法下载', variant: 'warning' });
       return;
     }
 
     setDownloadingId(book.id);
-
-    // 模拟下载过程
-    setTimeout(() => {
-      const newBook: BookDownload = {
-        ...book,
-        id: `downloaded_${Date.now()}`,
-        downloadedAt: new Date().toISOString(),
-      };
-
-      const updated = [newBook, ...downloadedBooks];
-      setDownloadedBooks(updated);
-
-      // 保存到localStorage
-      localStorage.setItem('linguaread_books', JSON.stringify(updated));
-
+    try {
+      let blob: Blob;
+      if (book.url) {
+        const response = await fetch(book.url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        blob = await response.blob();
+      } else {
+        // The bundled catalog has no hosted file: save an honest JSON copy
+        // containing the book metadata instead of pretending to download a book.
+        const content = {
+          title: book.title,
+          author: book.author,
+          description: book.description,
+          category: book.category,
+          note: 'Offline metadata copy — full text is not bundled in this demo.',
+          savedAt: new Date().toISOString(),
+        };
+        blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' });
+      }
+      downloadBlob(blob, `${book.title.replace(/[^\w\u4e00-\u9fa5-]+/g, '_')}.${book.url ? 'pdf' : 'json'}`);
+      addDownloadBook({ ...book, url: book.url, fileSize: book.fileSize });
+      setDownloadedBooks(getDownloadBooks());
+      toast({ description: book.url ? '下载完成' : '已保存离线副本 (JSON)', variant: 'success' });
+    } catch (error) {
+      toast({
+        description: `下载失败：${error instanceof Error ? error.message : '请稍后重试'}`,
+        variant: 'error',
+      });
+    } finally {
       setDownloadingId(null);
-    }, 1500);
+    }
   };
 
   // 处理删除
@@ -418,7 +437,15 @@ const DownloadPage: React.FC = () => {
 
                     {/* 操作按钮 */}
                     <div className="flex flex-col gap-2">
-                      <Button variant="ghost" size="sm" className="!px-2 !text-indigo-600 dark:!text-indigo-400" aria-label={t('download.read', '阅读')}><BookOpen className="w-4 h-4" /></Button>
+                      <Button
+                        onClick={() => navigate(`/offline-reader/${book.id}`)}
+                        variant="ghost"
+                        size="sm"
+                        className="!px-2 !text-indigo-600 dark:!text-indigo-400"
+                        aria-label={t('download.read', '阅读')}
+                      >
+                        <BookOpen className="w-4 h-4" />
+                      </Button>
                       <Button onClick={() => handleDelete(book.id)} variant="ghost" size="sm" className="!px-2 !text-red-500" aria-label={t('common.delete', '删除')}><Trash2 className="w-4 h-4" /></Button>
                     </div>
                   </div>
@@ -488,7 +515,7 @@ const DownloadPage: React.FC = () => {
                         <span className="text-xs">下载中</span>
                       </div>
                     ) : (
-                      <Button onClick={() => handleDownload(book)} disabled={!isOnline} variant="ghost" size="sm" className="!px-2 !text-indigo-600 dark:!text-indigo-400" aria-label={t('download.downloadBook', '下载书籍')}>
+                      <Button onClick={() => void handleDownload(book)} disabled={!isOnline} variant="ghost" size="sm" className="!px-2 !text-indigo-600 dark:!text-indigo-400" aria-label={book.url ? t('download.downloadBook', '下载书籍') : t('download.saveMetadata', '保存离线副本 (JSON)')}>
                         <Download className="w-4 h-4" />
                       </Button>
                     )}
