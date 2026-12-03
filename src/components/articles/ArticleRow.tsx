@@ -1,13 +1,15 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Clock, ChevronRight } from 'lucide-react';
+import { BookOpen, Clock, ChevronRight, Star } from 'lucide-react';
 import { Article } from '../../types';
 
 interface ArticleRowProps {
   article: Article;
   progress?: number;
   isRead?: boolean;
+  isFavorite?: boolean;
   onClick?: () => void;
+  onToggleFavorite?: (article: Article) => void;
 }
 
 const getLevelBadgeColor = (level: string): string => {
@@ -29,7 +31,9 @@ const ArticleRow: React.FC<ArticleRowProps> = ({
   article,
   progress = 0,
   isRead = false,
+  isFavorite = false,
   onClick,
+  onToggleFavorite,
 }) => {
   const navigate = useNavigate();
 
@@ -46,7 +50,16 @@ const ArticleRow: React.FC<ArticleRowProps> = ({
   return (
     <div
       onClick={handleClick}
-      className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-100 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-600 hover:shadow-md transition-all duration-200 cursor-pointer group"
+      role="button"
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          handleClick();
+        }
+      }}
+      aria-label={`${article.title} · ${article.author}`}
+      className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-100 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-600 hover:shadow-md transition-all duration-200 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
     >
       <div className="flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-gradient-to-br from-indigo-100 to-violet-100 dark:from-indigo-900/30 dark:to-violet-900/30 flex items-center justify-center text-lg sm:text-xl">
         {article.category === 'literature' && '📖'}
@@ -93,6 +106,22 @@ const ArticleRow: React.FC<ArticleRowProps> = ({
       </div>
 
       <div className="flex-shrink-0 flex items-center gap-2">
+        {onToggleFavorite && (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggleFavorite(article);
+            }}
+            className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+              isFavorite ? 'bg-amber-100 text-amber-600' : 'text-text-muted hover:bg-gray-100 hover:text-amber-500 dark:hover:bg-gray-700'
+            }`}
+            aria-label={isFavorite ? `取消收藏 ${article.title}` : `收藏 ${article.title}`}
+            aria-pressed={isFavorite}
+          >
+            <Star className="h-4 w-4" fill={isFavorite ? 'currentColor' : 'none'} />
+          </button>
+        )}
         {progress > 0 && progress < 100 && (
           <div className="w-12 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
             <div

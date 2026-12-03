@@ -156,7 +156,7 @@ export default function ReadingListsWidget() {
         </div>
         <Button variant="ghost" size="sm"
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded-xl transition-colors"
+          className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white dark:text-white bg-indigo-500 hover:bg-indigo-600 rounded-xl transition-colors"
         >
           <Plus className="w-4 h-4" />
           New List
@@ -301,7 +301,7 @@ export default function ReadingListsWidget() {
               exit={{ scale: 0.9, opacity: 0 }}
               role="dialog"
               aria-modal="true"
-              className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl"
+              className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -362,7 +362,7 @@ export default function ReadingListsWidget() {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl"
+              className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl"
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">

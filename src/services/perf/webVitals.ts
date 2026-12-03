@@ -80,9 +80,9 @@ function sendToAnalytics(metric: WebVitalMetric): void {
       });
       navigator.sendBeacon('/api/vitals', payload);
     }
-  } catch {
-    // Silently fail - vitals should never break the app
-  }
+  } catch (error) {
+   console.warn('[webVitals.ts] Ignored error:', error);
+ }
 }
 
 // ===== LCP: Largest Contentful Paint =====
@@ -115,9 +115,9 @@ export function measureLCP(): void {
     });
 
     lcpObserver.observe({ type: 'largest-contentful-paint', buffered: true });
-  } catch {
-    // LCP observer not supported
-  }
+  } catch (error) {
+   console.warn('[webVitals.ts] Ignored error:', error);
+ }
 }
 
 // ===== FID: First Input Delay =====
@@ -150,9 +150,9 @@ export function measureFID(): void {
     });
 
     fidObserver.observe({ type: 'first-input', buffered: true });
-  } catch {
-    // FID observer not supported
-  }
+  } catch (error) {
+   console.warn('[webVitals.ts] Ignored error:', error);
+ }
 }
 
 // ===== CLS: Cumulative Layout Shift =====
@@ -193,9 +193,9 @@ export function measureCLS(): void {
     });
 
     clsObserver.observe({ type: 'layout-shift', buffered: true });
-  } catch {
-    // CLS observer not supported
-  }
+  } catch (error) {
+   console.warn('[webVitals.ts] Ignored error:', error);
+ }
 }
 
 // ===== FCP: First Contentful Paint =====
@@ -224,9 +224,9 @@ export function measureFCP(): void {
     });
 
     fcpObserver.observe({ type: 'paint', buffered: true });
-  } catch {
-    // FCP observer not supported
-  }
+  } catch (error) {
+   console.warn('[webVitals.ts] Ignored error:', error);
+ }
 }
 
 // ===== TTFB: Time to First Byte =====
@@ -253,9 +253,9 @@ export function measureTTFB(): void {
         });
       }
     }
-  } catch {
-    // TTFB measurement failed
-  }
+  } catch (error) {
+   console.warn('[webVitals.ts] Ignored error:', error);
+ }
 }
 
 // ===== Engagement Time Tracking =====

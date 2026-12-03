@@ -66,9 +66,9 @@ function getStoredContext(): UserLearningContext {
 function storeContext(context: UserLearningContext): void {
   try {
     localStorage.setItem(CONTEXT_KEY, JSON.stringify(context));
-  } catch {
-    // Storage unavailable
-  }
+  } catch (error) {
+   console.warn('[contextualSearch.ts] Ignored error:', error);
+ }
 }
 
 function getRecentActivity(): ActivityEntry[] {
@@ -83,9 +83,9 @@ function getRecentActivity(): ActivityEntry[] {
 function storeActivity(activity: ActivityEntry[]): void {
   try {
     localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activity.slice(0, 100)));
-  } catch {
-    // Storage unavailable
-  }
+  } catch (error) {
+   console.warn('[contextualSearch.ts] Ignored error:', error);
+ }
 }
 
 export function getUserContext(): UserLearningContext {

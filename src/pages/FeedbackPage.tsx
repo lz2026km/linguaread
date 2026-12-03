@@ -96,7 +96,7 @@ export default function FeedbackPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-8">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 space-y-6">
+              <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 p-6 space-y-6 transition-shadow hover:shadow-md">
                 <div>
                   <h2 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">Share Your Experience</h2>
 
@@ -115,7 +115,7 @@ export default function FeedbackPage() {
                   <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Category</label>
                   <div className="grid grid-cols-2 gap-2">
                     {feedbackCategories.map((cat) => (
-                      <Button key={cat.id} type="button" variant={feedback.category === cat.id ? 'soft' : 'outline'} size="sm" className="!h-auto !py-2.5 !rounded-xl !justify-start" icon={<cat.icon className="w-4 h-4" />} onClick={() => setFeedback((prev) => ({ ...prev, category: cat.id }))}>
+                      <Button aria-label="选择反馈分类" key={cat.id} type="button" variant={feedback.category === cat.id ? 'soft' : 'outline'} size="sm" className="!h-auto !py-2.5 !rounded-xl !justify-start" icon={<cat.icon className="w-4 h-4" />} onClick={() => setFeedback((prev) => ({ ...prev, category: cat.id }))}>
                         {t('feedback.category.' + cat.id, cat.label)}
                       </Button>
                     ))}
@@ -132,14 +132,14 @@ export default function FeedbackPage() {
                   <input type="email" value={feedback.email} onChange={(e) => setFeedback((prev) => ({ ...prev, email: e.target.value }))} placeholder="your@email.com" className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none" />
                 </div>
 
-                <Button variant="ghost" type="submit" loading={isSubmitting} disabled={!feedback.message.trim() || feedback.rating === 0} size="lg" fullWidth icon={<Send className="w-4 h-4" />}>
+                <Button aria-label="提交反馈" variant="ghost" type="submit" loading={isSubmitting} disabled={!feedback.message.trim() || feedback.rating === 0} size="lg" fullWidth icon={<Send className="w-4 h-4" />}>
                   {t('feedback.submit', 'Submit Feedback')}
                 </Button>
               </form>
             </motion.div>
 
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-              <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
+              <div className="bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 p-6 transition-shadow hover:shadow-md">
                 <h2 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">Recent Community Feedback</h2>
                 <div className="space-y-4">
                   {recentFeedback.map((item) => (

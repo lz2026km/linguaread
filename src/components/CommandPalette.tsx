@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Moon, Sun, Settings, Download, Home, BookOpen, GraduationCap, Brain, Bookmark, Clock, ArrowRight, Hash, Sparkles } from 'lucide-react';
+import { Search, Moon, Sun, Settings, Download, Home, BookOpen, GraduationCap, Brain, Bookmark, Clock, ArrowRight, Hash, Sparkles, FileText } from 'lucide-react';
 import { Command } from 'cmdk';
 import { useApp } from '../context/useApp';
 import { lazyImport } from '../utils/dedupe';
@@ -12,6 +12,24 @@ import Button from './ui/Button';
 // Load the search engine (and its corpus) only when the palette is actually
 // used, rather than pulling it into the initial bundle through Layout.
 const loadSearchService = lazyImport(() => import('../services/search'));
+const loadCorpusModule = lazyImport(() => import('../services/search/corpus'));
+
+// Build the corpus off the critical path via the async API. The corpus module
+// (and the ~30MB of data it imports) is a separate dynamic chunk, and
+// `buildCorpusAsync()` memoizes the load, so repeated opens are free.
+let corpusReady: Promise<unknown> | null = null;
+function ensureCorpusReady(): Promise<unknown> {
+  if (!corpusReady) {
+    corpusReady = loadCorpusModule()
+      .then((corpus) => corpus.buildCorpusAsync())
+      .catch((error) => {
+        // Allow a later attempt after a failed chunk load.
+        corpusReady = null;
+        throw error;
+      });
+  }
+  return corpusReady;
+}
 
 interface CommandPaletteProps {
   open: boolean;
@@ -36,6 +54,7 @@ const PAGES: PageRoute[] = [
   { path: '/new-words', labelEn: 'New Words', labelZh: '生词本', icon: Sparkles, keywords: 'new words' },
   { path: '/review', labelEn: 'Review', labelZh: '复习中心', icon: Clock, keywords: 'review revise' },
   { path: '/wrong-answers', labelEn: 'Wrong Book', labelZh: '错题本', icon: Hash, keywords: 'wrong answers mistakes' },
+  { path: '/notes', labelEn: 'Notes', labelZh: '我的笔记', icon: FileText, keywords: 'notes memo notebook' },
   { path: '/word-game', labelEn: 'Word Game', labelZh: '单词游戏', icon: Sparkles, keywords: 'game play' },
   { path: '/video-learning', labelEn: 'Video', labelZh: '视频学习', icon: BookOpen, keywords: 'video watch' },
   { path: '/learning-methods', labelEn: 'Methods', labelZh: '学习方法', icon: BookOpen, keywords: 'methods tips' },
@@ -79,6 +98,8 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
   useEffect(() => {
     let cancelled = false;
     if (open) {
+      // Warm the async corpus in the background; it never blocks the palette.
+      void ensureCorpusReady().catch(() => { /* corpus is optional for Fuse search */ });
       void loadSearchService()
         .then(({ getRecentSearches }) => {
           if (!cancelled) setRecentSearches(getRecentSearches());

@@ -13,6 +13,7 @@ import { allPodcastShows } from '../data/podcasts/index';
 import type { PodcastShow } from '../data/podcasts/podcast-shows';
 import Button from '../components/ui/Button';
 import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
 
 
 const CATEGORIES = ['全部', '新闻', '故事', '访谈', '文化', '科技', '商业'] as const;
@@ -235,11 +236,13 @@ const PodcastsPage: React.FC = () => {
       <PageContainer width="wide">
 
       <div className={`pt-20 px-3 sm:px-4 xl:px-8 max-w-4xl mx-auto ${activeEpisode ? 'pb-56' : 'pb-24'}`}>
-        <div className="flex items-center gap-3 mb-6">
-          <Headphones className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
-          <h1 className="text-2xl font-bold xl:text-3xl text-gray-800 dark:text-gray-100">英语播客</h1>
-          <span className="ml-auto text-sm text-text-muted">{episodes.length} 期节目</span>
-        </div>
+        <PageHeader
+          title="英语播客"
+          subtitle="精听地道英语，随时离线收听"
+          count={`${episodes.length} 期节目`}
+          icon={<Headphones aria-hidden="true" />}
+          className="mb-6"
+        />
 
         {/* 收听统计（audioAnalytics） */}
         <div className="mb-5 grid grid-cols-3 xl:grid-cols-4 gap-3">
@@ -402,7 +405,7 @@ const PodcastsPage: React.FC = () => {
                   setIsPlaying((prev) => !prev);
                 }}
                 aria-label={isPlaying ? '暂停' : '播放'}
-                className="w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center flex-shrink-0 transition-colors active:scale-95"
+                className="w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white dark:text-white flex items-center justify-center flex-shrink-0 transition-colors active:scale-95"
               >
                 {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
               </Button>

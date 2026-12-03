@@ -175,7 +175,7 @@ const WordGamePage: React.FC = () => {
             actions={<span className="rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 px-3 py-1 text-xs font-medium">{t('wordGame.score', '得分')} {score}</span>}
           />
           {/* 游戏进度 */}
-          <div className="bg-white rounded-control p-4 mb-4 shadow-e1">
+          <div className="bg-white dark:bg-gray-800 rounded-control p-4 mb-4 shadow-e1 border border-transparent dark:border-gray-700">
             <div className="flex justify-between items-center mb-2">
               <span className="text-sm text-gray-600">题目 {currentQuestion + 1}/{gameQuestions.length}</span>
               <span className="text-sm text-gray-600">得分: {score}</span>
@@ -194,7 +194,7 @@ const WordGamePage: React.FC = () => {
           </div>
 
           {/* 单词显示 */}
-          <div className="bg-white rounded-control p-8 mb-4 shadow-e1 text-center">
+          <div className="bg-white dark:bg-gray-800 rounded-control p-8 mb-4 shadow-e1 text-center border border-transparent dark:border-gray-700">
             <h2 className="text-3xl font-bold text-indigo-600 mb-2">{question.word}</h2>
             <p className="text-text-muted">请选择正确的中文翻译</p>
           </div>
@@ -202,7 +202,7 @@ const WordGamePage: React.FC = () => {
           {/* 选项 */}
           <div className="grid grid-cols-2 gap-3">
             {shuffledOptions.map((option, index) => {
-              let buttonClass = 'bg-white hover:bg-indigo-50 border-gray-200';
+              let buttonClass = 'bg-white dark:bg-gray-800 hover:bg-indigo-50 dark:hover:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-100';
 
               if (showResult) {
                 if (option === question.correctAnswer) {
@@ -310,7 +310,7 @@ const WordGamePage: React.FC = () => {
             <Button variant="outline"
               key={method.id}
               onClick={() => startGame(method.id)}
-              className="bg-white rounded-control p-4 shadow-e1 border border-gray-100 hover:border-indigo-300 hover:shadow-md transition-all text-left"
+              className="bg-white dark:bg-gray-800 rounded-control p-4 shadow-e1 border border-gray-100 dark:border-gray-700 hover:border-indigo-300 hover:shadow-md transition-all text-left"
             >
               <div className={`w-12 h-12 ${method.color} rounded-lg flex items-center justify-center text-white mb-3`}>
                 {getIconComponent(method.icon)}

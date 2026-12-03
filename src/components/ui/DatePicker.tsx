@@ -112,12 +112,12 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       {isOpen && (
         <div className="absolute z-50 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control shadow-lg p-3 w-72 animate-scale-in">
           <div className="flex items-center justify-between mb-3">
-            <Button variant="ghost" onClick={handlePrevMonth} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
-              <ChevronLeft className="h-4 w-4" />
+            <Button variant="ghost" onClick={handlePrevMonth} aria-label="上个月" className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </Button>
             <span className="text-sm font-medium">{year}年 {MONTH_NAMES[month]}</span>
-            <Button variant="ghost" onClick={handleNextMonth} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
-              <ChevronRight className="h-4 w-4" />
+            <Button variant="ghost" onClick={handleNextMonth} aria-label="下个月" className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
 
@@ -242,12 +242,12 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
       {isOpen && (
         <div className="absolute z-50 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control shadow-lg p-3 w-72 animate-scale-in">
           <div className="flex items-center justify-between mb-3">
-            <Button variant="ghost" onClick={() => setViewDate(new Date(year, month - 1, 1))} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
-              <ChevronLeft className="h-4 w-4" />
+            <Button variant="ghost" onClick={() => setViewDate(new Date(year, month - 1, 1))} aria-label="上个月" className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </Button>
             <span className="text-sm font-medium">{year}年 {MONTH_NAMES[month]}</span>
-            <Button variant="ghost" onClick={() => setViewDate(new Date(year, month + 1, 1))} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
-              <ChevronRight className="h-4 w-4" />
+            <Button variant="ghost" onClick={() => setViewDate(new Date(year, month + 1, 1))} aria-label="下个月" className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
 

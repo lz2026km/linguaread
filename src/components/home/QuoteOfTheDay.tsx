@@ -138,14 +138,14 @@ const QuoteOfTheDay: React.FC<QuoteOfTheDayProps> = ({ quotes }) => {
                 <Button variant="ghost"
                   onClick={handleSpeak}
                   className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
-                  aria-label="Listen"
+                  aria-label="朗读名言"
                 >
                   <Volume2 className="w-3.5 h-3.5 text-white" />
                 </Button>
                 <Button variant="ghost"
                   onClick={handleCopy}
                   className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
-                  aria-label="Copy"
+                  aria-label="复制名言"
                 >
                   {copied ? (
                     <Check className="w-3.5 h-3.5 text-green-300" />
@@ -168,7 +168,7 @@ const QuoteOfTheDay: React.FC<QuoteOfTheDayProps> = ({ quotes }) => {
               </p>
               <Button variant="ghost"
                 onClick={handleNextQuote}
-                className="flex items-center gap-1 text-xs text-white hover:text-white/90 transition-colors"
+                className="flex items-center gap-1 text-xs text-white hover:text-white transition-colors"
               >
                 <SkipForward className="w-3 h-3" />
                 {lang === 'zh-CN' ? '换一个' : 'Next'}

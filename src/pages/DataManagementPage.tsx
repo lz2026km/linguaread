@@ -574,7 +574,7 @@ const DataManagementPage: React.FC = () => {
                   <Button variant="ghost" size="sm"
                     onClick={handleWordImport}
                     disabled={wordImporting || wordPreview.words.length === 0}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white dark:text-white text-xs font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
                   >
                     <Upload className="w-3.5 h-3.5" />
                     {wordImporting ? '导入中...' : '导入生词'}
@@ -594,7 +594,7 @@ const DataManagementPage: React.FC = () => {
                 {wordImportResult.errors.length > 0 && (
                   <div className="mt-1 space-y-0.5">
                     {wordImportResult.errors.slice(0, 3).map((err, i) => (
-                      <p key={i} className="text-red-500 dark:text-red-400 break-all">• {err}</p>
+                      <p key={`${err}-${i}`} className="text-red-500 dark:text-red-400 break-all">• {err}</p>
                     ))}
                   </div>
                 )}
@@ -613,7 +613,7 @@ const DataManagementPage: React.FC = () => {
             <Button variant="ghost" size="sm"
               onClick={handleCreateBackup}
               disabled={status?.isBackingUp || status?.isRestoring}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white dark:text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${status?.isBackingUp ? 'animate-spin' : ''}`} />
               {status?.isBackingUp ? '备份中...' : '创建备份'}
@@ -684,7 +684,7 @@ const DataManagementPage: React.FC = () => {
               <Button variant="ghost" size="sm"
                 onClick={handleSyncNow}
                 disabled={syncing}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white dark:text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
                 {syncing ? '同步中...' : '立即同步'}

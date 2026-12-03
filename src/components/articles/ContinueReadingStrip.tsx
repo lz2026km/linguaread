@@ -22,7 +22,7 @@ interface ContinueReadingStripProps {
 
 const ContinueReadingStrip: React.FC<ContinueReadingStripProps> = ({
   articles,
-  allArticles,
+  allArticles: _allArticles,
   maxItems = 6,
 }) => {
   const { t } = useTranslation();
@@ -62,7 +62,16 @@ const ContinueReadingStrip: React.FC<ContinueReadingStripProps> = ({
           <div
             key={item.articleId}
             onClick={() => navigate(`/articles/${item.articleId}`)}
-            className="flex-shrink-0 w-56 p-3 bg-white dark:bg-gray-800 rounded-control border border-gray-100 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-600 hover:shadow-md transition-all cursor-pointer group"
+            role="button"
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                navigate(`/articles/${item.articleId}`);
+              }
+            }}
+            aria-label={`继续阅读 ${item.title}`}
+            className="flex-shrink-0 w-56 p-3 bg-white dark:bg-gray-800 rounded-control border border-gray-100 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-600 hover:shadow-md transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           >
             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate mb-0.5 group-hover:text-indigo-600 transition-colors">
               {item.title}
@@ -88,7 +97,7 @@ const ContinueReadingStrip: React.FC<ContinueReadingStripProps> = ({
                 onClick={(e) => { e.stopPropagation(); navigate(`/articles/${item.articleId}`); }}
                 className="flex items-center gap-1 px-2 py-0.5 text-2xs font-medium text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20 rounded-full group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/40 transition-colors">
                 <Play className="w-2.5 h-2.5" />
-                Continue
+                {item.progress > 0 ? 'Continue' : 'Start'}
               </Button>
             </div>
           </div>

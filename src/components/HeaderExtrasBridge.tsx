@@ -1,29 +1,24 @@
 /**
  * Header extras bridge.
  *
- * Header.tsx is owned by another workstream. Render this component in the
- * header to activate the previously orphaned search suggestions and user menu.
+ * Header.tsx owns the single, consistent search entry point (the modal button).
+ * This bridge used to render a second inline search input plus its own
+ * suggestions popover, which duplicated search in the header. The inline input
+ * has been removed so there is exactly one search affordance; only the user
+ * menu remains here.
+ *
+ * `HeaderSearchSuggestions` is intentionally no longer mounted from the header.
+ * It is still used by the standalone search surfaces (e.g. the search page),
+ * and the underlying realtime suggestion service remains available.
  */
 import React, { useState } from 'react';
-import HeaderSearchSuggestions from './HeaderSearchSuggestions';
 import UserMenu from './UserMenu';
 
 const HeaderExtrasBridge: React.FC = () => {
-  const [query, setQuery] = useState('');
-  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <div data-testid="header-extras-bridge" className="relative flex items-center gap-2">
-      <input
-        type="search"
-        value={query}
-        onChange={(e) => { setQuery(e.target.value); setSuggestionsOpen(true); }}
-        onFocus={() => setSuggestionsOpen(true)}
-        placeholder="Search"
-        aria-label="Search"
-        className="w-36 rounded-control border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-2 py-1 text-sm"
-      />
       <button
         type="button"
         onClick={() => setMenuOpen((v) => !v)}
@@ -33,12 +28,6 @@ const HeaderExtrasBridge: React.FC = () => {
       >
         <span aria-hidden="true">👤</span>
       </button>
-      <HeaderSearchSuggestions
-        query={query}
-        visible={suggestionsOpen}
-        onSelect={(value) => { setQuery(value); setSuggestionsOpen(false); }}
-        onClose={() => setSuggestionsOpen(false)}
-      />
       <UserMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
     </div>
   );

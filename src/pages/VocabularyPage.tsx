@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Trash2, BookOpen, Heart, Bookmark, Lightbulb, Library } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -6,6 +6,7 @@ import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
+import { VocabularySkeletonFrame } from '../components/ui/Skeletons';
 import VocabularyList from '../components/VocabularyList';
 import { useApp } from '../context/useApp';
 import Button from '../components/ui/Button';
@@ -16,6 +17,13 @@ const VocabularyPage: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<TabType>('words');
+  // Favourites hydrate from storage on the first effect pass; show the shared
+  // skeleton frame for that single frame instead of flashing the empty state.
+  const [isHydrating, setIsHydrating] = useState(true);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIsHydrating(false));
+    return () => cancelAnimationFrame(id);
+  }, []);
   const {
     favorites,
     removeFromFavorites,
@@ -129,7 +137,9 @@ const VocabularyPage: React.FC = () => {
                 </p>
               </div>
             )}
-            {favorites.length > 0 ? (
+            {isHydrating ? (
+              <VocabularySkeletonFrame />
+            ) : favorites.length > 0 ? (
               <VocabularyList favorites={favorites} onDelete={handleDeleteWord} />
             ) : (
               <EmptyState

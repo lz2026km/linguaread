@@ -30,11 +30,11 @@ export default function BugReportPage() {
         <p className="mb-4 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
           演示数据：反馈仅保存在本机浏览器，不会提交到真实工单系统
         </p>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 p-6 shadow-sm transition-shadow hover:shadow-md">
           <BugReportForm />
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mt-8 bg-gray-50 dark:bg-gray-900/50 rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mt-8 bg-gray-50 dark:bg-gray-900/50 rounded-card border border-gray-100 dark:border-gray-700 p-5">
           <h3 className="text-sm font-semibold text-gray-800 dark:text-white mb-3">{t('bugReport.tipsTitle', '撰写高质量反馈的建议')}</h3>
           <ul className="space-y-2 text-sm text-gray-500 dark:text-gray-300">
             {tips.map((tip) => (

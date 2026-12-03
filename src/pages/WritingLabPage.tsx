@@ -284,7 +284,7 @@ const WritingLabPage: React.FC = () => {
           subtitle={t('writing.subtitle', '智能批改 · 范文参考 · 写作进阶')}
           icon={<PenTool className="w-5 h-5" />}
         />
-        <div className="flex bg-white dark:bg-gray-800 rounded-card p-1 shadow-e1 border border-gray-100 dark:border-gray-700 mb-5" role="tablist" aria-label={t('writing.tabsLabel', '写作栏目')}>
+        <div className="flex bg-white dark:bg-gray-800 rounded-card p-1 shadow-e1 border border-gray-100 dark:border-gray-700 mb-5 transition-shadow hover:shadow-md" role="tablist" aria-label={t('writing.tabsLabel', '写作栏目')}>
           {TAB_ITEMS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
@@ -321,7 +321,7 @@ const WritingLabPage: React.FC = () => {
             {EXERCISES.map((exercise) => (
               <div
                 key={exercise.id}
-                className="bg-white dark:bg-gray-800 rounded-card p-4 border border-gray-100 dark:border-gray-700 shadow-e1"
+                className="bg-white dark:bg-gray-800 rounded-card p-4 border border-gray-100 dark:border-gray-700 shadow-e1 transition-shadow hover:shadow-md"
               >
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <span
@@ -353,7 +353,7 @@ const WritingLabPage: React.FC = () => {
         )}
 
         {activeTab === 'practice' && activeExercise && (
-          <div className="bg-white dark:bg-gray-800 rounded-card p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-e1">
+          <div className="bg-white dark:bg-gray-800 rounded-card p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-e1 transition-shadow hover:shadow-md">
             {submitted ? (
               <div className="space-y-4">
                 <div className="text-center py-6" role="status" aria-live="polite">
@@ -603,7 +603,7 @@ const WritingLabPage: React.FC = () => {
         )}
 
         {activeTab === 'models' && openEssay && (
-          <div className="bg-white dark:bg-gray-800 rounded-card p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-e1">
+          <div className="bg-white dark:bg-gray-800 rounded-card p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-e1 transition-shadow hover:shadow-md">
             <Button
               onClick={() => setOpenEssay(null)}
               variant="ghost"

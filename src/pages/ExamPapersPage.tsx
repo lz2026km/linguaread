@@ -27,7 +27,7 @@ const ChoiceQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: nu
           const isSelected = showAnswer && isCorrect;
           return (
             <div
-              key={i}
+              key={`${opt}-${i}`}
               className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all ${
                 isSelected
                   ? 'bg-green-50 border border-green-300 text-green-700 font-medium'
@@ -193,7 +193,7 @@ const ExamPapersPage: React.FC = () => {
             {/* 试卷列表 */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy={isLoading}>
               {isLoading
-                ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-card" />)
+                ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={`skeleton-${i}`} className="h-24 w-full rounded-card" />)
                 : filteredPapers.map((paper, idx) => (
                 <Button
                   key={paper.id}
@@ -254,7 +254,7 @@ const ExamPapersPage: React.FC = () => {
                     qIndex += questions.length;
                     return (
                       <ReadingComprehension
-                        key={i}
+                        key={`reading-${i}`}
                         passage={rd.passage}
                         passageZh={rd.passageZh}
                         questions={questions}
@@ -264,10 +264,10 @@ const ExamPapersPage: React.FC = () => {
                     );
                   } else if (item.type === 'fillblank') {
                     const q = (item.data as ExamQuestion[])[0];
-                    return <FillBlankQuestion key={i} q={q} showAnswer={showAllAnswers} index={qIndex++} />;
+                    return <FillBlankQuestion key={`fillblank-${i}`} q={q} showAnswer={showAllAnswers} index={qIndex++} />;
                   } else {
                     const q = (item.data as ExamQuestion[])[0];
-                    return <ChoiceQuestion key={i} q={q} showAnswer={showAllAnswers} index={qIndex++} />;
+                    return <ChoiceQuestion key={`choice-${i}`} q={q} showAnswer={showAllAnswers} index={qIndex++} />;
                   }
                 });
               })()}

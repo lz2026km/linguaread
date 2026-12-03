@@ -48,7 +48,7 @@ const OralPracticePage: React.FC = () => {
             <Filter className="w-4 h-4 text-gray-600 dark:text-gray-300" />
             {LEVELS.map(item => (
               <Button variant="ghost" size="sm" key={item} onClick={() => setLevel(item)}
-                className={`px-3 py-1 rounded-full text-xs ${level === item ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}>
+                className={`px-3 py-1 rounded-full text-xs ${level === item ? 'bg-indigo-600 text-white dark:text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}>
                 {item}
               </Button>
             ))}

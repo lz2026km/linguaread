@@ -1,9 +1,14 @@
-const CACHE_VERSION = 'v13';
+const CACHE_VERSION = 'v14';
 const STATIC_CACHE = `lingua-static-${CACHE_VERSION}`;
 const API_CACHE = `lingua-api-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `lingua-runtime-${CACHE_VERSION}`;
 const SYNC_QUEUE = 'lingua-sync-queue';
 const OFFLINE_PAGE = '/offline.html';
+
+/** Give up replaying a queued mutation after this many failed attempts. */
+const MAX_SYNC_RETRIES = 5;
+const SYNC_BACKOFF_BASE_MS = 5000;
+const SYNC_BACKOFF_MAX_MS = 60000;
 
 const STATIC_ASSETS = [
   '/',
@@ -17,9 +22,20 @@ const STATIC_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) =>
-      Promise.allSettled(STATIC_ASSETS.map((url) => cache.add(url)))
-    )
+    caches.open(STATIC_CACHE).then(async (cache) => {
+      const results = await Promise.allSettled(STATIC_ASSETS.map((url) => cache.add(url)));
+      // Surface missing precache entries instead of silently succeeding: a
+      // missing icon or offline page only shows up much later otherwise.
+      results.forEach((result, index) => {
+        if (result.status === 'rejected') {
+          console.warn(`[sw] Precache failed for ${STATIC_ASSETS[index]}:`, result.reason);
+        }
+      });
+      const missing = STATIC_ASSETS.filter((_, index) => results[index].status === 'rejected');
+      if (missing.length > 0) {
+        console.warn(`[sw] ${missing.length} precache entries missing:`, missing.join(', '));
+      }
+    })
   );
   self.skipWaiting();
 });
@@ -80,8 +96,14 @@ async function networkFirst(request) {
   try {
     const response = await fetch(request);
     if (response.ok) {
-      const cache = await caches.open(request.mode === 'navigate' ? STATIC_CACHE : API_CACHE);
-      cache.put(request, response.clone());
+      try {
+        const cache = await caches.open(request.mode === 'navigate' ? STATIC_CACHE : API_CACHE);
+        // Always await + swallow quota errors: an unhandled rejection here
+        // would abort the response stream.
+        await cache.put(request, response.clone());
+      } catch (error) {
+        console.warn('[sw] Cache write failed:', error);
+      }
     }
     return response;
   } catch {
@@ -138,15 +160,53 @@ async function processSyncQueue() {
           await cache.delete(entry);
           continue;
         }
-        const response = await fetch(replay);
-        if (!response.ok) continue; // retry on next sync event
-        await cache.delete(entry);
-      } catch {
-        // Retry on next sync
+        if (replay.nextRetryAt && replay.nextRetryAt > Date.now()) continue;
+
+        let failure = null;
+        try {
+          const response = await fetch(replay.request);
+          if (!response.ok) failure = `HTTP ${response.status}`;
+        } catch (error) {
+          failure = (error && error.message) || 'network_error';
+        }
+
+        if (failure) {
+          await recordSyncFailure(cache, entry, replay.metadata, failure);
+        } else {
+          await cache.delete(entry);
+        }
+      } catch (error) {
+        console.warn('[sw] Sync replay failed:', error);
       }
     }
-  } catch {
-    // Queue not available
+  } catch (error) {
+    console.warn('[sw] Sync queue unavailable:', error);
+  }
+}
+
+/** Persist retry metadata so failed mutations are not silently dropped. */
+async function recordSyncFailure(cache, entry, metadata, failure) {
+  const retries = (Number(metadata.retries) || 0) + 1;
+  if (retries >= MAX_SYNC_RETRIES) {
+    console.warn(`[sw] Dropping sync entry after ${retries} failures:`, metadata.url, failure);
+    await cache.delete(entry);
+    return;
+  }
+  const nextRetryAt = Date.now() + Math.min(SYNC_BACKOFF_MAX_MS, SYNC_BACKOFF_BASE_MS * 2 ** (retries - 1));
+  const nextMetadata = {
+    ...metadata,
+    retries,
+    lastError: String(failure),
+    lastAttemptAt: Date.now(),
+    nextRetryAt,
+  };
+  try {
+    await cache.put(
+      entry,
+      new Response(JSON.stringify(nextMetadata), { headers: { 'Content-Type': 'application/json' } })
+    );
+  } catch (error) {
+    console.warn('[sw] Could not persist sync retry metadata:', error);
   }
 }
 
@@ -169,44 +229,81 @@ async function buildReplayRequest(entry, cache) {
   if (metadata.body && init.method !== 'GET' && init.method !== 'HEAD') {
     init.body = metadata.body;
   }
-  return new Request(new URL(url, self.location.origin).href, init);
+  return {
+    metadata,
+    nextRetryAt: typeof metadata.nextRetryAt === 'number' ? metadata.nextRetryAt : 0,
+    request: new Request(new URL(url, self.location.origin).href, init),
+  };
 }
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'LinguaRead', body: '您有新的学习提醒', url: '/' };
+  const fallback = { title: 'LinguaRead', body: '您有新的学习提醒', url: '/' };
+  let data = fallback;
+
   if (event.data) {
     try {
       const parsed = event.data.json();
-      if (parsed && typeof parsed === 'object') {
-        data = { ...data, ...parsed };
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        data = {
+          ...fallback,
+          ...parsed,
+          url: normalizeNotificationUrl(parsed.url),
+        };
       } else {
         const text = event.data.text();
-        if (text) data.body = text;
+        if (text) data = { ...fallback, body: text };
       }
     } catch {
       // Payload is not JSON (or was already consumed); fall back to the text.
       try {
         const text = event.data.text();
-        if (text) data.body = text;
+        if (text) data = { ...fallback, body: text };
       } catch {
         // Keep the default notification.
       }
     }
   }
+
   event.waitUntil(
-    self.registration.showNotification(data.title || 'LinguaRead', {
-      body: data.body,
+    self.registration.showNotification(String(data.title || 'LinguaRead'), {
+      body: typeof data.body === 'string' ? data.body : fallback.body,
       icon: '/icon-192.png',
       badge: '/icon-192.png',
       vibrate: [100, 50, 100],
-      data: data.url || '/',
+      data: normalizeNotificationUrl(data.url),
     })
   );
 });
 
+/** Only same-origin paths or absolute https URLs may be opened. */
+function normalizeNotificationUrl(url) {
+  if (typeof url === 'string' && (url.startsWith('/') || url.startsWith('https://'))) {
+    return url;
+  }
+  return '/';
+}
+
+function isSafeOpenUrl(url) {
+  return typeof url === 'string' && (url.startsWith('/') || url.startsWith('https://'));
+}
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const target = event.notification.data;
+  // Never open a window for a missing/unsafe URL.
+  if (!isSafeOpenUrl(target)) return;
+
   event.waitUntil(
-    event.notification.data && self.clients.openWindow(event.notification.data)
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clientList) => {
+        const absolute = new URL(target, self.location.origin).href;
+        for (const client of clientList) {
+          if (client.url === absolute && 'focus' in client) return client.focus();
+        }
+        if (self.clients.openWindow) return self.clients.openWindow(absolute);
+        return undefined;
+      })
+      .catch(() => undefined)
   );
 });

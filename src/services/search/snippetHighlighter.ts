@@ -93,7 +93,7 @@ export function generateSnippets(
   const snippets: SnippetResult[] = [];
   const usedIndices = new Set<number>();
 
-  for (const { sentence, index, score } of scoredSentences) {
+  for (const { index, score } of scoredSentences) {
     if (score <= 0) break;
     if (snippets.length >= fullConfig.maxSnippets) break;
     if (usedIndices.has(index)) continue;

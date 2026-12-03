@@ -79,7 +79,7 @@ const SearchAnalyticsDashboard: React.FC = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {stats.map((stat, i) => (
             <motion.div
-              key={i}
+              key={stat.label}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
@@ -164,8 +164,8 @@ const SearchAnalyticsDashboard: React.FC = () => {
                   paddingAngle={3}
                   dataKey="value"
                 >
-                  {pieData.map((_, index) => (
-                    <Cell key={index} fill={COLORS[index % COLORS.length]} />
+                  {pieData.map((entry, index) => (
+                    <Cell key={entry.name ?? index} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
                 <Tooltip
@@ -176,7 +176,7 @@ const SearchAnalyticsDashboard: React.FC = () => {
             </ResponsiveContainer>
             <div className="flex flex-wrap gap-2 mt-2 justify-center">
               {pieData.map((item, index) => (
-                <div key={index} className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-300">
+                <div key={item.name ?? index} className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-300">
                   <span className="w-2 h-2 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
                   {item.name}
                 </div>
@@ -202,7 +202,7 @@ const SearchAnalyticsDashboard: React.FC = () => {
               <div className="space-y-2">
                 {analytics.noResultQueries.map((query, index) => (
                   <div
-                    key={index}
+                    key={`${query}-${index}`}
                     className="flex items-center gap-3 px-3 py-2 bg-gray-50 dark:bg-gray-700/50 rounded-lg"
                   >
                     <AlertCircle className="h-4 w-4 text-yellow-500 flex-shrink-0" />

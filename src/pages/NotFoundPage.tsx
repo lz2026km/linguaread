@@ -101,9 +101,9 @@ export default function NotFoundPage() {
               className="w-full pl-10 pr-4 py-2.5 rounded-control border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition-shadow"
             />
           </div>
-          <Button variant="ghost"
+          <Button aria-label="搜索" variant="ghost"
             type="submit"
-            className="px-4 py-2.5 rounded-control bg-gradient-to-r from-indigo-500 to-violet-500 text-white font-medium hover:from-indigo-600 hover:to-violet-600 transition-all shadow-lg shadow-violet-500/25"
+            className="px-4 py-2.5 rounded-control bg-gradient-to-r from-indigo-500 to-violet-500 text-white dark:text-white font-medium hover:from-indigo-600 hover:to-violet-600 transition-all shadow-lg shadow-violet-500/25"
           >
             <Search className="w-4 h-4" />
           </Button>

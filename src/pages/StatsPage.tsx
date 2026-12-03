@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Calendar, Flame, Clock, TrendingUp, BookOpen, Target, CheckCircle2, BarChart3, Trophy, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
@@ -21,12 +21,21 @@ import {
   getStreakData,
   getUnlockedAchievements,
   getUnlockedCount,
+  getFavoriteWords,
 } from '../utils/storage';
 import { ACHIEVEMENTS, getAchievementById } from '../data/achievements';
 import { useApp } from '../context/useApp';
 import XpHistoryChart from '../components/gamification/XpHistoryChart';
 import StreakCalendar from '../components/gamification/StreakCalendar';
 import { getXpHistory } from '../services/gamification/xp';
+import {
+  getDeckStats,
+  getNextCard,
+  recordReview,
+  addCardsToSchedule,
+  type DeckStats,
+} from '../services/srs/scheduler';
+import type { Grade } from '../services/srs/fsrs';
 import Button from '../components/ui/Button';
 
 const StatsPage: React.FC = () => {
@@ -42,6 +51,42 @@ const StatsPage: React.FC = () => {
   const [streakData, setStreakData] = useState({ currentStreak: 0, lastCheckInDate: '', longestStreak: 0 });
   const [unlockedCount, setUnlockedCount] = useState(0);
   const [xpHistory, setXpHistory] = useState<{ date: string; amount: number }[]>([]);
+  const [deckStats, setDeckStats] = useState<DeckStats>({ due: 0, newCards: 0, learning: 0, review: 0, total: 0, mastered: 0 });
+  const [nextSrsCard, setNextSrsCard] = useState(() => getNextCard());
+  const [srsMessage, setSrsMessage] = useState('');
+  const checkInTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (checkInTimerRef.current) clearTimeout(checkInTimerRef.current);
+    };
+  }, []);
+
+  const refreshSrs = () => {
+    setDeckStats(getDeckStats());
+    setNextSrsCard(getNextCard());
+  };
+
+  const handleSeedSrs = () => {
+    const words = getFavoriteWords().slice(0, 20).map(word => ({
+      word: word.word,
+      phonetic: word.phonetic,
+      definition: word.definition,
+      example: word.exampleSentence,
+    }));
+    const added = addCardsToSchedule(words);
+    setSrsMessage(words.length === 0
+      ? '收藏夹暂无单词，请先添加生词'
+      : `已加入 ${added.length} 张复习卡（共检查 ${words.length} 个单词）`);
+    refreshSrs();
+  };
+
+  const handleGrade = (grade: Grade) => {
+    if (!nextSrsCard) return;
+    recordReview(nextSrsCard.id, grade);
+    setSrsMessage(`已记录「${nextSrsCard.word}」的复习评分 ${grade}`);
+    refreshSrs();
+  };
 
   // 加载数据
   useEffect(() => {
@@ -55,8 +100,10 @@ const StatsPage: React.FC = () => {
     try {
       setXpHistory(getXpHistory().map(action => ({ date: action.timestamp, amount: action.amount })));
     } catch {
+      console.warn('[StatsPage] XP history unavailable');
       setXpHistory([]);
     }
+    refreshSrs();
     setLoading(false);
   }, []);
 
@@ -72,7 +119,8 @@ const StatsPage: React.FC = () => {
       setTotalCheckIns(prev => prev + 1);
       setStreakData(newStreak);
       setCheckInSuccess(true);
-      setTimeout(() => setCheckInSuccess(false), 2000);
+      if (checkInTimerRef.current) clearTimeout(checkInTimerRef.current);
+      checkInTimerRef.current = setTimeout(() => setCheckInSuccess(false), 2000);
     }
   };
 
@@ -129,6 +177,44 @@ const StatsPage: React.FC = () => {
         <StatsWidgets />
         <ServiceDiagnosticsPanel />
         <ExperimentPreviewBridge />
+
+        {/* SRS 复习调度（scheduler + fsrs） */}
+        <section className={`rounded-card p-5 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-emerald-500" />
+              <h2 className={`font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+                {t('stats.srsTitle', '间隔复习计划')}
+              </h2>
+            </div>
+            <span className="text-xs text-gray-500 dark:text-gray-300">
+              {t('stats.srsSummary', '待复习 {{due}} · 新卡 {{newCards}} · 已掌握 {{mastered}}', {
+                due: deckStats.due,
+                newCards: deckStats.newCards,
+                mastered: deckStats.mastered,
+              })}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" size="sm" onClick={handleSeedSrs}>
+              {t('stats.srsSeed', '将收藏单词加入复习')}
+            </Button>
+            {nextSrsCard && (
+              <>
+                <span className="text-sm text-gray-700 dark:text-gray-200">
+                  {nextSrsCard.word}
+                  {nextSrsCard.phonetic ? ` /${nextSrsCard.phonetic}/` : ''}
+                </span>
+                {([1, 2, 3, 4] as Grade[]).map(grade => (
+                  <Button key={grade} variant="ghost" size="sm" onClick={() => handleGrade(grade)}>
+                    {t('stats.srsGrade', '评分 {{n}}', { n: grade })}
+                  </Button>
+                ))}
+              </>
+            )}
+          </div>
+          {srsMessage && <p role="status" className="mt-2 text-xs text-indigo-600 dark:text-indigo-300">{srsMessage}</p>}
+        </section>
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 xl:gap-6 items-start">
           <div className="space-y-4">
         {/* 打卡卡片 */}
@@ -239,7 +325,7 @@ const StatsPage: React.FC = () => {
           <div className="grid grid-cols-7 gap-1">
             {calendarData.map((cell, idx) => (
               <div
-                key={idx}
+                key={cell.day > 0 ? `${cell.day}-${idx}` : `empty-${idx}`}
                 className={`aspect-square rounded-lg flex items-center justify-center text-sm font-medium transition-colors ${
                   cell.day === 0
                     ? ''

@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Phone, Video, Smile, Paperclip, Send, MessageCircle } from 'lucide-react';
+import { Phone, Video, Smile, Paperclip, Send, MessageCircle, Save } from 'lucide-react';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
@@ -19,6 +19,12 @@ import {
 import type { Message, Contact, Chat } from '../services/messaging/chatService';
 import { useToast } from '../components/ui/useToast';
 import { createAIProvider, type AIProviderConfig } from '../services/ai/index';
+import {
+  createConversation,
+  addTurn,
+  saveConversation,
+  getConversationSummaries,
+} from '../services/ai/conversationContext';
 
 const EMOJIS = ['😀', '😂', '😍', '👍', '🎉', '🙏', '🤔', '❤️', '🚀', '✨'];
 
@@ -219,13 +225,36 @@ export default function ChatPage() {
 
   const handleCall = (feature: string) => {
     toast({
-      description: t('chat.comingSoon', '{{feature}} 功能即将上线', { feature }),
+      description: t('chat.callDemo', '演示功能：{{feature}}尚未接入，仅展示按钮状态', { feature }),
       variant: 'info',
     });
   };
 
-  const handleEmoji = (emoji: string) => {
-    setInputText((prev) => prev + emoji);
+  const handleSaveConversation = () => {
+    if (!selectedContact) return;
+    let context = createConversation('Chat demo conversation', selectedContact.name);
+    for (const message of messages) {
+      context = addTurn(
+        context,
+        message.senderId === CURRENT_USER_ID ? 'user' : 'assistant',
+        message.text
+      );
+    }
+    try {
+      saveConversation(context);
+      toast({
+        description: t('chat.savedConversation', '已保存到 AI 对话历史（共 {{n}} 条）', {
+          n: getConversationSummaries().length,
+        }),
+        variant: 'success',
+      });
+    } catch (error) {
+      console.warn('[ChatPage] Could not save conversation context:', error);
+      toast({ description: t('chat.saveConversationFailed', '保存对话历史失败'), variant: 'error' });
+    }
+  };
+
+  const handleEmoji = (emoji: string) => {    setInputText((prev) => prev + emoji);
     setShowEmojiPicker(false);
   };
 
@@ -373,8 +402,9 @@ export default function ChatPage() {
                   {selectedContact.status === 'online' ? 'Online' : `Last seen ${selectedContact.lastSeen ? new Date(selectedContact.lastSeen).toLocaleTimeString() : 'recently'}`}
                 </p>
               </div>
-              <Button onClick={() => handleCall(t('chat.call', '语音通话'))} variant="ghost" size="sm" className="!px-2" aria-label={t('chat.call', '语音通话')}><Phone className="w-4 h-4" /></Button>
-              <Button onClick={() => handleCall(t('chat.videoCall', '视频通话'))} variant="ghost" size="sm" className="!px-2" aria-label={t('chat.videoCall', '视频通话')}><Video className="w-4 h-4" /></Button>
+              <Button onClick={handleSaveConversation} variant="ghost" size="sm" className="!px-2" aria-label={t('chat.saveConversation', '保存对话历史')} title={t('chat.saveConversation', '保存对话历史')}><Save className="w-4 h-4" /></Button>
+              <Button onClick={() => handleCall(t('chat.call', '语音通话'))} variant="ghost" size="sm" className="!px-2" aria-label={t('chat.callDemoLabel', '语音通话（演示）')} title={t('chat.callDemoLabel', '语音通话（演示）')}><Phone className="w-4 h-4" /></Button>
+              <Button onClick={() => handleCall(t('chat.videoCall', '视频通话'))} variant="ghost" size="sm" className="!px-2" aria-label={t('chat.videoCallDemoLabel', '视频通话（演示）')} title={t('chat.videoCallDemoLabel', '视频通话（演示）')}><Video className="w-4 h-4" /></Button>
             </div>
 
             {/* Messages */}

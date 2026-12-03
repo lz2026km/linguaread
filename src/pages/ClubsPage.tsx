@@ -499,7 +499,7 @@ const ClubsPage: React.FC = () => {
                     className={`px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1 transition-colors ${
                       joined
                         ? 'bg-green-50 dark:bg-green-500/10 text-green-600 dark:text-green-400 border border-green-200 dark:border-green-500/30'
-                        : 'bg-indigo-600 text-white hover:bg-indigo-700'
+                        : 'bg-indigo-600 text-white dark:text-white hover:bg-indigo-700'
                     }`}
                   >
                     {joined && <CheckCircle className="w-3.5 h-3.5" />}
@@ -628,9 +628,9 @@ const ClubsPage: React.FC = () => {
               <div>
                 <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-2">成员预览</h4>
                 <div className="flex items-center">
-                  {previewMembers(selectedClub.id).map((name, index) => (
+                  {previewMembers(selectedClub.id).map((name) => (
                     <div
-                      key={index}
+                      key={name}
                       title={name}
                       className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-400 to-violet-500 flex items-center justify-center text-white text-xs font-medium border-2 border-white dark:border-gray-800 -ml-2 first:ml-0"
                     >
@@ -647,8 +647,8 @@ const ClubsPage: React.FC = () => {
               <div>
                 <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-2">俱乐部规则</h4>
                 <ul className="space-y-2">
-                  {selectedClub.rules.map((rule, index) => (
-                    <li key={index} className="flex items-start gap-2 text-xs text-gray-600 dark:text-text-muted leading-relaxed">
+                  {selectedClub.rules.map((rule) => (
+                    <li key={rule} className="flex items-start gap-2 text-xs text-gray-600 dark:text-text-muted leading-relaxed">
                       <CheckCircle className="w-3.5 h-3.5 text-green-500 flex-shrink-0 mt-0.5" />
                       {rule}
                     </li>
@@ -683,7 +683,7 @@ const ClubsPage: React.FC = () => {
                 className={`w-full py-3 rounded-control text-sm font-semibold flex items-center justify-center gap-2 transition-colors ${
                   joinedIds.includes(selectedClub.id)
                     ? 'bg-green-50 dark:bg-green-500/10 text-green-600 dark:text-green-400 border border-green-200 dark:border-green-500/30'
-                    : 'bg-indigo-600 text-white hover:bg-indigo-700'
+                    : 'bg-indigo-600 text-white dark:text-white hover:bg-indigo-700'
                 }`}
               >
                 {joinedIds.includes(selectedClub.id) && <CheckCircle className="w-4 h-4" />}

@@ -20,6 +20,7 @@ import {
 import { captureException, captureMessage } from '../services/error/sentryService';
 import { createClient, type ApiClient } from '../services/api/client';
 import { calculateDelay, type RetryOptions } from '../services/api/middleware/retry';
+import { useVisibilityChange } from '../hooks/useVisibilityChange';
 
 const API_TIMEOUT = 5000;
 const API_RETRIES = 1;
@@ -74,6 +75,7 @@ const SystemStatusPage: React.FC = () => {
   const [taskStats, setTaskStats] = useState<ReturnType<typeof getLongTaskStats> | null>(null);
   const [tests, setTests] = useState<string[]>([]);
   const [online, setOnline] = useState(navigator.onLine);
+  const { isVisible } = useVisibilityChange();
 
   const [qualityResult, setQualityResult] = useState<{
     ranAt: string;
@@ -117,20 +119,21 @@ const SystemStatusPage: React.FC = () => {
   }, [apiClient]);
 
   useEffect(() => {
-    try { initWebVitals(); } catch { /* ignore */ }
+    try { initWebVitals(); } catch (error) { console.warn('[SystemStatusPage] Web vitals init failed:', error); }
     startObserving();
     refresh();
-    const timer = setInterval(refresh, 3000);
+    // Pause the 3s polling loop while the tab is hidden.
+    const timer = isVisible ? setInterval(refresh, 3000) : undefined;
     const handleOnline = () => setOnline(true);
     const handleOffline = () => setOnline(false);
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
     return () => {
-      clearInterval(timer);
+      if (timer) clearInterval(timer);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
-  }, [refresh]);
+  }, [refresh, isVisible]);
 
   const pushTest = (text: string) => {
     setTests(prev => [text, ...prev].slice(0, 5));
@@ -405,8 +408,8 @@ const SystemStatusPage: React.FC = () => {
             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4">
               <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2">最近长任务</p>
               <div className="space-y-1.5">
-                {taskStats.recentTasks.slice(0, 5).map((t, i) => (
-                  <div key={i} className="flex items-center justify-between text-xs">
+                {taskStats.recentTasks.slice(0, 5).map((t) => (
+                  <div key={`${t.startTime}-${t.duration}`} className="flex items-center justify-between text-xs">
                     <span className="text-gray-600 dark:text-gray-300">{new Date(t.startTime).toLocaleTimeString()}</span>
                     <span className={`font-medium ${t.duration > 200 ? 'text-red-500' : 'text-amber-500'}`}>
                       {Math.round(t.duration)}ms
@@ -538,8 +541,8 @@ const SystemStatusPage: React.FC = () => {
             </div>
             {tests.length > 0 && (
               <div className="space-y-1">
-                {tests.map((t, i) => (
-                  <p key={i} className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
+                {tests.map((t) => (
+                  <p key={t} className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
                     <CheckCircle className="w-3 h-3 text-green-500" /> {t}
                   </p>
                 ))}
@@ -586,7 +589,7 @@ const SystemStatusPage: React.FC = () => {
                 {qualityResult.errors.length > 0 && (
                   <div className="mt-2 space-y-1">
                     {qualityResult.errors.map((err, i) => (
-                      <p key={i} className="text-xs text-red-500 dark:text-red-400 break-all">• {err}</p>
+                      <p key={`${err}-${i}`} className="text-xs text-red-500 dark:text-red-400 break-all">• {err}</p>
                     ))}
                   </div>
                 )}

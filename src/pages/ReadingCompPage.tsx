@@ -3,10 +3,12 @@ import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
   BookOpen, Clock, CheckCircle, ChevronRight, ArrowLeft, Trophy, RotateCcw,
-  Lightbulb, Pause, Play, Link2, Sparkles,
+  Lightbulb, Pause, Play, Link2, Sparkles, Download, Gauge,
 } from 'lucide-react';
+import { analyzeText } from '../services/ai/correctionEngine';
 import Header from '../components/Header';
 import EmptyState from '../components/ui/EmptyState';
+import SessionSummary from '../components/reader/SessionSummary';
 import {
   readingComprehensions, getReadingComprehensionsByLevel, READING_LEVELS,
   type ReadingComprehension,
@@ -21,6 +23,9 @@ const COMPREHENSION_PROGRESS_KEY = 'linguaread_reading_comprehension_progress';
 interface ScoreEntry {
   score: number;
   date: string;
+  mcq?: number;
+  fill?: number;
+  match?: number;
 }
 
 interface WrongEntry {
@@ -34,6 +39,10 @@ interface ComprehensionProgress {
   fillScore?: number;
   matchScore?: number;
   mcqScore?: number;
+  /** Weighted score across every exercise type the learner attempted. */
+  overallScore?: number;
+  /** Estimated CEFR level based on the passage level and score. */
+  cefr?: string;
   history?: ScoreEntry[];
   completedAt: string;
 }
@@ -126,21 +135,38 @@ function saveComprehensionProgress(passageId: string, entry: Partial<Comprehensi
     const raw = localStorage.getItem(COMPREHENSION_PROGRESS_KEY);
     const all = raw ? (JSON.parse(raw) as Record<string, ComprehensionProgress>) : {};
     const previous = all[passageId];
-    const score = entry.mcqScore ?? previous?.mcqScore;
     const history = [...(previous?.history ?? [])];
+    const score = entry.overallScore ?? entry.mcqScore ?? previous?.mcqScore;
     if (typeof score === 'number') {
-      history.push({ score, date: new Date().toISOString() });
+      history.push({
+        score,
+        date: new Date().toISOString(),
+        mcq: entry.mcqScore ?? previous?.mcqScore,
+        fill: entry.fillScore ?? previous?.fillScore,
+        match: entry.matchScore ?? previous?.matchScore,
+      });
     }
     all[passageId] = {
       ...previous,
       ...entry,
-      history: history.slice(-12),
+      history: history.slice(-20),
       completedAt: new Date().toISOString(),
     };
     localStorage.setItem(COMPREHENSION_PROGRESS_KEY, JSON.stringify(all));
   } catch (error) {
     reportStorageError('Could not save passage progress', error);
   }
+}
+
+const CEFR_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+/** Estimate CEFR from the passage level and the achieved score. */
+function estimateCefr(level: string, score: number): string {
+  const base: Record<string, number> = { elementary: 0, junior: 1, senior: 2, university: 3 };
+  let index = base[level] ?? 1;
+  if (score >= 90) index += 1;
+  else if (score < 50) index -= 1;
+  return CEFR_ORDER[Math.max(0, Math.min(CEFR_ORDER.length - 1, index))];
 }
 
 const ReadingCompPage: React.FC = () => {
@@ -175,6 +201,9 @@ const ReadingCompPage: React.FC = () => {
   const [wrongQueue, setWrongQueue] = useState<WrongEntry[]>(() => loadWrongQueue());
   const [showLineReference, setShowLineReference] = useState(false);
   const [storageWarning, setStorageWarning] = useState(pendingStorageError);
+  const [openAnswers, setOpenAnswers] = useState<Record<string, string>>({});
+  const [openFeedback, setOpenFeedback] = useState<Record<string, { score: number; summary: string }>>({});
+  const [showSummary, setShowSummary] = useState(false);
 
   useEffect(() => {
     if (pendingStorageError) {
@@ -226,6 +255,9 @@ const ReadingCompPage: React.FC = () => {
     setQuestionElapsed(0);
     setQuizPaused(false);
     setShowLineReference(false);
+    setOpenAnswers({});
+    setOpenFeedback({});
+    setShowSummary(false);
     setSavedProgress(loadComprehensionProgress(passage.id));
     setAllProgress(loadAllProgress());
   };
@@ -278,6 +310,17 @@ const ReadingCompPage: React.FC = () => {
     return () => { if (interval) clearInterval(interval); };
   }, [timerActive, isComplete, quizPaused]);
 
+  // Pause the quiz timer whenever the tab is hidden so background time is not
+  // counted as reading time.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') setQuizPaused(true);
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, []);
+
   const handleNext = useCallback(() => {
     if (activePassage && currentQuestionIndex < activePassage.questions.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
@@ -295,13 +338,50 @@ const ReadingCompPage: React.FC = () => {
         const correct = activePassage.questions.filter(
           (q, i) => q.options.length > 0 && answers[i] === q.correctAnswer
         ).length;
+
+        // Fill-in-blank score (counted when the learner attempted the section).
+        const normalize = (value: string) => value.trim().toLowerCase();
+        const fillTotal = activePassage.fillInBlanks.length;
+        const attemptedFill = Object.values(fillAnswers).some((value) => value.trim() !== '');
+        const fillCorrect = activePassage.fillInBlanks.filter(
+          (fb) => normalize(fillAnswers[fb.id] ?? '') === normalize(fb.correctAnswer)
+        ).length;
+
+        // Matching score (counted when at least one pair was assigned).
+        const matchTotal = activePassage.matchPairs.length;
+        const attemptedMatch = Object.keys(matchAssignments).length > 0;
+        const matchCorrect = activePassage.matchPairs.filter(
+          (pair) => matchAssignments[pair.id] === pair.id
+        ).length;
+
+        // Open-response rubric scores, when the learner submitted an answer.
+        const openScores = activePassage.questions
+          .filter((q) => q.options.length === 0 && openFeedback[q.id])
+          .map((q) => openFeedback[q.id].score);
+
+        const parts: Array<{ correct: number; total: number }> = [];
+        if (gradable.length > 0) parts.push({ correct, total: gradable.length });
+        if (fillTotal > 0 && attemptedFill) parts.push({ correct: fillCorrect, total: fillTotal });
+        if (matchTotal > 0 && attemptedMatch) parts.push({ correct: matchCorrect, total: matchTotal });
+        openScores.forEach((value) => parts.push({ correct: value, total: 100 }));
+
+        const totalCorrect = parts.reduce((sum, part) => sum + part.correct, 0);
+        const totalWeight = parts.reduce((sum, part) => sum + part.total, 0);
+        const overallScore = totalWeight > 0 ? Math.round((totalCorrect / totalWeight) * 100) : 0;
         const mcqScore = gradable.length > 0 ? Math.round((correct / gradable.length) * 100) : 0;
-        saveComprehensionProgress(activePassage.id, { mcqScore });
+
+        saveComprehensionProgress(activePassage.id, {
+          mcqScore,
+          fillScore: fillTotal > 0 ? Math.round((fillCorrect / fillTotal) * 100) : undefined,
+          matchScore: matchTotal > 0 ? Math.round((matchCorrect / matchTotal) * 100) : undefined,
+          overallScore,
+          cefr: estimateCefr(activePassage.level, overallScore),
+        });
         setSavedProgress(loadComprehensionProgress(activePassage.id));
         setAllProgress(loadAllProgress());
       }
     }
-  }, [activePassage, currentQuestionIndex, answers]);
+  }, [activePassage, currentQuestionIndex, answers, fillAnswers, matchAssignments, openFeedback]);
 
   if (activePassage) {
     const questions = activePassage.questions;
@@ -310,9 +390,6 @@ const ReadingCompPage: React.FC = () => {
     const correctCount = questions.filter(
       (q, i) => q.options.length > 0 && answers[i] === q.correctAnswer
     ).length;
-    const score = gradableQuestions.length > 0
-      ? Math.round((correctCount / gradableQuestions.length) * 100)
-      : 0;
 
     // 填空题得分
     const fillTotal = activePassage.fillInBlanks.length;
@@ -328,6 +405,21 @@ const ReadingCompPage: React.FC = () => {
       (pair) => matchAssignments[pair.id] === pair.id
     ).length;
     const matchScore = matchTotal > 0 ? Math.round((matchCorrect / matchTotal) * 100) : 0;
+
+    // Weighted overall score used in the results panel and saved history.
+    const openScores = questions
+      .filter((q) => q.options.length === 0 && openFeedback[q.id])
+      .map((q) => openFeedback[q.id].score);
+    const gradeParts: Array<{ correct: number; total: number }> = [];
+    if (gradableQuestions.length > 0) gradeParts.push({ correct: correctCount, total: gradableQuestions.length });
+    if (fillTotal > 0 && Object.keys(fillAnswers).length > 0) gradeParts.push({ correct: fillCorrect, total: fillTotal });
+    if (matchTotal > 0 && Object.keys(matchAssignments).length > 0) gradeParts.push({ correct: matchCorrect, total: matchTotal });
+    openScores.forEach((value) => gradeParts.push({ correct: value, total: 100 }));
+    const gradeTotal = gradeParts.reduce((sum, part) => sum + part.total, 0);
+    const overallScore = gradeTotal > 0
+      ? Math.round((gradeParts.reduce((sum, part) => sum + part.correct, 0) / gradeTotal) * 100)
+      : 0;
+    const estimatedCefr = estimateCefr(activePassage.level, overallScore);
 
     // 右侧选项打乱展示（按内容排序，避免与左侧一一对齐）
     const rightOptions = [...activePassage.matchPairs].sort((a, b) =>
@@ -377,6 +469,62 @@ const ReadingCompPage: React.FC = () => {
       return sentences.find((sentence) => word && sentence.toLowerCase().includes(word.toLowerCase())) ?? sentences[0] ?? '';
     })();
     const scoreHistory = savedProgress?.history ?? [];
+
+    const handleEvaluateOpen = (question: (typeof questions)[number]) => {
+      const response = (openAnswers[question.id] ?? '').trim();
+      if (!response) return;
+      const referenceWords = new Set(
+        (question.referenceAnswer ?? '')
+          .toLowerCase()
+          .match(/[a-z]{4,}/g) ?? []
+      );
+      const responseWords = response.toLowerCase().match(/[a-z]{4,}/g) ?? [];
+      const overlap = referenceWords.size > 0
+        ? responseWords.filter((word) => referenceWords.has(word)).length / referenceWords.size
+        : 0.5;
+      const analysis = analyzeText(response);
+      const lengthScore = Math.min(1, responseWords.length / 20);
+      // Rubric: relevance 50%, grammar 30%, completeness 20%.
+      const score = Math.round(
+        Math.min(1, overlap) * 50 + (analysis.score / 100) * 30 + lengthScore * 20
+      );
+      setOpenFeedback((prev) => ({
+        ...prev,
+        [question.id]: {
+          score,
+          summary: `相关性 ${Math.round(Math.min(1, overlap) * 100)}% · 语法 ${analysis.score} · 已写 ${responseWords.length} 词`,
+        },
+      }));
+      saveComprehensionProgress(activePassage.id, {
+        overallScore: Math.max(savedProgress?.overallScore ?? 0, score),
+        cefr: estimateCefr(activePassage.level, score),
+      });
+      setSavedProgress(loadComprehensionProgress(activePassage.id));
+    };
+
+    const handleExportTrend = () => {
+      const rows = [
+        ['passageId', 'date', 'overall', 'mcq', 'fill', 'match'],
+        ...Object.entries(allProgress).flatMap(([passageId, progress]) =>
+          (progress.history ?? []).map((entry) => [
+            passageId,
+            entry.date,
+            String(entry.score),
+            String(entry.mcq ?? ''),
+            String(entry.fill ?? ''),
+            String(entry.match ?? ''),
+          ])
+        ),
+      ];
+      const csv = rows.map((row) => row.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'linguaread-reading-scores.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+    };
 
     return (
       <div className={`min-h-screen ${bgClass}`}>
@@ -637,9 +785,40 @@ const ReadingCompPage: React.FC = () => {
                       </p>
                     </div>
                   )}
+                  <div className="mt-3">
+                    <label className="mb-1 block text-xs font-medium text-text-muted" htmlFor={`open-answer-${currentQuestion.id}`}>
+                      用英文写下你的答案（AI 评分参考）
+                    </label>
+                    <textarea
+                      id={`open-answer-${currentQuestion.id}`}
+                      value={openAnswers[currentQuestion.id] ?? ''}
+                      onChange={(e) =>
+                        setOpenAnswers((prev) => ({ ...prev, [currentQuestion.id]: e.target.value }))
+                      }
+                      rows={3}
+                      className="w-full rounded-control border border-gray-200 bg-white p-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                      placeholder="Use the passage to support your answer..."
+                    />
+                    <div className="mt-2 flex items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        icon={<Gauge className="h-3.5 w-3.5" />}
+                        onClick={() => handleEvaluateOpen(currentQuestion)}
+                        disabled={!(openAnswers[currentQuestion.id] ?? '').trim()}
+                      >
+                        评估答案
+                      </Button>
+                      {openFeedback[currentQuestion.id] && (
+                        <span className="text-xs text-indigo-600 dark:text-indigo-300" role="status">
+                          评分 {openFeedback[currentQuestion.id].score} · {openFeedback[currentQuestion.id].summary}
+                        </span>
+                      )}
+                    </div>
+                  </div>
                   <Button variant="ghost"
                     onClick={handleNext}
-                    className="mt-4 w-full py-2.5 bg-indigo-500 text-white rounded-control hover:bg-indigo-600 text-sm font-medium"
+                    className="mt-4 w-full py-2.5 bg-indigo-500 text-white dark:text-white rounded-control hover:bg-indigo-600 text-sm font-medium"
                   >
                     {currentQuestionIndex < questions.length - 1 ? 'Next Question' : 'See Results'}
                   </Button>
@@ -721,7 +900,7 @@ const ReadingCompPage: React.FC = () => {
                     className={`mt-4 w-full py-2.5 rounded-control text-sm font-medium ${
                       fillChecked
                         ? 'border border-indigo-500 text-indigo-600 dark:text-indigo-400'
-                        : 'bg-indigo-500 text-white hover:bg-indigo-600'
+                        : 'bg-indigo-500 text-white dark:text-white hover:bg-indigo-600'
                     }`}
                   >
                     {fillChecked ? '重做' : 'Check Answers'}
@@ -807,7 +986,7 @@ const ReadingCompPage: React.FC = () => {
                     className={`mt-4 w-full py-2.5 rounded-control text-sm font-medium ${
                       matchChecked
                         ? 'border border-indigo-500 text-indigo-600 dark:text-indigo-400'
-                        : 'bg-indigo-500 text-white hover:bg-indigo-600'
+                        : 'bg-indigo-500 text-white dark:text-white hover:bg-indigo-600'
                     }`}
                   >
                     {matchChecked ? '重做' : 'Check Answers'}
@@ -828,8 +1007,9 @@ const ReadingCompPage: React.FC = () => {
               <h3 className={`text-lg font-bold ${textPrimary} mb-1`}>Reading Complete!</h3>
               {gradableQuestions.length > 0 ? (
                 <>
-                  <div className="text-4xl font-bold text-indigo-500 mb-2">{score}%</div>
-                  <p className={`text-sm ${textSecondary} mb-1`}>{correctCount} / {gradableQuestions.length} correct</p>
+                  <div className="text-4xl font-bold text-indigo-500 mb-2">{overallScore}%</div>
+                  <p className={`text-sm ${textSecondary} mb-1`}>综合得分 · 选择题 {correctCount} / {gradableQuestions.length} 正确</p>
+                  <p className={`text-xs ${textSecondary} mb-1`}>CEFR 估计：{estimatedCefr}</p>
                 </>
               ) : (
                 <p className={`text-sm ${textSecondary} mb-1`}>本篇为开放式问答题，已完成全部阅读与作答。</p>
@@ -841,12 +1021,64 @@ const ReadingCompPage: React.FC = () => {
                 <p className={`text-sm ${textSecondary} mb-1`}>配对：{matchCorrect} / {matchTotal}（{matchScore}%）</p>
               )}
               <p className={`text-xs ${textSecondary} mb-4`}>Time: {formatTime(elapsedTime)}</p>
-              <Button variant="primary"
+              {(() => {
+                const history = savedProgress?.history ?? [];
+                if (history.length === 0) return null;
+                return (
+                  <div className="mb-4 text-left">
+                    <div className="mb-1 flex items-center justify-between">
+                      <span className="text-2xs font-medium uppercase tracking-wider text-text-muted">
+                        历次成绩
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        icon={<Download className="h-3 w-3" />}
+                        onClick={handleExportTrend}
+                        aria-label="导出成绩趋势"
+                      >
+                        导出
+                      </Button>
+                    </div>
+                    <ul className="max-h-28 space-y-1 overflow-y-auto text-xs">
+                      {history.slice().reverse().map((entry, index) => (
+                        <li key={`${entry.date}-${index}`} className="flex items-center justify-between text-text-muted">
+                          <span>{new Date(entry.date).toLocaleString()}</span>
+                          <span className="font-medium text-indigo-500">{entry.score}%</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })()}
+              <Button variant="outline"
                 onClick={handleBack}
-                className="px-6 py-2 bg-indigo-500 text-white rounded-control hover:bg-indigo-600 text-sm font-medium"
+                className="px-6 py-2 text-sm font-medium"
               >
                 Back to List
               </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="ml-2"
+                onClick={() => setShowSummary(true)}
+              >
+                查看学习总结
+              </Button>
+              <SessionSummary
+                open={showSummary}
+                title={activePassage.titleZh}
+                words={activePassage.passage.trim().split(/\s+/).length}
+                seconds={Math.max(1, elapsedTime)}
+                progress={1}
+                accuracy={overallScore}
+                darkMode={darkMode}
+                onClose={() => setShowSummary(false)}
+                onReopen={() => {
+                  setShowSummary(false);
+                  startPassage(activePassage);
+                }}
+              />
             </motion.div>
           )}
         </div>
@@ -882,7 +1114,7 @@ const ReadingCompPage: React.FC = () => {
               onClick={() => setSelectedLevel(level.id)}
               className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
                 selectedLevel === level.id
-                  ? 'bg-indigo-500 text-white shadow-md'
+                  ? 'bg-indigo-500 text-white dark:text-white shadow-md'
                   : `${cardBg} border ${textSecondary}`
               }`}
             >

@@ -60,12 +60,12 @@ const InstallPrompt: React.FC = () => {
             </p>
             <Button variant="primary"
               onClick={install}
-              className="px-3 py-1.5 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
+              className="px-3 py-1.5 text-sm font-medium rounded-lg bg-indigo-600 text-white dark:text-white hover:bg-indigo-700 transition-colors"
             >
               Install
             </Button>
-            <Button variant="ghost" onClick={dismiss} className="text-text-muted hover:text-gray-600">
-              <X size={16} />
+            <Button variant="ghost" onClick={dismiss} aria-label="关闭安装提示" className="text-text-muted hover:text-gray-600">
+              <X size={16} aria-hidden="true" />
             </Button>
           </div>
         </motion.div>

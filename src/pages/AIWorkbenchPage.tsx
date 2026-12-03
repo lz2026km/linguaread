@@ -208,7 +208,7 @@ const AIWorkbenchPage: React.FC = () => {
               </h2>
               <div className="space-y-2 max-h-72 overflow-y-auto">
                 {(activeConversation?.turns || []).map((turn, i) => (
-                  <div key={i} className={`rounded-xl p-3 text-sm ${turn.role === 'user' ? 'bg-indigo-50 dark:bg-indigo-900/20' : 'bg-gray-50 dark:bg-gray-700/50'}`}>
+                  <div key={`${turn.role}-${i}`} className={`rounded-xl p-3 text-sm ${turn.role === 'user' ? 'bg-indigo-50 dark:bg-indigo-900/20' : 'bg-gray-50 dark:bg-gray-700/50'}`}>
                     <p className="text-[10px] text-gray-600 dark:text-gray-300 mb-1">{turn.role}</p>
                     <p className="text-gray-800 dark:text-white">{turn.content}</p>
                   </div>
@@ -294,8 +294,8 @@ const AIWorkbenchPage: React.FC = () => {
               <h3 className="font-semibold text-gray-800 dark:text-white mb-2">最近调用</h3>
               {usageRows.length === 0 ? <p className="text-xs text-gray-500">暂无调用记录</p> : (
                 <div className="space-y-1 text-xs">
-                  {usageRows.map((row, i) => (
-                    <div key={i} className="flex justify-between border-b border-gray-100 dark:border-gray-700 py-1">
+                  {usageRows.map((row) => (
+                    <div key={`${row.provider}-${row.model}-${row.timestamp}`} className="flex justify-between border-b border-gray-100 dark:border-gray-700 py-1">
                       <span className="text-gray-600 dark:text-gray-300">{row.provider} / {row.model}</span>
                       <span className="text-gray-500">{row.totalTokens} tokens · {new Date(row.timestamp).toLocaleString()}</span>
                     </div>
@@ -368,7 +368,7 @@ const AIWorkbenchPage: React.FC = () => {
               </div>
               <div className="mt-3 space-y-1">
                 {visibleCorrections.slice(0, 12).map((correction, i) => (
-                  <div key={i} className="rounded-lg bg-gray-50 dark:bg-gray-700/50 p-2 text-xs">
+                  <div key={`${correction.original}-${correction.corrected}-${i}`} className="rounded-lg bg-gray-50 dark:bg-gray-700/50 p-2 text-xs">
                     <span className="font-medium text-gray-800 dark:text-white">{correction.original} → {correction.corrected}</span>
                     <span className="text-gray-500 ml-2">{correction.explanation}</span>
                   </div>

@@ -111,6 +111,7 @@ import {
   AIWorkbenchPage,
   StoryPlayerPage,
   InfrastructurePage,
+  NotesPage,
 } from './LazyPage';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 
@@ -158,6 +159,7 @@ export const routes: RouteConfig[] = [
   { path: '/vocabulary', element: VocabularyPage, label: 'Vocabulary', labelZh: '词汇', icon: 'bookmark', showInSidebar: true },
   { path: '/new-words', element: NewWordsPage, label: 'New Words', labelZh: '生词本', icon: 'sparkles', showInSidebar: true },
   { path: '/review', element: ReviewPage, label: 'Review', labelZh: '复习中心', icon: 'rotate-ccw', showInSidebar: true },
+  { path: '/notes', element: NotesPage, label: 'Notes', labelZh: '我的笔记', icon: 'file-text', showInSidebar: true },
   { path: '/wrong-answers', element: WrongBookPage, label: 'Wrong Book', labelZh: '错题本', icon: 'alert-circle', showInSidebar: true },
   { path: '/word-game', element: WordGamePage, label: 'Word Game', labelZh: '单词游戏', icon: 'gamepad-2', showInSidebar: true },
   { path: '/video-learning', element: VideoLearningPage, label: 'Video', labelZh: '视频学习', icon: 'video', showInSidebar: true },

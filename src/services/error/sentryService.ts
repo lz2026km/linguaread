@@ -78,9 +78,9 @@ function sendErrorReport(error: SentryError, extra?: Record<string, unknown>): v
       body: JSON.stringify(payload),
       keepalive: true,
     }).catch(() => {});
-  } catch {
-    // silent
-  }
+  } catch (error) {
+   console.warn('[sentryService.ts] Ignored error:', error);
+ }
 }
 
 function parseStackFrames(stack: string): { filename: string; lineno: number; colno: number }[] {

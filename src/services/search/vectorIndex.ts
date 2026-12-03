@@ -180,9 +180,9 @@ export class VectorIndex {
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       this.isDirty = false;
-    } catch {
-      // Storage quota exceeded
-    }
+    } catch (error) {
+   console.warn('[vectorIndex.ts] Ignored error:', error);
+ }
   }
 
   load(): boolean {

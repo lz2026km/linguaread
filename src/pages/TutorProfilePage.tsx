@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -11,6 +11,7 @@ import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import Button from '../components/ui/Button';
+import DatePicker from '../components/ui/DatePicker';
 import { useToast } from '../components/ui/useToast';
 
 interface Props {
@@ -27,6 +28,13 @@ export default function TutorProfilePage({ tutorId }: Props) {
   const [selectedSlot, setSelectedSlot] = useState<TimeSlot | null>(null);
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
   const [activeTab, setActiveTab] = useState<'about' | 'reviews' | 'schedule'>('about');
+  const confirmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
+    };
+  }, []);
 
   const slots = useMemo(() => {
     if (!tutor) return [];
@@ -42,6 +50,16 @@ export default function TutorProfilePage({ tutorId }: Props) {
     return slots.filter(s => s.date === selectedDate);
   }, [slots, selectedDate]);
 
+  const handlePickDate = (date: Date | null) => {
+    if (!date) return;
+    const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    setSelectedDate(iso);
+    setSelectedSlot(null);
+    if (!availableDates.includes(iso)) {
+      toast({ description: t('tutorProfile.noSlotsForDate', '该日期暂无可预约时段'), variant: 'info' });
+    }
+  };
+
   useEffect(() => {
     if (availableDates.length > 0 && !selectedDate) {
       setSelectedDate(availableDates[0]);
@@ -55,7 +73,8 @@ export default function TutorProfilePage({ tutorId }: Props) {
       createBooking(tutor.id, 'current-user', selectedSlot);
       setBookingConfirmed(true);
       toast({ description: t('tutorProfile.bookingSaved', '预约已保存，可在课程表中查看'), variant: 'success' });
-      setTimeout(() => setBookingConfirmed(false), 3000);
+      if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
+      confirmTimerRef.current = setTimeout(() => setBookingConfirmed(false), 3000);
     } catch {
       toast({ description: t('tutorProfile.bookingFailed', '预约失败，请稍后重试'), variant: 'error' });
     }
@@ -84,6 +103,9 @@ export default function TutorProfilePage({ tutorId }: Props) {
           icon={<UserRound className="w-5 h-5" />}
           actions={<BackButton fallback="/tutors" />}
         />
+        <p role="note" className="mb-4 rounded-lg bg-amber-50 dark:bg-amber-900/20 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+          {t('tutorProfile.demoNotice', '演示数据：导师资料与学员评价为内置示例；预约与时段保存在本地，不会同步到真实排课系统。')}
+        </p>
         {/* Profile Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -220,8 +242,8 @@ export default function TutorProfilePage({ tutorId }: Props) {
               { name: 'Alex M.', rating: 5, text: 'Excellent tutor! Very patient and explains concepts clearly.' },
               { name: 'Maria S.', rating: 5, text: 'Great lessons, I learned so much in just a few sessions.' },
               { name: 'Yuki T.', rating: 4, text: 'Very professional and prepared. Would recommend.' },
-            ].map((review, i) => (
-              <div key={i} className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
+            ].map((review) => (
+              <div key={`${review.name}-${review.rating}`} className="p-4 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700">
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-medium text-gray-800 dark:text-white">{review.name}</span>
                   <span className="text-yellow-400">{'⭐'.repeat(review.rating)}</span>
@@ -239,6 +261,13 @@ export default function TutorProfilePage({ tutorId }: Props) {
             className="space-y-4"
           >
             <h3 className="text-lg font-semibold">{t('tutorProfile.selectDate', 'Select a Date')}</h3>
+            <DatePicker
+              value={selectedDate ? new Date(selectedDate) : null}
+              onChange={handlePickDate}
+              minDate={new Date()}
+              placeholder={t('tutorProfile.pickDate', '选择预约日期')}
+              className="max-w-xs"
+            />
             <div className="flex gap-2 overflow-x-auto pb-2">
               {availableDates.map(date => (
                 <Button variant="ghost"
@@ -265,7 +294,7 @@ export default function TutorProfilePage({ tutorId }: Props) {
                       onClick={() => setSelectedSlot(slot)}
                       className={`py-2 rounded-lg text-sm transition-colors ${
                         selectedSlot?.id === slot.id
-                          ? 'bg-indigo-600 text-white'
+                          ? 'bg-indigo-600 text-white dark:text-white'
                           : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700'
                       }`}
                     >

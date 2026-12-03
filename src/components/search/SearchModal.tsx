@@ -252,9 +252,9 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
                         </Button>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        {recentSearches.map((s, i) => (
+                        {recentSearches.map((s) => (
                           <Button variant="ghost" size="sm"
-                            key={i}
+                            key={s}
                             onClick={() => handleSuggestionClick(s)}
                             className="flex items-center gap-1 px-3 py-1.5 text-sm bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
                           >
@@ -270,9 +270,9 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
                       <TrendingUp className="h-4 w-4" /> {isZh ? '热门搜索' : 'Trending'}
                     </h3>
                     <div className="flex flex-wrap gap-2">
-                      {trendingSearches.map((s, i) => (
+                      {trendingSearches.map((s) => (
                         <Button variant="soft" size="sm"
-                          key={i}
+                          key={s}
                           onClick={() => handleSuggestionClick(s)}
                           className="flex items-center gap-1 px-3 py-1.5 text-sm bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
                         >
@@ -289,7 +289,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
                 <div className="p-2">
                   {suggestions.map((s, i) => (
                     <Button variant="ghost" size="sm"
-                      key={i}
+                      key={s}
                       onClick={() => handleSuggestionClick(s)}
                       className={`w-full flex items-center gap-3 px-4 py-2.5 text-left rounded-lg transition-colors ${
                         selectedIndex === i ? 'bg-indigo-50 dark:bg-indigo-900/30' : 'hover:bg-gray-50 dark:hover:bg-gray-800'

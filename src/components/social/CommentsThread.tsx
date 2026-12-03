@@ -217,7 +217,7 @@ const CommentsThread: React.FC<CommentsThreadProps> = ({
                       />
                       <Button variant="ghost" size="sm"
                         onClick={() => handleReply(comment.id)}
-                        className="px-3 py-1.5 bg-indigo-500 text-white text-sm rounded-lg hover:bg-indigo-600 transition-colors"
+                        className="px-3 py-1.5 bg-indigo-500 text-white dark:text-white text-sm rounded-lg hover:bg-indigo-600 transition-colors"
                       >
                         <Send className="w-4 h-4" />
                       </Button>
@@ -276,10 +276,10 @@ const CommentsThread: React.FC<CommentsThreadProps> = ({
           placeholder={`${t('social.comment')}...`}
           className="flex-1 px-3 py-2 text-sm rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-indigo-500"
         />
-        <Button variant="ghost" size="sm"
+        <Button aria-label="发送评论" variant="ghost" size="sm"
           onClick={handleAddComment}
           disabled={!newComment.trim()}
-          className="px-4 py-2 bg-indigo-500 text-white text-sm font-medium rounded-xl hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="px-4 py-2 bg-indigo-500 text-white dark:text-white text-sm font-medium rounded-xl hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           <Send className="w-4 h-4" />
         </Button>

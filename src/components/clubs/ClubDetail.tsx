@@ -146,7 +146,7 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
           <div className="flex gap-2">
             <Button variant="ghost" size="sm"
               onClick={() => setShowComposer(true)}
-              className="flex-1 py-2.5 rounded-xl bg-indigo-500 text-white font-medium text-sm hover:bg-indigo-600"
+              className="flex-1 py-2.5 rounded-xl bg-indigo-500 text-white dark:text-white font-medium text-sm hover:bg-indigo-600"
             >
               发帖
             </Button>
@@ -289,7 +289,7 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
           <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setShowComposer(false)} />
           <form
             onSubmit={handlePostSubmit}
-            className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] max-w-md rounded-2xl p-5 ${
+            className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] max-w-md rounded-card p-5 ${
               darkMode ? 'bg-gray-800' : 'bg-white'
             }`}
           >
@@ -309,7 +309,7 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
                 type="button"
                 onClick={() => setShowComposer(false)}
                 className={`flex-1 py-2 rounded-xl text-sm font-medium ${
-                  darkMode ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-600'
+                  darkMode ? 'bg-gray-700 text-white dark:text-white' : 'bg-gray-100 text-gray-600'
                 }`}
               >
                 取消
@@ -317,7 +317,7 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
               <Button variant="ghost" size="sm"
                 type="submit"
                 disabled={!postText.trim()}
-                className="flex-1 py-2 rounded-xl bg-indigo-500 text-white text-sm font-medium disabled:opacity-50"
+                className="flex-1 py-2 rounded-xl bg-indigo-500 text-white dark:text-white text-sm font-medium disabled:opacity-50"
               >
                 发布
               </Button>
@@ -329,7 +329,7 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
       {showLeaveConfirm && (
         <>
           <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setShowLeaveConfirm(false)} />
-          <div className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 rounded-2xl p-6 ${
+          <div className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 rounded-card p-6 ${
             darkMode ? 'bg-gray-800' : 'bg-white'
           }`}>
             <h3 className={`font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
@@ -342,14 +342,14 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
               <Button variant="ghost" size="sm"
                 onClick={() => setShowLeaveConfirm(false)}
                 className={`flex-1 py-2 rounded-xl text-sm font-medium ${
-                  darkMode ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-600'
+                  darkMode ? 'bg-gray-700 text-white dark:text-white' : 'bg-gray-100 text-gray-600'
                 }`}
               >
                 取消
               </Button>
               <Button variant="ghost" size="sm"
                 onClick={() => { onLeave(); setShowLeaveConfirm(false); }}
-                className="flex-1 py-2 rounded-xl bg-red-500 text-white text-sm font-medium"
+                className="flex-1 py-2 rounded-xl bg-red-500 text-white dark:text-white text-sm font-medium"
               >
                 退出              </Button>
             </div>

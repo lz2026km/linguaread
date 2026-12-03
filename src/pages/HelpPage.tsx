@@ -82,7 +82,7 @@ export default function HelpPage() {
           {filteredFAQs.map(faq => (
             <motion.div
               key={faq.id}
-              className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden"
+              className="bg-white dark:bg-gray-800 rounded-card shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden transition-shadow hover:shadow-md"
             >
               <Button
                 onClick={() => setExpandedId(expandedId === faq.id ? null : faq.id)}
@@ -120,7 +120,7 @@ export default function HelpPage() {
         )}
 
         {/* Contact Section */}
-        <div className="mt-12 p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 text-center">
+        <div className="mt-12 p-6 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 text-center transition-shadow hover:shadow-md">
           <p className="text-lg font-medium text-gray-800 dark:text-white mb-2">
             {t('help.stillNeedHelp', 'Still need help?')}
           </p>

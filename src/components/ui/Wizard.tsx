@@ -33,7 +33,7 @@ const Wizard: React.FC<WizardProps> = ({ steps, onComplete }) => {
       <div className="p-6">{steps[currentStep].content}</div>
       <div className="flex items-center justify-between p-4 border-t border-gray-100 dark:border-gray-700">
         <Button variant="ghost" onClick={prev} disabled={currentStep === 0} className="px-4 py-2 text-sm text-gray-600 dark:text-text-muted disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">上一步</Button>
-        <Button variant="ghost" onClick={next} className="flex items-center gap-1 px-6 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors">
+        <Button variant="ghost" onClick={next} className="flex items-center gap-1 px-6 py-2 bg-indigo-600 text-white dark:text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors">
           {isLast ? '完成' : '下一步'} <ChevronRight className="w-4 h-4" />
         </Button>
       </div>

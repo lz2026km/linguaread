@@ -164,7 +164,7 @@ export function BillingPage() {
                 className="flex-1 px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
               >
                 {Array.from({ length: 10 }, (_, i) => (
-                  <option key={i} value={2026 + i}>{2026 + i}</option>
+                  <option key={2026 + i} value={2026 + i}>{2026 + i}</option>
                 ))}
               </select>
             </div>
@@ -182,7 +182,7 @@ export function BillingPage() {
         <div className="space-y-3">
           {isLoading ? (
             <div className="space-y-3" aria-busy="true">
-              {[0, 1].map((i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}
+              {[0, 1].map((i) => <Skeleton key={`payment-skeleton-${i}`} className="h-16 w-full rounded-xl" />)}
             </div>
           ) : paymentMethods.length === 0 ? (
             <EmptyState

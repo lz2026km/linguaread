@@ -123,15 +123,15 @@ export default function GoalsPage() {
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-3">
-            <div className="p-3 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-e1">
+            <div className="p-3 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-e1 transition-shadow hover:shadow-md">
               <p className="text-xs text-text-muted">{t('goals.totalGoals', 'Total Goals')}</p>
               <p className="text-xl font-bold">{goals.length}</p>
             </div>
-            <div className="p-3 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-e1">
+            <div className="p-3 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-e1 transition-shadow hover:shadow-md">
               <p className="text-xs text-text-muted">{t('goals.completed', 'Completed')}</p>
               <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{goals.filter(g => g.completed).length}</p>
             </div>
-            <div className="p-3 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-e1">
+            <div className="p-3 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-e1 transition-shadow hover:shadow-md">
               <p className="text-xs text-text-muted">{t('goals.completionRate', 'Completion Rate')}</p>
               <p className="text-xl font-bold text-indigo-600 dark:text-indigo-400">{completionRate}%</p>
             </div>

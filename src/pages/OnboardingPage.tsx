@@ -181,7 +181,7 @@ const OnboardingPage: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =
           className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
             tourActive
               ? 'bg-indigo-100 text-indigo-400 dark:bg-indigo-900/30 dark:text-indigo-300 cursor-not-allowed'
-              : 'bg-indigo-600 text-white hover:bg-indigo-700'
+              : 'bg-indigo-600 text-white dark:text-white hover:bg-indigo-700'
           }`}
         >
           <Compass size={14} />
@@ -212,7 +212,7 @@ const OnboardingPage: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =
       </div>
 
       {/* Step content */}
-      <div data-tour="onboarding-content" className="max-w-md mx-auto px-4 min-h-[400px] flex items-center">
+      <div data-tour="onboarding-content" className="max-w-md xl:max-w-lg mx-auto px-4 xl:px-6 min-h-[400px] flex items-center">
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
@@ -229,7 +229,7 @@ const OnboardingPage: React.FC<{ onComplete?: () => void }> = ({ onComplete }) =
 
       {/* Navigation */}
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm">
-        <div className="max-w-md mx-auto flex gap-3">
+        <div className="max-w-md xl:max-w-lg mx-auto flex gap-3">
           {step > 1 && (
             <Button variant="ghost" size="sm"
               onClick={handleBack}

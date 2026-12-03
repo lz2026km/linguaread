@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ChevronDown, ChevronRight, Volume2, CheckCircle, XCircle, BookOpen, ListChecks, Trophy, ThumbsUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
@@ -35,6 +35,13 @@ const ExamsPage: React.FC = () => {
   const [examState, setExamState] = useState<ExamState>('list');
   const [currentPaper, setCurrentPaper] = useState<ExamPaper | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const audioTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (audioTimerRef.current) clearTimeout(audioTimerRef.current);
+    };
+  }, []);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
@@ -72,7 +79,8 @@ const ExamsPage: React.FC = () => {
     setExamState('playing');
 
     // Auto play first question
-    setTimeout(() => {
+    if (audioTimerRef.current) clearTimeout(audioTimerRef.current);
+    audioTimerRef.current = setTimeout(() => {
       if (paper.questions[0]) {
         speak(paper.questions[0].question);
       }
@@ -113,7 +121,8 @@ const ExamsPage: React.FC = () => {
       setIsAnswered(false);
 
       // Auto play next question
-      setTimeout(() => {
+      if (audioTimerRef.current) clearTimeout(audioTimerRef.current);
+      audioTimerRef.current = setTimeout(() => {
         speak(currentPaper.questions[nextIndex].question);
       }, 300);
     } else {
@@ -268,7 +277,7 @@ const ExamsPage: React.FC = () => {
 
               return (
                 <Button
-                  key={index}
+                  key={option}
                   onClick={() => handleSelectAnswer(index)}
                   disabled={isAnswered}
                   variant="outline"
@@ -361,7 +370,7 @@ const ExamsPage: React.FC = () => {
               <h3 className="text-lg font-semibold text-gray-800 mb-4">错题解析</h3>
               <div className="space-y-4">
                 {wrongAnswers.map((wa, index) => (
-                  <div key={index} className="border-b border-gray-100 pb-4 last:border-0 last:pb-0">
+                  <div key={wa.question.id ?? `${wa.question.question}-${index}`} className="border-b border-gray-100 pb-4 last:border-0 last:pb-0">
                     <div className="text-gray-800 font-medium mb-2">
                       {index + 1}. {wa.question.questionZh}
                     </div>

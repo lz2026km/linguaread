@@ -168,7 +168,7 @@ const ShadowingScorePanel: React.FC<ShadowingScorePanelProps> = ({ words, darkMo
           <div className="flex items-center gap-3 mb-3">
             <Button variant="ghost"
               onClick={handleToggleRecording}
-              className={`flex items-center gap-2 px-4 py-2 rounded-control text-sm font-medium text-white transition-colors ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-control text-sm font-medium text-white dark:text-white transition-colors ${
                 isRecording ? 'bg-red-500 hover:bg-red-600' : 'bg-indigo-600 hover:bg-indigo-700'
               }`}
             >

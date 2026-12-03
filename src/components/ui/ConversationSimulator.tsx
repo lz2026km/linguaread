@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, RotateCcw, Sparkles } from 'lucide-react';
+import { Send, RotateCcw, Sparkles, X } from 'lucide-react';
 import TypewriterText from './TypewriterText';
 import { useApp } from '../../context/useApp';
 import {
@@ -121,6 +121,7 @@ const ConversationSimulator: React.FC<ConversationSimulatorProps> = ({
         <div className="flex items-center gap-1">
           <Button variant="ghost"
             onClick={handleReset}
+            aria-label="重新开始对话"
             className={`p-2 rounded-lg transition-colors ${
               darkMode ? 'hover:bg-gray-700 text-text-muted' : 'hover:bg-gray-100 text-text-muted'
             }`}
@@ -130,14 +131,12 @@ const ConversationSimulator: React.FC<ConversationSimulatorProps> = ({
           {onClose && (
             <Button variant="ghost"
               onClick={onClose}
+              aria-label="关闭对话"
               className={`p-2 rounded-lg transition-colors ${
                 darkMode ? 'hover:bg-gray-700 text-text-muted' : 'hover:bg-gray-100 text-text-muted'
               }`}
             >
-              <span className="sr-only">Close</span>
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <X className="w-4 h-4" aria-hidden="true" />
             </Button>
           )}
         </div>
@@ -240,9 +239,10 @@ const ConversationSimulator: React.FC<ConversationSimulatorProps> = ({
           <Button variant="ghost"
             onClick={handleSend}
             disabled={!input.trim() || isTyping}
+            aria-label="发送消息"
             className={`p-2.5 rounded-control transition-colors ${
               input.trim() && !isTyping
-                ? 'bg-indigo-500 text-white hover:bg-indigo-600'
+                ? 'bg-indigo-500 text-white dark:text-white hover:bg-indigo-600'
                 : darkMode
                   ? 'bg-gray-700 text-text-muted'
                   : 'bg-gray-200 text-text-muted'

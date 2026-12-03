@@ -31,9 +31,9 @@ function loadLocalFlags(): Record<string, FeatureFlag> {
 function saveLocalFlags(flags: Record<string, FeatureFlag>): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(flags));
-  } catch {
-    // silent
-  }
+  } catch (error) {
+   console.warn('[featureFlags.ts] Ignored error:', error);
+ }
 }
 
 function loadOverrides(): FlagOverride[] {
@@ -48,9 +48,9 @@ function loadOverrides(): FlagOverride[] {
 function saveOverrides(overrides: FlagOverride[]): void {
   try {
     localStorage.setItem(OVERRIDE_KEY, JSON.stringify(overrides));
-  } catch {
-    // silent
-  }
+  } catch (error) {
+   console.warn('[featureFlags.ts] Ignored error:', error);
+ }
 }
 
 function applyOverrides(flags: Record<string, FeatureFlag>): Record<string, FeatureFlag> {
@@ -92,9 +92,9 @@ async function fetchRemoteFlags(url: string, userId?: string): Promise<void> {
     const remoteFlags = await res.json();
     currentFlags = applyOverrides({ ...currentFlags, ...remoteFlags });
     saveLocalFlags(currentFlags);
-  } catch {
-    // silent
-  }
+  } catch (error) {
+   console.warn('[featureFlags.ts] Ignored error:', error);
+ }
 }
 
 export function isFeatureEnabled(flag: string, defaultValue: boolean = false): boolean {

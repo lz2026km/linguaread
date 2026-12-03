@@ -39,7 +39,7 @@ function MiniBarChart({
   return (
     <div className="flex items-end gap-1 h-20">
       {data.map((d, i) => (
-        <div key={i} className="flex-1 flex flex-col items-center gap-1">
+        <div key={d.label} className="flex-1 flex flex-col items-center gap-1">
           <motion.div
             initial={{ height: 0 }}
             animate={{ height: `${(d.value / max) * 100}%` }}
@@ -220,7 +220,7 @@ const SearchInsightsPage: React.FC<SearchInsightsPageProps> = ({ isZh = false })
             </div>
             <div className="space-y-2">
               {summary.topQueries.slice(0, 5).map((q, i) => (
-                <div key={i} className="flex items-center gap-2">
+                <div key={q.query} className="flex items-center gap-2">
                   <span className="text-[10px] text-gray-600 dark:text-gray-300 w-4 text-right">{i + 1}</span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
@@ -267,9 +267,9 @@ const SearchInsightsPage: React.FC<SearchInsightsPageProps> = ({ isZh = false })
             </div>
             {summary.noResultQueries.length > 0 && (
               <div className="mt-3 space-y-1">
-                {summary.noResultQueries.slice(0, 3).map((q, i) => (
+                {summary.noResultQueries.slice(0, 3).map((q) => (
                   <div
-                    key={i}
+                    key={q}
                     className="text-xs text-gray-500 dark:text-gray-300 truncate px-2 py-1 bg-red-50 dark:bg-red-900/20 rounded"
                   >
                     "{q}"

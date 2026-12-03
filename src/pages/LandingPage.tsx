@@ -146,14 +146,14 @@ const LandingPage: React.FC = () => {
       </SEOProvider>
 
       {/* Hero */}
-      <section className="relative pt-28 pb-20 px-4 sm:px-6 lg:px-8">
+      <section className="relative pt-28 pb-20 px-4 sm:px-6 lg:px-8 2xl:pt-32 2xl:pb-24">
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.18),transparent_60%)]" />
         <motion.div
           initial="hidden"
           animate="visible"
           variants={fadeUp}
           transition={{ duration: 0.6 }}
-          className="max-w-4xl mx-auto text-center"
+          className="max-w-default mx-auto text-center"
         >
           <Badge variant="info" size="md">
             <span className="inline-flex items-center gap-1.5">
@@ -179,7 +179,7 @@ const LandingPage: React.FC = () => {
               </Button>
             </Link>
             <Link to="/courses">
-              <Button size="lg" variant="outline" icon={<GraduationCap className="w-4 h-4" />} className="w-full sm:w-auto">
+              <Button aria-label="开始水平测试" size="lg" variant="outline" icon={<GraduationCap className="w-4 h-4" />} className="w-full sm:w-auto">
                 {zh ? '浏览课程' : 'Explore courses'}
               </Button>
             </Link>
@@ -198,7 +198,7 @@ const LandingPage: React.FC = () => {
           viewport={{ once: true, amount: 0.3 }}
           variants={fadeUp}
           transition={{ duration: 0.5 }}
-          className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 rounded-card surface-raised border border-default p-6 shadow-e1"
+          className="max-w-wide mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 xl:gap-6 rounded-card surface-raised border border-default p-6 xl:p-8 shadow-e1"
         >
           {[
             { value: 120000, suffix: '+', zh: '活跃学习者', en: 'Active learners' },
@@ -218,8 +218,8 @@ const LandingPage: React.FC = () => {
 
       {/* Feature grid */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 surface-raised">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto">
+        <div className="max-w-wide mx-auto">
+          <div className="text-center max-w-narrow mx-auto">
             <h2 className="text-3xl sm:text-4xl font-bold">
               {zh ? '为高效学习而设计' : 'Designed for effective learning'}
             </h2>
@@ -254,11 +254,11 @@ const LandingPage: React.FC = () => {
 
       {/* How it works */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-5xl mx-auto">
+        <div className="max-w-wide mx-auto">
           <div className="text-center">
             <h2 className="text-3xl sm:text-4xl font-bold">{zh ? '三步，开始你的进步' : 'Three steps to progress'}</h2>
           </div>
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 xl:gap-12">
             {[
               { icon: Target, zh: '测一测', en: 'Assess', body: '5 分钟水平测评，找到你的起点。', bodyEn: 'A 5-minute placement test finds your starting point.' },
               { icon: Zap, zh: '学一学', en: 'Learn', body: '每日计划自动推送，碎片时间也能高效学习。', bodyEn: 'Daily plans fit into even the busiest schedule.' },
@@ -270,7 +270,9 @@ const LandingPage: React.FC = () => {
                   <div className="mx-auto w-14 h-14 rounded-full bg-indigo-50 dark:bg-indigo-500/15 flex items-center justify-center">
                     <Icon className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
                   </div>
-                  <div className="absolute -top-1 left-1/2 translate-x-4 text-xs font-bold text-indigo-300">0{i + 1}</div>
+                  <div className="absolute -top-1 left-1/2 translate-x-4 rounded-full bg-indigo-600 px-1.5 py-0.5 text-2xs font-bold text-white shadow-e1">
+                    0{i + 1}
+                  </div>
                   <h3 className="mt-4 font-semibold text-lg">{zh ? step.zh : step.en}</h3>
                   <p className="mt-2 text-sm text-muted">{zh ? step.body : step.bodyEn}</p>
                 </div>
@@ -282,11 +284,11 @@ const LandingPage: React.FC = () => {
 
       {/* Testimonials */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 surface-raised">
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-wide mx-auto">
           <h2 className="text-center text-3xl sm:text-4xl font-bold">
             {zh ? '他们的进步，真实可见' : 'Real progress, real stories'}
           </h2>
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 xl:gap-8">
             {testimonials.map((item) => (
               <figure key={item.name} className="rounded-card surface border border-default p-6 shadow-e1 flex flex-col">
                 <div className="flex gap-0.5 text-amber-400" aria-label="5 星评价">
@@ -310,7 +312,7 @@ const LandingPage: React.FC = () => {
 
       {/* Pricing CTA */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-wide mx-auto">
           <div className="text-center mb-10">
             <h2 className="text-3xl sm:text-4xl font-bold">{zh ? '选择适合你的方案' : 'Pick the plan that fits'}</h2>
             <p className="mt-3 text-muted">{zh ? '随时可升级或取消，年付更划算。' : 'Upgrade or cancel anytime. Annual billing saves more.'}</p>
@@ -325,7 +327,7 @@ const LandingPage: React.FC = () => {
 
       {/* FAQ */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 surface-raised">
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-default mx-auto">
           <h2 className="text-center text-3xl sm:text-4xl font-bold">{zh ? '常见问题' : 'Frequently asked questions'}</h2>
           <div className="mt-10 space-y-3">
             {faqs.map((faq, index) => {
@@ -353,7 +355,7 @@ const LandingPage: React.FC = () => {
 
       {/* Final CTA */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto rounded-card bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 px-6 py-14 text-center text-white shadow-e3">
+        <div className="max-w-default mx-auto rounded-card bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 px-6 py-14 text-center text-white shadow-e3">
           <Languages className="w-10 h-10 mx-auto opacity-90" aria-hidden="true" />
           <h2 className="mt-4 text-3xl font-bold">{zh ? '今天，就是开始的最好时机' : 'The best time to start is today'}</h2>
           <p className="mt-3 text-white/85">

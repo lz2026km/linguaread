@@ -1,6 +1,4 @@
 import type { CorpusEntry } from './corpus';
-
-const SUGGESTIONS_CACHE_KEY = 'linguaread_suggestions_cache';
 const CACHE_TTL = 3 * 60 * 1000;
 
 interface SuggestionCache {

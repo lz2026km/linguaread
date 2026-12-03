@@ -141,7 +141,7 @@ const WritingAssistantPage: React.FC = () => {
             <Lightbulb className="w-5 h-5 text-amber-500" />
             <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100">写作提示</h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 xl:gap-4">
             {WRITING_PROMPTS.map((p) => (
               <Button variant="outline"
                 key={p.id}
@@ -175,7 +175,7 @@ const WritingAssistantPage: React.FC = () => {
               <Button variant="ghost"
                 onClick={handleAnalyze}
                 disabled={isAnalyzing || !text.trim()}
-                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 btn-press"
+                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white dark:text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 btn-press"
               >
                 {isAnalyzing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 {isAnalyzing ? '分析中...' : 'AI 分析'}
@@ -183,7 +183,7 @@ const WritingAssistantPage: React.FC = () => {
               <Button variant="ghost"
                 onClick={handleSmartCheck}
                 disabled={isChecking || !text.trim()}
-                className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 btn-press"
+                className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white dark:text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 btn-press"
               >
                 {isChecking ? <RefreshCw className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
                 {isChecking ? '批改中...' : '智能批改'}

@@ -356,6 +356,31 @@ export const getTestPrepById = (id: string): TestPrep | undefined => {
   return allPreps.find(p => p.id === id);
 };
 
+const sectionQuestionType = (sectionName: string): string => {
+  const name = sectionName.toLowerCase();
+  if (name.includes('read')) return 'reading';
+  if (name.includes('listen')) return 'listening';
+  if (name.includes('writ')) return 'writing';
+  if (name.includes('speak')) return 'speaking';
+  if (name.includes('math') || name.includes('quant')) return 'quantitative';
+  return 'multiple-choice';
+};
+
+/** Attach a stable question `type` used by filters and analytics. */
+const withQuestionTypes = (preps: TestPrep[]): TestPrep[] => preps.map((prep) => ({
+  ...prep,
+  sections: prep.sections.map((section) => ({
+    ...section,
+    questions: section.questions.map((question) => {
+      const typed = question as TestQuestion & { questionType?: string };
+      return {
+        ...question,
+        type: typed.questionType || sectionQuestionType(section.name),
+      } as TestQuestion;
+    }),
+  })),
+}));
+
 export const getAllTestPreps = (): TestPrep[] => {
   const toeflTotal = toeflQuestions.reduce((sum, s) => sum + s.questions.length, 0);
   const ieltsTotal = ieltsQuestions.reduce((sum, s) => sum + s.questions.length, 0);
@@ -365,7 +390,7 @@ export const getAllTestPreps = (): TestPrep[] => {
   const becTotal = becSections.reduce((sum, s) => sum + s.questions.length, 0);
   const caeTotal = caeSections.reduce((sum, s) => sum + s.questions.length, 0);
 
-  return [
+  return withQuestionTypes([
     {
       id: 'toefl',
       name: 'TOEFL',
@@ -452,5 +477,5 @@ export const getAllTestPreps = (): TestPrep[] => {
     },
     ...(megaTestPreps as unknown as TestPrep[]), // content workstream C: +200 questions across 7 exams
     ...(megaTestPreps2 as unknown as TestPrep[]), // content workstream C: +353 questions incl. error ID, equivalence and essays
-  ];
+  ]);
 };

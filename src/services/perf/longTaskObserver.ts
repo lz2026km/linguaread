@@ -114,9 +114,9 @@ function handleLongTask(entry: LongTaskEntry): void {
   callbacks.forEach(cb => {
     try {
       cb(entry);
-    } catch {
-      // Don't let callback errors break observer
-    }
+    } catch (error) {
+   console.warn('[longTaskObserver.ts] Ignored error:', error);
+ }
   });
 }
 
@@ -135,9 +135,9 @@ function reportLongTasks(): void {
         })
       );
     }
-  } catch {
-    // Silently fail
-  }
+  } catch (error) {
+   console.warn('[longTaskObserver.ts] Ignored error:', error);
+ }
 }
 
 // ===== Public API =====

@@ -111,7 +111,7 @@ export function VerifyEmailPage() {
           <div className="flex justify-center gap-2 mb-6">
             {code.map((digit, index) => (
               <input
-                key={index}
+                key={`otp-${index}`}
                 ref={(el) => { inputRefs.current[index] = el; }}
                 type="text"
                 inputMode="numeric"

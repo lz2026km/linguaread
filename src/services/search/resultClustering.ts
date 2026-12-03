@@ -41,17 +41,6 @@ const CATEGORY_LABELS: Record<string, { label: string; labelZh: string }> = {
   tutor: { label: 'Tutors', labelZh: '导师' },
 };
 
-function tokenize(text: string): string[] {
-  return text.toLowerCase().split(/\s+/).filter(t => t.length > 1);
-}
-
-function computeOverlap(tokens1: string[], tokens2: string[]): number {
-  const set2 = new Set(tokens2);
-  const intersection = tokens1.filter(t => set2.has(t));
-  const union = new Set([...tokens1, ...tokens2]);
-  return union.size > 0 ? intersection.length / union.size : 0;
-}
-
 function extractLevelGroup(level: string): string {
   const lower = level.toLowerCase();
   if (lower.includes('beginner') || lower.includes('elementary') || lower.includes('初级')) return 'beginner';

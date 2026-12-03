@@ -88,7 +88,7 @@ export default function ContactPage() {
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="text-center p-8 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 max-w-md shadow-sm"
+            className="text-center p-8 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 max-w-md shadow-sm transition-shadow hover:shadow-md"
             role="status"
             aria-live="polite"
           >
@@ -117,19 +117,19 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-3 gap-6">
           {/* Contact Info */}
           <div className="space-y-4">
-            <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div className="p-4 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-sm transition-shadow hover:shadow-md">
               <Mail className="w-6 h-6 mb-2 text-indigo-500" />
               <h3 className="font-medium text-gray-800 dark:text-white mb-1">{t('contact.email', 'Email')}</h3>
               <p className="text-sm text-gray-500 dark:text-gray-300">support@linguaread.com</p>
             </div>
 
-            <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div className="p-4 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-sm transition-shadow hover:shadow-md">
               <MessageCircle className="w-6 h-6 mb-2 text-indigo-500" />
               <h3 className="font-medium text-gray-800 dark:text-white mb-1">{t('contact.chat', 'Live Chat')}</h3>
               <p className="text-sm text-gray-500 dark:text-gray-300">Available 24/7</p>
             </div>
 
-            <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div className="p-4 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-sm transition-shadow hover:shadow-md">
               <Smartphone className="w-6 h-6 mb-2 text-indigo-500" />
               <h3 className="font-medium text-gray-800 dark:text-white mb-1">{t('contact.social', 'Social Media')}</h3>
               <div className="flex gap-3 mt-2">
@@ -151,7 +151,7 @@ export default function ContactPage() {
 
           {/* Contact Form */}
           <div className="lg:col-span-2">
-            <form onSubmit={handleSubmit} className="p-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 space-y-4">
+            <form onSubmit={handleSubmit} className="p-6 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 space-y-4 transition-shadow hover:shadow-md">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="text-sm text-gray-500 dark:text-gray-300 mb-1 block">{t('contact.name', 'Name')} *</label>

@@ -47,6 +47,7 @@ const BlogReader: React.FC<BlogReaderProps> = ({
         <div className="flex items-center justify-between w-full max-w-3xl mx-auto">
           <Button variant="ghost"
             onClick={() => navigate(-1)}
+            aria-label="返回"
             className={`p-2 rounded-control transition-colors ${
               darkMode ? 'hover:bg-gray-800 text-text-muted' : 'hover:bg-gray-100 text-gray-600'
             }`}
@@ -57,6 +58,7 @@ const BlogReader: React.FC<BlogReaderProps> = ({
           <div className="flex items-center gap-2">
             <Button variant="ghost"
               onClick={decreaseFontSize}
+              aria-label="缩小字号"
               className={`w-8 h-8 rounded-lg text-sm font-medium ${
                 darkMode ? 'bg-gray-800 text-text-muted' : 'bg-gray-100 text-gray-600'
               }`}
@@ -68,6 +70,7 @@ const BlogReader: React.FC<BlogReaderProps> = ({
             </span>
             <Button variant="ghost"
               onClick={increaseFontSize}
+              aria-label="放大字号"
               className={`w-8 h-8 rounded-lg text-sm font-medium ${
                 darkMode ? 'bg-gray-800 text-text-muted' : 'bg-gray-100 text-gray-600'
               }`}
@@ -79,6 +82,7 @@ const BlogReader: React.FC<BlogReaderProps> = ({
 
             <Button variant="ghost"
               onClick={onBookmark}
+              aria-label={isBookmarked ? '取消收藏' : '收藏文章'}
               className={`p-2 rounded-control transition-colors ${
                 isBookmarked
                   ? 'text-indigo-500 bg-indigo-50 dark:bg-indigo-900/20'
@@ -90,6 +94,7 @@ const BlogReader: React.FC<BlogReaderProps> = ({
 
             <Button variant="ghost"
               onClick={onShare}
+              aria-label="分享文章"
               className={`p-2 rounded-control transition-colors ${
                 darkMode ? 'hover:bg-gray-800 text-text-muted' : 'hover:bg-gray-100 text-gray-600'
               }`}

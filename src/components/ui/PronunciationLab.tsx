@@ -79,7 +79,7 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
             <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               {correctCount}/{Object.keys(attempts).length}
             </span>
-            <Button variant="ghost"
+            <Button aria-label="重新开始" variant="ghost"
               onClick={handleReset}
               className={`p-1.5 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
             >
@@ -91,7 +91,7 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
 
       <div className="p-4">
         <div className="flex items-center justify-between mb-4">
-          <Button variant="ghost"
+          <Button aria-label="上一句" variant="ghost"
             onClick={handlePrev}
             className={`p-2 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
           >
@@ -100,7 +100,7 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
           <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
             {currentIndex + 1} / {words.length}
           </span>
-          <Button variant="ghost"
+          <Button aria-label="下一句" variant="ghost"
             onClick={handleNext}
             className={`p-2 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
           >

@@ -139,7 +139,7 @@ const WritingWorkbenchPage: React.FC = () => {
               <GitCompare className="w-4 h-4 text-emerald-500" />修订对比
             </h2>
             <Button variant="ghost" size="sm" onClick={() => setShowCompare(v => !v)}
-              className={`px-3 py-1 rounded-lg text-xs ${showCompare ? 'bg-emerald-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}>
+              className={`px-3 py-1 rounded-lg text-xs ${showCompare ? 'bg-emerald-600 text-white dark:text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}>
               {showCompare ? '收起对比' : '开始对比'}
             </Button>
           </div>

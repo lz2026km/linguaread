@@ -107,7 +107,7 @@ export default function BugReportForm({ onSubmit }: BugReportFormProps) {
         <div className="text-5xl mb-4">🐛</div>
         <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-2">反馈已保存（本地）</h3>
         <p className="text-gray-500 dark:text-gray-300 mb-6">感谢反馈！未连接后端时内容只保存在此浏览器，可通过数据管理导出。</p>
-        <Button variant="ghost" size="sm" onClick={() => { setSubmitted(false); setData({ ...data, title: '', description: '', steps: '', expectedBehavior: '', actualBehavior: '' }); }} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors">Submit Another Report</Button>
+        <Button variant="ghost" size="sm" onClick={() => { setSubmitted(false); setData({ ...data, title: '', description: '', steps: '', expectedBehavior: '', actualBehavior: '' }); }} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white dark:text-white rounded-lg transition-colors">Submit Another Report</Button>
       </motion.div>
     );
   }
@@ -180,7 +180,7 @@ export default function BugReportForm({ onSubmit }: BugReportFormProps) {
         </p>
       )}
 
-      <Button variant="ghost" size="sm" type="submit" disabled={isSubmitting || !data.title.trim() || !data.description.trim() || !data.steps.trim()} className="w-full flex items-center justify-center gap-2 py-3 bg-red-600 hover:bg-red-500 disabled:bg-gray-200 disabled:text-gray-600 dark:disabled:bg-gray-700 dark:disabled:text-gray-500 text-white rounded-xl font-medium transition-colors">
+      <Button variant="ghost" size="sm" type="submit" disabled={isSubmitting || !data.title.trim() || !data.description.trim() || !data.steps.trim()} className="w-full flex items-center justify-center gap-2 py-3 bg-red-600 hover:bg-red-500 disabled:bg-gray-200 disabled:text-gray-600 dark:disabled:bg-gray-700 dark:disabled:text-gray-500 text-white dark:text-white rounded-xl font-medium transition-colors">
         {isSubmitting ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <><Send className="w-4 h-4" /> Submit Bug Report</>}
       </Button>
     </form>

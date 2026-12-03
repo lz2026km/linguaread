@@ -58,7 +58,7 @@ const KeyboardHelp: React.FC = () => {
     <>
       <Button variant="ghost"
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-24 right-4 z-40 w-10 h-10 rounded-full bg-indigo-500 text-white shadow-lg hover:bg-indigo-600 transition-colors flex items-center justify-center focus-visible:ring-2 focus-visible:ring-offset-2"
+        className="fixed bottom-24 right-4 z-40 w-10 h-10 rounded-full bg-indigo-500 text-white dark:text-white shadow-lg hover:bg-indigo-600 transition-colors flex items-center justify-center focus-visible:ring-2 focus-visible:ring-offset-2"
         aria-label="键盘快捷键帮助"
       >
         <Keyboard className="w-5 h-5" />

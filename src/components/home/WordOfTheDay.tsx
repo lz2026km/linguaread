@@ -121,7 +121,7 @@ const WordOfTheDay: React.FC<WordOfTheDayProps> = ({ words }) => {
               <Button variant="ghost"
                 onClick={handleSpeak}
                 className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
-                aria-label="Pronounce"
+                aria-label="朗读单词"
               >
                 <Volume2 className="w-4 h-4 text-white" />
               </Button>
@@ -134,7 +134,7 @@ const WordOfTheDay: React.FC<WordOfTheDayProps> = ({ words }) => {
               <p className="text-white text-sm mb-3 font-mono">{word.phonetic}</p>
             )}
 
-            <p className="text-white/90 text-sm mb-3 leading-relaxed">
+            <p className="text-white text-sm mb-3 leading-relaxed">
               {word.meaning}
             </p>
 

@@ -1,10 +1,19 @@
 import { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Zap, Calendar, CheckCircle, Clock, Plus } from 'lucide-react';
 import Header from '../components/Header';
 import ChallengeCard from '../components/gamification/ChallengeCard';
 import type { Challenge } from '../types';
-import { getTotalXp } from '../services/gamification/xp';
+import { getTotalXp, getTodayXp, getWeeklyXp } from '../services/gamification/xp';
+import {
+  buyStreakInsurance,
+  getInsuranceCost,
+  getInsuranceDaysRemaining,
+  getTotalInsuranceUsed,
+  canAffordInsurance,
+  hasStreakInsurance,
+} from '../services/gamification/streakInsurance';
 import {
   generateDailyQuests,
   generateWeeklyQuests,
@@ -107,8 +116,31 @@ const AVAILABLE_CHALLENGES: Challenge[] = [
 ];
 
 export default function ChallengesPage() {
+  const { t } = useTranslation();
   const [challenges] = useState<Challenge[]>(MOCK_CHALLENGES);
   const [activeTab, setActiveTab] = useState<'active' | 'completed' | 'available'>('active');
+  const [insuranceMessage, setInsuranceMessage] = useState('');
+  const [insurance, setInsurance] = useState(() => ({
+    daysRemaining: getInsuranceDaysRemaining(),
+    totalUsed: getTotalInsuranceUsed(),
+    active: hasStreakInsurance(),
+  }));
+
+  const refreshInsurance = () => {
+    setInsurance({
+      daysRemaining: getInsuranceDaysRemaining(),
+      totalUsed: getTotalInsuranceUsed(),
+      active: hasStreakInsurance(),
+    });
+  };
+
+  const handleBuyInsurance = (days: number) => {
+    const ok = buyStreakInsurance(days);
+    setInsuranceMessage(ok
+      ? t('challenges.insuranceBought', '已购买 {{days}} 天连续打卡保险，消耗 {{cost}} XP', { days, cost: getInsuranceCost(days) })
+      : t('challenges.insuranceTooExpensive', '购买失败：需要 {{cost}} XP，当前 {{xp}} XP', { cost: getInsuranceCost(days), xp: getTotalXp() }));
+    refreshInsurance();
+  };
 
   const activeChallenges = useMemo(
     () => challenges.filter((c) => c.status === 'active'),
@@ -132,7 +164,7 @@ export default function ChallengesPage() {
   const tabs = [
     { id: 'active' as const, label: 'Active', count: activeChallenges.length },
     { id: 'completed' as const, label: 'Completed', count: totalCompleted },
-    { id: 'available' as const, label: 'Available', count: AVAILABLE_CHALLENGES.length },
+    { id: 'available' as const, label: 'Available (demo)', count: AVAILABLE_CHALLENGES.length },
   ];
 
   return (
@@ -151,6 +183,9 @@ export default function ChallengesPage() {
           </h1>
           <p className="mt-1 text-sm text-text-muted">
             Complete challenges to earn XP rewards
+          </p>
+          <p role="note" className="mt-2 inline-flex rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">
+            {t('challenges.demoNotice', '演示数据：挑战列表（MOCK_CHALLENGES / AVAILABLE_CHALLENGES）为内置示例，完成后不会写入真实账号进度。')}
           </p>
         </motion.div>
 
@@ -199,6 +234,44 @@ export default function ChallengesPage() {
               {totalXpEarned}
             </p>
           </motion.div>
+        </div>
+
+        <div className="mb-6 rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
+                <Zap className="h-4 w-4 text-emerald-500" />
+                {t('challenges.insuranceTitle', '连续打卡保险')}
+              </h2>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-300">
+                {t('challenges.insuranceSummary', '剩余 {{days}} 天 · 已使用 {{used}} 天 · 今日 {{today}} XP / 本周 {{week}} XP', {
+                  days: insurance.daysRemaining,
+                  used: insurance.totalUsed,
+                  today: getTodayXp(),
+                  week: getWeeklyXp(),
+                })}
+              </p>
+            </div>
+            <span className={`rounded-full px-2 py-0.5 text-xs ${insurance.active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-gray-100 text-gray-500 dark:bg-gray-700'}`}>
+              {insurance.active ? t('challenges.insuranceActive', '已生效') : t('challenges.insuranceInactive', '未购买')}
+            </span>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[1, 3, 7].map(days => (
+              <Button
+                key={days}
+                variant="outline"
+                size="sm"
+                disabled={!canAffordInsurance(days)}
+                onClick={() => handleBuyInsurance(days)}
+              >
+                {t('challenges.buyInsurance', '购买 {{days}} 天（{{cost}} XP）', { days, cost: getInsuranceCost(days) })}
+              </Button>
+            ))}
+          </div>
+          {insuranceMessage && (
+            <p role="status" className="mt-2 text-xs text-indigo-600 dark:text-indigo-300">{insuranceMessage}</p>
+          )}
         </div>
 
         <motion.div
@@ -299,7 +372,7 @@ export default function ChallengesPage() {
                       onClick={() => {
                         setActiveTab('active');
                       }}
-                      className="absolute right-4 top-4 flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white shadow-md transition-colors hover:bg-amber-600"
+                      className="absolute right-4 top-4 flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white dark:text-white shadow-md transition-colors hover:bg-amber-600"
                     >
                       <Plus className="h-3 w-3" />
                       Start

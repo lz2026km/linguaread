@@ -36,6 +36,9 @@ import type {
 import { generateInsights } from '../services/analytics/insights';
 import { getEvents, getEventSummary } from '../services/analytics/eventBus';
 import type { AnalyticsEvent } from '../services/analytics/eventBus';
+import { getMostListenedWords } from '../services/audio/audioAnalytics';
+import { getVitalsSummary, getAllMetrics } from '../services/perf/webVitals';
+import { getGoals } from '../services/goals/goalService';
 import {
   getFavoriteWords,
   getQuizHistory,
@@ -242,12 +245,22 @@ export default function AnalyticsPage({
     },
   ];
 
-  const goals = [
-    { id: 'reading', label: 'Daily Reading', icon: 'reading', current: Math.min(readingTime / 60, 30), target: 30, unit: 'min' },
-    { id: 'articles', label: 'Weekly Articles', icon: 'articles', current: articlesRead % 10, target: 10, unit: 'articles' },
-    { id: 'words', label: 'Monthly Vocabulary', icon: 'words', current: wordsLearned % 100, target: 100, unit: 'words' },
-    { id: 'quizzes', label: 'Quiz Sessions', icon: 'quizzes', current: quizzesTaken % 20, target: 20, unit: 'sessions' },
-  ];
+  // 目标来自 goalService（localStorage），而不是页面内硬编码。
+  const goals = (() => {
+    try {
+      return getGoals().map(goal => ({
+        id: goal.id,
+        label: goal.title,
+        icon: goal.category,
+        current: goal.current,
+        target: goal.target,
+        unit: goal.unit,
+      }));
+    } catch (error) {
+      console.warn('[AnalyticsPage] Goals unavailable:', error);
+      return [];
+    }
+  })();
 
   const insights = [
     { text: 'You read 20% more this week than last week', type: 'positive' },
@@ -255,6 +268,25 @@ export default function AnalyticsPage({
     { text: 'Best reading time: 8-10 AM', type: 'info' },
     { text: 'Keep up your streak for 3 more days to earn a badge!', type: 'positive' },
   ];
+
+  // 音频听力统计（audioAnalytics）与运行时性能（webVitals）——只读摘要
+  let audioSummary: { word: string; count: number }[] = [];
+  try {
+    audioSummary = getMostListenedWords()
+      .slice(0, 5)
+      .map(item => ({ word: item.word, count: item.count }));
+  } catch (error) {
+    console.warn('[AnalyticsPage] Audio analytics unavailable:', error);
+  }
+
+  let vitalsSummary: ReturnType<typeof getVitalsSummary> | null = null;
+  let metricCount = 0;
+  try {
+    vitalsSummary = getVitalsSummary();
+    metricCount = getAllMetrics().length;
+  } catch (error) {
+    console.warn('[AnalyticsPage] Web vitals unavailable:', error);
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -349,6 +381,48 @@ export default function AnalyticsPage({
               </div>
             </div>
 
+            {/* Audio + runtime performance summary */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+                <div className="flex items-center gap-2 mb-3">
+                  <Activity className="w-4 h-4 text-emerald-500" />
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+                    {t('analytics.audioTitle', '听力高频词')}
+                  </h3>
+                </div>
+                {audioSummary.length === 0 ? (
+                  <p className="text-xs text-gray-500 dark:text-gray-300">{t('analytics.audioEmpty', '暂无音频播放记录')}</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {audioSummary.map(item => (
+                      <li key={item.word} className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-300">
+                        <span className="truncate">{item.word}</span>
+                        <span className="font-medium text-emerald-600 dark:text-emerald-400">{t('analytics.audioPlays', '{{n}} 次', { n: item.count })}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+                <div className="flex items-center gap-2 mb-3">
+                  <Zap className="w-4 h-4 text-amber-500" />
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+                    {t('analytics.vitalsTitle', '运行时性能')}
+                  </h3>
+                </div>
+                {vitalsSummary ? (
+                  <div className="grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-300">
+                    <span>{t('analytics.vitalsMetrics', '指标数 {{n}}', { n: metricCount })}</span>
+                    <span>LCP {Math.round(vitalsSummary.lcp ?? 0)} ms</span>
+                    <span>CLS {(vitalsSummary.cls ?? 0).toFixed(3)}</span>
+                    <span>FID {Math.round(vitalsSummary.fid ?? 0)} ms</span>
+                  </div>
+                ) : (
+                  <p className="text-xs text-gray-500 dark:text-gray-300">{t('analytics.vitalsEmpty', '性能指标尚未采集')}</p>
+                )}
+              </div>
+            </div>
+
             {/* Weekly Comparison */}
             <WeeklyComparisonChart
               thisWeek={{ readingTime: 180, wordsLearned: 45, quizzesTaken: 8 }}
@@ -366,7 +440,7 @@ export default function AnalyticsPage({
               <div className="space-y-2">
                 {insights.map((insight, i) => (
                   <motion.div
-                    key={i}
+                    key={`${insight.text}-${i}`}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.5 + i * 0.1 }}

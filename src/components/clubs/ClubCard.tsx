@@ -32,7 +32,7 @@ const ClubCard: React.FC<ClubCardProps> = ({
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.98 }}
       onClick={onClick}
-      className={`rounded-2xl overflow-hidden border cursor-pointer transition-shadow hover:shadow-lg ${
+      className={`rounded-card overflow-hidden border cursor-pointer transition-shadow hover:shadow-lg ${
         darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
       }`}
     >

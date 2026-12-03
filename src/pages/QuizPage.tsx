@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Play, CheckCircle, XCircle, History, Volume2, ThumbsUp, Smile, Dumbbell, ClipboardList, RotateCcw, Home, ListChecks } from 'lucide-react';
 import Header from '../components/Header';
@@ -17,6 +17,13 @@ import Button from '../components/ui/Button';
 import { useSearchParams } from 'react-router-dom';
 import { useToast } from '../components/ui/useToast';
 import { shuffleArray } from '../utils/dedupe';
+import {
+  pickAdaptiveQuizQuestion,
+  submitAdaptiveQuizAnswer,
+  toQuizDifficulty,
+  getAdaptiveQuizSummary,
+  type AdaptiveQuizCandidate,
+} from '../services/adaptiveQuizIntegration';
 
 type QuizState = 'setup' | 'playing' | 'result';
 
@@ -43,6 +50,21 @@ const QuizPage: React.FC = () => {
   const [wrongWords, setWrongWords] = useState<string[]>([]);
   const [showHistory, setShowHistory] = useState(false);
   const [shuffledOptions, setShuffledOptions] = useState<string[]>([]);
+  const [adaptiveCandidate, setAdaptiveCandidate] = useState<AdaptiveQuizCandidate | null>(null);
+  const questionStartedAtRef = useRef<number>(Date.now());
+  const audioTimerRef = useRef<number | null>(null);
+  const adaptiveSummary = getAdaptiveQuizSummary();
+
+  useEffect(() => {
+    return () => {
+      if (audioTimerRef.current) window.clearTimeout(audioTimerRef.current);
+    };
+  }, []);
+
+  const scheduleSpeak = (word: string, delay: number) => {
+    if (audioTimerRef.current) window.clearTimeout(audioTimerRef.current);
+    audioTimerRef.current = window.setTimeout(() => speak(word), delay);
+  };
 
   // 开始测试
   const startQuiz = () => {
@@ -54,6 +76,9 @@ const QuizPage: React.FC = () => {
     setCorrectCount(0);
     setWrongWords([]);
     setQuizState('playing');
+    // 自适应选题：记录当前应练习的技能/难度，答题后回写掌握度。
+    setAdaptiveCandidate(pickAdaptiveQuizQuestion());
+    questionStartedAtRef.current = Date.now();
 
     if (quizQuestions.length > 0) {
       setShuffledOptions(shuffleArray(quizQuestions[0].options));
@@ -61,7 +86,7 @@ const QuizPage: React.FC = () => {
 
     const settings = getVoiceSettings();
     if (settings.autoPlayInQuiz && quizQuestions.length > 0) {
-      setTimeout(() => speak(quizQuestions[0].word), 500);
+      scheduleSpeak(quizQuestions[0].word, 500);
     }
   };
 
@@ -83,10 +108,19 @@ const QuizPage: React.FC = () => {
     setSelectedAnswer(answer);
     setIsAnswered(true);
     const currentQuestion = questions[currentIndex];
-    if (answer === currentQuestion.correctAnswer) {
+    const isCorrect = answer === currentQuestion.correctAnswer;
+    if (isCorrect) {
       setCorrectCount(prev => prev + 1);
     } else {
       setWrongWords(prev => [...prev, currentQuestion.word]);
+    }
+    try {
+      const elapsedMs = Date.now() - questionStartedAtRef.current;
+      submitAdaptiveQuizAnswer(adaptiveCandidate?.skillId, isCorrect, elapsedMs);
+      // 根据最新掌握度挑选下一题的练习目标（不改变题库，仅用于回写与提示）。
+      setAdaptiveCandidate(pickAdaptiveQuizQuestion());
+    } catch (error) {
+      console.warn('[QuizPage] Adaptive quiz update skipped:', error);
     }
   };
 
@@ -97,9 +131,10 @@ const QuizPage: React.FC = () => {
       setCurrentIndex(nextIndex);
       setSelectedAnswer(null);
       setIsAnswered(false);
+      questionStartedAtRef.current = Date.now();
       const settings = getVoiceSettings();
       if (settings.autoPlayInQuiz) {
-        setTimeout(() => speak(questions[nextIndex].word), 300);
+        scheduleSpeak(questions[nextIndex].word, 300);
       }
     } else {
       const finalCorrect = correctCount + (selectedAnswer === questions[currentIndex].correctAnswer ? 1 : 0);
@@ -212,6 +247,15 @@ const QuizPage: React.FC = () => {
                 </p>
               )}
 
+              <p className="mb-4 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-300" role="status">
+                {t('quiz.adaptiveInfo', '自适应练习：题库共 {{n}} 题，答题后会自动调整下一次的目标难度。', { n: adaptiveSummary.bankSize })}
+                {adaptiveCandidate && (
+                  <> {t('quiz.adaptiveTarget', '当前目标：{{difficulty}}', {
+                    difficulty: t(`quiz.difficulty.${toQuizDifficulty(adaptiveCandidate.difficulty)}`, toQuizDifficulty(adaptiveCandidate.difficulty)),
+                  })}</>
+                )}
+              </p>
+
               {/* 选择难度 */}
               <div className="mb-8">
                 <label className="block text-sm font-medium text-gray-700 dark:text-text-muted mb-3">{t('quiz.levelLabel', '选择难度')}</label>
@@ -250,6 +294,13 @@ const QuizPage: React.FC = () => {
                 subtitle={t('quiz.progressSubtitle', '选择最符合的答案')}
                 icon={<ListChecks className="w-5 h-5" />}
               />
+              {adaptiveCandidate && (
+                <p className="mb-4 text-center text-xs text-emerald-600 dark:text-emerald-400" role="status">
+                  {t('quiz.adaptiveTarget', '当前目标：{{difficulty}}', {
+                    difficulty: t(`quiz.difficulty.${toQuizDifficulty(adaptiveCandidate.difficulty)}`, toQuizDifficulty(adaptiveCandidate.difficulty)),
+                  })}
+                </p>
+              )}
               {/* 进度条 */}
               <div className="mb-6">
                 <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
@@ -292,7 +343,7 @@ const QuizPage: React.FC = () => {
                     optionClass += '!border-gray-200 !bg-gray-50 !text-text-muted';
                   }
                   return (
-                    <Button key={index} onClick={() => handleSelectAnswer(option)} disabled={isAnswered} variant="outline" className={optionClass}>
+                    <Button key={option} onClick={() => handleSelectAnswer(option)} disabled={isAnswered} variant="outline" className={optionClass}>
                       <span className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-sm font-bold shrink-0">
                         {String.fromCharCode(65 + index)}
                       </span>
@@ -358,8 +409,8 @@ const QuizPage: React.FC = () => {
               <div className="mb-8 text-left">
                 <h3 className="text-sm font-medium text-gray-700 dark:text-text-muted mb-3">{t('quiz.wrongWords', '错误单词')}：</h3>
                 <div className="flex flex-wrap gap-2">
-                  {wrongWords.map((word, index) => (
-                    <span key={index} className="px-3 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-full text-sm">{word}</span>
+                  {wrongWords.map((word) => (
+                    <span key={word} className="px-3 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-full text-sm">{word}</span>
                   ))}
                 </div>
               </div>

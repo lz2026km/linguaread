@@ -40,6 +40,9 @@ export const MultilingualSearch: React.FC = () => {
 
   return (
     <div className="multilingual-search">
+      <p role="note" className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">
+        演示数据：结果基于内置 MOCK_DATA，不会检索真实内容库。
+      </p>
       <div className="search-input-container">
         <input
           type="text"

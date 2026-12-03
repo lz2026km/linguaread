@@ -1,4 +1,15 @@
-# Version 7.1.9
+# Version 7.1.26
+
+## 2026-12-03 更新 (7.1.26)
+
+- Runtime version is now sourced from `src/constants/version.ts` (no more
+  hardcoded `7.1.23` in telemetry).
+- Content quality validation moved behind a dev-only dynamic import, so the
+  ~6 MB exam corpus is no longer preloaded on every route.
+- Offline sync queue gained per-item retry/remove controls in Download and
+  Offline Reader.
+- Adaptive quiz selection is wired through `adaptiveQuizIntegration`.
+- Search page lazy-loads the advanced Search Kit workspace.
 
 ## 2026-08-31 更新
 

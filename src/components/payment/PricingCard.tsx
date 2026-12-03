@@ -1,4 +1,5 @@
 import React from 'react';
+import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { SubscriptionTier } from '../../types/auth';
@@ -61,9 +62,7 @@ export function PricingCard({
       <ul className="space-y-2 mb-6 flex-1">
         {features.map((feature) => (
           <li key={feature} className="flex items-start gap-2 text-sm text-gray-600 dark:text-text-muted">
-            <svg className="w-4 h-4 text-green-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
+            <Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" aria-hidden="true" />
             {feature}
           </li>
         ))}

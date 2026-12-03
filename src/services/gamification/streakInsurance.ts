@@ -15,9 +15,9 @@ function getInsuranceData(): StreakInsuranceData {
     if (stored) {
       return JSON.parse(stored);
     }
-  } catch {
-    // ignore
-  }
+  } catch (error) {
+   console.warn('[streakInsurance.ts] Ignored error:', error);
+ }
   return { daysRemaining: 0, totalUsed: 0 };
 }
 

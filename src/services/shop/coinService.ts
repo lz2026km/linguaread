@@ -57,27 +57,27 @@ class CoinService {
     try {
       const data = localStorage.getItem(COIN_STORAGE_KEY);
       if (data) return JSON.parse(data);
-    } catch {
-      // ignore
-    }
+    } catch (error) {
+   console.warn('[coinService.ts] Ignored error:', error);
+ }
     return { amount: 0, lastUpdated: new Date().toISOString() };
   }
 
   private saveBalance() {
     try {
       localStorage.setItem(COIN_STORAGE_KEY, JSON.stringify(this.balance));
-    } catch {
-      // ignore
-    }
+    } catch (error) {
+   console.warn('[coinService.ts] Ignored error:', error);
+ }
   }
 
   private loadTransactions(): CoinTransaction[] {
     try {
       const data = localStorage.getItem(TRANSACTION_STORAGE_KEY);
       if (data) return JSON.parse(data);
-    } catch {
-      // ignore
-    }
+    } catch (error) {
+   console.warn('[coinService.ts] Ignored error:', error);
+ }
     return [];
   }
 
@@ -85,9 +85,9 @@ class CoinService {
     try {
       const limited = this.transactions.slice(-100);
       localStorage.setItem(TRANSACTION_STORAGE_KEY, JSON.stringify(limited));
-    } catch {
-      // ignore
-    }
+    } catch (error) {
+   console.warn('[coinService.ts] Ignored error:', error);
+ }
   }
 
   private loadDailyCounts(): Record<string, number> {
@@ -98,9 +98,9 @@ class CoinService {
         const parsed = JSON.parse(data);
         if (parsed.date === today) return parsed.counts;
       }
-    } catch {
-      // ignore
-    }
+    } catch (error) {
+   console.warn('[coinService.ts] Ignored error:', error);
+ }
     return {};
   }
 
@@ -110,9 +110,9 @@ class CoinService {
         date: new Date().toDateString(),
         counts: this.dailyCounts,
       }));
-    } catch {
-      // ignore
-    }
+    } catch (error) {
+   console.warn('[coinService.ts] Ignored error:', error);
+ }
   }
 
   getBalance(): number {

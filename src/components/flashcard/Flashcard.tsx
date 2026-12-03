@@ -98,7 +98,7 @@ const Flashcard: React.FC<FlashcardProps> = ({
             {card.phonetic && (
               <p className="text-text-muted font-mono">{card.phonetic}</p>
             )}
-            <Button variant="ghost"
+            <Button aria-label="播放发音" variant="ghost"
               onClick={handleSpeak}
               className="mt-4 p-2 rounded-full bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 hover:bg-indigo-200 dark:hover:bg-indigo-800/30"
             >

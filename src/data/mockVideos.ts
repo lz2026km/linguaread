@@ -1,6 +1,8 @@
 // Content workstream C: +20 new videos
 import { megaVideos } from './mega-videos';
 import { megaVideos2 } from './mega-videos-2';
+import { megaVideos3 } from './mega-videos-3';
+import { realifyVideo } from './quality/videoAssets';
 
 export interface VideoCategory {
   id: string;
@@ -193,6 +195,12 @@ export const videoList: VideoItem[] = [
 
 videoList.push(...(megaVideos as unknown as VideoItem[])); // +20 videos
 videoList.push(...(megaVideos2 as unknown as VideoItem[])); // +48 videos
+videoList.push(...megaVideos3); // +20 videos, giving 100 unique catalogue entries
+
+// Replace gradient placeholders and example-domain URLs with real assets.
+videoList.forEach((video, index) => {
+  Object.assign(video, realifyVideo(video, index));
+});
 
 export function getVideosByCategory(category: string): VideoItem[] {
   return videoList.filter((video) => video.category === category);

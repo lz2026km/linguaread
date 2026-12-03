@@ -234,7 +234,7 @@ const LearningPathPage: React.FC = () => {
         />
         <SkillTreePanel />
         {/* 总体进度 */}
-        <div className="bg-white dark:bg-gray-800 rounded-card p-5 shadow-e1 border border-gray-100 dark:border-gray-700 mb-6">
+        <div className="bg-white dark:bg-gray-800 rounded-card p-5 shadow-e1 border border-gray-100 dark:border-gray-700 mb-6 transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <div className="w-9 h-9 rounded-control bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center">
@@ -282,7 +282,7 @@ const LearningPathPage: React.FC = () => {
 
         {/* 个性化学习路径（基于真实历史数据生成） */}
         {hasPersonalizedPath && learningPath && (
-          <section className="bg-white dark:bg-gray-800 rounded-card p-5 shadow-e1 border border-gray-100 dark:border-gray-700 mb-6">
+          <section className="bg-white dark:bg-gray-800 rounded-card p-5 shadow-e1 border border-gray-100 dark:border-gray-700 mb-6 transition-shadow hover:shadow-md">
             <div className="flex items-center gap-2 mb-1">
               <Target className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               <h2 className="text-base font-semibold text-gray-800 dark:text-gray-100">

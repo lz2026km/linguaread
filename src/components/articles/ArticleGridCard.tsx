@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BookOpen, Clock } from 'lucide-react';
+import { BookOpen, Clock, Star } from 'lucide-react';
 import { Article } from '../../types';
 import { getCategoryIcon } from './categoryIcons';
 
@@ -9,7 +9,11 @@ interface ArticleGridCardProps {
   article: Article;
   progress?: number;
   isRead?: boolean;
+  isFavorite?: boolean;
   onClick?: () => void;
+  onToggleFavorite?: (article: Article) => void;
+  /** Short body-text snippet shown when the user searched article content. */
+  snippet?: string;
 }
 
 const getLevelBadge = (level: string) => {
@@ -31,7 +35,10 @@ export default function ArticleGridCard({
   article,
   progress = 0,
   isRead = false,
+  isFavorite = false,
   onClick,
+  onToggleFavorite,
+  snippet,
 }: ArticleGridCardProps) {
   const navigate = useNavigate();
   const readingTime = Math.ceil(article.wordCount / 200);
@@ -51,7 +58,16 @@ export default function ArticleGridCard({
       whileHover={{ y: -4, boxShadow: '0 12px 24px -8px rgba(0,0,0,0.15)' }}
       whileTap={{ scale: 0.98 }}
       onClick={handleClick}
-      className="relative flex flex-col bg-white dark:bg-gray-800 rounded-card border border-gray-100 dark:border-gray-700 overflow-hidden cursor-pointer group"
+      role="button"
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          handleClick();
+        }
+      }}
+      aria-label={`${article.title} · ${article.author}`}
+      className="relative flex flex-col bg-white dark:bg-gray-800 rounded-card border border-gray-100 dark:border-gray-700 overflow-hidden cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
     >
       {/* Thumbnail */}
       <div className="relative h-32 bg-gradient-to-br from-indigo-100 to-violet-100 dark:from-indigo-900/30 dark:to-violet-900/30 flex items-center justify-center">
@@ -70,6 +86,23 @@ export default function ArticleGridCard({
             READ
           </div>
         )}
+
+        {onToggleFavorite && (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggleFavorite(article);
+            }}
+            className={`absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full shadow-sm transition-colors ${
+              isFavorite ? 'bg-amber-400 text-white' : 'bg-white/90 text-gray-500 hover:text-amber-500'
+            }`}
+            aria-label={isFavorite ? `取消收藏 ${article.title}` : `收藏 ${article.title}`}
+            aria-pressed={isFavorite}
+          >
+            <Star className="h-4 w-4" fill={isFavorite ? 'currentColor' : 'none'} />
+          </button>
+        )}
       </div>
 
       {/* Content */}
@@ -77,6 +110,11 @@ export default function ArticleGridCard({
         <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
           {article.title}
         </h3>
+        {snippet && (
+          <p className="text-2xs text-text-muted line-clamp-2">
+            {snippet}
+          </p>
+        )}
         <p className="text-xs text-text-muted truncate">
           {article.author}
         </p>

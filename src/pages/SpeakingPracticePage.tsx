@@ -400,7 +400,7 @@ const SpeakingPracticePage: React.FC = () => {
               </div>
             )}
             <div className="mt-4 flex items-center gap-4">
-              <Button variant="ghost" onClick={handlePrevious} className="p-2 rounded-full bg-gray-100 dark:bg-gray-700">
+              <Button aria-label="上一题" variant="ghost" onClick={handlePrevious} className="p-2 rounded-full bg-gray-100 dark:bg-gray-700">
                 <ArrowLeft size={20} />
               </Button>
               <RecordButton
@@ -408,7 +408,7 @@ const SpeakingPracticePage: React.FC = () => {
                 isProcessing={isProcessing || !speechSupported}
                 onClick={handleRecord}
               />
-              <Button variant="ghost" onClick={handleNext} className="p-2 rounded-full bg-gray-100 dark:bg-gray-700">
+              <Button aria-label="下一题" variant="ghost" onClick={handleNext} className="p-2 rounded-full bg-gray-100 dark:bg-gray-700">
                 <ArrowRight size={20} />
               </Button>
             </div>

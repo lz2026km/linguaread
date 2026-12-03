@@ -75,7 +75,7 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ initialData, onSave, onCa
         <h3 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
           编辑资料
         </h3>
-        <Button variant="ghost" size="sm"
+        <Button aria-label="取消编辑" variant="ghost" size="sm"
           type="button"
           onClick={onCancel}
           className={`p-1.5 rounded-lg transition-colors ${
@@ -185,7 +185,7 @@ const ProfileEditor: React.FC<ProfileEditorProps> = ({ initialData, onSave, onCa
         <Button variant="ghost" size="sm"
           type="submit"
           disabled={saving}
-          className="flex-1 py-3 rounded-xl font-medium bg-indigo-500 text-white hover:bg-indigo-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+          className="flex-1 py-3 rounded-xl font-medium bg-indigo-500 text-white dark:text-white hover:bg-indigo-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
         >
           <Save className="w-4 h-4" />
           {saving ? '保存中..' : '保存'}

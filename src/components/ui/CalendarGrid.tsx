@@ -31,16 +31,16 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({ events = [], onDateClick, h
   return (
     <div className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-gray-100 dark:border-gray-700">
       <div className="flex items-center justify-between mb-4">
-        <Button variant="ghost" onClick={prevMonth} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"><ChevronLeft className="w-5 h-5" /></Button>
+        <Button variant="ghost" onClick={prevMonth} aria-label="上个月" className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"><ChevronLeft className="w-5 h-5" aria-hidden="true" /></Button>
         <h3 className="font-semibold text-gray-800 dark:text-gray-100">{currentYear}年 {MONTHS[currentMonth]}</h3>
-        <Button variant="ghost" onClick={nextMonth} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"><ChevronRight className="w-5 h-5" /></Button>
+        <Button variant="ghost" onClick={nextMonth} aria-label="下个月" className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"><ChevronRight className="w-5 h-5" aria-hidden="true" /></Button>
       </div>
       <div className="grid grid-cols-7 gap-1">
         {DAYS.map((d) => (<div key={d} className="text-center text-xs font-medium text-text-muted py-2">{d}</div>))}
         {cells.map((day, i) => (
           <div key={i} className="aspect-square">
             {day !== null && (
-              <Button variant="ghost" onClick={() => onDateClick?.(`${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`)} className={`w-full h-full rounded-lg flex flex-col items-center justify-center text-sm transition-colors ${isToday(day) ? 'bg-indigo-600 text-white font-bold' : isHighlighted(day) ? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300' : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-text-muted'}`}>
+              <Button variant="ghost" onClick={() => onDateClick?.(`${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`)} className={`w-full h-full rounded-lg flex flex-col items-center justify-center text-sm transition-colors ${isToday(day) ? 'bg-indigo-600 text-white dark:text-white font-bold' : isHighlighted(day) ? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300' : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-text-muted'}`}>
                 {day}
                 {getEventsForDay(day).length > 0 && <div className="w-1.5 h-1.5 bg-green-500 rounded-full mt-0.5" />}
               </Button>

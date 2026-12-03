@@ -37,7 +37,7 @@ const ProfileStats: React.FC<ProfileStatsProps> = ({ stats }) => {
 
   return (
     <div className="space-y-4">
-      <div className={`rounded-2xl p-4 border ${
+      <div className={`rounded-card p-4 border ${
         darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
       }`}>
         <div className="flex items-center justify-between mb-2">

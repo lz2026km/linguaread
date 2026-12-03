@@ -3,7 +3,7 @@ import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from 'react';
-import { AlertCircle, CheckCircle, Trash2, RefreshCw, Filter, Sparkles, ClipboardList } from 'lucide-react';
+import { AlertCircle, CheckCircle, Trash2, RefreshCw, Filter, Sparkles, ClipboardList , PencilLine, BookOpen, Volume2, FileText } from 'lucide-react';
 import Header from '../components/Header';
 import { WrongWord, WrongType, WRONG_TYPE_LABELS } from '../types';
 import {
@@ -61,11 +61,11 @@ const WrongBookPage: React.FC = () => {
   };
 
   const getWrongTypeLabel = (type: WrongType) => {
-    const labels: Record<WrongType, { name: string; nameZh: string; icon: string }> = {
-      spelling: { name: 'Spelling', nameZh: '拼写', icon: '✏️' },
-      meaning: { name: 'Meaning', nameZh: '词义', icon: '📖' },
-      pronunciation: { name: 'Pronunciation', nameZh: '发音', icon: '🔊' },
-      grammar: { name: 'Grammar', nameZh: '语法', icon: '📝' },
+    const labels: Record<WrongType, { name: string; nameZh: string; Icon: typeof PencilLine }> = {
+      spelling: { name: 'Spelling', nameZh: '拼写', Icon: PencilLine },
+      meaning: { name: 'Meaning', nameZh: '词义', Icon: BookOpen },
+      pronunciation: { name: 'Pronunciation', nameZh: '发音', Icon: Volume2 },
+      grammar: { name: 'Grammar', nameZh: '语法', Icon: FileText },
     };
     return labels[type];
   };
@@ -151,7 +151,7 @@ const WrongBookPage: React.FC = () => {
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >
-                  <span>{label.icon}</span>
+                  <label.Icon className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{label.nameZh}</span>
                 </Button>
               );
@@ -194,7 +194,7 @@ const WrongBookPage: React.FC = () => {
                           ? 'bg-green-100 text-green-700'
                           : 'bg-red-100 text-red-700'
                       }`}>
-                        <span>{label.icon}</span>
+                        <label.Icon className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{label.nameZh}</span>
                       </span>
                       {word.mastered && (

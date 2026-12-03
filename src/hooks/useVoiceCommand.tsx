@@ -111,6 +111,7 @@ const useVoiceCommand = (options: VoiceCommandOptions = {}): UseVoiceCommandRetu
       recognitionRef.current = recognition;
       recognition.start();
     } catch (err) {
+      console.warn('[useVoiceCommand] Could not start speech recognition:', err);
       const errorMsg = '启动语音识别失败';
       setError(errorMsg);
       onError?.(errorMsg);

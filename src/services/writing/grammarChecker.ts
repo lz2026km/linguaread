@@ -121,17 +121,6 @@ export const getSuggestions = (text: string): string[] => {
   return suggestions;
 };
 
-const getSuggestionsZh = (_suggestions: string[]): string[] => {
-  return _suggestions.map(s => {
-    if (s.includes('more details')) return '考虑添加更多细节。';
-    if (s.includes('combining short')) return '尝试合并短句。';
-    if (s.includes('breaking long')) return '考虑将长句拆分。';
-    if (s.includes('capital letter')) return '用大写字母开始句子。';
-    if (s.includes('proper punctuation')) return '用正确的标点结束句子。';
-    return s;
-  });
-};
-
 export const getVocabularyScore = (text: string): number => {
   const advancedWords = ['furthermore', 'moreover', 'consequently', 'nevertheless', 'particularly', 'significantly', 'fundamental', 'contemporary', 'remarkable', 'sophisticated'];
   const words = text.toLowerCase().split(/\s+/);

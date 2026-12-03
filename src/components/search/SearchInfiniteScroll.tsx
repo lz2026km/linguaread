@@ -1,10 +1,16 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 import { useApp } from '../../context/useApp';
+import { useIntersectionObserver } from '../../hooks/useIntersectionObserver';
+
+interface SearchInfiniteScrollItem {
+  key: string;
+  content: React.ReactNode;
+}
 
 interface SearchInfiniteScrollProps {
-  items: React.ReactNode[];
+  items: SearchInfiniteScrollItem[];
   loadMore: () => Promise<void>;
   hasMore: boolean;
   loading: boolean;
@@ -19,30 +25,21 @@ const SearchInfiniteScroll: React.FC<SearchInfiniteScrollProps> = ({
   threshold = 300,
 }) => {
   const { darkMode } = useApp();
-  const sentinelRef = useRef<HTMLDivElement>(null);
+  const { ref: sentinelRef, isIntersecting } = useIntersectionObserver({
+    rootMargin: `${threshold}px`,
+  });
 
   useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMore && !loading) {
-          loadMore();
-        }
-      },
-      { rootMargin: `${threshold}px` }
-    );
-
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [hasMore, loading, loadMore, threshold]);
+    if (isIntersecting && hasMore && !loading) {
+      void loadMore();
+    }
+  }, [isIntersecting, hasMore, loading, loadMore]);
 
   return (
     <div>
-      {items.map((item, index) => (
-        <div key={index} className="mb-3">
-          {item}
+      {items.map((item) => (
+        <div key={item.key} className="mb-3">
+          {item.content}
         </div>
       ))}
 
@@ -69,4 +66,3 @@ const SearchInfiniteScroll: React.FC<SearchInfiniteScrollProps> = ({
 };
 
 export default SearchInfiniteScroll;
-

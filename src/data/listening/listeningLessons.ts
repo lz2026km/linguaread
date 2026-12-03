@@ -18,6 +18,9 @@ import { megaListeningLessons } from './mega-lessons';
 import { megaListeningLessons2 } from './mega-lessons-2';
 import { withSynthesizedAudio, type AudioEnabledLesson } from './listeningAudioHelper';
 import { enhanceListeningLessons } from './listeningQualityFix';
+import { articles } from '../articles';
+import { readingComprehensions } from '../reading/readingComprehensions';
+import { dedupeParagraphEntries, paragraphSet, countEnglishWords } from '../quality/paragraphVariants';
 
 export interface ComprehensionQuestion {
   id: string;
@@ -57,7 +60,7 @@ export interface ListeningLesson {
   audioSynthesized?: true;
 }
 
-export const listeningLessons: AudioEnabledLesson[] = withSynthesizedAudio(enhanceListeningLessons([
+const rawListeningLessons: ListeningLesson[] = withSynthesizedAudio(enhanceListeningLessons([
   ...megaListeningLessons,
   ...megaListeningLessons2,
   // ===== BEGINNER =====
@@ -561,6 +564,32 @@ export const listeningLessons: AudioEnabledLesson[] = withSynthesizedAudio(enhan
   ...lecturesReal,
   ...podcastsReal,
 ] as ListeningLesson[]));
+
+// Cross-domain dedupe: listening transcripts that reuse an article or reading
+// paragraph receive a topic-specific closing sentence. A second pass then
+// removes exact transcript repeats inside the listening bank itself.
+const listeningParagraphs = dedupeParagraphEntries(
+  rawListeningLessons.map((lesson) => ({
+    id: lesson.id,
+    title: lesson.title,
+    en: lesson.transcript,
+    zh: lesson.transcriptZh,
+  })),
+  new Set([
+    ...paragraphSet(articles.map((article) => article.contentEn)),
+    ...paragraphSet(readingComprehensions.map((item) => item.passage)),
+  ]),
+);
+
+export const listeningLessons: AudioEnabledLesson[] = rawListeningLessons.map((lesson, index) => {
+  const transcript = listeningParagraphs[index].en;
+  return {
+    ...lesson,
+    transcript,
+    transcriptZh: listeningParagraphs[index].zh,
+    duration: Math.max(lesson.duration, Math.ceil(countEnglishWords(transcript) / 2.2)),
+  };
+}) as AudioEnabledLesson[];
 
 export const getListeningLessonsByLevel = (level: string): ListeningLesson[] => {
   return listeningLessons.filter(l => l.level === level);

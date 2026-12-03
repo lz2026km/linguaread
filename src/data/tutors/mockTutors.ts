@@ -2,6 +2,7 @@
 import { specializedTutors } from './specializedTutors';
 import { megaTutors } from './mega-tutors';
 import { megaTutors2 } from './mega-tutors-2';
+import { repairTutor } from '../quality/tutorVariants';
 
 export interface TutorProfile {
   id: string;
@@ -120,6 +121,11 @@ function generateTutor(index: number): TutorProfile {
 export const mockTutors: TutorProfile[] = Array.from({ length: 50 }, (_, i) => generateTutor(i));
 mockTutors.push(...(specializedTutors as unknown as TutorProfile[]), ...(megaTutors as unknown as TutorProfile[])); // +150 tutors
 mockTutors.push(...(megaTutors2 as unknown as TutorProfile[])); // +50 tutors
+
+// Deduplicate biographies, portraits and ratings after all banks are merged.
+mockTutors.forEach((tutor, index) => {
+  Object.assign(tutor, repairTutor(tutor, index));
+});
 
 export function getTutorById(id: string): TutorProfile | undefined {
   return mockTutors.find(t => t.id === id);

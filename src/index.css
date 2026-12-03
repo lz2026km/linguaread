@@ -168,28 +168,32 @@
     --foreground: 210 40% 98%;
     --color-primary: var(--brand-indigo-dark);
   }
-  /* Only force the background via the semantic surface token. Text colour is
-     owned by the component's own text-* classes, never overridden here. */
+  /* Legacy compatibility shim (token-based, no hardcoded colours).
+     Pages that still emit light-only surface utilities are mapped onto the
+     semantic surface tokens so AppContext.darkMode stays the single source of
+     truth. These rules deliberately never force a hardcoded text colour; they
+     only reuse the token values already declared on `.dark` above. */
   .dark .bg-white {
     background-color: var(--surface);
   }
-  .dark .bg-gray-50 {
-    @apply bg-gray-900 text-gray-100;
-  }
+  .dark .bg-gray-50,
   .dark .bg-gray-100 {
-    @apply bg-gray-700 text-gray-100;
+    background-color: var(--surface-raised);
+    color: var(--text-primary);
   }
   .dark .border-gray-100 {
-    @apply border-gray-700;
+    border-color: var(--border-subtle);
   }
   .dark .border-gray-200 {
-    @apply border-gray-600;
+    border-color: var(--border-default);
   }
   .dark .shadow-sm {
-    @apply shadow-gray-800;
+    box-shadow: var(--elevation-1);
   }
   .dark .card {
-    @apply bg-gray-800;
+    background-color: var(--surface);
+    border-color: var(--border-default);
+    color: var(--text-primary);
   }
   .dark ::selection {
     background: var(--selection-bg);
@@ -358,7 +362,7 @@
   }
 
   .text-muted {
-    color: var(--text-muted) !important;
+    color: var(--text-muted);
   }
 
   .border-subtle {

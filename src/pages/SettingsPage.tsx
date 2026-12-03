@@ -15,9 +15,23 @@ import { initExperiments, getAllAssignments } from '../services/experiments/abTe
 import { announce } from '../services/a11y/screenReader';
 import { useApp } from '../context/useApp';
 import { useToast } from '../components/ui/useToast';
+import { APP_VERSION } from '../constants/version';
 
 // 版本历史数据
 const versionHistory = [
+  {
+    version: '7.1.26',
+    date: '2026-12-03',
+    changes: [
+      '离线与推送：本地mock后端让同步队列/push真实可跑，SW重试与payload校验',
+      '性能：Header搜索懒加载、数据分包补全、首屏体积优化',
+      '阅读器深度重构：useReducer状态整合、统一TTS单例、统一双语对齐、离线缓存接入',
+      '功能接线：60簇死服务API接入真实UI、115个静默catch可见化、33个孤儿组件接入',
+      '内容质量：112组跨域去重、111条同反义词重写、64篇极短文扩写、字段校正',
+      'UI优化：主题双源统一、裸按钮/无障碍标签/twMerge碰撞/对比度修复',
+      '版本号统一为v7.1.26',
+    ],
+  },
   {
     version: '7.1.25',
     date: '2026-09-16',
@@ -777,7 +791,7 @@ const SettingsPage: React.FC = () => {
 
               <Button variant="ghost"
                 onClick={handleAnnounceTest}
-                className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2.5 transition-colors"
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white dark:text-white text-sm font-medium px-4 py-2.5 transition-colors"
               >
                 <Megaphone className="w-4 h-4" />
                 屏幕阅读器公告测试
@@ -803,7 +817,7 @@ const SettingsPage: React.FC = () => {
               >
                 <span className={darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'}>版本</span>
                 <div className="flex items-center gap-2">
-                  <span className={darkMode ? 'text-white font-medium' : 'text-gray-800 font-medium'}>{versionHistory[0].version}</span>
+                  <span className={darkMode ? 'text-white font-medium' : 'text-gray-800 font-medium'}>{APP_VERSION}</span>
                   <span className="text-xs text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">查看历史</span>
                 </div>
               </div>
@@ -853,8 +867,8 @@ const SettingsPage: React.FC = () => {
             </div>
             <div className="overflow-y-auto max-h-[calc(80vh-60px)] p-4">
               <div className="space-y-4">
-                {versionHistory.map((item, index) => (
-                  <div key={index} className={`p-4 rounded-xl border ${darkMode ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200'}`}>
+                {versionHistory.map((item) => (
+                  <div key={item.version} className={`p-4 rounded-xl border ${darkMode ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200'}`}>
                     <div className="flex justify-between items-center mb-2">
                       <h4 className={`font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>v{item.version}</h4>
                       <span className={`text-xs ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>{item.date}</span>

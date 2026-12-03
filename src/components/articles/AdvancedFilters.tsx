@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Filter, X, ChevronDown, Grid3X3, List, LayoutList, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, Grid3X3, List, LayoutList, SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Article, Level, CATEGORIES } from '../../types';
 import Chip from '../ui/Chip';

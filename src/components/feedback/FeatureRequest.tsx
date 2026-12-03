@@ -94,7 +94,7 @@ export default function FeatureRequest({ onSubmit }: FeatureRequestProps) {
         <div className="text-5xl mb-4">💡</div>
         <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-2">建议已保存（本地）</h3>
         <p className="text-gray-500 dark:text-gray-300 mb-6">感谢分享！未连接后端时建议只保存在此浏览器。</p>
-        <Button variant="ghost" size="sm" onClick={() => { setSubmitted(false); setShowForm(false); setData({ title: '', description: '', useCase: '', priority: 'important', category: 'learning', email: '' }); }} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors">Submit Another</Button>
+        <Button variant="ghost" size="sm" onClick={() => { setSubmitted(false); setShowForm(false); setData({ title: '', description: '', useCase: '', priority: 'important', category: 'learning', email: '' }); }} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white dark:text-white rounded-lg transition-colors">Submit Another</Button>
       </motion.div>
     );
   }

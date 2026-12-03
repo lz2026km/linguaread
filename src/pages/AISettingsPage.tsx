@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { Bot, KeyRound, ShieldCheck, CheckCircle2, AlertTriangle } from 'lucide-react';
 import Header from '../components/Header';
 import { createAIProvider, checkContent, type AIProviderConfig } from '../services/ai/index';
+import { PROMPT_TEMPLATES, fillTemplate } from '../services/ai/promptTemplates';
 import { useToast } from '../components/ui/useToast';
 
 const SETTINGS_KEY = 'linguaread_ai_settings';
@@ -41,6 +42,8 @@ const AISettingsPage: React.FC = () => {
   const [safetyText, setSafetyText] = useState('');
   const [message, setMessage] = useState('');
   const [testing, setTesting] = useState(false);
+  const [templateId, setTemplateId] = useState(PROMPT_TEMPLATES[0]?.id ?? '');
+  const [templateInput, setTemplateInput] = useState('');
   const { toast } = useToast();
 
   useEffect(() => {
@@ -74,6 +77,10 @@ const AISettingsPage: React.FC = () => {
   };
 
   const safetyCheck = checkContent(safetyText);
+  const selectedTemplate = PROMPT_TEMPLATES.find(template => template.id === templateId) ?? PROMPT_TEMPLATES[0];
+  const promptPreview = selectedTemplate && templateInput.trim()
+    ? fillTemplate(selectedTemplate, templateInput)
+    : null;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
@@ -139,11 +146,38 @@ const AISettingsPage: React.FC = () => {
           </div>
         </section>
 
+        <section className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 space-y-3">
+          <h2 className="font-semibold text-gray-800 dark:text-white flex items-center gap-2">
+            <Bot className="w-4 h-4 text-violet-500" />提示词模板（promptTemplates）
+          </h2>
+          <label className="block text-xs text-gray-600 dark:text-gray-300">
+            模板
+            <select value={templateId} onChange={e => setTemplateId(e.target.value)}
+              className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm">
+              {PROMPT_TEMPLATES.map(template => (
+                <option key={template.id} value={template.id}>{template.name}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs text-gray-600 dark:text-gray-300">
+            输入
+            <textarea value={templateInput} onChange={e => setTemplateInput(e.target.value)}
+              placeholder="输入要填充模板的内容…"
+              className="mt-1 w-full h-20 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm" />
+          </label>
+          {promptPreview && (
+            <pre className="max-h-40 overflow-auto rounded-lg bg-gray-50 dark:bg-gray-900 p-2 text-[11px] whitespace-pre-wrap">
+              {promptPreview.system}
+              {'\n\n'}
+              {promptPreview.user}
+            </pre>
+          )}
+        </section>
+
         <section className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
           <h2 className="font-semibold text-gray-800 dark:text-white flex items-center gap-2 mb-3">
             <ShieldCheck className="w-4 h-4 text-emerald-500" />内容安全检查
-          </h2>
-          <textarea value={safetyText} onChange={e => setSafetyText(e.target.value)}
+          </h2>          <textarea value={safetyText} onChange={e => setSafetyText(e.target.value)}
             placeholder="输入待检测文本…"
             className="w-full h-28 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm" />
           {safetyText.trim() && (

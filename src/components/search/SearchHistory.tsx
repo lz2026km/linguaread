@@ -42,9 +42,9 @@ const SearchHistory: React.FC<SearchHistoryProps> = ({ onSearch }) => {
             </Button>
           </div>
           <div className="flex flex-wrap gap-2">
-            {localRecent.map((query, index) => (
+            {localRecent.map((query) => (
               <Button variant="ghost" size="sm"
-                key={index}
+                key={query}
                 onClick={() => onSearch(query)}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors group"
               >
@@ -53,7 +53,7 @@ const SearchHistory: React.FC<SearchHistoryProps> = ({ onSearch }) => {
                 <Button variant="ghost" size="sm"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setLocalRecent(prev => prev.filter((_, i) => i !== index));
+                    setLocalRecent(prev => prev.filter((q) => q !== query));
                   }}
                   className="ml-1 opacity-0 group-hover:opacity-100 text-gray-600 dark:text-gray-300 hover:text-red-500 transition-opacity"
                 >
@@ -71,9 +71,9 @@ const SearchHistory: React.FC<SearchHistoryProps> = ({ onSearch }) => {
           {isZh ? '热门搜索' : 'Popular Searches'}
         </h3>
         <div className="flex flex-wrap gap-2">
-          {popularSearches.map((query, index) => (
+          {popularSearches.map((query) => (
             <Button variant="soft" size="sm"
-              key={index}
+              key={query}
               onClick={() => onSearch(query)}
               className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
             >

@@ -72,7 +72,7 @@ export default function WordLookupHistory({
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full" role="dialog" aria-modal="false" aria-label="查词历史与复习队列">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center gap-2">
@@ -124,6 +124,7 @@ export default function WordLookupHistory({
             placeholder="搜索单词..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="搜索查词历史"
             className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:text-white placeholder-text-muted"
           />
         </div>
@@ -235,9 +236,12 @@ export default function WordLookupHistory({
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="lookup-clear-title"
               className="relative z-10 w-full max-w-sm bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl"
             >
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              <h3 id="lookup-clear-title" className="text-lg font-semibold text-gray-900 dark:text-white">
                 清空查词历史？
               </h3>
               <p className="text-sm text-text-muted mt-2">

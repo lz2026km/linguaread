@@ -368,7 +368,7 @@ const StudyGroupsPage: React.FC = () => {
                 <div className="flex items-center mt-3">
                   {group.memberEmojis.slice(0, 4).map((emoji, index) => (
                     <span
-                      key={index}
+                      key={`${emoji}-${index}`}
                       className="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-sm border-2 border-white dark:border-gray-800 -ml-2 first:ml-0"
                     >
                       {emoji}
@@ -398,7 +398,7 @@ const StudyGroupsPage: React.FC = () => {
                     className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                       joined
                         ? 'bg-green-50 dark:bg-green-500/10 text-green-600 dark:text-green-400 border border-green-200 dark:border-green-500/30'
-                        : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                        : 'bg-indigo-600 hover:bg-indigo-700 text-white dark:text-white'
                     }`}
                   >
                     {joined ? <Check className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
@@ -509,7 +509,7 @@ const StudyGroupsPage: React.FC = () => {
               ) : (
                 <Button variant="ghost"
                   onClick={() => toggleJoin(selectedGroup.id)}
-                  className="w-full py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+                  className="w-full py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white dark:text-white transition-colors"
                 >
                   <UserPlus className="w-4 h-4" />
                   加入小组

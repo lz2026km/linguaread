@@ -74,9 +74,9 @@ function getStoredScores(): Record<string, number> {
 function storeScores(scores: Record<string, number>): void {
   try {
     localStorage.setItem('linguaread_skill_scores', JSON.stringify(scores));
-  } catch {
-    // Storage unavailable
-  }
+  } catch (error) {
+   console.warn('[personalizedPath.ts] Ignored error:', error);
+ }
 }
 
 function getStoredProgress(): string[] {
@@ -91,9 +91,9 @@ function getStoredProgress(): string[] {
 function storeProgress(completed: string[]): void {
   try {
     localStorage.setItem('linguaread_completed_modules', JSON.stringify(completed));
-  } catch {
-    // Storage unavailable
-  }
+  } catch (error) {
+   console.warn('[personalizedPath.ts] Ignored error:', error);
+ }
 }
 
 export function analyzeSkillGaps(

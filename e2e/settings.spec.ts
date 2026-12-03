@@ -4,6 +4,9 @@ test.describe('Settings', () => {
   test('settings page loads', async ({ page }) => {
     await page.goto('/settings');
     await expect(page.getByText(/设置|settings/i).first()).toBeVisible();
+    expect(page.url()).toContain('/settings');
+    // The displayed version must match the shared version constant.
+    await expect(page.getByText('7.1.26').first()).toBeVisible();
   });
 
   test('can toggle dark mode', async ({ page }) => {

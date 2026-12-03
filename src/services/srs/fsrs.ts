@@ -111,7 +111,7 @@ function nextStability(
 function nextState(
   state: CardState,
   grade: Grade,
-  parameters: FSRSParameters
+  _parameters: FSRSParameters
 ): CardState {
   if (grade === 1) {
     if (state === 'new' || state === 'learning') return 'learning';
@@ -204,7 +204,7 @@ export function scheduleCard(
 
 export function getDueCards(
   cards: Card[],
-  parameters: FSRSParameters = DEFAULT_PARAMETERS
+  _parameters: FSRSParameters = DEFAULT_PARAMETERS
 ): Card[] {
   const now = new Date();
   return cards
@@ -228,7 +228,7 @@ export function getCardsForReview(
   return getDueCards(cards, parameters).slice(0, count);
 }
 
-export function hasCardExpired(card: Card, parameters: FSRSParameters = DEFAULT_PARAMETERS): boolean {
+export function hasCardExpired(card: Card, _parameters: FSRSParameters = DEFAULT_PARAMETERS): boolean {
   if (card.state === 'new') return true;
   const due = new Date(card.due);
   return due <= new Date();

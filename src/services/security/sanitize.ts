@@ -34,14 +34,38 @@ export function escapeHtml(str: string): string {
   return str.replace(ENTITY_REGEX, (char) => HTML_ENTITIES[char] || char);
 }
 
-export function unescapeHtml(str: string): string {
-  const el = typeof document !== 'undefined'
-    ? document.createElement('div')
-    : null;
-  if (!el) return str;
+const UNESCAPE_ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&#x2F;': '/',
+  '&#x60;': '`',
+};
 
-  el.innerHTML = str;
-  return el.textContent || '';
+/**
+ * Decode the small, well-known set of entities produced by `escapeHtml`.
+ *
+ * This deliberately avoids `innerHTML`: assigning untrusted markup to a DOM
+ * node (even a detached one) is an XSS sink and can execute event handlers or
+ * `<img onerror>` payloads. A pure string replacement cannot execute anything.
+ */
+export function unescapeHtml(str: string): string {
+  if (typeof str !== 'string') return '';
+  return str
+    .replace(/&(?:amp|lt|gt|quot|#39|#x2F|#x60);/g, (entity) => UNESCAPE_ENTITIES[entity] ?? entity)
+    // Numeric entities (decimal and hex), excluding surrogates / invalid code points.
+    .replace(/&#(x?)([0-9a-fA-F]+);/g, (_match, hex: string, digits: string) => {
+      const code = Number.parseInt(digits, hex ? 16 : 10);
+      if (!Number.isFinite(code) || code <= 0 || code > 0x10ffff) return _match;
+      if (code >= 0xd800 && code <= 0xdfff) return _match;
+      try {
+        return String.fromCodePoint(code);
+      } catch {
+        return _match;
+      }
+    });
 }
 
 // A tag plus its attributes, with quoted values kept intact.  Unquoted

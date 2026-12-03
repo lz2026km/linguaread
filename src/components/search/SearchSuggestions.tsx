@@ -13,12 +13,6 @@ interface SearchSuggestionsProps {
   onClose: () => void;
 }
 
-const CATEGORY_LABELS: Record<string, { en: string; zh: string }> = {
-  recent: { en: 'Recent', zh: '最近' },
-  popular: { en: 'Popular', zh: '热门' },
-  related: { en: 'Related', zh: '相关' },
-};
-
 const SearchSuggestions: React.FC<SearchSuggestionsProps> = ({
   query,
   onSelect,
@@ -113,7 +107,7 @@ const SearchSuggestions: React.FC<SearchSuggestionsProps> = ({
             </div>
             {suggestions.map((suggestion, index) => (
               <Button variant="ghost" size="sm"
-                key={index}
+                key={suggestion}
                 onClick={() => onSelect(suggestion)}
                 onMouseEnter={() => setSelectedIndex(index)}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
@@ -140,7 +134,7 @@ const SearchSuggestions: React.FC<SearchSuggestionsProps> = ({
             </div>
             {recentSearches.map((search, index) => (
               <Button variant="ghost" size="sm"
-                key={index}
+                key={search}
                 onClick={() => onSelect(search)}
                 onMouseEnter={() => setSelectedIndex(index)}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
@@ -168,7 +162,7 @@ const SearchSuggestions: React.FC<SearchSuggestionsProps> = ({
               const adjustedIndex = recentSearches.length + index;
               return (
                 <Button variant="ghost" size="sm"
-                  key={index}
+                  key={search}
                   onClick={() => onSelect(search)}
                   onMouseEnter={() => setSelectedIndex(adjustedIndex)}
                   className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${

@@ -42,6 +42,7 @@ const useInfiniteScroll = (options: UseInfiniteScrollOptions): UseInfiniteScroll
       const moreAvailable = await onLoadMore();
       setHasMore(moreAvailable);
     } catch (err) {
+      console.warn('[useInfiniteScroll] Load failed:', err);
       setError('加载失败');
     } finally {
       setIsLoading(false);

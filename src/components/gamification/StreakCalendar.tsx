@@ -87,6 +87,7 @@ export default function StreakCalendar({ currentStreak = 0 }: StreakCalendarProp
       <div className="flex items-center justify-between mb-3">
         <Button variant="ghost"
           onClick={goToPrevMonth}
+          aria-label="上个月"
           className="p-1.5 text-text-muted hover:text-gray-600 dark:hover:text-text-muted rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -96,6 +97,7 @@ export default function StreakCalendar({ currentStreak = 0 }: StreakCalendarProp
         </span>
         <Button variant="ghost"
           onClick={goToNextMonth}
+          aria-label="下个月"
           className="p-1.5 text-text-muted hover:text-gray-600 dark:hover:text-text-muted rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
         >
           <ChevronRight className="w-4 h-4" />

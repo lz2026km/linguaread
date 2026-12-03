@@ -3,6 +3,7 @@ import {
   sanitizeContent,
   sanitizeUrl,
   escapeHtml,
+  unescapeHtml,
   serializeJsonForScript,
 } from '../sanitize';
 
@@ -48,6 +49,18 @@ describe('sanitize', () => {
   it('escapeHtml escapes all HTML-sensitive characters', () => {
     expect(escapeHtml(`&<>"'\``)).toBe('&amp;&lt;&gt;&quot;&#39;&#x60;');
     expect(escapeHtml('/')).toBe('&#x2F;');
+  });
+
+  it('unescapeHtml round-trips escaped entities without parsing HTML', () => {
+    const raw = `<p>"Tom & Jerry" / 'x'</p>`;
+    expect(unescapeHtml(escapeHtml(raw))).toBe(raw);
+
+    // Must not create DOM nodes or execute handlers: the payload is returned
+    // as inert text, with only known entities decoded.
+    const payload = '<img src=x onerror="alert(1)">';
+    expect(unescapeHtml(payload)).toBe(payload);
+    expect(document.querySelector('img')).toBeNull();
+    expect(unescapeHtml('&#x1F600;')).toBe('😀');
   });
 });
 

@@ -113,7 +113,7 @@ const ParagraphReactions: React.FC<ParagraphReactionsProps> = ({
       <div className="relative">
         <Button variant="ghost" size="sm"
           type="button"
-          aria-label="Add reaction"
+          aria-label="添加表情反应"
           aria-expanded={pickerOpen}
           onClick={() => setPickerOpen((open) => !open)}
           className="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-xs text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"

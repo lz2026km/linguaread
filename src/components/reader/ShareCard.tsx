@@ -1,4 +1,4 @@
-import React, { useRef, useState, useCallback } from 'react';
+import React, { useRef, useState, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2 , Check, Download, Copy, Link2} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +26,19 @@ function cssVar(name: string, fallback: string): string {
   const cardRef = useRef<HTMLDivElement>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [downloadComplete, setDownloadComplete] = useState(false);
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current);
+    };
+  }, []);
+
+  const flashComplete = () => {
+    setDownloadComplete(true);
+    if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current);
+    resetTimerRef.current = window.setTimeout(() => setDownloadComplete(false), 2000);
+  };
 
   const generateCardImage = useCallback(async (): Promise<Blob | null> => {
     if (!cardRef.current) return null;
@@ -130,8 +143,7 @@ function cssVar(name: string, fallback: string): string {
       URL.revokeObjectURL(url);
 
       setDownloadComplete(true);
-      const t = setTimeout(() => setDownloadComplete(false), 2000);
-      return () => clearTimeout(t);
+      flashComplete();
     } catch (error) {
       console.error('Error downloading card:', error);
     } finally {
@@ -149,8 +161,7 @@ function cssVar(name: string, fallback: string): string {
       ]);
 
       setDownloadComplete(true);
-      const t = setTimeout(() => setDownloadComplete(false), 2000);
-      return () => clearTimeout(t);
+      flashComplete();
     } catch (error) {
       console.error('Error copying to clipboard:', error);
     }

@@ -6,6 +6,7 @@
  * interactive presets here are the building blocks those wrappers compose.
  */
 import React from 'react';
+import Button from '../ui/Button';
 import GestureWrapper from './GestureWrapper';
 import LoadingSequence from './LoadingSequence';
 import MagneticHover from './MagneticHover';
@@ -24,9 +25,9 @@ const AnimationPresets: React.FC = () => (
     <FadeStagger>
       <div className="flex flex-wrap items-center gap-3">
         <MagneticHover>
-          <button type="button" className="px-4 py-2 rounded-control bg-indigo-600 text-white text-sm">
+          <Button type="button" variant="primary" size="sm">
             Magnetic button
-          </button>
+          </Button>
         </MagneticHover>
         <ParallaxLayer speed={0.2}>
           <span className="text-sm text-text-muted">Parallax layer</span>

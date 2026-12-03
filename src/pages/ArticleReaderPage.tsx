@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import type { SetStateAction } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Heart, Bookmark, Check, FileText, Trash2, X, BookOpen, Search, Mic, Pause, Play, SkipBack, SkipForward, MessageCircle, Send, Columns2, Share2, BookMarked, Settings, List, Languages, Maximize2, BarChart3, Rows3, Headphones, MoreHorizontal, Pin, WifiOff, Download, Sparkles, Volume2 } from 'lucide-react';
 import Header from '../components/Header';
@@ -29,15 +30,17 @@ import { getWordLookupHistory, clearWordLookupHistory } from '../services/wordLo
 import {
   cacheArticle,
   cacheReadingProgress,
+  getCachedArticle,
   getCachedReadingProgress,
   isArticleCached,
 } from '../services/cache/articleCache';
 import { addToSyncQueue } from '../services/offline/syncManager';
-import { loadPinnedTools, savePinnedTools } from '../components/reader/readerSettings';
+import { loadArticleTypography, saveTranslationFontSize, saveTranslationLayout } from '../components/reader/readerSettings';import { useReaderUi, useTypographyPersistence } from '../hooks/useReaderState';
+import { useReaderTTS } from '../hooks/useReaderTTS';
+import { splitParagraphs, splitSentences, splitWords, getSelectionParagraphIndex } from '../components/reader/readerText';
 import { addXp } from '../services/gamification/xp';
 import type { WordLookupItem } from '../services/wordLookup';
 import { getTTSKaraokeService } from '../services/ttsKaraoke';
-import type { PlaybackState, Sentence } from '../services/ttsKaraoke';
 import {
   getCommentsByArticle,
   addComment,
@@ -52,16 +55,19 @@ import {
   type Reaction,
 } from '../services/social/reactions';
 import {
-
+  createAnnotationId,
   exportAnnotations,
+  exportBundle,
   getAnnotationStats,
+  importFromAnki,
+  importFromCSV,
+  importBundle,
   sortAnnotations,
   downloadFile,
   type Annotation,
 } from '../services/annotations';
 import Button from '../components/ui/Button';
 import PageContainer from '../components/ui/PageContainer';
-import SocialWidgets from '../components/social/SocialWidgets';
 
 // 表情服务按段落设计，-1 表示文章级表情
 const ARTICLE_REACTION_INDEX = -1;
@@ -84,24 +90,6 @@ const READER_BACKGROUND_THEMES = [
 
 function clampNumber(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
-}
-
-// 阅读设置统一使用 linguaread_reader_* 键；首次读取时从旧键迁移
-function migrateReaderSetting(newKey: string, legacyKeys: string[], fallback: string): string {
-  try {
-    const current = localStorage.getItem(newKey);
-    if (current !== null && current !== '') return current;
-    for (const legacy of legacyKeys) {
-      const value = localStorage.getItem(legacy);
-      if (value !== null && value !== '') {
-        localStorage.setItem(newKey, value);
-        return value;
-      }
-    }
-  } catch {
-    // 存储不可用时忽略
-  }
-  return fallback;
 }
 
 function generateSocialId(prefix: string): string {
@@ -127,6 +115,23 @@ function useDialogAccessibility(active: boolean, onClose: () => void) {
       if (event.key === 'Escape') {
         event.stopPropagation();
         onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab' || !node) return;
+      const focusable = Array.from(
+        node.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((element) => element.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
     document.addEventListener('keydown', handleKeyDown);
@@ -261,6 +266,13 @@ function notesToAnnotations(notes: Note[], article?: Article | null): Annotation
       note.highlightComment || (note.highlightText ? note.content : undefined),
     ].filter(Boolean).join(' · '),
     createdAt: note.createdAt,
+    updatedAt: note.updatedAt,
+    articleId: note.articleId,
+    articleTitle: article?.title,
+    paragraphIndex: note.paragraphIndex,
+    startOffset: note.startOffset,
+    endOffset: note.endOffset,
+    type: note.highlightType,
   }));
 }
 
@@ -271,6 +283,7 @@ const ArticleReaderPage: React.FC = () => {
   const [selectedWord, setSelectedWord] = useState<string>('');
   const [selectedSentence, setSelectedSentence] = useState<string>('');
   const startTimeRef = useRef<number>(0);
+  const activeReadingSecondsRef = useRef<number>(0);
   const {
     addToFavoriteArticles,
     removeFromFavoriteArticles,
@@ -287,84 +300,180 @@ const ArticleReaderPage: React.FC = () => {
     isOnline,
   } = useApp();
   const [selectedText, setSelectedText] = useState<string>('');
+  const [toolbarComment, setToolbarComment] = useState<string>('');
   const [showNoteToolbar, setShowNoteToolbar] = useState<boolean>(false);
-  const [showNotesList, setShowNotesList] = useState<boolean>(false);
   const [articleNotes, setArticleNotes] = useState<Note[]>([]);
   const [lookupWord, setLookupWord] = useState<string>('');
   const [lookupHistory, setLookupHistory] = useState<WordLookupItem[]>([]);
-  const [showLookupHistory, setShowLookupHistory] = useState<boolean>(false);
-  // 跟读模式（ttsKaraoke）状态
-  const [karaokeEnabled, setKaraokeEnabled] = useState<boolean>(false);
-  const [karaokeState, setKaraokeState] = useState<PlaybackState | null>(null);
-  const [karaokeSentences, setKaraokeSentences] = useState<Sentence[]>([]);
-  const [karaokeError, setKaraokeError] = useState<string>('');
-  // 评论区状态
+  // 评论区状态（数据本身保持局部 state）
   const [comments, setComments] = useState<Comment[]>([]);
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [newComment, setNewComment] = useState<string>('');
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [replyContent, setReplyContent] = useState<string>('');
-  const [notesExportMessage, setNotesExportMessage] = useState<string>('');
-  // 双语分栏 / 分享卡片 / 书签管理
-  const [showBilingual, setShowBilingual] = useState<boolean>(false);
-  const [showShareCard, setShowShareCard] = useState<boolean>(false);
-  const [showBookmarkManager, setShowBookmarkManager] = useState<boolean>(false);
   const [bookmarkLabels, setBookmarkLabels] = useState<Record<string, string>>({});
-  // 阅读设置（ReaderToolbar）
-  const [showReaderSettings, setShowReaderSettings] = useState<boolean>(false);
-  const [showBackgroundMenu, setShowBackgroundMenu] = useState<boolean>(false);
-  const [readerFontSize, setReaderFontSize] = useState<number>(() => {
-    const saved = Number(
-      migrateReaderSetting('linguaread_reader_font_size', ['linguaread_font_size'], '')
-    );
-    return saved >= 14 && saved <= 32 ? saved : 18;
-  });
-  const [readerFontFamily, setReaderFontFamily] = useState<string>(() =>
-    migrateReaderSetting('linguaread_reader_font_family', ['linguaread_font_family'], 'serif')
+  // 跟读模式开关；播放状态由统一的 TTS hook 管理
+  const [karaokeEnabled, setKaraokeEnabled] = useState<boolean>(false);
+
+  // 阅读器 UI 状态（面板/排版/进度/提示）统一由 reducer 管理
+  const { state: readerUi, actions: readerActions, showMessage } = useReaderUi();
+  const typography = readerUi.typography;
+  const karaokeTts = useReaderTTS(article?.contentEn ?? '');
+
+  const showNotesList = readerUi.panels.notesList;
+  const showLookupHistory = readerUi.panels.lookupHistory;
+  const showBilingual = readerUi.panels.bilingual;
+  const showShareCard = readerUi.panels.shareCard;
+  const showBookmarkManager = readerUi.panels.bookmarkManager;
+  const showReaderSettings = readerUi.panels.readerSettings;
+  const showBackgroundMenu = readerUi.panels.backgroundMenu;
+  const showToc = readerUi.panels.toc;
+  const showTranslationPanel = readerUi.panels.translationPanel;
+  const immersive = readerUi.panels.immersive;
+  const showReadingStats = readerUi.panels.readingStats;
+  const showParagraphNav = readerUi.panels.paragraphNav;
+  const showReadAlong = readerUi.panels.readAlong;
+  const showToolsDrawer = readerUi.panels.toolsDrawer;
+  const showSessionSummary = readerUi.panels.sessionSummary;
+  const showMoreTools = readerUi.panels.moreTools;
+
+  const translationLayout = readerUi.translationLayout;
+  const translationFontSize = readerUi.translationFontSize;
+  const readingStartedAt = readerUi.readingStartedAt;
+  const readProgress = readerUi.progress;
+  const currentParagraph = readerUi.activeParagraph;
+  const visitedParagraphs = readerUi.visitedParagraphs;
+  const pinnedTools = readerUi.pinnedTools;
+  const bilingualMode = readerUi.bilingualMode;
+  const bilingualAligned = readerUi.bilingualAligned;
+  const offlineCached = readerUi.offlineCached;
+  const readerMessage = readerUi.messages.reader;
+  const actionToast = readerUi.messages.action;
+  const notesExportMessage = readerUi.messages.notesExport;
+
+  const readerFontSize = typography.fontSize;
+  const readerFontFamily = typography.fontFamily;
+  const readerBackgroundTheme = typography.theme;
+  const readerLineHeight = typography.lineHeight;
+  const readerLetterSpacing = typography.letterSpacing;
+  const readerContentWidth = typography.contentWidth;
+
+  const setShowNotesList = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('notesList', value),
+    [readerActions]
   );
-  const [readerBackgroundTheme, setReaderBackgroundTheme] = useState<string>(() =>
-    migrateReaderSetting('linguaread_reader_background_theme', ['linguaread_background_theme'], 'default')
+  const setShowLookupHistory = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('lookupHistory', value),
+    [readerActions]
   );
-  const [readerLineHeight, setReaderLineHeight] = useState<number>(() => {
-    const saved = Number(migrateReaderSetting('linguaread_reader_line_height', [], ''));
-    return saved >= 1.4 && saved <= 2.2 ? saved : 1.8;
-  });
-  const [readerLetterSpacing, setReaderLetterSpacing] = useState<number>(() => {
-    const saved = Number(migrateReaderSetting('linguaread_reader_letter_spacing', [], ''));
-    return saved >= 0 && saved <= 0.08 ? saved : 0;
-  });
-  const [readerContentWidth, setReaderContentWidth] = useState<number>(() => {
-    const saved = Number(migrateReaderSetting('linguaread_reader_content_width', [], ''));
-    return saved >= 640 && saved <= 900 ? saved : 720;
-  });
-  // 目录（TableOfContents）
-  const [showToc, setShowToc] = useState<boolean>(false);
-  // 全文翻译（TranslationPanel）
-  const [showTranslationPanel, setShowTranslationPanel] = useState<boolean>(false);
-  const [translationLayout, setTranslationLayout] = useState<'side-by-side' | 'stacked'>('stacked');
-  const [translationFontSize, setTranslationFontSize] = useState<number>(15);
-  // 沉浸阅读（ImmersiveMode）
-  const [immersive, setImmersive] = useState<boolean>(false);
-  // 阅读统计（ReadingStatsOverlay）
-  const [showReadingStats, setShowReadingStats] = useState<boolean>(false);
-  const [readingStartedAt, setReadingStartedAt] = useState<number>(0);
-  const [readProgress, setReadProgress] = useState<number>(0);
-  // 段落导航（ParagraphNav）
-  const [showParagraphNav, setShowParagraphNav] = useState<boolean>(false);
-  const [currentParagraph, setCurrentParagraph] = useState<number>(0);
-  // 逐句跟读（ReadAlong）
-  const [showReadAlong, setShowReadAlong] = useState<boolean>(false);
-  // 阅读器提示
-  const [readerMessage, setReaderMessage] = useState<string>('');
-  const [actionToast, setActionToast] = useState<string>('');
-  const [visitedParagraphs, setVisitedParagraphs] = useState<number[]>([0]);
-  const [showToolsDrawer, setShowToolsDrawer] = useState<boolean>(false);
-  const [showSessionSummary, setShowSessionSummary] = useState<boolean>(false);
-  const [pinnedTools, setPinnedTools] = useState<string[]>(() => loadPinnedTools());
-  const [showMoreTools, setShowMoreTools] = useState<boolean>(false);
-  const [bilingualMode, setBilingualMode] = useState<'side-by-side' | 'stacked'>('side-by-side');
-  const [bilingualAligned, setBilingualAligned] = useState<boolean>(false);
-  const [offlineCached, setOfflineCached] = useState<boolean>(false);
+  const setShowBilingual = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('bilingual', value),
+    [readerActions]
+  );
+  const setShowShareCard = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('shareCard', value),
+    [readerActions]
+  );
+  const setShowBookmarkManager = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('bookmarkManager', value),
+    [readerActions]
+  );
+  const setShowReaderSettings = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('readerSettings', value),
+    [readerActions]
+  );
+  const setShowBackgroundMenu = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('backgroundMenu', value),
+    [readerActions]
+  );
+  const setShowToc = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('toc', value),
+    [readerActions]
+  );
+  const setShowTranslationPanel = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('translationPanel', value),
+    [readerActions]
+  );
+  const setShowReadingStats = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('readingStats', value),
+    [readerActions]
+  );
+  const setShowParagraphNav = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('paragraphNav', value),
+    [readerActions]
+  );
+  const setShowReadAlong = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('readAlong', value),
+    [readerActions]
+  );
+  const setShowToolsDrawer = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('toolsDrawer', value),
+    [readerActions]
+  );
+  const setShowSessionSummary = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('sessionSummary', value),
+    [readerActions]
+  );
+  const setShowMoreTools = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('moreTools', value),
+    [readerActions]
+  );
+  const setImmersive = useCallback(
+    (value: SetStateAction<boolean>) => readerActions.setPanel('immersive', value),
+    [readerActions]
+  );
+  const setNotesExportMessage = useCallback(
+    (text: string) => showMessage('notesExport', text),
+    [showMessage]
+  );
+  const setReaderMessage = useCallback(
+    (text: string) => showMessage('reader', text),
+    [showMessage]
+  );
+  const setActionToast = useCallback(
+    (text: string) => showMessage('action', text),
+    [showMessage]
+  );
+  const showReaderMessage = useCallback((text: string) => {
+    setReaderMessage(text);
+  }, [setReaderMessage]);
+  const showActionToast = useCallback((text: string) => {
+    setActionToast(text);
+  }, [setActionToast]);
+  const showNotesExportMessage = useCallback((text: string) => {
+    setNotesExportMessage(text);
+  }, [setNotesExportMessage]);
+  const setVisitedParagraphs = readerActions.setVisitedParagraphs;
+  const setTranslationLayout = useCallback(
+    (value: 'side-by-side' | 'stacked') => {
+      saveTranslationLayout(value);
+      readerActions.setTranslationLayout(value);
+    },
+    [readerActions]
+  );
+  const setTranslationFontSize = useCallback(
+    (value: number) => {
+      saveTranslationFontSize(value);
+      readerActions.setTranslationFontSize(value);
+    },
+    [readerActions]
+  );
+  const setBilingualMode = readerActions.setBilingualMode;
+  const setBilingualAligned = readerActions.setBilingualAligned;
+  const setOfflineCached = readerActions.setOfflineCached;
+  const setReadingStartedAt = readerActions.setReadingStartedAt;
+  const setReadProgress = readerActions.setProgress;
+  const setCurrentParagraph = useCallback(
+    (value: number) => readerActions.setActiveParagraph(value, true),
+    [readerActions]
+  );
+
+  const karaokeState = karaokeEnabled ? karaokeTts.state : null;
+  const karaokeSentences = karaokeTts.sentences;
+  const karaokeError = karaokeTts.error;
+
+  const updateTypography = useTypographyPersistence(typography, readerActions.setTypography);
+
   const translationScrollRef = useRef<HTMLDivElement>(null);
   const readerContentRef = useRef<HTMLDivElement>(null);
   const readProgressRef = useRef<number>(0);
@@ -388,57 +497,126 @@ const ArticleReaderPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (id) {
-      const foundArticle = getArticleById(id);
-      if (foundArticle) {
-        setArticle(foundArticle);
-        // 记录开始阅读时间
-        startTimeRef.current = Date.now();
-        setReadingStartedAt(startTimeRef.current);
-        // 添加到阅读历史
-        addReadingHistory({
-          articleId: foundArticle.id,
-          title: foundArticle.title,
-          titleZh: foundArticle.titleZh,
-          author: foundArticle.author,
-          level: foundArticle.level,
-          readAt: new Date().toISOString(),
-        });
-      } else {
-        navigate('/articles');
-      }
-    }
-  }, [id, navigate]);
+    if (!id) return;
+    let cancelled = false;
 
-  // 离开页面时保存阅读时长
+    const applyArticle = (foundArticle: Article) => {
+      if (cancelled) return;
+      setArticle(foundArticle);
+      // 记录开始阅读时间
+      startTimeRef.current = Date.now();
+      setReadingStartedAt(startTimeRef.current);
+      // 添加到阅读历史
+      addReadingHistory({
+        articleId: foundArticle.id,
+        title: foundArticle.title,
+        titleZh: foundArticle.titleZh,
+        author: foundArticle.author,
+        level: foundArticle.level,
+        readAt: new Date().toISOString(),
+      });
+    };
+
+    const found = getArticleById(id);
+    if (found) {
+      applyArticle(found);
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    // Not in the bundled corpus: fall back to the offline article cache so a
+    // downloaded article still opens while offline.
+    void getCachedArticle(id)
+      .then((record) => {
+        if (!record) {
+          navigate('/articles');
+          return;
+        }
+        applyArticle({
+          id: record.id,
+          title: record.title,
+          titleZh: record.titleZh,
+          contentEn: record.content,
+          contentZh: typeof record.contentZh === 'string' ? record.contentZh : '',
+          level: record.level as Article['level'],
+          category: (record.category as Article['category']) ?? 'society',
+          author: typeof record.author === 'string' ? record.author : '',
+          wordCount: typeof record.wordCount === 'number' ? record.wordCount : 0,
+          difficulty: typeof record.difficulty === 'number' ? record.difficulty : 0,
+          createdAt:
+            typeof record.createdAt === 'string'
+              ? record.createdAt
+              : new Date(record.cachedAt).toISOString(),
+        });
+      })
+      .catch(() => navigate('/articles'));
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, navigate, setReadingStartedAt]);
+
+  // 离开页面时保存阅读时长（只累计页面可见的时间）
   useEffect(() => {
     return () => {
       if (startTimeRef.current > 0) {
-        const readingSeconds = Math.floor((Date.now() - startTimeRef.current) / 1000);
+        const readingSeconds = Math.floor(activeReadingSecondsRef.current);
         if (readingSeconds > 5) { // 只记录超过5秒的阅读
           addReadingTime(readingSeconds);
+          try {
+            const todayKey = `linguaread_reading_time_${new Date().toISOString().slice(0, 10)}`;
+            const todayTotal = Number(localStorage.getItem(todayKey) ?? '0');
+            localStorage.setItem(todayKey, String(todayTotal + readingSeconds));
+          } catch {
+            // storage unavailable
+          }
           try {
             addXp('readArticle');
           } catch {
             // 经验服务不可用时忽略
           }
+          if (id) {
+            try {
+              const key = `linguaread_article_time_${id}`;
+              const previous = Number(localStorage.getItem(key) ?? '0');
+              localStorage.setItem(key, String(previous + readingSeconds));
+            } catch {
+              // storage unavailable
+            }
+          }
         }
       }
     };
+  }, [id]);
+
+  // Count only foreground reading time so background tabs do not inflate stats.
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        activeReadingSecondsRef.current += 1;
+      }
+    }, 1000);
+    return () => window.clearInterval(interval);
   }, []);
 
-  // 离开页面时停止跟读朗读
+  // 离开页面时停止所有朗读（不销毁共享单例，其他阅读界面仍可使用）
   useEffect(() => {
     return () => {
       try {
-        const service = getTTSKaraokeService();
-        service.stop();
-        service.destroy();
+        getTTSKaraokeService().stop();
       } catch {
         // 跟读服务不可用时忽略
       }
     };
   }, []);
+
+  // 应用文章级排版覆盖（若存在），避免两套排版持久化方案互相覆盖
+  useEffect(() => {
+    if (!article) return;
+    const override = loadArticleTypography(article.id);
+    if (override) readerActions.setTypography(override);
+  }, [article, readerActions]);
 
   // 更新当前文章的笔记列表
   useEffect(() => {
@@ -458,9 +636,9 @@ const ArticleReaderPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [article]);
+  }, [article, setOfflineCached]);
 
-  const handleDownloadOffline = () => {
+  const handleDownloadOffline = useCallback(() => {
     if (!article) return;
     void cacheArticle({
       id: article.id,
@@ -475,20 +653,11 @@ const ArticleReaderPage: React.FC = () => {
       setOfflineCached(true);
       showActionToast('已缓存到离线阅读');
     }).catch(() => showActionToast('离线缓存失败'));
-  };
+  }, [article, setOfflineCached, showActionToast]);
 
   // 选中文本时计算精确段落序号（修复固定为 0 的问题）
   const getSelectedParagraphIndex = (): number => {
-    const selection = window.getSelection();
-    if (!selection || selection.rangeCount === 0) return currentParagraph;
-    let node: Node | null = selection.anchorNode;
-    while (node && node !== document.body) {
-      if (node instanceof HTMLElement && node.dataset.paragraphIndex !== undefined) {
-        return Number(node.dataset.paragraphIndex);
-      }
-      node = node.parentNode;
-    }
-    return currentParagraph;
+    return getSelectionParagraphIndex(currentParagraph, readerContentRef.current);
   };
 
   // 笔记统计（annotations.ts），失败时隐藏统计信息
@@ -500,13 +669,10 @@ const ArticleReaderPage: React.FC = () => {
     }
   }, [articleNotes, article]);
 
-  // 段落切分：优先按空行分段，否则按单行分段（适配不同文章格式）
+  // 段落切分：与 Reader 使用同一个共享工具，保证锚点一致
   const paragraphs = useMemo(() => {
     if (!article) return [] as string[];
-    const normalized = article.contentEn.replace(/\r\n/g, '\n');
-    const blocks = normalized.split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean);
-    if (blocks.length > 1) return blocks;
-    return normalized.split('\n').map((block) => block.trim()).filter(Boolean);
+    return splitParagraphs(article.contentEn);
   }, [article]);
 
   // 目录条目：以段落序号作为锚点
@@ -540,7 +706,7 @@ const ArticleReaderPage: React.FC = () => {
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [article, paragraphs.length, immersive]);
+  }, [article, paragraphs.length, immersive, setCurrentParagraph, setReadProgress]);
 
   // 阅读进度持久化：滚动时（节流）与离开时写入本地缓存
   useEffect(() => {
@@ -571,18 +737,7 @@ const ArticleReaderPage: React.FC = () => {
     };
   }, [article]);
 
-  // 正文滚动同步到全文翻译面板
-  useEffect(() => {
-    if (!showTranslationPanel || !article) return;
-    const syncScroll = () => {
-      const panel = translationScrollRef.current;
-      if (!panel) return;
-      const max = panel.scrollHeight - panel.clientHeight;
-      panel.scrollTop = max * Math.max(0, Math.min(1, readProgressRef.current));
-    };
-    window.addEventListener('scroll', syncScroll, { passive: true });
-    return () => window.removeEventListener('scroll', syncScroll);
-  }, [showTranslationPanel, article]);
+  // 正文滚动同步到全文翻译面板的工作现在由 TranslationPanel 按段落锚点完成。
 
   // 滚动到指定段落：使用真实 DOM 锚点，而非按比例估算
   const scrollToParagraph = useCallback((index: number) => {
@@ -598,25 +753,22 @@ const ArticleReaderPage: React.FC = () => {
     const container = readerContentRef.current;
     if (!container) return;
     container.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [paragraphs.length]);
+  }, [paragraphs.length, setCurrentParagraph, setVisitedParagraphs]);
 
-  const showReaderMessage = (text: string) => {
-    setReaderMessage(text);
-    window.setTimeout(() => setReaderMessage(''), 3000);
-  };
+  // 统一提示层使用上面的 showReaderMessage / showActionToast。
 
-  const showActionToast = (text: string) => {
-    setActionToast(text);
-    window.setTimeout(() => setActionToast(''), 2000);
-  };
 
-  const queueDataSync = (action: 'create' | 'update' | 'delete', endpoint: string, data: unknown) => {
+  const queueDataSync = useCallback((action: 'create' | 'update' | 'delete', endpoint: string, data: unknown) => {
     try {
-      addToSyncQueue(action, endpoint, data);
+      const payload =
+        data && typeof data === 'object'
+          ? { ...(data as Record<string, unknown>), clientMutationId: createAnnotationId('mutation') }
+          : data;
+      addToSyncQueue(action, endpoint, payload);
     } catch {
       // 同步服务不可用时仅保留本地数据
     }
-  };
+  }, []);
 
   // 断点续读：恢复上次阅读进度
   useEffect(() => {
@@ -644,69 +796,35 @@ const ArticleReaderPage: React.FC = () => {
       cancelled = true;
       if (resumeTimer) clearTimeout(resumeTimer);
     };
-  }, [article, paragraphs.length, scrollToParagraph]);
+  }, [article, paragraphs.length, scrollToParagraph, setCurrentParagraph, showReaderMessage]);
 
-  // 阅读设置：字号（14-24px）与字体
+  // 阅读设置：字号、字体、主题等统一通过排版更新器持久化
   const handleReaderFontSizeChange = (size: number) => {
     if (!Number.isFinite(size)) return;
-    const clamped = clampNumber(size, 14, 32);
-    setReaderFontSize(clamped);
-    try {
-      localStorage.setItem('linguaread_reader_font_size', String(clamped));
-    } catch {
-      // 存储不可用时忽略
-    }
+    updateTypography({ fontSize: clampNumber(size, 14, 32) });
   };
 
   const handleReaderFontFamilyChange = (family: string) => {
-    setReaderFontFamily(family);
-    try {
-      localStorage.setItem('linguaread_reader_font_family', family);
-    } catch {
-      // 存储不可用时忽略
-    }
+    updateTypography({ fontFamily: family });
   };
 
   const handleReaderBackgroundThemeChange = (theme: string) => {
-    setReaderBackgroundTheme(theme);
-    try {
-      localStorage.setItem('linguaread_reader_background_theme', theme);
-    } catch {
-      // 存储不可用时忽略
-    }
+    updateTypography({ theme });
   };
 
   const handleReaderLineHeightChange = (value: number) => {
     if (!Number.isFinite(value)) return;
-    const clamped = clampNumber(value, 1.4, 2.2);
-    setReaderLineHeight(clamped);
-    try {
-      localStorage.setItem('linguaread_reader_line_height', String(clamped));
-    } catch {
-      // 存储不可用时忽略
-    }
+    updateTypography({ lineHeight: clampNumber(value, 1.4, 2.2) });
   };
 
   const handleReaderLetterSpacingChange = (value: number) => {
     if (!Number.isFinite(value)) return;
-    const clamped = clampNumber(value, 0, 0.08);
-    setReaderLetterSpacing(clamped);
-    try {
-      localStorage.setItem('linguaread_reader_letter_spacing', String(clamped));
-    } catch {
-      // 存储不可用时忽略
-    }
+    updateTypography({ letterSpacing: clampNumber(value, 0, 0.08) });
   };
 
   const handleReaderContentWidthChange = (value: number) => {
     if (!Number.isFinite(value)) return;
-    const clamped = clampNumber(value, 640, 900);
-    setReaderContentWidth(clamped);
-    try {
-      localStorage.setItem('linguaread_reader_content_width', String(clamped));
-    } catch {
-      // 存储不可用时忽略
-    }
+    updateTypography({ contentWidth: clampNumber(value, 640, 900) });
   };
 
   // 夜间模式切换
@@ -715,30 +833,22 @@ const ArticleReaderPage: React.FC = () => {
   };
 
   // 逐句跟读：与跟读模式互斥，避免同时占用语音合成
-  const handleToggleReadAlong = () => {
+  const handleToggleReadAlong = useCallback(() => {
     if (!showReadAlong) {
-      try {
-        const service = getTTSKaraokeService();
-        service.stop();
-        service.destroy();
-      } catch {
-        // 跟读服务不可用时忽略
-      }
+      karaokeTts.stop();
       setKaraokeEnabled(false);
-      setKaraokeState(null);
-      setKaraokeSentences([]);
     }
     setShowReadAlong((prev) => !prev);
-  };
+  }, [showReadAlong, karaokeTts, setShowReadAlong]);
 
   // 保存全文译文为笔记
-  const handleSaveTranslationNote = (text: string) => {
+  const handleSaveTranslationNote = (text: string, paragraphIndex?: number) => {
     if (!article || !text.trim()) return;
     try {
       const note: Note = {
         id: '',
         articleId: article.id,
-        paragraphIndex: getSelectedParagraphIndex(),
+        paragraphIndex: paragraphIndex ?? currentParagraph,
         content: text,
         createdAt: '',
         updatedAt: '',
@@ -748,6 +858,22 @@ const ArticleReaderPage: React.FC = () => {
     } catch {
       showReaderMessage('保存失败，请稍后重试');
     }
+  };
+
+  // Aligned bilingual rows are sentence-based; map the row index back to the
+  // article paragraph before creating the note.
+  const handleSaveBilingualNote = (text: string, sentenceIndex: number) => {
+    const starts: number[] = [];
+    let acc = 0;
+    paragraphs.forEach((paragraph) => {
+      starts.push(acc);
+      acc += splitSentences(paragraph).length;
+    });
+    let paragraphIndex = 0;
+    starts.forEach((start, index) => {
+      if (start <= sentenceIndex) paragraphIndex = index;
+    });
+    handleSaveTranslationNote(text, paragraphIndex);
   };
 
   // 加载查词历史（服务不可用时回退为空列表）
@@ -802,7 +928,12 @@ const ArticleReaderPage: React.FC = () => {
       id: '', // will be generated by addNote
       articleId: article.id,
       paragraphIndex: getSelectedParagraphIndex(),
-      content: selectedText,
+      content: toolbarComment.trim()
+        ? `${selectedText}\n\n批注：${toolbarComment.trim()}`
+        : selectedText,
+      isHighlight: true,
+      highlightText: selectedText,
+      highlightComment: toolbarComment.trim() || undefined,
       createdAt: '', // will be generated by addNote
       updatedAt: '', // will be generated by addNote
     };
@@ -810,6 +941,7 @@ const ArticleReaderPage: React.FC = () => {
     queueDataSync('create', '/api/notes', note);
     setShowNoteToolbar(false);
     setSelectedText('');
+    setToolbarComment('');
     window.getSelection()?.removeAllRanges();
   };
 
@@ -817,6 +949,7 @@ const ArticleReaderPage: React.FC = () => {
   const handleCloseNoteToolbar = () => {
     setShowNoteToolbar(false);
     setSelectedText('');
+    setToolbarComment('');
     window.getSelection()?.removeAllRanges();
   };
 
@@ -825,13 +958,23 @@ const ArticleReaderPage: React.FC = () => {
     removeFromNotes(noteId);
   };
 
-  const showNotesExportMessage = (text: string) => {
-    setNotesExportMessage(text);
-    window.setTimeout(() => setNotesExportMessage(''), 3000);
+  // 导出笔记（markdown / anki / JSON / CSV），失败时中文提示且不影响阅读
+  const handleImportAnnotations = (items: Array<{ content: string; paragraphIndex: number }>) => {
+    if (!article) return;
+    let imported = 0;
+    items.forEach((item) => {
+      if (!item.content.trim()) return;
+      addToNotes({
+        articleId: article.id,
+        paragraphIndex: item.paragraphIndex,
+        content: item.content,
+      });
+      imported += 1;
+    });
+    showNotesExportMessage(imported > 0 ? `已导入 ${imported} 条标注` : '没有可导入的标注');
   };
 
-  // 导出笔记（markdown / anki / JSON / CSV），失败时中文提示且不影响阅读
-  const handleExportNotes = (format: 'markdown' | 'anki' | 'json' | 'csv') => {
+  const handleExportNotes = (format: 'markdown' | 'anki' | 'anki-cloze' | 'json' | 'csv') => {
     if (articleNotes.length === 0) {
       showNotesExportMessage('暂无可导出的笔记');
       return;
@@ -841,7 +984,7 @@ const ArticleReaderPage: React.FC = () => {
       const date = new Date().toISOString().split('T')[0];
       const base = `linguaread-notes-${article?.id || 'article'}-${date}`;
       if (format === 'json') {
-        downloadFile(JSON.stringify(annotations, null, 2), `${base}.json`, 'application/json');
+        downloadFile(exportBundle(annotations), `${base}.json`, 'application/json');
         showNotesExportMessage('已导出 JSON 笔记');
         return;
       }
@@ -857,9 +1000,9 @@ const ArticleReaderPage: React.FC = () => {
         showNotesExportMessage('已导出 CSV 笔记');
         return;
       }
-      const extension = format === 'anki' ? 'tsv' : 'md';
+      const extension = format === 'anki' || format === 'anki-cloze' ? 'tsv' : 'md';
       exportAnnotations(annotations, format, `${base}.${extension}`);
-      showNotesExportMessage(format === 'anki' ? '已导出 Anki 卡片' : '已导出 Markdown 笔记');
+      showNotesExportMessage(format === 'anki' ? '已导出 Anki 卡片' : format === 'anki-cloze' ? '已导出 Anki 填空卡片' : '已导出 Markdown 笔记');
     } catch {
       showNotesExportMessage('导出失败，请稍后重试');
     }
@@ -868,20 +1011,27 @@ const ArticleReaderPage: React.FC = () => {
   const handleImportNotes = (file: File) => {
     void file.text().then((content) => {
       try {
-        const parsed = JSON.parse(content) as Array<Partial<Note>>;
+        const lower = file.name.toLowerCase();
+        let importedAnnotations: Annotation[];
+        if (lower.endsWith('.csv')) {
+          importedAnnotations = importFromCSV(content);
+        } else if (lower.endsWith('.tsv') || lower.endsWith('.txt')) {
+          importedAnnotations = importFromAnki(content);
+        } else {
+          importedAnnotations = importBundle(content).annotations;
+        }
         let imported = 0;
-        parsed.forEach((item) => {
-          if (!item.content || !article) return;
+        importedAnnotations.forEach((item) => {
+          if (!item.text || !article) return;
           addToNotes({
             articleId: item.articleId || article.id,
             paragraphIndex: item.paragraphIndex ?? 0,
-            content: item.content,
-            ...(item.isHighlight ? {
-              isHighlight: true,
-              highlightText: item.highlightText,
-              highlightColor: item.highlightColor,
-              highlightComment: item.highlightComment,
-            } : {}),
+            content: item.note ? `${item.text}\n\n${item.note}` : item.text,
+            isHighlight: Boolean(item.type),
+            highlightText: item.text,
+            highlightComment: item.note,
+            startOffset: item.startOffset,
+            endOffset: item.endOffset,
           });
           imported += 1;
         });
@@ -925,12 +1075,12 @@ const ArticleReaderPage: React.FC = () => {
   };
 
   // 查词历史面板
-  const toggleLookupHistory = () => {
+  const toggleLookupHistory = useCallback(() => {
     if (!showLookupHistory) {
       loadLookupHistory();
     }
     setShowLookupHistory(prev => !prev);
-  };
+  }, [showLookupHistory, loadLookupHistory, setShowLookupHistory]);
 
   const handleClearLookupHistory = () => {
     try {
@@ -941,73 +1091,51 @@ const ArticleReaderPage: React.FC = () => {
     setLookupHistory([]);
   };
 
-  const showKaraokeError = (text: string) => {
-    setKaraokeError(text);
-    window.setTimeout(() => setKaraokeError(''), 3000);
-  };
+  const showKaraokeError = useCallback((text: string) => {
+    showMessage('action', text);
+  }, [showMessage]);
 
   // 切换跟读模式
-  const handleToggleKaraoke = () => {
+  // 跟读模式复用统一 TTS hook；播放所有权由 service 协调
+  const handleToggleKaraoke = useCallback(() => {
     try {
-      const service = getTTSKaraokeService();
       if (karaokeEnabled) {
-        service.stop();
-        service.destroy();
+        karaokeTts.stop();
         setKaraokeEnabled(false);
-        setKaraokeState(null);
-        setKaraokeSentences([]);
         return;
       }
       if (!article) return;
       setShowReadAlong(false);
-      if (!service.isSupported()) {
+      if (!karaokeTts.isSupported) {
         showKaraokeError('当前浏览器不支持语音合成，无法使用跟读模式');
         return;
       }
-      const initialized = service.initialize(article.contentEn);
-      if (!initialized) {
-        showKaraokeError('跟读服务暂不可用');
-        return;
-      }
-      service.onStateChange(setKaraokeState);
-      setKaraokeSentences(service.getSentences());
-      setKaraokeState(service.getState());
-      service.play();
+      karaokeTts.play();
       setKaraokeEnabled(true);
-      setKaraokeError('');
     } catch {
       showKaraokeError('跟读服务暂不可用');
     }
-  };
+  }, [karaokeEnabled, article, karaokeTts, setShowReadAlong, showKaraokeError]);
 
   // 跟读播放/暂停
   const handleKaraokePlayPause = () => {
-    try {
-      getTTSKaraokeService().togglePlayPause();
-    } catch {
-      showKaraokeError('跟读服务暂不可用');
-    }
+    karaokeTts.toggle();
   };
 
   // 跟读上一句
   const handleKaraokePrev = () => {
-    try {
-      getTTSKaraokeService().skipBackward();
-    } catch {
-      showKaraokeError('跟读服务暂不可用');
-    }
+    karaokeTts.skipBackward();
   };
 
   // 跟读下一句
   const handleKaraokeNext = () => {
-    try {
-      getTTSKaraokeService().skipForward();
-    } catch {
-      showKaraokeError('跟读服务暂不可用');
-    }
+    karaokeTts.skipForward();
   };
 
-  const handleToggleFavorite = () => {
+  const isFavorited = article ? isArticleFavorited(article.id) : false;
+  const hasBookmark = article ? isBookmarked(article.id) : false;
+
+  const handleToggleFavorite = useCallback(() => {
     if (!article) return;
 
     if (isFavorited) {
@@ -1015,7 +1143,7 @@ const ArticleReaderPage: React.FC = () => {
       showActionToast('已取消收藏');
     } else {
       const favoriteArticle: FavoriteArticle = {
-        id: Date.now().toString(),
+        id: createAnnotationId('favorite'),
         articleId: article.id,
         title: article.title,
         titleZh: article.titleZh,
@@ -1027,13 +1155,13 @@ const ArticleReaderPage: React.FC = () => {
       queueDataSync('create', '/api/favorites/articles', favoriteArticle);
       showActionToast('已收藏到我的收藏');
     }
-  };
+  }, [article, isFavorited, removeFromFavoriteArticles, addToFavoriteArticles, queueDataSync, showActionToast]);
 
-  const handleAddBookmark = () => {
+  const handleAddBookmark = useCallback(() => {
     if (!article) return;
 
     const bookmark: BookmarkType = {
-      id: Date.now().toString(),
+      id: createAnnotationId('bookmark'),
       articleId: article.id,
       articleTitle: article.title,
       articleTitleZh: article.titleZh,
@@ -1043,7 +1171,7 @@ const ArticleReaderPage: React.FC = () => {
     addToBookmarks(bookmark);
     queueDataSync('create', '/api/bookmarks', bookmark);
     showActionToast('已添加书签');
-  };
+  }, [article, currentParagraph, addToBookmarks, queueDataSync, showActionToast]);
 
   // 当前文章的书签
   const articleBookmarks = useMemo(
@@ -1087,7 +1215,7 @@ const ArticleReaderPage: React.FC = () => {
   const handleManagerAddBookmark = (position: number, label: string) => {
     if (!article) return;
     const bookmark: BookmarkType = {
-      id: Date.now().toString(),
+      id: createAnnotationId('bookmark'),
       articleId: article.id,
       articleTitle: article.title,
       articleTitleZh: article.titleZh,
@@ -1116,6 +1244,21 @@ const ArticleReaderPage: React.FC = () => {
     }, 120);
   };
 
+  const handleImportBookmarks = (items: Array<{ id: string; label: string; position: number; createdAt: string }>) => {
+    if (!article) return;
+    items.forEach((item) => {
+      addToBookmarks({
+        id: item.id,
+        articleId: article.id,
+        articleTitle: article.title,
+        articleTitleZh: article.titleZh,
+        position: item.position,
+        createdAt: item.createdAt,
+      });
+    });
+    showNotesExportMessage(`已导入 ${items.length} 个书签`);
+  };
+
   const handleExportBookmarks = (
     items: Array<{ id: string; label: string; position: number; createdAt: string }>
   ) => {
@@ -1136,17 +1279,22 @@ const ArticleReaderPage: React.FC = () => {
     if (!karaokeState) return null;
     const sentence = karaokeSentences[karaokeState.currentSentenceIndex];
     if (!sentence) return <span className="text-text-muted">等待朗读...</span>;
-    const tokens = sentence.text.split(/(\s+)/);
-    let wordIndex = -1;
-    return tokens.map((token, index) => {
-      if (/^\s+$/.test(token)) {
-        return <span key={index}>{token}</span>;
+    const tokens = splitWords(sentence.text);
+    const pieces: React.ReactNode[] = [];
+    let cursor = 0;
+    tokens.forEach((token) => {
+      if (token.start > cursor) {
+        pieces.push(<span key={`gap-${cursor}`}>{sentence.text.slice(cursor, token.start)}</span>);
       }
-      wordIndex += 1;
-      const isCurrent = wordIndex === karaokeState.currentWordIndex;
-      return (
+      cursor = token.end;
+      if (!token.isWord) {
+        pieces.push(<span key={`token-${token.start}`}>{token.text}</span>);
+        return;
+      }
+      const isCurrent = token.wordIndex === karaokeState.currentWordIndex;
+      pieces.push(
         <span
-          key={index}
+          key={`token-${token.start}`}
           className={`rounded px-0.5 transition-colors ${
             isCurrent
               ? 'bg-indigo-500 text-white'
@@ -1155,10 +1303,14 @@ const ArticleReaderPage: React.FC = () => {
                 : 'text-gray-800'
           }`}
         >
-          {token}
+          {token.text}
         </span>
       );
     });
+    if (cursor < sentence.text.length) {
+      pieces.push(<span key="tail">{sentence.text.slice(cursor)}</span>);
+    }
+    return pieces;
   };
 
   // 发表评论
@@ -1275,13 +1427,14 @@ const ArticleReaderPage: React.FC = () => {
                   if (e.key === 'Enter') handleAddReply(comment.id);
                 }}
                 placeholder="回复..."
+                aria-label="回复评论"
                 autoFocus
                 className="flex-1 px-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-gray-600 bg-surface dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
               <Button variant="ghost"
                 onClick={() => handleAddReply(comment.id)}
                 disabled={!replyContent.trim()}
-                className="px-3 py-1.5 bg-indigo-500 text-white text-sm rounded-lg hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="px-3 py-1.5 bg-indigo-500 text-white dark:text-white text-sm rounded-lg hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 <Send className="w-4 h-4" />
               </Button>
@@ -1292,10 +1445,8 @@ const ArticleReaderPage: React.FC = () => {
     );
   };
 
-  const isFavorited = article ? isArticleFavorited(article.id) : false;
-  const hasBookmark = article ? isBookmarked(article.id) : false;
-
-  const readerTools = [
+  const readerTools = useMemo(
+    () => [
     { id: 'karaoke', label: karaokeEnabled ? '关闭跟读模式' : '跟读模式', icon: Mic, active: karaokeEnabled, onClick: handleToggleKaraoke },
     { id: 'history', label: '查词历史', icon: BookOpen, active: showLookupHistory, onClick: toggleLookupHistory },
     { id: 'favorite', label: isFavorited ? '取消收藏' : '收藏文章', icon: Heart, active: isFavorited, onClick: handleToggleFavorite },
@@ -1313,17 +1464,50 @@ const ArticleReaderPage: React.FC = () => {
     { id: 'readAlong', label: showReadAlong ? '关闭逐句跟读' : '逐句跟读', icon: Headphones, active: showReadAlong, onClick: handleToggleReadAlong },
     { id: 'tools', label: '阅读工具箱', icon: Pin, active: showToolsDrawer, onClick: () => setShowToolsDrawer(true) },
     { id: 'offline', label: offlineCached ? '已离线缓存' : '缓存到离线', icon: Download, active: offlineCached, onClick: handleDownloadOffline },
-  ];
+    ],
+    [
+      karaokeEnabled,
+      showLookupHistory,
+      isFavorited,
+      hasBookmark,
+      showBilingual,
+      bilingualAligned,
+      showShareCard,
+      showBookmarkManager,
+      showReaderSettings,
+      showToc,
+      showTranslationPanel,
+      immersive,
+      showReadingStats,
+      showParagraphNav,
+      showReadAlong,
+      showToolsDrawer,
+      offlineCached,
+      handleToggleKaraoke,
+      toggleLookupHistory,
+      handleToggleFavorite,
+      handleAddBookmark,
+      setShowBilingual,
+      setBilingualAligned,
+      setShowShareCard,
+      setShowBookmarkManager,
+      setShowReaderSettings,
+      setShowToc,
+      setShowTranslationPanel,
+      setImmersive,
+      setShowReadingStats,
+      setShowParagraphNav,
+      handleToggleReadAlong,
+      setShowToolsDrawer,
+      handleDownloadOffline,
+    ]
+  );
   const effectivePinned = pinnedTools.length > 0 ? pinnedTools : ['favorite', 'bookmark', 'settings'];
   const pinnedReaderTools = readerTools.filter((tool) => effectivePinned.includes(tool.id));
   const overflowReaderTools = readerTools.filter((tool) => !effectivePinned.includes(tool.id));
 
   const togglePinnedTool = (id: string) => {
-    const next = effectivePinned.includes(id)
-      ? effectivePinned.filter((value) => value !== id)
-      : [...effectivePinned, id];
-    setPinnedTools(next);
-    savePinnedTools(next);
+    readerActions.togglePinnedTool(id);
   };
 
   if (!article) {
@@ -1336,17 +1520,12 @@ const ArticleReaderPage: React.FC = () => {
       <Header showBack title={article.titleZh} />
       <PageContainer width="full" padded={false}>
 
-      <details className="mx-4 mt-4 rounded-card border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-gray-900 dark:text-white">
-          Comments & reactions
-        </summary>
-        <SocialWidgets articleId={article.id} mode="reader" />
-      </details>
+      {/* 评论与表情统一由页面底部评论区处理，避免重复 UI */}
 
       {/* 操作按钮：固定常用工具，其余收入溢出菜单（可自行置顶） */}
       <div className={`fixed top-14 right-0 z-30 w-full border-b px-3 py-2 backdrop-blur-sm ${darkMode ? 'border-gray-700 bg-gray-900/95' : 'border-gray-100 bg-white/95'}`}>
         <div className="flex items-center justify-end gap-2">
-          <div className={`hidden items-center gap-1 rounded-full px-2 py-1 sm:flex ${darkMode ? 'bg-gray-700' : 'bg-gray-100'}`}>
+          <div className={`flex items-center gap-1 rounded-full px-2 py-1 ${darkMode ? 'bg-gray-700' : 'bg-gray-100'}`}>
             <Search className="h-4 w-4 text-text-muted" />
             <input
               type="text"
@@ -1354,7 +1533,7 @@ const ArticleReaderPage: React.FC = () => {
               onChange={(event) => setLookupWord(event.target.value)}
               onKeyDown={(event) => { if (event.key === 'Enter') handleLookupSubmit(); }}
               placeholder="查词"
-              className={`w-20 bg-transparent text-sm focus:outline-none ${darkMode ? 'text-white placeholder-gray-500' : 'text-gray-700 placeholder-text-muted'}`}
+              className={`w-16 bg-transparent text-sm focus:outline-none sm:w-20 ${darkMode ? 'text-white placeholder-gray-500' : 'text-gray-700 placeholder-text-muted'}`}
               aria-label="输入单词查询"
             />
           </div>
@@ -1370,7 +1549,7 @@ const ArticleReaderPage: React.FC = () => {
             <Button variant="ghost"
               key={tool.id}
               onClick={tool.onClick}
-              className={`flex h-11 w-11 items-center justify-center rounded-full transition-all ${tool.active ? 'bg-indigo-500 text-white' : darkMode ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+              className={`flex h-11 w-11 items-center justify-center rounded-full transition-all ${tool.active ? 'bg-indigo-500 text-white dark:text-white' : darkMode ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
               title={tool.label}
               aria-label={tool.label}
               aria-pressed={tool.active}
@@ -1472,7 +1651,7 @@ const ArticleReaderPage: React.FC = () => {
                 </Button>
                 <Button variant="ghost"
                   onClick={handleKaraokePlayPause}
-                  className="p-1.5 rounded-full bg-indigo-500 text-white hover:bg-indigo-600 transition-colors"
+                  className="p-1.5 rounded-full bg-indigo-500 text-white dark:text-white hover:bg-indigo-600 transition-colors"
                   title={karaokeState.isPlaying ? '暂停' : '播放'}
                   aria-label={karaokeState.isPlaying ? '暂停' : '播放'}
                 >
@@ -1561,6 +1740,7 @@ const ArticleReaderPage: React.FC = () => {
                   onModeChange={setBilingualMode}
                   aligned={bilingualAligned}
                   darkMode={darkMode}
+                  onSaveNote={handleSaveBilingualNote}
                   typography={{ fontFamily: readerFontFamily, lineHeight: readerLineHeight, letterSpacing: readerLetterSpacing }}
                 />
               </div>
@@ -1568,22 +1748,18 @@ const ArticleReaderPage: React.FC = () => {
               <Reader
                 article={article}
                 onWordClick={handleWordClick}
-                fontSize={readerFontSize}
-                fontFamily={readerFontFamily}
-                backgroundTheme={readerBackgroundTheme}
-                lineHeight={readerLineHeight}
-                letterSpacing={readerLetterSpacing}
-                contentWidth={readerContentWidth}
-                onFontSizeChange={handleReaderFontSizeChange}
-                onFontFamilyChange={handleReaderFontFamilyChange}
-                onBackgroundThemeChange={handleReaderBackgroundThemeChange}
-                onLineHeightChange={handleReaderLineHeightChange}
-                onLetterSpacingChange={handleReaderLetterSpacingChange}
-                onContentWidthChange={handleReaderContentWidthChange}
+                settings={{
+                  fontSize: readerFontSize,
+                  fontFamily: readerFontFamily,
+                  backgroundTheme: readerBackgroundTheme,
+                  lineHeight: readerLineHeight,
+                  letterSpacing: readerLetterSpacing,
+                  contentWidth: readerContentWidth,
+                }}
+                onTypographyChange={updateTypography}
                 activeParagraph={currentParagraph}
                 onActiveParagraphChange={(index) => {
                   setCurrentParagraph(index);
-                  setVisitedParagraphs((prev) => (prev.includes(index) ? prev : [...prev, index]));
                 }}
                 onProgressChange={(value) => {
                   setReadProgress(value);
@@ -1646,6 +1822,7 @@ const ArticleReaderPage: React.FC = () => {
                 if (e.key === 'Enter') handleAddComment();
               }}
               placeholder="写下你的评论..."
+              aria-label="写下你的评论"
               className="flex-1 px-3 py-2 text-sm rounded-control border border-gray-200 dark:border-gray-600 bg-surface dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <Button variant="primary"
@@ -1742,6 +1919,14 @@ const ArticleReaderPage: React.FC = () => {
                   导出 Anki
                 </Button>
                 <Button variant="ghost"
+                  onClick={() => handleExportNotes('anki-cloze')}
+                  className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                    darkMode ? 'bg-emerald-900 text-emerald-300 hover:bg-emerald-800' : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
+                  }`}
+                >
+                  导出 Anki 填空
+                </Button>
+                <Button variant="ghost"
                   onClick={() => handleExportNotes('json')}
                   className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                     darkMode ? 'bg-gray-700 text-text-muted hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -1763,7 +1948,7 @@ const ArticleReaderPage: React.FC = () => {
                   导入
                   <input
                     type="file"
-                    accept="application/json,.json"
+                    accept="application/json,.json,.csv,.tsv,.txt"
                     className="hidden"
                     onChange={(event) => {
                       const file = event.target.files?.[0];
@@ -1820,6 +2005,14 @@ const ArticleReaderPage: React.FC = () => {
           <div className={`flex items-center space-x-2 px-4 py-2 rounded-full shadow-xl ${
             darkMode ? 'bg-indigo-600' : 'bg-indigo-500'
           }`}>
+            <input
+              type="text"
+              value={toolbarComment}
+              onChange={(event) => setToolbarComment(event.target.value)}
+              placeholder="批注（可选）"
+              aria-label="为选中文本添加批注"
+              className="w-32 rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-xs text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/60"
+            />
             <Button variant="ghost"
               onClick={handleAddToNotes}
               className="flex items-center space-x-2 text-white"
@@ -1829,18 +2022,8 @@ const ArticleReaderPage: React.FC = () => {
             </Button>
             <Button variant="ghost"
               onClick={() => {
-                try {
-                  if (!window.speechSynthesis) {
-                    showActionToast('当前浏览器不支持朗读选中文本');
-                    return;
-                  }
-                  window.speechSynthesis.cancel();
-                  const utterance = new SpeechSynthesisUtterance(selectedText);
-                  utterance.lang = 'en-US';
-                  window.speechSynthesis.speak(utterance);
-                } catch {
-                  showActionToast('朗读失败');
-                }
+                const ok = karaokeTts.speakText(selectedText);
+                if (!ok) showActionToast('当前浏览器不支持朗读选中文本');
               }}
               className="flex items-center space-x-2 text-white"
               aria-label="朗读选中文本"
@@ -1859,27 +2042,33 @@ const ArticleReaderPage: React.FC = () => {
         </div>
       )}
 
-      {/* 操作提示（临时） */}
-      {actionToast && (
-        <div className="fixed top-24 left-1/2 transform -translate-x-1/2 z-40 bg-gray-900/90 text-white px-4 py-2 rounded-full shadow-lg flex items-center space-x-2 animate-fadeIn md:top-20">
-          <Check className="w-4 h-4" />
-          <span className="text-sm">{actionToast}</span>
-        </div>
-      )}
-
-      {/* 跟读模式错误提示 */}
-      {karaokeError && (
-        <div className="fixed top-24 left-1/2 transform -translate-x-1/2 z-40 bg-red-500 text-white px-4 py-2 rounded-full shadow-lg text-sm animate-fadeIn md:top-20">
-          {karaokeError}
-        </div>
-      )}
-
-      {/* 笔记导出结果提示 */}
-      {notesExportMessage && (
-        <div className="fixed top-24 left-1/2 transform -translate-x-1/2 z-40 bg-indigo-500 text-white px-4 py-2 rounded-full shadow-lg text-sm animate-fadeIn md:top-20">
-          {notesExportMessage}
-        </div>
-      )}
+      {/* 统一提示层：同一时间只显示一条消息，避免多个 toast 叠加 */}
+      {(() => {
+        const activeMessage = karaokeError
+          ? { text: karaokeError, tone: 'error' as const }
+          : actionToast
+            ? { text: actionToast, tone: 'neutral' as const }
+            : readerMessage || notesExportMessage
+              ? { text: readerMessage || notesExportMessage, tone: 'info' as const }
+              : null;
+        if (!activeMessage) return null;
+        const toneClass =
+          activeMessage.tone === 'error'
+            ? 'bg-red-500 text-white'
+            : activeMessage.tone === 'neutral'
+              ? 'bg-gray-900/90 text-white'
+              : 'bg-indigo-500 text-white';
+        return (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`fixed top-24 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-4 py-2 rounded-full shadow-lg text-sm animate-fadeIn md:top-20 ${toneClass}`}
+          >
+            {activeMessage.tone === 'neutral' && <Check className="h-4 w-4" aria-hidden="true" />}
+            <span>{activeMessage.text}</span>
+          </div>
+        );
+      })()}
 
       {/* 段落导航（ParagraphNav） */}
       {showParagraphNav && !immersive && paragraphs.length > 0 && (
@@ -2003,18 +2192,15 @@ const ArticleReaderPage: React.FC = () => {
             onClose={() => setShowTranslationPanel(false)}
             autoScrollRef={translationScrollRef}
             darkMode={darkMode}
+            articleId={article.id}
+            activeParagraph={currentParagraph}
             typography={{ fontFamily: readerFontFamily, lineHeight: readerLineHeight, letterSpacing: readerLetterSpacing }}
             onQualityFeedback={(rating) => showReaderMessage(rating === 'good' ? '感谢反馈，译文质量已记录' : '已记录反馈，我们会改进译文')}
           />
         </div>
       )}
 
-      {/* 阅读器提示 */}
-      {readerMessage && (
-        <div className="fixed top-24 left-1/2 transform -translate-x-1/2 z-40 bg-indigo-500 text-white px-4 py-2 rounded-full shadow-lg text-sm animate-fadeIn md:top-20">
-          {readerMessage}
-        </div>
-      )}
+      {/* 阅读器提示统一由上方提示层渲染 */}
 
       {/* 查词历史面板 */}
       {showLookupHistory && (
@@ -2054,10 +2240,13 @@ const ArticleReaderPage: React.FC = () => {
           <div className="absolute inset-0 bg-black/50" />
           <div
             className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-card bg-surface p-4 shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="share-card-title"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-semibold text-gray-800">生成分享卡片</h3>
+              <h3 id="share-card-title" className="text-base font-semibold text-gray-800">生成分享卡片</h3>
               <Button variant="ghost"
                 onClick={() => setShowShareCard(false)}
                 className="p-1.5 rounded-full text-text-muted hover:bg-gray-100 transition-colors"
@@ -2107,6 +2296,7 @@ const ArticleReaderPage: React.FC = () => {
                 onRenameBookmark={handleManagerRenameBookmark}
                 onJumpToPosition={handleManagerJump}
                 onExport={handleExportBookmarks}
+                onImport={handleImportBookmarks}
                 currentPosition={currentParagraph}
               />
             </div>
@@ -2120,16 +2310,17 @@ const ArticleReaderPage: React.FC = () => {
         article={{ title: article.title, author: article.author, createdAt: article.createdAt }}
         totalParagraphs={paragraphs.length}
         currentParagraph={currentParagraph}
-        sessionSeconds={Math.max(0, Math.floor((Date.now() - startTimeRef.current) / 1000))}
+        sessionSeconds={Math.max(0, Math.floor(activeReadingSecondsRef.current))}
         wordsPerMinute={Math.round(
           (article.wordCount * Math.max(0.1, readProgress)) /
-          Math.max(1, (Date.now() - startTimeRef.current) / 60000)
+          Math.max(1, activeReadingSecondsRef.current / 60)
         )}
         notes={articleNotes}
         bookmarks={bookmarks}
         darkMode={darkMode}
         onJump={(index) => { setShowToolsDrawer(false); scrollToParagraph(index); }}
         onDeleteNote={handleDeleteNote}
+        onImportNotes={handleImportAnnotations}
         onClose={() => setShowToolsDrawer(false)}
       />
 
@@ -2137,7 +2328,7 @@ const ArticleReaderPage: React.FC = () => {
         open={showSessionSummary}
         title={article.titleZh}
         words={article.wordCount}
-        seconds={Math.max(1, Math.floor((Date.now() - startTimeRef.current) / 1000))}
+        seconds={Math.max(1, Math.floor(activeReadingSecondsRef.current))}
         progress={Math.max(0.05, readProgress)}
         darkMode={darkMode}
         onClose={() => setShowSessionSummary(false)}

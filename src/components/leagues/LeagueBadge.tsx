@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Award, Crown, Gem, Medal, Shield } from 'lucide-react';
 import { leaguePoints, getLeagueTier, getNextTier } from './leagueUtils';
 import type { LeagueTier } from './leagueUtils';
 
@@ -14,40 +15,40 @@ interface LeagueBadgeProps {
   className?: string;
 }
 
-const tierConfig: Record<LeagueTier, { label: string; labelZh: string; gradient: string; icon: string; glow: string }> = {
+const tierConfig: Record<LeagueTier, { label: string; labelZh: string; gradient: string; Icon: typeof Award; glow: string }> = {
   bronze: {
     label: 'Bronze',
     labelZh: '青铜',
     gradient: 'from-amber-600 to-orange-700',
-    icon: '🥉',
+    Icon: Medal,
     glow: 'shadow-orange-500/30',
   },
   silver: {
     label: 'Silver',
     labelZh: '白银',
     gradient: 'from-gray-300 to-gray-500',
-    icon: '🥈',
+    Icon: Award,
     glow: 'shadow-gray-400/30',
   },
   gold: {
     label: 'Gold',
     labelZh: '黄金',
     gradient: 'from-yellow-400 to-amber-500',
-    icon: '🥇',
+    Icon: Shield,
     glow: 'shadow-yellow-400/30',
   },
   diamond: {
     label: 'Diamond',
     labelZh: '钻石',
     gradient: 'from-cyan-300 to-indigo-500',
-    icon: '💎',
+    Icon: Gem,
     glow: 'shadow-cyan-400/30',
   },
   league: {
     label: 'League',
     labelZh: '王者',
     gradient: 'from-violet-500 to-pink-500',
-    icon: '👑',
+    Icon: Crown,
     glow: 'shadow-violet-500/30',
   },
 };
@@ -87,7 +88,7 @@ const LeagueBadge: React.FC<LeagueBadgeProps> = ({
         />
         <div className="absolute inset-0 rounded-full bg-gradient-to-br from-white/20 to-transparent" />
         <div className="relative w-full h-full flex items-center justify-center">
-          <span className={sizeCfg.icon}>{config.icon}</span>
+          <config.Icon className={`${sizeCfg.icon} text-white drop-shadow`} aria-hidden="true" />
         </div>
 
         {tier === 'league' && animate && (

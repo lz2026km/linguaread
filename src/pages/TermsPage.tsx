@@ -26,7 +26,7 @@ export default function TermsPage() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white pt-20">
       <Header showBack title={t('terms.pageTitle', '服务条款')} />
 
-      <PageContainer width="narrow">
+      <PageContainer width="narrow" className="2xl:max-w-4xl">
         <PageHeader
           title={t('terms.title', 'Terms of Service')}
           subtitle={t('terms.subtitle', '使用本服务前请仔细阅读以下条款')}
@@ -46,7 +46,7 @@ export default function TermsPage() {
           ))}
         </div>
 
-        <div className="mt-12 p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 text-center">
+        <div className="mt-12 p-4 bg-white dark:bg-gray-800 rounded-card shadow-sm border border-gray-200 dark:border-gray-700 text-center transition-shadow hover:shadow-md">
           <p className="text-sm text-gray-500 dark:text-gray-300">
             {t('terms.questions', 'Questions?')} <Link to="/contact" className="text-indigo-600 dark:text-indigo-400 hover:underline">{t('terms.contact', 'Contact us')}</Link>
           </p>

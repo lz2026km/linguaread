@@ -250,8 +250,8 @@ export default function AITutorPage() {
       for (const category of scenarioCategories) {
         counts[category.id] = getScenariosByCategory(category.id).length;
       }
-    } catch {
-      // keep the counts collected so far
+    } catch (error) {
+      console.warn('[AITutorPage] Could not compute scenario category counts:', error);
     }
     return counts;
   }, []);
@@ -408,7 +408,7 @@ export default function AITutorPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4" aria-busy={isLoading}>
                 {isLoading
                   ? Array.from({ length: 6 }).map((_, i) => (
-                      <div key={i} className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+                      <div key={`tutor-skeleton-${i}`} className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
                         <Skeleton className="w-12 h-12 rounded-lg mb-3" />
                         <Skeleton className="h-4 w-3/4 mb-2" />
                         <Skeleton className="h-3 w-full mb-2" />

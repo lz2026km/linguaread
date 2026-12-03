@@ -23,13 +23,19 @@ export function usePrefetchRoute(
     if (prefetchedRef.current) return;
 
     timeoutRef.current = setTimeout(() => {
-      routeImport()
-        .then(() => {
-          prefetchedRef.current = true;
-        })
-        .catch(() => {
-          // Silently fail - prefetch is best-effort
-        });
+      timeoutRef.current = null;
+      try {
+        routeImport()
+          .then(() => {
+            prefetchedRef.current = true;
+          })
+          .catch((error) => {
+            // Prefetch is best-effort; surface it in dev without breaking hover.
+            console.warn('[usePrefetchRoute] Prefetch failed:', error);
+          });
+      } catch (error) {
+        console.warn('[usePrefetchRoute] Prefetch threw synchronously:', error);
+      }
     }, debounceMs);
   }, [routeImport, debounceMs]);
 

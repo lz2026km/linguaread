@@ -83,9 +83,9 @@ export async function search(
           highlights: r.highlights,
           snippet: r.snippet,
         }));
-      } catch {
-        // 联邦检索失败时保留空结果
-      }
+      } catch (error) {
+   console.warn('[index.ts] Ignored error:', error);
+ }
     }
 
     // 学习排序：基于用户画像对结果重排
@@ -101,9 +101,9 @@ export async function search(
           })
           .sort((a, b) => b.score - a.score);
       }
-    } catch {
-      // 排序失败时保留原始顺序
-    }
+    } catch (error) {
+   console.warn('[index.ts] Ignored error:', error);
+ }
 
     // 分面过滤：调用方显式传入选中分面时生效
     const selectedFacets = options.facets;
@@ -112,9 +112,9 @@ export async function search(
         const filtered = applyFacets(results.map(r => r.entry), selectedFacets);
         const allowedIds = new Set(filtered.map(e => e.id));
         results = results.filter(r => allowedIds.has(r.entry.id));
-      } catch {
-        // 分面过滤失败时保留未过滤结果
-      }
+      } catch (error) {
+   console.warn('[index.ts] Ignored error:', error);
+ }
     }
   }
 

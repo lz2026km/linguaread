@@ -228,6 +228,9 @@ const SearchKitWorkspace: React.FC<SearchKitWorkspaceProps> = ({ query, onQueryC
 
   useEffect(() => {
     if (tab === 'services' && serviceLog.length === 0) runDiagnostics();
+    // Intentionally keyed on `tab` only: diagnostics should run once when the
+    // services tab is first shown, not every time the log grows.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 
   const runBackendDiagnostic = async () => {
@@ -444,12 +447,15 @@ const SearchKitWorkspace: React.FC<SearchKitWorkspaceProps> = ({ query, onQueryC
           </div>
           <div className={panelClass}>
             <SearchInfiniteScroll
-              items={facetedResults.slice(0, visibleCount).map((result, i) => (
-                <div key={`${result.entry.id}-${i}`} className="rounded-lg border border-gray-100 dark:border-gray-700 p-3">
-                  <p className="text-sm text-gray-800 dark:text-white">{result.entry.titleZh || result.entry.title}</p>
-                  <p className="text-xs text-gray-500 line-clamp-1">{result.snippet}</p>
-                </div>
-              ))}
+              items={facetedResults.slice(0, visibleCount).map((result, i) => ({
+                key: `${result.entry.id}-${i}`,
+                content: (
+                  <div className="rounded-lg border border-gray-100 dark:border-gray-700 p-3">
+                    <p className="text-sm text-gray-800 dark:text-white">{result.entry.titleZh || result.entry.title}</p>
+                    <p className="text-xs text-gray-500 line-clamp-1">{result.snippet}</p>
+                  </div>
+                ),
+              }))}
               loadMore={async () => {
                 setLoadingMore(true);
                 await new Promise(resolve => setTimeout(resolve, 250));
@@ -485,6 +491,9 @@ const SearchKitWorkspace: React.FC<SearchKitWorkspaceProps> = ({ query, onQueryC
         <div className="space-y-4">
           <div className={panelClass}>
             <h3 className="font-semibold text-gray-800 dark:text-white mb-3">服务诊断</h3>
+            <p className="mb-3 rounded bg-amber-50 px-2 py-1 text-xs text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">
+              演示：诊断使用内置模拟后端（mockBackend），不会请求真实搜索服务。
+            </p>
             <div className="flex flex-wrap gap-2 mb-3">
               <Button variant="ghost" size="sm" onClick={runDiagnostics} className={chipClass}>运行全部诊断</Button>
               <Button variant="ghost" size="sm" onClick={() => void runBackendDiagnostic()} className={chipClass}>mockBackend</Button>
@@ -522,7 +531,7 @@ const SearchKitWorkspace: React.FC<SearchKitWorkspaceProps> = ({ query, onQueryC
             {serviceLog.length === 0 ? (
               <p className="text-gray-600 dark:text-gray-300">点击「运行全部诊断」查看向量索引、BERT 嵌入、BM25、跨语言、个性化等服务状态</p>
             ) : serviceLog.map((line, i) => (
-              <p key={i} className="text-gray-700 dark:text-gray-200 break-words">{line}</p>
+              <p key={`${line}-${i}`} className="text-gray-700 dark:text-gray-200 break-words">{line}</p>
             ))}
           </div>
         </div>

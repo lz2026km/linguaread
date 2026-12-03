@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { X, BarChart3, Target, Tags, Quote, ListFilter } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { X, BarChart3, Target, Tags, Quote, ListFilter, RefreshCcw, Trash2 } from 'lucide-react';
 import FocusTrap from '../ui/FocusTrap';
 import ReadingProgressSidebar from './ReadingProgressSidebar';
 import ReadingGoalsWidget from './ReadingGoalsWidget';
@@ -9,17 +9,26 @@ import Citations from './Citations';
 import type { Note } from '../../utils/storage';
 import {
   getFavoriteWords,
-  getReadArticlesCount,
-  getReadingTime,
+  getReadingHistory,
   getStreakData,
   safeGet,
   safeSet,
 } from '../../utils/storage';
 import { downloadFile } from '../../services/annotations';
+import {
+  clearSyncQueue,
+  forceSyncNow,
+  getSyncQueue,
+  getSyncStatus,
+  onSyncStatusChange,
+  removeSyncItem,
+  retrySyncItem,
+  type SyncStatus,
+} from '../../services/offline/syncManager';
 import Button from '../ui/Button';
 
 
-type ToolTab = 'progress' | 'goals' | 'annotations' | 'categories' | 'citations';
+type ToolTab = 'progress' | 'goals' | 'annotations' | 'categories' | 'citations' | 'sync';
 
 interface ReadingToolsDrawerProps {
   open: boolean;
@@ -33,6 +42,7 @@ interface ReadingToolsDrawerProps {
   darkMode?: boolean;
   onJump: (index: number) => void;
   onDeleteNote: (id: string) => void;
+  onImportNotes?: (items: Array<{ content: string; paragraphIndex: number }>) => void;
   onClose: () => void;
 }
 
@@ -51,6 +61,7 @@ const ReadingToolsDrawer: React.FC<ReadingToolsDrawerProps> = ({
   darkMode = false,
   onJump,
   onDeleteNote,
+  onImportNotes,
   onClose,
 }) => {
   const [tab, setTab] = useState<ToolTab>('progress');
@@ -58,6 +69,19 @@ const ReadingToolsDrawer: React.FC<ReadingToolsDrawerProps> = ({
   const [categoryMap, setCategoryMap] = useState<Record<string, string>>(() =>
     safeGet<Record<string, string>>(CATEGORY_KEY, {})
   );
+  const [syncQueue, setSyncQueue] = useState(() => getSyncQueue());
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>(() => getSyncStatus());
+
+  // Keep the queue/status view live while the drawer is open.
+  useEffect(() => {
+    if (!open) return;
+    setSyncQueue(getSyncQueue());
+    const unsubscribe = onSyncStatusChange((status) => {
+      setSyncStatus(status);
+      setSyncQueue(getSyncQueue());
+    });
+    return unsubscribe;
+  }, [open]);
 
   const annotations = useMemo<AnnotationItem[]>(
     () =>
@@ -79,15 +103,36 @@ const ReadingToolsDrawer: React.FC<ReadingToolsDrawerProps> = ({
   );
 
   const goals = useMemo(
-    () => ({
-      dailyReading: {
-        current: Math.round(getReadingTime() / 60),
-        target: 20,
-      },
-      weeklyArticles: { current: getReadArticlesCount(), target: 7 },
-      monthlyVocab: { current: getFavoriteWords().length, target: 100 },
-      streakGoal: { current: getStreakData().currentStreak, target: 7 },
-    }),
+    () => {
+      let todaySeconds = 0;
+      try {
+        const todayKey = `linguaread_reading_time_${new Date().toISOString().slice(0, 10)}`;
+        todaySeconds = Number(localStorage.getItem(todayKey) ?? '0') || 0;
+      } catch {
+        todaySeconds = 0;
+      }
+      const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const weekArticles = new Set(
+        getReadingHistory()
+          .filter((entry) => new Date(entry.readAt).getTime() >= weekAgo)
+          .map((entry) => entry.articleId)
+      ).size;
+      const monthStart = new Date();
+      monthStart.setDate(1);
+      monthStart.setHours(0, 0, 0, 0);
+      const monthVocab = getFavoriteWords().filter(
+        (word) => new Date(word.createdAt).getTime() >= monthStart.getTime()
+      ).length;
+      return {
+        dailyReading: {
+          current: Math.round(todaySeconds / 60),
+          target: 20,
+        },
+        weeklyArticles: { current: weekArticles, target: 7 },
+        monthlyVocab: { current: monthVocab, target: 100 },
+        streakGoal: { current: getStreakData().currentStreak, target: 7 },
+      };
+    },
     []
   );
 
@@ -104,6 +149,7 @@ const ReadingToolsDrawer: React.FC<ReadingToolsDrawerProps> = ({
     { id: 'annotations', label: '标注', icon: <ListFilter className="h-4 w-4" /> },
     { id: 'categories', label: '分类', icon: <Tags className="h-4 w-4" /> },
     { id: 'citations', label: '引用', icon: <Quote className="h-4 w-4" /> },
+    { id: 'sync', label: '同步', icon: <RefreshCcw className="h-4 w-4" /> },
   ];
 
   return (
@@ -135,7 +181,16 @@ const ReadingToolsDrawer: React.FC<ReadingToolsDrawerProps> = ({
                   // ignore unreadable entries
                 }
                 downloadFile(
-                  JSON.stringify({ exportedAt: new Date().toISOString(), data: bundle }, null, 2),
+                  JSON.stringify(
+                    {
+                      version: 2,
+                      source: 'linguaread',
+                      exportedAt: new Date().toISOString(),
+                      data: bundle,
+                    },
+                    null,
+                    2
+                  ),
                   'linguaread-reading-data-bundle.json',
                   'application/json'
                 );
@@ -214,6 +269,15 @@ const ReadingToolsDrawer: React.FC<ReadingToolsDrawerProps> = ({
               }}
               onDelete={(id) => onDeleteNote(id)}
               onBulkDelete={(ids) => ids.forEach(onDeleteNote)}
+              onJump={(position) => onJump(position)}
+              onImport={(items) =>
+                onImportNotes?.(
+                  items.map((item) => ({
+                    content: item.note ? `${item.text}\n${item.note}` : item.text,
+                    paragraphIndex: item.paragraphIndex ?? item.position ?? 0,
+                  }))
+                )
+              }
               onExport={(items) => {
                 downloadFile(
                   JSON.stringify(items, null, 2),
@@ -228,6 +292,66 @@ const ReadingToolsDrawer: React.FC<ReadingToolsDrawerProps> = ({
             <HighlightTaxonomy selectedCategory={selectedCategory} onCategorySelect={setSelectedCategory} />
           )}
           {tab === 'citations' && <Citations article={article} />}
+          {tab === 'sync' && (
+            <div className="space-y-3 text-xs">
+              <div className={`rounded-lg p-3 ${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
+                <p className="font-medium">
+                  同步状态：{syncStatus.isSyncing ? '同步中…' : syncStatus.isOnline ? '在线' : '离线'}
+                </p>
+                <p className="mt-1 text-text-muted">
+                  队列 {syncQueue.length} 项
+                  {syncStatus.lastSyncTime
+                    ? ` · 上次同步 ${new Date(syncStatus.lastSyncTime).toLocaleTimeString()}`
+                    : ''}
+                </p>
+                {syncStatus.error && <p className="mt-1 text-red-500">{syncStatus.error}</p>}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  size="xs"
+                  icon={<RefreshCcw className="h-3 w-3" />}
+                  onClick={() => void forceSyncNow()}
+                >
+                  立即同步
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  icon={<Trash2 className="h-3 w-3" />}
+                  onClick={() => {
+                    clearSyncQueue();
+                    setSyncQueue(getSyncQueue());
+                  }}
+                >
+                  清空队列
+                </Button>
+              </div>
+              {syncQueue.length === 0 ? (
+                <p className="text-text-muted">队列为空。</p>
+              ) : (
+                <ul className="space-y-1">
+                  {syncQueue.map((item) => (
+                    <li key={item.id} className={`rounded-lg p-2 ${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate font-medium">{item.action} {item.endpoint}</p>
+                          <p className="text-2xs text-text-muted">
+                            重试 {item.retries}
+                            {item.lastError ? ` · ${item.lastError}` : ''}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 gap-1">
+                          <Button variant="ghost" size="xs" onClick={() => retrySyncItem(item.id)}>重试</Button>
+                          <Button variant="ghost" size="xs" onClick={() => { removeSyncItem(item.id); setSyncQueue(getSyncQueue()); }}>移除</Button>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
       </FocusTrap>
     </div>

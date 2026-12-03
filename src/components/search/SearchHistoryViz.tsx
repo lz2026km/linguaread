@@ -1,6 +1,5 @@
 import Button from '../ui/Button';
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { Clock, TrendingUp, Trash2, BarChart3 } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 import { safeGet } from '../../utils/storage';

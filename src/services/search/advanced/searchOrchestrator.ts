@@ -2,25 +2,21 @@ import { getTextEmbedding, cosineSimilarity, type EmbeddingVector } from './bert
 import {
   extractEntities,
   getRelatedConcepts,
-  findShortestPath,
   type KnowledgeEntity,
 } from './knowledgeGraph';
 import {
   getQueryCompletions,
   getTopicClusters,
-  getSmartRankings,
   updateTrends,
   type AISuggestion,
 } from './aiSuggestions';
 import {
   computeContextualRelevance,
   getUserContext,
-  filterByContext,
   type UserLearningContext,
 } from './contextualSearch';
 import { correctSpelling, type SpellCorrection } from './advancedSpellCorrector';
 import {
-  generateLearningPath,
   getAdaptiveRecommendations,
   type LearningPath,
   type AdaptiveRecommendation,

@@ -102,9 +102,9 @@ function getStoredTrends(): SearchTrend[] {
 function storeTrends(trends: SearchTrend[]): void {
   try {
     localStorage.setItem('linguaread_search_trends', JSON.stringify(trends));
-  } catch {
-    // Storage full or unavailable
-  }
+  } catch (error) {
+   console.warn('[aiSuggestions.ts] Ignored error:', error);
+ }
 }
 
 function trieInsert(root: TrieNode, word: string): void {

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   Copy,
   Save,
@@ -14,8 +14,11 @@ import {
   ChevronRight,
   ThumbsUp,
   ThumbsDown,
+  Volume2,
 } from 'lucide-react';
-import { splitParagraphs, alignSentences } from './readerText';
+import { splitParagraphs, splitSentences, alignSentences } from './readerText';
+import { getTTSKaraokeService } from '../../services/ttsKaraoke';
+import { copyText } from './clipboard';
 import Button from '../ui/Button';
 
 
@@ -31,7 +34,7 @@ interface TranslationPanelProps {
   isLoading?: boolean;
   layout?: 'side-by-side' | 'stacked';
   onLayoutChange: (layout: 'side-by-side' | 'stacked') => void;
-  onSaveAsNote?: (text: string) => void;
+  onSaveAsNote?: (text: string, paragraphIndex?: number) => void;
   onCopy?: (text: string) => void;
   fontSize?: number;
   onFontSizeChange?: (size: number) => void;
@@ -40,6 +43,21 @@ interface TranslationPanelProps {
   typography?: TranslationTypography;
   onQualityFeedback?: (rating: 'good' | 'bad') => void;
   darkMode?: boolean;
+  articleId?: string;
+  /** Current paragraph in the article body; used for paragraph-level scroll sync. */
+  activeParagraph?: number;
+}
+
+const QUALITY_KEY_PREFIX = 'linguaread_translation_quality_';
+
+function readQuality(articleId?: string): 'good' | 'bad' | null {
+  if (!articleId) return null;
+  try {
+    const value = localStorage.getItem(`${QUALITY_KEY_PREFIX}${articleId}`);
+    return value === 'good' || value === 'bad' ? value : null;
+  } catch {
+    return null;
+  }
 }
 
 export default function TranslationPanel({
@@ -57,12 +75,16 @@ export default function TranslationPanel({
   typography,
   onQualityFeedback,
   darkMode = false,
+  articleId,
+  activeParagraph = 0,
 }: TranslationPanelProps) {
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
   const [narrow, setNarrow] = useState(false);
-  const [hiddenParagraphs, setHiddenParagraphs] = useState<Set<number>>(new Set());
-  const [feedback, setFeedback] = useState<'good' | 'bad' | null>(null);
+  const [hiddenRows, setHiddenRows] = useState<Set<number>>(new Set());
+  const [feedback, setFeedback] = useState<'good' | 'bad' | null>(() =>
+    readQuality(articleId)
+  );
   const contentRef = useRef<HTMLDivElement | null>(null);
 
   // Wire the externally supplied ref to the scrollable content container so
@@ -82,47 +104,72 @@ export default function TranslationPanel({
   }, [translation, autoScrollRef]);
 
   useEffect(() => {
+    setFeedback(readQuality(articleId));
+  }, [articleId]);
+
+  useEffect(() => {
     const node = contentRef.current;
     if (!node || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
-        setNarrow(entry.contentRect.width < 560);
+        const next = entry.contentRect.width < 560;
+        setNarrow((previous) => (previous === next ? previous : next));
       }
     });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
+  // Single shared aligner for both the main rows and the sentence view.
+  const rows = useMemo(() => alignSentences(originalText, translation), [originalText, translation]);
+
+  // Map each aligned sentence row back to the article paragraph that contains
+  // it, so body scrolling can target the matching translation row.
+  const paragraphBoundaries = useMemo(() => {
+    const paragraphs = splitParagraphs(originalText);
+    const starts: number[] = [];
+    let acc = 0;
+    for (const paragraph of paragraphs) {
+      starts.push(acc);
+      acc += splitSentences(paragraph).length;
+    }
+    return starts;
+  }, [originalText]);
+
+  const rowParagraph = useCallback(
+    (rowIndex: number): number => {
+      let result = 0;
+      paragraphBoundaries.forEach((start, index) => {
+        if (start <= rowIndex) result = index;
+      });
+      return result;
+    },
+    [paragraphBoundaries]
+  );
+
+  // Body → panel paragraph sync.
+  useEffect(() => {
+    const node = contentRef.current;
+    if (!node) return;
+    const row = node.querySelector<HTMLElement>(`[data-paragraph="${activeParagraph}"]`);
+    if (!row) return;
+    const delta = row.getBoundingClientRect().top - node.getBoundingClientRect().top;
+    node.scrollTo({ top: node.scrollTop + delta, behavior: 'auto' });
+  }, [activeParagraph]);
+
   const effectiveLayout = narrow ? 'stacked' : layout;
-  const enParagraphs = React.useMemo(() => splitParagraphs(originalText), [originalText]);
-  const zhParagraphs = React.useMemo(() => splitParagraphs(translation), [translation]);
-  const aligned = React.useMemo(
-    () => enParagraphs.map((en, index) => ({ en, zh: zhParagraphs[index] })),
-    [enParagraphs, zhParagraphs]
-  );
-  const sentencePairs = React.useMemo(
-    () => alignSentences(originalText, translation).slice(0, 12),
-    [originalText, translation]
-  );
 
   const handleCopy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
+    const ok = await copyText(text);
+    if (ok) {
+      setCopied(true);
+      onCopy?.(text);
+      window.setTimeout(() => setCopied(false), 2000);
     }
-    setCopied(true);
-    onCopy?.(text);
-    window.setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleSave = () => {
-    onSaveAsNote?.(translation);
+  const handleSave = (text = translation, paragraphIndex?: number) => {
+    onSaveAsNote?.(text, paragraphIndex);
     setSaved(true);
     window.setTimeout(() => setSaved(false), 2000);
   };
@@ -134,13 +181,33 @@ export default function TranslationPanel({
     }
   };
 
-  const toggleParagraph = (index: number) => {
-    setHiddenParagraphs((prev) => {
+  const toggleRow = (index: number) => {
+    setHiddenRows((prev) => {
       const next = new Set(prev);
       if (next.has(index)) next.delete(index);
       else next.add(index);
       return next;
     });
+  };
+
+  const speak = (text: string) => {
+    try {
+      getTTSKaraokeService().speakOnce(text, { lang: 'en-US' });
+    } catch {
+      // speech unavailable
+    }
+  };
+
+  const recordFeedback = (rating: 'good' | 'bad') => {
+    setFeedback(rating);
+    if (articleId) {
+      try {
+        localStorage.setItem(`${QUALITY_KEY_PREFIX}${articleId}`, rating);
+      } catch {
+        // storage unavailable
+      }
+    }
+    onQualityFeedback?.(rating);
   };
 
   const textStyle: React.CSSProperties = {
@@ -150,24 +217,32 @@ export default function TranslationPanel({
     fontFamily: typography?.fontFamily,
   };
 
-  const renderParagraph = (index: number, highlighted: boolean) => {
-    const pair = aligned[index];
-    const isHidden = hiddenParagraphs.has(index);
+  const renderRow = (index: number, highlighted: boolean) => {
+    const pair = rows[index];
+    if (!pair) return null;
+    const isHidden = hiddenRows.has(index);
+    const paragraph = rowParagraph(index);
     return (
-      <div key={index} className="rounded-lg border border-transparent hover:border-gray-200 dark:hover:border-gray-700 p-1">
+      <div
+        key={index}
+        data-paragraph={paragraph}
+        className={`rounded-lg border border-transparent p-1 hover:border-gray-200 dark:hover:border-gray-700 ${
+          hiddenRows.has(index) ? 'opacity-60' : ''
+        }`}
+      >
         <Button variant="ghost"
           type="button"
-          onClick={() => toggleParagraph(index)}
+          onClick={() => toggleRow(index)}
           className="flex w-full items-center gap-1 text-2xs font-medium text-text-muted hover:text-indigo-500"
           aria-label={isHidden ? '显示该段译文' : '隐藏该段译文'}
           aria-expanded={!isHidden}
         >
           {isHidden ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-          {isHidden ? '段落译文已隐藏' : `段落 ${index + 1}`}
+          {isHidden ? '段落译文已隐藏' : `段落 ${paragraph + 1}`}
         </Button>
-        {pair && (
-          <div className={isHidden ? 'hidden' : ''}>
-            <p style={textStyle} className="leading-relaxed text-gray-700 dark:text-text-muted">
+        {!isHidden && (
+          <div>
+            <p className="leading-relaxed text-gray-700 dark:text-text-muted" style={textStyle}>
               {pair.en}
             </p>
             {pair.zh ? (
@@ -182,13 +257,38 @@ export default function TranslationPanel({
             ) : (
               <p className="mt-1 text-xs italic text-text-muted">暂无对应译文</p>
             )}
-            <Button variant="ghost"
-              type="button"
-              onClick={() => void handleCopy(pair.zh || pair.en)}
-              className="mt-1 text-2xs text-text-muted hover:text-indigo-500"
-            >
-              复制此段
-            </Button>
+            <div className="mt-1 flex flex-wrap gap-2">
+              <Button
+                variant="ghost"
+                type="button"
+                onClick={() => speak(pair.en)}
+                className="text-2xs text-text-muted hover:text-indigo-500"
+                aria-label={`朗读第 ${index + 1} 句`}
+              >
+                <Volume2 className="h-3 w-3" /> 朗读
+              </Button>
+              <Button variant="ghost"
+                type="button"
+                onClick={() => void handleCopy(pair.zh || pair.en)}
+                className="text-2xs text-text-muted hover:text-indigo-500"
+              >
+                复制此段
+              </Button>
+              {onSaveAsNote && (
+                <Button variant="ghost"
+                  type="button"
+                  onClick={() => handleSave(`${pair.en}${pair.zh ? `\n${pair.zh}` : ''}`, paragraph)}
+                  className="text-2xs text-text-muted hover:text-indigo-500"
+                >
+                  存为笔记
+                </Button>
+              )}
+              {typeof pair.confidence === 'number' && pair.confidence < 0.4 && (
+                <span className="text-2xs text-amber-500" title="机器对齐置信度较低">
+                  低置信对齐
+                </span>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -220,6 +320,7 @@ export default function TranslationPanel({
               }`}
               title="并排显示"
               aria-label="并排显示"
+              aria-pressed={layout === 'side-by-side'}
             >
               <AlignLeft className="h-3.5 w-3.5" />
             </Button>
@@ -234,6 +335,7 @@ export default function TranslationPanel({
               }`}
               title="上下显示"
               aria-label="上下显示"
+              aria-pressed={layout === 'stacked'}
             >
               <AlignJustify className="h-3.5 w-3.5" />
             </Button>
@@ -257,7 +359,7 @@ export default function TranslationPanel({
         </div>
       </div>
 
-      <div ref={setContentRef} className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div ref={setContentRef} className="min-h-0 flex-1 overflow-y-auto p-4" tabIndex={0}>
         {isLoading ? (
           <div className="flex h-40 flex-col items-center justify-center text-text-muted">
             <Loader2 className="mb-2 h-6 w-6 animate-spin" />
@@ -272,31 +374,17 @@ export default function TranslationPanel({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <span className="text-2xs font-medium uppercase tracking-wider text-text-muted">原文</span>
-              {aligned.map((_, index) => renderParagraph(index, false))}
+              {rows.map((_, index) => renderRow(index, false))}
             </div>
             <div className="border-l border-gray-100 pl-4 dark:border-gray-700">
               <span className="text-2xs font-medium uppercase tracking-wider text-indigo-400">译文</span>
-              {aligned.map((_, index) => renderParagraph(index, true))}
+              {rows.map((_, index) => renderRow(index, true))}
             </div>
           </div>
         ) : (
           <div className="space-y-3">
-            {aligned.map((_, index) => renderParagraph(index, false))}
+            {rows.map((_, index) => renderRow(index, false))}
           </div>
-        )}
-
-        {sentencePairs.length > 0 && (
-          <details className="mt-4 rounded-lg bg-gray-50 p-3 dark:bg-gray-700/50">
-            <summary className="cursor-pointer text-xs font-medium text-text-muted">逐句对照</summary>
-            <ul className="mt-2 space-y-2">
-              {sentencePairs.map((pair, index) => (
-                <li key={index} className="text-xs">
-                  <p className="text-gray-700 dark:text-text-muted">{pair.en}</p>
-                  <p className="text-indigo-600 dark:text-indigo-300">{pair.zh || '暂无对应译文'}</p>
-                </li>
-              ))}
-            </ul>
-          </details>
         )}
       </div>
 
@@ -306,27 +394,23 @@ export default function TranslationPanel({
             <span>翻译质量：</span>
             <Button variant="ghost"
               type="button"
-              onClick={() => {
-                setFeedback('good');
-                onQualityFeedback?.('good');
-              }}
+              onClick={() => recordFeedback('good')}
               className={`rounded p-1 ${feedback === 'good' ? 'bg-green-100 text-green-600' : 'hover:text-green-600'}`}
               aria-label="翻译质量好"
+              aria-pressed={feedback === 'good'}
             >
               <ThumbsUp className="h-3.5 w-3.5" />
             </Button>
             <Button variant="ghost"
               type="button"
-              onClick={() => {
-                setFeedback('bad');
-                onQualityFeedback?.('bad');
-              }}
+              onClick={() => recordFeedback('bad')}
               className={`rounded p-1 ${feedback === 'bad' ? 'bg-red-100 text-red-600' : 'hover:text-red-600'}`}
               aria-label="翻译质量差"
+              aria-pressed={feedback === 'bad'}
             >
               <ThumbsDown className="h-3.5 w-3.5" />
             </Button>
-            {feedback && <span>感谢反馈</span>}
+            {feedback && <span>感谢反馈，已记录</span>}
           </div>
           <div className="flex items-center gap-2">
             <Button variant="ghost"
@@ -345,7 +429,7 @@ export default function TranslationPanel({
             </Button>
             {onSaveAsNote && (
               <Button variant="ghost"
-                onClick={handleSave}
+                onClick={() => handleSave()}
                 disabled={saved}
                 className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-indigo-500 px-3 py-2 text-xs font-medium text-white hover:bg-indigo-600 disabled:opacity-60"
               >

@@ -79,11 +79,26 @@ export const PRESET_LABELS: Record<ReaderPreset, string> = {
   custom: '自定义',
 };
 
-const TYPOGRAPHY_KEY = 'linguaread_reader_typography';
+const TYPOGRAPHY_KEY = 'linguaread_reader_typography'; // legacy JSON blob
 const PRESET_KEY = 'linguaread_reader_preset';
 const WEBFONT_KEY = 'linguaread_reader_webfont_url';
 const FINISHED_KEY = 'linguaread_finished_articles';
 const FAVORITE_TOOLS_KEY = 'linguaread_reader_pinned_tools';
+
+// Granular keys are the single source of truth shared with the reader page
+// toolbar. The legacy JSON blob and old `linguaread_*` keys are migrated on
+// first read.
+const FONT_SIZE_KEY = 'linguaread_reader_font_size';
+const FONT_FAMILY_KEY = 'linguaread_reader_font_family';
+const LINE_HEIGHT_KEY = 'linguaread_reader_line_height';
+const LETTER_SPACING_KEY = 'linguaread_reader_letter_spacing';
+const CONTENT_WIDTH_KEY = 'linguaread_reader_content_width';
+const THEME_KEY = 'linguaread_reader_background_theme';
+const LEGACY_KEYS: Record<string, string> = {
+  [FONT_SIZE_KEY]: 'linguaread_font_size',
+  [FONT_FAMILY_KEY]: 'linguaread_font_family',
+  [THEME_KEY]: 'linguaread_background_theme',
+};
 
 function clamp(value: number, min: number, max: number, fallback: number): number {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -101,21 +116,73 @@ function sanitize(value: Partial<ReaderTypography> | null | undefined): ReaderTy
   };
 }
 
-export function loadTypography(): ReaderTypography {
+function readNumber(key: string, legacyKey?: string): number | undefined {
   try {
-    const raw = localStorage.getItem(TYPOGRAPHY_KEY);
-    return sanitize(raw ? (JSON.parse(raw) as Partial<ReaderTypography>) : null);
+    const raw = localStorage.getItem(key) ?? (legacyKey ? localStorage.getItem(legacyKey) : null);
+    if (raw === null || raw === '') return undefined;
+    const value = Number(raw);
+    return Number.isFinite(value) ? value : undefined;
   } catch {
-    return { ...DEFAULT_TYPOGRAPHY };
+    return undefined;
   }
 }
 
-export function saveTypography(value: ReaderTypography): void {
+function readString(key: string, legacyKey?: string): string | undefined {
   try {
-    localStorage.setItem(TYPOGRAPHY_KEY, JSON.stringify(sanitize(value)));
+    const raw = localStorage.getItem(key) ?? (legacyKey ? localStorage.getItem(legacyKey) : null);
+    return raw === null || raw === '' ? undefined : raw;
+  } catch {
+    return undefined;
+  }
+}
+
+export function loadTypography(): ReaderTypography {
+  // Migrate the legacy JSON blob exactly once.
+  try {
+    const legacyBlob = localStorage.getItem(TYPOGRAPHY_KEY);
+    if (legacyBlob) {
+      const parsed = JSON.parse(legacyBlob) as Partial<ReaderTypography>;
+      const migrated = sanitize(parsed);
+      saveTypography(migrated);
+      localStorage.removeItem(TYPOGRAPHY_KEY);
+      return migrated;
+    }
+  } catch {
+    // fall through to granular keys
+  }
+
+  const granular: Partial<ReaderTypography> = {
+    fontSize: readNumber(FONT_SIZE_KEY, LEGACY_KEYS[FONT_SIZE_KEY]),
+    fontFamily: readString(FONT_FAMILY_KEY, LEGACY_KEYS[FONT_FAMILY_KEY]),
+    lineHeight: readNumber(LINE_HEIGHT_KEY),
+    letterSpacing: readNumber(LETTER_SPACING_KEY),
+    contentWidth: readNumber(CONTENT_WIDTH_KEY),
+    theme: readString(THEME_KEY, LEGACY_KEYS[THEME_KEY]),
+  };
+  return sanitize(granular);
+}
+
+export function saveTypography(value: ReaderTypography): void {
+  const clean = sanitize(value);
+  try {
+    localStorage.setItem(FONT_SIZE_KEY, String(clean.fontSize));
+    localStorage.setItem(FONT_FAMILY_KEY, clean.fontFamily);
+    localStorage.setItem(LINE_HEIGHT_KEY, String(clean.lineHeight));
+    localStorage.setItem(LETTER_SPACING_KEY, String(clean.letterSpacing));
+    localStorage.setItem(CONTENT_WIDTH_KEY, String(clean.contentWidth));
+    localStorage.setItem(THEME_KEY, clean.theme);
+    // Remove the legacy JSON blob so the two schemes cannot diverge.
+    localStorage.removeItem(TYPOGRAPHY_KEY);
   } catch {
     // storage unavailable
   }
+}
+
+/** Merge a partial typography patch, persist it and return the merged value. */
+export function updateTypography(value: Partial<ReaderTypography>): ReaderTypography {
+  const next = { ...loadTypography(), ...value };
+  saveTypography(next);
+  return next;
 }
 
 export function loadPreset(): ReaderPreset {
@@ -167,6 +234,35 @@ export function saveArticleTypography(articleId: string, value: Partial<ReaderTy
 export function clearArticleTypography(articleId: string): void {
   try {
     localStorage.removeItem(`${TYPOGRAPHY_KEY}_${articleId}`);
+  } catch {
+    // storage unavailable
+  }
+}
+
+const TRANSLATION_FONT_KEY = 'linguaread_reader_translation_font_size';
+const TRANSLATION_LAYOUT_KEY = 'linguaread_reader_translation_layout';
+
+/** Persisted font size for the full-text translation panel. */
+export function loadTranslationFontSize(): number {
+  return clamp(readNumber(TRANSLATION_FONT_KEY) ?? 15, 12, 24, 15);
+}
+
+export function saveTranslationFontSize(size: number): void {
+  try {
+    localStorage.setItem(TRANSLATION_FONT_KEY, String(clamp(size, 12, 24, 15)));
+  } catch {
+    // storage unavailable
+  }
+}
+
+export function loadTranslationLayout(): 'side-by-side' | 'stacked' {
+  const value = readString(TRANSLATION_LAYOUT_KEY);
+  return value === 'side-by-side' || value === 'stacked' ? value : 'stacked';
+}
+
+export function saveTranslationLayout(layout: 'side-by-side' | 'stacked'): void {
+  try {
+    localStorage.setItem(TRANSLATION_LAYOUT_KEY, layout);
   } catch {
     // storage unavailable
   }

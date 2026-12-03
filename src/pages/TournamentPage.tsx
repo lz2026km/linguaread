@@ -194,7 +194,7 @@ const TournamentPage: React.FC = () => {
             <h1 className="text-lg font-bold">本周锦标赛</h1>
           </div>
 
-          <div className="flex items-center gap-2 text-sm text-white/90 mb-2">
+          <div className="flex items-center gap-2 text-sm text-white mb-2">
             <Clock className="w-4 h-4" />
             <span>距离本周结算还有</span>
           </div>
@@ -259,7 +259,7 @@ const TournamentPage: React.FC = () => {
                 onClick={() => setTab(item.key)}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-control text-sm font-medium transition-colors ${
                   active
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-indigo-600 text-white dark:text-white'
                     : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-text-muted border border-gray-100 dark:border-gray-700 hover:bg-indigo-50 dark:hover:bg-gray-700'
                 }`}
               >

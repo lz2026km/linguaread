@@ -7,7 +7,7 @@ import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
-import GrammarSkeleton from '../components/skeletons/GrammarSkeleton';
+import { GrammarSkeletonFrame } from '../components/ui/Skeletons';
 import { GRAMMAR_CATEGORIES } from '../types';
 import { getGrammarByCategory, getGrammarById } from '../data/grammar';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
@@ -70,7 +70,7 @@ const GrammarPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
       <Header title="语法学习" />
 
       <PageContainer width="wide">
@@ -130,7 +130,7 @@ const GrammarPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 xl:gap-4" aria-busy={isLoading}>
           {isLoading ? (
             <>
-              {[0, 1, 2].map((i) => <GrammarSkeleton key={i} />)}
+              {[0, 1, 2].map((i) => <GrammarSkeletonFrame key={i} />)}
             </>
           ) : grammarItems.length > 0 ? (
             grammarItems.map((item) => (
@@ -139,7 +139,7 @@ const GrammarPage: React.FC = () => {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25 }}
-                className="bg-white dark:bg-gray-800 rounded-card shadow-e1 border border-gray-100 dark:border-gray-700 overflow-hidden"
+                className="bg-white dark:bg-gray-800 rounded-card shadow-e1 border border-gray-100 dark:border-gray-700 overflow-hidden transition-shadow hover:shadow-md"
               >
                 <Button
                   onClick={() => toggleExpand(item.id)}

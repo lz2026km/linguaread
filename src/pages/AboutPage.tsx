@@ -65,7 +65,7 @@ export default function AboutPage() {
           className="grid grid-cols-2 md:grid-cols-4 gap-4"
         >
           {stats.map((stat, i) => (
-            <div key={i} className="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 text-center">
+            <div key={i} className="p-6 bg-white dark:bg-gray-800 rounded-card shadow-sm border border-gray-200 dark:border-gray-700 text-center transition-shadow hover:shadow-md">
               <div className="text-3xl font-bold text-indigo-600 dark:text-indigo-400 mb-1">{stat.value}</div>
               <div className="text-sm text-gray-500 dark:text-gray-300">{stat.label}</div>
             </div>
@@ -77,7 +77,7 @@ export default function AboutPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="p-8 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700"
+          className="p-8 bg-white dark:bg-gray-800 rounded-card shadow-sm border border-gray-200 dark:border-gray-700 transition-shadow hover:shadow-md"
         >
           <h2 className="text-2xl font-bold mb-4">{t('about.mission', 'Our Mission')}</h2>
           <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
@@ -94,7 +94,7 @@ export default function AboutPage() {
           <h2 className="text-2xl font-bold mb-6">{t('about.values', 'Our Values')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             {values.map((value, i) => (
-              <div key={i} className="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 transition-colors hover:border-indigo-300 dark:hover:border-indigo-600">
+              <div key={i} className="p-6 bg-white dark:bg-gray-800 rounded-card shadow-sm border border-gray-200 dark:border-gray-700 transition-colors hover:border-indigo-300 dark:hover:border-indigo-600">
                 <value.icon className="w-8 h-8 mb-3 text-indigo-500 dark:text-indigo-400" aria-hidden="true" />
                 <h3 className="font-semibold text-gray-800 dark:text-white mb-2">{value.title}</h3>
                 <p className="text-sm text-gray-500 dark:text-gray-300">{value.description}</p>
@@ -112,7 +112,7 @@ export default function AboutPage() {
           <h2 className="text-2xl font-bold mb-6">{t('about.team', 'Our Team')}</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
             {team.map((member, i) => (
-              <div key={i} className="p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 text-center">
+              <div key={i} className="p-4 bg-white dark:bg-gray-800 rounded-card shadow-sm border border-gray-200 dark:border-gray-700 text-center transition-shadow hover:shadow-md">
                 <div className="text-4xl mb-3">{member.avatar}</div>
                 <h3 className="font-medium text-gray-800 dark:text-white">{member.name}</h3>
                 <p className="text-xs text-gray-500 dark:text-gray-300">{member.role}</p>

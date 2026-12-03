@@ -1,5 +1,5 @@
 import { Article } from '../types';
-import { longArticles, getLongArticleById, getLongArticlesByLevel } from './longArticles';
+import { longArticles } from './longArticles';
 import { expansionArticles1 } from './articles-expansion-1';
 import { expansionArticles2 } from './articles-expansion-2';
 import { expansionArticles3 } from './articles-expansion-3';
@@ -8,6 +8,9 @@ import { megaArticles } from './mega-articles';
 import { megaArticles2, recomputeWordCounts } from './mega-articles-2';
 import { megaLongArticles } from './mega-long-articles';
 import { repairArticleMetadata } from './articleMetadataFix';
+import { readingComprehensions } from './reading/readingComprehensions';
+import { dedupeParagraphEntries, paragraphSet } from './quality/paragraphVariants';
+import { expandShortArticle } from './quality/articleExpansion';
 
 // 短篇文章列表（不包含longArticles，避免重复）
 export const shortArticles: Article[] = [
@@ -4047,36 +4050,43 @@ Advances in neuroscience continue to inform philosophical debates.`,
 ];
 
 // 合并长篇文章和短篇文章；wordCount 在聚合时按正文实际长度重算
-export const articles: Article[] = recomputeWordCounts([
+// Short legacy articles are expanded with authored, topic-bound paragraphs,
+// then paragraphs shared with the reading bank receive a distinct closing
+// sentence so the same body never appears in two content domains.
+const prepareArticles = (list: Article[]): Article[] => {
+  const expanded = list.map((article) => expandShortArticle(repairArticleMetadata(article)));
+  const readingParagraphs = paragraphSet(readingComprehensions.map((item) => item.passage));
+  const deduped = dedupeParagraphEntries(
+    expanded.map((article) => ({
+      id: article.id,
+      title: article.title,
+      en: article.contentEn,
+      zh: article.contentZh,
+    })),
+    readingParagraphs,
+  );
+  return deduped.map((entry, index) => ({
+    ...expanded[index],
+    contentEn: entry.en,
+    contentZh: entry.zh,
+  }));
+};
+
+export const articles: Article[] = recomputeWordCounts(prepareArticles([
   ...longArticles, ...shortArticles, ...expansionArticles1, ...expansionArticles2,
   ...expansionArticles3, ...expansionArticles4, ...megaArticles, ...megaArticles2,
   ...megaLongArticles,
-].map(repairArticleMetadata));
+]));
 
 // 根据等级获取文章（包含长文和短文）
 export const getArticlesByLevel = (level: string): Article[] => {
-  // 如果是all，返回所有文章
   if (level === 'all') return articles;
-
-  // 获取该级别的长篇文章
-  const longByLevel = getLongArticlesByLevel(level as Article['level']);
-  // 获取该级别的短篇文章
-  const shortByLevel = recomputeWordCounts([...shortArticles, ...expansionArticles1, ...expansionArticles2, ...expansionArticles3, ...expansionArticles4, ...megaArticles, ...megaArticles2, ...megaLongArticles].map(repairArticleMetadata)).filter(article =>
-    article.level === level
-  );
-  // 合并并返回
-  return [...longByLevel, ...shortByLevel];
+  return articles.filter((article) => article.level === level);
 };
 
 // 根据ID获取文章（同时检查短文和长文）
-export const getArticleById = (id: string): Article | undefined => {
-  // 先检查是否是长篇文章
-  const longArticle = getLongArticleById(id);
-  if (longArticle) return longArticle;
-
-  // 再检查短篇文章（含扩展文章）
-  return [...shortArticles, ...expansionArticles1, ...expansionArticles2, ...expansionArticles3, ...expansionArticles4, ...megaArticles, ...megaArticles2, ...megaLongArticles].map(repairArticleMetadata).find(article => article.id === id);
-};
+export const getArticleById = (id: string): Article | undefined =>
+  articles.find((article) => article.id === id);
 
 // 根据分类获取文章
 export const getArticlesByCategory = (category: string, level?: string): Article[] => {

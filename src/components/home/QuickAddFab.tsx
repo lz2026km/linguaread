@@ -27,7 +27,7 @@ const actions: ActionItem[] = [
     icon: FileText,
     label: 'Add Note',
     labelZh: '添加笔记',
-    path: '/notes',
+    path: '/notes?new=1',
     color: 'bg-indigo-500 hover:bg-indigo-600',
   },
   {
@@ -40,7 +40,7 @@ const actions: ActionItem[] = [
 ];
 
 const QuickAddFab: React.FC = () => {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const navigate = useNavigate();
   const { darkMode } = useApp();
   const lang = i18n.language;

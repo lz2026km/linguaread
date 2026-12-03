@@ -36,7 +36,7 @@ const CoursesListPage: React.FC = () => {
   const handleCourseClick = (courseId: string) => navigate(`/courses/${courseId}`);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
       <Header title={t('courses.title', '官方课程')} />
 
       <PageContainer width="wide">
@@ -66,7 +66,7 @@ const CoursesListPage: React.FC = () => {
         <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" variants={stagger} initial="hidden" animate="visible" aria-busy={isLoading}>
           {isLoading ? (
             Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="bg-white dark:bg-gray-800 rounded-card p-4 border border-gray-100 dark:border-gray-700 shadow-e1">
+              <div key={i} className="bg-white dark:bg-gray-800 rounded-card p-4 border border-gray-100 dark:border-gray-700 shadow-e1 transition-shadow hover:shadow-md">
                 <Skeleton className="h-2 w-full rounded-full mb-4" />
                 <Skeleton className="h-5 w-3/4 mb-2" />
                 <Skeleton className="h-4 w-1/2 mb-4" />

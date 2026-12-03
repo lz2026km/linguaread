@@ -27,15 +27,23 @@ export default defineConfig(({ mode }) => {
             // NOTE: do not split node_modules here — doing so creates a cyclic
             // chunk order that leaves React undefined at module evaluation time.
             // Vite's default vendor splitting is used instead.
+            //
+            // Do not hand `src/services/search` to a manual chunk either:
+            // `search/snippet.ts` imports React and `search/index.ts` imports
+            // shared app modules, so Rollup hoists those shared modules *into*
+            // the search chunk. The entry then imports it and transitively
+            // preloads the whole corpus. Letting Rollup place the search code
+            // in the lazy page chunks keeps it out of the initial graph.
 
-            if (file.includes('/src/data/courses')) return 'data-courses';
-            if (file.includes('/src/data/articles')) return 'data-articles';
-            if (file.includes('/src/data/exams')) return 'data-exams';
-            if (file.includes('/src/data/reading')) return 'data-reading';
-            if (file.includes('/src/data/listening')) return 'data-listening';
-            if (file.includes('/src/data/grammar')) return 'data-grammar';
-            if (file.includes('/src/data/vocabulary')) return 'data-vocabulary';
-            if (file.includes('/src/services/search')) return 'search';
+            // IMPORTANT: do not hand content data to manual chunks either.
+            // `src/data/exams.ts` and `src/data/exams/*` (and the mega-* banks)
+            // form runtime-cyclic imports; splitting them across manual chunks
+            // causes "Cannot access X before initialization" (TDZ) at startup.
+            // Rollup already code-splits lazy routes, so the initial graph stays
+            // small while shared data is hoisted into the lazy page chunks.
+            //
+            // The search engine likewise keeps its natural lazy placement.
+            void file;
             return undefined;
           },
         },

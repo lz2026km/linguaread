@@ -174,8 +174,8 @@ export default function DataSettingsPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
           <h3 className="font-semibold text-gray-800 dark:text-white mb-3">{t('settings.data.storedData', 'Stored Data')}</h3>
           <div className="space-y-2">
-            {storedData.map((item, i) => (
-              <div key={i} className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-700 last:border-0">
+            {storedData.map((item) => (
+              <div key={item.label} className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-700 last:border-0">
                 <span className="text-sm text-gray-600 dark:text-gray-300">{item.label}</span>
                 <span className="text-xs text-gray-500 dark:text-gray-300">{item.size}</span>
               </div>

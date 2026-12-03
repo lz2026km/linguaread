@@ -9,7 +9,7 @@ import {
 } from '../types/auth';
 import { authService } from '../services/auth/authService';
 import { sessionManager } from '../services/auth/sessionManager';
-import { safeGet, safeSet, safeRemove } from '../utils/storage';
+import { safeSet, safeRemove } from '../utils/storage';
 import { AuthContext } from './AuthContextObject';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {

@@ -38,7 +38,7 @@ import { universityExtraUnits } from './courses/expanded/university-extra';
 import { writingMasterUnits } from './courses/expanded/writing-master';
 import { megaCourseUnits } from './courses/mega-units';
 import { megaCourseUnits2 } from './courses/mega-units-2';
-import { withCourseEnhancements } from './courses/courseEnhancer';
+import { withCourseEnhancements, dedupeUnitBodies, type EnhancedCourseUnit } from './courses/courseEnhancer';
 
 // ============================================================
 // 人教版小学英语 PEP（三年级起点）3-6年级共24个单元
@@ -3196,4 +3196,16 @@ megaCourseUnits2.forEach((unit, index) => {
 // Repair boilerplate bodies and generate comprehension drills for every unit.
 courses.forEach((course) => {
   course.units = withCourseEnhancements(course.units) as CourseUnit[];
+});
+
+// Deduplicate bodies across the whole catalogue, not just within a course.
+const allEnhancedUnits = courses.flatMap((course) => course.units) as EnhancedCourseUnit[];
+const globallyDedupedUnits = dedupeUnitBodies(allEnhancedUnits);
+let unitCursor = 0;
+courses.forEach((course) => {
+  course.units = course.units.map(() => {
+    const unit = globallyDedupedUnits[unitCursor];
+    unitCursor += 1;
+    return unit as unknown as CourseUnit;
+  });
 });

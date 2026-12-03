@@ -81,6 +81,7 @@ export const Stepper: React.FC<StepperProps> = ({
         type="button"
         onClick={decrement}
         disabled={disabled || isMin}
+        aria-label="减少"
         className={`flex items-center justify-center rounded-l-lg border border-r-0 border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors
           ${config.button}
           ${disabled || isMin ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
@@ -104,6 +105,7 @@ export const Stepper: React.FC<StepperProps> = ({
         type="button"
         onClick={increment}
         disabled={disabled || isMax}
+        aria-label="增加"
         className={`flex items-center justify-center rounded-r-lg border border-l-0 border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors
           ${config.button}
           ${disabled || isMax ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}

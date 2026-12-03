@@ -116,9 +116,10 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
         {/* 关闭按钮 */}
         <Button variant="ghost"
           onClick={onClose}
+          aria-label="关闭词条"
           className="absolute top-3 sm:top-4 right-3 sm:right-4 p-2 text-text-muted hover:text-gray-600 transition-colors active:scale-95 touch-manipulation"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5" aria-hidden="true" />
         </Button>
 
         {/* 词典内容区域 */}
@@ -152,12 +153,14 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
                   <div className="flex items-center space-x-1 sm:space-x-2">
                     <Button variant="ghost"
                       onClick={handlePlayAudio}
+                      aria-label="播放发音"
                       className="p-2.5 sm:p-3 bg-indigo-100 text-indigo-600 rounded-full hover:bg-indigo-200 transition-colors active:scale-95 touch-manipulation"
                     >
-                      <Volume2 className="w-4 sm:w-5 h-4 sm:h-5" />
+                      <Volume2 className="w-4 sm:w-5 h-4 sm:h-5" aria-hidden="true" />
                     </Button>
                     <Button variant="ghost"
                       onClick={handleFavorite}
+                      aria-label={isFavoritedWord ? '取消收藏' : '收藏单词'}
                       className={`p-2.5 sm:p-3 rounded-full transition-colors active:scale-95 touch-manipulation ${
                         isFavoritedWord
                           ? 'bg-amber-100 text-amber-500'

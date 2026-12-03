@@ -333,7 +333,7 @@ export function addToDictionary(word: string, definition: string): void {
     const dict = raw ? JSON.parse(raw) : {};
     dict[word.toLowerCase()] = definition;
     localStorage.setItem('linguaread_custom_dict', JSON.stringify(dict));
-  } catch {
-    // Storage unavailable
-  }
+  } catch (error) {
+   console.warn('[advancedSpellCorrector.ts] Ignored error:', error);
+ }
 }

@@ -99,14 +99,14 @@ const HomePage: React.FC = () => {
           subtitle={t('home.subtitle', '选择您的学习级别，开始双语阅读之旅')}
           icon={<Sparkles />}
           actions={
-            <Button size="sm" variant="soft" icon={<Calendar />} onClick={() => setShowCheckIn(true)}>
+            <Button aria-label="打开学习日历" size="sm" variant="soft" icon={<Calendar />} onClick={() => setShowCheckIn(true)}>
               {todayCheckedIn ? t('home.checkedIn', '已打卡') : t('home.checkIn', '打卡')}
             </Button>
           }
           className="mb-4"
         />
         {/* ① Hero 带：欢迎语 + 级别快捷切换 + 每日谚语 */}
-        <section className="rounded-2xl p-6 xl:p-8 mb-4 xl:mb-5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 text-white shadow-lg">
+        <section className="rounded-card p-6 xl:p-8 mb-4 xl:mb-5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 text-white shadow-lg">
           <div className="flex flex-col xl:flex-row xl:items-center gap-6 xl:gap-10">
             <div className="flex-1 min-w-0">
               <h2 className="text-xl xl:text-2xl font-bold mb-1.5 text-white">{t('home.heroTitle', '每天进步一点点')}</h2>
@@ -199,7 +199,7 @@ const HomePage: React.FC = () => {
           <Button
             onClick={() => setShowCheckIn(true)}
             variant={todayCheckedIn ? 'success' : 'primary'}
-            className="!h-auto !py-4 !rounded-2xl col-span-2 sm:col-span-1 !justify-start !text-left shadow-sm"
+            className="!h-auto !py-4 !rounded-card col-span-2 sm:col-span-1 !justify-start !text-left shadow-sm"
           >
             <span className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
               <Calendar className="w-5 h-5" />
@@ -215,7 +215,7 @@ const HomePage: React.FC = () => {
         <section className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-4 gap-3 xl:gap-4 mb-4 xl:mb-5">
           <Link
             to="/ai-assistant"
-            className={`${darkMode ? 'from-violet-900 to-indigo-900' : 'from-violet-500 to-indigo-600'} bg-gradient-to-br rounded-2xl p-4 xl:p-5 text-white hover:shadow-lg transition-shadow flex items-center gap-3`}
+            className={`${darkMode ? 'from-violet-900 to-indigo-900' : 'from-violet-500 to-indigo-600'} bg-gradient-to-br rounded-card p-4 xl:p-5 text-white hover:shadow-lg transition-shadow flex items-center gap-3`}
           >
             <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
               <Bot className="w-6 h-6" />
@@ -228,7 +228,7 @@ const HomePage: React.FC = () => {
           </Link>
           <Link
             to="/word-game"
-            className={`${darkMode ? 'from-violet-900 to-violet-900' : 'from-violet-500 to-violet-600'} bg-gradient-to-br rounded-2xl p-4 xl:p-5 text-white hover:shadow-lg transition-shadow flex items-center gap-3`}
+            className={`${darkMode ? 'from-violet-900 to-violet-900' : 'from-violet-500 to-violet-600'} bg-gradient-to-br rounded-card p-4 xl:p-5 text-white hover:shadow-lg transition-shadow flex items-center gap-3`}
           >
             <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
               <Gamepad2 className="w-6 h-6" />
@@ -241,7 +241,7 @@ const HomePage: React.FC = () => {
           </Link>
           <Link
             to="/video-learning"
-            className={`${darkMode ? 'from-rose-900 to-pink-900' : 'from-rose-500 to-pink-600'} bg-gradient-to-br rounded-2xl p-4 xl:p-5 text-white hover:shadow-lg transition-shadow flex items-center gap-3`}
+            className={`${darkMode ? 'from-rose-900 to-pink-900' : 'from-rose-500 to-pink-600'} bg-gradient-to-br rounded-card p-4 xl:p-5 text-white hover:shadow-lg transition-shadow flex items-center gap-3`}
           >
             <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
               <Video className="w-6 h-6" />
@@ -254,7 +254,7 @@ const HomePage: React.FC = () => {
           </Link>
           <Link
             to="/learning-methods"
-            className={`${darkMode ? 'from-amber-900 to-orange-900' : 'from-amber-500 to-orange-600'} bg-gradient-to-br rounded-2xl p-4 xl:p-5 text-white hover:shadow-lg transition-shadow flex items-center gap-3`}
+            className={`${darkMode ? 'from-amber-900 to-orange-900' : 'from-amber-500 to-orange-600'} bg-gradient-to-br rounded-card p-4 xl:p-5 text-white hover:shadow-lg transition-shadow flex items-center gap-3`}
           >
             <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
               <Lightbulb className="w-6 h-6" />
@@ -507,7 +507,7 @@ const HomePage: React.FC = () => {
       {/* 打卡弹窗 */}
       {showCheckIn && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className={`${darkMode ? 'bg-gray-800' : 'bg-surface'} rounded-2xl w-full max-w-sm overflow-hidden`}>
+          <div className={`${darkMode ? 'bg-gray-800' : 'bg-surface'} rounded-card w-full max-w-sm overflow-hidden`}>
             {/* 打卡成功提示 */}
             {checkInSuccess && (
               <div className="absolute inset-0 z-10 bg-white/95 dark:bg-gray-800/95 flex items-center justify-center">

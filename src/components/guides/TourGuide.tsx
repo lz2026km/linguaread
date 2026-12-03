@@ -79,7 +79,7 @@ export default function TourGuide({ steps = defaultSteps, onComplete, onSkip, au
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <span className="text-xs text-text-muted font-medium">Step {currentStep + 1} of {steps.length}</span>
-                <Button variant="ghost" onClick={handleSkip} className="text-text-muted hover:text-white transition-colors"><X className="w-5 h-5" /></Button>
+                <Button aria-label="关闭引导" variant="ghost" onClick={handleSkip} className="text-text-muted hover:text-white transition-colors"><X className="w-5 h-5" /></Button>
               </div>
 
               <div className="text-center mb-6">
@@ -99,7 +99,7 @@ export default function TourGuide({ steps = defaultSteps, onComplete, onSkip, au
                 )}
                 <div className="flex-1" />
                 <Button variant="ghost" onClick={handleSkip} className="px-4 py-2 text-text-muted hover:text-white transition-colors text-sm">Skip Tour</Button>
-                <Button variant="ghost" onClick={handleNext} className="flex items-center gap-1 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-control text-sm font-medium transition-colors">
+                <Button variant="ghost" onClick={handleNext} className="flex items-center gap-1 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white dark:text-white rounded-control text-sm font-medium transition-colors">
                   {currentStep === steps.length - 1 ? 'Finish' : 'Next'} <ChevronRight className="w-4 h-4" />
                 </Button>
               </div>

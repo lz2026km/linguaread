@@ -6,6 +6,7 @@ import { allMockVideos } from '../data/mockContent';
 import type { VideoItem } from '../data/mockVideos';
 import Button from '../components/ui/Button';
 import PageContainer from '../components/ui/PageContainer';
+import PageHeader from '../components/ui/PageHeader';
 import { Link } from 'react-router-dom';
 
 
@@ -274,7 +275,13 @@ const VideoLibraryPage = () => {
       <Header title="视频库" />
       <PageContainer width="default">
 
-      <div className="pt-20 pb-24 px-3 sm:px-4 xl:px-8 max-w-3xl mx-auto">
+      <div className="pt-20 pb-24 px-3 sm:px-4 xl:px-8 max-w-wide mx-auto">
+        <PageHeader
+          title="视频库"
+          subtitle="用真实语境练听力，边看边学"
+          icon={<Play aria-hidden="true" />}
+          className="mb-4"
+        />
         {/* 搜索框 */}
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
@@ -340,7 +347,7 @@ const VideoLibraryPage = () => {
                 className={`relative h-36 bg-gradient-to-br ${video.gradient} flex items-center justify-center`}
               >
                 <div className="w-12 h-12 rounded-full bg-white/25 backdrop-blur flex items-center justify-center">
-                  <Play className="w-6 h-6 text-white fill-white ml-0.5" />
+                  <Play className="w-6 h-6 text-white dark:text-white fill-white ml-0.5" />
                 </div>
                 <span
                   className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-2xs font-medium ${LEVEL_STYLES[video.level]}`}
@@ -447,7 +454,7 @@ const VideoLibraryPage = () => {
                 className={`mt-4 w-full flex items-center justify-center gap-2 py-2.5 rounded-control text-sm font-semibold transition-colors ${
                   favorites.includes(selectedVideo.id)
                     ? 'bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300'
-                    : 'bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98]'
+                    : 'bg-indigo-600 text-white dark:text-white hover:bg-indigo-700 active:scale-[0.98]'
                 }`}
               >
                 <Heart

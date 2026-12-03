@@ -126,9 +126,10 @@ const StoryModePlayer: React.FC<StoryModePlayerProps> = ({ storyId, onClose }) =
           <div className="flex items-center gap-2">
             <Button variant="ghost"
               onClick={handleBack}
+              aria-label="返回故事列表"
               className={`p-1.5 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
             >
-              <ChevronRight className="w-4 h-4 rotate-180" />
+              <ChevronRight className="w-4 h-4 rotate-180" aria-hidden="true" />
             </Button>
             <span className={`font-medium ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
               {selectedStory.titleZh}
@@ -136,9 +137,10 @@ const StoryModePlayer: React.FC<StoryModePlayerProps> = ({ storyId, onClose }) =
           </div>
           <Button variant="ghost"
             onClick={handleRestart}
+            aria-label="重新开始"
             className={`p-1.5 rounded-lg ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
           >
-            <RotateCcw className="w-4 h-4" />
+            <RotateCcw className="w-4 h-4" aria-hidden="true" />
           </Button>
         </div>
       </div>

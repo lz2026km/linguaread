@@ -6,7 +6,6 @@ export interface SuggestionItem {
 }
 
 const TRENDING_KEY = 'linguaread_trending_searches';
-const POPULAR_KEY = 'linguaread_popular_searches';
 
 const SAMPLE_TRENDING = [
   'artificial intelligence', 'machine learning', 'climate change',
@@ -26,15 +25,6 @@ function getTrendingSearches(): string[] {
     return raw ? JSON.parse(raw) : SAMPLE_TRENDING;
   } catch {
     return SAMPLE_TRENDING;
-  }
-}
-
-function getPopularSearches(): string[] {
-  try {
-    const raw = localStorage.getItem(POPULAR_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
   }
 }
 
@@ -172,7 +162,7 @@ export function trackSuggestionClick(suggestion: string, category: string): void
     clicks.push({ suggestion, category, timestamp: Date.now() });
     if (clicks.length > 200) clicks.length = 200;
     localStorage.setItem(key, JSON.stringify(clicks));
-  } catch {
-    // silently fail
-  }
+  } catch (error) {
+   console.warn('[searchSuggestions.ts] Ignored error:', error);
+ }
 }

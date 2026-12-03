@@ -201,7 +201,6 @@ export function trainModel(clickData: ClickData[]): LTRModel {
 
   const featureSums: Record<string, number> = {};
   const featureCounts: Record<string, number> = {};
-  const totalWeight = clickData.reduce((sum, d) => sum + 1 + d.dwellTime / 10000, 0);
 
   for (const [feature] of Object.entries(DEFAULT_WEIGHTS)) {
     featureSums[feature] = 0;
@@ -270,7 +269,7 @@ function loadModel(): LTRModel | null {
   }
 }
 
-export function getPersonalizedModel(userId: string): LTRModel {
+export function getPersonalizedModel(_userId: string): LTRModel {
   const baseModel = loadModel() || getDefaultModel();
   const profile = loadProfile();
 
@@ -341,7 +340,7 @@ export function recordClick(
 }
 
 export function updateUserPreferences(
-  userId: string,
+  _userId: string,
   updates: Partial<UserProfile>
 ): void {
   const profile = loadProfile();

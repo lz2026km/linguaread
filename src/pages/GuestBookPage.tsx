@@ -139,7 +139,7 @@ const GuestBookPage: React.FC = () => {
           count={t('guestbook.count', messages.length + ' 条留言')}
         />
         {/* 欢迎语和评分统计 */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 mb-4 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-card p-4 mb-4 shadow-sm border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2 text-indigo-600">
@@ -162,7 +162,7 @@ const GuestBookPage: React.FC = () => {
 
         {/* 昵称设置 */}
         {showNicknameInput ? (
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 mb-4 shadow-sm border border-gray-100 dark:border-gray-700">
+          <div className="bg-white dark:bg-gray-800 rounded-card p-4 mb-4 shadow-sm border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md">
             <h3 className="font-medium text-gray-800 dark:text-gray-100 mb-3">{t('guestbook.setNickname', '请先设置您的昵称')}</h3>
             <div className="flex gap-2">
               <input
@@ -180,7 +180,7 @@ const GuestBookPage: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-3 mb-4 shadow-sm border border-gray-100 dark:border-gray-700">
+          <div className="bg-white dark:bg-gray-800 rounded-card p-3 mb-4 shadow-sm border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
@@ -196,7 +196,7 @@ const GuestBookPage: React.FC = () => {
         )}
 
         {/* 留言输入 */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 mb-6 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-card p-4 mb-6 shadow-sm border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md">
           {/* 评分选择 */}
           <div className="mb-3">
             <span className="text-sm text-gray-600 dark:text-gray-300 mr-2">{t('guestbook.rateApp', '为应用评分:')}</span>
@@ -214,7 +214,7 @@ const GuestBookPage: React.FC = () => {
           />
           <div className="flex items-center justify-between mt-3">
             <span className="text-xs text-gray-500 dark:text-gray-300">{content.length}/500</span>
-            <Button variant="ghost" onClick={handleSubmit} disabled={!content.trim() || !nickname.trim()} size="sm" icon={<Send className="w-4 h-4" />}>
+            <Button aria-label="发送留言" variant="ghost" onClick={handleSubmit} disabled={!content.trim() || !nickname.trim()} size="sm" icon={<Send className="w-4 h-4" />}>
               {t('common.submit', '提交')}
             </Button>
           </div>
@@ -225,12 +225,12 @@ const GuestBookPage: React.FC = () => {
           <h3 className="font-medium text-gray-800 dark:text-gray-100">{t('guestbook.allMessages', '全部留言')} ({messages.length})</h3>
 
           {isLoading ? (
-            Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-2xl" />)
+            Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-card" />)
           ) : messages.length > 0 ? (
             messages.map((message) => (
               <div
                 key={message.id}
-                className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700"
+                className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-sm border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2">

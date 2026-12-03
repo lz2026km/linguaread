@@ -144,7 +144,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 300, opacity: 0 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="relative z-10 w-full sm:max-w-md bg-white dark:bg-gray-800 rounded-t-2xl sm:rounded-2xl p-6 shadow-2xl"
+            className="relative z-10 w-full sm:max-w-md bg-white dark:bg-gray-800 rounded-t-2xl sm:rounded-card p-6 shadow-2xl"
           >
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
@@ -152,6 +152,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
               </h3>
               <Button variant="ghost" size="sm"
                 onClick={onClose}
+                aria-label="关闭分享"
                 className="p-1.5 text-gray-600 dark:text-gray-300 hover:text-gray-600 dark:hover:text-gray-600 transition-colors"
               >
                 <X className="w-5 h-5" />
@@ -231,7 +232,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
                 viewBox="0 0 128 128"
                 width={128}
                 height={128}
-                aria-label="Share link QR placeholder"
+                aria-label="分享链接二维码示意图"
                 className="p-2 bg-white rounded-lg"
               >
                 <rect width={128} height={128} fill="#fff" />

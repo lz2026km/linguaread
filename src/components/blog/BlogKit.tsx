@@ -8,6 +8,7 @@ import type { BlogPost } from '../../data/blog/posts';
 import BlogCard from './BlogCard';
 import BlogFilters from './BlogFilters';
 import BlogReader from './BlogReader';
+import Button from '../ui/Button';
 
 const toReaderContent = (post: BlogPost) => ({
   id: post.id,
@@ -45,9 +46,9 @@ const BlogKit: React.FC = () => {
           onBookmark={() => setBookmarked((v) => !v)}
           onShare={() => undefined}
         />
-        <button type="button" onClick={() => setSelected(null)} className="mt-4 px-4 py-2 text-sm rounded-control border border-gray-200 dark:border-gray-600">
+        <Button type="button" variant="outline" size="sm" onClick={() => setSelected(null)} className="mt-4">
           Back to posts
-        </button>
+        </Button>
       </section>
     );
   }

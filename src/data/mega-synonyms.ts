@@ -9,7 +9,9 @@ export interface MegaWordRelation {
   exampleZh: string;
 }
 
-export const megaSynonyms: MegaWordRelation[] = [
+import { repairSynonymEntry } from './quality/synonymNuances';
+
+const rawMegaSynonyms: MegaWordRelation[] = [
   {
     word: 'abject',
     synonyms: ['wretched', 'miserable', 'forlorn', 'desolate', 'hopeless'],
@@ -1091,3 +1093,5 @@ export const megaSynonyms: MegaWordRelation[] = [
     exampleZh: '药在夜里帮助减轻她的疼痛',
   },
 ];
+
+export const megaSynonyms: MegaWordRelation[] = rawMegaSynonyms.map(repairSynonymEntry);

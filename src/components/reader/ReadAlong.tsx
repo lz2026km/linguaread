@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { getTTSKaraokeService, type PlaybackState } from '../../services/ttsKaraoke';
+import { splitWords } from './readerText';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 import Button from '../ui/Button';
 
@@ -13,11 +14,7 @@ interface ReadAlongProps {
   speed?: number;
 }
 
-interface SpeechSegment {
-  text: string;
-  start: number;
-  end: number;
-}
+const OWNER = 'read-along';
 
 export const ReadAlong: React.FC<ReadAlongProps> = ({
   text,
@@ -29,7 +26,7 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
   const service = getTTSKaraokeService();
   const [state, setState] = useState<PlaybackState>(() => service.getState());
   const [speed, setSpeed] = useState(initialSpeed);
-  const [sentences, setSentences] = useState<SpeechSegment[]>([]);
+  const [sentences, setSentences] = useState(service.getSentences());
   const [isSupported, setIsSupported] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
   const autoPlayedRef = useRef(false);
@@ -42,32 +39,34 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
     }
 
     setIsSupported(true);
-    service.stop();
+    service.acquire(OWNER);
     const initialized = service.initialize(text);
     if (!initialized) {
       setIsSupported(false);
+      service.release(OWNER);
       return;
     }
 
     setSpeed(initialSpeed);
     service.setSpeed(initialSpeed);
     autoPlayedRef.current = false;
-    setSentences(
-      service.getSentences().map((s) => ({ text: s.text, start: s.start, end: s.end }))
-    );
+    setSentences(service.getSentences());
     setState(service.getState());
 
     const unsubscribe = service.onStateChange(setState);
     return () => {
       unsubscribe();
-      service.stop();
+      service.release(OWNER);
+      setSentences([]);
+      setState(service.getState());
     };
   }, [text, service, initialSpeed]);
 
   useEffect(() => {
     if (autoPlay && isSupported && !autoPlayedRef.current) {
       autoPlayedRef.current = true;
-      service.play();
+      service.acquire(OWNER);
+      service.play(OWNER);
     }
   }, [autoPlay, isSupported, service, text]);
 
@@ -77,19 +76,20 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
   const progress = state.progress;
 
   const togglePlayPause = () => {
-    service.togglePlayPause();
+    service.acquire(OWNER);
+    service.togglePlayPause(OWNER);
   };
 
   const handleStop = () => {
-    service.stop();
+    service.stop(OWNER);
   };
 
   const handleSkipForward = () => {
-    service.skipForward();
+    service.skipForward(OWNER);
   };
 
   const handleSkipBackward = () => {
-    service.skipBackward();
+    service.skipBackward(OWNER);
   };
 
   const changeSpeed = (newSpeed: number) => {
@@ -104,37 +104,39 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
       return <span>{sentence}</span>;
     }
 
-    const words = sentence.split(/(\s+)/);
-    let wordIdx = 0;
-
-    return (
-      <>
-        {words.map((segment, idx) => {
-          if (/^\s+$/.test(segment)) {
-            return <span key={idx}>{segment}</span>;
-          }
-
-          const isCurrentWord = wordIdx === currentWordIndex;
-          const isPastWord = wordIdx < currentWordIndex;
-          wordIdx++;
-
-          return (
-            <span
-              key={idx}
-              className={`transition-all duration-100 ${
-                isCurrentWord
-                  ? 'bg-yellow-300 dark:bg-yellow-600 text-gray-900 dark:text-gray-100 px-0.5 rounded'
-                  : isPastWord
-                  ? 'text-text-muted'
-                  : ''
-              }`}
-            >
-              {segment}
-            </span>
-          );
-        })}
-      </>
-    );
+    const tokens = splitWords(sentence);
+    const pieces: React.ReactNode[] = [];
+    let cursor = 0;
+    tokens.forEach((token) => {
+      if (token.start > cursor) {
+        pieces.push(<span key={`gap-${cursor}`}>{sentence.slice(cursor, token.start)}</span>);
+      }
+      cursor = token.end;
+      if (!token.isWord) {
+        pieces.push(<span key={`token-${token.start}`}>{token.text}</span>);
+        return;
+      }
+      const isCurrentWord = token.wordIndex === currentWordIndex;
+      const isPastWord = token.wordIndex < currentWordIndex;
+      pieces.push(
+        <span
+          key={`token-${token.start}`}
+          className={`transition-all duration-100 ${
+            isCurrentWord
+              ? 'bg-yellow-300 dark:bg-yellow-600 text-gray-900 dark:text-gray-100 px-0.5 rounded'
+              : isPastWord
+                ? 'text-text-muted'
+                : ''
+          }`}
+        >
+          {token.text}
+        </span>
+      );
+    });
+    if (cursor < sentence.length) {
+      pieces.push(<span key="tail">{sentence.slice(cursor)}</span>);
+    }
+    return <>{pieces}</>;
   };
 
   if (!isSupported) {
@@ -167,7 +169,7 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
             className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
             aria-label={t('reader.skipBackward')}
           >
-            <FastForward className="w-5 h-5" />
+            <Rewind className="w-5 h-5" />
           </Button>
 
           {/* Play/Pause */}
@@ -190,7 +192,7 @@ export const ReadAlong: React.FC<ReadAlongProps> = ({
             className="p-2 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700"
             aria-label={t('reader.skipForward')}
           >
-            <Rewind className="w-5 h-5" />
+            <FastForward className="w-5 h-5" />
           </Button>
 
           {/* Stop */}

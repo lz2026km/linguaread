@@ -41,7 +41,7 @@ const CourseDetailPage: React.FC = () => {
 
   if (!course) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
         <Header title={t('courseDetail.title', '课程详情')} showBack />
         <PageContainer width="default">
           <PageHeader title={t('courseDetail.title', '课程详情')} icon={<BookOpen />} />
@@ -68,7 +68,7 @@ const CourseDetailPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
       <Header title={course.titleZh} showBack />
 
       <PageContainer width="default">
@@ -83,7 +83,7 @@ const CourseDetailPage: React.FC = () => {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
-          className="bg-white rounded-card shadow-e1 border border-gray-100 overflow-hidden mb-6"
+          className="bg-white rounded-card shadow-e1 border border-gray-100 overflow-hidden mb-6 transition-shadow hover:shadow-md"
         >
           <div className={`h-3 bg-gradient-to-r ${course.coverColor}`} />
           <div className="p-4">

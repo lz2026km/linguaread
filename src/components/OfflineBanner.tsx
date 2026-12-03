@@ -99,9 +99,10 @@ export default function OfflineBanner() {
                 </div>
                 <Button variant="ghost"
                   onClick={handleDismiss}
+                  aria-label="关闭离线提示"
                   className="flex-shrink-0 p-1 rounded-lg hover:bg-white/20 transition-colors"
                 >
-                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
                 </Button>
               </div>
             </div>
@@ -131,9 +132,10 @@ export default function OfflineBanner() {
                 </div>
                 <Button variant="outline"
                   onClick={handleDismiss}
+                  aria-label="关闭恢复在线提示"
                   className="flex-shrink-0 p-1 rounded-lg hover:bg-white/20 transition-colors"
                 >
-                  ×
+                  <span aria-hidden="true">×</span>
                 </Button>
               </div>
             </div>

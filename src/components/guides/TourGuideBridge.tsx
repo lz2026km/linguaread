@@ -8,18 +8,15 @@
 import React, { useState } from 'react';
 import TourGuide from './TourGuide';
 import TourGuideLauncher from './TourGuideLauncher';
+import Button from '../ui/Button';
 
 const TourGuideBridge: React.FC = () => {
   const [show, setShow] = useState(false);
   return (
     <div data-testid="tour-guide-bridge">
-      <button
-        type="button"
-        onClick={() => setShow(true)}
-        className="px-4 py-2 text-sm rounded-control border border-gray-200 dark:border-gray-600"
-      >
+      <Button type="button" variant="outline" size="sm" onClick={() => setShow(true)}>
         Start guided tour
-      </button>
+      </Button>
       {show && (
         <TourGuide
           autoStart

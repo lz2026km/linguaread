@@ -139,4 +139,7 @@ export const InfrastructurePage = lazy(() => import('../pages/InfrastructurePage
 export const CollocationsPage = lazy(() => import('../pages/CollocationsPage'));
 export const SynonymsPage = lazy(() => import('../pages/SynonymsPage'));
 
+// ===== v7.1.26 notes page (QuickAddFab / dead link fix) =====
+export const NotesPage = lazy(() => import('../pages/NotesPage'));
+
 export default LazyPage;

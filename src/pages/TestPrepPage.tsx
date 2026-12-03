@@ -88,7 +88,7 @@ const TestPrepPage: React.FC = () => {
             title={currentSection?.nameZh || selectedTest.nameZh}
             subtitle={`${selectedTest.nameZh} · ${t('testprep.progress', '第 {{n}} 题 / 共 {{total}} 题', { n: currentQ + 1, total: questions.length })}`}
             icon={<ClipboardList className="w-5 h-5" />}
-            actions={<Button variant="ghost" size="sm" onClick={handleBack} icon={<ArrowLeft className="w-4 h-4" />}>{t('common.back', '返回')}</Button>}
+            actions={<Button aria-label="返回" variant="ghost" size="sm" onClick={handleBack} icon={<ArrowLeft className="w-4 h-4" />}>{t('common.back', '返回')}</Button>}
           />
 
           <ProgressSteps
@@ -98,7 +98,7 @@ const TestPrepPage: React.FC = () => {
           />
 
           {!currentQuestion ? <QuizSkeleton /> : (
-            <div className={`${cardBg} rounded-2xl p-4 border shadow-sm`}>
+            <div className={`${cardBg} rounded-card p-4 border shadow-sm`}>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
                   Q{currentQ + 1} / {questions.length}
@@ -177,12 +177,12 @@ const TestPrepPage: React.FC = () => {
             title={t('testprep.resultTitle', '测试结果')}
             subtitle={t('testprep.resultSubtitle', '看看这一部分的掌握情况')}
             icon={<Trophy className="w-5 h-5" />}
-            actions={<Button variant="ghost" size="sm" onClick={handleBack} icon={<ArrowLeft className="w-4 h-4" />}>{t('common.back', '返回')}</Button>}
+            actions={<Button aria-label="返回" variant="ghost" size="sm" onClick={handleBack} icon={<ArrowLeft className="w-4 h-4" />}>{t('common.back', '返回')}</Button>}
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className={`${cardBg} rounded-2xl p-6 border shadow-sm text-center`}
+            className={`${cardBg} rounded-card p-6 border shadow-sm text-center`}
           >
             <Trophy className="w-12 h-12 mx-auto mb-3 text-amber-500" />
             <h3 className={`text-lg font-bold ${textPrimary} mb-1`}>{t('testprep.sectionComplete', '本节完成！')}</h3>
@@ -205,10 +205,10 @@ const TestPrepPage: React.FC = () => {
             title={selectedTest.name}
             subtitle={selectedTest.descriptionZh}
             icon={<GraduationCap className="w-5 h-5" />}
-            actions={<Button variant="ghost" size="sm" onClick={handleBack} icon={<ArrowLeft className="w-4 h-4" />}>{t('testprep.backToTests', '返回考试列表')}</Button>}
+            actions={<Button aria-label="返回" variant="ghost" size="sm" onClick={handleBack} icon={<ArrowLeft className="w-4 h-4" />}>{t('testprep.backToTests', '返回考试列表')}</Button>}
           />
 
-          <div className={`${cardBg} rounded-2xl p-4 border shadow-sm`}>
+          <div className={`${cardBg} rounded-card p-4 border shadow-sm`}>
             <div className={`h-24 rounded-xl bg-gradient-to-r ${selectedTest.color} mb-4 flex items-center justify-center`}>
               <span className="text-4xl">{selectedTest.icon}</span>
             </div>
@@ -226,7 +226,7 @@ const TestPrepPage: React.FC = () => {
                 key={section.id}
                 onClick={() => startSection(section)}
                 variant="outline"
-                className={`w-full h-auto justify-start p-4 text-left ${cardBg} rounded-2xl shadow-sm hover:shadow-md transition-all`}
+                className={`w-full h-auto justify-start p-4 text-left ${cardBg} rounded-card shadow-sm hover:shadow-md transition-all`}
               >
                 <div className="flex items-center justify-between">
                   <div>
@@ -275,7 +275,7 @@ const TestPrepPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
               onClick={() => setSelectedTest(test)}
-              className={`text-left ${cardBg} rounded-2xl border shadow-sm overflow-hidden hover:shadow-lg transition-all`}
+              className={`text-left ${cardBg} rounded-card border shadow-sm overflow-hidden hover:shadow-lg transition-all`}
             >
               <div className={`h-20 bg-gradient-to-r ${test.color} flex items-center justify-center`}>
                 <span className="text-3xl">{test.icon}</span>

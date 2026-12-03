@@ -369,8 +369,14 @@ const ShopPage = () => {
       <Header title="积分商城" />
 
       <PageContainer width="default">
+        <PageHeader
+          title="积分商城"
+          subtitle="用学习赚来的金币兑换奖励"
+          icon={<Coins aria-hidden="true" />}
+          className="mb-5"
+        />
         {/* 金币余额卡片 */}
-        <div className="bg-gradient-to-r from-indigo-500 to-violet-600 rounded-2xl p-5 text-white shadow-lg mb-6">
+        <div className="bg-gradient-to-r from-indigo-500 to-violet-600 rounded-card p-5 text-white shadow-lg mb-6">
           <div className="flex items-start justify-between">
             <div>
               <p className="text-indigo-100 text-sm mb-1">我的金币</p>
@@ -433,7 +439,7 @@ const ShopPage = () => {
         </p>
 
         {/* 商品网格 */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 xl:gap-4">
           {filteredItems.map((item) => {
             const isOwned = owned.includes(item.id);
             const canAfford = coins >= item.price;
@@ -507,7 +513,7 @@ const ShopPage = () => {
         )}
 
         {transactions.length > 0 && (
-          <section className="mt-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-4 shadow-sm">
+          <section className="mt-6 bg-white dark:bg-gray-800 rounded-card border border-gray-100 dark:border-gray-700 p-4 shadow-sm transition-shadow hover:shadow-md">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-semibold text-gray-800 dark:text-gray-100">最近金币记录</h2>
               <span className="text-xs text-gray-600 dark:text-gray-300 dark:text-gray-500">共 {transactions.length} 条</span>

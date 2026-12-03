@@ -54,9 +54,9 @@ export function addToHistory(entry: Omit<SearchHistoryEntry, 'id' | 'timestamp'>
     }
 
     localStorage.setItem(HISTORY_KEY, JSON.stringify(filtered));
-  } catch {
-    // silently fail
-  }
+  } catch (error) {
+   console.warn('[searchHistory.ts] Ignored error:', error);
+ }
 }
 
 export function removeFromHistory(id: string): void {
@@ -64,17 +64,17 @@ export function removeFromHistory(id: string): void {
     const history = getSearchHistory();
     const filtered = history.filter(h => h.id !== id);
     localStorage.setItem(HISTORY_KEY, JSON.stringify(filtered));
-  } catch {
-    // silently fail
-  }
+  } catch (error) {
+   console.warn('[searchHistory.ts] Ignored error:', error);
+ }
 }
 
 export function clearHistory(): void {
   try {
     localStorage.removeItem(HISTORY_KEY);
-  } catch {
-    // silently fail
-  }
+  } catch (error) {
+   console.warn('[searchHistory.ts] Ignored error:', error);
+ }
 }
 
 export function getRecentQueries(limit: number = 10): string[] {
@@ -112,9 +112,9 @@ export function updateSearchPreferences(partial: Partial<SearchPreferences>): vo
     const current = getSearchPreferences();
     const updated = { ...current, ...partial };
     localStorage.setItem(PREFERENCES_KEY, JSON.stringify(updated));
-  } catch {
-    // silently fail
-  }
+  } catch (error) {
+   console.warn('[searchHistory.ts] Ignored error:', error);
+ }
 }
 
 export function getHistoryStats(): {

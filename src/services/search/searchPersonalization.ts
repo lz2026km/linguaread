@@ -138,7 +138,7 @@ export function getPersonalizedSuggestions(query: string, _userId?: string): str
   return Array.from(new Set(suggestions)).slice(0, 8);
 }
 
-export function getUserInterests(userId?: string): string[] {
+export function getUserInterests(_userId?: string): string[] {
   const profile = loadProfile();
   return Object.entries(profile.terms)
     .sort(([, a], [, b]) => b - a)
@@ -146,7 +146,7 @@ export function getUserInterests(userId?: string): string[] {
     .slice(0, 20);
 }
 
-export function getSuggestedTopics(userId?: string): string[] {
+export function getSuggestedTopics(_userId?: string): string[] {
   const profile = loadProfile();
   const topics: string[] = [];
 

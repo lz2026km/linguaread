@@ -181,13 +181,13 @@ export default function CalendarPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Button variant="primary"
+              <Button variant="ghost"
                 onClick={() => setViewMode('month')}
                 className={`px-3 py-1.5 rounded-lg text-sm ${viewMode === 'month' ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted'}`}
               >
                 <CalendarDays className="w-4 h-4" />
               </Button>
-              <Button variant="primary"
+              <Button variant="ghost"
                 onClick={() => setViewMode('list')}
                 className={`px-3 py-1.5 rounded-lg text-sm ${viewMode === 'list' ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted'}`}
               >

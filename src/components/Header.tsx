@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, Heart, Search, Sun, Moon, BookOpen } from 'lucide-react';
@@ -6,9 +6,29 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { routes } from '../routes/routesConfig';
 import { useApp } from '../context/useApp';
 import NotificationBell from './NotificationBell';
-import SearchModal from './search/SearchModal';
 import Button from './ui/Button';
-import HeaderExtrasBridge from './HeaderExtrasBridge';
+
+// PERF: these two modules pull in the search corpus (search modal) and the
+// realtime suggestion engine + user menu (header extras). Keeping them as
+// static imports forced the initial route to parse ~30MB of data. They are now
+// separate chunks; SearchModal only mounts after the user first opens search.
+const SearchModal = React.lazy(() => import('./search/SearchModal'));
+const HeaderExtrasBridge = React.lazy(() => import('./HeaderExtrasBridge'));
+
+type IdleWindow = Window & {
+  requestIdleCallback?: (cb: () => void, options?: { timeout?: number }) => number;
+  cancelIdleCallback?: (handle: number) => void;
+};
+
+const scheduleIdle = (callback: () => void): (() => void) => {
+  const idleWindow = window as IdleWindow;
+  if (typeof idleWindow.requestIdleCallback === 'function') {
+    const handle = idleWindow.requestIdleCallback(callback, { timeout: 2500 });
+    return () => idleWindow.cancelIdleCallback?.(handle);
+  }
+  const handle = window.setTimeout(callback, 1500);
+  return () => window.clearTimeout(handle);
+};
 
 
 interface HeaderProps {
@@ -55,6 +75,10 @@ const Header: React.FC<HeaderProps> = ({
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  // Mount the heavy search modal only after the first open, and mount the
+  // header extras chunk when the browser is idle.
+  const [searchMounted, setSearchMounted] = useState(false);
+  const [extrasMounted, setExtrasMounted] = useState(false);
   const prevScrollY = useRef(0);
 
   const isZh = (i18n?.language ?? 'zh-CN').startsWith('zh');
@@ -76,8 +100,13 @@ const Header: React.FC<HeaderProps> = ({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    return scheduleIdle(() => setExtrasMounted(true));
+  }, []);
+
   return (
-    <AnimatePresence>
+    <>
+      <AnimatePresence>
       {!hidden && (
         <motion.header
           initial={{ y: 0 }}
@@ -135,7 +164,7 @@ const Header: React.FC<HeaderProps> = ({
             <div className="flex items-center gap-1">
               {showSearch && (
                 <Button variant="ghost"
-                  onClick={() => setSearchOpen(true)}
+                  onClick={() => { setSearchMounted(true); setSearchOpen(true); }}
                   aria-label={translate('nav.search', '搜索')}
                   className="p-2 rounded-full transition-all duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-90 text-muted hover:text-indigo-600 hover:bg-surface-raised"
                 >
@@ -168,9 +197,14 @@ const Header: React.FC<HeaderProps> = ({
           </div>
         </motion.header>
       )}
-      <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
-      <HeaderExtrasBridge />
-    </AnimatePresence>
+      </AnimatePresence>
+      <Suspense fallback={null}>
+        {searchMounted && (
+          <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+        )}
+        {extrasMounted && <HeaderExtrasBridge />}
+      </Suspense>
+    </>
   );
 };
 

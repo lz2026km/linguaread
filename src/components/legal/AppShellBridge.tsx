@@ -13,6 +13,7 @@ import { ScreenReaderProvider, ScreenReaderAnnouncer } from '../a11y/ScreenReade
 import ErrorBoundary from '../ui/ErrorBoundary';
 import { RouteErrorBoundary } from '../ui/RouteErrorBoundary';
 import PageTransition from '../ui/PageTransition';
+import Button from '../ui/Button';
 
 interface AppShellBridgeProps {
   children: React.ReactNode;
@@ -39,13 +40,14 @@ const AppShellBridge: React.FC<AppShellBridgeProps> = ({ children, variant = 'fa
               onReject={() => setCookieAccepted(true)}
             />
           )}
-          <button
+          <Button
             type="button"
+            variant="ghost"
             className="sr-only"
             onClick={() => setAnnouncement('Page updated')}
           >
             Announce update
-          </button>
+          </Button>
         </RouteErrorBoundary>
       </ErrorBoundary>
     </ScreenReaderProvider>

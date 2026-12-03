@@ -308,8 +308,8 @@ const ReportPage: React.FC = () => {
       return (
         <div className={`p-3 rounded-lg shadow-lg border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-200'}`}>
           <p className={`font-medium mb-1 ${darkMode ? 'text-white' : 'text-gray-800'}`}>{label}</p>
-          {payload.map((entry, index: number) => (
-            <p key={index} className="text-sm" style={{ color: entry.color }}>
+          {payload.map((entry) => (
+            <p key={entry.name} className="text-sm" style={{ color: entry.color }}>
               {entry.name}: {entry.value}分钟
             </p>
           ))}
@@ -609,7 +609,7 @@ const ReportPage: React.FC = () => {
           className={`w-full py-3 rounded-control font-medium flex items-center justify-center gap-2 transition-all ${
             copied
               ? darkMode ? 'bg-green-900/50 text-green-400' : 'bg-green-100 text-green-600'
-              : darkMode ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-indigo-600 text-white hover:bg-indigo-700'
+              : darkMode ? 'bg-indigo-600 text-white dark:text-white hover:bg-indigo-700' : 'bg-indigo-600 text-white dark:text-white hover:bg-indigo-700'
           }`}
         >
           {copied ? (

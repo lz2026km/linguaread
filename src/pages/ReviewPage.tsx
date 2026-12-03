@@ -208,7 +208,7 @@ const ReviewPage: React.FC = () => {
           icon={<Brain className="w-5 h-5" />}
         />
         {/* 进度卡片 */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm border border-indigo-100 mb-6">
+        <div className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-indigo-100 dark:border-indigo-900/40 mb-6 transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center">
@@ -249,7 +249,7 @@ const ReviewPage: React.FC = () => {
         </div>
 
         {/* 记忆曲线面板 */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-indigo-100 dark:border-gray-700 mb-6">
+        <div className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-sm border border-indigo-100 dark:border-gray-700 mb-6 transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-2">
               <TrendingUp className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -350,7 +350,7 @@ const ReviewPage: React.FC = () => {
               onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
             >
-              <div className="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+              <div className="bg-white dark:bg-gray-800 rounded-card p-6 shadow-e2 border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md">
                 {/* 单词 */}
                 <div className="text-center mb-6">
                   <div className="flex items-center justify-center space-x-3 mb-2">
@@ -484,7 +484,7 @@ const ReviewPage: React.FC = () => {
                 : '太棒了！所有待复习单词都已完成，记得明天继续复习哦~'}
             </p>
             {totalCount > 0 && (
-              <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 w-full max-w-xs">
+              <div className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-gray-100 dark:border-gray-700 w-full max-w-xs transition-shadow hover:shadow-md">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-gray-600">复习计划总单词数</span>
                   <span className="text-lg font-bold text-indigo-600">{totalCount}</span>

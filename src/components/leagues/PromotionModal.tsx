@@ -46,7 +46,7 @@ const PromotionModal: React.FC<PromotionModalProps> = ({
               darkMode ? 'bg-gray-800' : 'bg-white'
             }`}
           >
-            <Button variant="ghost"
+            <Button aria-label="关闭" variant="ghost"
               onClick={onClose}
               className={`absolute top-3 right-3 p-1 rounded-lg transition-colors ${
                 darkMode ? 'hover:bg-gray-700 text-text-muted' : 'hover:bg-gray-100 text-text-muted'

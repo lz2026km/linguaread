@@ -200,14 +200,14 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({
           <Button variant="ghost"
             onClick={() => seek(Math.max(0, currentTime - 5))}
             className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-            aria-label="Rewind 5 seconds"
+            aria-label="后退 5 秒"
           >
             <SkipBack className="w-4 h-4" />
           </Button>
 
           <Button variant="ghost"
             onClick={() => void togglePlay()}
-            className="p-3 bg-indigo-500 text-white rounded-full hover:bg-indigo-600 transition-colors shadow-md"
+            className="p-3 bg-indigo-500 text-white dark:text-white rounded-full hover:bg-indigo-600 transition-colors shadow-md"
             aria-label={isPlaying ? 'Pause' : 'Play'}
           >
             {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
@@ -216,7 +216,7 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({
           <Button variant="ghost"
             onClick={() => seek(Math.min(duration, currentTime + 5))}
             className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-            aria-label="Forward 5 seconds"
+            aria-label="前进 5 秒"
           >
             <SkipForward className="w-4 h-4" />
           </Button>
@@ -231,7 +231,7 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({
                 ? 'bg-green-100 text-green-600 dark:bg-green-900 dark:text-green-400'
                 : 'hover:bg-gray-100 dark:hover:bg-gray-700'
             }`}
-            aria-label="A-B Loop"
+            aria-label="A-B 循环"
           >
             <Repeat className="w-4 h-4" />
           </Button>

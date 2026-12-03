@@ -306,7 +306,7 @@ const CourseReaderPage: React.FC = () => {
           <Button onClick={() => setShowTranslation(!showTranslation)} variant="ghost" size="sm">
             {showTranslation ? t('reader.hideTranslation', '隐藏译文') : t('reader.showTranslation', '显示译文')}
           </Button>
-          <Button
+          <Button aria-label="收藏课程"
             onClick={toggleBookmark}
             variant={isBookmarked ? 'soft' : 'ghost'}
             size="sm"

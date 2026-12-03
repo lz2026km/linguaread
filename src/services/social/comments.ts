@@ -1,5 +1,3 @@
-import { useState, useCallback } from 'react';
-
 export interface Comment {
   id: string;
   articleId: string;

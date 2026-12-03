@@ -1,5 +1,5 @@
 import Button from '../components/ui/Button';
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect, Suspense } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
@@ -86,10 +86,16 @@ import {
 } from '../services/search/spellCorrector';
 import { fuzzyMatch as rootFuzzyMatch } from '../services/search/fuzzySearch';
 import type { CorpusEntry } from '../services/search/corpus';
-import SearchKitWorkspace from '../components/search/SearchKitWorkspace';
-import SearchModal from '../components/search/SearchModal';
+// PERF: the advanced Search Kit and the modal pull in the full search corpus
+// and analytics stack. They are split into their own chunks and only fetched
+// when the user actually opens them.
+const SearchKitWorkspace = React.lazy(() => import('../components/search/SearchKitWorkspace'));
+const SearchModal = React.lazy(() => import('../components/search/SearchModal'));
 import SearchVoiceButton from '../components/search/SearchVoiceButton';
 import { getSavedSearchCount } from '../components/search/savedSearchStorage';
+import { useDebounce } from '../hooks/useDebounce';
+import { useLocalStorage } from '../hooks/useLocalStorage';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 type ResultType =
   | 'article'
@@ -588,7 +594,7 @@ const SearchPage: React.FC = () => {
   const [selectedResult, setSelectedResult] = useState<SearchResult | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [semanticMode, setSemanticMode] = useState(false);
-  const [engineMode, setEngineMode] = useState(false);
+  const [engineMode, setEngineMode] = useLocalStorage('search_engine_mode', false);
   const [engineResults, setEngineResults] = useState<SearchResult[]>([]);
   const [engineLoading, setEngineLoading] = useState(false);
   const [engineStats, setEngineStats] = useState<SearchAnalyticsSummary | null>(null);
@@ -617,8 +623,13 @@ const SearchPage: React.FC = () => {
   const orchestratorReadyRef = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const lastTrackedRef = useRef('');
+  const storageWarnedRef = useRef(false);
   const { darkMode } = useApp();
   const { toast } = useToast();
+  // Debounce the expensive keyword pipelines (spelling, AI chips) so typing a
+  // long query does not re-tokenise the corpus on every keystroke.
+  const debouncedQuery = useDebounce(query, 250);
+  usePageTitle('搜索');
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -1033,7 +1044,7 @@ const SearchPage: React.FC = () => {
 
   const spellingSuggestion = useMemo(() => {
     if (!limitedResults) return null;
-    const text = query.trim();
+    const text = debouncedQuery.trim();
     if (!text) return null;
 
     const candidates = getSpellCandidates();
@@ -1050,9 +1061,9 @@ const SearchPage: React.FC = () => {
           changed = true;
           return result.corrected;
         }
-      } catch {
-        // 单词纠正失败时保留原词
-      }
+      } catch (error) {
+      console.warn('[SearchPage.tsx] Ignored error:', error);
+    }
       return word;
     });
 
@@ -1064,9 +1075,9 @@ const SearchPage: React.FC = () => {
           if (match.match.toLowerCase() !== corrected.toLowerCase()) alternatives.push(match.match);
           if (alternatives.length >= 3) break;
         }
-      } catch {
-        // 模糊匹配失败时仅展示纠正结果
-      }
+      } catch (error) {
+      console.warn('[SearchPage.tsx] Ignored error:', error);
+    }
       return { corrected, alternatives };
     }
 
@@ -1084,8 +1095,8 @@ const SearchPage: React.FC = () => {
             .map(match => match.match),
         };
       }
-    } catch {
-      // 模糊匹配失败时继续尝试兜底服务
+    } catch (error) {
+      console.warn('[SearchPage.tsx] Ignored error:', error);
     }
 
     // 兜底一：根 spellCorrector 服务
@@ -1113,8 +1124,8 @@ const SearchPage: React.FC = () => {
         }
         return { corrected, alternatives };
       }
-    } catch {
-      // 根拼写服务失败时继续模糊兜底
+    } catch (error) {
+      console.warn('[SearchPage.tsx] Ignored error:', error);
     }
 
     // 兜底二：根 fuzzySearch 服务
@@ -1134,16 +1145,16 @@ const SearchPage: React.FC = () => {
             .map(match => match.match),
         };
       }
-    } catch {
-      // 兜底模糊服务失败时不展示建议
+    } catch (error) {
+      console.warn('[SearchPage.tsx] Ignored error:', error);
     }
 
     return null;
-  }, [limitedResults, query]);
+  }, [limitedResults, debouncedQuery]);
 
   // AI 建议：补全 + 相关词 + 主题聚类
   const aiSuggestionChips = useMemo(() => {
-    const trimmed = query.trim();
+    const trimmed = debouncedQuery.trim();
     if (!trimmed) return [] as Array<{ id: string; label: string; value: string }>;
     try {
       const seen = new Set<string>();
@@ -1168,7 +1179,7 @@ const SearchPage: React.FC = () => {
     } catch {
       return [] as Array<{ id: string; label: string; value: string }>;
     }
-  }, [query]);
+  }, [debouncedQuery]);
 
   // 上下文搜索：无输入 / 其他建议缺失时的学习上下文兜底建议
   const contextFallbackChips = useMemo(() => {
@@ -1229,8 +1240,12 @@ const SearchPage: React.FC = () => {
       }
       setHistory(getSearchHistory().slice(0, 8));
       setTopInterests(getTopInterests(6));
-    } catch {
-      // 记录失败时静默降级
+    } catch (error) {
+      console.warn('[SearchPage] Could not record search history:', error);
+      if (!storageWarnedRef.current) {
+        storageWarnedRef.current = true;
+        toast({ description: '搜索历史暂不可用，本次搜索仍可正常进行', variant: 'warning' });
+      }
     }
   };
 
@@ -1252,6 +1267,9 @@ const SearchPage: React.FC = () => {
       applyQuery(fromUrl);
       setKitOpen(true);
     }
+    // Deep-link is applied once (guarded by appliedUrlQueryRef); applyQuery is
+    // intentionally not a dependency or the guard would re-run on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
   const clearSearch = () => {
@@ -1264,8 +1282,9 @@ const SearchPage: React.FC = () => {
     try {
       removeFromHistory(id);
       setHistory(getSearchHistory().slice(0, 8));
-    } catch {
-      // 静默降级
+    } catch (error) {
+      console.warn('[SearchPage] Could not remove history item:', error);
+      toast({ description: '删除历史记录失败，请稍后重试', variant: 'warning' });
     }
   };
 
@@ -1955,7 +1974,9 @@ const SearchPage: React.FC = () => {
         </div>
 
         {kitOpen && (
-          <SearchKitWorkspace query={query} onQueryChange={applyQuery} />
+          <Suspense fallback={<div className="py-8 text-center text-sm text-gray-500">正在加载高级搜索…</div>}>
+            <SearchKitWorkspace query={query} onQueryChange={applyQuery} />
+          </Suspense>
         )}
 
         {/* 全文引擎状态与统计 */}
@@ -2354,7 +2375,9 @@ const SearchPage: React.FC = () => {
           </div>
         )}
       </div>
-      <SearchModal open={modalOpen} onClose={() => setModalOpen(false)} />
+      <Suspense fallback={null}>
+        <SearchModal open={modalOpen} onClose={() => setModalOpen(false)} />
+      </Suspense>
     </div>
   );
 };

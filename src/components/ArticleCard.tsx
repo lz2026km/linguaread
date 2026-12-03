@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Clock, BarChart } from 'lucide-react';
+import { ArrowRight, BookOpen, Clock, Newspaper, FlaskConical, PenLine, FileText } from 'lucide-react';
 import { Article } from '../types';
 import { getCachedReadingProgress } from '../services/cache/articleCache';
 
@@ -22,13 +22,13 @@ const getDifficultyText = (difficulty: number): string => {
   return '困难';
 };
 
-const getCategoryIcon = (category: string): string => {
+const getCategoryIcon = (category: string) => {
   switch (category) {
-    case 'literature': return '📖';
-    case 'news': return '📰';
-    case 'science': return '🔬';
-    case 'essay': return '✍️';
-    default: return '📝';
+    case 'literature': return BookOpen;
+    case 'news': return Newspaper;
+    case 'science': return FlaskConical;
+    case 'essay': return PenLine;
+    default: return FileText;
   }
 };
 
@@ -72,7 +72,10 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
       <div className="p-4 sm:p-5">
         <div className="flex items-start justify-between mb-2 sm:mb-3">
           <div className="flex items-center space-x-2">
-            <span className="text-xl sm:text-2xl">{getCategoryIcon(article.category)}</span>
+            {(() => {
+              const CategoryIcon = getCategoryIcon(article.category);
+              return <CategoryIcon className="w-5 h-5 sm:w-6 sm:h-6 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />;
+            })()}
             <span className={`px-2 py-0.5 sm:py-1 rounded-full text-xs font-medium ${getDifficultyColor(article.difficulty)}`}>
               {getDifficultyText(article.difficulty)}
             </span>

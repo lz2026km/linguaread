@@ -87,13 +87,13 @@ const ListeningPage: React.FC = () => {
             subtitle={activeLesson.titleZh}
             icon={<Headphones className="w-5 h-5" />}
             actions={
-              <Button variant="ghost" size="sm" onClick={handleBack} icon={<ArrowLeft className="w-4 h-4" />}>
+              <Button aria-label="返回" variant="ghost" size="sm" onClick={handleBack} icon={<ArrowLeft className="w-4 h-4" />}>
                 {t('common.back', '返回')}
               </Button>
             }
           />
 
-          <div className={`${cardBg} rounded-2xl p-3 border shadow-sm`}>
+          <div className={`${cardBg} rounded-card p-3 border shadow-sm`}>
             <div className="flex items-center gap-3 mb-2">
               <span className="px-2 py-0.5 text-xs font-medium bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 rounded">
                 {activeLesson.categoryZh}
@@ -159,7 +159,7 @@ const ListeningPage: React.FC = () => {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`${cardBg} rounded-2xl p-4 border shadow-sm text-center`}
+              className={`${cardBg} rounded-card p-4 border shadow-sm text-center`}
             >
               <CheckCircle className="w-10 h-10 mx-auto mb-2 text-green-500" />
               <p className={`text-lg font-bold ${textPrimary}`} aria-live="polite">{t('listening.score', '得分')}：{score}%</p>
@@ -224,7 +224,7 @@ const ListeningPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
               onClick={() => handleLessonClick(lesson)}
-              className={`w-full text-left ${cardBg} rounded-2xl p-4 border shadow-sm hover:shadow-md transition-all`}
+              className={`w-full text-left ${cardBg} rounded-card p-4 border shadow-sm hover:shadow-md transition-all`}
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">

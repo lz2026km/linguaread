@@ -144,7 +144,7 @@ export default function StudyGroupsWidget() {
         </div>
         <Button variant="ghost" size="sm"
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded-xl transition-colors"
+          className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white dark:text-white bg-indigo-500 hover:bg-indigo-600 rounded-xl transition-colors"
         >
           <Plus className="w-4 h-4" />
           Create
@@ -232,7 +232,7 @@ export default function StudyGroupsWidget() {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden max-h-[80vh] flex flex-col"
+              className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-card shadow-xl overflow-hidden max-h-[80vh] flex flex-col"
             >
               {/* Modal Header */}
               <div className="p-4 border-b border-gray-200 dark:border-gray-700">
@@ -346,7 +346,7 @@ export default function StudyGroupsWidget() {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl"
+              className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl"
             >
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
                 Create Study Group

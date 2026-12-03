@@ -3,7 +3,7 @@ import PageHeader from '../components/ui/PageHeader';
 import { useTranslation } from 'react-i18next';
 import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { TrendingUp, Info, ArrowUp, ArrowDown, Timer, Sparkles } from 'lucide-react';
+import { TrendingUp, Info, ArrowUp, ArrowDown, Timer, Sparkles, Gem, Trophy, Award, Medal } from 'lucide-react';
 import { useApp } from '../context/useApp';
 import Header from '../components/Header';
 import LeagueTable from '../components/leagues/LeagueTable';
@@ -49,10 +49,10 @@ const LeaguePage: React.FC = () => {
   ];
 
   const leagues = [
-    { name: '钻石联赛', minXP: 3500, color: 'from-cyan-400 to-indigo-500', icon: '💎', members: 12 },
-    { name: '黄金联赛', minXP: 1500, color: 'from-yellow-400 to-amber-500', icon: '🏆', members: 50 },
-    { name: '白银联赛', minXP: 500, color: 'from-gray-300 to-gray-500', icon: '🥈', members: 120 },
-    { name: '青铜联赛', minXP: 0, color: 'from-amber-600 to-orange-700', icon: '🥉', members: 200 },
+    { name: '钻石联赛', minXP: 3500, color: 'from-cyan-400 to-indigo-500', Icon: Gem, members: 12 },
+    { name: '黄金联赛', minXP: 1500, color: 'from-yellow-400 to-amber-500', Icon: Trophy, members: 50 },
+    { name: '白银联赛', minXP: 500, color: 'from-gray-300 to-gray-500', Icon: Award, members: 120 },
+    { name: '青铜联赛', minXP: 0, color: 'from-amber-600 to-orange-700', Icon: Medal, members: 200 },
   ];
 
   const daysUntilReset = useMemo(() => {
@@ -146,7 +146,7 @@ const LeaguePage: React.FC = () => {
                   }`}
                 >
                   <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${league.color} flex items-center justify-center`}>
-                    <span className="text-lg">{league.icon}</span>
+                    <league.Icon className="w-5 h-5 text-white" aria-hidden="true" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">

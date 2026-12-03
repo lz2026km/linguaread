@@ -3,16 +3,37 @@ import {
   getTTSKaraokeService,
   type PlaybackState,
   type Sentence,
+  type SpeakOptions,
 } from '../services/ttsKaraoke';
 
 export interface TTSSettings {
   speed: number;
   voiceURI: string;
+  pitch: number;
 }
 
+/** Sleep-timer presets (minutes). 0 means "off". */
+export const SLEEP_TIMER_OPTIONS = [0, 5, 10, 15, 30, 45, 60, 90, 120] as const;
+
 const SETTINGS_KEY = 'linguaread_reader_tts';
-const DEFAULT_SETTINGS: TTSSettings = { speed: 1, voiceURI: '' };
-let voicePatchInstalled = false;
+const EXTRAS_KEY = 'linguaread_reader_tts_extras';
+const DEFAULT_SETTINGS: TTSSettings = { speed: 1, voiceURI: '', pitch: 1 };
+
+interface PersistedExtras {
+  sleepEndsAt: number | null;
+  loopSentenceIndex: number | null;
+  loopTarget: number;
+  rangeStart: number | null;
+  rangeEnd: number | null;
+}
+
+function clampSpeed(value: number): number {
+  return Math.min(2, Math.max(0.5, value));
+}
+
+function clampPitch(value: number): number {
+  return Math.min(2, Math.max(0, value));
+}
 
 function loadSettings(): TTSSettings {
   try {
@@ -20,8 +41,9 @@ function loadSettings(): TTSSettings {
     if (!raw) return { ...DEFAULT_SETTINGS };
     const parsed = JSON.parse(raw) as Partial<TTSSettings>;
     return {
-      speed: typeof parsed.speed === 'number' ? Math.min(2, Math.max(0.5, parsed.speed)) : 1,
+      speed: typeof parsed.speed === 'number' ? clampSpeed(parsed.speed) : 1,
       voiceURI: typeof parsed.voiceURI === 'string' ? parsed.voiceURI : '',
+      pitch: typeof parsed.pitch === 'number' ? clampPitch(parsed.pitch) : 1,
     };
   } catch (error) {
     console.error('[useReaderTTS] Could not load TTS settings:', error);
@@ -37,28 +59,57 @@ function saveSettings(settings: TTSSettings): void {
   }
 }
 
-/**
- * Install a single, module-scoped voice patch. The karaoke service creates
- * utterances internally and has no voice setter, so we apply the persisted
- * voice at speak() time without modifying the service (owned by another team).
- */
-function installVoicePatch(): void {
-  if (voicePatchInstalled || typeof window === 'undefined' || !window.speechSynthesis) return;
-  const synth = window.speechSynthesis;
-  const originalSpeak = synth.speak.bind(synth);
-  synth.speak = (utterance: SpeechSynthesisUtterance) => {
-    try {
-      const { voiceURI } = loadSettings();
-      if (voiceURI) {
-        const voice = synth.getVoices().find((candidate) => candidate.voiceURI === voiceURI);
-        if (voice) utterance.voice = voice;
-      }
-    } catch (error) {
-      console.error('[useReaderTTS] Could not apply saved voice:', error);
-    }
-    originalSpeak(utterance);
+function defaultExtras(): PersistedExtras {
+  return {
+    sleepEndsAt: null,
+    loopSentenceIndex: null,
+    loopTarget: 1,
+    rangeStart: null,
+    rangeEnd: null,
   };
-  voicePatchInstalled = true;
+}
+
+function loadExtras(): PersistedExtras {
+  try {
+    const raw = localStorage.getItem(EXTRAS_KEY);
+    if (!raw) return defaultExtras();
+    const parsed = JSON.parse(raw) as Partial<PersistedExtras>;
+    return {
+      sleepEndsAt: typeof parsed.sleepEndsAt === 'number' ? parsed.sleepEndsAt : null,
+      loopSentenceIndex:
+        typeof parsed.loopSentenceIndex === 'number' ? parsed.loopSentenceIndex : null,
+      loopTarget:
+        typeof parsed.loopTarget === 'number'
+          ? Math.max(1, Math.min(20, Math.round(parsed.loopTarget)))
+          : 1,
+      rangeStart: typeof parsed.rangeStart === 'number' ? parsed.rangeStart : null,
+      rangeEnd: typeof parsed.rangeEnd === 'number' ? parsed.rangeEnd : null,
+    };
+  } catch {
+    return defaultExtras();
+  }
+}
+
+function saveExtras(extras: PersistedExtras): void {
+  try {
+    localStorage.setItem(EXTRAS_KEY, JSON.stringify(extras));
+  } catch (error) {
+   console.warn('[useReaderTTS.ts] Ignored error:', error);
+ }
+}
+
+let ownerCounter = 0;
+
+function makeOwnerId(): string {
+  ownerCounter += 1;
+  try {
+    if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+      return `reader-tts-${crypto.randomUUID()}`;
+    }
+  } catch (error) {
+   console.warn('[useReaderTTS.ts] Ignored error:', error);
+ }
+  return `reader-tts-${Date.now()}-${ownerCounter}`;
 }
 
 export interface ReaderTTSApi {
@@ -74,48 +125,61 @@ export interface ReaderTTSApi {
   loopTarget: number;
   rangeStart: number | null;
   rangeEnd: number | null;
-  initialize: (text: string) => boolean;
+  initialize: (text: string, options?: { reset?: boolean }) => boolean;
   play: () => void;
   pause: () => void;
   toggle: () => void;
   stop: () => void;
   skipForward: () => void;
   skipBackward: () => void;
+  seek: (index: number) => void;
   setSpeed: (speed: number) => void;
   setVoice: (voiceURI: string) => void;
+  setPitch: (pitch: number) => void;
   setSleepTimer: (minutes: number) => void;
   setSentenceLoop: (index: number | null, times?: number) => void;
   setRange: (start: number | null, end: number | null) => void;
+  speakText: (text: string, options?: SpeakOptions) => boolean;
+  previewVoice: (voiceURI: string) => void;
   clearError: () => void;
 }
 
 /**
  * A single hook that owns all reader TTS playback. It wraps the shared
- * karaoke service and adds persisted speed / voice, a sleep timer, sentence
- * repeat and A-B range repeat on top of it.
+ * karaoke service and adds persisted speed / voice / pitch, a persisted sleep
+ * timer, sentence repeat and A-B range repeat on top of it. Playback ownership
+ * is acquired explicitly so the reader body, the read-along panel and the page
+ * karaoke bar never speak at the same time.
  */
 export function useReaderTTS(text: string): ReaderTTSApi {
   const service = useMemo(() => getTTSKaraokeService(), []);
+  const ownerId = useMemo(makeOwnerId, []);
   const [state, setState] = useState<PlaybackState>(() => service.getState());
   const [sentences, setSentences] = useState<Sentence[]>([]);
   const [settings, setSettings] = useState<TTSSettings>(() => loadSettings());
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [error, setError] = useState('');
+  const initialExtras = useMemo(loadExtras, []);
   const [sleepMinutes, setSleepMinutesState] = useState(0);
   const [sleepRemainingSeconds, setSleepRemainingSeconds] = useState(0);
-  const [loopSentenceIndex, setLoopSentenceIndex] = useState<number | null>(null);
-  const [loopTarget, setLoopTarget] = useState(1);
-  const [rangeStart, setRangeStart] = useState<number | null>(null);
-  const [rangeEnd, setRangeEnd] = useState<number | null>(null);
+  const [loopSentenceIndex, setLoopSentenceIndex] = useState<number | null>(
+    initialExtras.loopSentenceIndex
+  );
+  const [loopTarget, setLoopTarget] = useState(initialExtras.loopTarget);
+  const [rangeStart, setRangeStart] = useState<number | null>(initialExtras.rangeStart);
+  const [rangeEnd, setRangeEnd] = useState<number | null>(initialExtras.rangeEnd);
   const loopCountRef = useRef(0);
   const previousIndexRef = useRef(0);
-  const sleepDeadlineRef = useRef<number | null>(null);
+  const sleepDeadlineRef = useRef<number | null>(initialExtras.sleepEndsAt);
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
   const loopRef = useRef(loopSentenceIndex);
   loopRef.current = loopSentenceIndex;
   const rangeRef = useRef({ start: rangeStart, end: rangeEnd });
   rangeRef.current = { start: rangeStart, end: rangeEnd };
   const loopTargetRef = useRef(loopTarget);
   loopTargetRef.current = loopTarget;
+  const savedExtrasRef = useRef<PersistedExtras>(initialExtras);
 
   const isSupported = useMemo(() => {
     try {
@@ -126,13 +190,31 @@ export function useReaderTTS(text: string): ReaderTTSApi {
     }
   }, [service]);
 
+  // Voices: initial read, voiceschanged listener plus a bounded fallback poll
+  // for browsers that populate the list asynchronously without firing events.
   useEffect(() => {
-    installVoicePatch();
     if (typeof window === 'undefined' || !window.speechSynthesis) return;
-    const refresh = () => setVoices(window.speechSynthesis.getVoices());
-    refresh();
+    let attempts = 0;
+    let poll: number | null = null;
+    const refresh = () => {
+      const available = window.speechSynthesis.getVoices();
+      setVoices(available);
+      return available.length;
+    };
+    if (refresh() === 0) {
+      poll = window.setInterval(() => {
+        attempts += 1;
+        if (refresh() > 0 || attempts >= 12) {
+          if (poll) window.clearInterval(poll);
+          poll = null;
+        }
+      }, 250);
+    }
     window.speechSynthesis.addEventListener?.('voiceschanged', refresh);
-    return () => window.speechSynthesis.removeEventListener?.('voiceschanged', refresh);
+    return () => {
+      if (poll) window.clearInterval(poll);
+      window.speechSynthesis.removeEventListener?.('voiceschanged', refresh);
+    };
   }, []);
 
   useEffect(() => {
@@ -140,10 +222,20 @@ export function useReaderTTS(text: string): ReaderTTSApi {
     return unsubscribe;
   }, [service]);
 
+  // Push persisted audio settings into the engine.
   useEffect(() => {
     service.setSpeed(settings.speed);
-  }, [service, settings.speed]);
+    service.setPitch(settings.pitch);
+    service.setVoice(settings.voiceURI);
+  }, [service, settings.speed, settings.pitch, settings.voiceURI]);
 
+  // Surface engine errors in the UI.
+  useEffect(() => {
+    if (state.error && state.error !== error) setError(state.error);
+  }, [state.error, error]);
+
+  // Initialize text. The service keeps its position for the same text, so a
+  // re-render does not restart playback from the beginning.
   useEffect(() => {
     if (!text) return;
     try {
@@ -159,21 +251,29 @@ export function useReaderTTS(text: string): ReaderTTSApi {
 
   // Sleep timer: tick every second and stop playback when the deadline passes.
   useEffect(() => {
-    if (!sleepDeadlineRef.current) return;
-    const interval = window.setInterval(() => {
-      const deadline = sleepDeadlineRef.current;
-      if (!deadline) return;
-      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    const deadline = sleepDeadlineRef.current;
+    if (!deadline) {
+      setSleepRemainingSeconds(0);
+      setSleepMinutesState(0);
+      return;
+    }
+    const tick = () => {
+      const target = sleepDeadlineRef.current;
+      if (!target) return;
+      const remaining = Math.max(0, Math.ceil((target - Date.now()) / 1000));
       setSleepRemainingSeconds(remaining);
+      setSleepMinutesState(Math.ceil(remaining / 60));
       if (remaining === 0) {
-        service.stop();
+        service.stop(ownerId);
         sleepDeadlineRef.current = null;
         setSleepMinutesState(0);
         setSleepRemainingSeconds(0);
       }
-    }, 1000);
+    };
+    tick();
+    const interval = window.setInterval(tick, 1000);
     return () => window.clearInterval(interval);
-  }, [service, sleepMinutes]);
+  }, [service, ownerId, sleepMinutes]);
 
   // Sentence loop / A-B repeat: rewind when playback crosses a boundary.
   useEffect(() => {
@@ -191,21 +291,39 @@ export function useReaderTTS(text: string): ReaderTTSApi {
         loopCountRef.current = 0;
         return;
       }
-      service.skipBackward();
+      service.seek(loopIndex, ownerId);
       return;
     }
     if (range.start !== null && range.end !== null && current > range.end) {
-      service.stop();
-      service.skipForward();
-      for (let i = 0; i <= range.start; i += 1) service.skipForward();
-      service.play();
+      service.seek(range.start, ownerId);
     }
-  }, [service, state.currentSentenceIndex, state.isPlaying]);
+  }, [service, ownerId, state.currentSentenceIndex, state.isPlaying]);
+
+  // Persist repeat / sleep configuration whenever it changes.
+  useEffect(() => {
+    const extras: PersistedExtras = {
+      sleepEndsAt: sleepDeadlineRef.current,
+      loopSentenceIndex,
+      loopTarget,
+      rangeStart,
+      rangeEnd,
+    };
+    savedExtrasRef.current = extras;
+    saveExtras(extras);
+  }, [loopSentenceIndex, loopTarget, rangeStart, rangeEnd, sleepMinutes]);
+
+  // Release ownership on unmount so another reader UI can take over.
+  useEffect(() => {
+    return () => {
+      saveExtras(savedExtrasRef.current);
+      service.release(ownerId);
+    };
+  }, [service, ownerId]);
 
   const initialize = useCallback(
-    (value: string) => {
+    (value: string, options?: { reset?: boolean }) => {
       try {
-        const ok = service.initialize(value);
+        const ok = service.initialize(value, options);
         if (ok) {
           setSentences(service.getSentences());
           setError('');
@@ -223,32 +341,51 @@ export function useReaderTTS(text: string): ReaderTTSApi {
 
   const play = useCallback(() => {
     try {
-      service.play();
+      service.acquire(ownerId);
+      service.play(ownerId);
     } catch {
       setError('播放失败，请重试');
     }
-  }, [service]);
+  }, [service, ownerId]);
 
-  const pause = useCallback(() => service.pause(), [service]);
+  const pause = useCallback(() => service.pause(ownerId), [service, ownerId]);
   const toggle = useCallback(() => {
     try {
-      service.togglePlayPause();
+      if (state.isPlaying) {
+        service.pause(ownerId);
+      } else {
+        service.acquire(ownerId);
+        service.play(ownerId);
+      }
     } catch {
       setError('播放失败，请重试');
     }
-  }, [service]);
-  const stop = useCallback(() => service.stop(), [service]);
-  const skipForward = useCallback(() => service.skipForward(), [service]);
-  const skipBackward = useCallback(() => service.skipBackward(), [service]);
+  }, [service, ownerId, state.isPlaying]);
+  const stop = useCallback(() => service.stop(ownerId), [service, ownerId]);
+  const skipForward = useCallback(() => service.skipForward(ownerId), [service, ownerId]);
+  const skipBackward = useCallback(() => service.skipBackward(ownerId), [service, ownerId]);
+  const seek = useCallback(
+    (index: number) => {
+      service.acquire(ownerId);
+      service.seek(index, ownerId);
+    },
+    [service, ownerId]
+  );
 
   const setSpeed = useCallback((speed: number) => {
-    const next = { ...loadSettings(), speed: Math.min(2, Math.max(0.5, speed)) };
+    const next = { ...settingsRef.current, speed: clampSpeed(speed) };
     setSettings(next);
     saveSettings(next);
   }, []);
 
   const setVoice = useCallback((voiceURI: string) => {
-    const next = { ...loadSettings(), voiceURI };
+    const next = { ...settingsRef.current, voiceURI };
+    setSettings(next);
+    saveSettings(next);
+  }, []);
+
+  const setPitch = useCallback((pitch: number) => {
+    const next = { ...settingsRef.current, pitch: clampPitch(pitch) };
     setSettings(next);
     saveSettings(next);
   }, []);
@@ -263,20 +400,65 @@ export function useReaderTTS(text: string): ReaderTTSApi {
       sleepDeadlineRef.current = Date.now() + value * 60_000;
       setSleepRemainingSeconds(value * 60);
     }
+    // Persist immediately so a reload during the countdown keeps the timer.
+    saveExtras({
+      ...savedExtrasRef.current,
+      sleepEndsAt: sleepDeadlineRef.current,
+    });
   }, []);
 
-  const setSentenceLoop = useCallback((index: number | null, times = 1) => {
-    setLoopSentenceIndex(index);
-    setLoopTarget(Math.max(1, Math.min(20, times)));
-    loopCountRef.current = 0;
-  }, []);
+  const setSentenceLoop = useCallback(
+    (index: number | null, times = 1) => {
+      setLoopSentenceIndex(index);
+      setLoopTarget(Math.max(1, Math.min(20, times)));
+      loopCountRef.current = 0;
+      if (index !== null) {
+        service.acquire(ownerId);
+        service.seek(index, ownerId);
+      }
+    },
+    [service, ownerId]
+  );
 
   const setRange = useCallback((start: number | null, end: number | null) => {
+    if (start !== null && end !== null && start > end) {
+      setRangeStart(end);
+      setRangeEnd(start);
+      return;
+    }
     setRangeStart(start);
     setRangeEnd(end);
   }, []);
 
-  const clearError = useCallback(() => setError(''), []);
+  const speakText = useCallback(
+    (value: string, options: SpeakOptions = {}) => {
+      const current = settingsRef.current;
+      return service.speakOnce(value, {
+        voiceURI: current.voiceURI,
+        rate: options.rate ?? current.speed,
+        pitch: options.pitch ?? current.pitch,
+        ...options,
+      });
+    },
+    [service]
+  );
+
+  const previewVoice = useCallback(
+    (voiceURI: string) => {
+      const current = settingsRef.current;
+      service.speakOnce('Hello, this is how I sound when reading your article.', {
+        voiceURI,
+        rate: current.speed,
+        pitch: current.pitch,
+      });
+    },
+    [service]
+  );
+
+  const clearError = useCallback(() => {
+    setError('');
+    service.clearError();
+  }, [service]);
 
   return {
     state,
@@ -298,11 +480,15 @@ export function useReaderTTS(text: string): ReaderTTSApi {
     stop,
     skipForward,
     skipBackward,
+    seek,
     setSpeed,
     setVoice,
+    setPitch,
     setSleepTimer,
     setSentenceLoop,
     setRange,
+    speakText,
+    previewVoice,
     clearError,
   };
 }

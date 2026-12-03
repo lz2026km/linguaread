@@ -23,9 +23,9 @@ function getXpState(): XpState {
     if (stored) {
       return JSON.parse(stored);
     }
-  } catch {
-    // ignore parse error
-  }
+  } catch (error) {
+   console.warn('[xp.ts] Ignored error:', error);
+ }
   return {
     totalXp: 0,
     level: 1,

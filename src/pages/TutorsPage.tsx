@@ -80,8 +80,7 @@ export default function TutorsPage() {
         </div>
       </div>
 
-      <div className="max-w-5xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto px-4 lg:px-6 xl:px-8 pt-6 pb-24">
-        {/* Filters */}
+      <div className="max-w-5xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto px-4 lg:px-6 xl:px-8 pt-6 pb-24">        {/* Filters */}
         <div className="mb-6 space-y-4">
           <div className="flex flex-col md:flex-row gap-4">
             <input
@@ -161,6 +160,9 @@ export default function TutorsPage() {
         </div>
 
         {/* Results count */}
+        <p role="note" className="mb-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 px-3 py-1.5 text-xs text-amber-700 dark:text-amber-300">
+          {t('tutors.demoNotice', '演示数据：导师资料来自内置示例（mockTutors），预约仅在本地保存，不会产生真实订单。')}
+        </p>
         <p className="text-sm text-text-muted mb-4">
           {filteredTutors.length} {t('tutors.results', 'tutors found')}
         </p>

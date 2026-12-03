@@ -1,0 +1,137 @@
+// Authored nuance notes for the 111 synonym entries whose legacy text ended
+// with the same sentence ("This distinction is useful when choosing wording in
+// academic and professional writing."). Each note below contrasts the headword
+// with its nearest synonyms or comments on register and typical context.
+
+export const SYNONYM_NUANCES: Record<string, string> = {
+  abnegation: 'Formal self-denial; stronger than abstinence because it implies a principled renunciation of comfort or desire.',
+  absolution: 'Release from guilt in a religious or official setting; not the everyday apology sense of forgiveness.',
+  abstemious: 'Habitually moderate in eating and drinking; describes disciplined restraint rather than moral purity.',
+  abstracted: 'Lost in thought and only briefly inattentive; milder than distracted and not a sign of confusion.',
+  accost: 'Approach someone boldly or unexpectedly; stronger and more intrusive than greet.',
+  allegiance: 'Formal loyalty to a person, state or cause; usually public and long-lasting.',
+  amiable: 'Pleasant and friendly in temperament; unlike agreeable, it describes manner rather than consent.',
+  amity: 'Formal friendship between people or nations; cooler and more public than personal warmth.',
+  antagonism: 'Active hostility between opposing sides; stronger than disagreement or competition.',
+  arboreal: 'Living in or relating to trees; a technical zoological term, not a general word for green.',
+  artifice: 'A clever contrivance or trick; stresses inventiveness, and only sometimes implies deceit.',
+  asperity: 'Harshness of tone or manner; formal, and usually describes speech rather than weather.',
+  baleful: 'Menacing and likely to cause harm; stronger and more literary than sad or gloomy.',
+  blandishment: 'Flattering persuasion, often insincere; usually plural and associated with coaxing.',
+  bourgeois: 'Middle-class, especially in social or political analysis; often used critically.',
+  broach: 'Raise a topic for discussion; unrelated to the physical sense of breaking open.',
+  canard: 'A false rumour spread deliberately; more formal and specific than a lie.',
+  chagrin: 'Distress caused by embarrassment or failure; sharper than mild disappointment.',
+  chimera: 'An illusion or impossible hope; retains the monstrous imagery of the mythical beast.',
+  confidant: 'A person trusted with private thoughts; narrower than friend or adviser.',
+  congeal: 'Become thick or solid as a liquid cools; also used figuratively for attitudes that harden.',
+  consecrate: 'Dedicate formally to a sacred purpose; stronger and more ritual than devote.',
+  consign: 'Hand over, often to an unpleasant fate; also used for sending goods.',
+  consonant: 'In agreement or harmony with something; formal and usually followed by with.',
+  contemporaneous: 'Existing at the same time; does not mean modern or up to date.',
+  contemptuous: 'Showing deep disrespect; stronger and more personal than critical.',
+  controvert: 'Argue against a claim or theory; formal and close to dispute, not merely question.',
+  coruscate: 'Sparkle or flash with light; literary and more intense than glitter.',
+  cosmopolitan: 'International in outlook or composition; describes openness, not mere travel.',
+  countenance: 'A face or expression, or formal approval; the context decides which sense is active.',
+  cupidity: 'Greed for money or possessions; stronger and more disapproving than desire.',
+  cutting: 'Unkindly sharp in a remark; informal and more personal than critical.',
+  despondency: 'Deep loss of hope; stronger and longer-lasting than ordinary sadness.',
+  detritus: 'Debris left after erosion or disintegration; technical in geology, figurative elsewhere.',
+  flimsy: 'Easily broken or weakly argued; the second sense is common in evaluation.',
+  extricate: 'Free oneself or another from a difficult situation; formal and implies effort.',
+  facile: 'Superficially easy and often too simple; frequently dismissive when applied to arguments.',
+  faction: 'A small dissenting group inside a larger one; not a synonym for fraction.',
+  fallible: 'Capable of making mistakes; applies to people and systems, not to facts.',
+  falter: 'Hesitate or lose strength momentarily; weaker than fail and often temporary.',
+  fanatical: 'Extremely and uncritically enthusiastic; stronger than devoted.',
+  fathom: 'Understand after effort, or measure the depth of water; the mental sense is figurative.',
+  fervor: 'Intense feeling, especially zeal for a cause; warmer than mere interest.',
+  fickle: 'Changeable in loyalty or affection; implies unreliability rather than flexibility.',
+  cumbersome: 'Heavy, slow and awkward to manage; can describe procedures as well as objects.',
+  daunting: 'Intimidating because of size or difficulty; describes the task, not the person.',
+  debunk: 'Expose a claim as false; implies evidence, not mere disagreement.',
+  decrepit: 'Worn out by age or long use; stronger and less polite than old.',
+  deficient: 'Lacking something needed; often measurable, as in a deficient diet or supply.',
+  delusion: 'A false belief held despite contrary evidence; stronger than a mistake.',
+  demise: 'The end or death of something; formal and often used for institutions.',
+  demonstrable: 'Able to be shown or proved; focuses on evidence rather than on certainty.',
+  deprecate: 'Express disapproval of something; milder and more formal than condemn.',
+  abrogate: 'Repeal a law or agreement formally; narrower than cancel.',
+  acquisitive: 'Eager to acquire possessions; disapproving, unlike ambitious.',
+  acrimonious: 'Bitter and angry in tone; describes disputes rather than people in general.',
+  adamantine: 'Unyielding like diamond; literary and stronger than firm.',
+  adroitly: 'Skilfully and quickly; praises technique rather than honesty.',
+  affectation: 'Behaviour adopted to impress others; implies insincerity, unlike a harmless habit.',
+  amalgamation: 'The merging of organizations or groups into one; formal and structural.',
+  apothegm: 'A terse, witty saying; very formal and rarer than proverb.',
+  assiduity: 'Steady, careful diligence; emphasizes persistence more than talent.',
+  atavism: 'The reappearance of an ancestral trait after generations; technical in biology.',
+  bequest: 'Property left to someone in a will; legal and specific, unlike a gift.',
+  bourgeoisie: 'The propertied middle class treated as a social group; a collective noun.',
+  condyle: 'The rounded end of a bone at a joint; purely anatomical.',
+  curmudgeon: 'A bad-tempered, often stingy older person; mildly humorous rather than abusive.',
+  illuminate: 'Light up or make clear; the figurative sense is common in explanations.',
+  provokes: 'Deliberately causes a reaction; stronger than suggests and often negative.',
+  figment: 'Something invented and without reality; almost always used in “a figment of”.',
+  flagrant: 'Openly shocking, usually of wrongdoing; stronger than obvious.',
+  flair: 'A natural talent or stylish ability; distinct from flare, which is a burst of light.',
+  flattery: 'Praise given to please, often insincere; softer than adulation.',
+  flawed: 'Imperfect in design or argument; evaluative but not necessarily fatal.',
+  fleeting: 'Lasting a very short time; often applied to moods and opportunities.',
+  flourish: 'Grow vigorously or make a dramatic gesture; the context separates the senses.',
+  forthright: 'Direct and honest in speech; can sound blunt but carries no deceit.',
+  frailty: 'A weakness, especially moral or physical; more formal than flaw.',
+  fraudulent: 'Obtained or done by deception; legal in tone and stronger than dishonest.',
+  genial: 'Cheerful and friendly in manner; warmer than polite.',
+  glaring: 'Extremely obvious, or dazzlingly bright; the first sense dominates in criticism.',
+  gratuitous: 'Unnecessary and unwarranted; often implies an added offence.',
+  grievous: 'Very serious or severe; formal and typically applied to harm or error.',
+  guffaw: 'A loud, coarse laugh; more boisterous than chuckle.',
+  gullible: 'Easily deceived because too trusting; critical of judgement, not of kindness.',
+  haphazard: 'Lacking order or plan; implies randomness rather than deliberate carelessness.',
+  harass: 'Repeatedly annoy or attack; carries legal and workplace weight.',
+  hardy: 'Robust and able to endure hardship; usually of people, plants or animals.',
+  harmonious: 'Pleasingly consistent; used of relations, sound and design.',
+  haughty: 'Arrogantly superior in manner; stronger than proud.',
+  hazardous: 'Dangerous, especially to health or safety; formal and technical.',
+  heinous: 'Utterly wicked; strong moral condemnation, usually of a crime.',
+  herculean: 'Requiring enormous strength or effort; literary and often hyperbolic.',
+  hiatus: 'A pause or gap in continuity; neutral, unlike interruption.',
+  hideous: 'Extremely ugly or offensive; stronger and more emotional than unattractive.',
+  hierarchical: 'Arranged in ranks or levels; describes structure, not necessarily inequality.',
+  hilarious: 'Extremely funny; stronger than amusing and usually spontaneous.',
+  hindrance: 'Something that delays progress; milder than obstacle and often temporary.',
+  homogeneous: 'Uniform in composition; not the same as homogenous in biology.',
+  honorary: 'Given as an honour without the usual duties or payment.',
+  obdurate: 'Stubbornly refusing to change; stronger and more formal than stubborn.',
+  obsequious: 'Excessively eager to please; fawning and usually disapproving.',
+  perfunctory: 'Done as a routine with little care; criticizes execution, not intention.',
+  quixotic: 'Idealistic in an impractical way; named after Cervantes’s hero.',
+  recalcitrant: 'Stubbornly resistant to authority; formal and often of groups or patients.',
+  sanguine: 'Optimistic in a difficult situation; calmer and more formal than hopeful.',
+  umbrage: 'Offence taken at a slight; almost always in the phrase “take umbrage”.',
+  vicissitude: 'An unwelcome change in circumstances; usually plural and formal.',
+  quandary: 'A state of uncertainty over a choice; implies genuine difficulty, not ignorance.',
+  ubiquitous: 'Present everywhere at once; stronger and more formal than common.',
+  alleviate: 'Make pain or a problem less severe; does not imply a cure.',
+};
+
+const BOILERPLATE =
+  ' This distinction is useful when choosing wording in academic and professional writing.';
+
+export interface SynonymLike {
+  word: string;
+  nuance: string;
+  example: string;
+  level: string;
+}
+
+export function repairSynonymEntry<T extends SynonymLike>(entry: T): T {
+  const authored = SYNONYM_NUANCES[entry.word];
+  const nuance = authored
+    ? authored
+    : entry.nuance.replace(BOILERPLATE, '').replace(/This distinction is useful when choosing wording in academic and professional writing\.?/g, '').trim();
+  const example = entry.example.replace(BOILERPLATE, '').replace(/\s+This distinction is useful when choosing wording in academic and professional writing\.?/g, '').trim();
+  return { ...entry, nuance, example };
+}

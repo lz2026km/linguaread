@@ -1,5 +1,5 @@
 import Button from '../../components/ui/Button';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -44,6 +44,18 @@ export function RegisterPage() {
   const [searchParams] = useSearchParams();
   // Landing links use /register?plan=pro. Preselect it so the choice is not lost.
   const selectedPlan = searchParams.get('plan');
+  // Invite links use /register?ref=<code>. Persist it so conversion can be
+  // attributed even if the user reloads or finishes registration later.
+  const referralCode = (searchParams.get('ref') || '').trim();
+
+  useEffect(() => {
+    if (!referralCode) return;
+    try {
+      localStorage.setItem('linguaread_referral_code', referralCode);
+    } catch (error) {
+      console.warn('[RegisterPage] Could not persist referral code (storage unavailable):', error);
+    }
+  }, [referralCode]);
   const [currentStep, setCurrentStep] = useState<Step>('email');
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState<FormData>({
@@ -152,6 +164,12 @@ export function RegisterPage() {
             </div>
           )}
 
+          {referralCode && (
+            <div role="status" className="mb-4 p-3 bg-emerald-50 dark:bg-emerald-500/10 rounded-lg text-sm text-emerald-700 dark:text-emerald-300">
+              {t('auth.register.referralApplied', '邀请码已应用：{{code}}（注册后奖励自动发放）', { code: referralCode })}
+            </div>
+          )}
+
           <div className="flex mb-8">
             {STEPS.map((s, i) => (
               <div key={s} className="flex-1 relative">
@@ -233,11 +251,11 @@ export function RegisterPage() {
                     {formData.password && (
                       <div className="mt-2">
                         <div className="flex gap-1">
-                          {[1, 2, 3, 4, 5].map((i) => (
+                          {[1, 2, 3, 4, 5].map((step) => (
                             <div
-                              key={i}
+                              key={step}
                               className={`h-1 flex-1 rounded-full ${
-                                i <= strength.score ? strength.color : 'bg-gray-200 dark:bg-gray-600'
+                                step <= strength.score ? strength.color : 'bg-gray-200 dark:bg-gray-600'
                               }`}
                             />
                           ))}

@@ -73,7 +73,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={handleClose} />
 
           <motion.div
-            className="relative w-full max-w-lg bg-gray-900 rounded-2xl border border-white/10 shadow-2xl overflow-hidden"
+            className="relative w-full max-w-lg bg-gray-900 rounded-card border border-white/10 shadow-2xl overflow-hidden"
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
@@ -83,7 +83,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                 <MessageSquare className="w-5 h-5 text-indigo-400" />
                 <h2 className="text-lg font-semibold text-white">Send Feedback</h2>
               </div>
-              <Button variant="ghost" size="sm" onClick={handleClose} className="p-1 hover:bg-white/10 rounded-lg transition-colors">
+              <Button aria-label="关闭反馈" variant="ghost" size="sm" onClick={handleClose} className="p-1 hover:bg-white/10 rounded-lg transition-colors">
                 <X className="w-5 h-5 text-gray-600 dark:text-gray-300" />
               </Button>
             </div>
@@ -178,7 +178,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                   <Button variant="ghost" size="sm"
                     onClick={handleSubmit}
                     disabled={!data.title.trim() || !data.description.trim() || isSubmitting}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-gray-700 disabled:text-gray-500 text-white rounded-xl font-medium transition-colors"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-gray-700 disabled:text-gray-500 text-white dark:text-white rounded-xl font-medium transition-colors"
                   >
                     {isSubmitting ? (
                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />

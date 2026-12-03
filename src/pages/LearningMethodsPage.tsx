@@ -3,7 +3,7 @@ import PageHeader from '../components/ui/PageHeader';
 import { useTranslation } from 'react-i18next';
 import Button from '../components/ui/Button';
 import React, { useState } from 'react';
-import { BookOpen, Headphones, PenTool, Users, Video, Mic, Globe, GraduationCap, ChevronDown, ChevronUp, Play, Sparkles } from 'lucide-react';
+import { BookOpen, Headphones, PenTool, Users, Video, Mic, Globe, GraduationCap, ChevronDown, ChevronUp, Play, Sparkles, Lightbulb, Library, CalendarDays } from 'lucide-react';
 import Header from '../components/Header';
 import { useNavigate } from 'react-router-dom';
 
@@ -275,7 +275,7 @@ const LearningMethodsPage: React.FC = () => {
 
                   {/* 学习技巧 */}
                   <div className="mb-3">
-                    <h4 className="text-sm font-medium text-gray-800 dark:text-gray-100 mb-2">💡 学习技巧</h4>
+                    <h4 className="text-sm font-medium text-gray-800 dark:text-gray-100 mb-2 flex items-center gap-1.5"><Lightbulb className="w-4 h-4 text-amber-500" aria-hidden="true" />学习技巧</h4>
                     <ul className="space-y-1">
                       {method.tips.map((tip, index) => (
                         <li key={index} className="text-xs text-gray-600 dark:text-gray-300 flex items-start gap-2">
@@ -288,7 +288,7 @@ const LearningMethodsPage: React.FC = () => {
 
                   {/* 推荐资源 */}
                   <div>
-                    <h4 className="text-sm font-medium text-gray-800 dark:text-gray-100 mb-2">📚 推荐资源</h4>
+                    <h4 className="text-sm font-medium text-gray-800 dark:text-gray-100 mb-2 flex items-center gap-1.5"><Library className="w-4 h-4 text-indigo-500" aria-hidden="true" />推荐资源</h4>
                     <div className="flex flex-wrap gap-2">
                       {method.resources.map((resource, index) => {
                         const href = resource.url || RESOURCE_URLS[resource.name];
@@ -314,7 +314,7 @@ const LearningMethodsPage: React.FC = () => {
                   {/* 开始学习按钮 */}
                   <Button variant="ghost"
                     onClick={() => navigate(METHOD_ROUTES[method.id] || '/articles')}
-                    className="w-full mt-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-sm rounded-lg hover:from-amber-600 hover:to-orange-700 flex items-center justify-center gap-2"
+                    className="w-full mt-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 text-white dark:text-white text-sm rounded-lg hover:from-amber-600 hover:to-orange-700 flex items-center justify-center gap-2"
                   >
                     <Play className="w-4 h-4" />
                     开始学习
@@ -327,22 +327,22 @@ const LearningMethodsPage: React.FC = () => {
 
         {/* 学习计划建议 */}
         <div className="mt-6 bg-gradient-to-r from-amber-500 to-orange-600 dark:from-amber-700 dark:to-orange-800 rounded-xl p-4 text-white">
-          <h3 className="font-semibold mb-3">📅 每日学习计划建议</h3>
+          <h3 className="font-semibold mb-3 flex items-center gap-1.5"><CalendarDays className="w-4 h-4" aria-hidden="true" />每日学习计划建议</h3>
           <div className="space-y-2 text-sm">
             <div className="flex items-center gap-2">
-              <span className="w-16 text-xs text-white/90">早晨:</span>
+              <span className="w-16 text-xs text-white">早晨:</span>
               <span>听力训练 15分钟 + 单词复习 10分钟</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-16 text-xs text-white/90">上午:</span>
+              <span className="w-16 text-xs text-white">上午:</span>
               <span>语法学习 20分钟 + 阅读 15分钟</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-16 text-xs text-white/90">下午:</span>
+              <span className="w-16 text-xs text-white">下午:</span>
               <span>口语跟读 10分钟 + 写作练习 15分钟</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-16 text-xs text-white/90">晚上:</span>
+              <span className="w-16 text-xs text-white">晚上:</span>
               <span>视频学习 15分钟 + 游戏巩固 10分钟</span>
             </div>
           </div>

@@ -925,7 +925,7 @@ const WordFamilyPage: React.FC = () => {
               onClick={() => setCategory(item)}
               className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors ${
                 category === item
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-indigo-600 text-white dark:text-white'
                   : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted hover:bg-indigo-100 dark:hover:bg-gray-600'
               }`}
             >
@@ -976,7 +976,7 @@ const WordFamilyPage: React.FC = () => {
                 </Button>
 
                 {isExpanded && (
-                  <div className="col-span-1 sm:col-span-2 xl:col-span-3 bg-white dark:bg-gray-800 rounded-card border border-indigo-100 dark:border-indigo-900 shadow-e1 p-4 sm:p-5">
+                  <div className="col-span-1 sm:col-span-2 xl:col-span-3 bg-white dark:bg-gray-800 rounded-card border border-indigo-100 dark:border-indigo-900 shadow-e1 p-4 sm:p-5 transition-shadow hover:shadow-md">
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-2 min-w-0">
                         <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400 flex-shrink-0" />

@@ -10,7 +10,7 @@ import { getVocabularyByArticleId } from '../data/vocabularyAnnotations';
 import { getGeneratedVocabularyAnnotation } from '../services/vocabularyAnnotationService';
 import { useApp } from '../context/useApp';
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
-import { useReaderTTS } from '../hooks/useReaderTTS';
+import { useReaderTTS, SLEEP_TIMER_OPTIONS } from '../hooks/useReaderTTS';
 import { announce } from '../services/a11y/screenReader';
 import Slider from './ui/Slider';
 import VocabularyPopover from './reader/VocabularyPopover';
@@ -20,13 +20,14 @@ import ShadowingRecorder from './reader/ShadowingRecorder';
 import HighlightColorPicker from './reader/HighlightColorPicker';
 import {
   splitParagraphs, splitSentences, alignSentences, getClickTextOffset,
-  getParagraphOffsets, findSentenceForWord, mergeHighlightRanges,
+  getParagraphOffsets, findSentenceForWord, mergeHighlightRanges, splitWords,
+  getSelectionParagraphIndex,
 } from './reader/readerText';
+import { copyText } from './reader/clipboard';
 import {
 
   DEFAULT_TYPOGRAPHY, FONT_OPTIONS, PRESETS, PRESET_LABELS,
-  loadTypography, saveTypography, loadPreset, savePreset,
-  loadArticleTypography, saveArticleTypography, clearArticleTypography,
+  saveTypography, loadPreset, savePreset, loadArticleTypography, saveArticleTypography, clearArticleTypography,
   loadWebfontUrl, saveWebfontUrl, ensureWebfont, resolveFontStack,
   isArticleFinished, setArticleFinished,
   type ReaderPreset, type ReaderTypography,
@@ -62,44 +63,36 @@ const backgroundThemes: BackgroundTheme[] = [
   { id: 'high-contrast', name: '高对比度', bgClass: 'bg-black', textClass: 'text-yellow-200' },
 ];
 
+export interface ReaderSettings {
+  fontSize: number;
+  fontFamily: string;
+  backgroundTheme: string;
+  lineHeight: number;
+  letterSpacing: number;
+  contentWidth: number;
+}
+
 interface ReaderProps {
   article: Article;
   onWordClick: (word: string, sentence: string) => void;
-  fontSize?: number;
-  fontFamily?: string;
-  backgroundTheme?: string;
-  lineHeight?: number;
-  letterSpacing?: number;
-  contentWidth?: number;
-  onBackgroundThemeChange?: (theme: string) => void;
-  onFontSizeChange?: (size: number) => void;
-  onFontFamilyChange?: (family: string) => void;
-  onLineHeightChange?: (value: number) => void;
-  onLetterSpacingChange?: (value: number) => void;
-  onContentWidthChange?: (value: number) => void;
+  /** Typography and theme settings, owned by the page. */
+  settings: ReaderSettings;
+  onTypographyChange?: (patch: Partial<ReaderTypography>) => void;
   focusMode?: boolean;
   onFocusModeChange?: (value: boolean) => void;
   activeParagraph?: number;
   onActiveParagraphChange?: (index: number) => void;
   onProgressChange?: (progress: number) => void;
   onFinish?: () => void;
+  /** Lets the page hide its own toolbar when the reader enters focus mode. */
+  onOpenSettings?: () => void;
 }
 
 const Reader: React.FC<ReaderProps> = ({
   article,
   onWordClick,
-  fontSize: fontSizeProp,
-  fontFamily: fontFamilyProp,
-  backgroundTheme: backgroundThemeProp,
-  lineHeight: lineHeightProp,
-  letterSpacing: letterSpacingProp,
-  contentWidth: contentWidthProp,
-  onBackgroundThemeChange,
-  onFontSizeChange,
-  onFontFamilyChange,
-  onLineHeightChange,
-  onLetterSpacingChange,
-  onContentWidthChange,
+  settings,
+  onTypographyChange,
   focusMode: focusModeProp,
   onFocusModeChange,
   activeParagraph: activeParagraphProp,
@@ -109,10 +102,13 @@ const Reader: React.FC<ReaderProps> = ({
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
   const { darkMode } = useApp();
+  const fontSize = settings.fontSize;
+  const fontFamily = settings.fontFamily;
+  const backgroundTheme = settings.backgroundTheme;
+  const lineHeight = settings.lineHeight;
+  const letterSpacing = settings.letterSpacing;
+  const contentWidth = settings.contentWidth;
   const [showTranslation, setShowTranslation] = useState(true);
-  const [fontSize, setFontSize] = useState(fontSizeProp ?? loadTypography().fontSize);
-  const [fontFamily, setFontFamily] = useState(fontFamilyProp ?? 'serif');
-  const [backgroundTheme, setBackgroundTheme] = useState(backgroundThemeProp ?? 'default');
   const [preset, setPreset] = useState<ReaderPreset>(() => loadPreset());
   const [webfontUrl, setWebfontUrl] = useState(() => loadWebfontUrl());
   const [articleOverride, setArticleOverride] = useState(
@@ -136,10 +132,10 @@ const Reader: React.FC<ReaderProps> = ({
   const isSpeaking = tts.state.isPlaying;
 
   useEffect(() => {
-    if (!isSpeaking || tts.state.currentWordIndex < 0) return;
+    if (!isSpeaking) return;
     const sentence = tts.sentences[tts.state.currentSentenceIndex];
     if (sentence) announce(`正在朗读：${sentence.text}`, { timeout: 1200 });
-  }, [isSpeaking, tts.state.currentSentenceIndex, tts.state.currentWordIndex, tts.sentences]);
+  }, [isSpeaking, tts.state.currentSentenceIndex, tts.sentences]);
 
   // 词汇注释相关状态
   const [vocabCard, setVocabCard] = useState<{
@@ -155,8 +151,9 @@ const Reader: React.FC<ReaderProps> = ({
     show: boolean;
     en: string;
     zh?: string;
+    paragraphIndex: number;
     position: { x: number; y: number };
-  }>({ show: false, en: '', position: { x: 0, y: 0 } });
+  }>({ show: false, en: '', paragraphIndex: 0, position: { x: 0, y: 0 } });
 
   // 笔记相关状态
   const [notes, setNotes] = useState<Note[]>([]);
@@ -171,7 +168,12 @@ const Reader: React.FC<ReaderProps> = ({
   const [selectedText, setSelectedText] = useState('');
   const [selectedColor, setSelectedColor] = useState<HighlightColor>('yellow');
   const [highlightComment, setHighlightComment] = useState('');
-  const [highlightTarget, setHighlightTarget] = useState<{ paragraphIndex: number; type: HighlightType } | null>(null);
+  const [highlightTarget, setHighlightTarget] = useState<{
+    paragraphIndex: number;
+    type: HighlightType;
+    startOffset?: number;
+    endOffset?: number;
+  } | null>(null);
 
   const contentRef = useRef<HTMLDivElement>(null);
   const vocabCardRef = useRef<HTMLDivElement>(null);
@@ -184,6 +186,33 @@ const Reader: React.FC<ReaderProps> = ({
       getVocabularyByArticleId(article.id) ??
       getGeneratedVocabularyAnnotation(article.id, article.contentEn),
     [article.id, article.contentEn]
+  );
+
+  // Normalise a token so punctuation / case never break glossary matching.
+  const normalizeToken = useCallback(
+    (value: string) => value.toLowerCase().replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, ''),
+    []
+  );
+
+  // One lookup table per article instead of scanning the vocabulary array for
+  // every word on every mouse event (and again for tabIndex / className).
+  const vocabularyIndex = useMemo(() => {
+    const map = new Map<string, VocabularyItem>();
+    for (const item of vocabularyData?.vocabularies ?? []) {
+      const key = normalizeToken(item.word);
+      if (key && !map.has(key)) map.set(key, item);
+      // Multi-word glosses are also reachable through their individual words.
+      for (const part of item.word.split(/\s+/)) {
+        const partKey = normalizeToken(part);
+        if (partKey && !map.has(partKey)) map.set(partKey, item);
+      }
+    }
+    return map;
+  }, [vocabularyData, normalizeToken]);
+
+  const findVocabulary = useCallback(
+    (value: string) => vocabularyIndex.get(normalizeToken(value)),
+    [vocabularyIndex, normalizeToken]
   );
 
   // 段落切分：与 ArticleReaderPage 使用同一个共享工具，保证锚点一致
@@ -209,38 +238,27 @@ const Reader: React.FC<ReaderProps> = ({
     });
   }, [paragraphs]);
 
+  /** Map a global sentence index back to the paragraph that contains it. */
+  const paragraphIndexForSentence = useCallback(
+    (sentenceIndex: number): number => {
+      let result = 0;
+      paragraphSentenceStarts.forEach((start, index) => {
+        if (start <= sentenceIndex) result = index;
+      });
+      return result;
+    },
+    [paragraphSentenceStarts]
+  );
+
   // 加载笔记
   useEffect(() => {
     setNotes(getNotesByArticle(article.id));
   }, [article.id]);
 
-  // 同步外部传入的字体大小
+  // 记录已浏览段落（用于进度轨道的访问状态）
   useEffect(() => {
-    if (fontSizeProp !== undefined) {
-      setFontSize(fontSizeProp);
-    }
-  }, [fontSizeProp]);
-
-  // 同步外部传入的字体
-  useEffect(() => {
-    if (fontFamilyProp !== undefined) {
-      setFontFamily(fontFamilyProp);
-    }
-  }, [fontFamilyProp]);
-
-  // 同步外部传入的背景主题
-  useEffect(() => {
-    if (backgroundThemeProp !== undefined) {
-      setBackgroundTheme(backgroundThemeProp);
-    }
-  }, [backgroundThemeProp]);
-
-  // 同步全局夜间模式到阅读背景主题
-  useEffect(() => {
-    if (darkMode && backgroundTheme === 'default' && backgroundThemeProp === undefined) {
-      setBackgroundTheme('dark');
-    }
-  }, [darkMode, backgroundTheme, backgroundThemeProp]);
+    setVisited((prev) => (prev.includes(currentParagraph) ? prev : [...prev, currentParagraph]));
+  }, [currentParagraph]);
 
   // 阅读进度与当前段落（通过段落锚点实时计算，而非比例估算）
   useEffect(() => {
@@ -304,7 +322,15 @@ const Reader: React.FC<ReaderProps> = ({
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      if (
+        target &&
+        (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) ||
+          target.isContentEditable ||
+          target.closest('button, a, [role="button"], [role="dialog"], [role="menu"]'))
+      ) {
+        // Never hijack Space/Enter while a control or dialog is focused.
+        return;
+      }
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const key = event.key.toLowerCase();
       if (key === ' ' || key === 'spacebar') {
@@ -398,6 +424,7 @@ const Reader: React.FC<ReaderProps> = ({
       show: true,
       en: enText,
       zh: aligned?.zh,
+      paragraphIndex,
       position: { x: event.clientX, y: event.clientY + 12 },
     });
   };
@@ -410,31 +437,26 @@ const Reader: React.FC<ReaderProps> = ({
   const fontStack = resolveFontStack(fontFamily, webfontUrl);
   const bodyFontStyle: React.CSSProperties = fontStack ? { fontFamily: fontStack } : {};
 
-  /** True when this character offset is the word currently being spoken. */
-  const isKaraokeWordAt = (offset: number): boolean => {
-    if (!isSpeaking || tts.state.currentWordIndex < 0) return false;
+  /** Shared karaoke word range, computed once from the service sentence + word index. */
+  const karaokeWordRange = useMemo(() => {
+    if (!isSpeaking || tts.state.currentWordIndex < 0) return null;
     const sentence = tts.sentences[tts.state.currentSentenceIndex];
-    if (!sentence || offset < sentence.start || offset >= sentence.end) return false;
-    const prefix = sentence.text.slice(0, Math.max(0, offset - sentence.start));
-    const wordIndex = prefix
-      .split(/(\s+)/)
-      .filter((token) => token && !/^\s+$/.test(token)).length;
-    return wordIndex === tts.state.currentWordIndex;
+    if (!sentence) return null;
+    const token = splitWords(sentence.text).find(
+      (candidate) => candidate.isWord && candidate.wordIndex === tts.state.currentWordIndex
+    );
+    if (!token) return null;
+    return { start: sentence.start + token.start, end: sentence.start + token.end };
+  }, [isSpeaking, tts.state.currentWordIndex, tts.state.currentSentenceIndex, tts.sentences]);
+
+  /** True when this character offset is inside the word currently being spoken. */
+  const isKaraokeWordAt = (offset: number): boolean => {
+    if (!karaokeWordRange) return false;
+    return offset >= karaokeWordRange.start && offset < karaokeWordRange.end;
   };
 
   // 监听文本选择（仅限文章正文区域）
   useEffect(() => {
-    const getParagraphIndexFromNode = (node: Node | null): number => {
-      let current: Node | null = node;
-      while (current && current !== contentRef.current) {
-        if (current instanceof HTMLElement && current.dataset.paragraphIndex !== undefined) {
-          return Number(current.dataset.paragraphIndex);
-        }
-        current = current.parentNode;
-      }
-      return 0;
-    };
-
     const handleTextSelect = () => {
       const selection = window.getSelection();
       if (!selection || selection.rangeCount === 0 || !selection.toString().trim()) {
@@ -450,6 +472,7 @@ const Reader: React.FC<ReaderProps> = ({
       }
 
       const text = selection.toString().trim();
+      const paragraphIndex = getSelectionParagraphIndex(currentParagraph, contentRef.current);
 
       // 判断选中的文本类型
       let highlightType: HighlightType = 'sentence';
@@ -459,11 +482,28 @@ const Reader: React.FC<ReaderProps> = ({
         highlightType = 'paragraph';
       }
 
+      // Resolve selection offsets relative to the paragraph element so
+      // highlights survive re-renders and repeated words.
+      let startOffset: number | undefined;
+      let endOffset: number | undefined;
+      try {
+        const paragraphEl = contentRef.current.querySelector<HTMLElement>(
+          `[data-paragraph-index="${paragraphIndex}"]`
+        );
+        if (paragraphEl) {
+          const pre = document.createRange();
+          pre.selectNodeContents(paragraphEl);
+          pre.setEnd(range.startContainer, range.startOffset);
+          startOffset = pre.toString().length;
+          endOffset = startOffset + selection.toString().length;
+        }
+      } catch {
+        startOffset = undefined;
+        endOffset = undefined;
+      }
+
       setSelectedText(text);
-      setHighlightTarget({
-        paragraphIndex: getParagraphIndexFromNode(selection.anchorNode),
-        type: highlightType,
-      });
+      setHighlightTarget({ paragraphIndex, type: highlightType, startOffset, endOffset });
 
       // 获取选区的位置
       try {
@@ -488,7 +528,7 @@ const Reader: React.FC<ReaderProps> = ({
     return () => {
       document.removeEventListener('selectionchange', handleTextSelect);
     };
-  }, []);
+  }, [currentParagraph]);
 
   // 获取高亮颜色样式
   const getHighlightStyle = (color?: HighlightColor): React.CSSProperties => {
@@ -510,6 +550,8 @@ const Reader: React.FC<ReaderProps> = ({
       highlightColor: selectedColor,
       highlightComment: highlightComment,
       highlightType: highlightTarget.type,
+      startOffset: highlightTarget.startOffset,
+      endOffset: highlightTarget.endOffset,
     });
 
     setNotes(getNotesByArticle(article.id));
@@ -522,7 +564,7 @@ const Reader: React.FC<ReaderProps> = ({
     window.getSelection()?.removeAllRanges();
   };
 
-  // 将文本分割成单词并渲染
+  // 将文本分割成单词并渲染（撇号/连字符/数字都保留在单词内）
   const renderInteractiveText = (text: string, isEnglish: boolean, paragraphIndex: number) => {
     if (!isEnglish) {
       // 中文文本不设置交互
@@ -533,129 +575,118 @@ const Reader: React.FC<ReaderProps> = ({
       );
     }
 
-    // 英文文本按单词分割
-    const words = text.split(/(\s+)/);
-    let runningOffset = paragraphOffsets[paragraphIndex] ?? 0;
+    const tokens = splitWords(text);
+    const baseOffset = paragraphOffsets[paragraphIndex] ?? 0;
+    const vocabTokens = tokens.filter((token) => token.isWord && findVocabulary(token.text));
+    const firstVocabIndex = vocabTokens[0]?.wordIndex ?? -1;
+
+    const openVocabulary = (rawWord: string, element: HTMLElement) => {
+      const matched = findVocabulary(rawWord);
+      if (!matched) return false;
+      const rect = element.getBoundingClientRect();
+      setVocabCard({
+        show: true,
+        word: rawWord.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, ''),
+        vocab: matched,
+        position: { x: rect.left + rect.width / 2, y: rect.bottom + 8 },
+      });
+      return true;
+    };
+
+    const moveVocabularyFocus = (event: React.KeyboardEvent<HTMLSpanElement>, direction: 1 | -1) => {
+      const container = event.currentTarget.parentElement;
+      if (!container) return;
+      const items = Array.from(container.querySelectorAll<HTMLSpanElement>('[data-vocab-word="true"]'));
+      const index = items.indexOf(event.currentTarget);
+      if (index === -1) return;
+      const next = items[(index + direction + items.length) % items.length];
+      next?.focus();
+    };
+
+    const nodes: React.ReactNode[] = [];
+    let cursor = 0;
+    tokens.forEach((token) => {
+      if (token.start > cursor) {
+        nodes.push(<span key={`gap-${cursor}`}>{text.slice(cursor, token.start)}</span>);
+      }
+      cursor = token.end;
+
+      if (!token.isWord) {
+        nodes.push(<span key={`token-${token.start}`}>{token.text}</span>);
+        return;
+      }
+
+      const matchedVocab = findVocabulary(token.text);
+      const wordOffset = baseOffset + token.start;
+      const karaokeActive = isKaraokeWordAt(wordOffset);
+      const cleanWord = token.text.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, '');
+      const isRovingStop = matchedVocab && token.wordIndex === firstVocabIndex;
+
+      nodes.push(
+        <span
+          key={`token-${token.start}`}
+          role={matchedVocab ? 'button' : undefined}
+          data-vocab-word={matchedVocab ? 'true' : undefined}
+          tabIndex={matchedVocab ? (isRovingStop ? 0 : -1) : undefined}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (openVocabulary(token.text, e.currentTarget)) return;
+            onWordClick(cleanWord, findSentenceForWord(text, token.text));
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+              event.preventDefault();
+              moveVocabularyFocus(event, 1);
+            } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+              event.preventDefault();
+              moveVocabularyFocus(event, -1);
+            } else if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              if (!openVocabulary(token.text, event.currentTarget)) {
+                onWordClick(cleanWord, findSentenceForWord(text, token.text));
+              }
+            }
+          }}
+          onMouseEnter={(e) => {
+            if (matchedVocab) openVocabulary(token.text, e.currentTarget);
+          }}
+          onMouseLeave={() => {
+            // 延迟隐藏以便鼠标移动到卡片上
+            if (vocabHideTimerRef.current) {
+              clearTimeout(vocabHideTimerRef.current);
+            }
+            vocabHideTimerRef.current = setTimeout(() => {
+              setVocabCard(prev => ({ ...prev, show: false }));
+            }, 200);
+          }}
+          onFocus={(event) => {
+            if (matchedVocab) openVocabulary(token.text, event.currentTarget);
+          }}
+          className={`cursor-pointer px-0.5 rounded transition-colors inline active:bg-amber-300 touch-manipulation ${
+            karaokeActive
+              ? 'bg-indigo-500 text-white shadow-e1'
+              : matchedVocab
+                ? darkMode
+                  ? 'bg-indigo-900/50 text-yellow-300 border-b-2 border-indigo-400'
+                  : 'bg-indigo-100 text-indigo-700 border-b-2 border-indigo-400 font-semibold'
+                : darkMode
+                  ? 'hover:bg-gray-700 hover:text-yellow-300'
+                  : 'hover:bg-amber-200 hover:text-indigo-800'
+          }`}
+          style={{ color: karaokeActive ? undefined : darkMode ? 'var(--border-default)' : undefined }}
+        >
+          {token.text}
+        </span>
+      );
+    });
+
+    if (cursor < text.length) {
+      nodes.push(<span key="token-tail">{text.slice(cursor)}</span>);
+    }
 
     return (
       <p className={`mb-6 ${currentFontClass}`} style={{ ...bodyFontStyle, fontSize: `${fontSize}px` }}>
-        {words.map((word, index) => {
-          // 判断是否是纯单词（排除空格和标点）
-          const isWord = /^[a-zA-Z]+$/.test(word);
-          const wordOffset = runningOffset;
-          runningOffset += word.length;
-
-          if (!isWord) {
-            return <span key={index}>{word}</span>;
-          }
-
-          const karaokeActive = isKaraokeWordAt(wordOffset);
-
-          return (
-            <span
-              key={index}
-              onClick={(e) => {
-                e.stopPropagation();
-                // 检查是否是词汇表中的词汇
-                if (vocabularyData) {
-                  const lowerWord = word.toLowerCase();
-                  const matchedVocab = vocabularyData.vocabularies.find(v => 
-                    v.word.toLowerCase() === lowerWord || 
-                    v.word.toLowerCase().split(' ').includes(lowerWord)
-                  );
-                  if (matchedVocab) {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    setVocabCard({
-                      show: true,
-                      word: word,
-                      vocab: matchedVocab,
-                      position: { x: rect.left + rect.width / 2, y: rect.bottom + 8 }
-                    });
-                    return;
-                  }
-                }
-                // 找到该单词所在的完整句子
-                const sentences = text.split(/[.!?]+/);
-                let sentence = '';
-                let currentPos = 0;
-                for (const sent of sentences) {
-                  const sentWithSpace = sent + '.';
-                  if (currentPos + sentWithSpace.length > text.indexOf(word, currentPos)) {
-                    sentence = sent.trim();
-                    break;
-                  }
-                  currentPos += sentWithSpace.length;
-                }
-                onWordClick(word, sentence);
-              }}
-              onMouseEnter={(e) => {
-                // 检查是否是词汇表中的词汇
-                if (vocabularyData) {
-                  const lowerWord = word.toLowerCase();
-                  const matchedVocab = vocabularyData.vocabularies.find(v => 
-                    v.word.toLowerCase() === lowerWord || 
-                    v.word.toLowerCase().split(' ').includes(lowerWord)
-                  );
-                  if (matchedVocab) {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    setVocabCard({
-                      show: true,
-                      word: word,
-                      vocab: matchedVocab,
-                      position: { x: rect.left + rect.width / 2, y: rect.bottom + 8 }
-                    });
-                  }
-                }
-              }}
-              onMouseLeave={() => {
-                // 延迟隐藏以便鼠标移动到卡片上
-                if (vocabHideTimerRef.current) {
-                  clearTimeout(vocabHideTimerRef.current);
-                }
-                vocabHideTimerRef.current = setTimeout(() => {
-                  setVocabCard(prev => ({ ...prev, show: false }));
-                }, 200);
-              }}
-              onFocus={(event) => {
-                const lowerWord = word.toLowerCase();
-                const matchedVocab = vocabularyData?.vocabularies.find(v =>
-                  v.word.toLowerCase() === lowerWord ||
-                  v.word.toLowerCase().split(' ').includes(lowerWord)
-                );
-                if (matchedVocab) {
-                  const rect = event.currentTarget.getBoundingClientRect();
-                  setVocabCard({
-                    show: true,
-                    word,
-                    vocab: matchedVocab,
-                    position: { x: rect.left + rect.width / 2, y: rect.bottom + 8 },
-                  });
-                }
-              }}
-              tabIndex={vocabularyData?.vocabularies.some(v =>
-                v.word.toLowerCase() === word.toLowerCase() ||
-                v.word.toLowerCase().split(' ').includes(word.toLowerCase())
-              ) ? 0 : undefined}
-              className={`cursor-pointer px-0.5 rounded transition-colors inline active:bg-amber-300 touch-manipulation ${
-                karaokeActive
-                  ? 'bg-indigo-500 text-white shadow-e1'
-                  : vocabularyData?.vocabularies.some(v =>
-                      v.word.toLowerCase() === word.toLowerCase() ||
-                      v.word.toLowerCase().split(' ').includes(word.toLowerCase())
-                    )
-                    ? darkMode
-                      ? 'bg-indigo-900/50 text-yellow-300 border-b-2 border-indigo-400'
-                      : 'bg-indigo-100 text-indigo-700 border-b-2 border-indigo-400 font-semibold'
-                    : darkMode
-                      ? 'hover:bg-gray-700 hover:text-yellow-300'
-                      : 'hover:bg-amber-200 hover:text-indigo-800'
-              }`}
-              style={{ color: karaokeActive ? undefined : darkMode ? 'var(--border-default)' : undefined }}
-            >
-              {word}
-            </span>
-          );
-        })}
+        {nodes}
       </p>
     );
   };
@@ -670,26 +701,47 @@ const Reader: React.FC<ReaderProps> = ({
 
     const ranges = mergeHighlightRanges(
       highlights.map((note) => {
-        const start = Math.max(0, text.indexOf(note.highlightText || ''));
-        return { id: note.id, start, end: start + (note.highlightText?.length ?? 0), color: note.highlightColor };
+        const storedStart = note.startOffset;
+        const start = Math.max(
+          0,
+          storedStart !== undefined
+            ? Math.min(storedStart, Math.max(0, text.length - 1))
+            : text.indexOf(note.highlightText || '')
+        );
+        const end =
+          note.endOffset !== undefined
+            ? Math.min(note.endOffset, text.length)
+            : start + (note.highlightText?.length ?? 0);
+        return { id: note.id, start, end, color: note.highlightColor };
       })
     ).filter((range) => range.end > range.start);
 
     if (ranges.length === 0) return renderInteractiveText(text, true, paragraphIndex);
 
     const renderWords = (segment: string, segmentStart: number, keyPrefix: string) => {
-      let offset = segmentStart;
-      return segment.split(/(\s+)/).map((word, i) => {
-        const wordOffset = offset;
-        offset += word.length;
-        if (!/^[a-zA-Z]+$/.test(word)) return <span key={`${keyPrefix}-${i}`}>{word}</span>;
+      const tokens = splitWords(segment);
+      const pieces: React.ReactNode[] = [];
+      let cursor = 0;
+      tokens.forEach((token) => {
+        if (token.start > cursor) {
+          pieces.push(<span key={`${keyPrefix}-gap-${cursor}`}>{segment.slice(cursor, token.start)}</span>);
+        }
+        cursor = token.end;
+        if (!token.isWord) {
+          pieces.push(<span key={`${keyPrefix}-${token.start}`}>{token.text}</span>);
+          return;
+        }
+        const wordOffset = segmentStart + token.start;
         const karaokeActive = isKaraokeWordAt(wordOffset);
-        return (
+        pieces.push(
           <span
-            key={`${keyPrefix}-${i}`}
+            key={`${keyPrefix}-${token.start}`}
             onClick={(event) => {
               event.stopPropagation();
-              onWordClick(word, findSentenceForWord(text, word));
+              onWordClick(
+                token.text.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, ''),
+                findSentenceForWord(text, token.text)
+              );
             }}
             className={`cursor-pointer px-0.5 rounded transition-colors inline active:bg-amber-300 ${
               karaokeActive
@@ -699,10 +751,14 @@ const Reader: React.FC<ReaderProps> = ({
                   : 'hover:bg-amber-200 hover:text-indigo-800'
             }`}
           >
-            {word}
+            {token.text}
           </span>
         );
       });
+      if (cursor < segment.length) {
+        pieces.push(<span key={`${keyPrefix}-tail`}>{segment.slice(cursor)}</span>);
+      }
+      return pieces;
     };
 
     const result: React.ReactNode[] = [];
@@ -751,54 +807,38 @@ const Reader: React.FC<ReaderProps> = ({
   const currentTypography: ReaderTypography = {
     fontSize,
     fontFamily,
-    lineHeight: lineHeightProp ?? DEFAULT_TYPOGRAPHY.lineHeight,
-    letterSpacing: letterSpacingProp ?? DEFAULT_TYPOGRAPHY.letterSpacing,
-    contentWidth: contentWidthProp ?? DEFAULT_TYPOGRAPHY.contentWidth,
+    lineHeight,
+    letterSpacing,
+    contentWidth,
     theme: backgroundTheme,
   };
 
   /** Apply a typography change globally (and to this article when overridden). */
   const updateTypography = (updates: Partial<ReaderTypography>) => {
     const next: ReaderTypography = { ...currentTypography, ...updates };
-    if (updates.fontSize !== undefined) {
-      setFontSize(updates.fontSize);
-      onFontSizeChange?.(updates.fontSize);
-    }
-    if (updates.fontFamily !== undefined) {
-      setFontFamily(updates.fontFamily);
-      onFontFamilyChange?.(updates.fontFamily);
-    }
-    if (updates.theme !== undefined) {
-      setBackgroundTheme(updates.theme);
-      onBackgroundThemeChange?.(updates.theme);
-    }
-    if (updates.lineHeight !== undefined) onLineHeightChange?.(updates.lineHeight);
-    if (updates.letterSpacing !== undefined) onLetterSpacingChange?.(updates.letterSpacing);
-    if (updates.contentWidth !== undefined) onContentWidthChange?.(updates.contentWidth);
+    onTypographyChange?.(updates);
     saveTypography(next);
     if (articleOverride) saveArticleTypography(article.id, next);
-    setPreset('custom');
-    savePreset('custom');
+    if (preset !== 'custom') {
+      setPreset('custom');
+      savePreset('custom');
+    }
   };
 
   const applyPreset = (value: Exclude<ReaderPreset, 'custom'>) => {
-    const next = PRESETS[value];
+    const next: ReaderTypography = { ...currentTypography, ...PRESETS[value] };
     setPreset(value);
     savePreset(value);
-    updateTypography(next);
-    setPreset(value);
-    savePreset(value);
+    onTypographyChange?.(PRESETS[value]);
+    saveTypography(next);
+    if (articleOverride) saveArticleTypography(article.id, next);
     announce(`已应用${PRESET_LABELS[value]}预设`);
   };
 
   const resetToDefaults = () => {
-    setPreset('custom');
-    savePreset('custom');
     clearArticleTypography(article.id);
     setArticleOverride(false);
     updateTypography(DEFAULT_TYPOGRAPHY);
-    setBackgroundTheme(darkMode ? 'dark' : 'default');
-    onBackgroundThemeChange?.(darkMode ? 'dark' : 'default');
     announce('阅读设置已恢复默认');
   };
 
@@ -824,17 +864,8 @@ const Reader: React.FC<ReaderProps> = ({
   };
 
   const copyParagraph = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-    }
-    announce('段落已复制');
+    const ok = await copyText(text);
+    announce(ok ? '段落已复制' : '复制失败，请检查浏览器权限');
   };
 
   // 添加笔记
@@ -896,6 +927,20 @@ const Reader: React.FC<ReaderProps> = ({
   const highlightNotes = notes.filter(n => n.isHighlight);
   const normalNotes = notes.filter(n => !n.isHighlight);
 
+  // Keep English voices at the top of the picker and de-duplicate by URI.
+  const { englishVoices, otherVoices } = useMemo(() => {
+    const seen = new Set<string>();
+    const english: SpeechSynthesisVoice[] = [];
+    const others: SpeechSynthesisVoice[] = [];
+    for (const voice of tts.voices) {
+      if (seen.has(voice.voiceURI)) continue;
+      seen.add(voice.voiceURI);
+      if (voice.lang?.toLowerCase().startsWith('en')) english.push(voice);
+      else others.push(voice);
+    }
+    return { englishVoices: english, otherVoices: others };
+  }, [tts.voices]);
+
   return (
     <div className={`rounded-control shadow-e1 border overflow-hidden ${
       darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
@@ -956,7 +1001,7 @@ const Reader: React.FC<ReaderProps> = ({
           <Button variant="ghost"
             onClick={toggleFocusMode}
             className={`flex h-11 w-11 items-center justify-center rounded-lg transition-colors ${
-              isFocusMode ? 'bg-indigo-600 text-white' : darkMode ? 'bg-gray-600 text-text-muted' : 'bg-gray-100 text-gray-600'
+              isFocusMode ? 'bg-indigo-600 text-white dark:text-white' : darkMode ? 'bg-gray-600 text-text-muted' : 'bg-gray-100 text-gray-600'
             }`}
             title="专注模式 (F)"
             aria-label="专注模式"
@@ -1037,7 +1082,7 @@ const Reader: React.FC<ReaderProps> = ({
           )}
           <div className="flex items-center gap-2">
             <Button variant="ghost" onClick={tts.skipBackward} className="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-600" aria-label="上一句"><SkipBack className="h-4 w-4" /></Button>
-            <Button variant="ghost" onClick={tts.toggle} className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500 text-white" aria-label={isSpeaking ? '暂停' : '播放'}>{isSpeaking ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</Button>
+            <Button variant="ghost" onClick={tts.toggle} className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500 text-white dark:text-white" aria-label={isSpeaking ? '暂停' : '播放'}>{isSpeaking ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</Button>
             <Button variant="ghost" onClick={tts.skipForward} className="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-600" aria-label="下一句"><SkipForward className="h-4 w-4" /></Button>
             <span className="text-xs text-text-muted">第 {tts.state.currentSentenceIndex + 1} / {tts.sentences.length} 句</span>
           </div>
@@ -1059,15 +1104,41 @@ const Reader: React.FC<ReaderProps> = ({
               aria-label="选择朗读语音"
             >
               <option value="">系统默认</option>
-              {tts.voices.map((voice) => (
-                <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</option>
-              ))}
+              {englishVoices.length > 0 && (
+                <optgroup label="英语">
+                  {englishVoices.map((voice) => (
+                    <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</option>
+                  ))}
+                </optgroup>
+              )}
+              {otherVoices.length > 0 && (
+                <optgroup label="其他语言">
+                  {otherVoices.map((voice) => (
+                    <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</option>
+                  ))}
+                </optgroup>
+              )}
             </select>
+            <Button
+              variant="ghost"
+              onClick={() => tts.previewVoice(tts.settings.voiceURI)}
+              className="shrink-0 rounded px-2 py-1 text-xs text-indigo-500 hover:bg-indigo-50 dark:hover:bg-gray-700"
+              aria-label="试听当前语音"
+            >
+              试听
+            </Button>
+          </label>
+          <label className="flex items-center gap-2 text-xs">
+            <span className="w-16 shrink-0">音调</span>
+            <div className="flex-1"><Slider value={[tts.settings.pitch]} min={0.5} max={1.5} step={0.1} onValueChange={([value]) => tts.setPitch(value)} /></div>
+            <span className="w-10 text-right tabular-nums">{tts.settings.pitch.toFixed(1)}</span>
           </label>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <label className="flex items-center gap-1">睡眠定时
               <select value={tts.sleepMinutes} onChange={(e) => tts.setSleepTimer(Number(e.target.value))} className="rounded border border-gray-200 bg-white px-1 py-0.5 dark:border-gray-600 dark:bg-gray-700" aria-label="睡眠定时">
-                <option value={0}>关闭</option><option value={5}>5 分钟</option><option value={15}>15 分钟</option><option value={30}>30 分钟</option>
+                {SLEEP_TIMER_OPTIONS.map((minutes) => (
+                  <option key={minutes} value={minutes}>{minutes === 0 ? '关闭' : `${minutes} 分钟`}</option>
+                ))}
               </select>
             </label>
             {tts.sleepRemainingSeconds > 0 && <span className="text-indigo-500">剩余 {Math.ceil(tts.sleepRemainingSeconds / 60)} 分钟</span>}
@@ -1075,16 +1146,27 @@ const Reader: React.FC<ReaderProps> = ({
               onClick={() => tts.setSentenceLoop(tts.state.currentSentenceIndex, 3)}
               className={`flex items-center gap-1 rounded px-2 py-1 ${tts.loopSentenceIndex !== null ? 'bg-indigo-500 text-white' : 'bg-gray-200 dark:bg-gray-600'}`}
               aria-label="循环当前句三次"
+              aria-pressed={tts.loopSentenceIndex !== null}
             >
               <Repeat2 className="h-3.5 w-3.5" /> 循环当前句 ×3
             </Button>
             <Button variant="primary"
-              onClick={() => { tts.setRange(tts.state.currentSentenceIndex, Math.min(tts.sentences.length - 1, tts.state.currentSentenceIndex + 2)); }}
+              onClick={() => {
+                if (tts.rangeStart !== null && tts.rangeEnd !== null) {
+                  tts.setRange(null, null);
+                } else {
+                  tts.setRange(tts.state.currentSentenceIndex, Math.min(tts.sentences.length - 1, tts.state.currentSentenceIndex + 2));
+                }
+              }}
               className={`rounded px-2 py-1 ${tts.rangeStart !== null ? 'bg-indigo-500 text-white' : 'bg-gray-200 dark:bg-gray-600'}`}
-              aria-label="设置 A-B 范围重复"
+              aria-label={tts.rangeStart !== null ? '取消 A-B 范围重复' : '设置 A-B 范围重复'}
+              aria-pressed={tts.rangeStart !== null}
             >
-              A-B 范围重复
+              {tts.rangeStart !== null ? '取消 A-B 重复' : 'A-B 范围重复'}
             </Button>
+            {tts.rangeStart !== null && tts.rangeEnd !== null && (
+              <span className="text-text-muted">第 {tts.rangeStart + 1}–{tts.rangeEnd + 1} 句</span>
+            )}
           </div>
         </div>
       )}
@@ -1142,18 +1224,18 @@ const Reader: React.FC<ReaderProps> = ({
           </div>
           <label className="flex items-center gap-2 text-xs">
             <span className="w-16 shrink-0">行高</span>
-            <div className="flex-1"><Slider value={[lineHeightProp ?? 1.8]} min={1.4} max={2.2} step={0.1} onValueChange={([value]) => updateTypography({ lineHeight: value })} /></div>
-            <span className="w-10 text-right tabular-nums">{(lineHeightProp ?? 1.8).toFixed(1)}</span>
+            <div className="flex-1"><Slider value={[lineHeight]} min={1.4} max={2.2} step={0.1} onValueChange={([value]) => updateTypography({ lineHeight: value })} /></div>
+            <span className="w-10 text-right tabular-nums">{lineHeight.toFixed(1)}</span>
           </label>
           <label className="flex items-center gap-2 text-xs">
             <span className="w-16 shrink-0">字间距</span>
-            <div className="flex-1"><Slider value={[letterSpacingProp ?? 0]} min={0} max={0.08} step={0.01} onValueChange={([value]) => updateTypography({ letterSpacing: value })} /></div>
-            <span className="w-10 text-right tabular-nums">{(letterSpacingProp ?? 0).toFixed(2)}</span>
+            <div className="flex-1"><Slider value={[letterSpacing]} min={0} max={0.08} step={0.01} onValueChange={([value]) => updateTypography({ letterSpacing: value })} /></div>
+            <span className="w-10 text-right tabular-nums">{letterSpacing.toFixed(2)}</span>
           </label>
           <label className="flex items-center gap-2 text-xs">
             <span className="w-16 shrink-0">宽度</span>
-            <div className="flex-1"><Slider value={[contentWidthProp ?? 720]} min={640} max={900} step={20} onValueChange={([value]) => updateTypography({ contentWidth: value })} /></div>
-            <span className="w-10 text-right tabular-nums">{contentWidthProp ?? 720}</span>
+            <div className="flex-1"><Slider value={[contentWidth]} min={640} max={900} step={20} onValueChange={([value]) => updateTypography({ contentWidth: value })} /></div>
+            <span className="w-10 text-right tabular-nums">{contentWidth}</span>
           </label>
           <label className="flex items-center gap-2 text-xs">
             <span className="w-16 shrink-0">网页字体</span>
@@ -1181,7 +1263,7 @@ const Reader: React.FC<ReaderProps> = ({
       {/* 高亮菜单 */}
       {showHighlightMenu && selectedText && (
         <div
-          className="fixed z-50 bg-white rounded-lg shadow-lg border border-gray-200 p-2"
+          className="fixed z-50 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 p-2"
           style={{
             left: highlightMenuPosition.x,
             top: highlightMenuPosition.y,
@@ -1195,13 +1277,14 @@ const Reader: React.FC<ReaderProps> = ({
           <div className="mb-2">
             <HighlightColorPicker value={selectedColor} onChange={setSelectedColor} />
           </div>
-          <input
-            type="text"
+          <textarea
             value={highlightComment}
             onChange={(e) => setHighlightComment(e.target.value)}
-            placeholder="添加批示 (可选)"
-            className="w-full px-2 py-1 text-sm border rounded mb-2"
-            maxLength={100}
+            placeholder="添加批示 (可选，支持多行)"
+            className="w-full px-2 py-1 text-sm border rounded mb-2 resize-y"
+            rows={2}
+            maxLength={500}
+            aria-label="高亮批示"
           />
           <Button variant="primary"
             onClick={handleAddHighlight}
@@ -1217,9 +1300,9 @@ const Reader: React.FC<ReaderProps> = ({
         <div
           className="mx-auto"
           style={{
-            maxWidth: `${contentWidthProp ?? 720}px`,
-            lineHeight: lineHeightProp ?? 1.8,
-            letterSpacing: `${letterSpacingProp ?? 0}em`,
+            maxWidth: `${contentWidth}px`,
+            lineHeight,
+            letterSpacing: `${letterSpacing}em`,
           }}
         >
         {/* 标题 */}
@@ -1292,8 +1375,9 @@ const Reader: React.FC<ReaderProps> = ({
                       onClick={(event) => {
                         event.stopPropagation();
                         window.location.hash = `article-paragraph-${index}`;
-                        void navigator.clipboard?.writeText(`${window.location.origin}${window.location.pathname}#article-paragraph-${index}`);
-                        announce('段落链接已复制');
+                        void copyText(`${window.location.origin}${window.location.pathname}#article-paragraph-${index}`).then((ok) =>
+                          announce(ok ? '段落链接已复制' : '复制链接失败')
+                        );
                       }}
                       className="rounded p-1 text-text-muted hover:bg-gray-200 hover:text-indigo-500 dark:hover:bg-gray-600"
                       title="复制段落链接"
@@ -1331,9 +1415,16 @@ const Reader: React.FC<ReaderProps> = ({
                     <p className={`mt-1 text-sm ${darkMode ? 'text-indigo-300' : 'text-indigo-700'}`}>
                       {pair.zh || '暂无对应译文'}
                     </p>
-                    <div className="mt-1 flex gap-2">
+                    <div className="mt-1 flex flex-wrap gap-2">
                       <Button variant="ghost"
-                        onClick={() => void navigator.clipboard?.writeText(`${pair.en}\n${pair.zh ?? ''}`)}
+                        onClick={() => tts.speakText(pair.en)}
+                        className="text-2xs text-text-muted hover:text-indigo-500"
+                        aria-label={`朗读第 ${index + 1} 句原文`}
+                      >
+                        朗读
+                      </Button>
+                      <Button variant="ghost"
+                        onClick={() => void copyText(`${pair.en}\n${pair.zh ?? ''}`)}
                         className="text-2xs text-text-muted hover:text-indigo-500"
                         aria-label={`复制第 ${index + 1} 句翻译`}
                       >
@@ -1343,8 +1434,11 @@ const Reader: React.FC<ReaderProps> = ({
                         onClick={() => {
                           addNote({
                             articleId: article.id,
-                            paragraphIndex: 0,
+                            paragraphIndex: paragraphIndexForSentence(index),
                             content: `${pair.en}\n${pair.zh ?? ''}`,
+                            startOffset: pair.en
+                              ? paragraphOffsets[paragraphIndexForSentence(index)] ?? undefined
+                              : undefined,
                           });
                           setNotes(getNotesByArticle(article.id));
                           announce('译文已保存为笔记');
@@ -1510,14 +1604,15 @@ const Reader: React.FC<ReaderProps> = ({
                     <span className="text-sm text-text-muted">高亮颜色:</span>
                     <HighlightColorPicker value={selectedColor} onChange={setSelectedColor} size="sm" />
                   </div>
-                  <div className="flex items-center gap-2">
-                    <MessageSquare className="w-4 h-4 text-text-muted" />
-                    <input
-                      type="text"
+                  <div className="flex items-start gap-2">
+                    <MessageSquare className="w-4 h-4 text-text-muted mt-1" />
+                    <textarea
                       value={highlightComment}
                       onChange={(e) => setHighlightComment(e.target.value)}
                       placeholder="添加批示..."
-                      className={`flex-1 px-2 py-1 text-sm rounded ${
+                      rows={2}
+                      aria-label="高亮批示"
+                      className={`flex-1 px-2 py-1 text-sm rounded resize-y ${
                         darkMode ? 'bg-gray-700 text-white border-gray-500' : 'bg-gray-50 text-gray-800 border-gray-200'
                       } border`}
                     />
@@ -1603,9 +1698,16 @@ const Reader: React.FC<ReaderProps> = ({
             {sentenceCard.zh || '暂无对应译文'}
           </p>
           {sentenceCard.zh && (
-            <div className="mt-2 flex gap-2">
+            <div className="mt-2 flex flex-wrap gap-2">
               <Button variant="ghost"
-                onClick={() => void navigator.clipboard?.writeText(`${sentenceCard.en}\n${sentenceCard.zh ?? ''}`)}
+                onClick={() => tts.speakText(sentenceCard.en)}
+                className="rounded p-1 text-text-muted hover:text-indigo-500"
+                aria-label="朗读句子"
+              >
+                <Volume2 className="h-3.5 w-3.5" /> 朗读
+              </Button>
+              <Button variant="ghost"
+                onClick={() => void copyText(`${sentenceCard.en}\n${sentenceCard.zh ?? ''}`)}
                 className="rounded p-1 text-text-muted hover:text-indigo-500"
                 aria-label="复制句子翻译"
               >
@@ -1615,8 +1717,9 @@ const Reader: React.FC<ReaderProps> = ({
                 onClick={() => {
                   addNote({
                     articleId: article.id,
-                    paragraphIndex: 0,
+                    paragraphIndex: sentenceCard.paragraphIndex,
                     content: `${sentenceCard.en}\n${sentenceCard.zh ?? ''}`,
+                    startOffset: paragraphOffsets[sentenceCard.paragraphIndex] ?? undefined,
                   });
                   setNotes(getNotesByArticle(article.id));
                   announce('句子翻译已保存为笔记');

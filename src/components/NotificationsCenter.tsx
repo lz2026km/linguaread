@@ -205,7 +205,7 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                       {t('notifications.markAllRead')}
                     </Button>
                   )}
-                  <Button variant="ghost"
+                  <Button aria-label="关闭通知" variant="ghost"
                     onClick={onClose}
                     className={`p-1.5 rounded-lg transition-colors ${
                       darkMode

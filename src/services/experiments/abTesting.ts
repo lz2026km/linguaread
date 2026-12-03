@@ -59,9 +59,9 @@ function loadExperiments(): Record<string, Experiment> {
 function saveExperiments(experiments: Record<string, Experiment>): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(experiments));
-  } catch {
-    // silent
-  }
+  } catch (error) {
+   console.warn('[abTesting.ts] Ignored error:', error);
+ }
 }
 
 function loadAssignments(): Record<string, UserAssignment> {
@@ -76,9 +76,9 @@ function loadAssignments(): Record<string, UserAssignment> {
 function saveAssignments(assignments: Record<string, UserAssignment>): void {
   try {
     localStorage.setItem(ASSIGNMENT_KEY, JSON.stringify(assignments));
-  } catch {
-    // silent
-  }
+  } catch (error) {
+   console.warn('[abTesting.ts] Ignored error:', error);
+ }
 }
 
 function selectVariant(experiment: Experiment, userId: string): ExperimentVariant {
@@ -172,9 +172,9 @@ export function trackExperimentExposure(experimentId: string): void {
       variantId: assignment.variantId,
       userId: assignment.userId,
     });
-  } catch {
-    // Analytics must never break the experiment flow.
-  }
+  } catch (error) {
+   console.warn('[abTesting.ts] Ignored error:', error);
+ }
 }
 
 export function trackExperimentConversion(
@@ -190,9 +190,9 @@ export function trackExperimentConversion(
       userId: assignment.userId,
       value: value ?? null,
     });
-  } catch {
-    // Analytics must never break the experiment flow.
-  }
+  } catch (error) {
+   console.warn('[abTesting.ts] Ignored error:', error);
+ }
 }
 
 export function getAllAssignments(): UserAssignment[] {

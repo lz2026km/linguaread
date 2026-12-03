@@ -68,6 +68,13 @@ const AIAssistantPage: React.FC = () => {
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
   const [masteryReport, setMasteryReport] = useState<ReturnType<typeof getMasteryReport> | null>(null);
   const [usageStats, setUsageStats] = useState<UsageStats | null>(null);
   const [storyTopic, setStoryTopic] = useState('');
@@ -161,7 +168,8 @@ const AIAssistantPage: React.FC = () => {
     try {
       await navigator.clipboard.writeText(content);
       setCopiedId(id);
-      setTimeout(() => setCopiedId(null), 2000);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedId(null), 2000);
     } catch {
       toast({ description: '复制失败，请检查浏览器剪贴板权限', variant: 'error' });
     }
@@ -379,8 +387,8 @@ const AIAssistantPage: React.FC = () => {
                   </div>
                   {masteryReport.recommendations.length > 0 ? (
                     <ul className="space-y-1.5">
-                      {masteryReport.recommendations.slice(0, 3).map((recommendation, index) => (
-                        <li key={index} className="flex items-start gap-1.5 text-xs text-gray-500 dark:text-gray-300">
+                      {masteryReport.recommendations.slice(0, 3).map((recommendation) => (
+                        <li key={recommendation} className="flex items-start gap-1.5 text-xs text-gray-500 dark:text-gray-300">
                           <Lightbulb className="mt-0.5 w-3.5 h-3.5 flex-shrink-0 text-amber-500" />
                           <span>{recommendation}</span>
                         </li>

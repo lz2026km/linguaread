@@ -85,7 +85,7 @@ const OnboardingOverlay: React.FC = () => {
           <div className="absolute -top-2 left-1/2 -translate-x-1/2 h-3 w-3 rotate-45 bg-white dark:bg-gray-800" />
           <div className="flex items-center justify-between mb-2">
             <h3 className="font-semibold text-gray-900 dark:text-gray-100">{current.title}</h3>
-            <Button variant="ghost" onClick={complete} className="text-text-muted hover:text-gray-600"><X size={16} /></Button>
+            <Button variant="ghost" onClick={complete} aria-label="关闭引导" className="text-text-muted hover:text-gray-600"><X size={16} aria-hidden="true" /></Button>
           </div>
           <p className="text-sm text-gray-600 dark:text-text-muted mb-4">{current.description}</p>
           <div className="flex items-center justify-between">

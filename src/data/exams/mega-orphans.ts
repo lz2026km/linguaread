@@ -27,6 +27,9 @@ export interface MegaExamPaper {
     options: string[];
     correctAnswer: number;
     explanation: string;
+    explanationZh?: string;
+    skill?: string;
+    difficulty?: string;
   }>;
 }
 
@@ -45,7 +48,26 @@ const pickAnswer = (options: string[], answer: string): number => {
 const uniq = (arr: string[]): string[] => Array.from(new Set(arr));
 const bi = (en: string, zh: string) => `${en || ''} | 中文：${zh || en || ''}`;
 
-export const megaOrphanExamPapers: MegaExamPaper[] = [
+const skillOf = (title: string): string => {
+  const lower = title.toLowerCase();
+  if (lower.includes('cloze')) return 'cloze';
+  if (lower.includes('translation')) return 'translation';
+  if (lower.includes('writing')) return 'writing';
+  if (lower.includes('listening')) return 'listening';
+  if (lower.includes('reading')) return 'reading';
+  if (lower.includes('grammar')) return 'grammar';
+  if (lower.includes('vocabulary')) return 'vocabulary';
+  if (lower.includes('reorder')) return 'sentence-order';
+  return 'mixed';
+};
+
+const difficultyOf = (level: MegaLevel): string => {
+  if (level === 'elementary') return 'easy';
+  if (level === 'junior') return 'medium';
+  return 'hard';
+};
+
+const rawMegaOrphanExamPapers: MegaExamPaper[] = [
   ...clozeTests200.map((c) => ({
     id: `mega-ct-${c.id}`,
     title: `Cloze Test: ${c.id}`,
@@ -148,5 +170,22 @@ export const megaOrphanExamPapers: MegaExamPaper[] = [
     };
   }),
 ];
+
+export const megaOrphanExamPapers: MegaExamPaper[] = rawMegaOrphanExamPapers.map((paper) => {
+  const skill = skillOf(paper.title);
+  return {
+    ...paper,
+    questions: paper.questions.map((question) => {
+      const parts = String(question.explanation || '').split(' | 中文：');
+      const explanationZh = (parts[1] || '').trim() || `正确答案是第 ${question.correctAnswer + 1} 项，请根据原文核对。`;
+      return {
+        ...question,
+        explanationZh,
+        skill,
+        difficulty: difficultyOf(paper.level),
+      };
+    }),
+  };
+});
 
 export const MEGA_ORPHAN_EXAMS_VERSION = '1.0.0';

@@ -13,6 +13,10 @@ interface SyncItem {
   timestamp: number;
   retries: number;
   status: 'pending' | 'syncing' | 'failed';
+  /** Epoch ms before which this item must not be retried (exponential backoff). */
+  nextRetryAt?: number;
+  /** Last failure message, kept for diagnostics/UI. */
+  lastError?: string;
 }
 
 interface SyncStatus {
@@ -22,6 +26,8 @@ interface SyncStatus {
   failedItems: number;
   lastSyncTime: string | null;
   error: string | null;
+  /** Earliest scheduled retry, epoch ms (null when nothing is waiting). */
+  nextRetryAt: number | null;
 }
 
 type SyncListener = (status: SyncStatus) => void;
@@ -29,14 +35,20 @@ type SyncListener = (status: SyncStatus) => void;
 const DEFAULT_CONFIG: Required<SyncConfig> = {
   storageKey: 'linguaread_sync_queue',
   retryInterval: 5000,
-  maxRetries: 3,
+  maxRetries: 5,
   batchSize: 10,
 };
+
+/** Never wait longer than one minute between retries. */
+const MAX_BACKOFF_MS = 60_000;
+/** Coalesce bursts of `addToSyncQueue` calls into a single sync pass. */
+const ADD_DEBOUNCE_MS = 400;
 
 let config = DEFAULT_CONFIG;
 let syncQueue: SyncItem[] = [];
 let isSyncing = false;
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
+let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 let listeners: SyncListener[] = [];
 let abortController: AbortController | null = null;
 let initialized = false;
@@ -52,10 +64,27 @@ function handleOffline(): void {
   notifyListeners();
 }
 
+function storageGet(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 function loadQueue(): SyncItem[] {
   try {
     const raw = localStorage.getItem(config.storageKey);
-    return raw ? JSON.parse(raw) : [];
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    // A crash mid-sync can leave items marked `syncing`; treat them as pending
+    // again so they are not stranded forever.
+    return parsed.map((item: Partial<SyncItem>) => ({
+      ...item,
+      retries: typeof item.retries === 'number' ? item.retries : 0,
+      status: item.status === 'failed' ? 'failed' : 'pending',
+    })) as SyncItem[];
   } catch (error) {
     console.error('[SyncManager] Could not load queue:', error);
     return [];
@@ -71,19 +100,53 @@ function saveQueue(): void {
   }
 }
 
-function notifyListeners(): void {
-  const status: SyncStatus = {
-    isOnline: navigator.onLine,
+function computeStatus(): SyncStatus {
+  const pending = syncQueue.filter((item) => item.status === 'pending');
+  const nextRetryAt = pending.reduce<number | null>((earliest, item) => {
+    if (typeof item.nextRetryAt !== 'number') return earliest;
+    return earliest === null ? item.nextRetryAt : Math.min(earliest, item.nextRetryAt);
+  }, null);
+
+  return {
+    isOnline: typeof navigator === 'undefined' ? true : navigator.onLine,
     isSyncing,
-    pendingItems: syncQueue.filter((item) => item.status === 'pending').length,
+    pendingItems: pending.length,
     failedItems: syncQueue.filter((item) => item.status === 'failed').length,
-    lastSyncTime: localStorage.getItem(`${config.storageKey}_lastSync`),
+    lastSyncTime: storageGet(`${config.storageKey}_lastSync`),
     error: null,
+    nextRetryAt,
   };
-  listeners.forEach((listener) => listener(status));
 }
 
-async function processItem(item: SyncItem): Promise<boolean> {
+function notifyListeners(): void {
+  const status = computeStatus();
+  // Copy first so a listener unsubscribing during dispatch is safe.
+  [...listeners].forEach((listener) => listener(status));
+}
+
+/** Exponential backoff: 5s, 10s, 20s, 40s, 60s (capped). */
+export function getRetryDelay(retries: number): number {
+  const exponent = Math.max(0, retries - 1);
+  return Math.min(config.retryInterval * 2 ** exponent, MAX_BACKOFF_MS);
+}
+
+function scheduleRetry(delay: number): void {
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    void processSyncQueue();
+  }, Math.max(0, delay));
+}
+
+function scheduleDebouncedSync(): void {
+  if (debounceTimer) clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    debounceTimer = null;
+    void processSyncQueue();
+  }, ADD_DEBOUNCE_MS);
+}
+
+async function processItem(item: SyncItem): Promise<{ ok: boolean; error?: string }> {
   try {
     abortController = new AbortController();
     const init: RequestInit = {
@@ -97,11 +160,14 @@ async function processItem(item: SyncItem): Promise<boolean> {
     }
 
     const response = await fetch(item.endpoint, init);
-    return response.ok;
+    if (!response.ok) {
+      return { ok: false, error: `HTTP ${response.status}` };
+    }
+    return { ok: true };
   } catch (error) {
-    if ((error as Error).name === 'AbortError') return false;
+    if ((error as Error).name === 'AbortError') return { ok: false, error: 'aborted' };
     console.error(`[SyncManager] Failed to sync item ${item.id}:`, error);
-    return false;
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
   }
 }
 
@@ -111,26 +177,30 @@ async function processSyncQueue(): Promise<void> {
   isSyncing = true;
   notifyListeners();
 
-  const pendingItems = syncQueue
-    .filter((item) => item.status === 'pending')
+  const now = Date.now();
+  const dueItems = syncQueue
+    .filter((item) => item.status === 'pending' && (item.nextRetryAt ?? 0) <= now)
     .slice(0, config.batchSize);
 
-  for (const item of pendingItems) {
+  for (const item of dueItems) {
     if (!navigator.onLine) break;
 
     item.status = 'syncing';
     notifyListeners();
 
-    const success = await processItem(item);
+    const result = await processItem(item);
 
-    if (success) {
+    if (result.ok) {
       syncQueue = syncQueue.filter((q) => q.id !== item.id);
     } else {
-      item.retries++;
+      item.retries += 1;
+      item.lastError = result.error;
       if (item.retries >= config.maxRetries) {
         item.status = 'failed';
+        delete item.nextRetryAt;
       } else {
         item.status = 'pending';
+        item.nextRetryAt = Date.now() + getRetryDelay(item.retries);
       }
     }
   }
@@ -145,8 +215,14 @@ async function processSyncQueue(): Promise<void> {
   }
   notifyListeners();
 
-  if (syncQueue.some((item) => item.status === 'pending')) {
-    retryTimer = setTimeout(processSyncQueue, config.retryInterval);
+  const pending = syncQueue.filter((item) => item.status === 'pending');
+  if (pending.length > 0) {
+    const nextAt = pending.reduce<number>((earliest, item) => {
+      const due = item.nextRetryAt ?? Date.now();
+      return Math.min(earliest, due);
+    }, Number.POSITIVE_INFINITY);
+    const delay = Number.isFinite(nextAt) ? Math.max(0, nextAt - Date.now()) : config.retryInterval;
+    scheduleRetry(delay);
   }
 }
 
@@ -168,6 +244,10 @@ export function initSyncManager(userConfig?: Partial<SyncConfig>): void {
   notifyListeners();
 }
 
+/**
+ * Queue a mutation. Adds are debounced/batched: the actual sync pass runs once
+ * shortly after the last add instead of immediately per item.
+ */
 export function addToSyncQueue(
   action: 'create' | 'update' | 'delete',
   endpoint: string,
@@ -190,7 +270,7 @@ export function addToSyncQueue(
   notifyListeners();
 
   if (navigator.onLine && !isSyncing) {
-    processSyncQueue();
+    scheduleDebouncedSync();
   }
 
   return id;
@@ -201,10 +281,12 @@ export function retrySyncItem(id: string): void {
   if (item) {
     item.status = 'pending';
     item.retries = 0;
+    delete item.nextRetryAt;
+    delete item.lastError;
     saveQueue();
     notifyListeners();
     if (navigator.onLine && !isSyncing) {
-      processSyncQueue();
+      scheduleDebouncedSync();
     }
   }
 }
@@ -222,7 +304,14 @@ export function clearSyncQueue(): void {
 }
 
 export function forceSyncNow(): Promise<void> {
-  if (retryTimer) clearTimeout(retryTimer);
+  if (retryTimer) {
+    clearTimeout(retryTimer);
+    retryTimer = null;
+  }
+  if (debounceTimer) {
+    clearTimeout(debounceTimer);
+    debounceTimer = null;
+  }
   return processSyncQueue();
 }
 
@@ -234,25 +323,55 @@ export function onSyncStatusChange(listener: SyncListener): () => void {
   };
 }
 
+/** Alias retained for callers that prefer an explicit "subscribe" verb. */
+export function subscribeSyncStatus(listener: SyncListener): () => void {
+  return onSyncStatusChange(listener);
+}
+
 export function getSyncQueue(): SyncItem[] {
   return [...syncQueue];
 }
 
-export function getSyncStatus(): SyncStatus {
-  return {
-    isOnline: navigator.onLine,
-    isSyncing,
-    pendingItems: syncQueue.filter((item) => item.status === 'pending').length,
-    failedItems: syncQueue.filter((item) => item.status === 'failed').length,
-    lastSyncTime: localStorage.getItem(`${config.storageKey}_lastSync`),
-    error: null,
-  };
+/**
+ * UI-facing queue accessor. Returns defensive copies so callers cannot mutate
+ * the internal queue (use `retryItem`/`removeItem` instead).
+ */
+export function getQueueItems(): SyncItem[] {
+  return syncQueue.map((item) => ({ ...item }));
+}
+
+/** UI-facing retry action (alias of `retrySyncItem`). */
+export function retryItem(id: string): void {
+  retrySyncItem(id);
+}
+
+/** UI-facing remove action (alias of `removeSyncItem`). */
+export function removeItem(id: string): void {
+  removeSyncItem(id);
+}
+
+/**
+ * Snapshot of the current status. Pass a listener to also subscribe (returns
+ * the same snapshot); the returned unsubscribe function is available through
+ * `subscribeSyncStatus`.
+ */
+export function getSyncStatus(listener?: SyncListener): SyncStatus {
+  const status = computeStatus();
+  if (listener) {
+    listeners.push(listener);
+    listener(status);
+  }
+  return status;
 }
 
 export function destroySyncManager(): void {
   if (retryTimer) {
     clearTimeout(retryTimer);
     retryTimer = null;
+  }
+  if (debounceTimer) {
+    clearTimeout(debounceTimer);
+    debounceTimer = null;
   }
   abortController?.abort();
   abortController = null;
@@ -263,6 +382,8 @@ export function destroySyncManager(): void {
   initialized = false;
 }
 
+export type { SyncItem, SyncStatus, SyncConfig, SyncListener };
+
 export default {
   initSyncManager,
   addToSyncQueue,
@@ -271,7 +392,12 @@ export default {
   clearSyncQueue,
   forceSyncNow,
   onSyncStatusChange,
+  subscribeSyncStatus,
   getSyncQueue,
+  getQueueItems,
+  retryItem,
+  removeItem,
   getSyncStatus,
+  getRetryDelay,
   destroySyncManager,
 };

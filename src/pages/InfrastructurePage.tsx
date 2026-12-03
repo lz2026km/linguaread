@@ -25,6 +25,7 @@ import { exportToJSON, exportToCSV, exportToPDF } from '../services/backup/expor
 import { getFavoriteWords } from '../utils/storage';
 import { checkForEncodingIssues } from '../services/quality/contentQualityGuard';
 import { sanitize } from '../services/security/sanitize';
+import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 
 const panel = 'bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700';
 
@@ -34,6 +35,7 @@ const InfrastructurePage: React.FC = () => {
   const [syncQueue, setSyncQueue] = useState(getSyncQueue());
   const [backups, setBackups] = useState(listBackups());
   const [ugc, setUgc] = useState('<img src=x onerror="alert(1)">Hello <b>world</b>');
+  const { copy, isCopied } = useCopyToClipboard();
 
   const append = (line: string) => setLog(prev => [line, ...prev].slice(0, 30));
 
@@ -196,8 +198,15 @@ const InfrastructurePage: React.FC = () => {
 
         <div className={`${panel} font-mono text-xs space-y-1`}>
           <h2 className="font-sans font-semibold text-gray-800 dark:text-white mb-2">操作日志</h2>
+          <button
+            type="button"
+            onClick={() => void copy(log.join('\n'))}
+            className="mb-2 px-2 py-1 rounded bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
+          >
+            {isCopied ? '已复制' : '复制日志'}
+          </button>
           {log.length === 0 ? <p className="text-gray-400">暂无操作</p> : log.map((line, i) => (
-            <p key={i} className="text-gray-600 dark:text-gray-300 break-words">{line}</p>
+            <p key={`${line}-${i}`} className="text-gray-600 dark:text-gray-300 break-words">{line}</p>
           ))}
         </div>
       </div>

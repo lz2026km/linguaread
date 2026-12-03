@@ -40,7 +40,10 @@ const iconSizeClasses: Record<ButtonSize, string> = {
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
   children,
-  variant = 'primary',
+  // Default to the non-destructive outline style: primary (indigo) is reserved
+  // for genuine calls-to-action, so a missing variant can never paint a wall of
+  // saturated indigo buttons.
+  variant = 'outline',
   size = 'md',
   loading = false,
   icon,

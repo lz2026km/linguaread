@@ -38,7 +38,7 @@ const UpdatePrompt: React.FC = () => {
             <p className="text-sm font-medium text-gray-900 dark:text-gray-100">发现新版本</p>
             <Button variant="primary"
               onClick={update}
-              className="px-3 py-1.5 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors flex-shrink-0"
+              className="px-3 py-1.5 text-sm font-medium rounded-lg bg-indigo-600 text-white dark:text-white hover:bg-indigo-700 transition-colors flex-shrink-0"
             >
               立即更新
             </Button>

@@ -12,6 +12,17 @@ import { mockTutors } from '../../data/tutors/mockTutors';
 import { getAllVocabulary } from '../../data/vocabulary';
 import { lazyImport } from '../../utils/dedupe';
 
+/**
+ * IMPORTANT — bundle boundaries
+ * -----------------------------
+ * This module statically imports the whole content corpus (tens of MB). It is
+ * only reachable through the lazy `search` / `CommandPalette` chunks; never
+ * import it from the initial route/Header. Callers that can await should call
+ * `buildCorpusAsync()` (re-exported by `services/search`) so data modules load
+ * on demand and the corpus build happens off the interaction path. The sync
+ * `buildCorpus()` API is kept for existing synchronous consumers.
+ */
+
 export interface CorpusEntry {
   id: string;
   type: 'article' | 'grammar' | 'quiz' | 'exam' | 'vocabulary' | 'idiom' | 'quote' | 'course' | 'listening' | 'reading' | 'blog' | 'tutor';
@@ -275,9 +286,9 @@ export function buildCorpus(): CorpusEntry[] {
   for (const builder of builders) {
     try {
       corpus.push(...builder());
-    } catch {
-      // skip failed builders gracefully
-    }
+    } catch (error) {
+   console.warn('[corpus.ts] Ignored error:', error);
+ }
   }
 
   cachedCorpus = dedupeCorpus(corpus);

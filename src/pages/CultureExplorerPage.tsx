@@ -403,7 +403,7 @@ const CultureExplorerPage: React.FC = () => {
               icon={<span className="text-xl" aria-hidden="true">{selected.flag}</span>}
             />
             <div className="bg-gradient-to-r from-indigo-500 to-violet-600 rounded-card p-5 mb-5 text-white shadow-e1">
-              <div className="mt-2 space-y-0.5 text-sm text-white/90">
+              <div className="mt-2 space-y-0.5 text-sm text-white">
                 <p>{t('culture.capital', '首都：')}{selected.capital}</p>
                 <p>{t('culture.population', '人口：')}{selected.population}</p>
               </div>

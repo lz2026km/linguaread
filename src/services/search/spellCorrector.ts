@@ -140,54 +140,6 @@ function levenshteinDistance(a: string, b: string): number {
   return matrix[lenA][lenB];
 }
 
-function phoneticKey(word: string): string {
-  const key = word.toLowerCase();
-  const replacements: [RegExp, string][] = [
-    [/ph/g, 'f'], [/gh/g, 'f'], [/ck/g, 'k'], [/ce/g, 'se'],
-    [/ci/g, 'si'], [/tion/g, 'shun'], [/sion/g, 'zhun'],
-    [/ough/g, 'o'], [/ough/g, 'uff'], [/ight/g, 'ite'],
-    [/ea/g, 'ee'], [/oo/g, 'u'], [/ei/g, 'ay'],
-    [/ou/g, 'ow'], [/th/g, 'θ'], [/wh/g, 'w'],
-  ];
-
-  let result = key;
-  for (const [pattern, replacement] of replacements) {
-    result = result.replace(pattern, replacement);
-  }
-  return result;
-}
-
-function generateCandidates(word: string): string[] {
-  const candidates: string[] = [];
-  const alphabet = 'abcdefghijklmnopqrstuvwxyz';
-
-  for (let i = 0; i <= word.length; i++) {
-    for (const ch of alphabet) {
-      candidates.push(word.slice(0, i) + ch + word.slice(i));
-    }
-  }
-
-  for (let i = 0; i < word.length; i++) {
-    candidates.push(word.slice(0, i) + word.slice(i + 1));
-  }
-
-  for (let i = 0; i < word.length - 1; i++) {
-    const arr = word.split('');
-    [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
-    candidates.push(arr.join(''));
-  }
-
-  for (let i = 0; i < word.length; i++) {
-    for (const ch of alphabet) {
-      if (ch !== word[i]) {
-        candidates.push(word.slice(0, i) + ch + word.slice(i + 1));
-      }
-    }
-  }
-
-  return [...new Set(candidates)];
-}
-
 function commonPrefixLength(a: string, b: string): number {
   let i = 0;
   while (i < a.length && i < b.length && a[i] === b[i]) i++;

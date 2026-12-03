@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Play, Pause, Volume2, VolumeX, Maximize, SkipBack, SkipForward, Heart, Share2, MessageCircle, RefreshCw, WifiOff, Video } from 'lucide-react';
 import Header from '../components/Header';
 import Button from '../components/ui/Button';
@@ -47,7 +48,14 @@ const sampleVideos: Video[] = videoList.map(item => ({
 }));
 
 const VideoLearningPage: React.FC = () => {
-  const [currentVideo, setCurrentVideo] = useState<Video>(sampleVideos[0]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const videoParam = searchParams.get('video');
+  // Deep links such as /video-learning?video=<id> (used by ShareSheet and
+  // external shares) open the requested video instead of the first one.
+  const [currentVideo, setCurrentVideo] = useState<Video>(() => {
+    const requested = videoParam ? sampleVideos.find((item) => item.id === videoParam) : undefined;
+    return requested ?? sampleVideos[0];
+  });
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -78,6 +86,22 @@ const VideoLearningPage: React.FC = () => {
     setError(null);
     setComments(getCommentsByArticle(`video-${currentVideo.id}`));
   }, [currentVideo.id]);
+
+  // Keep the player in sync with browser back/forward and manual URL edits.
+  useEffect(() => {
+    if (!videoParam) return;
+    const requested = sampleVideos.find((item) => item.id === videoParam);
+    if (requested && requested.id !== currentVideo.id) {
+      setCurrentVideo(requested);
+    }
+  }, [videoParam, currentVideo.id]);
+
+  const selectVideo = (video: Video) => {
+    setCurrentVideo(video);
+    const next = new URLSearchParams(searchParams);
+    next.set('video', video.id);
+    setSearchParams(next, { replace: true });
+  };
 
   const togglePlay = () => {
     if (videoRef.current) {
@@ -177,7 +201,7 @@ const VideoLearningPage: React.FC = () => {
     <div className="min-h-screen bg-gray-900 text-white">
       <Header showBack title="视频学习" />
 
-      <PageContainer width="wide" className="flex flex-col lg:flex-row">
+      <PageContainer width="wide" className="flex flex-col lg:flex-row 2xl:gap-8">
         <PageHeader
           title="视频学习"
           subtitle="精选英语原声视频，边看边学地道表达"
@@ -416,7 +440,7 @@ const VideoLearningPage: React.FC = () => {
               <Button
                 key={video.id}
                 variant="ghost"
-                onClick={() => setCurrentVideo(video)}
+                onClick={() => selectVideo(video)}
                 className={`!w-full !h-auto !p-3 !justify-start !text-left gap-3 hover:!bg-gray-800/50 ${
                   currentVideo.id === video.id ? '!bg-gray-800' : ''
                 }`}

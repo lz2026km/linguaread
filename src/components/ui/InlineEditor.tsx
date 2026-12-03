@@ -96,15 +96,17 @@ const InlineEditor: React.FC<InlineEditorProps> = ({
 
         <Button variant="ghost"
           onClick={handleSave}
-          className="p-1 rounded-lg bg-green-500 text-white hover:bg-green-600 transition-colors"
+          aria-label="保存"
+          className="p-1 rounded-lg bg-green-500 text-white dark:text-white hover:bg-green-600 transition-colors"
         >
-          <Check className="w-3 h-3" />
+          <Check className="w-3 h-3" aria-hidden="true" />
         </Button>
         <Button variant="ghost"
           onClick={handleCancel}
+          aria-label="取消"
           className="p-1 rounded-lg bg-gray-500 text-white hover:bg-gray-600 transition-colors"
         >
-          <X className="w-3 h-3" />
+          <X className="w-3 h-3" aria-hidden="true" />
         </Button>
       </div>
     );

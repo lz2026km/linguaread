@@ -14,6 +14,11 @@ import {
 } from '../services/search/advanced/realtimeSuggestions';
 import Button from './ui/Button';
 
+// PERF: this component deliberately does NOT import `services/search/corpus`
+// (or call `buildCorpusAsync`). It uses the standalone realtime suggestion
+// engine only, so typing in the header never downloads the ~30MB content
+// corpus. Corpus-backed async search lives in CommandPalette/SearchModal.
+
 interface HeaderSearchSuggestionsProps {
   query: string;
   visible: boolean;

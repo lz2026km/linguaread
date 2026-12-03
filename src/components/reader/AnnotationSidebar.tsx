@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useRef, useState, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
@@ -11,6 +11,7 @@ import {
   Square,
   X,
   FileText,
+  ChevronRight,
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 import Button from '../ui/Button';
@@ -21,7 +22,9 @@ export interface AnnotationItem {
   text: string;
   category: string;
   note?: string;
+  tags?: string[];
   position?: number;
+  paragraphIndex?: number;
   createdAt: string;
   selected?: boolean;
 }
@@ -32,13 +35,15 @@ interface AnnotationSidebarProps {
   onDelete: (id: string) => void;
   onBulkDelete: (ids: string[]) => void;
   onExport: (annotations: AnnotationItem[]) => void;
+  onImport?: (annotations: AnnotationItem[]) => void;
+  onJump?: (position: number) => void;
   onClose: () => void;
 }
 
 type SortField = 'date' | 'position' | 'category';
 type SortOrder = 'asc' | 'desc';
 
-const CATEGORIES = ['全部', '重点', '生词', '佳句', '疑问'];
+const ALL_CATEGORIES = '全部';
 
 const categoryColors: Record<string, string> = {
   重点: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
@@ -54,19 +59,30 @@ export default function AnnotationSidebar({
   onDelete,
   onBulkDelete,
   onExport,
+  onImport,
+  onJump,
   onClose,
 }: AnnotationSidebarProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('全部');
+  const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORIES);
   const [sortField, setSortField] = useState<SortField>('date');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
   const [editNote, setEditNote] = useState('');
+  const [editTags, setEditTags] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showFilters, setShowFilters] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
+
+  // Categories are derived from the actual annotations so custom categories
+  // added elsewhere show up (and empty built-ins are not offered).
+  const categories = useMemo(
+    () => [ALL_CATEGORIES, ...Array.from(new Set(annotations.map((a) => a.category).filter(Boolean)))],
+    [annotations]
+  );
 
   const filteredAnnotations = useMemo(() => {
     let result = [...annotations];
@@ -76,11 +92,13 @@ export default function AnnotationSidebar({
       result = result.filter(
         (a) =>
           a.text.toLowerCase().includes(query) ||
-          a.note?.toLowerCase().includes(query)
+          a.category.toLowerCase().includes(query) ||
+          a.note?.toLowerCase().includes(query) ||
+          a.tags?.some((tag) => tag.toLowerCase().includes(query))
       );
     }
 
-    if (selectedCategory !== '全部') {
+    if (selectedCategory !== ALL_CATEGORIES) {
       result = result.filter((a) => a.category === selectedCategory);
     }
 
@@ -91,7 +109,7 @@ export default function AnnotationSidebar({
           comparison = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
           break;
         case 'position':
-          comparison = (a.position ?? 0) - (b.position ?? 0);
+          comparison = (a.position ?? a.paragraphIndex ?? 0) - (b.position ?? b.paragraphIndex ?? 0);
           break;
         case 'category':
           comparison = a.category.localeCompare(b.category);
@@ -124,14 +142,58 @@ export default function AnnotationSidebar({
     setEditingId(annotation.id);
     setEditText(annotation.text);
     setEditNote(annotation.note || '');
+    setEditTags((annotation.tags ?? []).join(', '));
   }, []);
 
   const handleSaveEdit = useCallback(() => {
     if (editingId) {
-      onUpdate(editingId, { text: editText, note: editNote || undefined });
+      const tags = editTags
+        .split(',')
+        .map((tag) => tag.trim())
+        .filter(Boolean);
+      onUpdate(editingId, {
+        text: editText,
+        note: editNote || undefined,
+        tags: tags.length > 0 ? tags : undefined,
+      });
       setEditingId(null);
     }
-  }, [editingId, editText, editNote, onUpdate]);
+  }, [editingId, editText, editNote, editTags, onUpdate]);
+
+  const handleImportFile = useCallback(
+    async (file: File) => {
+      try {
+        const content = await file.text();
+        const lower = file.name.toLowerCase();
+        let imported: AnnotationItem[] = [];
+        if (lower.endsWith('.csv')) {
+          const { importFromCSV } = await import('../../services/annotations');
+          imported = importFromCSV(content);
+        } else if (lower.endsWith('.tsv') || lower.endsWith('.txt')) {
+          const { importFromAnki } = await import('../../services/annotations');
+          imported = importFromAnki(content);
+        } else {
+          const { importBundle } = await import('../../services/annotations');
+          imported = importBundle(content).annotations;
+        }
+        onImport?.(
+          imported.map((item, index) => ({
+            id: item.id || `imported-${Date.now()}-${index}`,
+            text: item.text,
+            category: item.category || ALL_CATEGORIES,
+            note: item.note,
+            tags: item.tags,
+            position: item.paragraphIndex,
+            paragraphIndex: item.paragraphIndex,
+            createdAt: item.createdAt,
+          }))
+        );
+      } catch {
+        // The parent surfaces import failures to the user.
+      }
+    },
+    [onImport]
+  );
 
   const handleDeleteConfirm = useCallback(
     (id: string) => {
@@ -184,12 +246,39 @@ export default function AnnotationSidebar({
             {annotations.length}
           </span>
         </div>
-        <Button variant="ghost"
-          onClick={onClose}
-          className="p-1 rounded-lg text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-        >
-          <X className="w-4 h-4" />
-        </Button>
+        <div className="flex items-center gap-1">
+          {onImport && (
+            <>
+              <input
+                ref={importInputRef}
+                type="file"
+                accept=".json,.csv,.tsv,.txt"
+                className="hidden"
+                aria-label="导入标注"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) void handleImportFile(file);
+                  event.target.value = '';
+                }}
+              />
+              <Button variant="ghost"
+                onClick={() => importInputRef.current?.click()}
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700"
+                aria-label="导入标注"
+                title="导入标注"
+              >
+                <Download className="w-4 h-4 rotate-180" />
+              </Button>
+            </>
+          )}
+          <Button variant="ghost"
+            onClick={onClose}
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            aria-label="关闭标注面板"
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        </div>
       </div>
 
       {/* Search & Filters */}
@@ -201,6 +290,7 @@ export default function AnnotationSidebar({
             placeholder="Search annotations..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="搜索标注"
             className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 dark:text-white placeholder-text-muted"
           />
         </div>
@@ -212,7 +302,7 @@ export default function AnnotationSidebar({
           >
             <Filter className="w-3 h-3" />
             Filter
-            {selectedCategory !== 'All' && (
+            {selectedCategory !== ALL_CATEGORIES && (
               <span className="px-1 py-0.5 text-2xs bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 rounded">
                 1
               </span>
@@ -250,7 +340,7 @@ export default function AnnotationSidebar({
               className="overflow-hidden"
             >
               <div className="flex flex-wrap gap-1.5 pt-1">
-                {CATEGORIES.map((cat) => (
+                {categories.map((cat) => (
                   <Button variant="ghost"
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
@@ -335,6 +425,14 @@ export default function AnnotationSidebar({
                       placeholder="Add note..."
                       className="w-full px-2 py-1.5 text-xs bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:text-white"
                     />
+                    <input
+                      type="text"
+                      value={editTags}
+                      onChange={(e) => setEditTags(e.target.value)}
+                      placeholder="Tags (comma separated)"
+                      aria-label="Tags"
+                      className="w-full px-2 py-1.5 text-xs bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:text-white"
+                    />
                     <div className="flex justify-end gap-1.5">
                       <Button variant="ghost"
                         onClick={() => setEditingId(null)}
@@ -372,20 +470,38 @@ export default function AnnotationSidebar({
                             {annotation.note}
                           </p>
                         )}
-                        <div className="flex items-center gap-2 mt-1.5">
+                        <div className="flex flex-wrap items-center gap-2 mt-1.5">
                           <span
                             className={`px-1.5 py-0.5 text-2xs font-medium rounded-full ${
-                              categoryColors[annotation.category] || categoryColors.Other
+                              categoryColors[annotation.category] ||
+                              'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
                             }`}
                           >
                             {annotation.category}
                           </span>
+                          {(annotation.tags ?? []).map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-full bg-indigo-50 px-1.5 py-0.5 text-2xs text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-300"
+                            >
+                              #{tag}
+                            </span>
+                          ))}
                           <span className="text-2xs text-text-muted">
                             {formatDate(annotation.createdAt)}
                           </span>
                         </div>
                       </div>
                       <div className="shrink-0 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        {onJump && (annotation.position !== undefined || annotation.paragraphIndex !== undefined) && (
+                          <Button variant="ghost"
+                            onClick={() => onJump(annotation.position ?? annotation.paragraphIndex ?? 0)}
+                            className="p-1 text-text-muted hover:text-indigo-500 rounded transition-colors"
+                            aria-label="跳转到标注位置"
+                          >
+                            <ChevronRight className="w-3 h-3" />
+                          </Button>
+                        )}
                         <Button variant="ghost"
                           onClick={() => handleStartEdit(annotation)}
                           className="p-1 text-text-muted hover:text-indigo-500 rounded transition-colors"

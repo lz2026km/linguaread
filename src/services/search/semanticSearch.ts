@@ -9,7 +9,7 @@ interface SearchResult {
   id: string;
   text: string;
   score: number;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   highlight?: string;
 }
 
@@ -21,7 +21,7 @@ interface VectorDocument {
   id: string;
   embedding: number[];
   text: string;
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
 }
 
 let config: SemanticSearchConfig = {
@@ -118,7 +118,7 @@ export async function search(
 export async function indexDocument(doc: {
   id: string;
   text: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }): Promise<VectorDocument | null> {
   const [embedding] = await getEmbeddings([doc.text]);
 
@@ -147,7 +147,7 @@ export async function indexDocument(doc: {
 }
 
 export async function batchIndexDocuments(
-  docs: { id: string; text: string; metadata?: Record<string, any> }[]
+  docs: { id: string; text: string; metadata?: Record<string, unknown> }[]
 ): Promise<VectorDocument[]> {
   const texts = docs.map((d) => d.text);
   const embeddings = await getEmbeddings(texts);

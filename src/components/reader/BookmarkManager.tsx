@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useRef, useState, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bookmark,
@@ -29,6 +29,7 @@ interface BookmarkManagerProps {
   onRenameBookmark: (id: string, label: string) => void;
   onJumpToPosition: (position: number) => void;
   onExport?: (bookmarks: BookmarkItem[]) => void;
+  onImport?: (bookmarks: BookmarkItem[]) => void;
   currentPosition?: number;
 }
 
@@ -42,6 +43,7 @@ export default function BookmarkManager({
   onRenameBookmark,
   onJumpToPosition,
   onExport,
+  onImport,
   currentPosition = 0,
 }: BookmarkManagerProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -51,6 +53,36 @@ export default function BookmarkManager({
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [newBookmarkLabel, setNewBookmarkLabel] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
+  const importInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImportFile = useCallback(
+    async (file: File) => {
+      try {
+        const parsed = JSON.parse(await file.text()) as unknown;
+        const list = Array.isArray(parsed)
+          ? parsed
+          : parsed && typeof parsed === 'object' && Array.isArray((parsed as { bookmarks?: unknown }).bookmarks)
+            ? (parsed as { bookmarks: unknown[] }).bookmarks
+            : [];
+        const items = list
+          .map((entry, index) => {
+            const record = entry as Partial<BookmarkItem>;
+            if (typeof record.position !== 'number') return null;
+            return {
+              id: record.id || `imported-bookmark-${Date.now()}-${index}`,
+              label: record.label || `Bookmark at ${record.position}`,
+              position: record.position,
+              createdAt: record.createdAt || new Date().toISOString(),
+            } satisfies BookmarkItem;
+          })
+          .filter((item): item is BookmarkItem => item !== null);
+        onImport?.(items);
+      } catch {
+        // Invalid file: parent can surface a message if needed.
+      }
+    },
+    [onImport]
+  );
 
   const sortedBookmarks = useMemo(() => {
     const sorted = [...bookmarks];
@@ -122,6 +154,29 @@ export default function BookmarkManager({
             <ArrowUpDown className="w-3 h-3" />
             {sortMode === 'position' ? 'By Pos' : 'By Date'}
           </Button>
+          {onImport && (
+            <>
+              <input
+                ref={importInputRef}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                aria-label="导入书签"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) void handleImportFile(file);
+                  event.target.value = '';
+                }}
+              />
+              <Button variant="ghost"
+                onClick={() => importInputRef.current?.click()}
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                aria-label="导入书签"
+              >
+                <Download className="w-3.5 h-3.5 rotate-180" />
+              </Button>
+            </>
+          )}
           {onExport && (
             <Button variant="ghost"
               onClick={() => onExport(sortedBookmarks)}

@@ -233,7 +233,7 @@ export function PricingPage() {
           </h2>
           <div className="space-y-4">
             {FAQ.map((item, index) => (
-              <div key={index} className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+              <div key={item.q} className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
                 <Button
                   onClick={() => setOpenFaq(openFaq === index ? null : index)}
                   aria-expanded={openFaq === index}

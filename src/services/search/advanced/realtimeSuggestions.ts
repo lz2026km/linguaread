@@ -537,9 +537,9 @@ export function recordSuggestionClick(suggestion: RealtimeSuggestion): void {
     clicks.push({ text: suggestion.text, type: suggestion.type, timestamp: Date.now() });
     if (clicks.length > 200) clicks.splice(0, clicks.length - 200);
     localStorage.setItem('linguaread_suggestion_clicks', JSON.stringify(clicks));
-  } catch {
-    // Storage unavailable
-  }
+  } catch (error) {
+   console.warn('[realtimeSuggestions.ts] Ignored error:', error);
+ }
 }
 
 export function getSuggestionsByCategory(category: string, maxResults: number = 5): RealtimeSuggestion[] {

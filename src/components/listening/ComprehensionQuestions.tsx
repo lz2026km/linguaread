@@ -181,7 +181,7 @@ const ComprehensionQuestions: React.FC<ComprehensionQuestionsProps> = ({
         {showResult && (
           <Button variant="ghost"
             onClick={handleNext}
-            className="mt-4 w-full flex items-center justify-center gap-2 py-2.5 bg-indigo-500 text-white rounded-control hover:bg-indigo-600 transition-colors font-medium text-sm"
+            className="mt-4 w-full flex items-center justify-center gap-2 py-2.5 bg-indigo-500 text-white dark:text-white rounded-control hover:bg-indigo-600 transition-colors font-medium text-sm"
           >
             {currentIndex < questions.length - 1 ? (
               <>Next <ChevronRight className="w-4 h-4" /></>

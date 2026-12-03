@@ -117,13 +117,14 @@ const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ open, o
               </div>
               <Button variant="ghost"
                 onClick={onClose}
+                aria-label={t('common.close', '关闭')}
                 className={`p-1.5 rounded-lg transition-colors ${
                   darkMode
                     ? 'text-text-muted hover:bg-gray-700 hover:text-white'
                     : 'text-text-muted hover:bg-gray-100 hover:text-gray-700'
                 }`}
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </Button>
             </div>
 

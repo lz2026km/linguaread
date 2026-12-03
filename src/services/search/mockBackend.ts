@@ -1,4 +1,4 @@
-import { buildCorpus, type CorpusEntry } from './corpus';
+import { buildCorpus } from './corpus';
 import { searchCorpus, type SearchOptions, type SearchResult } from './fullTextSearch';
 
 interface RateLimitEntry {

@@ -12,8 +12,17 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '../components/ui/useToast';
 import { downloadBlob } from '../services/dataExport';
 import { getCacheStats, clearAllCache } from '../services/cache/articleCache';
-import { getSyncStatus, onSyncStatusChange, forceSyncNow } from '../services/offline/syncManager';
+import {
+  getSyncStatus,
+  onSyncStatusChange,
+  forceSyncNow,
+  getQueueItems,
+  retryItem,
+  removeItem,
+  type SyncItem,
+} from '../services/offline/syncManager';
 import { getAssetLoader } from '../services/cdn/assetLoader';
+import { useNetworkState } from '../hooks/useNetworkState';
 
 type CacheStats = Awaited<ReturnType<typeof getCacheStats>>;
 type SyncStatus = ReturnType<typeof getSyncStatus>;
@@ -25,7 +34,7 @@ const DownloadPage: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const { isOnline, effectiveType, saveData } = useNetworkState();
   const [downloadedBooks, setDownloadedBooks] = useState<BookDownload[]>([]);
   const [availableBooks, setAvailableBooks] = useState<BookDownload[]>([]);
   const [activeTab, setActiveTab] = useState<'downloaded' | 'available'>('downloaded');
@@ -35,6 +44,7 @@ const DownloadPage: React.FC = () => {
   const [cacheMessage, setCacheMessage] = useState('');
   const [isClearingCache, setIsClearingCache] = useState(false);
   const [syncStatus, setSyncStatus] = useState<SyncStatus | null>(null);
+  const [syncQueue, setSyncQueue] = useState<SyncItem[]>(() => getQueueItems());
   const [syncError, setSyncError] = useState(false);
   const [isSyncingNow, setIsSyncingNow] = useState(false);
   const [syncMessage, setSyncMessage] = useState('');
@@ -68,21 +78,9 @@ const DownloadPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    // 监听网络状态
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-
-    // 加载已下载的书籍
+    // 加载已下载的书籍（网络状态由 useNetworkState 统一订阅）
     setDownloadedBooks(getDownloadBooks());
     setAvailableBooks(getAvailableBooks());
-
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
   }, []);
 
   // 加载缓存统计并订阅离线同步状态
@@ -92,8 +90,10 @@ const DownloadPage: React.FC = () => {
 
     try {
       setSyncStatus(getSyncStatus());
+      setSyncQueue(getQueueItems());
       const unsubscribe = onSyncStatusChange((status) => {
         setSyncStatus(status);
+        setSyncQueue(getQueueItems());
         setSyncError(false);
       });
       return () => unsubscribe();
@@ -107,7 +107,7 @@ const DownloadPage: React.FC = () => {
   // 处理下载：优先获取真实文件；没有下载地址时生成真实的 JSON 副本文件
   const handleDownload = async (book: BookDownload) => {
     if (!isOnline) {
-      toast({ description: '当前处于离线状态，无法下载', variant: 'warning' });
+      toast({ description: t('download.offlineNoDownload', '当前处于离线状态，无法下载'), variant: 'warning' });
       return;
     }
 
@@ -134,10 +134,10 @@ const DownloadPage: React.FC = () => {
       downloadBlob(blob, `${book.title.replace(/[^\w\u4e00-\u9fa5-]+/g, '_')}.${book.url ? 'pdf' : 'json'}`);
       addDownloadBook({ ...book, url: book.url, fileSize: book.fileSize });
       setDownloadedBooks(getDownloadBooks());
-      toast({ description: book.url ? '下载完成' : '已保存离线副本 (JSON)', variant: 'success' });
+      toast({ description: book.url ? t('download.downloadComplete', '下载完成') : t('download.savedJsonCopy', '已保存离线副本 (JSON)'), variant: 'success' });
     } catch (error) {
       toast({
-        description: `下载失败：${error instanceof Error ? error.message : '请稍后重试'}`,
+        description: t('download.downloadFailed', '下载失败：{{error}}', { error: error instanceof Error ? error.message : t('download.tryLater', '请稍后重试') }),
         variant: 'error',
       });
     } finally {
@@ -147,7 +147,7 @@ const DownloadPage: React.FC = () => {
 
   // 处理删除
   const handleDelete = (bookId: string) => {
-    if (confirm('确定要删除这本书吗？')) {
+    if (confirm(t('download.confirmDeleteOne', '确定要删除这本书吗？'))) {
       const updated = downloadedBooks.filter(b => b.id !== bookId);
       setDownloadedBooks(updated);
       deleteDownloadBook(bookId);
@@ -156,17 +156,17 @@ const DownloadPage: React.FC = () => {
 
   // 清除文章缓存
   const handleClearCache = async () => {
-    if (!confirm('确定要清除文章缓存吗？清除后离线内容需要重新缓存。')) return;
+    if (!confirm(t('download.confirmClearCache', '确定要清除文章缓存吗？清除后离线内容需要重新缓存。'))) return;
     setIsClearingCache(true);
     setCacheMessage('');
     try {
       await clearAllCache();
       await loadCacheStats();
-      setCacheMessage('缓存已清除');
+      setCacheMessage(t('download.cacheCleared', '缓存已清除'));
     } catch (error) {
       console.error('[Download] Cache clear failed:', error);
       setCacheError(true);
-      setCacheMessage('缓存服务暂不可用');
+      setCacheMessage(t('download.cacheUnavailable', '缓存服务暂不可用'));
     } finally {
       setIsClearingCache(false);
     }
@@ -183,6 +183,7 @@ const DownloadPage: React.FC = () => {
     try {
       await forceSyncNow();
       setSyncStatus(getSyncStatus());
+      setSyncQueue(getQueueItems());
       setSyncMessage('同步已完成');
     } catch (error) {
       console.error('[Download] Force sync failed:', error);
@@ -238,6 +239,9 @@ const DownloadPage: React.FC = () => {
             <>
               <Wifi className="w-4 h-4" />
               <span className="text-sm font-medium">{t('download.online', '在线模式 - 可下载内容')}</span>
+              {effectiveType && (
+                <span className="text-xs opacity-80">({effectiveType}{saveData ? ' · 省流' : ''})</span>
+              )}
             </>
           ) : (
             <>
@@ -387,6 +391,47 @@ const DownloadPage: React.FC = () => {
             </>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-3" aria-busy="true"><Skeleton className="h-14 w-full rounded-xl" /><Skeleton className="h-14 w-full rounded-xl" /></div>
+          )}
+          {syncQueue.length > 0 && (
+            <div className="mt-3 space-y-2" aria-label={t('download.syncQueue', '待同步项目')}>
+              <p className="text-xs font-medium text-gray-600 dark:text-gray-300">
+                {t('download.syncQueue', '待同步项目')} ({syncQueue.length})
+              </p>
+              {syncQueue.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-2 rounded-lg bg-gray-50 dark:bg-gray-900/50 p-2 text-xs"
+                >
+                  <span className="min-w-0 truncate text-gray-700 dark:text-gray-200">
+                    <span className="font-medium">{item.action}</span>
+                    {' · '}
+                    {item.endpoint}
+                    {item.retries > 0 && ` · ${t('download.syncRetries', '重试 {{n}} 次', { n: item.retries })}`}
+                    {item.lastError && ` · ${item.lastError}`}
+                  </span>
+                  <span className="flex flex-shrink-0 gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => { retryItem(item.id); setSyncQueue(getQueueItems()); }}
+                      aria-label={t('download.syncRetryItem', '重试此项')}
+                      className="!px-2 !text-indigo-600 dark:!text-indigo-400"
+                    >
+                      {t('download.retry', '重试')}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => { removeItem(item.id); setSyncQueue(getQueueItems()); }}
+                      aria-label={t('download.syncRemoveItem', '移除此项')}
+                      className="!px-2 !text-red-500"
+                    >
+                      {t('common.delete', '删除')}
+                    </Button>
+                  </span>
+                </div>
+              ))}
+            </div>
           )}
           {syncMessage && (
             <p className="text-xs text-green-600 dark:text-green-400 mt-2" role="status" aria-live="polite">{syncMessage}</p>

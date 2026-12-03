@@ -1,7 +1,7 @@
 import Button from '../ui/Button';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Lightbulb, BookOpen, ArrowRight, RefreshCw } from 'lucide-react';
+import { Search, Lightbulb, BookOpen, ArrowRight } from 'lucide-react';
 import { getRelatedTerms, getPopularSearches } from '../../services/search/suggestions';
 import { getCorpusStats } from '../../services/search/corpus';
 
@@ -162,9 +162,9 @@ const ZeroResultsRecovery: React.FC<ZeroResultsRecoveryProps> = ({
             </h3>
           </div>
           <div className="space-y-2">
-            {spellingSuggestions.map((suggestion, index) => (
+            {spellingSuggestions.map((suggestion) => (
               <Button variant="ghost" size="sm"
-                key={index}
+                key={suggestion.suggestion}
                 onClick={() => onSearchSelect(suggestion.suggestion)}
                 className="flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg hover:bg-yellow-100 dark:hover:bg-yellow-900/30 transition-colors"
               >

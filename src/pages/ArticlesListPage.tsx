@@ -143,7 +143,7 @@ const ArticlesListPage: React.FC = () => {
   const hasMoreArticles = baseArticles.length > visibleCount;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
       <Header title="文章列表" />
 
       <PageContainer width="wide">
@@ -222,7 +222,7 @@ const ArticlesListPage: React.FC = () => {
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy="true">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="bg-white dark:bg-gray-800 rounded-card p-4 border border-gray-100 dark:border-gray-700 shadow-e1">
+              <div key={i} className="bg-white dark:bg-gray-800 rounded-card p-4 border border-gray-100 dark:border-gray-700 shadow-e1 transition-shadow hover:shadow-md">
                 <Skeleton className="h-40 w-full rounded-control mb-3" />
                 <Skeleton className="h-5 w-3/4 mb-2" />
                 <Skeleton className="h-4 w-1/2" />
@@ -258,7 +258,7 @@ const ArticlesListPage: React.FC = () => {
 
       {/* 搜索浮层 */}
       {showSearch && (
-        <div className="fixed inset-0 z-50 bg-white">
+        <div className="fixed inset-0 z-50 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
           <div className="pt-12 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
             {/* 搜索头部 */}
             <div className="flex items-center gap-3 mb-4">
@@ -367,7 +367,7 @@ const ArticlesListPage: React.FC = () => {
 
       {/* 阅读历史浮层 */}
       {showHistory && (
-        <div className="fixed inset-0 z-50 bg-white">
+        <div className="fixed inset-0 z-50 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
           <div className="pt-12 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
             {/* 历史头部 */}
             <div className="flex items-center justify-between mb-4">

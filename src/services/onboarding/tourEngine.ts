@@ -26,6 +26,20 @@ interface TourState {
 
 const TOUR_STORAGE_KEY = 'linguaread_tour_completed';
 
+/**
+ * Escape step-provided strings before they are interpolated into the tooltip's
+ * innerHTML. Tour titles/content may come from CMS/config data, so they must be
+ * treated as untrusted text (XSS hardening).
+ */
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 class TourEngine {
   private steps: TourStep[] = [];
   private currentStep = 0;
@@ -59,9 +73,9 @@ class TourEngine {
       const tours = completed ? JSON.parse(completed) : {};
       tours[tourId] = true;
       localStorage.setItem(TOUR_STORAGE_KEY, JSON.stringify(tours));
-    } catch {
-      // ignore
-    }
+    } catch (error) {
+   console.warn('[tourEngine.ts] Ignored error:', error);
+ }
   }
 
   start() {
@@ -182,10 +196,10 @@ class TourEngine {
     return `
       <div style="margin-bottom: 12px;">
         <h3 style="margin: 0 0 8px; font-size: 16px; font-weight: 600; color: #1f2937;">
-          ${step.title}
+          ${escapeHtml(step.title)}
         </h3>
         <p style="margin: 0; font-size: 14px; color: #6b7280; line-height: 1.5;">
-          ${step.content}
+          ${escapeHtml(step.content)}
         </p>
       </div>
       <div style="display: flex; align-items: center; justify-content: space-between;">

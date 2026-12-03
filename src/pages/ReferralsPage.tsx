@@ -3,7 +3,7 @@ import PageHeader from '../components/ui/PageHeader';
 import { useTranslation } from 'react-i18next';
 import Button from '../components/ui/Button';
 import React, { useState } from 'react';
-import { Check, Copy, Gift, Trophy, Users, Sparkles } from 'lucide-react';
+import { Check, Copy, Gift, Trophy, Users, Sparkles, MessageCircle, Send, Flame, Link2 } from 'lucide-react';
 import Header from '../components/Header';
 import { useShare } from '../hooks/useShare';
 import { useToast } from '../components/ui/useToast';
@@ -15,15 +15,15 @@ const INVITE_TARGET = 5;
 interface ShareOption {
   key: string;
   label: string;
-  emoji: string;
+  Icon: typeof MessageCircle;
   copiedLabel: string;
 }
 
 const SHARE_OPTIONS: ShareOption[] = [
-  { key: 'wechat', label: '微信', emoji: '💬', copiedLabel: '已分享' },
-  { key: 'qq', label: 'QQ', emoji: '🐧', copiedLabel: '已分享' },
-  { key: 'weibo', label: '微博', emoji: '🔥', copiedLabel: '已分享' },
-  { key: 'link', label: '复制链接', emoji: '🔗', copiedLabel: '已复制' },
+  { key: 'wechat', label: '微信', Icon: MessageCircle, copiedLabel: '已分享' },
+  { key: 'qq', label: 'QQ', Icon: Send, copiedLabel: '已分享' },
+  { key: 'weibo', label: '微博', Icon: Flame, copiedLabel: '已分享' },
+  { key: 'link', label: '复制链接', Icon: Link2, copiedLabel: '已复制' },
 ];
 
 interface Milestone {
@@ -136,9 +136,9 @@ const ReferralsPage: React.FC = () => {
         </div>
         <PageHeader title={t('referrals.title', '邀请好友')} subtitle={t('referrals.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
 
-        <div className="rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-600 text-white p-5 sm:p-6 shadow-lg mb-5">
+        <div className="rounded-card bg-gradient-to-r from-indigo-500 to-violet-600 text-white p-5 sm:p-6 shadow-lg mb-5">
           <div className="flex items-center gap-4">
-            <div className="text-4xl sm:text-5xl">🎁</div>
+            <Gift className="w-10 h-10 sm:w-12 sm:h-12" aria-hidden="true" />
             <div>
               <h2 className="text-lg sm:text-xl font-bold mb-1">邀请好友，一起学习</h2>
               <p className="text-sm text-white/85 leading-relaxed">
@@ -148,7 +148,7 @@ const ReferralsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm mb-5">
+        <div className="bg-white dark:bg-gray-800 rounded-card p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm mb-5 transition-shadow hover:shadow-md">
           <div className="flex items-center gap-2 mb-3">
             <Gift className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             <h2 className="font-semibold text-gray-800 dark:text-gray-100">我的邀请码</h2>
@@ -164,7 +164,7 @@ const ReferralsPage: React.FC = () => {
               className={`flex items-center gap-1.5 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                 copied
                   ? 'bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-300'
-                  : 'bg-indigo-600 text-white hover:bg-indigo-700'
+                  : 'bg-indigo-600 text-white dark:text-white hover:bg-indigo-700'
               }`}
             >
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
@@ -173,7 +173,7 @@ const ReferralsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm mb-5">
+        <div className="bg-white dark:bg-gray-800 rounded-card p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm mb-5 transition-shadow hover:shadow-md">
           <h2 className="font-semibold text-gray-800 dark:text-gray-100 mb-3">分享给好友</h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8 gap-2">
             {SHARE_OPTIONS.map((option) => {
@@ -188,7 +188,7 @@ const ReferralsPage: React.FC = () => {
                       : 'border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 hover:bg-indigo-50 dark:hover:bg-gray-700'
                   }`}
                 >
-                  <span className="text-2xl">{option.emoji}</span>
+                  <option.Icon className="w-6 h-6" aria-hidden="true" />
                   <span
                     className={`text-xs ${
                       isActive
@@ -204,7 +204,7 @@ const ReferralsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm mb-5">
+        <div className="bg-white dark:bg-gray-800 rounded-card p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm mb-5 transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Users className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -253,7 +253,7 @@ const ReferralsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm mb-5">
+        <div className="bg-white dark:bg-gray-800 rounded-card p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm mb-5 transition-shadow hover:shadow-md">
           <div className="flex items-center gap-2 mb-4">
             <Trophy className="w-5 h-5 text-amber-500" />
             <h2 className="font-semibold text-gray-800 dark:text-gray-100">本周邀请榜</h2>
@@ -284,7 +284,7 @@ const ReferralsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm">
+        <div className="bg-white dark:bg-gray-800 rounded-card p-4 sm:p-5 border border-gray-100 dark:border-gray-700 shadow-sm transition-shadow hover:shadow-md">
           <h2 className="font-semibold text-gray-800 dark:text-gray-100 mb-4">邀请记录</h2>
           <div className="space-y-3">
             {RECORDS.map((record) => (
