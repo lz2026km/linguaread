@@ -1,3 +1,5 @@
+import { getStoredArray } from '../storageGuard';
+
 // Storage Keys
 const BOOKS_KEY = 'linguaread_books';
 
@@ -17,13 +19,7 @@ export interface BookDownload {
 
 // 获取下载书籍列表
 export const getDownloadBooks = (): BookDownload[] => {
-  try {
-    const data = localStorage.getItem(BOOKS_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error getting download books:', error);
-    return [];
-  }
+  return getStoredArray<BookDownload>(BOOKS_KEY, []);
 };
 
 // 添加下载书籍

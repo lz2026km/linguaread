@@ -1,110 +1,26 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Tag, ChevronDown, ChevronUp, ExternalLink, Sparkles, Bug, Zap, Shield, Palette } from 'lucide-react';
+import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import Button from '../ui/Button';
+import { VERSION_HISTORY, type VersionHistoryEntry } from '../../constants/changelog';
 
+type ChangelogType = NonNullable<VersionHistoryEntry['type']>;
 
-interface ChangelogEntry {
-  version: string;
-  date: string;
-  type: 'major' | 'minor' | 'patch';
-  changes: {
-    category: 'added' | 'improved' | 'fixed' | 'removed';
-    description: string;
-  }[];
+interface ChangelogEntry extends VersionHistoryEntry {
+  type: ChangelogType;
 }
 
-const changelogData: ChangelogEntry[] = [
-  {
-    version: '7.1.6',
-    date: '2026-08-25',
-    type: 'patch',
-    changes: [
-      { category: 'added', description: 'New SAT-style reading passages with advanced comprehension questions' },
-      { category: 'added', description: 'Business and sports idiom collections with Chinese translations' },
-      { category: 'added', description: 'SEO components for better search engine visibility' },
-      { category: 'added', description: 'Interactive product tour for new users' },
-      { category: 'improved', description: 'Performance optimizations with virtualized grid rendering' },
-      { category: 'improved', description: 'Infinite scroll for smoother content loading' },
-      { category: 'fixed', description: 'Fixed audio player seeking issue on mobile devices' },
-      { category: 'fixed', description: 'Fixed vocabulary flashcard spacing on small screens' },
-    ],
-  },
-  {
-    version: '7.1.5',
-    date: '2026-08-18',
-    type: 'patch',
-    changes: [
-      { category: 'added', description: 'Grammar deep-dive articles for intermediate learners' },
-      { category: 'added', description: 'Expanded quote collection with 250 additional quotes' },
-      { category: 'improved', description: 'Better handling of long article content with lazy loading' },
-      { category: 'fixed', description: 'Fixed quiz timer not resetting between sessions' },
-      { category: 'fixed', description: 'Corrected pronunciation for 15 vocabulary words' },
-    ],
-  },
-  {
-    version: '7.1.0',
-    date: '2026-08-10',
-    type: 'minor',
-    changes: [
-      { category: 'added', description: 'Video learning section with curated English learning videos' },
-      { category: 'added', description: 'AI Tutor chat feature for personalized learning guidance' },
-      { category: 'added', description: 'Speaking practice with AI conversation partner' },
-      { category: 'added', description: 'Writing assistant with grammar and style suggestions' },
-      { category: 'added', description: 'Live lessons with expert tutors (Pro feature)' },
-      { category: 'improved', description: 'Redesigned home page with personalized recommendations' },
-      { category: 'improved', description: 'Enhanced search with fuzzy matching and filters' },
-      { category: 'improved', description: 'Offline support for previously loaded articles' },
-      { category: 'fixed', description: 'Fixed dark mode contrast issues on certain pages' },
-    ],
-  },
-  {
-    version: '7.0.0',
-    date: '2026-07-28',
-    type: 'major',
-    changes: [
-      { category: 'added', description: 'Complete UI redesign with modern dark theme' },
-      { category: 'added', description: 'Gamification system with XP, levels, streaks, and achievements' },
-      { category: 'added', description: 'Leaderboard and friend challenges' },
-      { category: 'added', description: 'Reading comprehension questions for articles' },
-      { category: 'added', description: 'Bilingual article reader with inline translations' },
-      { category: 'added', description: 'Customizable reading goals and progress tracking' },
-      { category: 'added', description: 'Advanced vocabulary with spaced repetition flashcards' },
-      { category: 'added', description: 'Grammar exercises with interactive quizzes' },
-      { category: 'improved', description: 'Migrated to React 18 with concurrent features' },
-      { category: 'improved', description: 'TypeScript strict mode enabled across the codebase' },
-      { category: 'improved', description: 'Full i18n support with Chinese translations' },
-      { category: 'removed', description: 'Legacy theme system replaced with CSS variables' },
-    ],
-  },
-  {
-    version: '6.5.0',
-    date: '2026-07-15',
-    type: 'minor',
-    changes: [
-      { category: 'added', description: 'TOEFL, IELTS, SAT, and GRE test preparation sections' },
-      { category: 'added', description: 'Exam papers with timed practice tests' },
-      { category: 'added', description: 'Reading comprehension passages with questions' },
-      { category: 'improved', description: 'Audio player with playback speed controls' },
-      { category: 'improved', description: 'Better mobile responsiveness across all pages' },
-      { category: 'fixed', description: 'Fixed progress sync between devices' },
-    ],
-  },
-  {
-    version: '6.0.0',
-    date: '2026-06-30',
-    type: 'major',
-    changes: [
-      { category: 'added', description: 'Structured English courses from elementary to university' },
-      { category: 'added', description: 'PE curriculum alignment with bilingual content' },
-      { category: 'added', description: 'Listening practice with dialogues and lectures' },
-      { category: 'added', description: 'Word of the day and daily quotes' },
-      { category: 'added', description: 'Bookmarking and favorite articles system' },
-      { category: 'improved', description: 'Article card design with level indicators' },
-      { category: 'fixed', description: 'Various stability improvements and bug fixes' },
-    ],
-  },
-];
+function deriveType(version: string): ChangelogType {
+  const parts = version.split('.').map((part) => Number.parseInt(part, 10));
+  if (parts[1] === 0 && parts[2] === 0) return 'major';
+  if (parts[2] === 0) return 'minor';
+  return 'patch';
+}
+
+const changelogData: ChangelogEntry[] = VERSION_HISTORY.map((entry) => ({
+  ...entry,
+  type: entry.type ?? deriveType(entry.version),
+}));
 
 const typeColors = {
   major: 'bg-violet-500/10 text-violet-400 border-violet-500/20',
@@ -112,22 +28,10 @@ const typeColors = {
   patch: 'bg-green-500/10 text-green-400 border-green-500/20',
 };
 
-const categoryIcons = {
-  added: <Sparkles className="w-4 h-4 text-green-400" />,
-  improved: <Zap className="w-4 h-4 text-indigo-400" />,
-  fixed: <Bug className="w-4 h-4 text-yellow-400" />,
-  removed: <Shield className="w-4 h-4 text-red-400" />,
-};
-
-const categoryLabels = {
-  added: 'New',
-  improved: 'Improved',
-  fixed: 'Fixed',
-  removed: 'Removed',
-};
-
 export default function ChangelogPage() {
-  const [expandedVersions, setExpandedVersions] = useState<Set<string>>(new Set([changelogData[0]?.version]));
+  const [expandedVersions, setExpandedVersions] = useState<Set<string>>(
+    new Set<string>(changelogData[0] ? [changelogData[0].version] : [])
+  );
 
   const toggleVersion = (version: string) => {
     setExpandedVersions((prev) => {
@@ -183,13 +87,8 @@ export default function ChangelogPage() {
                       <div className="p-4 space-y-3">
                         {entry.changes.map((change, ci) => (
                           <div key={ci} className="flex items-start gap-3">
-                            <div className="mt-0.5 shrink-0">{categoryIcons[change.category]}</div>
-                            <div>
-                              <span className={`text-xs font-medium mr-2 ${change.category === 'added' ? 'text-green-400' : change.category === 'improved' ? 'text-indigo-400' : change.category === 'fixed' ? 'text-yellow-400' : 'text-red-400'}`}>
-                                {categoryLabels[change.category]}
-                              </span>
-                              <span className="text-sm text-text-muted">{change.description}</span>
-                            </div>
+                            <Sparkles className="w-4 h-4 text-green-400 mt-0.5 shrink-0" />
+                            <span className="text-sm text-text-muted">{change}</span>
                           </div>
                         ))}
                       </div>

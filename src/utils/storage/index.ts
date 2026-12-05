@@ -1,5 +1,10 @@
 // ========== Re-export all storage modules ==========
 
+import { getStoredArray, getStoredNumber, runStorageMigrations } from '../storageGuard';
+
+// Repair stale/corrupt `linguaread_*` keys before any page reads them.
+runStorageMigrations();
+
 // 单词收藏
 export {
   getFavoriteWords,
@@ -152,12 +157,7 @@ const COMPLETED_COURSES_KEY = 'linguaread_completed_courses';
 const VISITED_PATHS_KEY = 'linguaread_visited_paths';
 
 export const getReadArticlesCount = (): number => {
-  try {
-    const data = localStorage.getItem(READ_ARTICLES_KEY);
-    return data ? parseInt(data, 10) : 0;
-  } catch (error) {
-    return 0;
-  }
+  return getStoredNumber(READ_ARTICLES_KEY, 0);
 };
 
 export const incrementReadArticlesCount = (): number => {
@@ -173,12 +173,7 @@ export const incrementReadArticlesCount = (): number => {
 };
 
 export const getReadLevelsSet = (): Set<string> => {
-  try {
-    const data = localStorage.getItem(READ_ARTICLES_LEVELS_KEY);
-    return data ? new Set(JSON.parse(data)) : new Set();
-  } catch (error) {
-    return new Set();
-  }
+  return new Set(getStoredArray<string>(READ_ARTICLES_LEVELS_KEY, []));
 };
 
 export const addReadLevel = (level: string): void => {
@@ -192,12 +187,7 @@ export const addReadLevel = (level: string): void => {
 };
 
 export const getCompletedCourses = (): string[] => {
-  try {
-    const data = localStorage.getItem(COMPLETED_COURSES_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    return [];
-  }
+  return getStoredArray<string>(COMPLETED_COURSES_KEY, []);
 };
 
 export const addCompletedCourse = (courseId: string): void => {
@@ -213,12 +203,7 @@ export const addCompletedCourse = (courseId: string): void => {
 };
 
 export const getVisitedPaths = (): string[] => {
-  try {
-    const data = localStorage.getItem(VISITED_PATHS_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    return [];
-  }
+  return getStoredArray<string>(VISITED_PATHS_KEY, []);
 };
 
 export const addVisitedPath = (path: string): void => {

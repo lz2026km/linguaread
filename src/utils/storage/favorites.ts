@@ -1,4 +1,5 @@
 import { FavoriteWord } from '../../types';
+import { getStoredArray } from '../storageGuard';
 
 // Storage Keys
 const FAVORITE_WORDS_KEY = 'linguaread_favorites';
@@ -7,13 +8,7 @@ const FAVORITE_WORDS_KEY = 'linguaread_favorites';
 
 // 获取收藏的单词列表
 export const getFavoriteWords = (): FavoriteWord[] => {
-  try {
-    const data = localStorage.getItem(FAVORITE_WORDS_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error getting favorite words:', error);
-    return [];
-  }
+  return getStoredArray<FavoriteWord>(FAVORITE_WORDS_KEY, []);
 };
 
 // 保存单词到收藏

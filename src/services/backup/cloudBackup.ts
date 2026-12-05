@@ -1,3 +1,5 @@
+import { APP_VERSION } from '../../constants/version';
+
 interface BackupConfig {
   endpoint?: string;
   maxBackups?: number;
@@ -165,7 +167,7 @@ export async function createBackup(): Promise<BackupMetadata | null> {
     const metadata: BackupMetadata = {
       id: `backup_${Date.now()}`,
       timestamp: new Date().toISOString(),
-      version: '7.1.5',
+      version: APP_VERSION,
       size: dataString.length,
       checksum,
       dataTypes: Object.keys(data),

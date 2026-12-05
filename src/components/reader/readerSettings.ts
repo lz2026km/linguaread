@@ -4,6 +4,8 @@
  * the bilingual view and the translation panel.
  */
 
+import { getStoredArray, safeJsonParse } from '../../utils/storageGuard';
+
 export type ReaderPreset = 'study' | 'skimming' | 'immersion' | 'custom';
 
 export interface ReaderTypography {
@@ -141,11 +143,14 @@ export function loadTypography(): ReaderTypography {
   try {
     const legacyBlob = localStorage.getItem(TYPOGRAPHY_KEY);
     if (legacyBlob) {
-      const parsed = JSON.parse(legacyBlob) as Partial<ReaderTypography>;
-      const migrated = sanitize(parsed);
-      saveTypography(migrated);
+      const parsed = safeJsonParse<Partial<ReaderTypography> | null>(legacyBlob, null);
+      if (parsed && typeof parsed === 'object') {
+        const migrated = sanitize(parsed);
+        saveTypography(migrated);
+        localStorage.removeItem(TYPOGRAPHY_KEY);
+        return migrated;
+      }
       localStorage.removeItem(TYPOGRAPHY_KEY);
-      return migrated;
     }
   } catch {
     // fall through to granular keys
@@ -209,7 +214,8 @@ export function loadArticleTypography(articleId: string): Partial<ReaderTypograp
   try {
     const raw = localStorage.getItem(`${TYPOGRAPHY_KEY}_${articleId}`);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<ReaderTypography>;
+    const parsed = safeJsonParse<Partial<ReaderTypography> | null>(raw, null);
+    if (!parsed || typeof parsed !== 'object') return null;
     const result: Partial<ReaderTypography> = {};
     if (parsed.fontSize !== undefined) result.fontSize = clamp(parsed.fontSize, 14, 32, 18);
     if (parsed.fontFamily) result.fontFamily = parsed.fontFamily;
@@ -285,19 +291,12 @@ export function saveWebfontUrl(url: string): void {
 }
 
 export function isArticleFinished(articleId: string): boolean {
-  try {
-    const raw = localStorage.getItem(FINISHED_KEY);
-    const ids = raw ? (JSON.parse(raw) as string[]) : [];
-    return ids.includes(articleId);
-  } catch {
-    return false;
-  }
+  return getStoredArray<string>(FINISHED_KEY, []).includes(articleId);
 }
 
 export function setArticleFinished(articleId: string): string[] {
   try {
-    const raw = localStorage.getItem(FINISHED_KEY);
-    const ids = raw ? (JSON.parse(raw) as string[]) : [];
+    const ids = getStoredArray<string>(FINISHED_KEY, []);
     const next = ids.includes(articleId) ? ids : [articleId, ...ids];
     localStorage.setItem(FINISHED_KEY, JSON.stringify(next));
     return next;
@@ -307,17 +306,12 @@ export function setArticleFinished(articleId: string): string[] {
 }
 
 export function loadPinnedTools(): string[] {
-  try {
-    const raw = localStorage.getItem(FAVORITE_TOOLS_KEY);
-    return raw ? (JSON.parse(raw) as string[]) : [];
-  } catch {
-    return [];
-  }
+  return getStoredArray<string>(FAVORITE_TOOLS_KEY, []);
 }
 
 export function savePinnedTools(ids: string[]): void {
   try {
-    localStorage.setItem(FAVORITE_TOOLS_KEY, JSON.stringify(ids));
+    localStorage.setItem(FAVORITE_TOOLS_KEY, JSON.stringify(Array.isArray(ids) ? ids : []));
   } catch {
     // storage unavailable
   }

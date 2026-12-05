@@ -24,6 +24,7 @@ export const Citations: React.FC<CitationsProps> = ({ article }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [selectedFormat, setSelectedFormat] = useState<CitationFormat>('apa');
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState('');
   const [showDownloadMenu, setShowDownloadMenu] = useState(false);
 
   const formatDate = (dateString?: string): string => {
@@ -94,11 +95,15 @@ export const Citations: React.FC<CitationsProps> = ({ article }) => {
 
   const handleCopy = async () => {
     try {
+      setCopyError('');
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(getCitation());
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
       console.error('Failed to copy');
+      setCopied(false);
+      setCopyError(t('reader.copyFailed', '复制失败，请手动选择引用文本'));
     }
   };
 
@@ -215,6 +220,9 @@ export const Citations: React.FC<CitationsProps> = ({ article }) => {
           </AnimatePresence>
         </div>
       </div>
+      {copyError && (
+        <p role="alert" className="text-xs text-red-500">{copyError}</p>
+      )}
     </div>
   );
 };

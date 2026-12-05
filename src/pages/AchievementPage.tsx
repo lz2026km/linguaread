@@ -19,6 +19,7 @@ import {
   getReadLevelsSet,
   getCompletedCourses,
   getVisitedPaths,
+  getQuizHistory,
   getQuizHistoryCount,
   getFavoriteCount,
 } from '../utils/storage';
@@ -100,8 +101,8 @@ const AchievementPage: React.FC = () => {
     if (id === 'reading_time_10h') return progressData.readingTime >= 36000;
     if (id === 'perfect_score') {
       // 检查是否有满分记录
-      const histories = JSON.parse(localStorage.getItem('linguaread_quiz_history') || '[]') as Array<{ correctAnswers?: number; totalQuestions?: number }>;
-      return histories.some((h) => h.correctAnswers === h.totalQuestions && (h.totalQuestions ?? 0) > 0);
+      const histories = getQuizHistory();
+      return Array.isArray(histories) && histories.some((h) => h.correctAnswers === h.totalQuestions && (h.totalQuestions ?? 0) > 0);
     }
 
     return false;

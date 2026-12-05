@@ -1,4 +1,5 @@
 import { FavoriteArticle } from '../../types';
+import { getStoredArray } from '../storageGuard';
 
 // Storage Keys
 const FAVORITE_ARTICLES_KEY = 'linguaread_favorite_articles';
@@ -7,13 +8,7 @@ const FAVORITE_ARTICLES_KEY = 'linguaread_favorite_articles';
 
 // 获取收藏的文章列表
 export const getFavoriteArticles = (): FavoriteArticle[] => {
-  try {
-    const data = localStorage.getItem(FAVORITE_ARTICLES_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error getting favorite articles:', error);
-    return [];
-  }
+  return getStoredArray<FavoriteArticle>(FAVORITE_ARTICLES_KEY, []);
 };
 
 // 收藏文章

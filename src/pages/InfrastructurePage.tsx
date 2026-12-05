@@ -117,13 +117,13 @@ const InfrastructurePage: React.FC = () => {
           </h2>
           <div className="flex flex-wrap gap-2">
             <button onClick={() => void checkForUpdates()
-              .then(has => append(has ? '发现新版本，可应用更新' : '已是最新版本'))
+              .then(result => append(result.state === 'available' ? '发现新版本，可应用更新' : result.state === 'up-to-date' ? '已是最新版本' : `检查更新：${result.state}${result.reason ? `（${result.reason}）` : ''}`))
               .catch(err => append(`检查更新失败：${String(err)}`))}
               className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs">检查更新</button>
-            <button onClick={() => { applyUpdate(); append('已请求应用更新'); }}
+            <button onClick={() => { append(applyUpdate() ? '已请求应用更新' : '没有待应用的更新（请先检查更新）'); }}
               className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs">应用更新</button>
             <button onClick={() => void subscribePush()
-              .then(sub => append(sub ? '推送订阅成功' : '推送未授权'))
+              .then(result => append(result.status === 'subscribed' ? '推送订阅成功' : `推送未订阅：${result.status}`))
               .catch(err => append(`推送订阅失败：${String(err)}`))}
               className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-xs">订阅推送</button>
             <button onClick={() => void unsubscribePush()

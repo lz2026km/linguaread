@@ -76,6 +76,7 @@ const buildModuleData = (readingMinutes: number, quizCount: number, vocabCount: 
 const ReportPage: React.FC = () => {
   const [reportType, setReportType] = useState<ReportType>('weekly');
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState('');
   const { quizHistory, darkMode } = useApp();
   const readingHistory = useMemo(() => getReadingHistory(), []);
   const wrongWords = useMemo(() => getWrongWords(), []);
@@ -241,12 +242,16 @@ const ReportPage: React.FC = () => {
   // 复制到剪贴板
   const handleCopy = async () => {
     try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(generateTextReport());
       setCopied(true);
+      setCopyError('');
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       console.error('Failed to copy:', err);
+      setCopied(false);
+      setCopyError('复制失败，请检查浏览器剪贴板权限后重试');
     }
   };
 
@@ -624,6 +629,12 @@ const ReportPage: React.FC = () => {
             </>
           )}
         </Button>
+
+        {copyError && (
+          <p role="alert" className="mt-2 text-center text-xs text-red-500">
+            {copyError}
+          </p>
+        )}
 
         {/* 提示信息 */}
         <div className="mt-4 text-center text-xs text-text-muted">

@@ -1,6 +1,7 @@
 import React from 'react';
-import { AlertTriangle, RefreshCw, Home, Copy, Check } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Home, Copy, Check, Database } from 'lucide-react';
 import Button from './Button';
+import { clearCorruptStorageKeys } from '../../utils/storageGuard';
 
 
 interface ErrorBoundaryProps {
@@ -14,6 +15,9 @@ interface ErrorBoundaryState {
   error: Error | null;
   errorInfo: React.ErrorInfo | null;
   copied: boolean;
+  copyError: boolean;
+  /** Bumped on retry so children are fully re-mounted instead of re-rendering stale state. */
+  resetKey: number;
 }
 
 function serializeError(error: unknown): string {
@@ -30,7 +34,14 @@ function serializeStack(errorInfo: React.ErrorInfo | null): string {
 export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
     super(props);
-    this.state = { hasError: false, error: null, errorInfo: null, copied: false };
+    this.state = {
+      hasError: false,
+      error: null,
+      errorInfo: null,
+      copied: false,
+      copyError: false,
+      resetKey: 0,
+    };
   }
 
   static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {
@@ -46,19 +57,45 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   }
 
   handleReset = () => {
-    this.setState({ hasError: false, error: null, errorInfo: null, copied: false });
+    // Bumping resetKey forces a fresh mount, so a child that threw during its
+    // first render gets a clean state tree instead of re-rendering the same
+    // throwing props/state.
+    this.setState((prev) => ({
+      hasError: false,
+      error: null,
+      errorInfo: null,
+      copied: false,
+      copyError: false,
+      resetKey: prev.resetKey + 1,
+    }));
   };
 
   handleGoHome = () => {
     window.location.href = '/';
   };
 
+  /** Clear only corrupt `linguaread_*` keys, then reload a clean app shell. */
+  handleResetAppData = () => {
+    try {
+      clearCorruptStorageKeys();
+    } catch {
+      // best-effort: still reload so the user is not stuck on the fallback
+    }
+    window.location.reload();
+  };
+
   handleCopy = async () => {
     const { error, errorInfo } = this.state;
     const text = `Error: ${serializeError(error)}\n\nStack:\n${serializeStack(errorInfo)}`;
-    await navigator.clipboard.writeText(text);
-    this.setState({ copied: true });
-    setTimeout(() => this.setState({ copied: false }), 2000);
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(text);
+      this.setState({ copied: true, copyError: false });
+      setTimeout(() => this.setState({ copied: false }), 2000);
+    } catch {
+      this.setState({ copyError: true });
+      setTimeout(() => this.setState({ copyError: false }), 3000);
+    }
   };
 
   render() {
@@ -109,6 +146,13 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
                   <Home className="w-4 h-4" />
                   返回首页
                 </Button>
+                <Button variant="ghost"
+                  onClick={this.handleResetAppData}
+                  className="flex items-center gap-2 px-4 py-2 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-300 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors text-sm font-medium"
+                >
+                  <Database className="w-4 h-4" />
+                  重置应用数据
+                </Button>
                 {isDev && stackTrace && (
                   <Button variant="ghost"
                     onClick={this.handleCopy}
@@ -123,13 +167,20 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
                   </Button>
                 )}
               </div>
+              {this.state.copyError && (
+                <p className="mt-3 text-xs text-red-500" role="alert">复制失败，请手动选择错误信息</p>
+              )}
             </div>
           </div>
         </div>
       );
     }
 
-    return this.props.children;
+    return (
+      <React.Fragment key={this.state.resetKey}>
+        {this.props.children}
+      </React.Fragment>
+    );
   }
 }
 

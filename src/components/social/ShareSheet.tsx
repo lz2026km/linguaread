@@ -90,15 +90,20 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
       markCopied();
     } catch (err) {
       console.error('[ShareSheet] Clipboard API failed, trying fallback:', err);
-      const input = document.createElement('input');
-      input.value = url;
-      document.body.appendChild(input);
-      input.select();
-      const copied = document.execCommand('copy');
-      document.body.removeChild(input);
-      if (copied) {
-        markCopied();
-      } else {
+      try {
+        const input = document.createElement('input');
+        input.value = url;
+        document.body.appendChild(input);
+        input.select();
+        const copied = document.execCommand('copy');
+        document.body.removeChild(input);
+        if (copied) {
+          markCopied();
+        } else {
+          setCopyError(t('share.copyFailed', '复制失败，请手动复制链接'));
+        }
+      } catch (fallbackError) {
+        console.error('[ShareSheet] Clipboard fallback failed:', fallbackError);
         setCopyError(t('share.copyFailed', '复制失败，请手动复制链接'));
       }
     }

@@ -229,6 +229,76 @@
       scroll-behavior: auto !important;
     }
   }
+
+  /* Appearance settings: "Animations" off. Paired with AppContext's
+     MotionConfig gate so framer-motion components stop animating too. */
+  .no-animations *,
+  .no-animations *::before,
+  .no-animations *::after,
+  .reduce-motion *,
+  .reduce-motion *::before,
+  .reduce-motion *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Appearance settings: compact spacing overrides. */
+  .compact-mode .p-4 { padding: 0.75rem; }
+  .compact-mode .p-5 { padding: 0.875rem; }
+  .compact-mode .p-6 { padding: 1rem; }
+  .compact-mode .px-6 { padding-left: 1rem; padding-right: 1rem; }
+  .compact-mode .py-6 { padding-top: 1rem; padding-bottom: 1rem; }
+  .compact-mode .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+  .compact-mode .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+  .compact-mode .gap-6 { gap: 1rem; }
+  .compact-mode .gap-4 { gap: 0.5rem; }
+  .compact-mode .rounded-2xl { border-radius: var(--radius-card); }
+
+  /* High-contrast accessibility toggle (HighContrastToggle / a11y panel). */
+  .high-contrast {
+    --text-primary: #000000;
+    --text-secondary: #1f2937;
+    --text-muted: #1f2937;
+    --border-default: #111827;
+    --border-subtle: #374151;
+    --color-primary: #3730a3;
+  }
+  .high-contrast.dark {
+    --text-primary: #ffffff;
+    --text-secondary: #f3f4f6;
+    --text-muted: #e5e7eb;
+    --border-default: #f9fafb;
+    --border-subtle: #d1d5db;
+    --color-primary: #c7d2fe;
+  }
+  .high-contrast *:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+  .high-contrast .bg-white,
+  .high-contrast .bg-gray-50 {
+    border: 1px solid var(--border-default);
+  }
+
+  /* Screen-reader enhancement toggle writes data-screen-reader on <html>. */
+  [data-screen-reader='true'] .sr-only {
+    clip: auto;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    white-space: normal;
+  }
+  [data-screen-reader='true'] [aria-label],
+  [data-screen-reader='true'] [aria-describedby] {
+    scroll-margin-top: 5rem;
+  }
+
+  /* data-theme is written by AppContext/the appearance page; give it a real
+     consumer (native form control colour scheme). */
+  [data-theme='dark'] { color-scheme: dark; }
+  [data-theme='light'] { color-scheme: light; }
 }
 
 @layer components {

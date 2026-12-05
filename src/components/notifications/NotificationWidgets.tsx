@@ -8,8 +8,9 @@ import {
   markAsRead,
   deleteNotification,
   getNotificationPreferences,
+  saveNotificationPreferences,
+  type NotificationPreferences,
 } from '../../services/notifications';
-import { safeSet } from '../../utils/storage';
 import NotificationItem from './NotificationItem';
 import NotificationSettings from './NotificationSettings';
 import VoiceCommandButton from '../ui/VoiceCommandButton';
@@ -23,13 +24,49 @@ const DEFAULT_PREFS = {
   studyReminder: true,
 };
 
+function toFlatPrefs(prefs: NotificationPreferences) {
+  const enabled = (id: string) => prefs.settings.find((s) => s.id === id)?.enabled ?? false;
+  return {
+    pushEnabled: enabled('messages'),
+    emailEnabled: enabled('newsletter'),
+    dailyReminder: enabled('lessons'),
+    achievementNotifs: enabled('achievements'),
+    socialNotifs: enabled('tutors'),
+    studyReminder: enabled('streak'),
+  };
+}
+
+function fromFlatPrefs(
+  flat: typeof DEFAULT_PREFS,
+  current: NotificationPreferences,
+): NotificationPreferences {
+  const map: Record<string, boolean> = {
+    lessons: flat.dailyReminder,
+    goals: flat.dailyReminder,
+    streak: flat.studyReminder,
+    achievements: flat.achievementNotifs,
+    messages: flat.pushEnabled,
+    tutors: flat.socialNotifs,
+    promotions: flat.emailEnabled,
+    newsletter: flat.emailEnabled,
+  };
+  return {
+    ...current,
+    settings: current.settings.map((entry) => ({
+      ...entry,
+      enabled: map[entry.id] ?? entry.enabled,
+    })),
+  };
+}
+
 const NotificationWidgets: React.FC = () => {
   const [version, setVersion] = useState(0);
   const notifications = getNotifications().map((n) => ({
     ...n,
     timestamp: n.createdAt,
   }));
-  const prefs = { ...DEFAULT_PREFS, ...(getNotificationPreferences() ?? {}) };
+  const canonical = getNotificationPreferences();
+  const prefs = { ...DEFAULT_PREFS, ...toFlatPrefs(canonical) };
 
   const refresh = () => setVersion((v) => v + 1);
 
@@ -50,7 +87,10 @@ const NotificationWidgets: React.FC = () => {
       </div>
       <NotificationSettings
         prefs={prefs}
-        onSave={(next) => { safeSet('linguaread_notification_settings', next); refresh(); }}
+        onSave={(next) => {
+          saveNotificationPreferences(fromFlatPrefs(next, getNotificationPreferences()));
+          refresh();
+        }}
       />
       <VoiceCommandButton onCommand={() => undefined} />
     </section>

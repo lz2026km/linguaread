@@ -1,4 +1,7 @@
-const CACHE_VERSION = 'v14';
+// NOTE: both lines below are rewritten by the `linguaread-version-artifacts`
+// Vite plugin during `vite build`. The literals here are valid fallbacks for
+// dev/preview builds that do not run the production plugin.
+const CACHE_VERSION = 'v15'; // injected at build: __SW_VERSION__
 const STATIC_CACHE = `lingua-static-${CACHE_VERSION}`;
 const API_CACHE = `lingua-api-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `lingua-runtime-${CACHE_VERSION}`;
@@ -10,34 +13,47 @@ const MAX_SYNC_RETRIES = 5;
 const SYNC_BACKOFF_BASE_MS = 5000;
 const SYNC_BACKOFF_MAX_MS = 60000;
 
-const STATIC_ASSETS = [
+// Required app shell. Installation fails if any of these cannot be precached,
+// so a partial/broken offline build cannot silently activate.
+const REQUIRED_SHELL = [
   '/',
   '/index.html',
   '/offline.html',
   '/manifest.json',
+  '/version.json',
   '/icon-192.png',
   '/icon-512.png',
   '/apple-touch-icon.png',
 ];
 
+// Hashed build entry assets (scripts/styles/modulepreloads) are injected at
+// build time from dist/index.html. Empty in dev, where assets are unbundled.
+const PRECACHE_MANIFEST = []; // injected at build: __PRECACHE_MANIFEST__
+
+const STATIC_ASSETS = [...new Set([...REQUIRED_SHELL, ...PRECACHE_MANIFEST])];
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE).then(async (cache) => {
+    (async () => {
+      const cache = await caches.open(STATIC_CACHE);
       const results = await Promise.allSettled(STATIC_ASSETS.map((url) => cache.add(url)));
-      // Surface missing precache entries instead of silently succeeding: a
-      // missing icon or offline page only shows up much later otherwise.
+
+      const missing = STATIC_ASSETS.filter((_, index) => results[index].status === 'rejected');
       results.forEach((result, index) => {
         if (result.status === 'rejected') {
           console.warn(`[sw] Precache failed for ${STATIC_ASSETS[index]}:`, result.reason);
         }
       });
-      const missing = STATIC_ASSETS.filter((_, index) => results[index].status === 'rejected');
+
+      // Fail the install (browser will retry on a later visit) instead of
+      // activating an app shell that cannot render offline.
       if (missing.length > 0) {
-        console.warn(`[sw] ${missing.length} precache entries missing:`, missing.join(', '));
+        throw new Error(`[sw] Precache incomplete (${missing.length} missing): ${missing.join(', ')}`);
       }
-    })
+
+      await self.skipWaiting();
+    })()
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {

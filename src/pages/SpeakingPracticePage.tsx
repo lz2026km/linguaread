@@ -268,7 +268,10 @@ const SpeakingPracticePage: React.FC = () => {
   const handlePlayAudio = () => {
     if (audioUrl) {
       const audio = new Audio(audioUrl);
-      audio.play();
+      audio.play().catch((error) => {
+        console.error('[SpeakingPractice] Audio playback failed:', error);
+        toast({ description: '音频播放失败，请重试', variant: 'error' });
+      });
     }
   };
 

@@ -1,4 +1,5 @@
 import { Bookmark } from '../../types';
+import { getStoredArray } from '../storageGuard';
 
 // Storage Keys
 const BOOKMARKS_KEY = 'linguaread_bookmarks';
@@ -7,13 +8,7 @@ const BOOKMARKS_KEY = 'linguaread_bookmarks';
 
 // 获取书签列表
 export const getBookmarks = (): Bookmark[] => {
-  try {
-    const data = localStorage.getItem(BOOKMARKS_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error getting bookmarks:', error);
-    return [];
-  }
+  return getStoredArray<Bookmark>(BOOKMARKS_KEY, []);
 };
 
 // 添加书签

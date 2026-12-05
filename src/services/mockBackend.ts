@@ -23,6 +23,8 @@
  * request URL to bypass the mock for that call.
  */
 
+import { APP_VERSION } from '../constants/version';
+
 type MockJson = Record<string, unknown>;
 
 interface MockRequest {
@@ -169,6 +171,18 @@ function buildMockResponse(request: MockRequest): { status: number; body: MockJs
   const signature = `${request.method} ${request.pathname} ${request.body ?? ''}`;
   const id = deterministicId(signature);
   const receivedAt = new Date(0).toISOString(); // Deterministic by design.
+
+  if (request.pathname === '/api/version' || request.pathname.endsWith('/version')) {
+    return {
+      status: 200,
+      body: {
+        ok: true,
+        version: APP_VERSION,
+        appVersion: APP_VERSION,
+        receivedAt,
+      },
+    };
+  }
 
   if (request.pathname === '/api/sync' || request.pathname.endsWith('/sync')) {
     return {

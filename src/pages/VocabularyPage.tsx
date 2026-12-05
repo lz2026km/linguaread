@@ -33,8 +33,13 @@ const VocabularyPage: React.FC = () => {
     removeFromBookmarks,
   } = useApp();
 
+  // AppContext hydrates these from localStorage; tolerate a stale/corrupt shape.
+  const safeFavorites = Array.isArray(favorites) ? favorites : [];
+  const safeFavoriteArticles = Array.isArray(favoriteArticles) ? favoriteArticles : [];
+  const safeBookmarks = Array.isArray(bookmarks) ? bookmarks : [];
+
   // 今日新增单词
-  const todayCount = favorites.filter(f => {
+  const todayCount = safeFavorites.filter(f => {
     const today = new Date().toDateString();
     return new Date(f.createdAt).toDateString() === today;
   }).length;
@@ -52,9 +57,9 @@ const VocabularyPage: React.FC = () => {
   };
 
   const tabs: { id: TabType; label: string; count: number; icon: typeof BookOpen }[] = [
-    { id: 'words', label: t('vocab.tabWords', '单词'), count: favorites.length, icon: BookOpen },
-    { id: 'articles', label: t('vocab.tabArticles', '文章'), count: favoriteArticles.length, icon: Heart },
-    { id: 'bookmarks', label: t('vocab.tabBookmarks', '书签'), count: bookmarks.length, icon: Bookmark },
+    { id: 'words', label: t('vocab.tabWords', '单词'), count: safeFavorites.length, icon: BookOpen },
+    { id: 'articles', label: t('vocab.tabArticles', '文章'), count: safeFavoriteArticles.length, icon: Heart },
+    { id: 'bookmarks', label: t('vocab.tabBookmarks', '书签'), count: safeBookmarks.length, icon: Bookmark },
   ];
 
   const cardClass = 'bg-white dark:bg-gray-800 rounded-card p-3 sm:p-4 shadow-e1 border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md';
@@ -68,7 +73,7 @@ const VocabularyPage: React.FC = () => {
       <PageContainer width="wide">
         <PageHeader
           title={t('vocab.title', '我的收藏')}
-          subtitle={t('vocab.subtitle', '共 {{count}} 个收藏 · 今日新增 {{today}} 个单词', { count: favorites.length + favoriteArticles.length + bookmarks.length, today: todayCount })}
+          subtitle={t('vocab.subtitle', '共 {{count}} 个收藏 · 今日新增 {{today}} 个单词', { count: safeFavorites.length + safeFavoriteArticles.length + safeBookmarks.length, today: todayCount })}
           icon={<Library className="w-5 h-5" />}
         />
 
@@ -80,7 +85,7 @@ const VocabularyPage: React.FC = () => {
                 <BookOpen className="w-3 sm:w-4 h-3 sm:h-4 text-green-600 dark:text-green-400" />
               </div>
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">{favorites.length}</p>
+            <p className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">{safeFavorites.length}</p>
             <p className="text-xs text-text-muted">{t('vocab.tabWords', '单词')}</p>
           </div>
           <div className={cardClass}>
@@ -89,7 +94,7 @@ const VocabularyPage: React.FC = () => {
                 <Heart className="w-3 sm:w-4 h-3 sm:h-4 text-red-600 dark:text-red-400" />
               </div>
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">{favoriteArticles.length}</p>
+            <p className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">{safeFavoriteArticles.length}</p>
             <p className="text-xs text-text-muted">{t('vocab.tabArticles', '文章')}</p>
           </div>
           <div className={cardClass}>
@@ -98,7 +103,7 @@ const VocabularyPage: React.FC = () => {
                 <Bookmark className="w-3 sm:w-4 h-3 sm:h-4 text-indigo-600 dark:text-indigo-400" />
               </div>
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">{bookmarks.length}</p>
+            <p className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100">{safeBookmarks.length}</p>
             <p className="text-xs text-text-muted">{t('vocab.tabBookmarks', '书签')}</p>
           </div>
         </div>
@@ -130,7 +135,7 @@ const VocabularyPage: React.FC = () => {
         {/* 单词收藏 */}
         {activeTab === 'words' && (
           <>
-            {favorites.length > 0 && (
+            {safeFavorites.length > 0 && (
               <div className="mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/40 rounded-control">
                 <p className="text-sm text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                   <Lightbulb className="w-4 h-4 shrink-0" />{t('vocab.wordsTip', '点击单词可听发音，点击删除按钮可移除生词')}
@@ -139,8 +144,8 @@ const VocabularyPage: React.FC = () => {
             )}
             {isHydrating ? (
               <VocabularySkeletonFrame />
-            ) : favorites.length > 0 ? (
-              <VocabularyList favorites={favorites} onDelete={handleDeleteWord} />
+            ) : safeFavorites.length > 0 ? (
+              <VocabularyList favorites={safeFavorites} onDelete={handleDeleteWord} />
             ) : (
               <EmptyState
                 icon={<BookOpen className="w-12 h-12" />}
@@ -155,7 +160,7 @@ const VocabularyPage: React.FC = () => {
         {/* 文章收藏 */}
         {activeTab === 'articles' && (
           <>
-            {favoriteArticles.length > 0 ? (
+            {safeFavoriteArticles.length > 0 ? (
               <>
                 <div className="mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/40 rounded-control">
                   <p className="text-sm text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
@@ -163,7 +168,7 @@ const VocabularyPage: React.FC = () => {
                   </p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
-                  {favoriteArticles.map((article) => (
+                  {safeFavoriteArticles.map((article) => (
                     <div key={article.id} className={`${cardClass} flex items-center justify-between`}>
                       <div
                         className="flex-1 cursor-pointer rounded-lg"
@@ -202,7 +207,7 @@ const VocabularyPage: React.FC = () => {
         {/* 书签 */}
         {activeTab === 'bookmarks' && (
           <>
-            {bookmarks.length > 0 ? (
+            {safeBookmarks.length > 0 ? (
               <>
                 <div className="mb-4 p-3 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-900/40 rounded-control">
                   <p className="text-sm text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
@@ -210,7 +215,7 @@ const VocabularyPage: React.FC = () => {
                   </p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
-                  {bookmarks.map((bookmark) => (
+                  {safeBookmarks.map((bookmark) => (
                     <div key={bookmark.id} className={`${cardClass} flex items-center justify-between`}>
                       <div
                         className="flex-1 cursor-pointer rounded-lg"

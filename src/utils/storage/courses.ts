@@ -1,3 +1,5 @@
+import { getStoredArray } from '../storageGuard';
+
 // Storage Keys
 const COURSE_PROGRESS_KEY = 'linguaread_course_progress';
 const COURSE_BOOKMARKS_KEY = 'linguaread_course_bookmarks';
@@ -7,13 +9,7 @@ const COURSE_STUDY_RECORD_KEY = 'linguaread_course_study_record';
 
 // 获取课程学习进度列表
 export const getCourseProgressList = (): import('../../types').CourseProgress[] => {
-  try {
-    const data = localStorage.getItem(COURSE_PROGRESS_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error getting course progress:', error);
-    return [];
-  }
+  return getStoredArray<import('../../types').CourseProgress>(COURSE_PROGRESS_KEY, []);
 };
 
 // 获取特定课程单元的进度
@@ -63,13 +59,7 @@ export const getCourseOverallProgress = (courseId: string, totalUnits: number): 
 
 // 获取课程书签列表
 export const getCourseBookmarks = (): import('../../types').CourseBookmark[] => {
-  try {
-    const data = localStorage.getItem(COURSE_BOOKMARKS_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error getting course bookmarks:', error);
-    return [];
-  }
+  return getStoredArray<import('../../types').CourseBookmark>(COURSE_BOOKMARKS_KEY, []);
 };
 
 // 添加课程书签
@@ -116,13 +106,7 @@ export const getCourseBookmarksByUnit = (courseId: string, unitId: string): impo
 
 // 获取课程学习记录
 export const getCourseStudyRecord = (): import('../../types').CourseStudyRecord[] => {
-  try {
-    const data = localStorage.getItem(COURSE_STUDY_RECORD_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error getting course study record:', error);
-    return [];
-  }
+  return getStoredArray<import('../../types').CourseStudyRecord>(COURSE_STUDY_RECORD_KEY, []);
 };
 
 // 保存课程学习记录

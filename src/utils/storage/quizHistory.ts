@@ -1,4 +1,5 @@
 import { QuizHistory } from '../../types';
+import { getStoredArray } from '../storageGuard';
 
 // Storage Keys
 const QUIZ_HISTORY_KEY = 'linguaread_quiz_history';
@@ -7,13 +8,7 @@ const QUIZ_HISTORY_KEY = 'linguaread_quiz_history';
 
 // 获取测试历史
 export const getQuizHistory = (): QuizHistory[] => {
-  try {
-    const data = localStorage.getItem(QUIZ_HISTORY_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error getting quiz history:', error);
-    return [];
-  }
+  return getStoredArray<QuizHistory>(QUIZ_HISTORY_KEY, []);
 };
 
 // 添加测试历史

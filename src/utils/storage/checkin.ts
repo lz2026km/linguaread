@@ -1,3 +1,5 @@
+import { getStoredArray } from '../storageGuard';
+
 // Storage Keys
 const CHECKIN_RECORDS_KEY = 'linguaread_checkin_records';
 
@@ -10,13 +12,7 @@ export interface CheckInRecord {
 
 // 获取打卡记录
 export const getCheckInRecords = (): CheckInRecord[] => {
-  try {
-    const data = localStorage.getItem(CHECKIN_RECORDS_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error getting check-in records:', error);
-    return [];
-  }
+  return getStoredArray<CheckInRecord>(CHECKIN_RECORDS_KEY, []);
 };
 
 // 打卡

@@ -25,6 +25,8 @@ export interface ImportResult {
   skippedCategories: string[];
 }
 
+import { configureNotificationSettings } from './notifications';
+
 const EXPORT_VERSION = '1.0.0';
 const STORAGE_KEYS = [
   'linguaread_favorites',
@@ -50,7 +52,58 @@ const STORAGE_KEYS = [
   'linguaread_wrong_words',
   'linguaread_review_records',
   'darkMode',
+  // Settings added with the settings overhaul (appearance/language/
+  // notifications/connected apps/accessibility/privacy/flags).
+  'language',
+  'linguaread_appearance',
+  'linguaread_theme_preference',
+  'linguaread_language_settings',
+  'linguaread_notification_settings',
+  'linguaread_connected_apps',
+  'linguaread_accessibility_settings',
+  'linguaread_a11y',
+  'linguaread_privacy_settings',
+  'linguaread_screen_reader_enabled',
+  'linguaread_high_contrast',
+  'linguaread_feature_flags',
+  'linguaread_flag_overrides',
 ] as const;
+
+const ALLOWED_CATEGORIES = new Set<string>(STORAGE_KEYS);
+
+const OBJECT_VALUE_KEYS = new Set<string>([
+  'linguaread_appearance',
+  'linguaread_language_settings',
+  'linguaread_notification_settings',
+  'linguaread_connected_apps',
+  'linguaread_accessibility_settings',
+  'linguaread_a11y',
+  'linguaread_privacy_settings',
+  'linguaread_feature_flags',
+]);
+
+function isValidCategoryValue(name: string, value: unknown): boolean {
+  if (value === undefined || typeof value === 'function' || typeof value === 'symbol') return false;
+  if (name === 'darkMode') return typeof value === 'boolean';
+  if (name === 'language' || name === 'linguaread_theme_preference') return typeof value === 'string';
+  if (name === 'linguaread_screen_reader_enabled' || name === 'linguaread_high_contrast') {
+    return typeof value === 'boolean' || typeof value === 'string';
+  }
+  if (OBJECT_VALUE_KEYS.has(name)) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+  if (name === 'linguaread_flag_overrides') {
+    return Array.isArray(value);
+  }
+  // Remaining categories are arbitrary JSON blobs but must still be
+  // serializable primitives / plain data.
+  try {
+    JSON.stringify(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function getDeviceInfo() {
   return {
@@ -61,13 +114,21 @@ function getDeviceInfo() {
 }
 
 function gatherData(categories?: string[]): ExportCategory[] {
-  const keys = categories ?? [...STORAGE_KEYS];
+  // Never gather keys outside the whitelist, even when a caller passes them.
+  const keys = (categories ?? [...STORAGE_KEYS]).filter((key) => ALLOWED_CATEGORIES.has(key));
   return keys.map((key) => {
     const raw = localStorage.getItem(key);
-    return {
-      name: key,
-      data: raw ? JSON.parse(raw) : null,
-    };
+    let data: unknown = null;
+    if (raw !== null) {
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        // Preserve non-JSON legacy values as strings instead of aborting the
+        // whole export.
+        data = raw;
+      }
+    }
+    return { name: key, data } as ExportCategory;
   });
 }
 
@@ -148,17 +209,35 @@ export async function importData(file: File): Promise<ImportResult> {
     const skipped: string[] = [];
 
     for (const category of data.categories) {
-      if (category.data !== null && category.data !== undefined) {
-        try {
-          localStorage.setItem(category.name, JSON.stringify(category.data));
-          imported.push(category.name);
-        } catch {
-          skipped.push(category.name);
-        }
-      } else {
+      if (!ALLOWED_CATEGORIES.has(category.name)) {
+        skipped.push(category.name);
+        continue;
+      }
+      if (!isValidCategoryValue(category.name, category.data)) {
+        skipped.push(category.name);
+        continue;
+      }
+      try {
+        localStorage.setItem(category.name, JSON.stringify(category.data));
+        imported.push(category.name);
+      } catch {
         skipped.push(category.name);
       }
     }
+
+    if (imported.length === 0) {
+      return {
+        success: false,
+        message: 'No valid categories were imported',
+        importedCategories: [],
+        skippedCategories: skipped,
+      };
+    }
+
+    // Refresh live consumers (theme, language, notification scheduler).
+    window.dispatchEvent(new CustomEvent('linguaread-data-imported'));
+    window.dispatchEvent(new CustomEvent('linguaread-appearance-change'));
+    configureNotificationSettings();
 
     return {
       success: true,

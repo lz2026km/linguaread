@@ -1,3 +1,5 @@
+import { getStoredArray, getStoredNumber } from '../storageGuard';
+
 // Storage Keys
 const READING_HISTORY_KEY = 'linguaread_reading_history';
 const READING_TIME_KEY = 'linguaread_reading_time';
@@ -15,13 +17,7 @@ export interface ReadingHistoryItem {
 
 // 获取阅读历史
 export const getReadingHistory = (): ReadingHistoryItem[] => {
-  try {
-    const data = localStorage.getItem(READING_HISTORY_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error getting reading history:', error);
-    return [];
-  }
+  return getStoredArray<ReadingHistoryItem>(READING_HISTORY_KEY, []);
 };
 
 // 添加阅读历史
@@ -53,13 +49,7 @@ export const clearReadingHistory = (): void => {
 
 // 获取累计阅读时长（秒）
 export const getReadingTime = (): number => {
-  try {
-    const data = localStorage.getItem(READING_TIME_KEY);
-    return data ? parseInt(data, 10) : 0;
-  } catch (error) {
-    console.error('Error getting reading time:', error);
-    return 0;
-  }
+  return getStoredNumber(READING_TIME_KEY, 0);
 };
 
 // 增加阅读时长（秒）

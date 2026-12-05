@@ -1,14 +1,109 @@
-import path from "path"
+import fs from 'node:fs'
+import path from 'path'
 import react from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
+import { defineConfig, type Plugin } from "vite"
 import sourceIdentifierPlugin from 'vite-plugin-source-identifier'
+
+const packageJson = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')
+) as { version?: string }
+const appVersion = packageJson.version || '0.0.0'
+
+/**
+ * Keep every build artifact that carries the version in sync:
+ * - `public/version.json` (also read at runtime for remote update checks)
+ * - the service worker cache name (`v<digits>`) and precache manifest
+ *
+ * The service worker in `public/` contains injectable placeholders so dev and
+ * preview builds stay valid even when this plugin does not run.
+ */
+function versionArtifactsPlugin(version: string): Plugin {
+  let outDir = path.resolve(__dirname, 'dist')
+  let base = '/'
+
+  const collectEntryAssets = (): string[] => {
+    const indexHtml = path.join(outDir, 'index.html')
+    if (!fs.existsSync(indexHtml)) return []
+
+    const html = fs.readFileSync(indexHtml, 'utf8')
+    const assets = new Set<string>()
+    const normalizedBase = base.endsWith('/') ? base : `${base}/`
+    const assetPattern = /(?:src|href)="([^"]+)"/g
+    let match: RegExpExecArray | null
+    while ((match = assetPattern.exec(html)) !== null) {
+      const raw = match[1]
+      if (!raw || /^(?:https?:)?\/\//.test(raw) || raw.startsWith('data:')) continue
+
+      let pathname: string
+      try {
+        pathname = new URL(raw, `https://local.invalid${normalizedBase}`).pathname
+      } catch {
+        continue
+      }
+      if (pathname.includes('/assets/')) assets.add(pathname)
+    }
+    return [...assets]
+  }
+
+  return {
+    name: 'linguaread-version-artifacts',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
+      base = config.base || '/'
+    },
+    buildStart() {
+      try {
+        const versionFile = path.resolve(__dirname, 'public/version.json')
+        fs.mkdirSync(path.dirname(versionFile), { recursive: true })
+        fs.writeFileSync(versionFile, `${JSON.stringify({ version }, null, 2)}\n`, 'utf8')
+      } catch (error) {
+        console.warn('[version-artifacts] Could not write public/version.json:', error)
+      }
+    },
+    closeBundle() {
+      try {
+        const swPath = path.join(outDir, 'sw.js')
+        if (!fs.existsSync(swPath)) {
+          console.warn('[version-artifacts] dist/sw.js not found; skipping SW injection')
+          return
+        }
+
+        const assets = collectEntryAssets()
+        const swVersion = `v${version.replace(/\D/g, '')}`
+        const source = fs.readFileSync(swPath, 'utf8')
+        const next = source
+          .replace(
+            "const CACHE_VERSION = 'v15'; // injected at build: __SW_VERSION__",
+            `const CACHE_VERSION = ${JSON.stringify(swVersion)};`
+          )
+          .replace(
+            'const PRECACHE_MANIFEST = []; // injected at build: __PRECACHE_MANIFEST__',
+            `const PRECACHE_MANIFEST = ${JSON.stringify(assets)};`
+          )
+
+        fs.writeFileSync(swPath, next, 'utf8')
+      } catch (error) {
+        console.warn('[version-artifacts] Could not inject SW build artifacts:', error)
+      }
+    },
+  }
+}
 
 export default defineConfig(({ mode }) => {
   const isProd = mode === 'production' || process.env.BUILD_MODE === 'prod'
   return {
     base: process.env.VITE_BASE || '/',
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
+      'import.meta.env.VITE_APP_VERSION': JSON.stringify(appVersion),
+    },
     server: { host: '0.0.0.0', port: 5169 },
-    plugins: [react(), sourceIdentifierPlugin({ enabled: !isProd, attributePrefix: 'data-matrix', includeProps: true })],
+    plugins: [
+      react(),
+      sourceIdentifierPlugin({ enabled: !isProd, attributePrefix: 'data-matrix', includeProps: true }),
+      versionArtifactsPlugin(appVersion),
+    ],
     resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
     preview: {
       host: '0.0.0.0',

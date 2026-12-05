@@ -1,3 +1,5 @@
+import { getStoredArray } from '../storageGuard';
+
 // Storage Keys
 const NOTES_KEY = 'linguaread_notes';
 
@@ -28,13 +30,7 @@ export interface Note {
 
 // 获取笔记列表
 export const getNotes = (): Note[] => {
-  try {
-    const data = localStorage.getItem(NOTES_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error getting notes:', error);
-    return [];
-  }
+  return getStoredArray<Note>(NOTES_KEY, []);
 };
 
 // 获取某篇文章的笔记

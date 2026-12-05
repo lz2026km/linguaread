@@ -18,6 +18,7 @@ import BottomNav from './BottomNav';
 import AppShellBridge from './legal/AppShellBridge';
 import SidebarPrefetchBridge from './perf/SidebarPrefetchBridge';
 import { trackPageView } from '../services/analytics/eventBus';
+import { getAnimationsPreference } from '../context/appearancePreference';
 
 // CommandPalette pulls in the full search corpus. Keep it out of the initial
 // bundle; the chunk is fetched only the first time the palette is opened.
@@ -34,6 +35,18 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const location = useLocation();
   const { i18n } = useTranslation();
+  const [animationsEnabled, setAnimationsEnabled] = useState(getAnimationsPreference);
+
+  // Appearance page dispatches this event; storage covers cross-tab changes.
+  useEffect(() => {
+    const sync = () => setAnimationsEnabled(getAnimationsPreference());
+    window.addEventListener('linguaread-appearance-change', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('linguaread-appearance-change', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
 
   // Keep <html lang> in sync with the active i18n language.
   useEffect(() => {
@@ -80,7 +93,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   }, [handleKeyDown]);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={animationsEnabled ? 'user' : 'always'}>
     <div className="min-h-screen flex">
       <SkipLink />
       <LiveRegion message="" />

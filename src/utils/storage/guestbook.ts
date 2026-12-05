@@ -1,3 +1,5 @@
+import { getStoredArray } from '../storageGuard';
+
 // Storage Keys
 const MESSAGES_KEY = 'linguaread_messages';
 
@@ -14,13 +16,7 @@ export interface GuestMessage {
 
 // 获取留言列表
 export const getMessages = (): GuestMessage[] => {
-  try {
-    const data = localStorage.getItem(MESSAGES_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error getting messages:', error);
-    return [];
-  }
+  return getStoredArray<GuestMessage>(MESSAGES_KEY, []);
 };
 
 // 添加留言

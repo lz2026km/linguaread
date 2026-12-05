@@ -42,21 +42,22 @@ const NotesPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
   const [notes, setNotes] = useState<Note[]>(() => getNotes());
+  const safeNotes = useMemo(() => (Array.isArray(notes) ? notes : []), [notes]);
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState('');
   const [composerOpen, setComposerOpen] = useState(searchParams.get('new') === '1');
 
-  const annotations = useMemo(() => notes.map(noteToAnnotation), [notes]);
+  const annotations = useMemo(() => safeNotes.map(noteToAnnotation), [safeNotes]);
   const stats = useMemo(() => getAnnotationStats(annotations), [annotations]);
 
   const visibleNotes = useMemo(() => {
     const byDate = (a: Note, b: Note) =>
       new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     const term = query.trim();
-    if (!term) return [...notes].sort(byDate);
+    if (!term) return [...safeNotes].sort(byDate);
     const matchedIds = new Set(searchAnnotations(annotations, term).map((a) => a.id));
-    return notes.filter((note) => matchedIds.has(note.id)).sort(byDate);
-  }, [annotations, notes, query]);
+    return safeNotes.filter((note) => matchedIds.has(note.id)).sort(byDate);
+  }, [annotations, safeNotes, query]);
 
   const refresh = () => setNotes(getNotes());
 

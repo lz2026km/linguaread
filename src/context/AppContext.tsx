@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { FavoriteWord, FavoriteArticle, Bookmark, QuizHistory, Level } from '../types';
 import { Note } from '../utils/storage';
 import { AppContext } from './AppContextObject';
+import { getAnimationsPreference } from './appearancePreference';
+import { configureNotificationSettings } from '../services/notifications';
 import {
   getFavoriteWords,
   addFavoriteWord,
@@ -23,19 +26,45 @@ import {
   safeSet,
 } from '../utils/storage';
 
+/**
+ * AppContext owns the resolved dark-mode state. Everything else (settings
+ * pages, toggles) must go through setDarkMode/toggleDarkMode so the `.dark`
+ * class and the `darkMode` storage key can never disagree.
+ */
+const applyThemeClass = (value: boolean): void => {
+  const root = document.documentElement;
+  root.classList.toggle('dark', value);
+  // `data-theme` has a real CSS consumer in index.css (color-scheme).
+  root.dataset.theme = value ? 'dark' : 'light';
+};
+
+const initA11yClasses = (): void => {
+  try {
+    const root = document.documentElement;
+    root.classList.toggle('high-contrast', localStorage.getItem('linguaread_high_contrast') === 'true');
+    root.setAttribute(
+      'data-screen-reader',
+      String(localStorage.getItem('linguaread_screen_reader_enabled') === 'true')
+    );
+  } catch {
+    // storage unavailable; accessibility defaults remain off
+  }
+};
+
 const initDarkMode = (): boolean => {
   try {
     const value = safeGet<boolean>('darkMode', false);
-    if (value) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    applyThemeClass(value);
+    initA11yClasses();
     return value;
   } catch {
+    applyThemeClass(false);
+    initA11yClasses();
     return false;
   }
 };
+
+const readAnimationsEnabled = getAnimationsPreference;
 
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [favorites, setFavorites] = useState<FavoriteWord[]>([]);
@@ -48,19 +77,44 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [notes, setNotes] = useState<Note[]>([]);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [offlineMode, setOfflineMode] = useState(false);
-  const [darkMode, setDarkMode] = useState(initDarkMode);
+  const [darkMode, setDarkModeState] = useState(initDarkMode);
+  const [animationsEnabled, setAnimationsEnabled] = useState(readAnimationsEnabled);
+
+  const setDarkMode = useCallback((next: boolean) => {
+    safeSet('darkMode', next);
+    applyThemeClass(next);
+    setDarkModeState(next);
+  }, []);
 
   const toggleDarkMode = useCallback(() => {
-    setDarkMode(prev => {
-      const newVal = !prev;
-      safeSet('darkMode', newVal);
-      if (newVal) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-      return newVal;
-    });
+    setDarkMode(!darkMode);
+  }, [darkMode, setDarkMode]);
+
+  // Keep the MotionConfig gate in sync with the appearance page's animation
+  // preference (the page dispatches this event after every applied change).
+  useEffect(() => {
+    const sync = () => setAnimationsEnabled(readAnimationsEnabled());
+    const onDataImported = () => {
+      const nextDark = safeGet<boolean>('darkMode', false);
+      applyThemeClass(nextDark);
+      setDarkModeState(nextDark);
+      initA11yClasses();
+      setAnimationsEnabled(readAnimationsEnabled());
+    };
+    window.addEventListener('linguaread-appearance-change', sync);
+    window.addEventListener('storage', sync);
+    window.addEventListener('linguaread-data-imported', onDataImported);
+    return () => {
+      window.removeEventListener('linguaread-appearance-change', sync);
+      window.removeEventListener('storage', sync);
+      window.removeEventListener('linguaread-data-imported', onDataImported);
+    };
+  }, []);
+
+  // Apply notification settings (reminder schedule + deferred quiet-hours
+  // items) on app boot, not only when the settings page is opened.
+  useEffect(() => {
+    configureNotificationSettings();
   }, []);
 
   useEffect(() => {
@@ -174,6 +228,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const value = useMemo(() => ({
     darkMode,
+    setDarkMode,
     toggleDarkMode,
     favorites,
     selectedLevel,
@@ -203,7 +258,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     offlineMode,
     setOfflineMode,
   }), [
-    darkMode, toggleDarkMode, favorites, selectedLevel, addToFavorites,
+    darkMode, setDarkMode, toggleDarkMode, favorites, selectedLevel, addToFavorites,
     removeFromFavorites, isFavorited, refreshFavorites, favoriteArticles,
     addToFavoriteArticles, removeFromFavoriteArticles, isArticleFav,
     refreshFavoriteArticles, bookmarks, addToBookmarks, removeFromBookmarks,
@@ -213,9 +268,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   ]);
 
   return (
-    <AppContext.Provider value={value}>
-      {children}
-    </AppContext.Provider>
+    <MotionConfig reducedMotion={animationsEnabled ? 'user' : 'always'}>
+      <AppContext.Provider value={value}>
+        {children}
+      </AppContext.Provider>
+    </MotionConfig>
   );
 };
 

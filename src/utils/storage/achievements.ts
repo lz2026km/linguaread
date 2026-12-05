@@ -1,3 +1,5 @@
+import { getStoredArray, getStoredObject } from '../storageGuard';
+
 // Storage Keys
 const ACHIEVEMENTS_KEY = 'linguaread_achievements';
 const STREAK_DATA_KEY = 'linguaread_streak_data';
@@ -18,13 +20,7 @@ export interface StreakData {
 
 // 获取已解锁成就列表
 export const getUnlockedAchievements = (): UnlockedAchievement[] => {
-  try {
-    const data = localStorage.getItem(ACHIEVEMENTS_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error getting unlocked achievements:', error);
-    return [];
-  }
+  return getStoredArray<UnlockedAchievement>(ACHIEVEMENTS_KEY, []);
 };
 
 // 解锁成就
@@ -64,17 +60,17 @@ export const getUnlockedCount = (): number => {
 };
 
 // 获取连击数据
+const DEFAULT_STREAK_DATA: StreakData = { currentStreak: 0, lastCheckInDate: '', longestStreak: 0 };
+
 export const getStreakData = (): StreakData => {
-  try {
-    const data = localStorage.getItem(STREAK_DATA_KEY);
-    if (data) {
-      return JSON.parse(data);
-    }
-    return { currentStreak: 0, lastCheckInDate: '', longestStreak: 0 };
-  } catch (error) {
-    console.error('Error getting streak data:', error);
-    return { currentStreak: 0, lastCheckInDate: '', longestStreak: 0 };
-  }
+  const data = getStoredObject<StreakData>(STREAK_DATA_KEY, DEFAULT_STREAK_DATA);
+  const currentStreak = Number(data.currentStreak);
+  const longestStreak = Number(data.longestStreak);
+  return {
+    currentStreak: Number.isFinite(currentStreak) ? currentStreak : 0,
+    longestStreak: Number.isFinite(longestStreak) ? longestStreak : 0,
+    lastCheckInDate: typeof data.lastCheckInDate === 'string' ? data.lastCheckInDate : '',
+  };
 };
 
 // 更新连击数据（基于打卡）

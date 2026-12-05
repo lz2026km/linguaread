@@ -26,4 +26,14 @@ i18n.on('languageChanged', (lng) => {
   document.documentElement.lang = lng;
 });
 
+// Data import can replace the persisted `language` key; re-apply it live.
+if (typeof window !== 'undefined') {
+  window.addEventListener('linguaread-data-imported', () => {
+    const restored = localStorage.getItem('language');
+    if (restored && restored !== i18n.language) {
+      void i18n.changeLanguage(restored);
+    }
+  });
+}
+
 export default i18n;

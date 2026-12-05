@@ -1,4 +1,5 @@
 import { escapeHtml } from '../security/sanitize';
+import { APP_VERSION } from '../../constants/version';
 
 interface VocabularyEntry {
   word: string;
@@ -95,7 +96,7 @@ export function exportToJSON(
   const { includeTimestamp = true } = options;
 
   const data = {
-    ...(includeTimestamp ? { exportDate: new Date().toISOString(), appVersion: '7.1.5' } : {}),
+    ...(includeTimestamp ? { exportDate: new Date().toISOString(), appVersion: APP_VERSION } : {}),
     wordCount: words.length,
     words,
   };

@@ -7,7 +7,24 @@ const MOCK_CURRENT_USER_KEY = 'linguaread_user';
 
 function getMockUsers(): Record<string, { user: User; password: string }> {
   const data = localStorage.getItem(MOCK_USERS_KEY);
-  return data ? JSON.parse(data) : {};
+  if (!data) return {};
+  let parsed: Record<string, { user: User; password: string }>;
+  try {
+    parsed = JSON.parse(data);
+  } catch (error) {
+    console.error('[authService] Corrupt account store, starting empty:', error);
+    return {};
+  }
+  // Migrate legacy mixed-case keys so every lookup uses `.toLowerCase()`.
+  const normalized: Record<string, { user: User; password: string }> = {};
+  let changed = false;
+  for (const [key, value] of Object.entries(parsed)) {
+    const lower = key.toLowerCase();
+    if (lower !== key) changed = true;
+    normalized[lower] = value;
+  }
+  if (changed) saveMockUsers(normalized);
+  return normalized;
 }
 
 function saveMockUsers(users: Record<string, { user: User; password: string }>) {
@@ -45,7 +62,8 @@ export const authService = {
   async login(email: string, password: string): Promise<{ user: User; session: Session }> {
     await delay(800);
     const users = getMockUsers();
-    const entry = users[email.toLowerCase()];
+    const key = email.toLowerCase();
+    const entry = users[key];
 
     if (!entry) {
       throw { code: 'USER_NOT_FOUND', message: 'No account found with this email.' } as AuthError;
@@ -55,7 +73,7 @@ export const authService = {
     }
 
     entry.user.lastActive = new Date().toISOString();
-    users[email.toLowerCase()] = entry;
+    users[key] = entry;
     saveMockUsers(users);
 
     const session = sessionManager.createSession(entry.user.id);
@@ -113,8 +131,9 @@ export const authService = {
     localStorage.setItem(MOCK_CURRENT_USER_KEY, JSON.stringify(updated));
 
     const users = getMockUsers();
-    if (users[user.email]) {
-      users[user.email].user = updated;
+    const key = user.email.toLowerCase();
+    if (users[key]) {
+      users[key].user = updated;
       saveMockUsers(users);
     }
 
@@ -127,7 +146,8 @@ export const authService = {
     if (!user) throw { code: 'NOT_AUTHENTICATED', message: 'Not authenticated.' } as AuthError;
 
     const users = getMockUsers();
-    const entry = users[user.email];
+    const key = user.email.toLowerCase();
+    const entry = users[key];
     if (!entry || entry.password !== data.currentPassword) {
       throw { code: 'INVALID_PASSWORD', message: 'Current password is incorrect.' } as AuthError;
     }
@@ -137,23 +157,57 @@ export const authService = {
     return true;
   },
 
-  async changeEmail(currentEmail: string, newEmail: string): Promise<boolean> {
+  /**
+   * Change the account email after verifying ownership with both the current
+   * email and the current password.
+   */
+  async changeEmail(currentEmail: string, newEmail: string, password: string): Promise<boolean> {
     await delay(600);
+    const user = this.getCurrentUser();
+    if (!user) throw { code: 'NOT_AUTHENTICATED', message: 'Not authenticated.' } as AuthError;
+
     const users = getMockUsers();
+    const currentKey = currentEmail.toLowerCase();
+    if (user.email.toLowerCase() !== currentKey) {
+      throw { code: 'EMAIL_MISMATCH', message: 'Current email does not match the signed-in account.' } as AuthError;
+    }
     if (users[newEmail.toLowerCase()]) {
       throw { code: 'EMAIL_EXISTS', message: 'Email already in use.' } as AuthError;
     }
-    const entry = users[currentEmail.toLowerCase()];
-    if (!entry) {
-      throw { code: 'USER_NOT_FOUND', message: 'User not found.' } as AuthError;
+    const entry = users[currentKey];
+    if (!entry || entry.password !== password) {
+      throw { code: 'INVALID_PASSWORD', message: 'Current password is incorrect.' } as AuthError;
     }
 
-    users[newEmail.toLowerCase()] = entry;
-    delete users[currentEmail.toLowerCase()];
     entry.user.email = newEmail;
+    users[newEmail.toLowerCase()] = entry;
+    delete users[currentKey];
     saveMockUsers(users);
 
     localStorage.setItem(MOCK_CURRENT_USER_KEY, JSON.stringify(entry.user));
+    return true;
+  },
+
+  /**
+   * Delete the signed-in local account after verifying the password. Aborts
+   * when there is no valid session.
+   */
+  async deleteAccount(password: string): Promise<boolean> {
+    await delay(400);
+    const user = this.getCurrentUser();
+    if (!user) throw { code: 'NOT_AUTHENTICATED', message: 'Not authenticated.' } as AuthError;
+
+    const users = getMockUsers();
+    const key = user.email.toLowerCase();
+    const entry = users[key];
+    if (!entry) throw { code: 'USER_NOT_FOUND', message: 'User not found.' } as AuthError;
+    if (entry.password !== password) {
+      throw { code: 'INVALID_PASSWORD', message: 'Password is incorrect.' } as AuthError;
+    }
+
+    delete users[key];
+    saveMockUsers(users);
+    this.logout();
     return true;
   },
 
@@ -193,7 +247,7 @@ export const authService = {
     user.avatar = mockData.avatar;
 
     const users = getMockUsers();
-    users[user.email] = { user, password: '' };
+    users[user.email.toLowerCase()] = { user, password: '' };
     saveMockUsers(users);
 
     const session = sessionManager.createSession(user.id);

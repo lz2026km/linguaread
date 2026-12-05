@@ -1,3 +1,5 @@
+import { getStoredArray } from '../storageGuard';
+
 // Storage Keys
 const WRONG_WORDS_KEY = 'linguaread_wrong_words';
 
@@ -5,13 +7,7 @@ const WRONG_WORDS_KEY = 'linguaread_wrong_words';
 
 // 获取错题列表
 export const getWrongWords = (): import('../../types').WrongWord[] => {
-  try {
-    const data = localStorage.getItem(WRONG_WORDS_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error getting wrong words:', error);
-    return [];
-  }
+  return getStoredArray<import('../../types').WrongWord>(WRONG_WORDS_KEY, []);
 };
 
 // 添加错题

@@ -26,6 +26,7 @@ function cssVar(name: string, fallback: string): string {
   const cardRef = useRef<HTMLDivElement>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [downloadComplete, setDownloadComplete] = useState(false);
+  const [actionError, setActionError] = useState('');
   const resetTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -129,6 +130,7 @@ function cssVar(name: string, fallback: string): string {
 
   const handleDownload = async () => {
     setIsGenerating(true);
+    setActionError('');
     try {
       const blob = await generateCardImage();
       if (!blob) return;
@@ -146,16 +148,21 @@ function cssVar(name: string, fallback: string): string {
       flashComplete();
     } catch (error) {
       console.error('Error downloading card:', error);
+      setActionError('下载分享卡片失败，请重试');
     } finally {
       setIsGenerating(false);
     }
   };
 
   const handleCopyToClipboard = async () => {
+    setActionError('');
     try {
       const blob = await generateCardImage();
       if (!blob) return;
 
+      if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
+        throw new Error('Clipboard image API unavailable');
+      }
       await navigator.clipboard.write([
         new ClipboardItem({ 'image/png': blob })
       ]);
@@ -164,10 +171,12 @@ function cssVar(name: string, fallback: string): string {
       flashComplete();
     } catch (error) {
       console.error('Error copying to clipboard:', error);
+      setActionError('复制图片失败，请改用下载按钮或检查剪贴板权限');
     }
   };
 
   const handleShare = async () => {
+    setActionError('');
     if (navigator.share) {
       try {
         const blob = await generateCardImage();
@@ -181,6 +190,7 @@ function cssVar(name: string, fallback: string): string {
         });
       } catch (error) {
         console.error('Error sharing:', error);
+        setActionError('系统分享失败，请尝试下载或复制');
       }
     }
   };
@@ -275,6 +285,9 @@ function cssVar(name: string, fallback: string): string {
           </motion.button>
         )}
       </div>
+      {actionError && (
+        <p role="alert" className="text-xs text-red-500">{actionError}</p>
+      )}
     </div>
   );
 };

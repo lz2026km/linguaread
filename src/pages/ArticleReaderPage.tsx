@@ -256,7 +256,8 @@ function formatSocialTime(dateStr: string): string {
 
 // 将阅读笔记映射为 annotations.ts 的标注模型，供导出使用
 function notesToAnnotations(notes: Note[], article?: Article | null): Annotation[] {
-  return notes.map((note) => ({
+  const list = Array.isArray(notes) ? notes : [];
+  return list.map((note) => ({
     id: note.id,
     text: note.highlightText || note.content,
     category: note.highlightType ? `高亮-${note.highlightType}` : '笔记',
@@ -299,6 +300,9 @@ const ArticleReaderPage: React.FC = () => {
     removeFromNotes,
     isOnline,
   } = useApp();
+  // Context arrays can be stale during hydration; never call array methods on them blindly.
+  const safeNotes = useMemo(() => (Array.isArray(notes) ? notes : []), [notes]);
+  const safeBookmarks = useMemo(() => (Array.isArray(bookmarks) ? bookmarks : []), [bookmarks]);
   const [selectedText, setSelectedText] = useState<string>('');
   const [toolbarComment, setToolbarComment] = useState<string>('');
   const [showNoteToolbar, setShowNoteToolbar] = useState<boolean>(false);
@@ -621,10 +625,10 @@ const ArticleReaderPage: React.FC = () => {
   // 更新当前文章的笔记列表
   useEffect(() => {
     if (article) {
-      const notesForArticle = notes.filter(n => n.articleId === article.id);
+      const notesForArticle = safeNotes.filter(n => n.articleId === article.id);
       setArticleNotes(notesForArticle);
     }
-  }, [notes, article]);
+  }, [safeNotes, article]);
 
   // 离线缓存状态
   useEffect(() => {
@@ -1175,8 +1179,8 @@ const ArticleReaderPage: React.FC = () => {
 
   // 当前文章的书签
   const articleBookmarks = useMemo(
-    () => (article ? bookmarks.filter((b) => b.articleId === article.id) : []),
-    [bookmarks, article]
+    () => (article ? safeBookmarks.filter((b) => b.articleId === article.id) : []),
+    [safeBookmarks, article]
   );
 
   // 映射为 BookmarkManager 所需的数据结构
@@ -1502,7 +1506,8 @@ const ArticleReaderPage: React.FC = () => {
       handleDownloadOffline,
     ]
   );
-  const effectivePinned = pinnedTools.length > 0 ? pinnedTools : ['favorite', 'bookmark', 'settings'];
+  const pinnedToolList = Array.isArray(pinnedTools) ? pinnedTools : [];
+  const effectivePinned = pinnedToolList.length > 0 ? pinnedToolList : ['favorite', 'bookmark', 'settings'];
   const pinnedReaderTools = readerTools.filter((tool) => effectivePinned.includes(tool.id));
   const overflowReaderTools = readerTools.filter((tool) => !effectivePinned.includes(tool.id));
 

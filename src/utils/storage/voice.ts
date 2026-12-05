@@ -1,4 +1,5 @@
 import { VoiceSettings } from '../../types';
+import { getStoredObject } from '../storageGuard';
 
 // Storage Keys
 const VOICE_SETTINGS_KEY = 'linguaread_voice_settings';
@@ -15,13 +16,8 @@ export const defaultVoiceSettings: VoiceSettings = {
 
 // 获取语音设置
 export const getVoiceSettings = (): VoiceSettings => {
-  try {
-    const data = localStorage.getItem(VOICE_SETTINGS_KEY);
-    return data ? { ...defaultVoiceSettings, ...JSON.parse(data) } : defaultVoiceSettings;
-  } catch (error) {
-    console.error('Error getting voice settings:', error);
-    return defaultVoiceSettings;
-  }
+  const settings = getStoredObject<Partial<VoiceSettings>>(VOICE_SETTINGS_KEY, {});
+  return { ...defaultVoiceSettings, ...settings };
 };
 
 // 保存语音设置

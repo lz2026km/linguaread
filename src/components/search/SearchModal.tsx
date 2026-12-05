@@ -147,7 +147,8 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
     addRecentSearch(result.entry.title);
     const typeRoute: Record<string, string> = {
       article: `/articles/${result.entry.id.replace('article-', '')}`,
-      grammar: `/grammar/${result.entry.id.replace('grammar-', '')}`,
+      // Grammar/blog are list pages; detail ids are selected via query state.
+      grammar: `/grammar?id=${encodeURIComponent(result.entry.id.replace('grammar-', ''))}`,
       quiz: '/quiz',
       exam: '/exams',
       vocabulary: '/vocabulary',
@@ -155,8 +156,8 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
       quote: '/daily-quote',
       course: '/courses',
       listening: '/listening',
-      reading: '/reading',
-      blog: `/blog/${result.entry.id.replace('blog-', '')}`,
+      reading: '/articles',
+      blog: '/blog',
       tutor: '/tutors',
     };
     navigate(typeRoute[result.entry.type] || '/search');

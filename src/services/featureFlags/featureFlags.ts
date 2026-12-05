@@ -16,6 +16,21 @@ interface FlagOverride {
 const STORAGE_KEY = 'linguaread_feature_flags';
 const OVERRIDE_KEY = 'linguaread_flag_overrides';
 
+/**
+ * Seeded definitions so the settings toggle list is never empty. Stored
+ * values / overrides / remote flags all take precedence over these defaults.
+ */
+export const DEFAULT_FLAG_DEFINITIONS: Record<string, FeatureFlag> = {
+  reading: true,
+  listening: true,
+  speaking: true,
+  aiTutor: true,
+  offlineMode: true,
+  newReader: true,
+  analytics: false,
+  betaFeatures: false,
+};
+
 let currentFlags: Record<string, FeatureFlag> = {};
 let refreshTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -69,7 +84,7 @@ function applyOverrides(flags: Record<string, FeatureFlag>): Record<string, Feat
 
 export function initFeatureFlags(config: FeatureFlagsConfig): void {
   const localFlags = loadLocalFlags();
-  currentFlags = applyOverrides({ ...localFlags, ...config.flags });
+  currentFlags = applyOverrides({ ...DEFAULT_FLAG_DEFINITIONS, ...localFlags, ...config.flags });
   saveLocalFlags(currentFlags);
 
   if (config.remoteUrl) {

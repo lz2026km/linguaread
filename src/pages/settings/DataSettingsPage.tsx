@@ -8,6 +8,7 @@ import PageContainer from '../../components/ui/PageContainer';
 import PageHeader from '../../components/ui/PageHeader';
 import { useToast } from '../../components/ui/useToast';
 import { importData, triggerExport } from '../../services/dataExport';
+import { authService } from '../../services/auth/authService';
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -21,15 +22,26 @@ const STORAGE_GROUPS: { label: string; match: (key: string) => boolean }[] = [
   { label: 'Learning Progress', match: (k) => /progress|xp|srs|review|achievement|stats|quiz|vocab|book|note|highlight/i.test(k) },
   { label: 'Chat History', match: (k) => /chat|message|conversation/i.test(k) },
   { label: 'Bookings', match: (k) => /booking|lesson|tutor/i.test(k) },
-  { label: 'Settings', match: (k) => /setting|pref|appearance|language|notification|connected|profile/i.test(k) },
+  { label: 'Settings', match: (k) => /setting|pref|appearance|theme|language|notification|connected|profile|accessib|privacy|contrast|screen|feature|flag/i.test(k) },
   { label: 'Cache', match: (k) => /cache|asset|offline|sync|queue/i.test(k) },
+  // Anything app-owned that no pattern above recognised, including legacy
+  // non-prefixed keys such as `darkMode` / `language`.
+  { label: 'Other', match: () => true },
 ];
+
+function isAppOwnedKey(key: string): boolean {
+  return key.startsWith('linguaread_') ||
+    key === 'darkMode' ||
+    key === 'language' ||
+    key === 'i18nextLng';
+}
 
 function measureStorage() {
   const buckets = STORAGE_GROUPS.map((group) => ({ label: group.label, bytes: 0 }));
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (!key || !key.startsWith('linguaread_')) continue;
+    if (!key) continue;
+    if (!isAppOwnedKey(key)) continue;
     const size = (key.length + (localStorage.getItem(key)?.length ?? 0)) * 2;
     const groupIndex = STORAGE_GROUPS.findIndex((group) => group.match(key));
     if (groupIndex >= 0) buckets[groupIndex].bytes += size;
@@ -103,8 +115,10 @@ export default function DataSettingsPage() {
       const appKeys: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key?.startsWith('linguaread_')) appKeys.push(key);
+        if (key && isAppOwnedKey(key)) appKeys.push(key);
       }
+      // End the active session before the data it depends on disappears.
+      authService.logout();
       appKeys.forEach((key) => localStorage.removeItem(key));
       setStoredData(measureStorage());
       toast({ description: t('settings.data.deleteSuccess', 'Account data deleted. Redirecting...'), variant: 'success' });

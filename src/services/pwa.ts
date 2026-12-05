@@ -2,6 +2,19 @@ import {
   addToSyncQueue as enqueueSync,
   type SyncItem as SyncQueueItem,
 } from './offline/syncManager';
+import { APP_VERSION } from '../constants/version';
+
+/** Signatures are intentionally small and serialisable for UI state machines. */
+export type UpdateCheckState = 'up-to-date' | 'available' | 'error' | 'unavailable';
+
+export interface UpdateCheckResult {
+  state: UpdateCheckState;
+  reason?: string;
+  localVersion?: string;
+  remoteVersion?: string | null;
+}
+
+const VERSION_ENDPOINT = '/version.json';
 
 let swRegistration: ServiceWorkerRegistration | null = null;
 let updateAvailable = false;
@@ -52,7 +65,7 @@ function handleControllerChange(): void {
 }
 
 export async function registerSW(): Promise<ServiceWorkerRegistration | null> {
-  if (!('serviceWorker' in navigator)) {
+  if (!('serviceWorker' in navigator) || !navigator.serviceWorker) {
     console.warn('Service workers not supported');
     return null;
   }
@@ -84,7 +97,7 @@ export async function registerSW(): Promise<ServiceWorkerRegistration | null> {
 
 function unregisterSWListeners(): void {
   swRegistration?.removeEventListener('updatefound', handleUpdateFound);
-  if ('serviceWorker' in navigator) {
+  if (navigator.serviceWorker) {
     navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange);
   }
   if (installingWorker && installingStateHandler) {
@@ -108,15 +121,112 @@ export function destroySW(): void {
   swRegistration = null;
 }
 
-export async function checkForUpdates(): Promise<boolean> {
-  if (!swRegistration) return false;
+/**
+ * Fetch the build's remote version manifest. Failure is non-fatal: the service
+ * worker comparison still works when the app is served from a static host that
+ * does not deploy `/version.json` (or the request is offline).
+ */
+async function fetchRemoteVersion(): Promise<string | null> {
+  if (typeof fetch !== 'function') return null;
   try {
-    await swRegistration.update();
-    return updateAvailable;
+    const response = await fetch(`${VERSION_ENDPOINT}?t=${Date.now()}`, {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) return null;
+    const payload: unknown = await response.json();
+    const version =
+      typeof payload === 'string'
+        ? payload
+        : payload && typeof payload === 'object' && 'version' in payload
+          ? (payload as { version?: unknown }).version
+          : null;
+    return typeof version === 'string' && version.trim() ? version.trim() : null;
   } catch (error) {
-    console.error('[pwa] Update check failed:', error);
-    return false;
+    console.warn('[pwa] Remote version check failed:', error);
+    return null;
   }
+}
+
+/**
+ * Check for an app update.
+ *
+ * The service-worker lifecycle is authoritative: after `registration.update()`
+ * resolves we inspect `waiting`/`installing` synchronously instead of waiting
+ * for the asynchronous `updatefound` flag. `/version.json` is a second signal so
+ * a deployment with byte-identical SW source still surfaces as an update.
+ */
+export async function checkForUpdates(): Promise<UpdateCheckResult> {
+  if (!('serviceWorker' in navigator) || !navigator.serviceWorker) {
+    return { state: 'unavailable', reason: '此浏览器不支持 Service Worker', localVersion: APP_VERSION };
+  }
+
+  let registration = swRegistration;
+  if (!registration) {
+    try {
+      registration = (await navigator.serviceWorker.getRegistration()) ?? null;
+    } catch {
+      registration = null;
+    }
+    if (registration) swRegistration = registration;
+  }
+  if (!registration) {
+    return { state: 'unavailable', reason: 'Service Worker 尚未注册', localVersion: APP_VERSION };
+  }
+
+  let updateError: unknown = null;
+  try {
+    await registration.update();
+  } catch (error) {
+    updateError = error;
+    console.warn('[pwa] Service worker update request failed:', error);
+  }
+
+  const hasController = Boolean(navigator.serviceWorker.controller);
+  const waiting = registration.waiting;
+  const installing = registration.installing;
+
+  if (waiting && hasController) {
+    updateAvailable = true;
+    showUpdatePrompt();
+    return { state: 'available', reason: 'waiting', localVersion: APP_VERSION };
+  }
+  if (installing && hasController) {
+    updateAvailable = true;
+    showUpdatePrompt();
+    return { state: 'available', reason: 'installing', localVersion: APP_VERSION };
+  }
+
+  const remoteVersion = await fetchRemoteVersion();
+  if (remoteVersion && remoteVersion !== APP_VERSION) {
+    // A remote manifest mismatch is a deployment signal even when the service
+    // worker bytes happen to be unchanged. Do not fire the update prompt here:
+    // there is no waiting worker to activate yet.
+    updateAvailable = true;
+    return {
+      state: 'available',
+      reason: `远程版本 ${remoteVersion}`,
+      localVersion: APP_VERSION,
+      remoteVersion,
+    };
+  }
+
+  if (updateError) {
+    return {
+      state: 'error',
+      reason: updateError instanceof Error ? updateError.message : String(updateError),
+      localVersion: APP_VERSION,
+      remoteVersion,
+    };
+  }
+
+  return { state: 'up-to-date', localVersion: APP_VERSION, remoteVersion };
+}
+
+/** Boolean compatibility wrapper for callers that only need yes/no. */
+export async function checkForUpdatesBoolean(): Promise<boolean> {
+  const result = await checkForUpdates();
+  return result.state === 'available';
 }
 
 function showUpdatePrompt(): void {
@@ -143,11 +253,25 @@ export function onUpdateAvailable(callback: () => void): () => void {
   };
 }
 
-export function applyUpdate(): void {
-  if (!swRegistration?.waiting) return;
-  // Reload once the newly activated worker takes control.
+/**
+ * Ask the waiting worker to activate. Returns `false` when there is nothing to
+ * apply so callers can show a real failure instead of pretending to reload.
+ * The page reload itself is triggered only by the guarded `controllerchange`
+ * handler above (never by a blind timer).
+ */
+export function applyUpdate(): boolean {
+  const waiting = swRegistration?.waiting;
+  if (!waiting) return false;
+
   reloadOnControllerChange = true;
-  swRegistration.waiting.postMessage('skipWaiting');
+  try {
+    waiting.postMessage('skipWaiting');
+    return true;
+  } catch (error) {
+    reloadOnControllerChange = false;
+    console.error('[pwa] Could not apply update:', error);
+    return false;
+  }
 }
 
 function notifyClients(type: string): void {

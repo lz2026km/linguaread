@@ -170,9 +170,11 @@ export function readerUiReducer(state: ReaderUiState, action: ReaderUiAction): R
     case 'visitedParagraphs':
       return { ...state, visitedParagraphs: resolveSetState(action.value, state.visitedParagraphs) };
     case 'pinnedTools':
-      return { ...state, pinnedTools: action.value };
+      return { ...state, pinnedTools: Array.isArray(action.value) ? action.value : [] };
     case 'togglePinnedTool': {
-      const current = state.pinnedTools.length > 0 ? state.pinnedTools : ['favorite', 'bookmark', 'settings'];
+      const current = Array.isArray(state.pinnedTools) && state.pinnedTools.length > 0
+        ? state.pinnedTools
+        : ['favorite', 'bookmark', 'settings'];
       const next = current.includes(action.id)
         ? current.filter((value) => value !== action.id)
         : [...current, action.id];
@@ -261,7 +263,7 @@ export function useReaderUi(): UseReaderUiResult {
   // Persist pinned tools whenever they change.
   useEffect(() => {
     try {
-      savePinnedTools(state.pinnedTools);
+      savePinnedTools(Array.isArray(state.pinnedTools) ? state.pinnedTools : []);
     } catch (error) {
    console.warn('[useReaderState.ts] Ignored error:', error);
  }

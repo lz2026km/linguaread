@@ -39,6 +39,7 @@ const ArticlesListPage: React.FC = () => {
   // 浏览历史状态
   const [showHistory, setShowHistory] = useState(false);
   const [readingHistory, setReadingHistory] = useState<ReadingHistoryItem[]>([]);
+  const safeReadingHistory = Array.isArray(readingHistory) ? readingHistory : [];
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setIsLoading(false));
@@ -108,7 +109,7 @@ const ArticlesListPage: React.FC = () => {
   // 加载阅读历史
   const loadReadingHistory = () => {
     const history = getReadingHistory();
-    setReadingHistory(history);
+    setReadingHistory(Array.isArray(history) ? history : []);
     setShowHistory(true);
   };
 
@@ -373,7 +374,7 @@ const ArticlesListPage: React.FC = () => {
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-gray-800">阅读历史</h2>
               <div className="flex items-center gap-2">
-                {readingHistory.length > 0 && (
+                {safeReadingHistory.length > 0 && (
                   <Button
                     onClick={handleClearHistory}
                     variant="ghost"
@@ -390,9 +391,9 @@ const ArticlesListPage: React.FC = () => {
             </div>
 
             {/* 历史列表 */}
-            {readingHistory.length > 0 ? (
+            {safeReadingHistory.length > 0 ? (
               <div className="space-y-2">
-                {readingHistory.map((item) => (
+                {safeReadingHistory.map((item) => (
                   <div
                     key={item.articleId}
                     role="button"

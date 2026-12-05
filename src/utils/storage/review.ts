@@ -1,4 +1,5 @@
 import { EBBINGHAUS_INTERVALS } from '../../types';
+import { getStoredArray } from '../storageGuard';
 
 // Storage Keys
 const REVIEW_RECORDS_KEY = 'linguaread_review_records';
@@ -7,13 +8,7 @@ const REVIEW_RECORDS_KEY = 'linguaread_review_records';
 
 // 获取复习记录列表
 export const getReviewRecords = (): import('../../types').ReviewRecord[] => {
-  try {
-    const data = localStorage.getItem(REVIEW_RECORDS_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error getting review records:', error);
-    return [];
-  }
+  return getStoredArray<import('../../types').ReviewRecord>(REVIEW_RECORDS_KEY, []);
 };
 
 // 添加复习记录

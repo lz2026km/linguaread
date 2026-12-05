@@ -23,6 +23,12 @@ interface AppearancePrefs {
 }
 
 const STORAGE_KEY = 'linguaread_appearance';
+/**
+ * The selection ('dark' | 'light' | 'system') is kept separately from the
+ * resolved boolean in `darkMode`. AppContext.setDarkMode remains the single
+ * source of truth for the actual `.dark` class.
+ */
+const THEME_KEY = 'linguaread_theme_preference';
 
 const themes: { id: Theme; label: string; icon: LucideIcon }[] = [
   { id: 'dark', label: 'Dark', icon: Moon },
@@ -52,6 +58,15 @@ const DEFAULT_PREFS: AppearancePrefs = {
   compactMode: false,
 };
 
+function resolveInitialTheme(): Theme {
+  try {
+    if (localStorage.getItem('darkMode') === 'true') return 'dark';
+  } catch {
+    // ignore
+  }
+  return 'light';
+}
+
 // Set when saved preferences cannot be parsed so the page can show a toast
 // after mount (a state updater cannot call toast during render).
 let prefsLoadFailed = false;
@@ -59,15 +74,23 @@ let prefsLoadFailed = false;
 function loadPrefs(): AppearancePrefs {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
+    const storedTheme = localStorage.getItem(THEME_KEY) as Theme | null;
     if (raw) {
-      const saved = JSON.parse(raw) as Partial<AppearancePrefs>;
-      return { ...DEFAULT_PREFS, ...saved };
+      const saved = JSON.parse(raw) as Partial<AppearancePrefs> & { theme?: Theme };
+      // Migration: older builds duplicated the theme inside this blob. The
+      // theme now lives only in THEME_KEY + darkMode.
+      if (!storedTheme && saved.theme) {
+        localStorage.setItem(THEME_KEY, saved.theme);
+      }
+      const { theme: _legacyTheme, ...rest } = saved;
+      return { ...DEFAULT_PREFS, ...rest, theme: storedTheme ?? saved.theme ?? resolveInitialTheme() };
     }
+    return { ...DEFAULT_PREFS, theme: storedTheme ?? resolveInitialTheme() };
   } catch (error) {
     console.error('[AppearanceSettings] Corrupt saved preferences, using defaults:', error);
     prefsLoadFailed = true;
+    return { ...DEFAULT_PREFS, theme: resolveInitialTheme() };
   }
-  return DEFAULT_PREFS;
 }
 
 function isDarkTheme(prefs: AppearancePrefs): boolean {
@@ -77,18 +100,25 @@ function isDarkTheme(prefs: AppearancePrefs): boolean {
 
 function applyAppearance(prefs: AppearancePrefs): void {
   const root = document.documentElement;
-  root.classList.toggle('dark', isDarkTheme(prefs));
-  root.dataset.theme = prefs.theme;
+  const dark = isDarkTheme(prefs);
+  // The `.dark` class is owned by AppContext.setDarkMode; this page must not
+  // toggle it independently.
+  root.dataset.theme = dark ? 'dark' : 'light';
   root.dataset.animations = prefs.animations ? 'on' : 'off';
   root.classList.toggle('no-animations', !prefs.animations);
   root.classList.toggle('compact-mode', prefs.compactMode);
-  root.style.setProperty('--accent-color', accentColors.find((c) => c.id === prefs.accentColor)?.color ?? '#4f46e5');
+  const accent = accentColors.find((c) => c.id === prefs.accentColor)?.color ?? '#4f46e5';
+  // Map the swatch onto the primary design tokens (not a dead variable).
+  root.style.setProperty('--accent-color', accent);
+  root.style.setProperty('--color-primary', accent);
+  root.style.setProperty('--brand-indigo', accent);
   root.style.fontSize = fontSizes.find((f) => f.id === prefs.fontSize)?.size ?? '16px';
+  window.dispatchEvent(new CustomEvent('linguaread-appearance-change'));
 }
 
 export default function AppearanceSettingsPage() {
   const { t } = useTranslation();
-  const { darkMode, toggleDarkMode } = useApp();
+  const { darkMode, setDarkMode } = useApp();
   const { toast } = useToast();
   const [prefs, setPrefs] = useState<AppearancePrefs>(loadPrefs);
 
@@ -104,27 +134,38 @@ export default function AppearanceSettingsPage() {
 
   const updatePref = useCallback(<K extends keyof AppearancePrefs>(key: K, value: AppearancePrefs[K]) => {
     const next = { ...prefs, [key]: value };
-    if (key === 'theme' && isDarkTheme(next) !== darkMode) toggleDarkMode();
+    if (key === 'theme') {
+      const nextDark = isDarkTheme(next);
+      if (nextDark !== darkMode) setDarkMode(nextDark);
+      localStorage.setItem(THEME_KEY, String(value));
+    }
     setPrefs(next);
-  }, [prefs, darkMode, toggleDarkMode]);
+  }, [prefs, darkMode, setDarkMode]);
 
   // Apply preferences to the live document as soon as they change.
   useEffect(() => {
     applyAppearance(prefs);
   }, [prefs]);
 
-  // Keep "System" theme in sync with the OS color scheme.
+  // Keep "System" theme in sync with the OS color scheme. The resolved theme
+  // is routed through AppContext so darkMode remains the single source.
   useEffect(() => {
     if (prefs.theme !== 'system') return;
     const query = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = () => applyAppearance(prefs);
+    const handleChange = () => {
+      setDarkMode(query.matches);
+      applyAppearance(prefs);
+    };
     query.addEventListener('change', handleChange);
     return () => query.removeEventListener('change', handleChange);
-  }, [prefs]);
+  }, [prefs, setDarkMode]);
 
   const handleSave = () => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+      // Persist the appearance blob without a duplicated `theme` field.
+      const { theme, ...rest } = prefs;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(rest));
+      localStorage.setItem(THEME_KEY, theme);
       toast({ description: t('settings.appearance.saved', 'Appearance settings saved'), variant: 'success' });
     } catch {
       toast({ description: t('settings.appearance.saveError', 'Could not save appearance settings'), variant: 'error' });

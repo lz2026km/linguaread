@@ -1,6 +1,37 @@
-# Version 7.1.26
+# Version 7.1.27
 
-## 2026-12-03 更新 (7.1.26)
+## 2026-12-05 更新 (7.1.27)
+
+- Update pipeline: `checkForUpdates()` now returns a discriminated state
+  (`up-to-date` / `available` / `error` / `unavailable`) and inspects
+  `registration.waiting`/`installing` synchronously after `update()`.
+- Settings → 关于应用 gained manual 检查更新 / 立即更新 controls with clear
+  success, up-to-date, unavailable and error feedback.
+- Remote version source: `public/version.json` (written from `package.json` at
+  build) plus `mockBackend` `/api/version`; a version mismatch surfaces an
+  update even when service-worker bytes are unchanged.
+- `applyUpdate()` returns a boolean and only reloads through the guarded
+  `controllerchange` path. The blind 300 ms reload fallback was removed.
+- Service worker install now fails when a required shell entry cannot be
+  precached; the build injects hashed entry assets into the precache manifest.
+- Version is injected from `package.json` (`__APP_VERSION__` /
+  `VITE_APP_VERSION`) and the SW cache name is derived from it.
+- Backup metadata, settings version history and the public changelog all use
+  `APP_VERSION` / the shared `constants/changelog` source.
+
+## 7.1.20 – 7.1.26 摘要
+
+| 版本 | 日期 | 摘要 |
+|------|------|------|
+| 7.1.26 | 2026-12-03 | 本地 mock 后端、离线/推送可靠性、阅读器重构、内容去重与性能优化 |
+| 7.1.25 | 2026-09-16 | 安全加固、首屏拆包与虚拟化、静默失败修复、内容与 UI 治理 |
+| 7.1.24 | 2026-09-15 | 按钮/假操作清零、数据大规模补充、搭配词典与同反义词词典上线 |
+| 7.1.23 | 2026-09-14 | 全量 6077 项升级、设计系统落地、搜索套件与阅读体验增强 |
+| 7.1.22 | 2026-09-13 | 导航下沉 Layout、品牌视觉收敛、搜索高级管线与阅读深度优化 |
+| 7.1.21 | 2026-09-13 | 靛蓝紫 SaaS 视觉、后端能力上线、PWA 修复与知识库扩充 |
+| 7.1.20 | 2026-09-13 | 设置子页路由化、深色页浅色化、阅读器 15 组件接入与新阅读工具页 |
+
+## 7.1.26 (2026-12-03)
 
 - Runtime version is now sourced from `src/constants/version.ts` (no more
   hardcoded `7.1.23` in telemetry).

@@ -1,4 +1,5 @@
 ﻿import React, { lazy, Suspense } from 'react';
+import { Navigate } from 'react-router-dom';
 
 const LoadingFallback = () => (
   <div className="flex items-center justify-center min-h-[60vh]">
@@ -12,6 +13,10 @@ const LoadingFallback = () => (
 export const LazyPage: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <Suspense fallback={<LoadingFallback />}>{children}</Suspense>
 );
+
+/** Canonical-route redirects for consolidated settings pages. */
+export const SettingsHelpRedirect: React.FC = () => <Navigate to="/help" replace />;
+export const NotificationSettingsRedirect: React.FC = () => <Navigate to="/settings/notifications" replace />;
 
 export const HomePage = lazy(() => import('../pages/HomePage'));
 export const LandingPage = lazy(() => import('../pages/LandingPage'));

@@ -1,3 +1,5 @@
+import { getStoredArray, isObject } from '../../utils/storageGuard';
+
 export interface Comment {
   id: string;
   articleId: string;
@@ -20,12 +22,24 @@ function generateId(): string {
 }
 
 function getAllComments(): Comment[] {
-  try {
-    const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch {
-    return [];
-  }
+  const stored = getStoredArray<unknown>(STORAGE_KEY, []);
+  return stored
+    .filter(isObject)
+    .filter((item) => typeof item.id === 'string' && typeof item.articleId === 'string')
+    .map((item) => ({
+      id: item.id as string,
+      articleId: item.articleId as string,
+      parentId: typeof item.parentId === 'string' ? item.parentId : null,
+      content: typeof item.content === 'string' ? item.content : '',
+      author: typeof item.author === 'string' ? item.author : CURRENT_USER,
+      avatar: typeof item.avatar === 'string' ? item.avatar : CURRENT_USER[0],
+      createdAt: typeof item.createdAt === 'string' ? item.createdAt : new Date(0).toISOString(),
+      updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : new Date(0).toISOString(),
+      likes: typeof item.likes === 'number' && Number.isFinite(item.likes) ? item.likes : 0,
+      likedBy: Array.isArray(item.likedBy)
+        ? item.likedBy.filter((user): user is string => typeof user === 'string')
+        : [],
+    }));
 }
 
 function saveAllComments(comments: Comment[]): void {

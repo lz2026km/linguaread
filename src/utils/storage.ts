@@ -13,7 +13,15 @@ export function safeGet<T>(key: string, fallback: T): T {
   try {
     const value = localStorage.getItem(key);
     if (value === null || value === undefined) return fallback;
-    return JSON.parse(value) as T;
+    let parsed: T;
+    try {
+      parsed = JSON.parse(value) as T;
+    } catch {
+      // Repair truncated/legacy values so the failure does not repeat on every read.
+      localStorage.setItem(key, JSON.stringify(fallback));
+      return fallback;
+    }
+    return parsed === null || parsed === undefined ? fallback : parsed;
   } catch {
     return fallback;
   }

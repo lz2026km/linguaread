@@ -4,6 +4,7 @@ import { Note } from '../utils/storage';
 
 export interface AppContextType {
   darkMode: boolean;
+  setDarkMode: (next: boolean) => void;
   toggleDarkMode: () => void;
 
   favorites: FavoriteWord[];

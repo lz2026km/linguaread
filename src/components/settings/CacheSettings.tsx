@@ -1,5 +1,4 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import {
   Database,
   Trash2,
