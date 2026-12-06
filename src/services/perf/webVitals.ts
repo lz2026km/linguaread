@@ -67,7 +67,12 @@ function reportMetric(metric: WebVitalMetric): void {
   }
 }
 
+// Only report when a backend endpoint is configured; otherwise the static
+// preview/site would log a 404 for every metric.
+const VITALS_ENDPOINT = (import.meta.env.VITE_VITALS_ENDPOINT as string | undefined) || '';
+
 function sendToAnalytics(metric: WebVitalMetric): void {
+  if (!VITALS_ENDPOINT) return;
   try {
     // Use sendBeacon if available for reliable delivery
     if (navigator.sendBeacon) {
@@ -78,7 +83,7 @@ function sendToAnalytics(metric: WebVitalMetric): void {
         id: metric.id,
         timestamp: metric.timestamp,
       });
-      navigator.sendBeacon('/api/vitals', payload);
+      navigator.sendBeacon(VITALS_ENDPOINT, payload);
     }
   } catch (error) {
    console.warn('[webVitals.ts] Ignored error:', error);
