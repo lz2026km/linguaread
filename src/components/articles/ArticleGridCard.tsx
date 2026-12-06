@@ -60,6 +60,7 @@ export default function ArticleGridCard({
       onClick={handleClick}
       role="button"
       tabIndex={0}
+      data-article-card
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();

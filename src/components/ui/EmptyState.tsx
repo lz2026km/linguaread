@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import Button from './Button';
 
-
 /**
  * Icon policy: EmptyState icons must be lucide React components, never raw
  * emoji or hand-written SVG. For emoji that comes from data, wrap it with
@@ -33,9 +32,9 @@ const sizeClasses = {
 };
 
 const iconSizes = {
-  sm: 'text-3xl mb-2',
-  md: 'text-4xl mb-4',
-  lg: 'text-5xl mb-4',
+  sm: 'h-12 w-12 mb-3 [&>svg]:w-6 [&>svg]:h-6',
+  md: 'h-16 w-16 mb-4 [&>svg]:w-8 [&>svg]:h-8',
+  lg: 'h-20 w-20 mb-4 [&>svg]:w-10 [&>svg]:h-10',
 };
 
 const titleSizes = {
@@ -56,41 +55,41 @@ const EmptyState: React.FC<EmptyStateProps> = ({
 }) => {
   return (
     <div
-      className={`flex flex-col items-center justify-center ${sizeClasses[size]} text-center ${className}`}
+      className={`flex flex-col items-center justify-center text-center ${sizeClasses[size]} ${className}`}
     >
       {illustration ? (
-        <div className="mb-4">{illustration}</div>
+        <div className="mb-4" aria-hidden="true">{illustration}</div>
       ) : icon ? (
-        <div className={`${iconSizes[size]} text-muted [&>svg]:w-12 [&>svg]:h-12`}>{icon}</div>
+        <div
+          aria-hidden="true"
+          className={`flex items-center justify-center rounded-full bg-surface-raised text-text-muted ${iconSizes[size]}`}
+        >
+          {icon}
+        </div>
       ) : null}
 
-      <h3 className={`${titleSizes[size]} font-semibold text-text-primary`}>
+      <h3 className={`${titleSizes[size]} font-semibold text-balance text-text-primary`}>
         {title}
       </h3>
 
       {description && (
-        <p className="text-sm text-muted mt-1 max-w-sm">{description}</p>
+        <p className="mt-1 max-w-sm text-pretty text-sm text-text-muted">
+          {description}
+        </p>
       )}
 
       {(action || secondaryAction) && (
         <div className="mt-4 flex items-center gap-3">
           {action && (
-            <Button variant="ghost"
+            <Button
+              variant={action.variant === 'secondary' ? 'outline' : 'primary'}
               onClick={action.onClick}
-              className={
-                action.variant === 'secondary'
-                  ? 'px-4 py-2 text-sm font-medium rounded-control surface border border-default text-text-secondary hover:bg-surface-raised transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500'
-                  : 'px-4 py-2 text-sm font-medium rounded-control bg-indigo-600 text-white hover:bg-indigo-700 shadow-e1 transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500'
-              }
             >
               {action.label}
             </Button>
           )}
           {secondaryAction && (
-            <Button variant="ghost"
-              onClick={secondaryAction.onClick}
-              className="px-4 py-2 text-sm font-medium rounded-control text-muted hover:text-text-primary transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500"
-            >
+            <Button variant="ghost" onClick={secondaryAction.onClick}>
               {secondaryAction.label}
             </Button>
           )}

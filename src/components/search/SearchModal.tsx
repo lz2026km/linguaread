@@ -174,7 +174,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh]">
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh]" role="dialog" aria-modal="true" aria-label="搜索">
           <motion.div
             variants={overlayVariants}
             initial="hidden"
@@ -182,6 +182,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
             exit="hidden"
             className="absolute inset-0 bg-black/50 backdrop-blur-sm"
             onClick={onClose}
+            aria-hidden="true"
           />
           <motion.div
             variants={contentVariants}

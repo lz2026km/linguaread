@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, type SyntheticEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +13,23 @@ import Button from '../components/ui/Button';
 import PageContainer from '../components/ui/PageContainer';
 
 type SortOption = 'rating' | 'price' | 'experience' | 'students';
+
+/**
+ * Remote avatar services rate-limit aggressively (HTTP 429). Fall back to a
+ * local inline SVG with the tutor's initial so the card never shows a broken
+ * image, and lazy-load offscreen avatars to avoid the initial request burst.
+ */
+function avatarFallback(name: string): string {
+  const initial = (name.trim()[0] || '?').toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="40" fill="#e0e7ff"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="30" fill="#4f46e5">${initial}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+function handleAvatarError(event: SyntheticEvent<HTMLImageElement>, name: string): void {
+  const image = event.currentTarget;
+  image.onerror = null;
+  image.src = avatarFallback(name);
+}
 
 export default function TutorsPage() {
   const { t } = useTranslation();
@@ -86,11 +103,13 @@ export default function TutorsPage() {
             <input
               type="text"
               placeholder={t('tutors.search', 'Search tutors...')}
+              aria-label={t('tutors.search', 'Search tutors')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="flex-1 px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control text-gray-800 dark:text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500"
             />
             <select
+              aria-label={t('tutors.sortBy', 'Sort tutors')}
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               className="px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control text-gray-800 dark:text-white focus:outline-none focus:border-indigo-500"
@@ -137,6 +156,7 @@ export default function TutorsPage() {
                 type="range"
                 min="5"
                 max="50"
+                aria-label={t('tutors.maxPrice', 'Max Price')}
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
                 className="w-full"
@@ -151,6 +171,7 @@ export default function TutorsPage() {
                 min="0"
                 max="5"
                 step="0.5"
+                aria-label={t('tutors.minRating', 'Min Rating')}
                 value={minRating}
                 onChange={(e) => setMinRating(Number(e.target.value))}
                 className="w-full"
@@ -184,6 +205,9 @@ export default function TutorsPage() {
                   <img
                     src={tutor.avatar}
                     alt={tutor.name}
+                    loading="lazy"
+                    decoding="async"
+                    onError={(event) => handleAvatarError(event, tutor.name)}
                     className="w-14 h-14 rounded-full bg-gray-50 dark:bg-gray-800/50"
                   />
                   {tutor.verified && (
@@ -268,6 +292,8 @@ export default function TutorsPage() {
                 <img
                   src={selectedTutor.avatar}
                   alt={selectedTutor.name}
+                  decoding="async"
+                  onError={(event) => handleAvatarError(event, selectedTutor.name)}
                   className="w-20 h-20 rounded-full bg-gray-50 dark:bg-gray-800/50"
                 />
                 <div className="flex-1">

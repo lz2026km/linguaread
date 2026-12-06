@@ -13,6 +13,16 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.31',
+    date: '2026-12-06',
+    changes: [
+      '内容扩充：文章、阅读、听力、词汇、语法、试卷、测验、博客、习语等持续补充',
+      '细节优化：设计系统原语打磨、排版层级、动效与响应式',
+      'BUG 清零：定时器泄漏、未处理 Promise、静默失败、无障碍标签、性能细节',
+      '版本号统一为v7.1.31',
+    ],
+  },
+  {
     version: '7.1.30',
     date: '2026-12-06',
     changes: [

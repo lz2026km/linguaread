@@ -153,14 +153,16 @@ const ExamPapersPage: React.FC = () => {
     for (const q of paper.questions) {
       if (q.id.startsWith('passage-')) {
         const groupKey = q.id.split('-')[1] + '-' + q.id.split('-')[2];
-        if (!readingGroups.has(groupKey)) {
-          readingGroups.set(groupKey, { passage: '', passageZh: '', questions: [] });
+        let group = readingGroups.get(groupKey);
+        if (!group) {
+          group = { passage: '', passageZh: '', questions: [] };
+          readingGroups.set(groupKey, group);
         }
         if (q.id.includes('-p')) {
-          readingGroups.get(groupKey)!.passage = q.question;
-          readingGroups.get(groupKey)!.passageZh = q.questionZh || '';
+          group.passage = q.question;
+          group.passageZh = q.questionZh || '';
         } else {
-          readingGroups.get(groupKey)!.questions.push(q);
+          group.questions.push(q);
         }
       } else if (q.id.startsWith('fill-')) {
         result.push({ type: 'fillblank', data: [q] });

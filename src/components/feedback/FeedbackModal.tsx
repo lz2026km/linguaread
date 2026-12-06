@@ -70,7 +70,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={handleClose} />
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={handleClose} aria-hidden="true" />
 
           <motion.div
             className="relative w-full max-w-lg bg-gray-900 rounded-card border border-white/10 shadow-2xl overflow-hidden"

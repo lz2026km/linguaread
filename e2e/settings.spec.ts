@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { APP_VERSION } from '../src/constants/version';
+import { seedUiState } from './helpers';
 
 test.describe('Settings', () => {
   test('settings page loads', async ({ page }) => {
@@ -24,15 +25,23 @@ test.describe('Settings', () => {
   });
 
   test('can change voice settings', async ({ page }) => {
+    await seedUiState(page);
     await page.goto('/settings');
-    const voiceSection = page.locator('text=/语音|voice|发音|朗读/i').first();
-    if (await voiceSection.isVisible()) {
-      await expect(voiceSection).toBeVisible();
-    }
-    const voiceOption = page.locator('button, select, input').filter({ hasText: /男|女|male|female|声音/i }).first();
+    // The voice section is part of the settings page and always rendered.
+    await expect(page.getByText(/语音设置/).first()).toBeVisible();
+
+    const voiceOption = page.getByRole('button', { name: /男声|女声|male|female/i }).first();
     if (await voiceOption.isVisible()) {
       await voiceOption.click();
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(200);
+      // Selecting a voice must not crash or unmount the section.
+      await expect(page.getByText(/语音设置/).first()).toBeVisible();
+    }
+
+    const testVoice = page.getByRole('button', { name: /测试语音/ }).first();
+    if (await testVoice.isVisible()) {
+      await testVoice.click();
+      await page.waitForTimeout(200);
     }
   });
 
@@ -43,5 +52,31 @@ test.describe('Settings', () => {
       await exportButton.click();
       await page.waitForTimeout(500);
     }
+  });
+
+  test('version row opens the version history dialog and closes it', async ({ page }) => {
+    await seedUiState(page);
+    await page.goto('/settings');
+    await page.getByText('版本', { exact: true }).first().click();
+
+    await expect(page.getByRole('heading', { name: '版本历史' })).toBeVisible();
+    await expect(page.getByText(APP_VERSION).first()).toBeVisible();
+
+    // Escape closes the dialog and returns to the settings page.
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('heading', { name: '版本历史' })).toBeHidden();
+  });
+
+  test('dark mode choice from settings persists across reloads', async ({ page }) => {
+    await seedUiState(page);
+    await page.goto('/settings');
+    const html = page.locator('html');
+    const toggle = page.locator('button[aria-label="切换到暗色模式"]').first();
+    await expect(toggle).toBeVisible();
+
+    await toggle.click();
+    await expect(html).toHaveClass(/dark/);
+    await page.reload();
+    await expect(html).toHaveClass(/dark/);
   });
 });

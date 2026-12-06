@@ -123,10 +123,15 @@ function handleLongTask(entry: LongTaskEntry): void {
 function reportLongTasks(): void {
   if (!import.meta.env.PROD) return;
 
+  // Only beacon when a real collector is configured; a static preview has no
+  // /api/perf endpoint and the failed request would pollute the console.
+  const endpoint = import.meta.env.VITE_PERF_ENDPOINT;
+  if (!endpoint) return;
+
   try {
     if (navigator.sendBeacon) {
       navigator.sendBeacon(
-        '/api/perf/longtasks',
+        endpoint,
         JSON.stringify({
           count: longTaskCount,
           totalBlockingTime,

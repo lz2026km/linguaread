@@ -6,11 +6,13 @@ import { expansionArticles3 } from './articles-expansion-3';
 import { expansionArticles4 } from './articles-expansion-4';
 import { megaArticles } from './mega-articles';
 import { megaArticles2, recomputeWordCounts } from './mega-articles-2';
+import { megaArticles3 } from './mega-articles-3';
 import { megaLongArticles } from './mega-long-articles';
 import { repairArticleMetadata } from './articleMetadataFix';
 import { readingComprehensions } from './reading/readingComprehensions';
 import { dedupeParagraphEntries, paragraphSet } from './quality/paragraphVariants';
 import { expandShortArticle } from './quality/articleExpansion';
+import { deepenArticle } from './articleDepthFix';
 
 // 短篇文章列表（不包含longArticles，避免重复）
 export const shortArticles: Article[] = [
@@ -4054,7 +4056,7 @@ Advances in neuroscience continue to inform philosophical debates.`,
 // then paragraphs shared with the reading bank receive a distinct closing
 // sentence so the same body never appears in two content domains.
 const prepareArticles = (list: Article[]): Article[] => {
-  const expanded = list.map((article) => expandShortArticle(repairArticleMetadata(article)));
+  const expanded = list.map((article) => deepenArticle(expandShortArticle(repairArticleMetadata(article))));
   const readingParagraphs = paragraphSet(readingComprehensions.map((item) => item.passage));
   const deduped = dedupeParagraphEntries(
     expanded.map((article) => ({
@@ -4075,6 +4077,7 @@ const prepareArticles = (list: Article[]): Article[] => {
 export const articles: Article[] = recomputeWordCounts(prepareArticles([
   ...longArticles, ...shortArticles, ...expansionArticles1, ...expansionArticles2,
   ...expansionArticles3, ...expansionArticles4, ...megaArticles, ...megaArticles2,
+  ...megaArticles3,
   ...megaLongArticles,
 ]));
 

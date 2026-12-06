@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Gamepad2, Volume2, CheckCircle, XCircle, RefreshCw, Star, Zap, Target, Brain, Flame, Trophy, Lightbulb } from 'lucide-react';
 import Header from '../components/Header';
@@ -89,11 +89,11 @@ const WordGamePage: React.FC = () => {
   const [gameStarted, setGameStarted] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
-
-  // 打乱选项顺序
-  const shuffleOptions = (options: string[]) => {
-    return shuffleArray(options);
-  };
+  // 下一题的延迟切换：卸载/重开时取消。
+  const nextQuestionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (nextQuestionTimerRef.current) clearTimeout(nextQuestionTimerRef.current);
+  }, []);
 
   // 开始游戏
   const startGame = (gameType: GameType) => {
@@ -114,8 +114,8 @@ const WordGamePage: React.FC = () => {
     const question = gameQuestions[currentQuestion];
 
     if (answer === question.correctAnswer) {
-      setScore(score + 10);
-      setStreak(streak + 1);
+      setScore((prev) => prev + 10);
+      setStreak((prev) => prev + 1);
     } else {
       setStreak(0);
     }
@@ -123,7 +123,9 @@ const WordGamePage: React.FC = () => {
     setShowResult(true);
 
     // 延迟进入下一题
-    setTimeout(() => {
+    if (nextQuestionTimerRef.current) clearTimeout(nextQuestionTimerRef.current);
+    nextQuestionTimerRef.current = setTimeout(() => {
+      nextQuestionTimerRef.current = null;
       if (currentQuestion < gameQuestions.length - 1) {
         setCurrentQuestion(currentQuestion + 1);
         setShowResult(false);
@@ -158,10 +160,16 @@ const WordGamePage: React.FC = () => {
     }
   };
 
+  // 选项只在题目变化时打乱一次；否则每次选择答案后的重渲染都会重排选项。
+  const currentQuestionData = gameStarted && selectedGame ? gameQuestions[currentQuestion] : null;
+  const shuffledOptions = useMemo(
+    () => (currentQuestionData ? shuffleArray(currentQuestionData.options) : []),
+    [currentQuestionData]
+  );
+
   // 渲染游戏界面
-  if (gameStarted && selectedGame) {
-    const question = gameQuestions[currentQuestion];
-    const shuffledOptions = shuffleOptions(question.options);
+  if (gameStarted && selectedGame && currentQuestionData) {
+    const question = currentQuestionData;
 
     return (
       <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white">
@@ -201,7 +209,7 @@ const WordGamePage: React.FC = () => {
 
           {/* 选项 */}
           <div className="grid grid-cols-2 gap-3">
-            {shuffledOptions.map((option, index) => {
+            {shuffledOptions.map((option) => {
               let buttonClass = 'bg-white dark:bg-gray-800 hover:bg-indigo-50 dark:hover:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-100';
 
               if (showResult) {
@@ -214,7 +222,7 @@ const WordGamePage: React.FC = () => {
 
               return (
                 <Button variant="outline"
-                  key={index}
+                  key={option}
                   onClick={() => handleAnswer(option)}
                   disabled={showResult}
                   className={`p-4 rounded-control border-2 transition-all text-lg font-medium ${buttonClass} ${

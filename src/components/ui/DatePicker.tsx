@@ -11,6 +11,8 @@ interface DatePickerProps {
   maxDate?: Date;
   disabled?: boolean;
   className?: string;
+  /** BCP-47 locale used for month/weekday names. Defaults to zh-CN. */
+  locale?: string;
 }
 
 interface DateRange {
@@ -44,8 +46,24 @@ function isDateInRange(date: Date, start: Date | null, end: Date | null): boolea
   return date >= start && date <= end;
 }
 
-const MONTH_NAMES = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
-const DAY_NAMES = ['日', '一', '二', '三', '四', '五', '六'];
+function getMonthNames(locale: string): string[] {
+  const formatter = new Intl.DateTimeFormat(locale, { month: 'long' });
+  return Array.from({ length: 12 }, (_, month) => formatter.format(new Date(2024, month, 1)));
+}
+
+function getDayNames(locale: string): string[] {
+  const formatter = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+  // 2024-01-07 is a Sunday.
+  return Array.from({ length: 7 }, (_, day) => formatter.format(new Date(2024, 0, 7 + day)));
+}
+
+function formatDayAria(year: number, month: number, day: number, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(new Date(year, month, day));
+}
 
 export const DatePicker: React.FC<DatePickerProps> = ({
   value,
@@ -55,10 +73,14 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   maxDate,
   disabled = false,
   className = '',
+  locale = 'zh-CN',
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [viewDate, setViewDate] = useState(value || new Date());
   const containerRef = useRef<HTMLDivElement>(null);
+  const monthNames = getMonthNames(locale);
+  const dayNames = getDayNames(locale);
+  const today = new Date();
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -99,35 +121,42 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     <div ref={containerRef} className={`relative ${className}`}>
       <Button variant="outline"
         type="button"
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        aria-label={value ? `选择的日期：${value.toLocaleDateString(locale)}` : placeholder}
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
-        className="flex items-center gap-2 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100 hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 transition-colors"
+        className="flex w-full items-center gap-2 border border-gray-300 bg-white px-3 py-2 text-sm transition-colors hover:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
       >
-        <Calendar className="h-4 w-4 text-text-muted" />
+        <Calendar className="h-4 w-4 text-text-muted" aria-hidden="true" />
         <span className={value ? '' : 'text-text-muted'}>
           {value ? `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}` : placeholder}
         </span>
       </Button>
 
       {isOpen && (
-        <div className="absolute z-50 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control shadow-lg p-3 w-72 animate-scale-in">
-          <div className="flex items-center justify-between mb-3">
-            <Button variant="ghost" onClick={handlePrevMonth} aria-label="上个月" className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+        <div
+          role="dialog"
+          aria-label={`${year} ${monthNames[month]}`}
+          className="absolute z-popover mt-1 w-72 animate-scale-in rounded-control border border-subtle bg-white p-3 shadow-e2 dark:bg-gray-800"
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <Button variant="ghost" onClick={handlePrevMonth} aria-label="上个月" className="h-9 w-9 rounded p-0 hover:bg-gray-100 dark:hover:bg-gray-700">
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <span className="text-sm font-medium">{year}年 {MONTH_NAMES[month]}</span>
-            <Button variant="ghost" onClick={handleNextMonth} aria-label="下个月" className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+            <span className="text-sm font-medium" aria-live="polite">{year} {monthNames[month]}</span>
+            <Button variant="ghost" onClick={handleNextMonth} aria-label="下个月" className="h-9 w-9 rounded p-0 hover:bg-gray-100 dark:hover:bg-gray-700">
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
 
-          <div className="grid grid-cols-7 gap-0.5 mb-1">
-            {DAY_NAMES.map((d) => (
-              <div key={d} className="text-center text-xs font-medium text-text-muted py-1">{d}</div>
+          <div className="mb-1 grid grid-cols-7 gap-0.5">
+            {dayNames.map((d) => (
+              <div key={d} aria-hidden="true" className="py-1 text-center text-xs font-medium text-text-muted">{d}</div>
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-0.5">
+          <div className="grid grid-cols-7 gap-0.5" aria-label="日期">
             {days.map((day, i) =>
               day === null ? (
                 <div key={`empty-${i}`} />
@@ -136,11 +165,13 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                   key={day}
                   onClick={() => handleDayClick(day)}
                   disabled={isDisabled(day)}
-                  className={`h-8 w-8 text-sm rounded-full flex items-center justify-center transition-colors
+                  aria-label={formatDayAria(year, month, day, locale)}
+                  aria-current={isSameDay(new Date(year, month, day), today) ? 'date' : undefined}
+                  className={`flex h-8 w-8 items-center justify-center rounded-full text-sm transition-colors
                     ${value && isSameDay(new Date(year, month, day), value)
-                      ? 'bg-primary text-white'
+                      ? 'bg-indigo-600 text-white hover:bg-indigo-700'
                       : 'hover:bg-gray-100 dark:hover:bg-gray-700'}
-                    ${isDisabled(day) ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer'}`}
+                    ${isDisabled(day) ? 'cursor-not-allowed opacity-30' : 'cursor-pointer'}`}
                 >
                   {day}
                 </Button>
@@ -148,16 +179,16 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             )}
           </div>
 
-          <div className="flex justify-between mt-2 pt-2 border-t border-gray-100 dark:border-gray-700">
+          <div className="mt-2 flex justify-between border-t border-subtle pt-2">
             <Button variant="ghost"
               onClick={() => { onChange?.(new Date()); setIsOpen(false); }}
-              className="text-xs text-primary hover:underline"
+              className="text-xs text-indigo-600 hover:underline dark:text-indigo-400"
             >
               今天
             </Button>
             <Button variant="ghost"
               onClick={() => { onChange?.(null); setIsOpen(false); }}
-              className="text-xs text-text-muted hover:text-gray-600"
+              className="text-xs text-text-muted hover:text-text-primary"
             >
               清除
             </Button>
@@ -176,12 +207,15 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   maxDate,
   disabled = false,
   className = '',
+  locale = 'zh-CN',
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [viewDate, setViewDate] = useState(new Date());
   const [selecting, setSelecting] = useState<'start' | 'end'>('start');
   const [hoverDate, setHoverDate] = useState<Date | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const monthNames = getMonthNames(locale);
+  const dayNames = getDayNames(locale);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -231,65 +265,76 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     <div ref={containerRef} className={`relative ${className}`}>
       <Button variant="ghost"
         type="button"
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        aria-label={value?.start ? `选择的日期范围：${formatRange()}` : placeholder}
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
-        className="flex items-center gap-2 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100 hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 transition-colors"
+        className="flex w-full items-center gap-2 border border-gray-300 bg-white px-3 py-2 text-sm transition-colors hover:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
       >
-        <Calendar className="h-4 w-4 text-text-muted" />
+        <Calendar className="h-4 w-4 text-text-muted" aria-hidden="true" />
         <span className={value?.start ? '' : 'text-text-muted'}>{formatRange()}</span>
       </Button>
 
       {isOpen && (
-        <div className="absolute z-50 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control shadow-lg p-3 w-72 animate-scale-in">
-          <div className="flex items-center justify-between mb-3">
-            <Button variant="ghost" onClick={() => setViewDate(new Date(year, month - 1, 1))} aria-label="上个月" className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+        <div
+          role="dialog"
+          aria-label={`${year} ${monthNames[month]} 日期范围`}
+          className="absolute z-popover mt-1 w-72 animate-scale-in rounded-control border border-subtle bg-white p-3 shadow-e2 dark:bg-gray-800"
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <Button variant="ghost" onClick={() => setViewDate(new Date(year, month - 1, 1))} aria-label="上个月" className="h-9 w-9 rounded p-0 hover:bg-gray-100 dark:hover:bg-gray-700">
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <span className="text-sm font-medium">{year}年 {MONTH_NAMES[month]}</span>
-            <Button variant="ghost" onClick={() => setViewDate(new Date(year, month + 1, 1))} aria-label="下个月" className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+            <span className="text-sm font-medium" aria-live="polite">{year} {monthNames[month]}</span>
+            <Button variant="ghost" onClick={() => setViewDate(new Date(year, month + 1, 1))} aria-label="下个月" className="h-9 w-9 rounded p-0 hover:bg-gray-100 dark:hover:bg-gray-700">
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
 
-          <div className="grid grid-cols-7 gap-0.5 mb-1">
-            {DAY_NAMES.map((d) => (
-              <div key={d} className="text-center text-xs font-medium text-text-muted py-1">{d}</div>
+          <div className="mb-1 grid grid-cols-7 gap-0.5">
+            {dayNames.map((d) => (
+              <div key={d} aria-hidden="true" className="py-1 text-center text-xs font-medium text-text-muted">{d}</div>
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-0.5">
-            {days.map((day, i) =>
-              day === null ? (
-                <div key={`empty-${i}`} />
-              ) : (
+          <div className="grid grid-cols-7 gap-0.5" aria-label="日期">
+            {days.map((day, i) => {
+              if (day === null) return <div key={`empty-${i}`} />;
+              const date = new Date(year, month, day);
+              const outOfRange = (minDate && date < minDate) || (maxDate && date > maxDate);
+              return (
                 <Button variant="ghost"
                   key={day}
                   onClick={() => handleDayClick(day)}
-                  onMouseEnter={() => setHoverDate(new Date(year, month, day))}
+                  disabled={Boolean(outOfRange)}
+                  aria-label={formatDayAria(year, month, day, locale)}
+                  onMouseEnter={() => setHoverDate(date)}
                   onMouseLeave={() => setHoverDate(null)}
-                  className={`h-8 w-8 text-sm rounded-full flex items-center justify-center transition-colors cursor-pointer
-                    ${(value?.start && isSameDay(new Date(year, month, day), value.start)) ||
-                      (value?.end && isSameDay(new Date(year, month, day), value.end))
-                      ? 'bg-primary text-white'
-                      : value?.start && value?.end && isDateInRange(new Date(year, month, day), value.start, value.end)
-                      ? 'bg-primary/20 text-primary'
-                      : value?.start && !value.end && hoverDate && isDateInRange(new Date(year, month, day), value.start, hoverDate)
-                      ? 'bg-primary/10 text-primary'
-                      : 'hover:bg-gray-100 dark:hover:bg-gray-700'}`}
+                  className={`flex h-8 w-8 items-center justify-center rounded-full text-sm transition-colors
+                    ${(value?.start && isSameDay(date, value.start)) ||
+                      (value?.end && isSameDay(date, value.end))
+                      ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+                      : value?.start && value?.end && isDateInRange(date, value.start, value.end)
+                      ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300'
+                      : value?.start && !value.end && hoverDate && isDateInRange(date, value.start, hoverDate)
+                      ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/20 dark:text-indigo-300'
+                      : 'hover:bg-gray-100 dark:hover:bg-gray-700'}
+                    ${outOfRange ? 'cursor-not-allowed opacity-30' : 'cursor-pointer'}`}
                 >
                   {day}
                 </Button>
-              )
-            )}
+              );
+            })}
           </div>
 
-          <div className="flex justify-between mt-2 pt-2 border-t border-gray-100 dark:border-gray-700">
+          <div className="mt-2 flex justify-between border-t border-subtle pt-2">
             <span className="text-xs text-text-muted">
               {selecting === 'start' ? '选择开始日期' : '选择结束日期'}
             </span>
             <Button variant="ghost"
               onClick={() => { onChange?.({ start: null, end: null }); setIsOpen(false); setSelecting('start'); }}
-              className="text-xs text-text-muted hover:text-gray-600"
+              className="text-xs text-text-muted hover:text-text-primary"
             >
               清除
             </Button>

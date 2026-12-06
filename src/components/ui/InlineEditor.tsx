@@ -1,8 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { Check, X } from 'lucide-react';
-import { useApp } from '../../context/useApp';
 import Button from './Button';
-
 
 interface InlineEditorProps {
   value: string;
@@ -21,10 +19,10 @@ const InlineEditor: React.FC<InlineEditorProps> = ({
   multiline = false,
   className = '',
 }) => {
-  const { darkMode } = useApp();
   const [isEditing, setIsEditing] = useState(false);
   const [value, setValue] = useState(initialValue);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setValue(initialValue);
@@ -59,26 +57,32 @@ const InlineEditor: React.FC<InlineEditorProps> = ({
       handleSave();
     }
     if (e.key === 'Escape') {
+      e.preventDefault();
       handleCancel();
     }
   }, [handleSave, handleCancel]);
 
-  const baseInputClass = `w-full px-2 py-1 rounded-lg border text-sm outline-none transition-colors ${
-    darkMode
-      ? 'bg-gray-700 border-gray-600 text-white focus:border-indigo-500'
-      : 'bg-white border-gray-200 text-gray-800 focus:border-indigo-500'
-  }`;
+  const handleBlur = (e: React.FocusEvent) => {
+    // Clicking Save/Cancel moves focus to a button inside the editor. Without
+    // this guard the input's blur handler would save before the click ran.
+    if (containerRef.current?.contains(e.relatedTarget as Node | null)) return;
+    handleSave();
+  };
+
+  const baseInputClass =
+    'w-full rounded-lg border border-gray-200 bg-white px-2 py-1 text-sm text-gray-800 outline-none transition-colors focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 dark:border-gray-600 dark:bg-gray-700 dark:text-white';
 
   if (isEditing) {
     return (
-      <div className={`inline-flex items-center gap-1 ${className}`}>
+      <div ref={containerRef} className={`inline-flex items-center gap-1 ${className}`}>
         {multiline ? (
           <textarea
             ref={inputRef as React.RefObject<HTMLTextAreaElement>}
             value={value}
-            onChange={e => setValue(e.target.value)}
+            onChange={(e) => setValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            onBlur={handleSave}
+            onBlur={handleBlur}
+            aria-label="编辑内容"
             className={`${baseInputClass} min-h-[80px] resize-none`}
             placeholder={placeholder}
           />
@@ -86,27 +90,34 @@ const InlineEditor: React.FC<InlineEditorProps> = ({
           <input
             ref={inputRef as React.RefObject<HTMLInputElement>}
             value={value}
-            onChange={e => setValue(e.target.value)}
+            onChange={(e) => setValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            onBlur={handleSave}
+            onBlur={handleBlur}
+            aria-label="编辑内容"
             className={baseInputClass}
             placeholder={placeholder}
           />
         )}
 
-        <Button variant="ghost"
+        <Button
+          variant="success"
+          size="sm"
           onClick={handleSave}
+          onMouseDown={(e) => e.preventDefault()}
           aria-label="保存"
-          className="p-1 rounded-lg bg-green-500 text-white dark:text-white hover:bg-green-600 transition-colors"
+          className="h-8 w-8 rounded-lg p-0"
         >
-          <Check className="w-3 h-3" aria-hidden="true" />
+          <Check className="h-3.5 w-3.5" aria-hidden="true" />
         </Button>
-        <Button variant="ghost"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={handleCancel}
+          onMouseDown={(e) => e.preventDefault()}
           aria-label="取消"
-          className="p-1 rounded-lg bg-gray-500 text-white hover:bg-gray-600 transition-colors"
+          className="h-8 w-8 rounded-lg p-0"
         >
-          <X className="w-3 h-3" aria-hidden="true" />
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
         </Button>
       </div>
     );
@@ -114,11 +125,19 @@ const InlineEditor: React.FC<InlineEditorProps> = ({
 
   return (
     <span
+      role="button"
+      tabIndex={0}
       onClick={() => setIsEditing(true)}
-      className={`cursor-pointer rounded px-1 transition-colors hover:bg-indigo-50 dark:hover:bg-indigo-900/20 ${
-        !value ? 'text-text-muted italic' : ''
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setIsEditing(true);
+        }
+      }}
+      aria-label={`${placeholder}：${value || '空'}`}
+      className={`cursor-pointer rounded px-1 transition-colors hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:hover:bg-indigo-900/20 ${
+        !value ? 'italic text-text-muted' : ''
       } ${className}`}
-      title="点击编辑"
     >
       {value || placeholder}
     </span>
@@ -126,4 +145,3 @@ const InlineEditor: React.FC<InlineEditorProps> = ({
 };
 
 export default InlineEditor;
-

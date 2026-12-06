@@ -1,6 +1,7 @@
-// 920-word picture dictionary organised into eight themes. Word, Chinese gloss
+// 1,000-word picture dictionary organised into eight themes. Word, Chinese gloss
 // and example sentences come from the curated vocabulary corpus; the emoji is a
 // visual hint, falling back to the theme icon when no specific glyph exists.
+import { pictureDictionaryExtra } from './mega-picture-dictionary-2';
 export interface PictureDictionaryEntry {
   id: string;
   word: string;
@@ -30,7 +31,7 @@ export const pictureThemes: PictureTheme[] = [
   { key: 'arts-culture', name: "Arts & Culture", nameZh: "艺术与文化", emoji: "🎨" },
 ];
 
-export const pictureDictionary: PictureDictionaryEntry[] = [
+const basePictureDictionary: PictureDictionaryEntry[] = [
   { id: 'pic-001', word: "cat", wordZh: "猫", emoji: "🐱", theme: 'animals-nature', themeZh: "动物与自然", example: "The cat is sleeping.", exampleZh: "猫在睡觉。" },
   { id: 'pic-002', word: "dog", wordZh: "狗", emoji: "🐶", theme: 'animals-nature', themeZh: "动物与自然", example: "The dog is playing outside.", exampleZh: "狗在外面玩。" },
   { id: 'pic-003', word: "fish", wordZh: "鱼", emoji: "🐟", theme: 'animals-nature', themeZh: "动物与自然", example: "I like fish and chips.", exampleZh: "我喜欢炸鱼薯条。" },
@@ -952,3 +953,6 @@ export const pictureDictionary: PictureDictionaryEntry[] = [
   { id: 'pic-919', word: "subconscious", wordZh: "潜意识的", emoji: "🎨", theme: 'arts-culture', themeZh: "艺术与文化", example: "The subconscious mind stores memories.", exampleZh: "潜意识储存记忆。" },
   { id: 'pic-920', word: "thought", wordZh: "思想", emoji: "🎨", theme: 'arts-culture', themeZh: "艺术与文化", example: "Thought shapes reality.", exampleZh: "思想塑造现实。" },
 ];
+
+// Content workstream: 80 additional entries from mega-picture-dictionary-2.
+export const pictureDictionary: PictureDictionaryEntry[] = [...basePictureDictionary, ...pictureDictionaryExtra];

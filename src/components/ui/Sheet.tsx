@@ -131,26 +131,28 @@ export const Sheet: React.FC<SheetProps> = ({
             animate={sideVariants[side].animate}
             exit={sideVariants[side].exit}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className={`fixed z-modal surface shadow-e3 ${sideStyles[side]} ${className}`}
+            className={`fixed z-modal surface shadow-e3 ${sideStyles[side]} ${side === 'bottom' ? 'safe-area-bottom' : ''} ${className}`}
           >
             {(title || showClose) && (
-              <div className="flex items-center justify-between px-4 py-3 border-b border-subtle">
+              <div className="flex items-center justify-between gap-2 border-b border-subtle px-4 py-3">
                 {title && (
                   <h2 id={titleId} className="text-lg font-semibold text-text-primary">{title}</h2>
                 )}
                 {showClose && (
-                  <Button variant="ghost"
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={onClose}
                     aria-label="关闭"
-                    className="ml-auto p-1.5 rounded-control text-muted hover:bg-surface-raised hover:text-text-primary transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    className="ml-auto h-11 w-11 rounded-control p-0 text-text-muted hover:bg-surface-raised hover:text-text-primary"
                   >
-                    <X className="h-5 w-5" />
+                    <X className="h-5 w-5" aria-hidden="true" />
                   </Button>
                 )}
               </div>
             )}
 
-            <div className="overflow-y-auto max-h-[calc(85vh-4rem)] px-4 py-4">
+            <div className="max-h-[calc(85vh-4rem)] overflow-y-auto px-4 py-4">
               {children}
             </div>
           </motion.div>

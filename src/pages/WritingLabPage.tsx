@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
@@ -271,6 +271,12 @@ const WritingLabPage: React.FC = () => {
   const [promptSearch, setPromptSearch] = useState('');
   const [promptLimit, setPromptLimit] = useState(20);
 
+  // 批改结果的延迟回调：组件卸载时取消，避免对已卸载组件 setState。
+  const checkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (checkTimerRef.current) clearTimeout(checkTimerRef.current);
+  }, []);
+
   const wordCount = countWords(draft);
 
   const promptTypes = useMemo(
@@ -321,7 +327,9 @@ const WritingLabPage: React.FC = () => {
     setGrammarReport(null);
     setRubricScore(null);
     setChecking(true);
-    setTimeout(() => {
+    if (checkTimerRef.current) clearTimeout(checkTimerRef.current);
+    checkTimerRef.current = setTimeout(() => {
+      checkTimerRef.current = null;
       try {
         setGrammarReport(checkGrammar(draft));
         setRubricScore(scoreWriting(draft));

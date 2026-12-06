@@ -165,6 +165,7 @@ const WritingAssistantPage: React.FC = () => {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="在此输入你的写作..."
+            aria-label="写作内容"
             className={`w-full h-48 p-4 rounded-xl border resize-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all ${
               darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-gray-200 text-gray-800'
             }`}

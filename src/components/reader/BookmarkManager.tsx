@@ -53,10 +53,12 @@ export default function BookmarkManager({
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [newBookmarkLabel, setNewBookmarkLabel] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
+  const [importError, setImportError] = useState('');
   const importInputRef = useRef<HTMLInputElement>(null);
 
   const handleImportFile = useCallback(
     async (file: File) => {
+      setImportError('');
       try {
         const parsed = JSON.parse(await file.text()) as unknown;
         const list = Array.isArray(parsed)
@@ -76,9 +78,13 @@ export default function BookmarkManager({
             } satisfies BookmarkItem;
           })
           .filter((item): item is BookmarkItem => item !== null);
+        if (items.length === 0) {
+          setImportError('文件中没有可导入的书签');
+          return;
+        }
         onImport?.(items);
       } catch {
-        // Invalid file: parent can surface a message if needed.
+        setImportError('导入失败：书签文件格式不正确');
       }
     },
     [onImport]
@@ -188,6 +194,12 @@ export default function BookmarkManager({
           )}
         </div>
       </div>
+
+      {importError && (
+        <p role="alert" className="mx-4 mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600 dark:bg-red-900/20 dark:text-red-400">
+          {importError}
+        </p>
+      )}
 
       {/* Add Bookmark */}
       <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50">

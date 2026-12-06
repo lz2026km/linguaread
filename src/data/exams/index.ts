@@ -186,6 +186,7 @@ export const EXAM_BANKS_AGGREGATE_VERSION = '1.0.0';
 // Content workstream A: curated exam-family papers. They are pushed into the
 // UI-facing `exams` array in ../exams.ts (not into examBanksAggregate above).
 export { megaExamPapers3 } from './mega-exams-3';
+export { megaExamPapers4 } from './mega-exams-4';
 export { megaUniqueExamPapers3 } from './mega-unique-3';
 // Content workstream C: 11 previously unwired datasets (954 items) mapped into ExamPaper shape.
 export { megaOrphanExamPapers, MEGA_ORPHAN_EXAMS_VERSION };

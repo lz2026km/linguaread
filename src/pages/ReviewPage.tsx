@@ -113,7 +113,12 @@ const ReviewPage: React.FC = () => {
   const [srsOverview, setSrsOverview] = useState<SrsOverview>(EMPTY_SRS_OVERVIEW);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
+  const swipeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { speak } = useSpeechSynthesis();
+
+  useEffect(() => () => {
+    if (swipeTimerRef.current) clearTimeout(swipeTimerRef.current);
+  }, []);
 
   useEffect(() => {
     loadReviewWords();
@@ -142,7 +147,9 @@ const ReviewPage: React.FC = () => {
     setIsAnimating(true);
     setAnimationDirection(direction);
 
-    setTimeout(() => {
+    if (swipeTimerRef.current) clearTimeout(swipeTimerRef.current);
+    swipeTimerRef.current = setTimeout(() => {
+      swipeTimerRef.current = null;
       if (direction === 'right') {
         // 记住了 - 右滑
         updateReviewRecord(currentWord.id, true);

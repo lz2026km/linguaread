@@ -9,6 +9,7 @@ import { expandedReadingPassages } from './expanded-passages';
 import { megaReadingPassages } from './mega-passages';
 import { megaReadingPassages2 } from './mega-passages-2';
 import { megaPassages3 } from './mega-passages-3';
+import { megaPassages4 } from './mega-passages-4';
 import { withReadingBackfills } from './readingExplanationBackfill';
 import { applyReadingQualityFix } from './readingQualityFix';
 import { literaryPassages } from './literary-passages';
@@ -402,6 +403,7 @@ export const readingComprehensions: ReadingComprehension[] = withFillInOptionsZh
   ...megaReadingPassages,
   ...megaReadingPassages2,
   ...megaPassages3,
+  ...megaPassages4,
 ])));
 
 const allReadingComprehensions: ReadingComprehension[] = readingComprehensions;

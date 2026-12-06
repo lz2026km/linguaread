@@ -50,9 +50,15 @@ module.exports = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        success: { DEFAULT: '#22c55e', foreground: '#ffffff' },
-        warning: { DEFAULT: '#f59e0b', foreground: '#ffffff' },
-        info: { DEFAULT: '#3b82f6', foreground: '#ffffff' },
+        /* Status colours are tuned for WCAG AA when used as a solid
+           background with their matching `foreground`:
+           - success #15803d on white  → 5.0:1
+           - warning #f59e0b on ink    → 8.5:1
+           - info    #2563eb on white  → 5.2:1
+           - danger  #dc2626 on white  → 4.8:1 (destructive token) */
+        success: { DEFAULT: '#15803d', foreground: '#ffffff' },
+        warning: { DEFAULT: '#f59e0b', foreground: '#111827' },
+        info: { DEFAULT: '#2563eb', foreground: '#ffffff' },
         /* Semantic tokens — mirror index.css, usable as bg-surface/text-text-primary */
         surface: 'var(--surface)',
         'surface-raised': 'var(--surface-raised)',
@@ -69,12 +75,19 @@ module.exports = {
       },
       fontSize: {
         '2xs': ['0.625rem', { lineHeight: '0.875rem' }],
+        /* Display scale for PageHeader/hero copy. Body text keeps the
+           default Tailwind scale; these are opt-in. */
+        'display-sm': ['1.75rem', { lineHeight: '2.125rem', letterSpacing: '-0.02em' }],
+        display: ['2.25rem', { lineHeight: '2.625rem', letterSpacing: '-0.025em' }],
+        'display-lg': ['3rem', { lineHeight: '3.25rem', letterSpacing: '-0.03em' }],
       },
       maxWidth: {
         narrow: 'var(--content-narrow)',
         default: 'var(--content-default)',
         wide: 'var(--content-wide)',
       },
+      /* Radius / elevation / spacing / motion / z-index all resolve to the
+         CSS custom properties declared in src/index.css (single source). */
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
@@ -104,6 +117,11 @@ module.exports = {
         base: 'var(--duration-base)',
         slow: 'var(--duration-slow)',
       },
+      transitionTimingFunction: {
+        standard: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        enter: 'cubic-bezier(0, 0, 0.2, 1)',
+        exit: 'cubic-bezier(0.4, 0, 1, 1)',
+      },
       zIndex: {
         base: 'var(--z-base)',
         dropdown: 'var(--z-dropdown)',
@@ -124,47 +142,10 @@ module.exports = {
           from: { height: 'var(--radix-accordion-content-height)' },
           to: { height: 0 },
         },
-        'fade-in-up': {
-          '0%': { opacity: 0, transform: 'translateY(10px)' },
-          '100%': { opacity: 1, transform: 'translateY(0)' },
-        },
-        'fade-in': {
-          '0%': { opacity: 0 },
-          '100%': { opacity: 1 },
-        },
-        'slide-in-right': {
-          '0%': { transform: 'translateX(100%)' },
-          '100%': { transform: 'translateX(0)' },
-        },
-        'slide-in-up': {
-          '0%': { transform: 'translateY(100%)' },
-          '100%': { transform: 'translateY(0)' },
-        },
-        'slide-in-down': {
-          '0%': { transform: 'translateY(-100%)' },
-          '100%': { transform: 'translateY(0)' },
-        },
-        'scale-in': {
-          '0%': { transform: 'scale(0.95)', opacity: 0 },
-          '100%': { transform: 'scale(1)', opacity: 1 },
-        },
-        'shimmer': {
-          '0%': { backgroundPosition: '-200% 0' },
-          '100%': { backgroundPosition: '200% 0' },
-        },
-        'pulse-ring': {
-          '0%': { transform: 'scale(0.8)', opacity: 1 },
-          '100%': { transform: 'scale(2)', opacity: 0 },
-        },
-        'bounce-in': {
-          '0%': { transform: 'scale(0)' },
-          '50%': { transform: 'scale(1.15)' },
-          '100%': { transform: 'scale(1)' },
-        },
-        'wiggle': {
-          '0%, 100%': { transform: 'rotate(-3deg)' },
-          '50%': { transform: 'rotate(3deg)' },
-        },
+        /* fade-in-up / fade-in / slide-in-* / scale-in / shimmer / pulse-ring /
+           bounce-in / wiggle / float / spin-slow keyframes live in index.css
+           (single definition). Only keyframes that index.css does not own are
+           declared here. */
         'heart-beat': {
           '0%': { transform: 'scale(1)' },
           '25%': { transform: 'scale(1.3)' },
@@ -183,14 +164,6 @@ module.exports = {
         'skeleton': {
           '0%': { backgroundPosition: '200% 0' },
           '100%': { backgroundPosition: '-200% 0' },
-        },
-        'float': {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-10px)' },
-        },
-        'spin-slow': {
-          '0%': { transform: 'rotate(0deg)' },
-          '100%': { transform: 'rotate(360deg)' },
         },
         'typewriter': {
           '0%': { width: 0 },

@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Volume2, Copy, Check, Quote, SkipForward } from 'lucide-react';
@@ -39,6 +39,19 @@ const QuoteOfTheDay: React.FC<QuoteOfTheDayProps> = ({ quotes }) => {
   const dayOfYear = getDayOfYear();
   const [offset, setOffset] = useState(0);
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+  }, []);
+
+  const flashCopied = useCallback(() => {
+    setCopied(true);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopied(false);
+    }, 2000);
+  }, []);
 
   const currentQuote = useMemo(() => {
     if (!quotes || quotes.length === 0) return null;
@@ -58,8 +71,7 @@ const QuoteOfTheDay: React.FC<QuoteOfTheDayProps> = ({ quotes }) => {
     const textToCopy = `"${currentQuote.text}" —${currentQuote.author}`;
     try {
       await navigator.clipboard.writeText(textToCopy);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      flashCopied();
     } catch {
       const textarea = document.createElement('textarea');
       textarea.value = textToCopy;
@@ -67,10 +79,9 @@ const QuoteOfTheDay: React.FC<QuoteOfTheDayProps> = ({ quotes }) => {
       textarea.select();
       document.execCommand('copy');
       document.body.removeChild(textarea);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      flashCopied();
     }
-  }, [currentQuote]);
+  }, [currentQuote, flashCopied]);
 
   const handleNextQuote = useCallback(() => {
     setOffset(prev => prev + 1);

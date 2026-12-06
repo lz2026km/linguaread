@@ -133,8 +133,13 @@ const OfflineReaderPage: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={async () => {
-                await forceSyncNow();
-                setSyncQueue(getQueueItems());
+                try {
+                  await forceSyncNow();
+                } catch {
+                  setNotice(t('offline.syncFailed', '同步失败，请稍后重试'));
+                } finally {
+                  setSyncQueue(getQueueItems());
+                }
               }}
             >
               {t('offline.syncNow', '立即同步')}

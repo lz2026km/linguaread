@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { Check, Minus } from 'lucide-react';
 import Button from './Button';
-
 
 type CheckState = 'checked' | 'unchecked' | 'indeterminate';
 
@@ -11,6 +10,7 @@ interface CheckboxProps {
   disabled?: boolean;
   className?: string;
   label?: string;
+  'aria-label'?: string;
 }
 
 function getCheckState(checked: CheckState | boolean): CheckState {
@@ -25,8 +25,10 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   disabled = false,
   className = '',
   label,
+  'aria-label': ariaLabel,
 }) => {
   const state = getCheckState(checkedProp);
+  const labelId = useId();
 
   const handleClick = () => {
     if (disabled) return;
@@ -35,39 +37,42 @@ export const Checkbox: React.FC<CheckboxProps> = ({
     onCheckedChange(nextState);
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleClick();
-    }
-  };
-
+  // Native button: Enter/Space already trigger onClick. A key handler on top
+  // would toggle twice (unchecked → checked → indeterminate in one keypress).
   const checkboxElement = (
-    <Button variant="ghost"
+    <Button
+      variant="ghost"
       type="button"
       role="checkbox"
       aria-checked={state === 'indeterminate' ? 'mixed' : state === 'checked'}
+      aria-label={label ? undefined : ariaLabel}
+      aria-labelledby={label ? labelId : undefined}
       disabled={disabled}
       onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      className={`flex items-center justify-center w-5 h-5 rounded border-2 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 dark:focus:ring-offset-gray-800
+      className={`flex h-5 w-5 items-center justify-center rounded border-2 p-0 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900
         ${state === 'checked' || state === 'indeterminate'
-          ? 'bg-primary border-primary text-white'
-          : 'bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 hover:border-primary'}
-        ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+          ? 'border-indigo-600 bg-indigo-600 text-white hover:border-indigo-700 hover:bg-indigo-700'
+          : 'border-gray-300 bg-white hover:border-indigo-500 dark:border-gray-600 dark:bg-gray-800 dark:hover:border-indigo-400'}
+        ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
         ${className}`}
     >
-      {state === 'checked' && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
-      {state === 'indeterminate' && <Minus className="w-3.5 h-3.5" strokeWidth={3} />}
+      {state === 'checked' && <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />}
+      {state === 'indeterminate' && <Minus className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />}
     </Button>
   );
 
   if (label) {
     return (
-      <label className={`inline-flex items-center gap-2 ${disabled ? 'opacity-50' : 'cursor-pointer'}`}>
+      <div className={`inline-flex items-center gap-2 ${disabled ? 'opacity-60' : ''}`}>
         {checkboxElement}
-        <span className="text-sm font-medium text-gray-700 dark:text-text-muted">{label}</span>
-      </label>
+        <span
+          id={labelId}
+          onClick={handleClick}
+          className={`text-sm font-medium text-gray-700 dark:text-gray-300 ${disabled ? '' : 'cursor-pointer'}`}
+        >
+          {label}
+        </span>
+      </div>
     );
   }
 

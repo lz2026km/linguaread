@@ -123,7 +123,7 @@ export const getSuggestions = (text: string): string[] => {
 
 export const getVocabularyScore = (text: string): number => {
   const advancedWords = ['furthermore', 'moreover', 'consequently', 'nevertheless', 'particularly', 'significantly', 'fundamental', 'contemporary', 'remarkable', 'sophisticated'];
-  const words = text.toLowerCase().split(/\s+/);
+  const words = text.toLowerCase().split(/\s+/).map(w => w.replace(/[^a-z]/g, ''));
   const advancedCount = words.filter(w => advancedWords.includes(w)).length;
   const baseScore = Math.min(40, advancedCount * 8);
   return 60 + baseScore;
@@ -131,7 +131,7 @@ export const getVocabularyScore = (text: string): number => {
 
 export const getCoherenceScore = (text: string): number => {
   const connectors = ['however', 'therefore', 'moreover', 'furthermore', 'consequently', 'nevertheless', 'additionally', 'meanwhile', 'similarly', 'in contrast'];
-  const words = text.toLowerCase().split(/\s+/);
+  const words = text.toLowerCase().split(/\s+/).map(w => w.replace(/[^a-z]/g, ''));
   const connectorCount = words.filter(w => connectors.includes(w)).length;
   const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
   const ratio = sentences.length > 0 ? connectorCount / sentences.length : 0;

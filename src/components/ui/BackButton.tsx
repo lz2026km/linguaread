@@ -43,16 +43,19 @@ const BackButton: React.FC<BackButtonProps> = ({
   };
 
   const base = dark
-    ? 'text-text-muted hover:text-white hover:bg-white/10'
-    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-text-muted dark:hover:text-white dark:hover:bg-gray-700';
+    ? 'text-white/80 hover:bg-white/10 hover:text-white'
+    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white';
 
   return (
-    <Button variant="ghost"
+    <Button
+      variant="ghost"
       onClick={handleBack}
-      aria-label={label}
-      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none ${base} ${className}`}
+      aria-label={iconOnly ? label : undefined}
+      className={`inline-flex items-center gap-1.5 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+        iconOnly ? 'h-11 w-11 p-0' : 'px-3 py-2'
+      } ${base} ${className}`}
     >
-      <ArrowLeft className="w-4 h-4 flex-shrink-0" />
+      <ArrowLeft className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
       {!iconOnly && <span>{label}</span>}
     </Button>
   );

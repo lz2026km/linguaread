@@ -43,7 +43,7 @@ describe('content workstream A', () => {
 
   it('adds 100 beginner listening lessons', () => {
     expect(megaListeningLessons3).toHaveLength(100);
-    expect(listeningLessons.length).toBe(700);
+    expect(listeningLessons.length).toBe(800);
     expect(megaListeningLessons3.every((l) => words(l.transcript) >= 200 && l.questions.length >= 3 && l.segments.length > 0 && l.segments.every((s) => s.textZh) && String(l.audioUrl).startsWith('tts://en/'))).toBe(true);
   });
 

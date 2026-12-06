@@ -61,8 +61,8 @@ export default function TourGuide({ steps = defaultSteps, onComplete, onSkip, au
 
   return (
     <AnimatePresence>
-      <motion.div className="fixed inset-0 z-[60]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={handleSkip} />
+      <motion.div className="fixed inset-0 z-[60]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label="功能引导">
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={handleSkip} aria-hidden="true" />
 
         <motion.div
           key={step.id}

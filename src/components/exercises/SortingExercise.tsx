@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle, RotateCcw, GripVertical } from 'lucide-react';
 import Button from '../ui/Button';
@@ -38,6 +38,10 @@ const SortingExercise: React.FC<SortingExerciseProps> = ({
   });
   const [draggedItem, setDraggedItem] = useState<SortingItem | null>(null);
   const [isComplete, setIsComplete] = useState(false);
+  const completeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (completeTimerRef.current) clearTimeout(completeTimerRef.current);
+  }, []);
 
   const unsortedItems = useMemo(() => {
     const sortedIds = Object.values(sortedItems).flat();
@@ -58,7 +62,9 @@ const SortingExercise: React.FC<SortingExerciseProps> = ({
 
     const totalSorted = Object.values(sortedItems).flat().length + 1;
     if (totalSorted === items.length) {
-      setTimeout(() => {
+      if (completeTimerRef.current) clearTimeout(completeTimerRef.current);
+      completeTimerRef.current = setTimeout(() => {
+        completeTimerRef.current = null;
         const correctCount = Object.entries(sortedItems).reduce((count, [catId, itemIds]) => {
           return count + itemIds.filter(id => {
             const item = items.find(i => i.id === id);

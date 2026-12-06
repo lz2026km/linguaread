@@ -14,14 +14,30 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
 }
 
+/**
+ * Variant contrast notes (WCAG AA, normal text):
+ * - primary  indigo-600 (#4f46e5) on white 6.3:1
+ * - secondary gray-900 on white / gray-900 on gray-100 in dark
+ * - outline / ghost use gray-700 / gray-300 text, never gray-400
+ * - danger  red-600 on white 4.8:1
+ * - success green-700 on white 5.0:1
+ * - soft    indigo-600 on indigo-50 6.1:1 / indigo-300 on indigo-950 in dark
+ */
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800 shadow-e1 focus-visible:ring-indigo-500',
-  secondary: 'bg-gray-900 text-white hover:bg-gray-800 active:bg-gray-950 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white shadow-e1 focus-visible:ring-gray-500',
-  outline: 'border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 active:bg-gray-100 focus-visible:ring-gray-400',
-  ghost: 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 active:bg-gray-200 focus-visible:ring-gray-400',
-  danger: 'bg-red-600 text-white hover:bg-red-700 active:bg-red-800 shadow-e1 focus-visible:ring-red-500',
-  success: 'bg-green-600 text-white hover:bg-green-700 active:bg-green-800 shadow-e1 focus-visible:ring-green-500',
-  soft: 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100 active:bg-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-400 dark:hover:bg-indigo-900/50 focus-visible:ring-indigo-400',
+  primary:
+    'bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800 shadow-e1 focus-visible:ring-indigo-500 dark:bg-indigo-600 dark:hover:bg-indigo-500',
+  secondary:
+    'bg-gray-900 text-white hover:bg-gray-800 active:bg-gray-950 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white shadow-e1 focus-visible:ring-gray-500',
+  outline:
+    'border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 bg-transparent hover:bg-gray-50 dark:hover:bg-gray-800 active:bg-gray-100 dark:active:bg-gray-700 focus-visible:ring-gray-400',
+  ghost:
+    'text-gray-600 dark:text-gray-300 bg-transparent hover:bg-gray-100 dark:hover:bg-gray-800 active:bg-gray-200 dark:active:bg-gray-700 focus-visible:ring-gray-400',
+  danger:
+    'bg-red-600 text-white hover:bg-red-700 active:bg-red-800 shadow-e1 focus-visible:ring-red-500',
+  success:
+    'bg-green-700 text-white hover:bg-green-800 active:bg-green-900 shadow-e1 focus-visible:ring-green-600',
+  soft:
+    'bg-indigo-50 text-indigo-600 hover:bg-indigo-100 active:bg-indigo-200 dark:bg-indigo-900/40 dark:text-indigo-300 dark:hover:bg-indigo-900/60 dark:active:bg-indigo-900/80 focus-visible:ring-indigo-400',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -57,8 +73,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
     <button
       ref={ref}
       disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={twMerge(
-        'inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none',
+        'inline-flex select-none items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900 disabled:pointer-events-none disabled:opacity-60',
         variantClasses[variant],
         sizeClasses[size],
         iconSizeClasses[size],
@@ -67,7 +84,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
       )}
       {...rest}
     >
-      {loading ? <Loader2 className="animate-spin" /> : icon}
+      {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : icon}
       {children}
       {iconRight}
     </button>

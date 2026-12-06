@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Filter, BookOpen, ChevronDown, ChevronUp, Volume2, CheckCircle2, XCircle, RotateCcw } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +16,8 @@ import Button from '../components/ui/Button';
 import { addWrongWord, getWrongWords, markWrongWordMastered } from '../utils/storage';
 import { trackEvent } from '../services/analytics/eventBus';
 import { processGoalEvents } from '../services/goals/goalService';
+import VirtualGrid from '../components/perf/VirtualGrid';
+import { shouldVirtualize } from '../components/perf/VirtualizedList';
 
 // ========== 练习 ==========
 
@@ -297,10 +299,30 @@ const GrammarExercisePanel: React.FC<GrammarExercisePanelProps> = ({
   );
 };
 
+/** Reports its content height so a virtualized row can grow when expanded. */
+const MeasuredBlock: React.FC<{ onHeight: (height: number) => void; children: React.ReactNode }> = ({
+  onHeight,
+  children,
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const report = () => onHeight(node.getBoundingClientRect().height);
+    report();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(report);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [onHeight]);
+  return <div ref={ref}>{children}</div>;
+};
+
 const GrammarPage: React.FC = () => {
   const [selectedLevel, setSelectedLevel] = useState('elementary');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedSectionHeight, setExpandedSectionHeight] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const { speak, stop } = useSpeechSynthesis();
   const { t } = useTranslation();
@@ -441,6 +463,117 @@ const GrammarPage: React.FC = () => {
     setExpandedId(expandedId === id ? null : id);
   };
 
+  // 展开的条目高度不定：由内容实际测量后反馈给虚拟列表的行高。
+  useEffect(() => {
+    setExpandedSectionHeight(0);
+  }, [expandedId, selectedLevel, selectedCategory]);
+
+  const handleExpandedHeight = useCallback((height: number) => {
+    const next = Math.ceil(height);
+    setExpandedSectionHeight((prev) => (Math.abs(prev - next) < 2 ? prev : next));
+  }, []);
+
+  const grammarRowHeight = useCallback(
+    (_rowIndex: number, row: GrammarItem[]) =>
+      row.some((item) => item.id === expandedId) ? 128 + expandedSectionHeight : 122,
+    [expandedId, expandedSectionHeight]
+  );
+
+  const virtualizeGrammar = shouldVirtualize(grammarItems.length, 122, 640);
+  const linkedGrammarIndex = useMemo(
+    () => (linkedGrammar ? grammarItems.findIndex((item) => item.id === linkedGrammar.id) : -1),
+    [linkedGrammar, grammarItems]
+  );
+
+  const renderGrammarCard = (item: GrammarItem) => (
+    <motion.div
+      key={item.id}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
+      className="h-full overflow-hidden bg-white dark:bg-gray-800 rounded-card shadow-e1 border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md"
+    >
+      <Button
+        onClick={() => toggleExpand(item.id)}
+        variant="ghost"
+        className="!w-full !h-auto !p-4 !rounded-none flex items-center justify-between text-left"
+        aria-expanded={expandedId === item.id}
+        aria-label={t('grammar.toggleDetail', '展开或收起语法详情')}
+      >
+        <div className="flex-1 pr-4">
+          <div className="flex items-center space-x-2 mb-1">
+            <span className={`px-2 py-0.5 rounded text-xs font-medium ${getLevelColor(item.level)}`}>
+              {item.level === 'elementary' ? '小学' : item.level === 'junior' ? '初中' : item.level === 'senior' ? '高中' : '大学'}
+            </span>
+            <span className="text-xs text-text-muted">
+              {GRAMMAR_CATEGORIES.find(c => c.id === item.category)?.name}
+            </span>
+          </div>
+          <h3 className="text-base font-semibold text-gray-800 dark:text-gray-100">{item.titleZh}</h3>
+          <p className="text-sm text-text-muted">{item.title}</p>
+        </div>
+        <div className="text-text-muted">
+          {expandedId === item.id ? (
+            <ChevronUp className="w-5 h-5" />
+          ) : (
+            <ChevronDown className="w-5 h-5" />
+          )}
+        </div>
+      </Button>
+
+      {expandedId === item.id && (
+        <MeasuredBlock onHeight={handleExpandedHeight}>
+          <div className="px-4 pb-4 border-t border-gray-100 dark:border-gray-700 animate-fadeIn">
+            <div className="pt-4">
+              <div className="prose prose-sm max-w-none text-gray-600 dark:text-gray-300 whitespace-pre-line mb-4">
+                {item.content}
+              </div>
+              {item.contentZh && (
+                <div className="text-sm text-text-muted whitespace-pre-line bg-gray-50 dark:bg-gray-900/40 rounded-lg p-3 mb-4">
+                  {item.contentZh}
+                </div>
+              )}
+              {item.examples && item.examples.length > 0 && (
+                <div>
+                  <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">{t('grammar.examples', '例句')}：</h4>
+                  <ul className="space-y-2">
+                    {item.examples.map((example) => (
+                      <li key={example} className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-300 pl-3 border-l-2 border-indigo-200 py-1">
+                        <span>{example}</span>
+                        <Button
+                          onClick={() => playExample(example)}
+                          variant="soft"
+                          size="xs"
+                          className="ml-2 !rounded-full !px-1.5"
+                          aria-label={t('grammar.playAudio', '播放读音')}
+                          title={t('grammar.playAudio', '播放读音')}
+                        >
+                          <Volume2 className="w-4 h-4" />
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <GrammarExercisePanel
+                item={item}
+                state={practice[item.id] ?? EMPTY_PRACTICE}
+                onlyWeak={onlyWeak}
+                weakTokens={weakTokens}
+                onToggleOnlyWeak={() => setOnlyWeak((value) => !value)}
+                onAnswer={(exercise, value) => handlePracticeAnswer(item, exercise, value)}
+                onCheck={(exercise) => handleCheckExercise(item, exercise)}
+                onMarkDone={(exercise) => handleMarkOpenExerciseDone(item, exercise)}
+                onReset={() => handleResetPractice(item.id)}
+              />
+            </div>
+          </div>
+        </MeasuredBlock>
+      )}
+    </motion.div>
+  );
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100">
       <Header title="语法学习" />
@@ -511,101 +644,28 @@ const GrammarPage: React.FC = () => {
         </div>
 
         {/* 语法列表 */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy={isLoading}>
+        <div aria-busy={isLoading}>
           {isLoading ? (
-            <>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
               {[0, 1, 2].map((i) => <GrammarSkeletonFrame key={i} />)}
-            </>
+            </div>
           ) : grammarItems.length > 0 ? (
-            grammarItems.map((item) => (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25 }}
-                className="bg-white dark:bg-gray-800 rounded-card shadow-e1 border border-gray-100 dark:border-gray-700 overflow-hidden transition-shadow hover:shadow-md"
-              >
-                <Button
-                  onClick={() => toggleExpand(item.id)}
-                  variant="ghost"
-                  className="!w-full !h-auto !p-4 !rounded-none flex items-center justify-between text-left"
-                  aria-expanded={expandedId === item.id}
-                  aria-label={t('grammar.toggleDetail', '展开或收起语法详情')}
-                >
-                  <div className="flex-1 pr-4">
-                    <div className="flex items-center space-x-2 mb-1">
-                      <span className={`px-2 py-0.5 rounded text-xs font-medium ${getLevelColor(item.level)}`}>
-                        {item.level === 'elementary' ? '小学' : item.level === 'junior' ? '初中' : item.level === 'senior' ? '高中' : '大学'}
-                      </span>
-                      <span className="text-xs text-text-muted">
-                        {GRAMMAR_CATEGORIES.find(c => c.id === item.category)?.name}
-                      </span>
-                    </div>
-                    <h3 className="text-base font-semibold text-gray-800 dark:text-gray-100">{item.titleZh}</h3>
-                    <p className="text-sm text-text-muted">{item.title}</p>
-                  </div>
-                  <div className="text-text-muted">
-                    {expandedId === item.id ? (
-                      <ChevronUp className="w-5 h-5" />
-                    ) : (
-                      <ChevronDown className="w-5 h-5" />
-                    )}
-                  </div>
-                </Button>
-
-                {expandedId === item.id && (
-                  <div className="px-4 pb-4 border-t border-gray-100 dark:border-gray-700 animate-fadeIn">
-                    <div className="pt-4">
-                      <div className="prose prose-sm max-w-none text-gray-600 dark:text-gray-300 whitespace-pre-line mb-4">
-                        {item.content}
-                      </div>
-                      {item.contentZh && (
-                        <div className="text-sm text-text-muted whitespace-pre-line bg-gray-50 dark:bg-gray-900/40 rounded-lg p-3 mb-4">
-                          {item.contentZh}
-                        </div>
-                      )}
-                      {item.examples && item.examples.length > 0 && (
-                        <div>
-                          <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">{t('grammar.examples', '例句')}：</h4>
-                          <ul className="space-y-2">
-                            {item.examples.map((example, index) => (
-                              <li key={index} className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-300 pl-3 border-l-2 border-indigo-200 py-1">
-                                <span>{example}</span>
-                                <Button
-                                  onClick={() => playExample(example)}
-                                  variant="soft"
-                                  size="xs"
-                                  className="ml-2 !rounded-full !px-1.5"
-                                  aria-label={t('grammar.playAudio', '播放读音')}
-                                  title={t('grammar.playAudio', '播放读音')}
-                                >
-                                  <Volume2 className="w-4 h-4" />
-                                </Button>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-
-                      <GrammarExercisePanel
-                        item={item}
-                        state={practice[item.id] ?? EMPTY_PRACTICE}
-                        onlyWeak={onlyWeak}
-                        weakTokens={weakTokens}
-                        onToggleOnlyWeak={() => setOnlyWeak((value) => !value)}
-                        onAnswer={(exercise, value) => handlePracticeAnswer(item, exercise, value)}
-                        onCheck={(exercise) => handleCheckExercise(item, exercise)}
-                        onMarkDone={(exercise) => handleMarkOpenExerciseDone(item, exercise)}
-                        onReset={() => handleResetPractice(item.id)}
-                      />
-                    </div>
-                  </div>
-                )}
-              </motion.div>
-            ))
+            virtualizeGrammar ? (
+              <VirtualGrid
+                items={grammarItems}
+                getKey={(item) => item.id}
+                renderItem={renderGrammarCard}
+                minColumnWidth={280}
+                rowHeight={grammarRowHeight}
+                scrollToIndex={linkedGrammarIndex >= 0 ? linkedGrammarIndex : undefined}
+              />
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
+                {grammarItems.map((item) => renderGrammarCard(item))}
+              </div>
+            )
           ) : (
             <EmptyState
-              className="col-span-full"
               icon={<BookOpen />}
               title={t('grammar.empty', '暂无语法内容')}
               description={t('grammar.emptyHint', '该分类下还没有语法内容，试试切换条件')}

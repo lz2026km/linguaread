@@ -118,6 +118,7 @@ export default function AchievementGrid({ filterCategory = 'all' }: AchievementG
             <div
               className="absolute inset-0 bg-black/50"
               onClick={() => setSelectedAchievement(null)}
+              aria-hidden="true"
             />
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}

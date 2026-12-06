@@ -1,14 +1,31 @@
-import React, { useState, useRef, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 
 interface VirtualizedListProps<T> {
   items: T[];
-  itemHeight: number;
+  /** Fixed row height, or a function when rows can grow (e.g. expanded cards). */
+  itemHeight: number | ((index: number) => number);
   containerHeight: number;
   renderItem: (item: T, index: number) => React.ReactNode;
   overscan?: number;
   className?: string;
   onEndReached?: () => void;
   loading?: boolean;
+  /** Stable identity for a row; defaults to the index for static lists. */
+  getKey?: (item: T, index: number) => React.Key;
+  /** Scrolls the row at this index into view when it changes. */
+  scrollToIndex?: number;
+}
+
+/** First index whose offset range ends after `target` (binary search). */
+function findIndexAtOffset(offsets: number[], target: number): number {
+  let low = 0;
+  let high = offsets.length - 2;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (offsets[mid + 1] <= target) low = mid + 1;
+    else high = mid;
+  }
+  return low;
 }
 
 function VirtualizedList<T>({
@@ -20,16 +37,28 @@ function VirtualizedList<T>({
   className = '',
   onEndReached,
   loading = false,
+  getKey,
+  scrollToIndex,
 }: VirtualizedListProps<T>) {
   const [scrollTop, setScrollTop] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const totalHeight = items.length * itemHeight;
+  const offsets = useMemo(() => {
+    const result = new Array<number>(items.length + 1);
+    result[0] = 0;
+    for (let i = 0; i < items.length; i++) {
+      const height = typeof itemHeight === 'function' ? itemHeight(i) : itemHeight;
+      result[i + 1] = result[i] + Math.max(0, height);
+    }
+    return result;
+  }, [items.length, itemHeight]);
 
-  const startIndex = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan);
+  const totalHeight = offsets[items.length] ?? 0;
+
+  const startIndex = Math.max(0, findIndexAtOffset(offsets, scrollTop) - overscan);
   const endIndex = Math.min(
     items.length - 1,
-    Math.floor((scrollTop + containerHeight) / itemHeight) + overscan
+    findIndexAtOffset(offsets, scrollTop + containerHeight) + overscan
   );
 
   const visibleItems = useMemo(() => {
@@ -38,6 +67,18 @@ function VirtualizedList<T>({
       index: startIndex + i,
     }));
   }, [items, startIndex, endIndex]);
+
+  // Keep deep links working: bring a requested row into view when it changes.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || scrollToIndex == null || items.length === 0) return;
+    const index = Math.max(0, Math.min(scrollToIndex, items.length - 1));
+    const top = offsets[index];
+    if (top === undefined) return;
+    // Already visible (e.g. re-run after a row was measured/expanded): don't jump.
+    if (top >= container.scrollTop && top < container.scrollTop + container.clientHeight) return;
+    container.scrollTop = Math.max(0, top - 8);
+  }, [scrollToIndex, offsets, items.length]);
 
   const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
     const target = e.target as HTMLDivElement;
@@ -61,13 +102,13 @@ function VirtualizedList<T>({
       <div style={{ height: totalHeight, position: 'relative' }}>
         {visibleItems.map(({ item, index }) => (
           <div
-            key={index}
+            key={getKey ? getKey(item, index) : index}
             style={{
               position: 'absolute',
-              top: index * itemHeight,
+              top: offsets[index],
               left: 0,
               right: 0,
-              height: itemHeight,
+              height: offsets[index + 1] - offsets[index],
             }}
           >
             {renderItem(item, index)}

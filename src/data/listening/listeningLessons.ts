@@ -17,6 +17,7 @@ import { podcastsReal } from './podcasts-real';
 import { megaListeningLessons } from './mega-lessons';
 import { megaListeningLessons2 } from './mega-lessons-2';
 import { megaListeningLessons3 } from './mega-lessons-3';
+import { megaListeningLessons4 } from './mega-lessons-4';
 import { withSynthesizedAudio, type AudioEnabledLesson } from './listeningAudioHelper';
 import { enhanceListeningLessons } from './listeningQualityFix';
 import { articles } from '../articles';
@@ -65,6 +66,7 @@ const rawListeningLessons: ListeningLesson[] = withSynthesizedAudio(enhanceListe
   ...megaListeningLessons,
   ...megaListeningLessons2,
   ...megaListeningLessons3,
+  ...megaListeningLessons4,
   // ===== BEGINNER =====
   {
     id: 'b001',

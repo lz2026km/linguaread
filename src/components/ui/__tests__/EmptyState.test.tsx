@@ -37,4 +37,21 @@ describe('EmptyState', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add' }));
     expect(onClick).toHaveBeenCalledOnce();
   });
+
+  it('renders a secondary action and calls its handler', async () => {
+    const onSecondary = vi.fn();
+    render(
+      <EmptyState
+        title="Empty"
+        secondaryAction={{ label: 'Learn more', onClick: onSecondary }}
+      />
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Learn more' }));
+    expect(onSecondary).toHaveBeenCalledOnce();
+  });
+
+  it('uses the primary button style for the default action variant', () => {
+    render(<EmptyState title="Empty" action={{ label: 'Create', onClick: () => {} }} />);
+    expect(screen.getByRole('button', { name: 'Create' }).className).toContain('bg-indigo-600');
+  });
 });

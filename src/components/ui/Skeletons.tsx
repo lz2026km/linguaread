@@ -28,7 +28,7 @@ function withClassName(
   displayName: string
 ): React.FC<SkeletonFrameProps> {
   const Wrapped: React.FC<SkeletonFrameProps> = ({ className = '' }) => (
-    <div className={className}>
+    <div className={className} aria-hidden="true">
       <Component />
     </div>
   );

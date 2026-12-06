@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle, XCircle, RotateCcw } from 'lucide-react';
 import Button from '../ui/Button';
@@ -26,6 +26,10 @@ const MatchPairs: React.FC<MatchPairsProps> = ({
   const [matchedPairs, setMatchedPairs] = useState<Set<string>>(new Set());
   const [wrongPairs, setWrongPairs] = useState<Set<string>>(new Set());
   const [isComplete, setIsComplete] = useState(false);
+  const wrongPairTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (wrongPairTimerRef.current) clearTimeout(wrongPairTimerRef.current);
+  }, []);
 
   const shuffledRight = React.useMemo(() => shuffleArray(pairs), [pairs]);
 
@@ -58,7 +62,9 @@ const MatchPairs: React.FC<MatchPairsProps> = ({
       }
     } else {
       setWrongPairs(prev => new Set(prev).add(selectedLeft));
-      setTimeout(() => {
+      if (wrongPairTimerRef.current) clearTimeout(wrongPairTimerRef.current);
+      wrongPairTimerRef.current = setTimeout(() => {
+        wrongPairTimerRef.current = null;
         setSelectedLeft(null);
         setWrongPairs(prev => {
           const next = new Set(prev);

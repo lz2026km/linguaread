@@ -1171,6 +1171,10 @@ const SearchPage: React.FC = () => {
     [query]
   );
 
+  // 同一查询在渲染中被多处使用的派生数据：只计算一次。
+  const suggestedLanguages = useMemo(() => getSuggestedLanguages(query), [query]);
+  const supportedModalities = useMemo(() => getSupportedModalities(), []);
+
   const commitSearch = (term: string) => {
     const trimmed = term.trim();
     if (!trimmed) return;
@@ -1419,8 +1423,8 @@ const SearchPage: React.FC = () => {
           <h3 className={`text-sm font-semibold mb-2 flex items-center ${sectionTitleClass}`}><Globe className="w-4 h-4 mr-1.5" />跨语言检索</h3>
           <p className={`text-xs ${subTextClass}`}>
             当前查询语言：{getLanguageLabel(detectLanguage(query))}
-            {getSuggestedLanguages(query).length > 0 && (
-              <>，可尝试：{getSuggestedLanguages(query).map(lang => LANGUAGE_LABELS[lang] || lang).join(' / ')}</>
+            {suggestedLanguages.length > 0 && (
+              <>，可尝试：{suggestedLanguages.map(lang => LANGUAGE_LABELS[lang] || lang).join(' / ')}</>
             )}
           </p>
         </div>
@@ -1429,7 +1433,7 @@ const SearchPage: React.FC = () => {
         <div className={`rounded-xl border p-4 ${panelClass}`}>
           <h3 className={`text-sm font-semibold mb-2 flex items-center ${sectionTitleClass}`}><SlidersHorizontal className="w-4 h-4 mr-1.5" />多模态搜索</h3>
           <div className="flex flex-wrap gap-1.5">
-            {getSupportedModalities().map(mode => {
+            {supportedModalities.map(mode => {
               const active = mode === 'text';
               return (
                 <span

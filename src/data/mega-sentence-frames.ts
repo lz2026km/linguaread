@@ -11,7 +11,7 @@ export interface SentenceFrame {
   level: string;
 }
 
-export const sentenceFrames: SentenceFrame[] = [
+const baseSentenceFrames: SentenceFrame[] = [
   { id: 'sf-001', frame: "In my opinion ___ is more important than ___ in the long run.", frameZh: "在我看来从长远看 ___ 比 ___ 更重要。", function: "opinion", functionZh: "表达观点", example: "In my opinion price is more important than quality in the long run.", exampleZh: "在我看来从长远看 价格 比 质量 更重要。", level: 'C1' },
   { id: 'sf-002', frame: "In my opinion ___ should be the first thing we consider.", frameZh: "在我看来___ 应该是我们首先考虑的事情。", function: "opinion", functionZh: "表达观点", example: "In my opinion price should be the first thing we consider.", exampleZh: "在我看来价格 应该是我们首先考虑的事情。", level: 'B1' },
   { id: 'sf-003', frame: "In my opinion the real question is whether ___ can support ___.", frameZh: "在我看来真正的问题是 ___ 能否支撑 ___。", function: "opinion", functionZh: "表达观点", example: "In my opinion the real question is whether price can support quality.", exampleZh: "在我看来真正的问题是 价格 能否支撑 质量。", level: 'B1' },
@@ -516,3 +516,7 @@ export const sentenceFrames: SentenceFrame[] = [
 
 export const sentenceFramesByFunction = (fn: string): SentenceFrame[] =>
   sentenceFrames.filter((f) => f.function === fn);
+
+// Content workstream: 86 additional frames from mega-sentence-frames-2.
+import { sentenceFramesExtra } from './mega-sentence-frames-2';
+export const sentenceFrames: SentenceFrame[] = [...baseSentenceFrames, ...sentenceFramesExtra];

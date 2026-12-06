@@ -107,61 +107,55 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       const stackTrace = serializeStack(this.state.errorInfo);
 
       return (
-        <div className="min-h-[60vh] flex items-center justify-center p-4">
+        <div className="flex min-h-[60vh] items-center justify-center p-4">
           <div className="w-full max-w-lg">
-            <div className="bg-white dark:bg-gray-800 rounded-card shadow-xl border border-gray-200 dark:border-gray-700 p-8 text-center">
-              <div className="w-16 h-16 mx-auto mb-4 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
-                <AlertTriangle className="w-8 h-8 text-red-600 dark:text-red-400" />
+            <div
+              role="alert"
+              aria-live="assertive"
+              className="rounded-card border border-subtle bg-surface p-8 text-center shadow-e3"
+            >
+              <div aria-hidden="true" className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
+                <AlertTriangle className="h-8 w-8 text-red-600 dark:text-red-400" />
               </div>
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+              <h2 className="mb-2 text-xl font-bold text-text-primary">
                 页面出错了
               </h2>
-              <p className="text-gray-600 dark:text-text-muted text-sm mb-6">
+              <p className="mb-6 text-sm text-text-muted">
                 {isDev ? errorMsg : '发生了意外错误，请尝试刷新页面。'}
               </p>
 
               {isDev && stackTrace && (
                 <details className="mb-6 text-left">
-                  <summary className="text-xs text-text-muted cursor-pointer hover:text-gray-700 dark:hover:text-text-muted select-none">
+                  <summary className="cursor-pointer select-none rounded text-xs text-text-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
                     查看错误详情
                   </summary>
-                  <pre className="mt-2 p-3 bg-gray-100 dark:bg-gray-900 rounded-lg text-xs text-red-600 dark:text-red-400 overflow-auto max-h-48 whitespace-pre-wrap">
+                  <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-surface-raised p-3 text-xs text-red-600 dark:text-red-400">
                     {stackTrace}
                   </pre>
                 </details>
               )}
 
-              <div className="flex gap-3 justify-center flex-wrap">
-                <Button variant="primary"
-                  onClick={this.handleReset}
-                  className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
-                >
-                  <RefreshCw className="w-4 h-4" />
+              <div className="flex flex-wrap justify-center gap-3">
+                <Button variant="primary" onClick={this.handleReset} icon={<RefreshCw className="h-4 w-4" />}>
                   重试
                 </Button>
-                <Button variant="ghost"
-                  onClick={this.handleGoHome}
-                  className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-text-muted rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm font-medium"
-                >
-                  <Home className="w-4 h-4" />
+                <Button variant="outline" onClick={this.handleGoHome} icon={<Home className="h-4 w-4" />}>
                   返回首页
                 </Button>
-                <Button variant="ghost"
+                <Button
+                  variant="outline"
                   onClick={this.handleResetAppData}
-                  className="flex items-center gap-2 px-4 py-2 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-300 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors text-sm font-medium"
+                  icon={<Database className="h-4 w-4" />}
+                  className="border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-300 dark:hover:bg-red-900/30"
                 >
-                  <Database className="w-4 h-4" />
                   重置应用数据
                 </Button>
                 {isDev && stackTrace && (
-                  <Button variant="ghost"
-                    onClick={this.handleCopy}
-                    className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-text-muted rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm font-medium"
-                  >
+                  <Button variant="outline" onClick={this.handleCopy}>
                     {this.state.copied ? (
-                      <Check className="w-4 h-4 text-green-500" />
+                      <Check className="h-4 w-4 text-green-500" aria-hidden="true" />
                     ) : (
-                      <Copy className="w-4 h-4" />
+                      <Copy className="h-4 w-4" aria-hidden="true" />
                     )}
                     {this.state.copied ? '已复制' : '复制错误'}
                   </Button>

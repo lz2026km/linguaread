@@ -16,6 +16,10 @@ export const fontSize = {
   '4xl': ['2.25rem', { lineHeight: '2.5rem' }],
   '5xl': ['3rem', { lineHeight: '1' }],
   '6xl': ['3.75rem', { lineHeight: '1' }],
+  /* Display scale (mirrors tailwind.config.js) for page headers/hero copy. */
+  'display-sm': ['1.75rem', { lineHeight: '2.125rem', letterSpacing: '-0.02em' }],
+  display: ['2.25rem', { lineHeight: '2.625rem', letterSpacing: '-0.025em' }],
+  'display-lg': ['3rem', { lineHeight: '3.25rem', letterSpacing: '-0.03em' }],
 } as const;
 
 export const fontWeight = {

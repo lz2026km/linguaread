@@ -1,14 +1,68 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 interface TooltipProps {
   children: React.ReactNode;
   content: string;
   position?: 'top' | 'bottom' | 'left' | 'right';
+  /** Delay before showing, in ms. */
+  delay?: number;
+  /** Disable on touch/coarse pointers when the content is just a hint. */
+  disabled?: boolean;
 }
 
-/** Simple CSS-only tooltip wrapper. */
-const Tooltip: React.FC<TooltipProps> = ({ children, content, position = 'top' }) => {
+/**
+ * Lightweight tooltip. Shows on hover and on keyboard focus, hides on
+ * Escape, and exposes the content through aria-describedby.
+ */
+const Tooltip: React.FC<TooltipProps> = ({
+  children,
+  content,
+  position = 'top',
+  delay = 300,
+  disabled = false,
+}) => {
   const [visible, setVisible] = useState(false);
+  const showTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tooltipId = useId();
+
+  const clearTimers = useCallback(() => {
+    if (showTimer.current) clearTimeout(showTimer.current);
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    showTimer.current = null;
+    hideTimer.current = null;
+  }, []);
+
+  const show = useCallback(
+    (immediate = false) => {
+      if (disabled) return;
+      clearTimers();
+      if (immediate) setVisible(true);
+      else showTimer.current = setTimeout(() => setVisible(true), delay);
+    },
+    [clearTimers, delay, disabled]
+  );
+
+  const hide = useCallback(() => {
+    clearTimers();
+    hideTimer.current = setTimeout(() => setVisible(false), 80);
+  }, [clearTimers]);
+
+  useEffect(() => clearTimers, [clearTimers]);
+
+  // Attach the tooltip as a description without dropping the child's own.
+  let trigger = children;
+  if (React.isValidElement(children)) {
+    const childProps = children.props as { 'aria-describedby'?: string };
+    trigger = React.cloneElement(
+      children as React.ReactElement<Record<string, unknown>>,
+      {
+        'aria-describedby': childProps['aria-describedby']
+          ? `${childProps['aria-describedby']} ${tooltipId}`
+          : tooltipId,
+      }
+    );
+  }
 
   const positionClasses: Record<string, string> = {
     top: 'bottom-full left-1/2 -translate-x-1/2 mb-2',
@@ -18,13 +72,30 @@ const Tooltip: React.FC<TooltipProps> = ({ children, content, position = 'top' }
   };
 
   return (
-    <div className="relative inline-flex" onMouseEnter={() => setVisible(true)} onMouseLeave={() => setVisible(false)}>
-      {children}
-      {visible && (
-        <div className={`absolute z-50 px-2 py-1 text-xs font-medium text-white bg-gray-900 dark:bg-gray-700 rounded whitespace-nowrap pointer-events-none ${positionClasses[position]}`}>
-          {content}
-        </div>
-      )}
+    <div
+      className="relative inline-flex"
+      onMouseEnter={() => show()}
+      onMouseLeave={hide}
+      onFocus={() => show(true)}
+      onBlur={hide}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && visible) {
+          e.stopPropagation();
+          setVisible(false);
+        }
+      }}
+    >
+      {trigger}
+      <div
+        id={tooltipId}
+        role="tooltip"
+        aria-hidden={!visible}
+        className={`pointer-events-none absolute z-tooltip whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs font-medium text-white shadow-e1 transition-opacity duration-150 dark:bg-gray-700 ${
+          positionClasses[position]
+        } ${visible ? 'opacity-100' : 'invisible opacity-0'}`}
+      >
+        {content}
+      </div>
     </div>
   );
 };

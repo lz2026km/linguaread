@@ -12,6 +12,8 @@ interface StepperProps {
   disabled?: boolean;
   className?: string;
   size?: 'sm' | 'md' | 'lg';
+  /** Accessible name for the numeric input. */
+  label?: string;
 }
 
 const sizeConfig = {
@@ -41,6 +43,7 @@ export const Stepper: React.FC<StepperProps> = ({
   disabled = false,
   className = '',
   size = 'md',
+  label = '数值',
 }) => {
   const config = sizeConfig[size];
   const isMin = value <= min;
@@ -76,7 +79,7 @@ export const Stepper: React.FC<StepperProps> = ({
   };
 
   return (
-    <div className={`inline-flex items-center ${className}`}>
+    <div className={`inline-flex items-center ${className}`} role="group" aria-label={label}>
       <Button variant="ghost"
         type="button"
         onClick={decrement}
@@ -95,9 +98,11 @@ export const Stepper: React.FC<StepperProps> = ({
         onChange={handleInputChange}
         onKeyDown={handleKeyDown}
         min={min}
-        max={max}
+        max={Number.isFinite(max) ? max : undefined}
         step={step}
         disabled={disabled}
+        aria-label={label}
+        inputMode="numeric"
         className={`${config.input} text-center border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
       />
 

@@ -43,13 +43,13 @@ describe('content workstream B', () => {
     expect(megaExamPapers2.every((p) => p.questions.length >= 10 && p.questions.length <= 20)).toBe(true);
     expect(megaExamPapers2.every((p) => p.questions.every((q) => words(q.explanation) >= 15 && q.explanation.includes('中文') && !!q.skill && !!q.difficulty && !!q.explanationZh))).toBe(true);
 
-    expect(report.readingPassages).toBe(660);
+    expect(report.readingPassages).toBe(800);
     expect(report.newReadingPassages).toBe(176);
     expect(report.emptyExplanationZh).toBe(0);
     expect(report.wordCountMismatch).toBe(0);
     expect(megaReadingPassages2.every((r) => r.wordCount >= 250 && r.wordCount <= 450 && r.questions.length === 5 && r.questions.every((q) => q.options.length === 4 && words(q.explanation) >= 15) && r.vocabulary!.length === 5 && r.fillInBlanks.length > 0 && r.matchPairs.length > 0 && !!r.passageZh)).toBe(true);
 
-    expect(report.listeningLessons).toBe(700);
+    expect(report.listeningLessons).toBe(800);
     expect(report.newListeningLessons).toBe(186);
     expect(report.lessonsWithoutAudio).toBe(0);
     expect(megaListeningLessons2.every((l) => wc(l.transcript) >= 200 && wc(l.transcript) <= 350 && l.questions.length >= 3 && l.questions.length <= 5 && l.audioUrl.startsWith('tts://en/') && l.segments.length > 0 && !!l.transcriptZh)).toBe(true);

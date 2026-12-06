@@ -39,11 +39,15 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
 
   useEffect(() => {
     let cancelled = false;
-    void getCachedReadingProgress(article.id).then((progress) => {
-      if (!cancelled) {
-        setReadProgress(progress && progress.readPercentage > 0.02 ? progress.readPercentage : null);
-      }
-    });
+    void getCachedReadingProgress(article.id)
+      .then((progress) => {
+        if (!cancelled) {
+          setReadProgress(progress && progress.readPercentage > 0.02 ? progress.readPercentage : null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setReadProgress(null);
+      });
     return () => {
       cancelled = true;
     };
@@ -61,12 +65,22 @@ const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
         e.preventDefault();
         handleNavigate();
       }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleNavigate();
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      data-article-card
+      aria-label={article.title}
       onTouchEnd={(e) => {
         // 防止触摸设备上的默认行为
         e.preventDefault();
         handleNavigate();
       }}
-      className="block bg-white rounded-control shadow-e1 border border-gray-100 overflow-hidden hover:shadow-lg hover:border-indigo-200 transition-all duration-300 group active:scale-[0.99] cursor-pointer"
+      className="block bg-white rounded-control shadow-e1 border border-gray-100 overflow-hidden hover:shadow-lg hover:border-indigo-200 transition-all duration-300 group active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
     >
       {/* 卡片头部 */}
       <div className="p-4 sm:p-5">

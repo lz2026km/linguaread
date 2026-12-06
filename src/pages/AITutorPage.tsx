@@ -53,6 +53,8 @@ type SpeechRecognitionCtor = new () => {
   onerror: () => void;
   onend: () => void;
   start: () => void;
+  stop: () => void;
+  abort: () => void;
 };
 
 const STORAGE_KEY = 'linguaread-tutor-history';
@@ -94,6 +96,7 @@ export default function AITutorPage() {
   });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const recognitionRef = useRef<InstanceType<SpeechRecognitionCtor> | null>(null);
 
   useEffect(() => {
     const saved = safeGet<ConversationHistory[]>(STORAGE_KEY, []);
@@ -220,8 +223,14 @@ export default function AITutorPage() {
         SpeechRecognition?: SpeechRecognitionCtor;
         webkitSpeechRecognition?: SpeechRecognitionCtor;
       };
-      const SpeechRecognition = (speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition)!;
+      const SpeechRecognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        setIsListening(false);
+        return;
+      }
+      recognitionRef.current?.abort();
       const recognition = new SpeechRecognition();
+      recognitionRef.current = recognition;
       recognition.lang = 'en-US';
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
@@ -235,6 +244,12 @@ export default function AITutorPage() {
       recognition.start();
     }
   }, [isListening]);
+
+  // 离开页面时释放语音识别，避免麦克风与会话泄漏。
+  useEffect(() => () => {
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+  }, []);
 
   const filteredScenarios = conversationScenarios.filter(s => {
     const matchesCategory = activeCategory === 'all' || s.category === activeCategory;

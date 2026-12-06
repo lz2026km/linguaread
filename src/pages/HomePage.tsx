@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, Clock, Library, BookOpen, GraduationCap, School, Calendar, Check, X, ChevronLeft, ChevronRight, FileText, ClipboardList, Gamepad2, Lightbulb, Globe, Bot, Video, Pin } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -38,6 +38,10 @@ const HomePage: React.FC = () => {
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [checkInSuccess, setCheckInSuccess] = useState(false);
   const [todayCheckedIn, setTodayCheckedIn] = useState(false);
+  const checkInTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (checkInTimerRef.current) clearTimeout(checkInTimerRef.current);
+  }, []);
 
   // 今日国家
   const [countryOfTheDay, setCountryOfTheDay] = useState<Country | null>(null);
@@ -107,7 +111,9 @@ const HomePage: React.FC = () => {
         logger.error('[HomePage] Could not award check-in XP:', error);
         toast({ description: t('home.xpFailed', '打卡成功，但经验值记录失败，请稍后重试'), variant: 'warning' });
       }
-      setTimeout(() => {
+      if (checkInTimerRef.current) clearTimeout(checkInTimerRef.current);
+      checkInTimerRef.current = setTimeout(() => {
+        checkInTimerRef.current = null;
         setCheckInSuccess(false);
       }, 2000);
     }

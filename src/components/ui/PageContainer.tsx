@@ -31,7 +31,7 @@ const PageContainer: React.FC<PageContainerProps> = ({
 }) => {
   return (
     <div
-      className={`pt-20 pb-24 ${padded ? 'px-3 sm:px-4 lg:px-6 xl:px-8' : ''} mx-auto ${getContainerWidth(width)} ${className}`}
+      className={`mx-auto w-full min-w-0 pt-20 pb-24 ${padded ? 'px-3 sm:px-4 lg:px-6 xl:px-8' : ''} ${getContainerWidth(width)} ${className}`}
     >
       {children}
     </div>

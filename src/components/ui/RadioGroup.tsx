@@ -17,6 +17,7 @@ interface RadioGroupProps {
   name?: string;
   className?: string;
   orientation?: 'horizontal' | 'vertical';
+  'aria-label'?: string;
   children: React.ReactNode;
 }
 
@@ -28,6 +29,7 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
   name,
   className = '',
   orientation = 'vertical',
+  'aria-label': ariaLabel,
   children,
 }) => {
   const [internalValue, setInternalValue] = React.useState(defaultValue);
@@ -54,6 +56,8 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
     >
       <div
         role="radiogroup"
+        aria-label={ariaLabel}
+        aria-orientation={orientation}
         className={`
           ${orientation === 'horizontal' ? 'flex flex-wrap gap-2' : 'flex flex-col gap-2'}
           ${className}
@@ -86,21 +90,17 @@ export const RadioGroupItem: React.FC<RadioGroupItemProps> = ({
   const isDisabled = ctx.disabled || itemDisabled;
   const isSelected = ctx.value === value;
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      if (!isDisabled) ctx.onValueChange(value);
-    }
-  };
-
+  // Native radios already implement roving tabindex and arrow-key selection
+  // inside a same-name group, so no custom tabIndex/key handler is needed.
   const radioInput = (
     <span
-      className={`flex items-center justify-center w-5 h-5 rounded-full border-2 transition-all duration-200
-        ${isSelected ? 'border-primary' : 'border-gray-300 dark:border-gray-600'}
-        ${isDisabled ? 'opacity-50' : 'cursor-pointer hover:border-primary/70'}`}
+      aria-hidden="true"
+      className={`flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-gray-900
+        ${isSelected ? 'border-indigo-600' : 'border-gray-300 dark:border-gray-600'}
+        ${isDisabled ? 'opacity-50' : isSelected ? '' : 'group-hover:border-indigo-500/70'}`}
     >
       {isSelected && (
-        <span className="w-2.5 h-2.5 rounded-full bg-primary animate-scale-in" />
+        <span className="h-2.5 w-2.5 animate-scale-in rounded-full bg-indigo-600" />
       )}
     </span>
   );
@@ -108,12 +108,10 @@ export const RadioGroupItem: React.FC<RadioGroupItemProps> = ({
   if (card) {
     return (
       <label
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
         className={`
-          flex items-start gap-3 p-4 rounded-control border-2 transition-all duration-200
-          ${isSelected ? 'border-primary bg-primary/5' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'}
-          ${isDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+          group flex items-start gap-3 rounded-control border-2 p-4 transition-all duration-200
+          ${isSelected ? 'border-indigo-600 bg-indigo-50/60 dark:bg-indigo-900/20' : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'}
+          ${isDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
           ${className}
         `}
       >
@@ -124,21 +122,19 @@ export const RadioGroupItem: React.FC<RadioGroupItemProps> = ({
           checked={isSelected}
           onChange={() => !isDisabled && ctx.onValueChange(value)}
           disabled={isDisabled}
-          className="sr-only"
+          className="peer sr-only"
         />
         {radioInput}
-        <div className="flex-1">{children}</div>
+        <div className="flex-1 text-sm text-text-primary">{children}</div>
       </label>
     );
   }
 
   return (
     <label
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
       className={`
-        inline-flex items-center gap-2
-        ${isDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+        group inline-flex items-center gap-2
+        ${isDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
         ${className}
       `}
     >
@@ -149,10 +145,10 @@ export const RadioGroupItem: React.FC<RadioGroupItemProps> = ({
         checked={isSelected}
         onChange={() => !isDisabled && ctx.onValueChange(value)}
         disabled={isDisabled}
-        className="sr-only"
+        className="peer sr-only"
       />
       {radioInput}
-      <span className="text-sm font-medium text-gray-700 dark:text-text-muted">{children}</span>
+      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{children}</span>
     </label>
   );
 };

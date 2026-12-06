@@ -13,6 +13,8 @@ import { idiomsExpansion2 } from '../data/idioms-expansion-2';
 import { aggregatedIdioms } from '../data/idioms/index';
 import { Search, Languages, SearchX } from 'lucide-react';
 import Button from '../components/ui/Button';
+import VirtualGrid from '../components/perf/VirtualGrid';
+import { shouldVirtualize } from '../components/perf/VirtualizedList';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -157,6 +159,31 @@ const IdiomsPage: React.FC = () => {
     });
   }, [search, selectedCategory]);
 
+  // 1000+ 条习语时只挂载视口内的行，避免一次性渲染全部卡片。
+  const useVirtualGrid = shouldVirtualize(filtered.length, 196, 640);
+
+  const renderIdiomCard = (idiom: DisplayIdiom, idx: number) => (
+    <motion.div key={idiom.key} initial="hidden" animate="visible" variants={fadeUp} custom={Math.min(idx, 8)}
+      className="h-full overflow-hidden bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-gray-100 dark:border-gray-700 card-hover transition-colors hover:border-indigo-300">
+      <div className="flex items-start gap-3">
+        <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900 flex items-center justify-center flex-shrink-0 mt-0.5">
+          <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{idx + 1}</span>
+        </div>
+        <div className="flex-1 min-w-0">
+          <h3 className="text-base font-semibold text-gray-800 dark:text-gray-100 mb-1 truncate">{idiom.phrase}</h3>
+          <p className="text-sm text-gray-600 dark:text-text-muted line-clamp-2">{idiom.meaning}</p>
+          {idiom.meaningZh && (
+            <p className="text-sm text-indigo-500 dark:text-indigo-400 mb-1 truncate">{idiom.meaningZh}</p>
+          )}
+          <p className="text-xs text-text-muted italic mt-1 line-clamp-2">"{idiom.example}"</p>
+          {idiom.exampleZh && (
+            <p className="text-xs text-text-muted mt-0.5 truncate">{idiom.exampleZh}</p>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  );
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
       <Header title={t('idioms.title', '英语习语')} />
@@ -192,35 +219,31 @@ const IdiomsPage: React.FC = () => {
           {filtered.length === allIdioms.length ? t('idioms.all', '全部习语 · ' + allIdioms.length + ' 条') : t('idioms.found', '找到 ' + filtered.length + ' 条相关习语')}
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy={isLoading}>
-          {isLoading
-            ? Array.from({ length: 9 }).map((_, i) => (
-                <div key={i} className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md">
-                  <div className="flex gap-3"><Skeleton className="w-8 h-8 rounded-full flex-shrink-0" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-1/2" /></div></div>
-                </div>
-              ))
-            : filtered.map((idiom, idx) => (
-            <motion.div key={idiom.key} initial="hidden" animate="visible" variants={fadeUp} custom={Math.min(idx, 20)}
-              className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-gray-100 dark:border-gray-700 card-hover transition-colors hover:border-indigo-300">
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{idx + 1}</span>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-base font-semibold text-gray-800 dark:text-gray-100 mb-1">{idiom.phrase}</h3>
-                  <p className="text-sm text-gray-600 dark:text-text-muted">{idiom.meaning}</p>
-                  {idiom.meaningZh && (
-                    <p className="text-sm text-indigo-500 dark:text-indigo-400 mb-1">{idiom.meaningZh}</p>
-                  )}
-                  <p className="text-xs text-text-muted italic mt-1">"{idiom.example}"</p>
-                  {idiom.exampleZh && (
-                    <p className="text-xs text-text-muted mt-0.5">{idiom.exampleZh}</p>
-                  )}
-                </div>
+        {isLoading && (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy="true">
+            {Array.from({ length: 9 }).map((_, i) => (
+              <div key={i} className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md">
+                <div className="flex gap-3"><Skeleton className="w-8 h-8 rounded-full flex-shrink-0" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-1/2" /></div></div>
               </div>
-            </motion.div>
             ))}
-        </div>
+          </div>
+        )}
+
+        {!isLoading && filtered.length > 0 && (
+          useVirtualGrid ? (
+            <VirtualGrid
+              items={filtered}
+              getKey={(idiom) => idiom.key}
+              renderItem={renderIdiomCard}
+              minColumnWidth={280}
+              rowHeight={196}
+            />
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
+              {filtered.map(renderIdiomCard)}
+            </div>
+          )
+        )}
 
         {!isLoading && filtered.length === 0 && (
           <EmptyState icon={<SearchX />} title={t('idioms.noResults', '未找到匹配的习语')} description={t('idioms.noResultsHint', '试试其他关键词或分类')} />

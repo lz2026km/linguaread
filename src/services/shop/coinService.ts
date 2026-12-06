@@ -56,7 +56,16 @@ class CoinService {
   private loadBalance(): CoinBalance {
     try {
       const data = localStorage.getItem(COIN_STORAGE_KEY);
-      if (data) return JSON.parse(data);
+      if (data) {
+        const parsed = JSON.parse(data) as Partial<CoinBalance> | null;
+        if (parsed && typeof parsed.amount === 'number' && Number.isFinite(parsed.amount)) {
+          return {
+            amount: parsed.amount,
+            lastUpdated:
+              typeof parsed.lastUpdated === 'string' ? parsed.lastUpdated : new Date().toISOString(),
+          };
+        }
+      }
     } catch (error) {
    console.warn('[coinService.ts] Ignored error:', error);
  }
@@ -74,7 +83,15 @@ class CoinService {
   private loadTransactions(): CoinTransaction[] {
     try {
       const data = localStorage.getItem(TRANSACTION_STORAGE_KEY);
-      if (data) return JSON.parse(data);
+      if (data) {
+        const parsed: unknown = JSON.parse(data);
+        if (Array.isArray(parsed)) {
+          return parsed.filter(
+            (tx): tx is CoinTransaction =>
+              Boolean(tx) && typeof tx === 'object' && typeof (tx as CoinTransaction).amount === 'number'
+          );
+        }
+      }
     } catch (error) {
    console.warn('[coinService.ts] Ignored error:', error);
  }
@@ -95,8 +112,16 @@ class CoinService {
     try {
       const data = localStorage.getItem('linguaread_daily_coin_counts');
       if (data) {
-        const parsed = JSON.parse(data);
-        if (parsed.date === today) return parsed.counts;
+        const parsed = JSON.parse(data) as { date?: unknown; counts?: unknown } | null;
+        if (
+          parsed &&
+          parsed.date === today &&
+          parsed.counts &&
+          typeof parsed.counts === 'object' &&
+          !Array.isArray(parsed.counts)
+        ) {
+          return parsed.counts as Record<string, number>;
+        }
       }
     } catch (error) {
    console.warn('[coinService.ts] Ignored error:', error);

@@ -5,7 +5,6 @@ import { ToastContext, type ToastContextType } from './ToastContextObject';
 import type { Toast } from './ToastContextTypes';
 import Button from './Button';
 
-
 export type { Toast, ToastOptions, ToastAction } from './ToastContextTypes';
 
 let toastCounter = 0;
@@ -15,17 +14,22 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
-  const removeToast = useCallback((id: string) => {
+  const clearTimer = useCallback((id: string) => {
     const timer = timersRef.current.get(id);
     if (timer) {
       clearTimeout(timer);
       timersRef.current.delete(id);
     }
-    setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  const removeToast = useCallback((id: string) => {
+    clearTimer(id);
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, [clearTimer]);
 
   const startTimer = useCallback(
     (id: string, duration: number) => {
+      if (!Number.isFinite(duration) || duration <= 0) return; // persistent toast
       const timer = setTimeout(() => removeToast(id), duration);
       timersRef.current.set(id, timer);
     },
@@ -35,34 +39,37 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const toast = useCallback(
     (options: Parameters<ToastContextType['toast']>[0]) => {
       const id = options.id || `toast-${++toastCounter}`;
-      const duration = options.duration || 3000;
+      // `??` so an explicit 0/Infinity means "persistent" instead of falling
+      // back to the 3s default.
+      const duration = options.duration ?? 3000;
       const now = Date.now();
       const newToast: Toast = {
         ...options,
         id,
         paused: false,
-        remaining: duration,
+        remaining: Number.isFinite(duration) ? Math.max(duration, 0) : 0,
         startTime: now,
       };
 
       // Id-based dedupe: re-emitting the same id replaces the visible toast
       // and restarts its timer instead of stacking duplicates.
-      const existingTimer = timersRef.current.get(id);
-      if (existingTimer) {
-        clearTimeout(existingTimer);
-        timersRef.current.delete(id);
-      }
+      clearTimer(id);
 
       setToasts((prev) => {
-        if (prev.some((t) => t.id === id)) {
-          return prev.map((t) => (t.id === id ? newToast : t));
-        }
-        const updated = [...prev, newToast];
-        return updated.length > MAX_VISIBLE ? updated.slice(-MAX_VISIBLE) : updated;
+        const updated = prev.some((t) => t.id === id)
+          ? prev.map((t) => (t.id === id ? newToast : t))
+          : [...prev, newToast];
+        if (updated.length <= MAX_VISIBLE) return updated;
+        const kept = updated.slice(-MAX_VISIBLE);
+        const keptIds = new Set(kept.map((t) => t.id));
+        updated.forEach((t) => {
+          if (!keptIds.has(t.id)) clearTimer(t.id);
+        });
+        return kept;
       });
       startTimer(id, duration);
     },
-    [startTimer]
+    [clearTimer, startTimer]
   );
 
   const dismiss = useCallback(
@@ -76,6 +83,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     const timers = timersRef.current;
     return () => {
       timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
     };
   }, []);
 
@@ -90,12 +98,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <div
         role="region"
         aria-live="polite"
+        aria-atomic="false"
+        aria-relevant="additions"
         aria-label="通知"
-        className="fixed bottom-20 sm:bottom-4 right-4 z-toast flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)]"
+        className="pointer-events-none fixed bottom-20 right-4 z-toast flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2 sm:bottom-4"
       >
         <AnimatePresence mode="popLayout">
           {toasts.map((t) => (
-            <ToastItem key={t.id} toast={t} onDismiss={dismiss} />
+            // startTime in the key remounts the item when the same id is
+            // re-emitted, so its countdown refs reset with the new duration.
+            <ToastItem key={`${t.id}-${t.startTime}`} toast={t} onDismiss={dismiss} />
           ))}
         </AnimatePresence>
       </div>
@@ -105,34 +117,29 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
 const variantConfig = {
   default: {
-    bg: 'surface text-text-primary border border-default',
-    text: 'text-text-primary',
-    icon: <Info size={18} />,
-    progress: 'bg-indigo-500/50',
+    bg: 'surface text-text-primary border border-subtle',
+    icon: <Info size={18} aria-hidden="true" />,
+    progress: 'bg-indigo-500/60',
   },
   info: {
-    bg: 'bg-blue-600 dark:bg-blue-500',
-    text: 'text-white',
-    icon: <Info size={18} />,
-    progress: 'bg-white/30',
+    bg: 'bg-blue-600 text-white',
+    icon: <Info size={18} aria-hidden="true" />,
+    progress: 'bg-white/40',
   },
   success: {
-    bg: 'bg-green-600 dark:bg-green-500',
-    text: 'text-white',
-    icon: <CheckCircle size={18} />,
-    progress: 'bg-white/30',
+    bg: 'bg-green-700 text-white',
+    icon: <CheckCircle size={18} aria-hidden="true" />,
+    progress: 'bg-white/40',
   },
   error: {
-    bg: 'bg-red-600 dark:bg-red-500',
-    text: 'text-white',
-    icon: <XCircle size={18} />,
-    progress: 'bg-white/30',
+    bg: 'bg-red-600 text-white',
+    icon: <XCircle size={18} aria-hidden="true" />,
+    progress: 'bg-white/40',
   },
   warning: {
-    bg: 'bg-amber-500 dark:bg-amber-400',
-    text: 'text-gray-900',
-    icon: <AlertTriangle size={18} />,
-    progress: 'bg-gray-900/20',
+    bg: 'bg-amber-400 text-gray-900',
+    icon: <AlertTriangle size={18} aria-hidden="true" />,
+    progress: 'bg-gray-900/30',
   },
 };
 
@@ -153,6 +160,8 @@ const ToastItemBase: React.FC<ToastItemProps> = ({
   const pausedRef = useRef(false);
   const [progressPaused, setProgressPaused] = useState(false);
 
+  const hasTimer = Number.isFinite(remainingRef.current) && remainingRef.current > 0;
+
   const clearTimer = useCallback(() => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
@@ -162,23 +171,26 @@ const ToastItemBase: React.FC<ToastItemProps> = ({
 
   const startCountdown = useCallback(() => {
     clearTimer();
+    if (!hasTimer) return;
     startTimeRef.current = Date.now();
     pausedRef.current = false;
     timerRef.current = setTimeout(() => onDismiss(t.id), remainingRef.current);
-  }, [clearTimer, onDismiss, t.id]);
+  }, [clearTimer, hasTimer, onDismiss, t.id]);
 
-  const handleMouseEnter = useCallback(() => {
+  const pause = useCallback(() => {
+    if (!hasTimer || pausedRef.current) return;
     pausedRef.current = true;
     setProgressPaused(true);
     clearTimer();
     const elapsed = Date.now() - startTimeRef.current;
-    remainingRef.current = Math.max(remainingRef.current - elapsed, 500);
-  }, [clearTimer]);
+    remainingRef.current = Math.max(remainingRef.current - elapsed, 300);
+  }, [clearTimer, hasTimer]);
 
-  const handleMouseLeave = useCallback(() => {
+  const resume = useCallback(() => {
+    if (!hasTimer || !pausedRef.current) return;
     setProgressPaused(false);
     startCountdown();
-  }, [startCountdown]);
+  }, [hasTimer, startCountdown]);
 
   useEffect(() => {
     startCountdown();
@@ -192,42 +204,54 @@ const ToastItemBase: React.FC<ToastItemProps> = ({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, x: 80, scale: 0.95 }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      className={`relative overflow-hidden rounded-card shadow-e2 ${config.bg} ${config.text}`}
+      onMouseEnter={pause}
+      onMouseLeave={resume}
+      onFocus={pause}
+      onBlur={resume}
+      className={`pointer-events-auto relative overflow-hidden rounded-card shadow-e2 ${config.bg}`}
     >
       <div className="flex items-start gap-3 p-3">
         <span className="mt-0.5 shrink-0">{config.icon}</span>
-        <div className="flex-1 min-w-0">
-          {t.title && <p className="font-semibold text-sm">{t.title}</p>}
+        <div className="min-w-0 flex-1">
+          {t.title && <p className="text-sm font-semibold">{t.title}</p>}
           <p className="text-sm">{t.description}</p>
           {t.action && (
-            <Button variant="ghost"
+            <Button
+              variant="ghost"
+              size="xs"
               onClick={() => {
                 t.action!.onClick();
                 onDismiss(t.id);
               }}
-              className="mt-1.5 text-xs font-medium underline underline-offset-2 opacity-90 hover:opacity-100"
+              className="mt-1.5 h-auto px-0 py-1 text-xs font-medium text-current underline underline-offset-2 hover:bg-black/10 hover:text-current dark:hover:bg-white/10"
             >
               {t.action.label}
             </Button>
           )}
         </div>
-        <Button variant="ghost"
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => onDismiss(t.id)}
-          className="shrink-0 opacity-70 hover:opacity-100 transition-opacity"
+          aria-label="关闭通知"
+          className="-m-1 h-11 w-11 shrink-0 rounded-lg p-0 text-current opacity-70 hover:bg-black/10 hover:text-current hover:opacity-100 dark:hover:bg-white/10"
         >
-          <X size={14} />
+          <X size={14} aria-hidden="true" />
         </Button>
       </div>
-      <div
-        className={`absolute bottom-0 left-0 h-1 ${config.progress}`}
-        style={{
-          width: '100%',
-          animation: `toast-progress ${t.duration ?? 3000}ms linear forwards`,
-          animationPlayState: progressPaused ? 'paused' : 'running',
-        }}
-      />
+      {hasTimer && (
+        <div
+          className={`absolute bottom-0 left-0 h-1 ${config.progress}`}
+          aria-hidden="true"
+          style={{
+            width: '100%',
+            // Fixed duration: pausing only flips animationPlayState, so the
+            // bar resumes where it stopped instead of restarting.
+            animation: `toast-progress ${t.remaining}ms linear forwards`,
+            animationPlayState: progressPaused ? 'paused' : 'running',
+          }}
+        />
+      )}
     </motion.div>
   );
 };

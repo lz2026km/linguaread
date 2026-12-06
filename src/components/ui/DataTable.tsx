@@ -5,10 +5,6 @@ import {
   ArrowUpDown,
   Check,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
   ChevronUp,
   Columns3,
   Download,
@@ -17,6 +13,7 @@ import {
   Search,
 } from 'lucide-react';
 import Button from './Button';
+import Pagination from './Pagination';
 
 export interface Column<T> {
   key: string;
@@ -77,18 +74,6 @@ function compareValues(a: unknown, b: unknown): number {
     return an - bn;
   }
   return String(a).localeCompare(String(b), 'zh-CN');
-}
-
-function buildPageItems(pageIndex: number, totalPages: number): (number | 'ellipsis')[] {
-  if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => i);
-  const items: (number | 'ellipsis')[] = [0];
-  const start = Math.max(1, pageIndex - 1);
-  const end = Math.min(totalPages - 2, pageIndex + 1);
-  if (start > 1) items.push('ellipsis');
-  for (let i = start; i <= end; i += 1) items.push(i);
-  if (end < totalPages - 2) items.push('ellipsis');
-  items.push(totalPages - 1);
-  return items;
 }
 
 function escapeCsvValue(value: unknown): string {
@@ -256,7 +241,6 @@ function DataTable<T extends Record<string, unknown>>({
   const stickyClasses = stickyHeader ? 'sticky top-0 z-10' : '';
   const showToolbar = searchable || filterable || enableColumnToggle || exportable || selectable;
   const columnCount = visibleColumns.length + (selectable ? 1 : 0);
-  const pageItems = buildPageItems(safePage, totalPages);
   const emptyCellPadding = isCompact ? 'py-8' : 'py-12';
 
   return (
@@ -268,6 +252,7 @@ function DataTable<T extends Record<string, unknown>>({
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
               <input
                 type="text"
+                aria-label={searchPlaceholder}
                 placeholder={searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => {
@@ -368,10 +353,10 @@ function DataTable<T extends Record<string, unknown>>({
         </div>
       )}
       <div
-        className="overflow-auto rounded-lg border border-gray-200 dark:border-gray-700"
+        className="max-w-full overflow-auto rounded-lg border border-gray-200 dark:border-gray-700"
         style={stickyHeader ? { maxHeight } : undefined}
       >
-        <table className="w-full text-sm border-separate border-spacing-0">
+        <table className="w-full min-w-full text-sm border-separate border-spacing-0">
           <thead>
             <tr>
               {selectable && (
@@ -393,11 +378,24 @@ function DataTable<T extends Record<string, unknown>>({
                 return (
                   <th
                     key={col.key}
+                    scope="col"
                     onClick={col.sortable ? () => handleSort(col.key) : undefined}
-                    aria-sort={sorted ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
+                    onKeyDown={
+                      col.sortable
+                        ? (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleSort(col.key);
+                            }
+                          }
+                        : undefined
+                    }
+                    tabIndex={col.sortable ? 0 : undefined}
+                    aria-sort={col.sortable ? (sorted ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
+                    aria-label={col.sortable ? `按 ${col.headerZh || col.header} 排序` : undefined}
                     className={`${stickyClasses} ${headerCellClass} ${cellPadding} ${
                       col.sortable
-                        ? 'cursor-pointer select-none hover:text-indigo-600 dark:hover:text-indigo-400'
+                        ? 'cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400'
                         : ''
                     }`}
                     style={{ width: col.width }}
@@ -407,12 +405,12 @@ function DataTable<T extends Record<string, unknown>>({
                       {col.sortable &&
                         (sorted ? (
                           sortDir === 'asc' ? (
-                            <ChevronUp className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                            <ChevronUp className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
                           ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                            <ChevronDown className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
                           )
                         ) : (
-                          <ArrowUpDown className="w-3.5 h-3.5 opacity-40" />
+                          <ArrowUpDown className="w-3.5 h-3.5 opacity-40" aria-hidden="true" />
                         ))}
                     </div>
                   </th>
@@ -424,9 +422,9 @@ function DataTable<T extends Record<string, unknown>>({
             {paginatedData.length === 0 ? (
               <tr>
                 <td colSpan={columnCount}>
-                  <div className={`flex flex-col items-center justify-center text-center ${emptyCellPadding}`}>
+                  <div role="status" className={`flex flex-col items-center justify-center text-center ${emptyCellPadding}`}>
                     <div className="flex items-center justify-center w-12 h-12 mb-3 rounded-full bg-gray-100 dark:bg-gray-700/50">
-                      <Inbox className="w-6 h-6 text-text-muted" />
+                      <Inbox className="w-6 h-6 text-text-muted" aria-hidden="true" />
                     </div>
                     <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{emptyMessage}</p>
                     {(searchQuery.trim() || hasActiveFilters) && (
@@ -482,7 +480,7 @@ function DataTable<T extends Record<string, unknown>>({
       {showPagination && total > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
           <div className="flex items-center gap-3 text-sm text-text-muted">
-            <span>共 {total} 条</span>
+            <span aria-live="polite">共 {total} 条</span>
             <span className="flex items-center gap-1.5">
               每页
               <select
@@ -503,67 +501,7 @@ function DataTable<T extends Record<string, unknown>>({
               条
             </span>
           </div>
-          {totalPages > 1 && (
-            <div className="flex items-center gap-1">
-              <Button variant="ghost"
-                type="button"
-                onClick={() => setCurrentPage(0)}
-                disabled={safePage === 0}
-                aria-label="首页"
-                className="p-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                <ChevronsLeft className="w-4 h-4" />
-              </Button>
-              <Button variant="ghost"
-                type="button"
-                onClick={() => setCurrentPage(Math.max(0, safePage - 1))}
-                disabled={safePage === 0}
-                aria-label="上一页"
-                className="p-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </Button>
-              {pageItems.map((item, idx) =>
-                item === 'ellipsis' ? (
-                  <span key={`ellipsis-${idx}`} className="px-1 text-sm text-text-muted">
-                    …
-                  </span>
-                ) : (
-                  <Button variant="ghost"
-                    key={item}
-                    type="button"
-                    onClick={() => setCurrentPage(item)}
-                    aria-current={item === safePage ? 'page' : undefined}
-                    className={`min-w-[32px] h-8 px-2 text-sm rounded-lg border transition-colors ${
-                      item === safePage
-                        ? 'bg-indigo-600 border-indigo-600 text-white'
-                        : 'border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700'
-                    }`}
-                  >
-                    {item + 1}
-                  </Button>
-                )
-              )}
-              <Button variant="ghost"
-                type="button"
-                onClick={() => setCurrentPage(Math.min(totalPages - 1, safePage + 1))}
-                disabled={safePage >= totalPages - 1}
-                aria-label="下一页"
-                className="p-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </Button>
-              <Button variant="ghost"
-                type="button"
-                onClick={() => setCurrentPage(totalPages - 1)}
-                disabled={safePage >= totalPages - 1}
-                aria-label="末页"
-                className="p-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                <ChevronsRight className="w-4 h-4" />
-              </Button>
-            </div>
-          )}
+          <Pagination page={safePage} totalPages={totalPages} onPageChange={setCurrentPage} />
         </div>
       )}
     </div>

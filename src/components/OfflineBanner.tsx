@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { WifiOff, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -9,13 +9,18 @@ import Button from './ui/Button';
 function useOnlineStatus() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [wasOffline, setWasOffline] = useState(false);
+  const reconnectedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
       if (!navigator.onLine) return;
       setWasOffline(true);
-      setTimeout(() => setWasOffline(false), 3000);
+      if (reconnectedTimerRef.current) clearTimeout(reconnectedTimerRef.current);
+      reconnectedTimerRef.current = setTimeout(() => {
+        reconnectedTimerRef.current = null;
+        setWasOffline(false);
+      }, 3000);
     };
 
     const handleOffline = () => {
@@ -29,6 +34,7 @@ function useOnlineStatus() {
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
+      if (reconnectedTimerRef.current) clearTimeout(reconnectedTimerRef.current);
     };
   }, []);
 
@@ -72,8 +78,6 @@ export default function OfflineBanner() {
       setDismissed(false);
     }
   }, [isOnline, dismissed]);
-
-  const showBanner = !isOnline || wasOffline;
 
   return (
     <>

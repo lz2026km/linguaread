@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+﻿import React, { useRef, useState, useEffect } from 'react';
 import { X, Volume2, Star, Check, Loader2, Languages, SearchX } from 'lucide-react';
 import { WordDefinition, FavoriteWord } from '../types';
 import { fetchWordDefinition, playPronunciation, getChineseTranslation } from '../utils/dictionary';
@@ -22,6 +22,17 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
   const { addToFavorites, isFavorited, favorites } = useApp();
 
   const isFavoritedWord = isFavorited(word);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  // 对话框：Esc 关闭，打开时把焦点移到关闭按钮。
+  useEffect(() => {
+    closeButtonRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   useEffect(() => {
     const abortController = new AbortController();
@@ -102,9 +113,9 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label="词条详情">
       {/* 遮罩层 */}
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden="true" />
 
       {/* 弹窗内容 */}
       <div className="relative bg-white rounded-t-3xl w-full max-w-2xl max-h-[85vh] sm:max-h-[80vh] overflow-hidden animate-slideUp">
@@ -115,6 +126,7 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
 
         {/* 关闭按钮 */}
         <Button variant="ghost"
+          ref={closeButtonRef}
           onClick={onClose}
           aria-label="关闭词条"
           className="absolute top-3 sm:top-4 right-3 sm:right-4 p-2 text-text-muted hover:text-gray-600 transition-colors active:scale-95 touch-manipulation"

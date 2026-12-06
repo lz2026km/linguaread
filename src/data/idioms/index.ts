@@ -9,6 +9,7 @@ import { regionalBritish300 } from './regional-british-300';
 import { sportsIdioms } from './sports-idioms';
 import { megaIdioms } from './mega-idioms';
 import { megaIdioms2 } from './mega-idioms-2';
+import { megaIdioms3 } from './mega-idioms-3';
 
 export interface AggregatedIdiom {
   key: string;
@@ -72,6 +73,7 @@ const rawAggregatedIdioms: AggregatedIdiom[] = [
   ...normalize('sports', sportsIdioms, (e) => e.category || 'sports'),
   ...normalize('mega', megaIdioms, (e) => e.category || 'common'),
   ...normalize('mega2', megaIdioms2 as unknown as Array<{ [key: string]: any }>, (e) => e.category || 'everyday'),
+  ...normalize('mega3', megaIdioms3 as unknown as Array<{ [key: string]: any }>, (e) => e.category || 'everyday'),
 ];
 
 // 汇总 src/data/idioms/ 下此前未被引用的 9 个习语数据集，并按规范化短语去重

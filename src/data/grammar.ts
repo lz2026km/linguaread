@@ -15,6 +15,7 @@ import { nominalizationV7 } from './grammar/nominalization-v7';
 import type { GrammarLessonV7 } from './grammar/advanced-conditionals-v7';
 import { megaGrammar } from './grammar/mega-grammar';
 import { megaGrammar2 } from './grammar/mega-grammar-2';
+import { megaGrammar3 } from './grammar/mega-grammar-3';
 
 // GrammarItem lives in src/types; augment it here so answer-keyed exercises
 // added by the mega-grammar set survive every mapping step.
@@ -10523,6 +10524,7 @@ kill two birds with one stone（一石二鸟）`,
   ...megaGrammar,
 
   ...megaGrammar2,
+  ...(megaGrammar3 as unknown as GrammarItem[]),
 ];
 
 // Many legacy lessons carry a one-line explanation. This helper gives every

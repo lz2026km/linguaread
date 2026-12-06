@@ -197,6 +197,7 @@ export default function ReadingListsWidget() {
         <input
           type="text"
           placeholder="Search reading lists..."
+          aria-label="Search reading lists"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full pl-10 pr-4 py-2.5 text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:text-white"

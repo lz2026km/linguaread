@@ -1,7 +1,6 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { ChevronDown, Check } from 'lucide-react';
+import React, { useState, useRef, useEffect, useCallback, useId } from 'react';
+import { ChevronDown, Check, X } from 'lucide-react';
 import Button from './Button';
-
 
 interface SelectOption {
   value: string;
@@ -21,6 +20,8 @@ interface SelectProps {
   size?: 'sm' | 'md' | 'lg';
   searchable?: boolean;
   clearable?: boolean;
+  /** Accessible name when there is no visible <label> pointing at the control. */
+  'aria-label'?: string;
 }
 
 const sizeClasses = {
@@ -39,13 +40,17 @@ export const Select: React.FC<SelectProps> = ({
   size = 'md',
   searchable = false,
   clearable = false,
+  'aria-label': ariaLabel,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const listboxId = useId();
+  const optionId = (index: number) => `${listboxId}-option-${index}`;
 
   const selectedOption = options.find((o) => o.value === value);
 
@@ -55,6 +60,22 @@ export const Select: React.FC<SelectProps> = ({
         o.value.toLowerCase().includes(search.toLowerCase())
       )
     : options;
+
+  const firstEnabledIndex = (list: SelectOption[]) => list.findIndex((o) => !o.disabled);
+
+  const open = useCallback(() => {
+    if (disabled) return;
+    setIsOpen(true);
+    const selectedIndex = filteredOptions.findIndex((o) => o.value === value && !o.disabled);
+    setHighlightedIndex(selectedIndex >= 0 ? selectedIndex : firstEnabledIndex(filteredOptions));
+  }, [disabled, filteredOptions, value]);
+
+  const close = useCallback((focusTrigger = false) => {
+    setIsOpen(false);
+    setSearch('');
+    setHighlightedIndex(-1);
+    if (focusTrigger) triggerRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -75,10 +96,32 @@ export const Select: React.FC<SelectProps> = ({
 
   useEffect(() => {
     if (isOpen && highlightedIndex >= 0 && listRef.current) {
-      const item = listRef.current.children[highlightedIndex] as HTMLElement;
-      item?.scrollIntoView({ block: 'nearest' });
+      const item = listRef.current.querySelector<HTMLElement>(`[data-option-index="${highlightedIndex}"]`);
+      // jsdom (tests) and older browsers do not implement scrollIntoView.
+      if (typeof item?.scrollIntoView === 'function') {
+        item.scrollIntoView({ block: 'nearest' });
+      }
     }
   }, [highlightedIndex, isOpen]);
+
+  const moveHighlight = (direction: 1 | -1) => {
+    if (filteredOptions.length === 0) return;
+    setHighlightedIndex((prev) => {
+      const start = prev < 0 ? (direction === 1 ? -1 : 0) : prev;
+      let next = start;
+      for (let i = 0; i < filteredOptions.length; i += 1) {
+        next = (next + direction + filteredOptions.length) % filteredOptions.length;
+        if (!filteredOptions[next]?.disabled) return next;
+      }
+      return prev;
+    });
+  };
+
+  const selectOption = (option: SelectOption) => {
+    if (option.disabled) return;
+    onValueChange?.(option.value);
+    close(true);
+  };
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -90,141 +133,181 @@ export const Select: React.FC<SelectProps> = ({
           e.preventDefault();
           if (isOpen && highlightedIndex >= 0) {
             const opt = filteredOptions[highlightedIndex];
-            if (opt && !opt.disabled) {
-              onValueChange?.(opt.value);
-              setIsOpen(false);
-              setSearch('');
-            }
+            if (opt) selectOption(opt);
           } else if (!isOpen) {
-            setIsOpen(true);
+            open();
           }
           break;
         case 'ArrowDown':
           e.preventDefault();
-          if (!isOpen) {
-            setIsOpen(true);
-          } else {
-            setHighlightedIndex((prev) => {
-              let next = prev + 1;
-              while (next < filteredOptions.length && filteredOptions[next]?.disabled) next++;
-              return next < filteredOptions.length ? next : prev;
-            });
-          }
+          if (!isOpen) open();
+          else moveHighlight(1);
           break;
         case 'ArrowUp':
           e.preventDefault();
-          setHighlightedIndex((prev) => {
-            let next = prev - 1;
-            while (next >= 0 && filteredOptions[next]?.disabled) next--;
-            return next >= 0 ? next : prev;
-          });
+          if (!isOpen) open();
+          else moveHighlight(-1);
+          break;
+        case 'Home':
+          if (isOpen) {
+            e.preventDefault();
+            setHighlightedIndex(firstEnabledIndex(filteredOptions));
+          }
+          break;
+        case 'End':
+          if (isOpen) {
+            e.preventDefault();
+            setHighlightedIndex(
+              filteredOptions.map((o) => !o.disabled).lastIndexOf(true)
+            );
+          }
           break;
         case 'Escape':
-          setIsOpen(false);
-          setSearch('');
+          if (isOpen) {
+            e.preventDefault();
+            close(true);
+          }
+          break;
+        case 'Tab':
+          if (isOpen) close();
           break;
         case 'Backspace':
-          if (clearable && value) {
+          if (!search && clearable && value) {
             onValueChange?.('');
           }
           break;
       }
     },
-    [isOpen, highlightedIndex, filteredOptions, onValueChange, disabled, clearable, value]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isOpen, highlightedIndex, filteredOptions, onValueChange, disabled, clearable, value, search]
   );
 
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation();
     onValueChange?.('');
     setSearch('');
+    triggerRef.current?.focus();
   };
+
+  const activeDescendant =
+    isOpen && highlightedIndex >= 0 ? optionId(highlightedIndex) : undefined;
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
-      <Button variant="outline"
+      <Button
+        ref={triggerRef}
+        variant="outline"
         type="button"
         role="combobox"
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
         aria-expanded={isOpen}
-        onClick={() => !disabled && setIsOpen(!isOpen)}
+        aria-controls={isOpen ? listboxId : undefined}
+        aria-activedescendant={searchable ? undefined : activeDescendant}
+        aria-disabled={disabled || undefined}
+        onClick={() => (isOpen ? close() : open())}
         onKeyDown={handleKeyDown}
         disabled={disabled}
-        className={`flex items-center justify-between w-full rounded-lg border bg-white dark:bg-gray-800 transition-colors
-          ${sizeClasses[size]}
-          ${isOpen ? 'border-primary ring-2 ring-primary/20' : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500'}
-          ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
-          focus:outline-none`}
+        className={`flex w-full items-center justify-between rounded-lg bg-white text-left dark:bg-gray-800 ${
+          sizeClasses[size]
+        } ${
+          isOpen
+            ? 'border-indigo-500 ring-2 ring-indigo-500/20'
+            : 'border-gray-300 hover:border-gray-400 dark:border-gray-600 dark:hover:border-gray-500'
+        } ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} ${
+          clearable && value && !disabled ? 'pr-12' : ''
+        } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500`}
       >
-        <div className="flex items-center gap-2 truncate">
+        <span className="flex min-w-0 items-center gap-2 truncate">
           {selectedOption?.icon}
           <span className={`truncate ${selectedOption ? 'text-gray-900 dark:text-gray-100' : 'text-text-muted'}`}>
             {selectedOption?.label || placeholder}
           </span>
-        </div>
+        </span>
 
-        <div className="flex items-center gap-1">
-          {clearable && value && !disabled && (
-            <Button variant="ghost"
-              onClick={handleClear}
-              className="p-0.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700"
-            >
-              <span className="text-text-muted text-xs">&times;</span>
-            </Button>
-          )}
-          <ChevronDown
-            className={`h-4 w-4 text-text-muted transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-          />
-        </div>
+        <ChevronDown
+          aria-hidden="true"
+          className={`h-4 w-4 shrink-0 text-text-muted transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+        />
       </Button>
+
+      {/* Sibling, not a child: a <button> inside a <button> is invalid HTML. */}
+      {clearable && value && !disabled && (
+        <button
+          type="button"
+          onClick={handleClear}
+          aria-label="清除选择"
+          className="absolute right-8 top-1/2 -translate-y-1/2 rounded p-1 text-text-muted transition-colors hover:bg-gray-100 hover:text-text-primary dark:hover:bg-gray-700"
+        >
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      )}
 
       {isOpen && (
         <div
           ref={listRef}
-          className="absolute z-50 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control shadow-lg overflow-hidden animate-scale-in max-h-60 overflow-y-auto"
+          id={listboxId}
+          role="listbox"
+          aria-label={ariaLabel || placeholder}
+          className="absolute z-popover mt-1 max-h-60 w-full animate-scale-in overflow-y-auto rounded-control border border-subtle bg-white shadow-e2 dark:bg-gray-800"
         >
           {searchable && (
-            <div className="p-2 border-b border-gray-100 dark:border-gray-700">
+            <div className="border-b border-subtle p-2">
               <input
                 ref={searchInputRef}
                 type="text"
                 value={search}
-                onChange={(e) => { setSearch(e.target.value); setHighlightedIndex(0); }}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setHighlightedIndex(0);
+                }}
+                onKeyDown={handleKeyDown}
+                role="combobox"
+                aria-expanded={isOpen}
+                aria-controls={listboxId}
+                aria-activedescendant={activeDescendant}
+                aria-autocomplete="list"
+                aria-label="搜索选项"
                 placeholder="搜索..."
-                className="w-full px-2 py-1 text-sm rounded border border-gray-200 dark:border-gray-600 bg-transparent focus:outline-none focus:border-primary"
+                className="w-full rounded border border-gray-200 bg-transparent px-2 py-1 text-sm text-text-primary focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-600"
               />
             </div>
           )}
 
           {filteredOptions.length === 0 ? (
-            <div className="p-4 text-center text-sm text-text-muted">无结果</div>
+            <div className="p-4 text-center text-sm text-text-muted" role="status">无结果</div>
           ) : (
-            filteredOptions.map((option, index) => (
-              <Button variant="ghost"
-                key={option.value}
-                type="button"
-                onClick={() => {
-                  if (!option.disabled) {
-                    onValueChange?.(option.value);
-                    setIsOpen(false);
-                    setSearch('');
-                  }
-                }}
-                onMouseEnter={() => setHighlightedIndex(index)}
-                disabled={option.disabled}
-                className={`flex items-center gap-2 w-full px-3 py-2 text-left text-sm transition-colors
-                  ${option.value === value ? 'bg-primary/10 text-primary' : 'text-gray-700 dark:text-text-muted'}
-                  ${highlightedIndex === index ? 'bg-gray-50 dark:bg-gray-700' : ''}
-                  ${option.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700'}`}
-              >
-                {option.icon && <span className="flex-shrink-0">{option.icon}</span>}
-                <div className="flex-1 min-w-0">
-                  <div className="truncate">{option.label}</div>
-                  {option.description && (
-                    <div className="text-xs text-text-muted truncate">{option.description}</div>
-                  )}
+            filteredOptions.map((option, index) => {
+              const selected = option.value === value;
+              const highlighted = highlightedIndex === index;
+              return (
+                <div
+                  key={option.value}
+                  id={optionId(index)}
+                  role="option"
+                  aria-selected={selected}
+                  aria-disabled={option.disabled || undefined}
+                  data-option-index={index}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => selectOption(option)}
+                  onMouseEnter={() => !option.disabled && setHighlightedIndex(index)}
+                  className={`flex items-center gap-2 px-3 py-2 text-left text-sm transition-colors ${
+                    selected ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-700 dark:text-gray-200'
+                  } ${highlighted ? 'bg-gray-50 dark:bg-gray-700' : ''} ${
+                    option.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700'
+                  }`}
+                >
+                  {option.icon && <span className="flex-shrink-0">{option.icon}</span>}
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate">{option.label}</div>
+                    {option.description && (
+                      <div className="truncate text-xs text-text-muted">{option.description}</div>
+                    )}
+                  </div>
+                  {selected && <Check className="h-4 w-4 flex-shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />}
                 </div>
-                {option.value === value && <Check className="h-4 w-4 flex-shrink-0 text-primary" />}
-              </Button>
-            ))
+              );
+            })
           )}
         </div>
       )}

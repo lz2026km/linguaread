@@ -286,7 +286,7 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
 
       {showComposer && (
         <>
-          <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setShowComposer(false)} />
+          <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setShowComposer(false)} aria-hidden="true" />
           <form
             onSubmit={handlePostSubmit}
             className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] max-w-md rounded-card p-5 ${
@@ -328,7 +328,7 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
 
       {showLeaveConfirm && (
         <>
-          <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setShowLeaveConfirm(false)} />
+          <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setShowLeaveConfirm(false)} aria-hidden="true" />
           <div className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 rounded-card p-6 ${
             darkMode ? 'bg-gray-800' : 'bg-white'
           }`}>

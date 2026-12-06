@@ -4,6 +4,8 @@ import { expandedPhrasalVerbs } from './phrasal-verb-expanded';
 import { megaPhrasalVerbs } from './mega-phrasal';
 import { megaPhrasalVerbs2 } from './mega-phrasal-2';
 import { megaPhrasalVerbs3 } from './mega-phrasal-3';
+import { megaPhrasalVerbs4 } from './mega-phrasal-4';
+import { megaPhrasalVerbs5 } from './mega-phrasal-5';
 
 export interface MergedPhrasalVerb {
   id: string;
@@ -80,10 +82,27 @@ for (const entry of mergedPhrasalVerbs) {
   }
 }
 
-export const allPhrasalVerbs: MergedPhrasalVerb[] = [
-  ...byVerb.values(),
-  ...megaPhrasalVerbs3,
-];
+export const allPhrasalVerbs: MergedPhrasalVerb[] = (() => {
+  const seen = new Set([...byVerb.keys(), ...megaPhrasalVerbs3.map((v) => v.verb.trim().toLowerCase())]);
+  const extra: MergedPhrasalVerb[] = [];
+  [...megaPhrasalVerbs4, ...megaPhrasalVerbs5].forEach((entry, index) => {
+    const key = entry.verb.trim().toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    extra.push({
+      id: `pv-m4-${String(index + 1).padStart(4, '0')}`,
+      verb: entry.verb,
+      meaning: entry.meaning,
+      meaningZh: entry.meaningZh,
+      example: entry.example,
+      exampleZh: entry.exampleZh,
+      level: entry.level,
+      register: entry.register,
+      category: entry.category,
+    });
+  });
+  return [...byVerb.values(), ...megaPhrasalVerbs3, ...extra];
+})();
 
 export function getAllPhrasalVerbs(): MergedPhrasalVerb[] {
   const seen = new Set<string>();

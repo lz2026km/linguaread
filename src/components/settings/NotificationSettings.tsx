@@ -104,6 +104,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
             </label>
             <input
               type="time"
+              aria-label={t('settings.notificationPrefs.reminderTime', '提醒时间')}
               value={localSettings.reminderTime}
               onChange={(e) => handleTimeChange(e.target.value)}
               className="px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50"

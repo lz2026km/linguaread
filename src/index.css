@@ -4,6 +4,8 @@
 
 @layer base {
   :root {
+    color-scheme: light;
+
     /* Radius scale: controls / cards / chips */
     --radius: 0.5rem;
     --radius-control: 0.75rem;
@@ -141,6 +143,7 @@
     color: var(--text-primary);
   }
   .dark {
+    color-scheme: dark;
     --surface: #1f2937;
     --surface-raised: #111827;
     --text-primary: #f9fafb;
@@ -159,11 +162,37 @@
     --chart-axis: #d1d5db;
     --chart-grid: #374151;
     --border-strong: #4b5563;
+    --paper-sepia: #3b3123;
+    --paper-sepia-text: #f5ecd7;
+    --print-surface: #1f2937;
+    /* Darker highlight fills keep light body text readable on top. */
+    --highlight-yellow: #713f12;
+    --highlight-green: #14532d;
+    --highlight-blue: #1e3a8a;
+    --highlight-pink: #831843;
+    --highlight-orange: #7c2d12;
     --selection-bg: var(--brand-indigo-dark);
-    --selection-text: #ffffff;
+    --selection-text: #1e1b4b;
 
+    /* Full HSL token set for dark mode. Every token declared on :root must
+       have a dark counterpart, otherwise `bg-card` / `border-border` /
+       `text-muted-foreground` silently keep their light values. */
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 48%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --primary-foreground: 0 0% 100%;
+    --secondary-foreground: 210 40% 98%;
+    --accent-foreground: 210 40% 98%;
     --color-primary: var(--brand-indigo-dark);
   }
   /* Legacy compatibility shim (token-based, no hardcoded colours).
@@ -176,8 +205,9 @@
   }
   .dark .bg-gray-50,
   .dark .bg-gray-100 {
+    /* Background only: forcing `color` here used to repaint intentional
+       accent text (indigo/red/green) inside light-gray chips and banners. */
     background-color: var(--surface-raised);
-    color: var(--text-primary);
   }
   .dark .border-gray-100 {
     border-color: var(--border-subtle);
@@ -217,6 +247,9 @@
     [class*='animate-'],
     [class*='motion-'] {
       animation: none !important;
+    }
+    html {
+      scroll-behavior: auto !important;
     }
     *,
     *::before,
@@ -312,10 +345,6 @@
     animation: slideUp 0.3s ease-out;
   }
 
-  .animate-heartBeat {
-    animation: heartBeat 0.3s ease-in-out;
-  }
-
   .skeleton-bg {
     background: linear-gradient(
       90deg,
@@ -351,58 +380,11 @@
     @apply transition-all duration-200 ease-out hover:shadow-lg hover:-translate-y-0.5;
   }
 
-  .animate-fade-in-up {
-    animation: fade-in-up 0.3s ease-out;
-  }
-
-  .animate-fade-in {
-    animation: fade-in 0.3s ease-out;
-  }
-
-  .animate-slide-in-right {
-    animation: slide-in-right 0.3s ease-out;
-  }
-
-  .animate-slide-in-up {
-    animation: slide-in-up 0.3s ease-out;
-  }
-
-  .animate-slide-in-down {
-    animation: slide-in-down 0.3s ease-out;
-  }
-
-  .animate-scale-in {
-    animation: scale-in 0.2s ease-out;
-  }
-
-  .animate-shimmer {
-    animation: shimmer 1.5s infinite;
-  }
-
-  .animate-pulse-ring {
-    animation: pulse-ring 1s ease-out;
-  }
-
-  .animate-bounce-in {
-    animation: bounce-in 0.5s ease-out;
-  }
-
-  .animate-wiggle {
-    animation: wiggle 0.5s ease-in-out;
-  }
-
-  .animate-heart-beat {
-    animation: heartBeat 0.3s ease-in-out;
-  }
-
-  .animate-float {
-    animation: float 3s ease-in-out infinite;
-  }
-
-  .animate-spin-slow {
-    animation: spin-slow 3s linear infinite;
-  }
-
+  /* NOTE: `animate-fade-in`, `animate-slide-in-*`, `animate-scale-in`,
+     `animate-shimmer`, `animate-pulse-ring`, `animate-bounce-in`,
+     `animate-wiggle`, `animate-float` and `animate-spin-slow` are generated
+     from tailwind.config.js. They are deliberately not re-declared here;
+     the @keyframes below are the single shared definition. */
   .page-transition-enter {
     animation: fade-in-up 0.3s ease-out;
   }
@@ -459,6 +441,16 @@
   .text-balance {
     text-wrap: balance;
   }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /* WCAG 2.5.8 minimum target for icon-only controls. */
+  .touch-target {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
 }
 
 @keyframes fadeIn {
@@ -469,12 +461,6 @@
 @keyframes slideUp {
   from { transform: translateY(100%); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
-}
-
-@keyframes heartBeat {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.2); }
-  100% { transform: scale(1); }
 }
 
 @keyframes shimmer {

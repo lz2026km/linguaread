@@ -5,6 +5,7 @@ import { expandedQuotes4 } from './dailyQuotes/expanded-set-4';
 import { expandedQuotes5 } from './dailyQuotes/expanded-set-5';
 import { megaQuotes } from './dailyQuotes/mega-quotes';
 import { megaQuotes2 } from './dailyQuotes/mega-quotes-2';
+import { megaQuotes3 } from './dailyQuotes/mega-quotes-3';
 import { enhanceQuotes } from './dailyQuotes/quoteQualityFix';
 
 export interface DailyQuote {
@@ -130,7 +131,7 @@ const allDailyQuotes: DailyQuote[] = [
 // 基础语录与 expanded 系列中的正确署名优先于后续集合中的重复条目。
 const seenQuoteTexts = new Set<string>();
 export const dailyQuotes: DailyQuote[] = enhanceQuotes(
-  [...allDailyQuotes, ...megaQuotes, ...megaQuotes2].filter((q) => {
+  [...allDailyQuotes, ...megaQuotes, ...megaQuotes2, ...megaQuotes3].filter((q) => {
     const key = (q.text || '').replace(/\s+/g, ' ').trim().toLowerCase();
     if (!key) return true;
     if (seenQuoteTexts.has(key)) return false;

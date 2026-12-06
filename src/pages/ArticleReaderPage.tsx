@@ -634,9 +634,13 @@ const ArticleReaderPage: React.FC = () => {
   useEffect(() => {
     if (!article) return;
     let cancelled = false;
-    void isArticleCached(article.id).then((cached) => {
-      if (!cancelled) setOfflineCached(cached);
-    });
+    void isArticleCached(article.id)
+      .then((cached) => {
+        if (!cancelled) setOfflineCached(cached);
+      })
+      .catch(() => {
+        if (!cancelled) setOfflineCached(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -690,10 +694,16 @@ const ArticleReaderPage: React.FC = () => {
     [paragraphs]
   );
 
-  // 根据滚动位置估算当前段落与阅读进度
+  // 根据滚动位置估算当前段落与阅读进度。
+  // 滚动事件每帧最多处理一次（rAF 节流）；状态仅在值真正变化时更新，
+  // 避免每个 scroll 事件都重渲染整页与正文 Reader。
   useEffect(() => {
     if (!article || paragraphs.length === 0 || immersive) return;
-    const handleScroll = () => {
+    let frame = 0;
+    let lastRatio = -1;
+    let lastParagraph = -1;
+    const update = () => {
+      frame = 0;
       const container = readerContentRef.current;
       if (!container) return;
       const rect = container.getBoundingClientRect();
@@ -701,15 +711,31 @@ const ArticleReaderPage: React.FC = () => {
       const anchor = window.innerHeight * 0.35;
       const scrolled = clampNumber(anchor - rect.top, 0, rect.height);
       const ratio = scrolled / rect.height;
-      setReadProgress(ratio);
       readProgressRef.current = ratio;
-      setCurrentParagraph(
-        clampNumber(Math.floor(ratio * paragraphs.length), 0, paragraphs.length - 1)
+      if (Math.abs(lastRatio - ratio) >= 0.002) {
+        lastRatio = ratio;
+        setReadProgress(ratio);
+      }
+      const nextParagraph = clampNumber(
+        Math.floor(ratio * paragraphs.length),
+        0,
+        paragraphs.length - 1
       );
+      if (nextParagraph !== lastParagraph) {
+        lastParagraph = nextParagraph;
+        setCurrentParagraph(nextParagraph);
+      }
+    };
+    const handleScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, [article, paragraphs.length, immersive, setCurrentParagraph, setReadProgress]);
 
   // 阅读进度持久化：滚动时（节流）与离开时写入本地缓存
@@ -780,22 +806,26 @@ const ArticleReaderPage: React.FC = () => {
     restoredArticleRef.current = article.id;
     let cancelled = false;
     let resumeTimer: number | null = null;
-    void getCachedReadingProgress(article.id).then((p) => {
-      if (cancelled || !p || p.readPercentage <= 0.03) return;
-      const pct = clampNumber(p.readPercentage, 0, 1);
-      resumeTimer = window.setTimeout(() => {
-        const index = Math.round(pct * Math.max(0, paragraphs.length - 1));
-        // 优先恢复精确滚动位置；找不到对应段落锚点时回退到百分比段落
-        const paragraph = document.getElementById(`article-paragraph-${index}`);
-        if (paragraph && p.scrollPosition > 0) {
-          window.scrollTo({ top: p.scrollPosition, behavior: 'auto' });
-          setCurrentParagraph(index);
-        } else {
-          scrollToParagraph(index);
-        }
-        showReaderMessage('已恢复上次阅读进度');
-      }, 350);
-    });
+    void getCachedReadingProgress(article.id)
+      .then((p) => {
+        if (cancelled || !p || p.readPercentage <= 0.03) return;
+        const pct = clampNumber(p.readPercentage, 0, 1);
+        resumeTimer = window.setTimeout(() => {
+          const index = Math.round(pct * Math.max(0, paragraphs.length - 1));
+          // 优先恢复精确滚动位置；找不到对应段落锚点时回退到百分比段落
+          const paragraph = document.getElementById(`article-paragraph-${index}`);
+          if (paragraph && p.scrollPosition > 0) {
+            window.scrollTo({ top: p.scrollPosition, behavior: 'auto' });
+            setCurrentParagraph(index);
+          } else {
+            scrollToParagraph(index);
+          }
+          showReaderMessage('已恢复上次阅读进度');
+        }, 350);
+      })
+      .catch(() => {
+        // 进度缓存不可用时从文章开头阅读，不影响正文。
+      });
     return () => {
       cancelled = true;
       if (resumeTimer) clearTimeout(resumeTimer);
@@ -1013,8 +1043,10 @@ const ArticleReaderPage: React.FC = () => {
   };
 
   const handleImportNotes = (file: File) => {
-    void file.text().then((content) => {
-      try {
+    void file
+      .text()
+      .then((content) => {
+        try {
         const lower = file.name.toLowerCase();
         let importedAnnotations: Annotation[];
         if (lower.endsWith('.csv')) {
@@ -1043,7 +1075,8 @@ const ArticleReaderPage: React.FC = () => {
       } catch {
         showNotesExportMessage('导入失败：文件格式不正确');
       }
-    });
+      })
+      .catch(() => showNotesExportMessage('导入失败：无法读取文件'));
   };
 
   // 格式化时间
@@ -1057,10 +1090,31 @@ const ArticleReaderPage: React.FC = () => {
     });
   };
 
-  const handleWordClick = (word: string, sentence: string) => {
+  const handleWordClick = useCallback((word: string, sentence: string) => {
     setSelectedWord(word);
     setSelectedSentence(sentence);
-  };
+  }, []);
+
+  // 稳定引用：让 React.memo(Reader) 在页面因滚动重渲染时真正跳过正文重渲染。
+  const readerSettings = useMemo(
+    () => ({
+      fontSize: readerFontSize,
+      fontFamily: readerFontFamily,
+      backgroundTheme: readerBackgroundTheme,
+      lineHeight: readerLineHeight,
+      letterSpacing: readerLetterSpacing,
+      contentWidth: readerContentWidth,
+    }),
+    [readerFontSize, readerFontFamily, readerBackgroundTheme, readerLineHeight, readerLetterSpacing, readerContentWidth],
+  );
+  const handleActiveParagraphChange = useCallback((index: number) => {
+    setCurrentParagraph(index);
+  }, [setCurrentParagraph]);
+  const handleReaderProgressChange = useCallback((value: number) => {
+    setReadProgress(value);
+    readProgressRef.current = value;
+  }, [setReadProgress]);
+  const handleReaderFinish = useCallback(() => setShowSessionSummary(true), [setShowSessionSummary]);
 
   const handleCloseModal = () => {
     setSelectedWord('');
@@ -1753,24 +1807,12 @@ const ArticleReaderPage: React.FC = () => {
               <Reader
                 article={article}
                 onWordClick={handleWordClick}
-                settings={{
-                  fontSize: readerFontSize,
-                  fontFamily: readerFontFamily,
-                  backgroundTheme: readerBackgroundTheme,
-                  lineHeight: readerLineHeight,
-                  letterSpacing: readerLetterSpacing,
-                  contentWidth: readerContentWidth,
-                }}
+                settings={readerSettings}
                 onTypographyChange={updateTypography}
                 activeParagraph={currentParagraph}
-                onActiveParagraphChange={(index) => {
-                  setCurrentParagraph(index);
-                }}
-                onProgressChange={(value) => {
-                  setReadProgress(value);
-                  readProgressRef.current = value;
-                }}
-                onFinish={() => setShowSessionSummary(true)}
+                onActiveParagraphChange={handleActiveParagraphChange}
+                onProgressChange={handleReaderProgressChange}
+                onFinish={handleReaderFinish}
               />
             )}
           </ImmersiveMode>

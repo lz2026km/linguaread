@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, Star, Layers, BookOpen, X, Check, Clock } from 'lucide-react';
 import type { VocabularyItem } from '../../types';
 import {
@@ -13,7 +13,6 @@ import {
   recordReview,
   removeCardFromSchedule,
 } from '../../services/srs/scheduler';
-import { getAllVocabulary } from '../../data/vocabulary';
 import { getTTSKaraokeService } from '../../services/ttsKaraoke';
 import { copyText } from './clipboard';
 import Button from '../ui/Button';
@@ -38,22 +37,37 @@ interface VocabularyMeta {
 }
 
 let vocabularyMetaIndex: Map<string, VocabularyMeta> | null = null;
+let vocabularyMetaIndexPromise: Promise<Map<string, VocabularyMeta>> | null = null;
 
-function getVocabularyMeta(word: string): VocabularyMeta | null {
-  if (!vocabularyMetaIndex) {
-    vocabularyMetaIndex = new Map();
-    for (const entry of getAllVocabulary()) {
-      const key = entry.word.trim().toLowerCase();
-      if (!key || vocabularyMetaIndex.has(key)) continue;
-      vocabularyMetaIndex.set(key, {
-        partOfSpeech: entry.partOfSpeech,
-        level: entry.level,
-        definitionZh: entry.definitionZh,
-        exampleZh: entry.exampleZh,
+/**
+ * Vocabulary metadata is optional popover garnish: load the (large) corpus
+ * lazily on first use instead of blocking the reader's main thread.
+ */
+function loadVocabularyMetaIndex(): Promise<Map<string, VocabularyMeta>> {
+  if (vocabularyMetaIndex) return Promise.resolve(vocabularyMetaIndex);
+  if (!vocabularyMetaIndexPromise) {
+    vocabularyMetaIndexPromise = import('../../data/vocabulary')
+      .then(({ getAllVocabulary }) => {
+        const index = new Map<string, VocabularyMeta>();
+        for (const entry of getAllVocabulary()) {
+          const key = entry.word.trim().toLowerCase();
+          if (!key || index.has(key)) continue;
+          index.set(key, {
+            partOfSpeech: entry.partOfSpeech,
+            level: entry.level,
+            definitionZh: entry.definitionZh,
+            exampleZh: entry.exampleZh,
+          });
+        }
+        vocabularyMetaIndex = index;
+        return index;
+      })
+      .catch(() => new Map<string, VocabularyMeta>())
+      .finally(() => {
+        vocabularyMetaIndexPromise = null;
       });
-    }
   }
-  return vocabularyMetaIndex.get(word.trim().toLowerCase()) ?? null;
+  return vocabularyMetaIndexPromise;
 }
 
 function readTtsSettings(): { voiceURI: string; rate: number; pitch: number } {
@@ -86,7 +100,20 @@ const VocabularyPopover: React.FC<VocabularyPopoverProps> = ({
 }) => {
   const popoverRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const meta = useMemo(() => getVocabularyMeta(word), [word]);
+  const [meta, setMeta] = useState<VocabularyMeta | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setMeta(null);
+    void loadVocabularyMetaIndex().then((index) => {
+      if (cancelled) return;
+      const value = index.get(word.trim().toLowerCase()) ?? null;
+      // 低优先级更新：不打断弹窗打开/定位等交互。
+      startTransition(() => setMeta(value));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [word]);
   const deckCard = useMemo(
     () => loadSchedule().find((card) => card.word.toLowerCase() === word.toLowerCase()) ?? null,
     [word]

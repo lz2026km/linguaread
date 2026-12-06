@@ -20,10 +20,12 @@ const StickyToolbar = React.forwardRef<HTMLDivElement, StickyToolbarProps>(
       role="toolbar"
       aria-label={label}
       className={twMerge(
-        'sticky top-0 z-sticky -mx-3 px-3 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 border-b border-subtle py-3 backdrop-blur-sm',
+        'sticky top-0 z-sticky -mx-3 px-3 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 border-b border-subtle py-3 backdrop-blur-md',
         inverted
-          ? 'bg-gray-900/95 border-gray-800'
-          : 'bg-surface/95 dark:bg-gray-900/95',
+          ? 'border-gray-800 bg-gray-900/95 text-white'
+          : // `bg-surface/95` cannot apply an alpha to a var() colour, so use
+            // the solid semantic surface + blur instead.
+            'bg-surface',
         className
       )}
       {...rest}

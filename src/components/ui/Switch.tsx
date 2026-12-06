@@ -1,6 +1,5 @@
-import React from 'react';
+import React, { useId } from 'react';
 import Button from './Button';
-
 
 interface SwitchProps {
   checked: boolean;
@@ -9,6 +8,7 @@ interface SwitchProps {
   className?: string;
   size?: 'sm' | 'md' | 'lg';
   label?: string;
+  'aria-label'?: string;
 }
 
 const sizeConfig = {
@@ -24,31 +24,31 @@ export const Switch: React.FC<SwitchProps> = ({
   className = '',
   size = 'md',
   label,
+  'aria-label': ariaLabel,
 }) => {
   const config = sizeConfig[size];
+  const labelId = useId();
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      if (!disabled) onCheckedChange(!checked);
-    }
-  };
-
+  // NOTE: no manual key handler. This is a native <button>, so Enter/Space
+  // already dispatch a click; handling keys as well toggled the switch twice.
   const switchElement = (
-    <Button variant="ghost"
+    <Button
+      variant="ghost"
       type="button"
       role="switch"
       aria-checked={checked}
+      aria-label={label ? undefined : ariaLabel}
+      aria-labelledby={label ? labelId : undefined}
       disabled={disabled}
       onClick={() => !disabled && onCheckedChange(!checked)}
-      onKeyDown={handleKeyDown}
-      className={`relative inline-flex items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 dark:focus:ring-offset-gray-800
+      className={`relative inline-flex items-center rounded-full p-0 transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900
         ${config.track}
-        ${checked ? 'bg-primary' : 'bg-gray-300 dark:bg-gray-600'}
-        ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+        ${checked ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-gray-300 hover:bg-gray-400 dark:bg-gray-600 dark:hover:bg-gray-500'}
+        ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
         ${className}`}
     >
       <span
+        aria-hidden="true"
         className={`absolute left-0.5 top-0.5 rounded-full bg-white shadow-e1 transition-transform duration-200
           ${config.thumb}
           ${checked ? config.translate : 'translate-x-0'}`}
@@ -58,10 +58,16 @@ export const Switch: React.FC<SwitchProps> = ({
 
   if (label) {
     return (
-      <label className={`inline-flex items-center gap-2 ${disabled ? 'opacity-50' : 'cursor-pointer'}`}>
+      <div className={`inline-flex items-center gap-2 ${disabled ? 'opacity-60' : ''}`}>
         {switchElement}
-        <span className="text-sm font-medium text-gray-700 dark:text-text-muted">{label}</span>
-      </label>
+        <span
+          id={labelId}
+          onClick={() => !disabled && onCheckedChange(!checked)}
+          className={`text-sm font-medium text-gray-700 dark:text-gray-300 ${disabled ? '' : 'cursor-pointer'}`}
+        >
+          {label}
+        </span>
+      </div>
     );
   }
 

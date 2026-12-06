@@ -2,6 +2,7 @@ import { expandedBlogPosts } from './expanded-posts';
 import { techBlogPosts } from './tech-deep-dives';
 import { megaBlogPosts } from './mega-posts';
 import { megaBlogPosts2 } from './mega-posts-2';
+import { megaBlogPosts3 } from './mega-posts-3';
 import { enhanceBlogPosts } from './blogEnhancer';
 
 export interface BlogPost {
@@ -19,6 +20,8 @@ export interface BlogPost {
   image?: string;
   /** Chinese summary shown next to the English excerpt in bilingual layouts. */
   contentZh?: string;
+  /** Chinese excerpt for bilingual cards. */
+  excerptZh?: string;
 }
 
 // expanded-posts 的 post-1..post-50 与基础数据冲突，统一加前缀重编号
@@ -294,6 +297,7 @@ const rawBlogPosts: BlogPost[] = [
   ...techBlogPosts,
   ...megaBlogPosts, // content workstream C: +60 full-length posts
   ...megaBlogPosts2, // content workstream C: +140 long-form posts
+  ...megaBlogPosts3, // content workstream C: +100 long-form posts
 ];
 
 export const blogPosts: BlogPost[] = enhanceBlogPosts(rawBlogPosts);

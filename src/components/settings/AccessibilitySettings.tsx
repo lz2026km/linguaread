@@ -98,6 +98,7 @@ export default function AccessibilitySettings({
           min="12"
           max="24"
           step="1"
+          aria-label={t('settings.a11y.fontSize', '字号')}
           value={localSettings.fontSize}
           onChange={(e) => handleSliderChange('fontSize', Number(e.target.value))}
           className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full appearance-none cursor-pointer accent-indigo-500"
@@ -126,6 +127,7 @@ export default function AccessibilitySettings({
           min="1.2"
           max="2.4"
           step="0.1"
+          aria-label={t('settings.a11y.lineHeight', '行高')}
           value={localSettings.lineHeight}
           onChange={(e) => handleSliderChange('lineHeight', Number(e.target.value))}
           className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full appearance-none cursor-pointer accent-indigo-500"

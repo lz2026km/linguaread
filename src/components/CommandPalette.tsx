@@ -188,7 +188,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh]">
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh]" role="dialog" aria-modal="true" aria-label="命令面板">
           <motion.div
             variants={overlayVariants}
             initial="hidden"
@@ -197,6 +197,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose }) => {
             transition={{ duration: 0.15 }}
             className="absolute inset-0 bg-black/50 backdrop-blur-sm"
             onClick={onClose}
+            aria-hidden="true"
           />
 
           <motion.div

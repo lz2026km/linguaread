@@ -53,7 +53,9 @@ const Avatar: React.FC<AvatarProps> = ({
         />
       ) : (
         <div
-          className={`${sizeClasses[size]} rounded-full flex items-center justify-center font-semibold text-white`}
+          role="img"
+          aria-label={name}
+          className={`${sizeClasses[size]} flex items-center justify-center rounded-full font-semibold text-white`}
           style={{ backgroundColor: fallbackColor }}
         >
           {initials}
@@ -61,6 +63,8 @@ const Avatar: React.FC<AvatarProps> = ({
       )}
       {showStatus && (
         <span
+          role="status"
+          aria-label={online ? '在线' : '离线'}
           className={`absolute ${statusSizes[size]} rounded-full border-2 border-white dark:border-gray-800 ${
             online ? 'bg-green-500' : 'bg-gray-400'
           }`}

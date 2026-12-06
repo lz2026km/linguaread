@@ -4,6 +4,7 @@ import { quizExpansion2 } from './quiz-expansion-2';
 import { getAllQuizQuestions } from './quiz/index';
 import { megaQuizQuestions } from './mega-quiz';
 import { megaQuizQuestions2 } from './mega-quiz-2';
+import { megaQuizQuestions3 } from './mega-quiz-3';
 import { withQuizMetadata, QuizQuestionMeta } from './quizExplanations';
 import { shuffleArray } from '../utils/dedupe';
 
@@ -446,6 +447,7 @@ export const quizQuestions: QuizQuestion[] = withQuizMetadata([
   ...getAllQuizQuestions(),
   ...megaQuizQuestions,
   ...megaQuestions2AppCompatible,
+  ...(megaQuizQuestions3 as unknown as QuizQuestionMeta[]),
 ] as unknown as QuizQuestionMeta[]) as unknown as QuizQuestion[];
 
 // 根据等级获取题目

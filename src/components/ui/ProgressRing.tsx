@@ -6,6 +6,9 @@ interface ProgressRingProps {
   strokeWidth?: number;
   color?: string;
   showLabel?: boolean;
+  /** Accessible name, e.g. "课程完成度". */
+  label?: string;
+  className?: string;
 }
 
 /** Circular SVG progress ring with stroke-dashoffset animation. */
@@ -15,14 +18,24 @@ const ProgressRing: React.FC<ProgressRingProps> = ({
   strokeWidth = 6,
   color = 'var(--brand-indigo)',
   showLabel = true,
+  label = '进度',
+  className = '',
 }) => {
+  const safeProgress = Number.isFinite(progress) ? Math.min(100, Math.max(0, progress)) : 0;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (Math.min(progress, 100) / 100) * circumference;
+  const offset = circumference - (safeProgress / 100) * circumference;
 
   return (
-    <div className="relative inline-flex items-center justify-center">
-      <svg width={size} height={size} className="-rotate-90">
+    <div
+      className={`relative inline-flex items-center justify-center ${className}`}
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(safeProgress)}
+      aria-label={label}
+    >
+      <svg width={size} height={size} className="-rotate-90" aria-hidden="true" focusable="false">
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -46,8 +59,8 @@ const ProgressRing: React.FC<ProgressRingProps> = ({
         />
       </svg>
       {showLabel && (
-        <span className="absolute text-sm font-semibold text-gray-900 dark:text-gray-100">
-          {Math.round(progress)}%
+        <span aria-hidden="true" className="absolute text-sm font-semibold text-text-primary">
+          {Math.round(safeProgress)}%
         </span>
       )}
     </div>

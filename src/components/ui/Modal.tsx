@@ -4,11 +4,12 @@ import { X } from 'lucide-react';
 import FocusTrap from './FocusTrap';
 import Button from './Button';
 
-
 interface ModalProps {
   open: boolean;
   onClose: () => void;
   title?: string;
+  /** Optional id of a description element rendered inside the modal. */
+  describedBy?: string;
   children: React.ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'full';
   showClose?: boolean;
@@ -25,6 +26,7 @@ const Modal: React.FC<ModalProps> = ({
   open,
   onClose,
   title,
+  describedBy,
   children,
   size = 'md',
   showClose = true,
@@ -49,14 +51,19 @@ const Modal: React.FC<ModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="absolute inset-0 bg-black/50"
+            className="absolute inset-0 bg-black/50 backdrop-blur-[1px]"
             onClick={onClose}
+            aria-hidden="true"
           />
-          <FocusTrap active={open} onEscape={onClose}>
+          {/* The dialog semantics live on the motion.div below, so the trap
+              itself must not render a second nested dialog. */}
+          <FocusTrap active={open} onEscape={onClose} role="none">
             <motion.div
               role="dialog"
               aria-modal="true"
               aria-labelledby={title ? titleId : undefined}
+              aria-label={title ? undefined : '对话框'}
+              aria-describedby={describedBy}
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -64,24 +71,26 @@ const Modal: React.FC<ModalProps> = ({
               className={`relative z-10 w-full rounded-card surface shadow-e3 ${sizeClasses[size]} mx-4 overflow-hidden`}
             >
               {(title || showClose) && (
-                <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-700">
+                <div className="flex items-center justify-between gap-2 border-b border-subtle px-6 py-4">
                   {title && (
-                    <h2 id={titleId} className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                    <h2 id={titleId} className="text-lg font-semibold text-text-primary">
                       {title}
                     </h2>
                   )}
                   {showClose && (
-                    <Button variant="ghost"
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={onClose}
                       aria-label="关闭"
-                      className="ml-auto rounded-lg p-1.5 text-text-muted hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-text-muted transition-colors"
+                      className="ml-auto h-11 w-11 rounded-control p-0 text-text-muted hover:bg-surface-raised hover:text-text-primary"
                     >
-                      <X className="h-5 w-5" />
+                      <X className="h-5 w-5" aria-hidden="true" />
                     </Button>
                   )}
                 </div>
               )}
-              <div className="px-6 py-4 overflow-y-auto max-h-[calc(100vh-8rem)]">
+              <div className="max-h-[calc(100vh-8rem)] overflow-y-auto px-6 py-4">
                 {children}
               </div>
             </motion.div>

@@ -445,6 +445,7 @@ const ClubsPage: React.FC = () => {
           <input
             type="text"
             placeholder="搜索俱乐部名称或简介..."
+            aria-label="搜索俱乐部"
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 rounded-control border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -540,6 +541,7 @@ const ClubsPage: React.FC = () => {
           <div
             className="absolute inset-0 bg-black/50 backdrop-blur-sm"
             onClick={() => setSelectedClub(null)}
+            aria-hidden="true"
           />
           <div className="relative w-full sm:max-w-lg max-h-[88vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-t-3xl sm:rounded-3xl shadow-2xl">
             <div className={`relative p-5 bg-gradient-to-br ${selectedClub.gradient} sm:rounded-t-3xl`}>

@@ -70,7 +70,12 @@ i18n.on('languageChanged', (lng) => {
   localStorage.setItem('language', lng);
   document.documentElement.lang = lng;
   if (!loadedLocales.has(normalizeLocale(lng))) {
-    void loadLocale(lng).then(() => i18n.changeLanguage(lng));
+    void loadLocale(lng)
+      .then(() => i18n.changeLanguage(lng))
+      .catch((error) => {
+        // A failed chunk load must not break the app: fallback keys still render.
+        console.warn('[i18n] Failed to load locale', lng, error);
+      });
   }
 });
 

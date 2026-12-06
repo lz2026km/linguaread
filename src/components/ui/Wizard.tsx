@@ -1,40 +1,69 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
 import Button from './Button';
-
 
 interface Step { id: string; title: string; titleZh?: string; content: React.ReactNode; }
 interface WizardProps { steps: Step[]; onComplete?: (data: Record<string, unknown>) => void; }
 
 const Wizard: React.FC<WizardProps> = ({ steps, onComplete }) => {
   const [currentStep, setCurrentStep] = useState(0);
-  const isLast = currentStep === steps.length - 1;
+  const baseId = useId();
+
+  if (steps.length === 0) return null;
+
+  const safeStep = Math.min(currentStep, steps.length - 1);
+  const step = steps[safeStep];
+  const isLast = safeStep === steps.length - 1;
 
   // This wizard is display-only: steps provide their own content and controls,
   // so there is no form data to collect. Keep the callback signature stable.
-  const next = () => { if (isLast) { onComplete?.({}); } else setCurrentStep(currentStep + 1); };
-  const prev = () => { if (currentStep > 0) setCurrentStep(currentStep - 1); };
+  const next = () => { if (isLast) { onComplete?.({}); } else setCurrentStep(safeStep + 1); };
+  const prev = () => { if (safeStep > 0) setCurrentStep(safeStep - 1); };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-card shadow-e1 border border-gray-100 dark:border-gray-700">
-      <div className="flex items-center p-4 border-b border-gray-100 dark:border-gray-700 overflow-x-auto">
-        {steps.map((step, i) => (
-          <React.Fragment key={step.id}>
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${i < currentStep ? 'bg-green-500 text-white' : i === currentStep ? 'bg-indigo-600 text-white' : 'bg-gray-200 dark:bg-gray-600 text-text-muted'}`}>
-                {i < currentStep ? <Check className="w-4 h-4" /> : i + 1}
-              </div>
-              <span className={`text-sm whitespace-nowrap ${i === currentStep ? 'font-semibold text-indigo-600' : 'text-text-muted'}`}>{step.titleZh || step.title}</span>
-            </div>
-            {i < steps.length - 1 && <div className="w-8 h-px bg-gray-300 dark:bg-gray-600 mx-2 flex-shrink-0" />}
-          </React.Fragment>
-        ))}
+    <div className="rounded-card border border-subtle bg-white shadow-e1 dark:bg-gray-800">
+      <ol className="flex items-center overflow-x-auto border-b border-subtle p-4" aria-label="向导步骤">
+        {steps.map((s, i) => {
+          const completed = i < safeStep;
+          const active = i === safeStep;
+          return (
+            <React.Fragment key={s.id}>
+              <li className="flex flex-shrink-0 items-center gap-2" aria-current={active ? 'step' : undefined}>
+                <div className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${
+                  completed
+                    ? 'bg-green-600 text-white'
+                    : active
+                      ? 'bg-indigo-600 text-white'
+                      : 'bg-gray-200 text-text-muted dark:bg-gray-600'
+                }`}>
+                  {completed ? <><Check className="h-4 w-4" aria-hidden="true" /><span className="sr-only">已完成</span></> : i + 1}
+                </div>
+                <span
+                  id={`${baseId}-step-${s.id}`}
+                  className={`whitespace-nowrap text-sm ${active ? 'font-semibold text-indigo-600 dark:text-indigo-400' : 'text-text-muted'}`}
+                >
+                  {s.titleZh || s.title}
+                </span>
+              </li>
+              {i < steps.length - 1 && <li aria-hidden="true" className="mx-2 h-px w-8 flex-shrink-0 bg-gray-300 dark:bg-gray-600" />}
+            </React.Fragment>
+          );
+        })}
+      </ol>
+      <div
+        id={`${baseId}-panel`}
+        role="region"
+        aria-labelledby={`${baseId}-step-${step.id}`}
+        className="p-6"
+      >
+        {step.content}
       </div>
-      <div className="p-6">{steps[currentStep].content}</div>
-      <div className="flex items-center justify-between p-4 border-t border-gray-100 dark:border-gray-700">
-        <Button variant="ghost" onClick={prev} disabled={currentStep === 0} className="px-4 py-2 text-sm text-gray-600 dark:text-text-muted disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">上一步</Button>
-        <Button variant="ghost" onClick={next} className="flex items-center gap-1 px-6 py-2 bg-indigo-600 text-white dark:text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors">
-          {isLast ? '完成' : '下一步'} <ChevronRight className="w-4 h-4" />
+      <div className="flex items-center justify-between border-t border-subtle p-4">
+        <Button variant="ghost" onClick={prev} disabled={safeStep === 0}>
+          上一步
+        </Button>
+        <Button variant="primary" onClick={next} iconRight={<ChevronRight className="h-4 w-4" aria-hidden="true" />}>
+          {isLast ? '完成' : '下一步'}
         </Button>
       </div>
     </div>

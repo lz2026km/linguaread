@@ -17,12 +17,6 @@ const fullVariants = {
   },
 };
 
-const reducedVariants = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: 0.15 } },
-  exit: { opacity: 0, transition: { duration: 0.1 } },
-};
-
 interface PageTransitionProps {
   children: ReactNode;
   className?: string;
@@ -41,7 +35,9 @@ export default function PageTransition({
     return <div className={className}>{children}</div>;
   }
 
-  const variants = prefersReduced ? reducedVariants : fullVariants;
+  const variants = variant === 'fade'
+    ? { ...fullVariants, initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.25 } }, exit: { opacity: 0, transition: { duration: 0.15 } } }
+    : fullVariants;
 
   return (
     <AnimatePresence mode="wait">
