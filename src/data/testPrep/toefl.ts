@@ -14,6 +14,7 @@ import { becExpanded } from './bec-expanded';
 import { caeExpanded } from './cae-expanded';
 import { megaTestPreps } from './mega-testprep';
 import { megaTestPreps2 } from './mega-testprep-2';
+import { megaTestPreps3 } from './mega-testprep-3';
 
 export interface TestQuestion {
   id: string;
@@ -477,5 +478,6 @@ export const getAllTestPreps = (): TestPrep[] => {
     },
     ...(megaTestPreps as unknown as TestPrep[]), // content workstream C: +200 questions across 7 exams
     ...(megaTestPreps2 as unknown as TestPrep[]), // content workstream C: +353 questions incl. error ID, equivalence and essays
+    ...(megaTestPreps3 as unknown as TestPrep[]), // content workstream B: +600 TOEIC / Duolingo / Cambridge questions
   ]);
 };

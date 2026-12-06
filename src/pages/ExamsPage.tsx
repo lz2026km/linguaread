@@ -1,14 +1,23 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ChevronDown, ChevronRight, Volume2, CheckCircle, XCircle, BookOpen, ListChecks, Trophy, ThumbsUp } from 'lucide-react';
+import { ChevronDown, ChevronRight, Volume2, CheckCircle, XCircle, BookOpen, ListChecks, Trophy, ThumbsUp, Clock, History, Play, Timer } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
 import ExamRunnerSkeleton from '../components/skeletons/ExamRunnerSkeleton';
+import ExamRunner from '../components/exams/ExamRunner';
 import { exams, ExamPaper, ExamQuestion } from '../data/exams';
 import { getPracticeExamPapers } from '../data/exams/paperEnhancer';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
+import {
+  formatCountdown,
+  getExamHistoryStats,
+  getInProgressAttemptForPaper,
+  getInProgressAttempts,
+  type ExamAttempt,
+  type ExamHistoryStats,
+} from '../services/exams/examSession';
 
 // The raw `exams` array contains ~1,160 single-question bundle shells that
 // were folded into grouped practice papers. Show only usable papers.
@@ -34,6 +43,10 @@ const ExamsPage: React.FC = () => {
 
   const [examState, setExamState] = useState<ExamState>('list');
   const [currentPaper, setCurrentPaper] = useState<ExamPaper | null>(null);
+  const [examPaper, setExamPaper] = useState<ExamPaper | null>(null);
+  const [examAttempt, setExamAttempt] = useState<ExamAttempt | null>(null);
+  const [examHistory, setExamHistory] = useState<ExamHistoryStats | null>(null);
+  const [inProgressAttempts, setInProgressAttempts] = useState<ExamAttempt[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const audioTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -67,6 +80,26 @@ const ExamsPage: React.FC = () => {
     setExpandedLevels(prev =>
       prev.includes(level) ? prev.filter(l => l !== level) : [...prev, level]
     );
+  };
+
+  const refreshExamHistory = () => {
+    setExamHistory(getExamHistoryStats());
+    setInProgressAttempts(getInProgressAttempts());
+  };
+
+  useEffect(() => {
+    refreshExamHistory();
+  }, []);
+
+  const startExamMode = (paper: ExamPaper) => {
+    setExamPaper(paper);
+    setExamAttempt(getInProgressAttemptForPaper(paper.id));
+  };
+
+  const handleExamExit = () => {
+    setExamPaper(null);
+    setExamAttempt(null);
+    refreshExamHistory();
   };
 
   const startExam = (paper: ExamPaper) => {
@@ -135,6 +168,24 @@ const ExamsPage: React.FC = () => {
     setCurrentPaper(null);
   };
 
+  // Exam mode (timed, answer sheet, resume support)
+  if (examPaper) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <Header title={t('examMode.header', '考试模式')} showBack onBack={handleExamExit} />
+        <PageContainer width="default">
+          <ExamRunner
+            key={examAttempt?.id ?? `new-${examPaper.id}`}
+            paper={examPaper}
+            initialAttempt={examAttempt}
+            onExit={handleExamExit}
+            onSubmitted={refreshExamHistory}
+          />
+        </PageContainer>
+      </div>
+    );
+  }
+
   // Render exam list
   if (examState === 'list') {
     return (
@@ -152,6 +203,49 @@ const ExamsPage: React.FC = () => {
             <ExamRunnerSkeleton />
           ) : (
           <div className="space-y-3">
+          {inProgressAttempts.length > 0 && (
+            <div className="bg-white dark:bg-gray-800 rounded-2xl border border-amber-200 dark:border-amber-900/50 shadow-sm p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <Timer className="w-4 h-4 text-amber-500" aria-hidden="true" />
+                <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                  {t('exams.inProgress', '未完成的考试')}
+                </h3>
+              </div>
+              <div className="space-y-2">
+                {inProgressAttempts.slice(0, 3).map((attempt) => {
+                  const paper = practiceExams.find((item) => item.id === attempt.paperId);
+                  if (!paper) return null;
+                  return (
+                    <div key={attempt.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50/60 dark:bg-amber-900/10 px-3 py-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-gray-800 dark:text-gray-100 truncate">{attempt.paperTitleZh}</p>
+                        <p className="text-xs text-text-muted">
+                          {t('exams.timeLeft', '剩余')} {formatCountdown(attempt.remainingSeconds)}
+                        </p>
+                      </div>
+                      <Button size="sm" variant="primary" onClick={() => startExamMode(paper)} icon={<Play className="w-3.5 h-3.5" />}>
+                        {t('exams.resume', '继续考试')}
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {examHistory && examHistory.attempts > 0 && (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted px-1">
+              <History className="w-4 h-4" aria-hidden="true" />
+              <span>
+                {t('exams.historySummary', '已完成 {{count}} 次考试 · 平均 {{average}}% · 最佳 {{best}}%', {
+                  count: examHistory.attempts,
+                  average: examHistory.averagePercentage,
+                  best: examHistory.bestPercentage,
+                })}
+              </span>
+            </div>
+          )}
+
           {Object.entries(groupedExams).map(([level, papers]) => (
             <div key={level} className="mb-4">
               {/* Level Header */}
@@ -177,19 +271,41 @@ const ExamsPage: React.FC = () => {
               {/* Papers List */}
               {expandedLevels.includes(level) && (
                 <div className="space-y-2 pl-4">
-                  {papers.map((paper) => (
-                    <Button
-                      key={paper.id}
-                      onClick={() => startExam(paper)}
-                      variant="outline"
-                      className="!w-full !h-auto !p-4 !rounded-2xl !text-left flex-col !items-start"
-                    >
-                      <span className="font-medium text-gray-800 dark:text-gray-100">{paper.titleZh}</span>
-                      <span className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                        {paper.questions.length} {t('exams.questionsUnit', '道题')}
-                      </span>
-                    </Button>
-                  ))}
+                  {papers.map((paper) => {
+                    const inProgress = inProgressAttempts.find((attempt) => attempt.paperId === paper.id);
+                    return (
+                      <div
+                        key={paper.id}
+                        className="rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="font-medium text-gray-800 dark:text-gray-100">{paper.titleZh}</p>
+                            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 flex flex-wrap items-center gap-2">
+                              <span>{paper.questions.length} {t('exams.questionsUnit', '道题')}</span>
+                              <span className="inline-flex items-center gap-1">
+                                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                                {paper.duration || 30} {t('exams.minutes', '分钟')}
+                              </span>
+                              {inProgress && (
+                                <span className="text-amber-600 dark:text-amber-400">
+                                  {t('exams.inProgressBadge', '考试进行中')}
+                                </span>
+                              )}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 flex-shrink-0">
+                            <Button onClick={() => startExam(paper)} variant="outline" size="sm" icon={<Play className="w-3.5 h-3.5" />}>
+                              {t('exams.practice', '练习')}
+                            </Button>
+                            <Button onClick={() => startExamMode(paper)} variant="primary" size="sm" icon={<Timer className="w-3.5 h-3.5" />}>
+                              {inProgress ? t('exams.resume', '继续考试') : t('exams.examMode', '考试模式')}
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>

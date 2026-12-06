@@ -38,6 +38,7 @@ import { universityExtraUnits } from './courses/expanded/university-extra';
 import { writingMasterUnits } from './courses/expanded/writing-master';
 import { megaCourseUnits } from './courses/mega-units';
 import { megaCourseUnits2 } from './courses/mega-units-2';
+import { megaCourseUnits3 } from './courses/mega-units-3';
 import { withCourseEnhancements, dedupeUnitBodies, type EnhancedCourseUnit } from './courses/courseEnhancer';
 
 // ============================================================
@@ -3188,6 +3189,22 @@ megaCourseUnits.forEach((unit, index) => {
 // Content workstream B: attach 249 rich units round-robin to real courses.
 megaCourseUnits2.forEach((unit, index) => {
   const course = courses[index % courses.length];
+  if (course) {
+    course.units.push(unit as unknown as CourseUnit);
+  }
+});
+
+// Content workstream B: 650 more units (400 elementary, 250 junior) attached
+// round-robin to courses of the matching level.
+const elementaryCourses = courses.filter((course) => course.level === 'elementary');
+const juniorCourses = courses.filter((course) => course.level === 'junior');
+let elementaryCursor = 0;
+let juniorCursor = 0;
+megaCourseUnits3.forEach((unit) => {
+  const isJunior = unit.level === 'junior';
+  const pool = isJunior ? juniorCourses : elementaryCourses;
+  const cursor = isJunior ? juniorCursor++ : elementaryCursor++;
+  const course = pool[cursor % pool.length];
   if (course) {
     course.units.push(unit as unknown as CourseUnit);
   }

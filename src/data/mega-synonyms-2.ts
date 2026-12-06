@@ -1,9 +1,11 @@
 // 190 additional C1/C2 word families with synonyms, antonyms, nuance notes and examples.
+import { refineSynonymEntry } from './mega-synonyms';
+
 export interface MegaSynonym2 {
   word: string; synonyms: string[]; antonyms: string[]; level: string;
   nuance: string; example: string; exampleZh: string;
 }
-export const megaSynonyms2: MegaSynonym2[] = [
+const rawMegaSynonyms2: MegaSynonym2[] = [
   { word: "aberrant", synonyms: ["deviant", "atypical", "abnormal", "irregular"], antonyms: ["normal", "typical", "standard", "conventional"], level: "C1", nuance: "Departs from a recognized norm in a noticeable way. Choose this word when precision and register matter in academic or professional writing.", example: "The reviewer described the proposal as aberrant after long discussion.", exampleZh: "评审者在长时间讨论后用\"aberrant\"形容这项提案。" },
   { word: "accelerate", synonyms: ["hasten", "expedite", "quicken", "speed up"], antonyms: ["delay", "retard", "hinder", "slow"], level: "C2", nuance: "Describes an increase in speed rather than a change in direction. Choose this word when precision and register matter in academic or professional writing.", example: "Her accelerate answer surprised everyone in the seminar room.", exampleZh: "她accelerate式的回答让研讨室里的每个人都感到惊讶。" },
   { word: "adjacent", synonyms: ["neighboring", "adjoining", "contiguous", "beside"], antonyms: ["distant", "remote", "separated", "far"], level: "C2", nuance: "Shares a boundary without necessarily touching. Choose this word when precision and register matter in academic or professional writing.", example: "Writers choose adjacent when they want a more precise tone.", exampleZh: "作者想要更精确的语气时会选用\"adjacent\"这个词。" },
@@ -195,3 +197,5 @@ export const megaSynonyms2: MegaSynonym2[] = [
   { word: "weighty", synonyms: ["heavy", "important", "serious", "substantial"], antonyms: ["light", "trivial", "minor", "insignificant"], level: "C2", nuance: "Of great importance or seriousness. Choose this word when precision and register matter in academic or professional writing.", example: "Writers choose weighty when they want a more precise tone.", exampleZh: "作者想要更精确的语气时会选用\"weighty\"这个词。" },
   { word: "withhold", synonyms: ["keep back", "retain", "conceal", "hold"], antonyms: ["release", "give", "reveal", "grant"], level: "C1", nuance: "To refuse to give or make something known. Choose this word when precision and register matter in academic or professional writing.", example: "The essay used withhold language to make the argument clearer.", exampleZh: "这篇文章使用withhold的语言让论点更清晰。" },
 ];
+
+export const megaSynonyms2: MegaSynonym2[] = rawMegaSynonyms2.map(refineSynonymEntry);

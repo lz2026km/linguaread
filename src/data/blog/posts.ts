@@ -17,6 +17,8 @@ export interface BlogPost {
   readTime: number;
   featured: boolean;
   image?: string;
+  /** Chinese summary shown next to the English excerpt in bilingual layouts. */
+  contentZh?: string;
 }
 
 // expanded-posts 的 post-1..post-50 与基础数据冲突，统一加前缀重编号

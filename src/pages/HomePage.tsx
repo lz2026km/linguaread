@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, Clock, Library, BookOpen, GraduationCap, School, Calendar, Check, X, ChevronLeft, ChevronRight, FileText, ClipboardList, Gamepad2, Lightbulb, Globe, Bot, Video, Pin } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -6,21 +6,25 @@ import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
 import UpNextRecommendations from '../components/home/UpNextRecommendations';
 import HomeDashboardWidgets from '../components/home/HomeDashboardWidgets';
+import ProfileWelcomeCard from '../components/home/ProfileWelcomeCard';
+import DailyPlanCard from '../components/plan/DailyPlanCard';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
 import XpWidget from '../components/XpWidget';
 import { LEVELS, Level } from '../types';
-import { articles } from '../data/articles';
-import { courses } from '../data/courses';
-import { exams, getExamLevels } from '../data/exams';
-import { dailyQuotes } from '../data/dailyQuotes';
-import { idioms } from '../data/idioms';
+import { loadHomeDigest, type HomeDigest } from '../services/home/homeDigest';
 import { getCountryOfTheDay, Country } from '../data/countries';
 import { useApp } from '../context/useApp';
 import { getReadingTime, formatReadingTime, getCourseOverallProgress, checkIn, isCheckedIn, getMonthlyCheckInCount, getYearlyCheckInCount, getCheckInDatesByMonth } from '../utils/storage';
 import { addXp } from '../services/gamification/xp';
 import { useToast } from '../components/ui/useToast';
+import { logger } from '../utils/logger';
+import { isOnboardingComplete, loadOnboarding } from '../services/onboarding/profileStorage';
+import { normalizePlacementLevel } from '../services/onboarding/placement';
+import { trackEvent } from '../services/analytics/eventBus';
+import { processGoalEvents } from '../services/goals/goalService';
+import { markTaskDone } from '../services/plan/dailyPlan';
 
 const HomePage: React.FC = () => {
   const { selectedLevel, setSelectedLevel, favorites, darkMode } = useApp();
@@ -37,6 +41,8 @@ const HomePage: React.FC = () => {
 
   // 今日国家
   const [countryOfTheDay, setCountryOfTheDay] = useState<Country | null>(null);
+  // 首页摘要：内容语料在首屏后按需加载，只保留计数与预览数据
+  const [digest, setDigest] = useState<HomeDigest | null>(null);
 
   useEffect(() => {
     setTotalReadingTime(getReadingTime());
@@ -45,19 +51,60 @@ const HomePage: React.FC = () => {
     setCountryOfTheDay(getCountryOfTheDay());
   }, []);
 
-  const monthlyCount = getMonthlyCheckInCount(selectedYear, selectedMonth);
-  const yearlyCount = getYearlyCheckInCount(selectedYear);
-  const checkInDates = getCheckInDatesByMonth(selectedYear, selectedMonth);
+  // Apply the placement level from onboarding as the default level the first
+  // time the app runs (before the user has made an explicit level choice).
+  useEffect(() => {
+    if (!isOnboardingComplete()) return;
+    const profile = loadOnboarding();
+    if (!profile) return;
+    let hasStoredLevel = false;
+    try {
+      hasStoredLevel = localStorage.getItem('linguaread_selected_level') !== null;
+    } catch {
+      hasStoredLevel = false;
+    }
+    if (hasStoredLevel) return;
+    const placed = normalizePlacementLevel(profile.level);
+    if (placed) setSelectedLevel(placed);
+  }, [setSelectedLevel]);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadHomeDigest()
+      .then((value) => {
+        if (!cancelled) setDigest(value);
+      })
+      .catch(() => {
+        // Content digest is decorative; the page stays usable without it.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const { monthlyCount, yearlyCount, checkInDates } = useMemo(
+    () => ({
+      monthlyCount: getMonthlyCheckInCount(selectedYear, selectedMonth),
+      yearlyCount: getYearlyCheckInCount(selectedYear),
+      checkInDates: getCheckInDatesByMonth(selectedYear, selectedMonth),
+    }),
+    [selectedYear, selectedMonth]
+  );
 
   const handleCheckIn = () => {
     const result = checkIn();
     if (result) {
       setCheckInSuccess(true);
       setTodayCheckedIn(true);
+      // Feed the learning-event bus so goals/quests can auto-track check-ins.
+      trackEvent('check_in', { date: result.date });
+      processGoalEvents();
+      // Tick the check-in task off in today's plan card.
+      markTaskDone(`checkin:${result.date}`);
       try {
         addXp('checkIn');
       } catch (error) {
-        console.error('[HomePage] Could not award check-in XP:', error);
+        logger.error('[HomePage] Could not award check-in XP:', error);
         toast({ description: t('home.xpFailed', '打卡成功，但经验值记录失败，请稍后重试'), variant: 'warning' });
       }
       setTimeout(() => {
@@ -74,12 +121,11 @@ const HomePage: React.FC = () => {
     return new Date(year, month - 1, 1).getDay();
   };
 
-  const examLevels = getExamLevels();
+  const examLevels = digest?.examLevels ?? [];
 
   // 每日谚语 / 习语（按日期轮换）
-  const todayDate = new Date().getDate();
-  const todayQuote = dailyQuotes[todayDate % dailyQuotes.length];
-  const todayIdiom = idioms[todayDate % idioms.length];
+  const todayQuote = digest?.quote ?? null;
+  const todayIdiom = digest?.idiom ?? null;
 
   // 背景色
   const bgClass = darkMode ? 'bg-gradient-to-b from-gray-900 to-gray-800' : 'bg-gradient-to-b from-indigo-50/50 to-white';
@@ -137,21 +183,29 @@ const HomePage: React.FC = () => {
                 <Sparkles className="w-4 h-4 text-yellow-300" />
                 <span className="text-xs font-medium text-white/85">{t('home.dailyQuote', '每日谚语')}</span>
               </div>
-              <p className="text-sm italic mb-1 leading-relaxed">"{todayQuote.text}"</p>
-              <p className="text-xs text-white/85 text-right">— {todayQuote.author}</p>
+              <p className="text-sm italic mb-1 leading-relaxed">
+                {todayQuote ? `"${todayQuote.text}"` : '\u00a0'}
+              </p>
+              <p className="text-xs text-white/85 text-right">— {todayQuote?.author ?? ''}</p>
               <div className="border-t border-white/15 mt-2 pt-2">
                 <p className="text-xs mb-0.5">
                   <Pin className="inline w-3.5 h-3.5 text-yellow-300 mr-1" aria-hidden="true" />
-                  <span className="font-medium">{t('home.idiom', '习语：')}</span>{todayIdiom.phrase}
+                  <span className="font-medium">{t('home.idiom', '习语：')}</span>{todayIdiom?.phrase ?? ''}
                 </p>
-                <p className="text-xs text-white/85">{todayIdiom.meaning}</p>
+                <p className="text-xs text-white/85">{todayIdiom?.meaning ?? ''}</p>
               </div>
             </div>
           </div>
         </section>
 
+        {/* 个性化：测评级别 / 目标 / 兴趣 / 提醒时间 */}
+        <ProfileWelcomeCard className="mb-4 xl:mb-5" />
+
         {/* 经验等级带 */}
         <XpWidget className="mb-4 xl:mb-5" />
+
+        {/* 今日学习计划：SRS / 课程 / 薄弱点 / 目标 / 打卡 */}
+        <DailyPlanCard className="mb-4 xl:mb-5" />
 
         {/* ② 指标条：累计时长 / 本月打卡 / 生词本 / 文章库 / 打卡按钮 */}
         <motion.section
@@ -192,7 +246,7 @@ const HomePage: React.FC = () => {
               <Library className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <p className={`text-lg font-bold ${textPrimaryClass} truncate`}>{articles.length} 篇</p>
+              <p className={`text-lg font-bold ${textPrimaryClass} truncate`}>{digest?.articleCount ?? 0} 篇</p>
               <p className={`text-xs ${textSecondaryClass}`}>文章库</p>
             </div>
           </Link>
@@ -354,14 +408,14 @@ const HomePage: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-base xl:text-lg font-bold text-white">英语官方课程</h3>
-                  <p className="text-white/85 text-xs xl:text-sm">官方教材，同步学习 · 共 {courses.length} 门课程</p>
+                  <p className="text-white/85 text-xs xl:text-sm">官方教材，同步学习 · 共 {digest?.courseCount ?? 0} 门课程</p>
                 </div>
               </div>
               <ArrowRight className="w-5 h-5 text-white flex-shrink-0" />
             </Link>
             <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-              {courses.slice(0, 4).map((course) => {
-                const progress = getCourseOverallProgress(course.id, course.units.length);
+              {digest?.coursePreview.map((course) => {
+                const progress = getCourseOverallProgress(course.id, course.unitCount);
                 return (
                   <Link
                     key={course.id}
@@ -418,8 +472,7 @@ const HomePage: React.FC = () => {
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               {examLevels.map((level) => {
-                const levelExams = exams.filter(e => e.level === level.id);
-                const examCount = levelExams.length;
+                const examCount = level.count;
                 return (
                   <Link
                     key={level.id}
@@ -453,10 +506,10 @@ const HomePage: React.FC = () => {
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               {[
-                { label: t('level.elementary', '小学'), level: 'elementary', icon: BookOpen, color: darkMode ? 'bg-green-900/60 hover:bg-green-900 text-green-300' : 'bg-green-50 hover:bg-green-100 text-green-700', count: articles.filter(a => a.level === 'elementary').length },
-                { label: t('level.junior', '初中'), level: 'junior', icon: Library, color: darkMode ? 'bg-indigo-900/60 hover:bg-indigo-900 text-indigo-300' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700', count: articles.filter(a => a.level === 'junior').length },
-                { label: t('level.senior', '高中'), level: 'senior', icon: GraduationCap, color: darkMode ? 'bg-violet-900/60 hover:bg-violet-900 text-violet-300' : 'bg-violet-50 hover:bg-violet-100 text-violet-700', count: articles.filter(a => a.level === 'senior').length },
-                { label: t('level.university', '大学'), level: 'university', icon: School, color: darkMode ? 'bg-amber-900/60 hover:bg-amber-900 text-amber-300' : 'bg-amber-50 hover:bg-amber-100 text-amber-700', count: articles.filter(a => a.level === 'university').length },
+                { label: t('level.elementary', '小学'), level: 'elementary', icon: BookOpen, color: darkMode ? 'bg-green-900/60 hover:bg-green-900 text-green-300' : 'bg-green-50 hover:bg-green-100 text-green-700', count: digest?.articleCountByLevel.elementary ?? 0 },
+                { label: t('level.junior', '初中'), level: 'junior', icon: Library, color: darkMode ? 'bg-indigo-900/60 hover:bg-indigo-900 text-indigo-300' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700', count: digest?.articleCountByLevel.junior ?? 0 },
+                { label: t('level.senior', '高中'), level: 'senior', icon: GraduationCap, color: darkMode ? 'bg-violet-900/60 hover:bg-violet-900 text-violet-300' : 'bg-violet-50 hover:bg-violet-100 text-violet-700', count: digest?.articleCountByLevel.senior ?? 0 },
+                { label: t('level.university', '大学'), level: 'university', icon: School, color: darkMode ? 'bg-amber-900/60 hover:bg-amber-900 text-amber-300' : 'bg-amber-50 hover:bg-amber-100 text-amber-700', count: digest?.articleCountByLevel.university ?? 0 },
               ].map((item) => (
                 <Link
                   key={item.level}

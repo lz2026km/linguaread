@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect, memo } from 'react';
+import React, { useState, useCallback, useRef, useEffect, useMemo, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, XCircle, AlertTriangle, Info, X } from 'lucide-react';
 import { ToastContext, type ToastContextType } from './ToastContextObject';
@@ -45,7 +45,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         startTime: now,
       };
 
+      // Id-based dedupe: re-emitting the same id replaces the visible toast
+      // and restarts its timer instead of stacking duplicates.
+      const existingTimer = timersRef.current.get(id);
+      if (existingTimer) {
+        clearTimeout(existingTimer);
+        timersRef.current.delete(id);
+      }
+
       setToasts((prev) => {
+        if (prev.some((t) => t.id === id)) {
+          return prev.map((t) => (t.id === id ? newToast : t));
+        }
         const updated = [...prev, newToast];
         return updated.length > MAX_VISIBLE ? updated.slice(-MAX_VISIBLE) : updated;
       });
@@ -68,8 +79,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  const contextValue = useMemo(
+    () => ({ toast, dismiss, toasts }),
+    [toast, dismiss, toasts]
+  );
+
   return (
-    <ToastContext.Provider value={{ toast, dismiss, toasts }}>
+    <ToastContext.Provider value={contextValue}>
       {children}
       <div
         role="region"
@@ -135,6 +151,7 @@ const ToastItemBase: React.FC<ToastItemProps> = ({
   const remainingRef = useRef(t.remaining);
   const startTimeRef = useRef(t.startTime);
   const pausedRef = useRef(false);
+  const [progressPaused, setProgressPaused] = useState(false);
 
   const clearTimer = useCallback(() => {
     if (timerRef.current) {
@@ -152,12 +169,14 @@ const ToastItemBase: React.FC<ToastItemProps> = ({
 
   const handleMouseEnter = useCallback(() => {
     pausedRef.current = true;
+    setProgressPaused(true);
     clearTimer();
     const elapsed = Date.now() - startTimeRef.current;
     remainingRef.current = Math.max(remainingRef.current - elapsed, 500);
   }, [clearTimer]);
 
   const handleMouseLeave = useCallback(() => {
+    setProgressPaused(false);
     startCountdown();
   }, [startCountdown]);
 
@@ -201,11 +220,13 @@ const ToastItemBase: React.FC<ToastItemProps> = ({
           <X size={14} />
         </Button>
       </div>
-      <motion.div
+      <div
         className={`absolute bottom-0 left-0 h-1 ${config.progress}`}
-        initial={{ width: '100%' }}
-        animate={{ width: '0%' }}
-        transition={{ duration: t.duration ? t.duration / 1000 : 3, ease: 'linear' }}
+        style={{
+          width: '100%',
+          animation: `toast-progress ${t.duration ?? 3000}ms linear forwards`,
+          animationPlayState: progressPaused ? 'paused' : 'running',
+        }}
       />
     </motion.div>
   );

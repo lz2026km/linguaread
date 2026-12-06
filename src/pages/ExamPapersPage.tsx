@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, Eye, EyeOff, BookOpen, CheckCircle, ListChecks, SearchX } from 'lucide-react';
+import { ChevronRight, Eye, EyeOff, BookOpen, CheckCircle, ListChecks, SearchX, Timer } from 'lucide-react';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
@@ -9,6 +9,12 @@ import Skeleton from '../components/skeletons/Skeleton';
 import { exams, ExamPaper, ExamQuestion } from '../data/exams';
 import { LEVELS } from '../types';
 import Button from '../components/ui/Button';
+import ExamRunner from '../components/exams/ExamRunner';
+import {
+  getInProgressAttemptForPaper,
+  getInProgressAttempts,
+  type ExamAttempt,
+} from '../services/exams/examSession';
 
 type LevelFilter = 'elementary' | 'junior' | 'senior' | 'university';
 
@@ -109,12 +115,30 @@ const ExamPapersPage: React.FC = () => {
   const [selectedPaper, setSelectedPaper] = useState<ExamPaper | null>(null);
   const [showAllAnswers, setShowAllAnswers] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [examPaper, setExamPaper] = useState<ExamPaper | null>(null);
+  const [examAttempt, setExamAttempt] = useState<ExamAttempt | null>(null);
+  const [inProgressAttempts, setInProgressAttempts] = useState<ExamAttempt[]>([]);
   const { t } = useTranslation();
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setIsLoading(false));
     return () => cancelAnimationFrame(id);
   }, []);
+
+  useEffect(() => {
+    setInProgressAttempts(getInProgressAttempts());
+  }, []);
+
+  const startExamMode = (paper: ExamPaper) => {
+    setExamPaper(paper);
+    setExamAttempt(getInProgressAttemptForPaper(paper.id));
+  };
+
+  const handleExamExit = () => {
+    setExamPaper(null);
+    setExamAttempt(null);
+    setInProgressAttempts(getInProgressAttempts());
+  };
 
   const filteredPapers = exams.filter(e => e.level === levelFilter);
 
@@ -162,6 +186,22 @@ const ExamPapersPage: React.FC = () => {
     }
   };
 
+  if (examPaper) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <Header title={t('examMode.header', '考试模式')} showBack onBack={handleExamExit} />
+        <PageContainer width="default">
+          <ExamRunner
+            key={examAttempt?.id ?? `new-${examPaper.id}`}
+            paper={examPaper}
+            initialAttempt={examAttempt}
+            onExit={handleExamExit}
+          />
+        </PageContainer>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Header showBack={!!selectedPaper} title={selectedPaper ? selectedPaper.titleZh : '考试试卷集'} onBack={handleBack} />
@@ -194,9 +234,11 @@ const ExamPapersPage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy={isLoading}>
               {isLoading
                 ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={`skeleton-${i}`} className="h-24 w-full rounded-card" />)
-                : filteredPapers.map((paper, idx) => (
+                : filteredPapers.map((paper, idx) => {
+                const inProgress = inProgressAttempts.find((attempt) => attempt.paperId === paper.id);
+                return (
+                <div key={paper.id} className="flex flex-col gap-2">
                 <Button
-                  key={paper.id}
                   onClick={() => setSelectedPaper(paper)}
                   variant="outline"
                   className="!w-full !h-auto !p-4 !rounded-card !text-left flex-col !items-start shadow-e1 hover:shadow-md"
@@ -214,7 +256,18 @@ const ExamPapersPage: React.FC = () => {
                     <ChevronRight className="w-5 h-5 text-text-muted" />
                   </span>
                 </Button>
-                ))}
+                <Button
+                  onClick={() => startExamMode(paper)}
+                  variant={inProgress ? 'primary' : 'soft'}
+                  size="sm"
+                  fullWidth
+                  icon={<Timer className="w-3.5 h-3.5" />}
+                >
+                  {inProgress ? t('examPapers.resumeExam', '继续考试') : t('examPapers.examMode', '考试模式')}
+                </Button>
+                </div>
+                );
+              })}
 
               {!isLoading && filteredPapers.length === 0 && (
                 <EmptyState className="col-span-full" icon={<SearchX />} title={t('examPapers.empty', '该级别暂无试卷')} description={t('examPapers.emptyHint', '试试切换其他级别')} />
@@ -229,15 +282,26 @@ const ExamPapersPage: React.FC = () => {
               subtitle={`${selectedPaper.title} · ${t('examPapers.totalQuestions', '共 ' + selectedPaper.questions.length + ' 题')}`}
               icon={<ListChecks />}
               actions={
-                <Button
-                  onClick={() => setShowAllAnswers(!showAllAnswers)}
-                  variant={showAllAnswers ? 'success' : 'outline'}
-                  size="sm"
-                  className="!rounded-full"
-                  icon={showAllAnswers ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                >
-                  {showAllAnswers ? t('examPapers.hideAnswer', '隐藏答案') : t('examPapers.showAnswer', '显示答案')}
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    onClick={() => startExamMode(selectedPaper)}
+                    variant="primary"
+                    size="sm"
+                    className="!rounded-full"
+                    icon={<Timer className="w-4 h-4" />}
+                  >
+                    {t('examPapers.examMode', '考试模式')}
+                  </Button>
+                  <Button
+                    onClick={() => setShowAllAnswers(!showAllAnswers)}
+                    variant={showAllAnswers ? 'success' : 'outline'}
+                    size="sm"
+                    className="!rounded-full"
+                    icon={showAllAnswers ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  >
+                    {showAllAnswers ? t('examPapers.hideAnswer', '隐藏答案') : t('examPapers.showAnswer', '显示答案')}
+                  </Button>
+                </div>
               }
             />
 

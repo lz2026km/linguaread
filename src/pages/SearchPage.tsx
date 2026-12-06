@@ -1,5 +1,5 @@
 import Button from '../components/ui/Button';
-import React, { useState, useMemo, useRef, useEffect, Suspense } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback, useReducer, Suspense } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
@@ -11,7 +11,6 @@ import {
   Globe,
   SlidersHorizontal,
   Brain,
-  Magnet,
   Compass,
   Lightbulb,
   Bot,
@@ -35,7 +34,6 @@ import { quizQuestions } from '../data/quiz';
 import { useApp } from '../context/useApp';
 import { analyzeQuery, type IntentType, type QueryIntent } from '../services/search/queryUnderstanding';
 import { getRelatedSearches, recordSearchForRelated, type RelatedSearch } from '../services/search/relatedSearches';
-import { extractEntities, getRelatedConcepts } from '../services/search/advanced/knowledgeGraph';
 import { extractEntitiesV2, getRelatedConceptsV2 } from '../services/search/advanced/knowledgeGraphV2';
 import {
   getSearchHistory,
@@ -62,11 +60,6 @@ import type { SearchAnalyticsSummary, SearchResult as EngineSearchResult } from 
 import { generateSnippet, highlightMatches } from '../services/search/snippet';
 import { expandQuery } from '../services/search/synonyms';
 import {
-  initSemanticSearch,
-  search as vectorSemanticSearch,
-  indexDocument,
-} from '../services/search/semanticSearch';
-import {
   exactPhraseMatch,
   proximitySearch,
   booleanSearch,
@@ -80,11 +73,6 @@ import {
   type SearchResponse as OrchestratedSearchResponse,
   type SearchResult as OrchestratedSearchResult,
 } from '../services/search/advanced/searchOrchestrator';
-import {
-  correctSpelling as rootCorrectSpelling,
-  generateDidYouMean as rootGenerateDidYouMean,
-} from '../services/search/spellCorrector';
-import { fuzzyMatch as rootFuzzyMatch } from '../services/search/fuzzySearch';
 import type { CorpusEntry } from '../services/search/corpus';
 // PERF: the advanced Search Kit and the modal pull in the full search corpus
 // and analytics stack. They are split into their own chunks and only fetched
@@ -96,6 +84,7 @@ import { getSavedSearchCount } from '../components/search/savedSearchStorage';
 import { useDebounce } from '../hooks/useDebounce';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { logger } from '../utils/logger';
 
 type ResultType =
   | 'article'
@@ -122,18 +111,6 @@ interface SearchResult {
   score?: number;
   rankScore?: number;
 }
-
-interface VectorSemanticResult {
-  id: string;
-  text: string;
-  score: number;
-  title: string;
-  titleZh: string;
-}
-
-type VectorSemanticStatus = 'idle' | 'loading' | 'ready' | 'unavailable' | 'error';
-
-type IndexedVectorDoc = NonNullable<Awaited<ReturnType<typeof indexDocument>>>;
 
 type PhraseMode = 'exact' | 'proximity' | 'boolean' | 'wildcard';
 
@@ -296,7 +273,22 @@ function difficultyLabel(difficulty: number): string {
   return '高级';
 }
 
+const quickSearchCache = new Map<string, SearchResult[]>();
+const QUICK_SEARCH_CACHE_LIMIT = 40;
+
 function buildSearchResults(lowerQuery: string): SearchResult[] {
+  const cached = quickSearchCache.get(lowerQuery);
+  if (cached) return cached;
+  const results = buildSearchResultsUncached(lowerQuery);
+  quickSearchCache.set(lowerQuery, results);
+  if (quickSearchCache.size > QUICK_SEARCH_CACHE_LIMIT) {
+    const oldest = quickSearchCache.keys().next().value;
+    if (oldest !== undefined) quickSearchCache.delete(oldest);
+  }
+  return results;
+}
+
+function buildSearchResultsUncached(lowerQuery: string): SearchResult[] {
   const articlesResults: SearchResult[] = articles
     .filter(a =>
       a.titleZh.toLowerCase().includes(lowerQuery) ||
@@ -589,6 +581,102 @@ function translateOrchestratorExplanation(explanation: string): string {
     .replace(/;/g, '；');
 }
 
+interface SearchUiState {
+  phraseMode: PhraseMode | null;
+  clusterMode: boolean;
+  kitOpen: boolean;
+  modalOpen: boolean;
+}
+
+type SearchUiAction =
+  | { type: 'togglePhraseMode'; mode: PhraseMode }
+  | { type: 'clearPhraseMode' }
+  | { type: 'toggleClusterMode' }
+  | { type: 'toggleKit' }
+  | { type: 'openModal' }
+  | { type: 'closeModal' };
+
+const initialSearchUiState: SearchUiState = {
+  phraseMode: null,
+  clusterMode: false,
+  kitOpen: false,
+  modalOpen: false,
+};
+
+function searchUiReducer(state: SearchUiState, action: SearchUiAction): SearchUiState {
+  switch (action.type) {
+    case 'togglePhraseMode':
+      return { ...state, phraseMode: state.phraseMode === action.mode ? null : action.mode };
+    case 'clearPhraseMode':
+      return { ...state, phraseMode: null };
+    case 'toggleClusterMode':
+      return { ...state, clusterMode: !state.clusterMode };
+    case 'toggleKit':
+      return { ...state, kitOpen: !state.kitOpen };
+    case 'openModal':
+      return { ...state, modalOpen: true };
+    case 'closeModal':
+      return { ...state, modalOpen: false };
+    default:
+      return state;
+  }
+}
+
+interface ResultCardProps {
+  result: SearchResult;
+  darkMode: boolean;
+  highlightTerms: string[];
+  onSelect: (result: SearchResult) => void;
+}
+
+const ResultCard: React.FC<ResultCardProps> = React.memo(({ result, darkMode, highlightTerms, onSelect }) => {
+  const bgClass = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100';
+  const cardTextClass = darkMode ? 'text-gray-100' : 'text-gray-800';
+  const cardSubTextClass = darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500';
+  const cardBadgeClass = darkMode ? 'bg-indigo-900 text-indigo-300' : 'bg-indigo-100 text-indigo-700';
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={() => onSelect(result)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onSelect(result);
+        }
+      }}
+      className={`${bgClass} rounded-xl p-4 border shadow-sm cursor-pointer hover:shadow-md transition-all focus-visible:ring-2 focus-visible:ring-indigo-500 ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-50'}`}
+    >
+      <div className="flex items-start justify-between">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center space-x-2 mb-1">
+            <span className={`px-2 py-0.5 rounded text-xs font-medium ${cardBadgeClass}`}>
+              {TYPE_LABELS[result.type]}
+            </span>
+            {typeof result.rankScore === 'number' && (
+              <span className={`px-2 py-0.5 rounded text-xs font-medium ${darkMode ? 'bg-teal-900 text-teal-300' : 'bg-teal-100 text-teal-700'}`}>
+                融合相关度 {(result.rankScore * 100).toFixed(0)}%
+              </span>
+            )}
+          </div>
+          <h3 className={`text-base font-semibold ${cardTextClass} truncate`}>{result.titleZh || result.title}</h3>
+          <p className={`text-sm ${cardSubTextClass} truncate`}>{result.title}</p>
+          {result.snippet && (
+            <p className={`mt-2 text-xs leading-relaxed line-clamp-2 ${cardSubTextClass}`}>
+              {highlightMatches(result.snippet, highlightTerms)}
+            </p>
+          )}
+        </div>
+        <span className={`text-xs px-2 py-1 rounded ${darkMode ? 'bg-gray-700 text-gray-600 dark:text-gray-300' : 'bg-gray-100 text-gray-500'}`}>
+          {result.matchField === 'title' ? '标题' : '内容'}
+        </span>
+      </div>
+    </div>
+  );
+});
+ResultCard.displayName = 'ResultCard';
+
 const SearchPage: React.FC = () => {
   const [query, setQuery] = useState('');
   const [selectedResult, setSelectedResult] = useState<SearchResult | null>(null);
@@ -605,21 +693,13 @@ const SearchPage: React.FC = () => {
   const [topInterests, setTopInterests] = useState<Array<{ term: string; score: number }>>([]);
   const [knowledgeTopics, setKnowledgeTopics] = useState<KnowledgeTopic[]>([]);
   const [pathResult, setPathResult] = useState<PathSearchResult | null>(null);
-  const [vectorMode, setVectorMode] = useState(false);
-  const [vectorStatus, setVectorStatus] = useState<VectorSemanticStatus>('idle');
-  const [vectorResults, setVectorResults] = useState<VectorSemanticResult[]>([]);
-  const [vectorIndexedCount, setVectorIndexedCount] = useState(0);
-  const [phraseMode, setPhraseMode] = useState<PhraseMode | null>(null);
-  const [clusterMode, setClusterMode] = useState(false);
+  const [ui, dispatchUi] = useReducer(searchUiReducer, initialSearchUiState);
+  const { phraseMode, clusterMode, kitOpen, modalOpen } = ui;
   const [orchestrated, setOrchestrated] = useState<OrchestratedSearchResponse | null>(null);
   const [orchestrating, setOrchestrating] = useState(false);
   const [orchestratorError, setOrchestratorError] = useState('');
-  const [kitOpen, setKitOpen] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
   const [searchParams] = useSearchParams();
   const [mediaSummary, setMediaSummary] = useState('');
-  const vectorInitRef = useRef(false);
-  const vectorDocsRef = useRef<IndexedVectorDoc[]>([]);
   const orchestratorReadyRef = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const lastTrackedRef = useRef('');
@@ -728,78 +808,6 @@ const SearchPage: React.FC = () => {
     };
   }, [engineMode, query, toast]);
 
-  // 向量语义（semanticSearch.ts）：首次使用时初始化并索引本地文章，再检索
-  useEffect(() => {
-    if (!vectorMode || !query.trim()) {
-      setVectorStatus('idle');
-      setVectorResults([]);
-      return;
-    }
-    let cancelled = false;
-
-    const run = async () => {
-      setVectorStatus('loading');
-      try {
-        if (!vectorInitRef.current) {
-          const embeddingEndpoint = (
-            import.meta.env as unknown as Record<string, string | undefined>
-          ).VITE_EMBEDDING_ENDPOINT;
-          initSemanticSearch({ embeddingEndpoint, topK: 8, threshold: 0.2 });
-          vectorInitRef.current = true;
-
-          const docs = getArticlesByLevel('junior').slice(0, 20);
-          const indexedDocs: IndexedVectorDoc[] = [];
-          for (const article of docs) {
-            const indexed = await indexDocument({
-              id: `article-${article.id}`,
-              text: `${article.title} ${article.contentEn}`.slice(0, 600),
-              metadata: {
-                type: 'article',
-                title: article.title,
-                titleZh: article.titleZh,
-                articleId: article.id,
-              },
-            });
-            if (indexed) indexedDocs.push(indexed);
-          }
-          vectorDocsRef.current = indexedDocs;
-          if (!cancelled) setVectorIndexedCount(indexedDocs.length);
-        }
-
-        if (vectorDocsRef.current.length === 0) {
-          if (!cancelled) {
-            setVectorResults([]);
-            setVectorStatus('unavailable');
-          }
-          return;
-        }
-
-        const matches = await vectorSemanticSearch(query, vectorDocsRef.current);
-        const mapped: VectorSemanticResult[] = matches.map(match => ({
-          id: match.id,
-          text: match.text,
-          score: match.score,
-          title: typeof match.metadata?.title === 'string' ? match.metadata.title : match.id,
-          titleZh: typeof match.metadata?.titleZh === 'string' ? match.metadata.titleZh : '',
-        }));
-        if (!cancelled) {
-          setVectorResults(mapped);
-          setVectorStatus('ready');
-        }
-      } catch {
-        if (!cancelled) {
-          setVectorResults([]);
-          setVectorStatus('error');
-        }
-      }
-    };
-
-    void run();
-    return () => {
-      cancelled = true;
-    };
-  }, [vectorMode, query]);
-
   // 学习路径推荐（异步，高级面板打开时）
   useEffect(() => {
     if (!showAdvanced || !query.trim()) {
@@ -835,9 +843,9 @@ const SearchPage: React.FC = () => {
       const text = `${selectedResult.title} ${selectedResult.titleZh} ${selectedResult.content}`;
       const topics = new Map<string, KnowledgeTopic>();
 
-      const primary = extractEntities(text).slice(0, 3);
-      for (const entity of primary) {
-        for (const relatedEntity of getRelatedConcepts(entity.id, 1)) {
+      const primaryV2 = extractEntitiesV2(text).slice(0, 3);
+      for (const entity of primaryV2) {
+        for (const relatedEntity of getRelatedConceptsV2(entity.id, 1)) {
           if (!topics.has(relatedEntity.id)) {
             topics.set(relatedEntity.id, {
               id: relatedEntity.id,
@@ -849,22 +857,6 @@ const SearchPage: React.FC = () => {
         }
       }
 
-      if (topics.size === 0) {
-        const primaryV2 = extractEntitiesV2(text).slice(0, 3);
-        for (const entity of primaryV2) {
-          for (const relatedEntity of getRelatedConceptsV2(entity.id, 1)) {
-            if (!topics.has(relatedEntity.id)) {
-              topics.set(relatedEntity.id, {
-                id: relatedEntity.id,
-                name: relatedEntity.name,
-                nameZh: relatedEntity.nameZh,
-                descriptionZh: relatedEntity.descriptionZh,
-              });
-            }
-          }
-        }
-      }
-
       setKnowledgeTopics(Array.from(topics.values()).slice(0, 8));
     } catch {
       setKnowledgeTopics([]);
@@ -872,13 +864,14 @@ const SearchPage: React.FC = () => {
   }, [selectedResult]);
 
   const searchResults = useMemo(() => {
-    if (!query.trim()) return { articles: [], grammar: [], courses: [], exams: [], quiz: [] };
+    const effectiveQuery = debouncedQuery;
+    if (!effectiveQuery.trim()) return { articles: [], grammar: [], courses: [], exams: [], quiz: [] };
 
     let all = phraseMode
-      ? buildBaseResultsForPhraseMode(query, phraseMode)
-      : buildSearchResults(query.toLowerCase());
+      ? buildBaseResultsForPhraseMode(effectiveQuery, phraseMode)
+      : buildSearchResults(effectiveQuery.toLowerCase());
     if (phraseMode) {
-      all = all.filter(result => matchesPhraseMode(result, phraseMode, query));
+      all = all.filter(result => matchesPhraseMode(result, phraseMode, effectiveQuery));
     }
 
     return {
@@ -888,7 +881,7 @@ const SearchPage: React.FC = () => {
       exams: all.filter(r => r.type === 'exam'),
       quiz: all.filter(r => r.type === 'quiz'),
     };
-  }, [query, phraseMode]);
+  }, [debouncedQuery, phraseMode]);
 
   const totalResults =
     searchResults.articles.length +
@@ -1062,7 +1055,7 @@ const SearchPage: React.FC = () => {
           return result.corrected;
         }
       } catch (error) {
-      console.warn('[SearchPage.tsx] Ignored error:', error);
+      logger.warn('[SearchPage.tsx] Ignored error:', error);
     }
       return word;
     });
@@ -1076,7 +1069,7 @@ const SearchPage: React.FC = () => {
           if (alternatives.length >= 3) break;
         }
       } catch (error) {
-      console.warn('[SearchPage.tsx] Ignored error:', error);
+      logger.warn('[SearchPage.tsx] Ignored error:', error);
     }
       return { corrected, alternatives };
     }
@@ -1096,57 +1089,7 @@ const SearchPage: React.FC = () => {
         };
       }
     } catch (error) {
-      console.warn('[SearchPage.tsx] Ignored error:', error);
-    }
-
-    // 兜底一：根 spellCorrector 服务
-    try {
-      let rootChanged = false;
-      const rootCorrectedWords = words.map(word => {
-        if (!/[a-zA-Z]/.test(word) || word.length < 3) return word;
-        const result = rootCorrectSpelling(word, candidates, { maxSuggestions: 3 });
-        if (!result || result.corrected === result.original) return word;
-        if (result.confidence >= 0.9 || candidateSet.has(result.corrected.toLowerCase())) {
-          rootChanged = true;
-          return result.corrected;
-        }
-        return word;
-      });
-      if (rootChanged) {
-        const corrected = rootCorrectedWords.join(' ');
-        let alternatives: string[] = [];
-        try {
-          alternatives = rootGenerateDidYouMean(corrected, candidates)
-            .filter(suggestion => suggestion.toLowerCase() !== corrected.toLowerCase())
-            .slice(0, 3);
-        } catch {
-          alternatives = [];
-        }
-        return { corrected, alternatives };
-      }
-    } catch (error) {
-      console.warn('[SearchPage.tsx] Ignored error:', error);
-    }
-
-    // 兜底二：根 fuzzySearch 服务
-    try {
-      const fallbackMatches = rootFuzzyMatch(text, candidates, {
-        threshold: 0.4,
-        maxDistance: 2,
-        maxResults: 3,
-      });
-      const top = fallbackMatches.find(match => match.match.toLowerCase() !== text.toLowerCase());
-      if (top) {
-        return {
-          corrected: top.match,
-          alternatives: fallbackMatches
-            .filter(match => match.match !== top.match && match.match.toLowerCase() !== text.toLowerCase())
-            .slice(0, 3)
-            .map(match => match.match),
-        };
-      }
-    } catch (error) {
-      console.warn('[SearchPage.tsx] Ignored error:', error);
+      logger.warn('[SearchPage.tsx] Ignored error:', error);
     }
 
     return null;
@@ -1241,7 +1184,7 @@ const SearchPage: React.FC = () => {
       setHistory(getSearchHistory().slice(0, 8));
       setTopInterests(getTopInterests(6));
     } catch (error) {
-      console.warn('[SearchPage] Could not record search history:', error);
+      logger.warn('[SearchPage] Could not record search history:', error);
       if (!storageWarnedRef.current) {
         storageWarnedRef.current = true;
         toast({ description: '搜索历史暂不可用，本次搜索仍可正常进行', variant: 'warning' });
@@ -1265,7 +1208,7 @@ const SearchPage: React.FC = () => {
     if (fromUrl && fromUrl.trim()) {
       appliedUrlQueryRef.current = true;
       applyQuery(fromUrl);
-      setKitOpen(true);
+      dispatchUi({ type: 'toggleKit' });
     }
     // Deep-link is applied once (guarded by appliedUrlQueryRef); applyQuery is
     // intentionally not a dependency or the guard would re-run on every render.
@@ -1283,7 +1226,7 @@ const SearchPage: React.FC = () => {
       removeFromHistory(id);
       setHistory(getSearchHistory().slice(0, 8));
     } catch (error) {
-      console.warn('[SearchPage] Could not remove history item:', error);
+      logger.warn('[SearchPage] Could not remove history item:', error);
       toast({ description: '删除历史记录失败，请稍后重试', variant: 'warning' });
     }
   };
@@ -1306,48 +1249,22 @@ const SearchPage: React.FC = () => {
   const sectionTitleClass = darkMode ? 'text-gray-200' : 'text-gray-700';
   const innerCardClass = darkMode ? 'bg-gray-900' : 'bg-gray-50';
 
-  const renderResultCard = (result: SearchResult, index: number) => {
-    const bgClass = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100';
-    const cardTextClass = darkMode ? 'text-gray-100' : 'text-gray-800';
-    const cardSubTextClass = darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500';
-    const cardBadgeClass = darkMode ? 'bg-indigo-900 text-indigo-300' : 'bg-indigo-100 text-indigo-700';
+  const selectResult = useCallback((result: SearchResult) => {
+    setSelectedResult(result);
+    commitSearch(query);
+    // commitSearch closes over the same query value; re-created per render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
 
-    return (
-      <div
-        key={`${result.type}-${result.id}-${index}`}
-        onClick={() => {
-          setSelectedResult(result);
-          commitSearch(query);
-        }}
-        className={`${bgClass} rounded-xl p-4 border shadow-sm cursor-pointer hover:shadow-md transition-all ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-50'}`}
-      >
-        <div className="flex items-start justify-between">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center space-x-2 mb-1">
-              <span className={`px-2 py-0.5 rounded text-xs font-medium ${cardBadgeClass}`}>
-                {TYPE_LABELS[result.type]}
-              </span>
-              {typeof result.rankScore === 'number' && (
-                <span className={`px-2 py-0.5 rounded text-xs font-medium ${darkMode ? 'bg-teal-900 text-teal-300' : 'bg-teal-100 text-teal-700'}`}>
-                  融合相关度 {(result.rankScore * 100).toFixed(0)}%
-                </span>
-              )}
-            </div>
-            <h3 className={`text-base font-semibold ${cardTextClass} truncate`}>{result.titleZh || result.title}</h3>
-            <p className={`text-sm ${cardSubTextClass} truncate`}>{result.title}</p>
-            {result.snippet && (
-              <p className={`mt-2 text-xs leading-relaxed line-clamp-2 ${cardSubTextClass}`}>
-                {highlightMatches(result.snippet, queryHighlightTerms)}
-              </p>
-            )}
-          </div>
-          <span className={`text-xs px-2 py-1 rounded ${darkMode ? 'bg-gray-700 text-gray-600 dark:text-gray-300' : 'bg-gray-100 text-gray-500'}`}>
-            {result.matchField === 'title' ? '标题' : '内容'}
-          </span>
-        </div>
-      </div>
-    );
-  };
+  const renderResultCard = (result: SearchResult, _index: number) => (
+    <ResultCard
+      key={`${result.type}-${result.id}`}
+      result={result}
+      darkMode={darkMode}
+      highlightTerms={queryHighlightTerms}
+      onSelect={selectResult}
+    />
+  );
 
   const renderSelectedCard = () => {
     if (!selectedResult) return null;
@@ -1649,72 +1566,6 @@ const SearchPage: React.FC = () => {
           </div>
         )}
 
-        {/* 向量语义（semanticSearch.ts） */}
-        <div className={`rounded-xl border p-4 ${panelClass}`}>
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <h3 className={`text-sm font-semibold flex items-center ${sectionTitleClass}`}><Magnet className="w-4 h-4 mr-1.5" />向量语义</h3>
-            <Button variant="outline" size="sm"
-              onClick={() => setVectorMode(v => !v)}
-              className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
-                vectorMode
-                  ? darkMode
-                    ? 'bg-cyan-900 border-cyan-700 text-cyan-300'
-                    : 'bg-cyan-100 border-cyan-200 text-cyan-700'
-                  : darkMode
-                    ? 'bg-gray-700 border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-600'
-                    : 'bg-gray-100 border-gray-200 text-gray-600 hover:bg-gray-200'
-              }`}
-            >
-              {vectorMode ? '向量语义 · 已启用' : '启用向量语义'}
-            </Button>
-          </div>
-          <p className={`text-xs ${subTextClass}`}>
-            首次启用时初始化嵌入服务并索引
-            {vectorIndexedCount > 0 ? `${vectorIndexedCount} 篇` : '本地（10-20 篇）'}初级文章，再进行向量相似度检索。
-          </p>
-          {vectorMode && vectorStatus === 'loading' && (
-            <p className={`text-xs mt-2 ${subTextClass}`}>正在生成向量并检索…</p>
-          )}
-          {vectorMode && vectorStatus === 'unavailable' && (
-            <p className={`text-xs mt-2 ${darkMode ? 'text-amber-300' : 'text-amber-600'}`}>
-              向量语义服务未配置嵌入端点（VITE_EMBEDDING_ENDPOINT），暂无法返回语义结果。
-            </p>
-          )}
-          {vectorMode && vectorStatus === 'error' && (
-            <p className={`text-xs mt-2 ${darkMode ? 'text-red-300' : 'text-red-600'}`}>
-              向量语义服务异常，已跳过本次向量检索。
-            </p>
-          )}
-          {vectorMode && vectorStatus === 'ready' && vectorResults.length === 0 && (
-            <p className={`text-xs mt-2 ${subTextClass}`}>未找到语义相似内容，可尝试其他关键词。</p>
-          )}
-          {vectorMode && vectorResults.length > 0 && (
-            <div className="mt-3">
-              <p className={`text-xs font-semibold mb-2 flex items-center ${sectionTitleClass}`}>
-                <Magnet className="w-3.5 h-3.5 mr-1" />语义相似结果（{vectorResults.length}）
-              </p>
-              <div className="space-y-2">
-                {vectorResults.map(result => (
-                  <div key={result.id} className={`rounded-lg p-3 ${innerCardClass}`}>
-                    <div className="flex items-center justify-between gap-2">
-                      <Button variant="ghost" size="sm"
-                        onClick={() => applyQuery(result.titleZh || result.title)}
-                        className={`text-sm font-medium text-left ${textClass}`}
-                      >
-                        {result.titleZh || result.title}
-                      </Button>
-                      <span className={`shrink-0 px-2 py-0.5 rounded text-xs ${darkMode ? 'bg-cyan-900 text-cyan-300' : 'bg-cyan-100 text-cyan-700'}`}>
-                        相似度 {(result.score * 100).toFixed(0)}%
-                      </span>
-                    </div>
-                    <p className={`text-xs mt-1 line-clamp-2 ${subTextClass}`}>{result.text.slice(0, 120)}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
         {/* 学习路径推荐 */}
         {pathResult && pathResult.recommendations.length > 0 && (
           <div className={`rounded-xl border p-4 ${panelClass}`}>
@@ -1944,7 +1795,7 @@ const SearchPage: React.FC = () => {
         {/* 搜索组件套件入口 */}
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <Button variant="outline" size="sm"
-            onClick={() => setKitOpen(v => !v)}
+            onClick={() => dispatchUi({ type: 'toggleKit' })}
             aria-pressed={kitOpen}
             className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
               kitOpen
@@ -1960,7 +1811,7 @@ const SearchPage: React.FC = () => {
             搜索工具箱 {kitOpen ? '· 已展开' : ''}
           </Button>
           <Button variant="outline" size="sm"
-            onClick={() => setModalOpen(true)}
+            onClick={() => dispatchUi({ type: 'openModal' })}
             className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
               darkMode ? 'bg-gray-800 border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-700' : 'bg-surface border-gray-200 text-gray-600 hover:bg-gray-100'
             }`}
@@ -2071,7 +1922,7 @@ const SearchPage: React.FC = () => {
                 return (
                   <Button variant="outline" size="sm"
                     key={mode}
-                    onClick={() => setPhraseMode(active ? null : mode)}
+                    onClick={() => dispatchUi({ type: 'togglePhraseMode', mode })}
                     aria-pressed={active}
                     className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                       active
@@ -2089,7 +1940,7 @@ const SearchPage: React.FC = () => {
               })}
               {phraseMode && (
                 <Button variant="ghost" size="sm"
-                  onClick={() => setPhraseMode(null)}
+                  onClick={() => dispatchUi({ type: 'clearPhraseMode' })}
                   className={`text-xs underline-offset-2 hover:underline ${subTextClass}`}
                 >
                   清除
@@ -2097,7 +1948,7 @@ const SearchPage: React.FC = () => {
               )}
               <span className={`w-px h-4 ${darkMode ? 'bg-gray-700' : 'bg-gray-200'}`} />
               <Button variant="outline" size="sm"
-                onClick={() => setClusterMode(v => !v)}
+                onClick={() => dispatchUi({ type: 'toggleClusterMode' })}
                 aria-pressed={clusterMode}
                 className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                   clusterMode
@@ -2376,7 +2227,7 @@ const SearchPage: React.FC = () => {
         )}
       </div>
       <Suspense fallback={null}>
-        <SearchModal open={modalOpen} onClose={() => setModalOpen(false)} />
+        <SearchModal open={modalOpen} onClose={() => dispatchUi({ type: 'closeModal' })} />
       </Suspense>
     </div>
   );

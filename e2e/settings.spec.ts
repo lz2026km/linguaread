@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { APP_VERSION } from '../src/constants/version';
 
 test.describe('Settings', () => {
   test('settings page loads', async ({ page }) => {
@@ -6,7 +7,7 @@ test.describe('Settings', () => {
     await expect(page.getByText(/设置|settings/i).first()).toBeVisible();
     expect(page.url()).toContain('/settings');
     // The displayed version must match the shared version constant.
-    await expect(page.getByText('7.1.26').first()).toBeVisible();
+    await expect(page.getByText(APP_VERSION).first()).toBeVisible();
   });
 
   test('can toggle dark mode', async ({ page }) => {

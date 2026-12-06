@@ -147,4 +147,7 @@ export const SynonymsPage = lazy(() => import('../pages/SynonymsPage'));
 // ===== v7.1.26 notes page (QuickAddFab / dead link fix) =====
 export const NotesPage = lazy(() => import('../pages/NotesPage'));
 
+// ===== v7.1.30 practice systems =====
+export const VocabularyExplorerPage = lazy(() => import('../pages/VocabularyExplorerPage'));
+
 export default LazyPage;

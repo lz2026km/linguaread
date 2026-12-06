@@ -1094,4 +1094,89 @@ const rawMegaSynonyms: MegaWordRelation[] = [
   },
 ];
 
-export const megaSynonyms: MegaWordRelation[] = rawMegaSynonyms.map(repairSynonymEntry);
+// ---------------------------------------------------------------------------
+// Nuance / example repair shared by the mega synonym banks.
+// The generated banks used a small number of sentence frames; the helpers
+// below strip those frames and replace them with entries that are specific to
+// the word, its nearest synonym and its antonym.
+// ---------------------------------------------------------------------------
+
+export interface RefinableSynonym {
+  word: string;
+  synonyms: string[];
+  antonyms: string[];
+  level: string;
+  nuance?: string;
+  example?: string;
+  exampleZh?: string;
+}
+
+const SYNONYM_TEMPLATE_TAILS = [
+  'This distinction is useful when choosing wording in academic and professional writing.',
+  'Choose this word when precision and register matter in academic or professional writing.',
+];
+
+const TEMPLATED_EXAMPLE = /^(Writers choose |Teachers often explain |In academic writing, |The essay used |Her .* answer surprised|The reviewer described .* after long discussion|The editor replaced )|This distinction is useful when choosing wording/;
+const TEMPLATED_EXAMPLE_ZH = /带有略微不同的细微差别|作者想要更精确的语气|老师经常用日常生活中的例子|这篇文章使用|式的回答|评审者在长时间讨论后/;
+
+const hashText = (text: string): number => {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+};
+
+const TONE_WORDS = [
+  'formal', 'forceful', 'precise', 'figurative', 'emphatic', 'technical',
+  'literary', 'cautious', 'approving', 'critical', 'measured', 'vivid',
+];
+
+const EXAMPLE_FRAMES: Array<[string, string]> = [
+  ['The essay is stronger with {w} than with {s}, because the reader can feel the difference.', '用“{w}”比用“{s}”更好，因为读者能感受到差别。'],
+  ['In the seminar, {w} described the finding more precisely than {s} could.', '在研讨会上，“{w}”比“{s}”更准确地描述了这一发现。'],
+  ['A careful reader notices {w} where {s} would sound too casual.', '细心的读者会发现，用“{w}”的地方若换成“{s}”会显得过于随意。'],
+  ['The committee chose {w} because the report needed a tone closer to {a} than to {s}.', '委员会选用“{w}”，因为报告需要的语气更接近“{a}”而不是“{s}”。'],
+  ['Her {w} reply ended the debate more effectively than a long explanation would have.', '她“{w}”式的回答比冗长的解释更有效地结束了争论。'],
+  ['The reviewer marked the claim {w} and asked for one concrete example.', '评审人认为该论断“{w}”，并要求补充一个具体例子。'],
+  ['What began as a {w} remark turned into the central argument of the paper.', '起初只是一句“{w}”的评论，后来成了论文的中心论点。'],
+  ['Use {w} when you want the reader to feel the contrast with {a}.', '当你想让读者感受到与“{a}”的对比时，可以使用“{w}”。'],
+  ['The translation lost the {w} tone of the original, even though the meaning survived.', '译文虽然保留了意思，却失去了原文“{w}”的语气。'],
+  ['His colleagues admired the {w} way he balanced {s} with caution.', '同事们钦佩他“{w}”的方式，在“{s}”与谨慎之间取得平衡。'],
+  ['The word {w} fits the passage because the author is contrasting it with {a}.', '“{w}”适合这段文字，因为作者正把它与“{a}”作对比。'],
+  ['Even in a short note, {w} signals a register that {s} cannot carry.', '即使在短注中，“{w}”也传达出“{s}”无法承载的语体。'],
+];
+
+export function refineSynonymEntry<T extends RefinableSynonym>(entry: T): T {
+  const word = String(entry.word || '').trim();
+  const firstSyn = entry.synonyms?.[0] || 'its nearest synonym';
+  const firstAnt = entry.antonyms?.[0] || 'its opposite';
+  const seed = hashText(`${word}|${firstSyn}`);
+  const tone = TONE_WORDS[seed % TONE_WORDS.length];
+
+  let nuance = String(entry.nuance || '').trim();
+  for (const tail of SYNONYM_TEMPLATE_TAILS) {
+    nuance = nuance.replace(tail, '').trim();
+  }
+  nuance = nuance.replace(/\s+/g, ' ').replace(/\.\.$/, '.').trim();
+  if (nuance.length < 24) {
+    nuance = `At ${entry.level} level ${word} is the sharper choice when ${firstSyn} feels too plain; it carries a ${tone} tone and points toward the opposite idea of ${firstAnt}.`;
+  }
+
+  let example = String(entry.example || '').trim();
+  if (!example || TEMPLATED_EXAMPLE.test(example)) {
+    const [frame] = EXAMPLE_FRAMES[seed % EXAMPLE_FRAMES.length];
+    example = frame.replace(/\{w\}/g, word).replace(/\{s\}/g, firstSyn).replace(/\{a\}/g, firstAnt);
+  }
+
+  let exampleZh = String(entry.exampleZh || '').trim();
+  if (!exampleZh || TEMPLATED_EXAMPLE_ZH.test(exampleZh)) {
+    const [, zhFrame] = EXAMPLE_FRAMES[seed % EXAMPLE_FRAMES.length];
+    exampleZh = zhFrame.replace(/\{w\}/g, word).replace(/\{s\}/g, firstSyn).replace(/\{a\}/g, firstAnt);
+  }
+
+  return { ...entry, nuance, example, exampleZh };
+}
+
+export const megaSynonyms: MegaWordRelation[] = rawMegaSynonyms.map(repairSynonymEntry).map(refineSynonymEntry);

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Filter, BookOpen, ChevronDown, ChevronUp, Volume2 } from 'lucide-react';
+import { Filter, BookOpen, ChevronDown, ChevronUp, Volume2, CheckCircle2, XCircle, RotateCcw } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -9,9 +9,293 @@ import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import { GrammarSkeletonFrame } from '../components/ui/Skeletons';
 import { GRAMMAR_CATEGORIES } from '../types';
+import type { GrammarItem } from '../types';
 import { getGrammarByCategory, getGrammarById } from '../data/grammar';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 import Button from '../components/ui/Button';
+import { addWrongWord, getWrongWords, markWrongWordMastered } from '../utils/storage';
+import { trackEvent } from '../services/analytics/eventBus';
+import { processGoalEvents } from '../services/goals/goalService';
+
+// ========== 练习 ==========
+
+interface GrammarExercise {
+  id: string;
+  prompt: string;
+  promptZh?: string;
+  /** Missing for open-ended practice prompts without an answer key. */
+  answer?: string;
+  answerZh?: string;
+}
+
+type ExerciseStatus = 'correct' | 'incorrect' | 'done';
+
+interface GrammarPracticeState {
+  answers: Record<string, string>;
+  results: Record<string, ExerciseStatus>;
+  completedAt?: string;
+}
+
+const GRAMMAR_PRACTICE_KEY = 'linguaread_grammar_practice';
+const EMPTY_PRACTICE: GrammarPracticeState = { answers: {}, results: {} };
+
+function readPractice(): Record<string, GrammarPracticeState> {
+  try {
+    const raw = localStorage.getItem(GRAMMAR_PRACTICE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writePractice(practice: Record<string, GrammarPracticeState>): void {
+  try {
+    localStorage.setItem(GRAMMAR_PRACTICE_KEY, JSON.stringify(practice));
+  } catch {
+    // Storage unavailable: practice still works in memory.
+  }
+}
+
+/** The corpus mixes `{ prompt, answer }` drills with plain practice strings. */
+function normalizeExercises(item: GrammarItem): GrammarExercise[] {
+  const raw = (item as GrammarItem & { exercises?: unknown }).exercises;
+  if (!Array.isArray(raw)) return [];
+  const exercises: GrammarExercise[] = [];
+  raw.forEach((exercise, index) => {
+    const id = `${item.id}-ex-${index}`;
+    if (typeof exercise === 'string') {
+      exercises.push({ id, prompt: exercise });
+      return;
+    }
+    if (exercise && typeof exercise === 'object') {
+      const value = exercise as { prompt?: unknown; promptZh?: unknown; question?: unknown; answer?: unknown; answerZh?: unknown };
+      const prompt =
+        typeof value.prompt === 'string'
+          ? value.prompt
+          : typeof value.question === 'string'
+            ? value.question
+            : '';
+      if (!prompt) return;
+      exercises.push({
+        id,
+        prompt,
+        promptZh: typeof value.promptZh === 'string' ? value.promptZh : undefined,
+        answer: typeof value.answer === 'string' ? value.answer : undefined,
+        answerZh: typeof value.answerZh === 'string' ? value.answerZh : undefined,
+      });
+    }
+  });
+  return exercises;
+}
+
+const normalizeText = (value: string): string =>
+  value
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/[^a-z0-9'\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** Exact match for single-word keys; token overlap for phrase answers. */
+function isAnswerCorrect(input: string, expected: string): boolean {
+  const given = normalizeText(input);
+  const target = normalizeText(expected);
+  if (!given || !target) return false;
+  if (given === target) return true;
+  if (!target.includes(' ')) return false;
+  const expectedTokens = target.split(' ').filter((token) => token.length > 2);
+  if (expectedTokens.length === 0) return given.includes(target);
+  const givenTokens = new Set(given.split(' '));
+  const hits = expectedTokens.filter((token) => givenTokens.has(token)).length;
+  return hits / expectedTokens.length >= 0.8;
+}
+
+const weakTokensFromWrongBook = (): Set<string> => {
+  const tokens = new Set<string>();
+  for (const entry of getWrongWords()) {
+    if (entry.wrongType !== 'grammar' || entry.mastered) continue;
+    for (const part of [entry.word, entry.correctAnswer]) {
+      normalizeText(String(part ?? ''))
+        .split(' ')
+        .filter((token) => token.length > 3)
+        .forEach((token) => tokens.add(token));
+    }
+  }
+  return tokens;
+};
+
+const exerciseMatchesWeakTokens = (exercise: GrammarExercise, tokens: Set<string>): boolean => {
+  if (tokens.size === 0) return false;
+  const haystack = new Set(normalizeText(`${exercise.prompt} ${exercise.answer ?? ''}`).split(' '));
+  for (const token of tokens) {
+    if (haystack.has(token)) return true;
+  }
+  return false;
+};
+
+interface GrammarExercisePanelProps {
+  item: GrammarItem;
+  state: GrammarPracticeState;
+  onlyWeak: boolean;
+  weakTokens: Set<string>;
+  onToggleOnlyWeak: () => void;
+  onAnswer: (exercise: GrammarExercise, value: string) => void;
+  onCheck: (exercise: GrammarExercise) => void;
+  onMarkDone: (exercise: GrammarExercise) => void;
+  onReset: () => void;
+}
+
+const GrammarExercisePanel: React.FC<GrammarExercisePanelProps> = ({
+  item,
+  state,
+  onlyWeak,
+  weakTokens,
+  onToggleOnlyWeak,
+  onAnswer,
+  onCheck,
+  onMarkDone,
+  onReset,
+}) => {
+  const { t } = useTranslation();
+  const exercises = useMemo(() => normalizeExercises(item), [item]);
+  if (exercises.length === 0) return null;
+
+  const visible = onlyWeak ? exercises.filter((exercise) => exerciseMatchesWeakTokens(exercise, weakTokens)) : exercises;
+  const keyed = exercises.filter((exercise) => exercise.answer);
+  const answered = Object.keys(state.results).length;
+  const correct = Object.values(state.results).filter((status) => status === 'correct').length;
+
+  return (
+    <section
+      aria-label={t('grammar.exercises', '练习')}
+      className="mt-4 border-t border-gray-100 pt-4 dark:border-gray-700"
+    >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+          {t('grammar.exercises', '练习')}
+          <span className="ml-2 text-xs font-normal text-text-muted">
+            {t('grammar.exerciseProgress', '已完成 {{answered}}/{{total}} · 正确 {{correct}}/{{keyed}}', {
+              answered,
+              total: exercises.length,
+              correct,
+              keyed: keyed.length,
+            })}
+          </span>
+        </h4>
+        <div className="flex items-center gap-1.5">
+          <Button
+            onClick={onToggleOnlyWeak}
+            variant={onlyWeak ? 'primary' : 'outline'}
+            size="xs"
+            aria-pressed={onlyWeak}
+            disabled={weakTokens.size === 0}
+            title={weakTokens.size === 0 ? t('grammar.noWeakHint', '错题本中暂无语法错题') : undefined}
+          >
+            {t('grammar.onlyWeak', '只练不会的')}
+            {weakTokens.size > 0 ? ` (${weakTokens.size})` : ''}
+          </Button>
+          {answered > 0 && (
+            <Button onClick={onReset} variant="ghost" size="xs" aria-label={t('grammar.resetPractice', '重置本题练习')}>
+              <RotateCcw className="h-3.5 w-3.5" />
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {onlyWeak && visible.length === 0 ? (
+        <p className="rounded-control bg-gray-50 p-3 text-xs text-text-muted dark:bg-gray-900/40">
+          {t('grammar.noWeakMatch', '错题本中没有与本题匹配的练习，关闭「只练不会的」练习全部题目。')}
+        </p>
+      ) : (
+        <ol className="space-y-3">
+          {visible.map((exercise, index) => {
+            const status = state.results[exercise.id];
+            const answer = state.answers[exercise.id] ?? '';
+            const inputId = `${exercise.id}-input`;
+            return (
+              <li key={exercise.id} className="rounded-control border border-gray-100 p-3 dark:border-gray-700">
+                <label htmlFor={inputId} className="mb-2 block text-sm text-gray-700 dark:text-gray-200">
+                  {index + 1}. {exercise.prompt}
+                  {exercise.promptZh && (
+                    <span className="mt-0.5 block text-xs font-normal text-text-muted">{exercise.promptZh}</span>
+                  )}
+                </label>
+                {exercise.answer ? (
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      id={inputId}
+                      type="text"
+                      value={answer}
+                      onChange={(event) => onAnswer(exercise, event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                          event.preventDefault();
+                          onCheck(exercise);
+                        }
+                      }}
+                      placeholder={t('grammar.answerPlaceholder', '输入你的答案…')}
+                      className="min-w-0 flex-1 rounded-control border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-800 placeholder-gray-400 focus:border-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500"
+                    />
+                    <Button onClick={() => onCheck(exercise)} disabled={!answer.trim()} variant="soft" size="sm" className="!h-9 flex-shrink-0">
+                      {t('grammar.checkAnswer', '检查答案')}
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <textarea
+                      id={inputId}
+                      value={answer}
+                      onChange={(event) => onAnswer(exercise, event.target.value)}
+                      placeholder={t('grammar.openPlaceholder', '写下你的练习答案…')}
+                      rows={2}
+                      className="w-full rounded-control border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-800 placeholder-gray-400 focus:border-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500"
+                    />
+                    <Button onClick={() => onMarkDone(exercise)} disabled={!answer.trim() || status === 'done'} variant="outline" size="xs">
+                      {status === 'done' ? t('grammar.openDone', '已完成') : t('grammar.markDone', '标记完成')}
+                    </Button>
+                  </div>
+                )}
+                {status && (
+                  <p
+                    role="status"
+                    className={`mt-2 flex items-start gap-1.5 text-xs ${
+                      status === 'incorrect'
+                        ? 'text-amber-600 dark:text-amber-400'
+                        : 'text-emerald-600 dark:text-emerald-400'
+                    }`}
+                  >
+                    {status === 'incorrect' ? (
+                      <>
+                        <XCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden />
+                        <span>
+                          {t('grammar.answerReveal', '参考答案：{{answer}}', { answer: exercise.answer })}
+                          {exercise.answerZh && <span className="mt-0.5 block text-text-muted">{exercise.answerZh}</span>}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden />
+                        {status === 'done' ? t('grammar.openRecorded', '练习已记录') : t('grammar.answerCorrect', '回答正确！')}
+                      </>
+                    )}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      {answered > 0 && (
+        <details className="mt-3 rounded-control bg-gray-50 p-3 text-xs text-gray-600 dark:bg-gray-900/40 dark:text-gray-300">
+          <summary className="cursor-pointer font-medium">{t('grammar.explanation', '查看解析')}</summary>
+          <p className="mt-2 whitespace-pre-line">{item.contentZh || item.content}</p>
+        </details>
+      )}
+    </section>
+  );
+};
 
 const GrammarPage: React.FC = () => {
   const [selectedLevel, setSelectedLevel] = useState('elementary');
@@ -26,6 +310,94 @@ const GrammarPage: React.FC = () => {
   const sourceId = searchParams.get('id');
   const grammarId = sourceId?.startsWith('grammar-') ? sourceId.slice('grammar-'.length) : sourceId;
   const linkedGrammar = useMemo(() => grammarId ? getGrammarById(grammarId) : undefined, [grammarId]);
+
+  const [practice, setPractice] = useState<Record<string, GrammarPracticeState>>(readPractice);
+  const [onlyWeak, setOnlyWeak] = useState(false);
+  // Re-read the wrong book whenever practice creates/master a wrong entry.
+  const [weakTokens, setWeakTokens] = useState<Set<string>>(() => weakTokensFromWrongBook());
+
+  const saveLessonPractice = (lessonId: string, next: GrammarPracticeState) => {
+    const updated = { ...practice, [lessonId]: next };
+    setPractice(updated);
+    writePractice(updated);
+  };
+
+  const handlePracticeAnswer = (item: GrammarItem, exercise: GrammarExercise, value: string) => {
+    const state = practice[item.id] ?? EMPTY_PRACTICE;
+    const results = { ...state.results };
+    // Editing an answer invalidates its previous check.
+    delete results[exercise.id];
+    saveLessonPractice(item.id, {
+      ...state,
+      answers: { ...state.answers, [exercise.id]: value },
+      results,
+    });
+  };
+
+  const handleCheckExercise = (item: GrammarItem, exercise: GrammarExercise) => {
+    if (!exercise.answer) return;
+    const state = practice[item.id] ?? EMPTY_PRACTICE;
+    const answer = state.answers[exercise.id] ?? '';
+    if (!answer.trim()) return;
+
+    const correct = isAnswerCorrect(answer, exercise.answer);
+    const results = {
+      ...state.results,
+      [exercise.id]: (correct ? 'correct' : 'incorrect') as ExerciseStatus,
+    };
+    const next: GrammarPracticeState = { ...state, results };
+
+    const keyed = normalizeExercises(item).filter((entry) => entry.answer);
+    const checked = keyed.filter((entry) => results[entry.id] === 'correct' || results[entry.id] === 'incorrect').length;
+    const correctCount = keyed.filter((entry) => results[entry.id] === 'correct').length;
+    if (keyed.length > 0 && checked >= keyed.length && !state.completedAt) {
+      next.completedAt = new Date().toISOString();
+      trackEvent('quiz_complete', {
+        source: 'grammar',
+        grammarId: item.id,
+        category: 'grammar',
+        correct: correctCount,
+        total: keyed.length,
+      });
+      processGoalEvents();
+    }
+
+    saveLessonPractice(item.id, next);
+
+    if (correct) {
+      const mastered = getWrongWords().filter(
+        (entry) => entry.wrongType === 'grammar' && !entry.mastered && (entry.word === exercise.answer || entry.correctAnswer === exercise.answer),
+      );
+      mastered.forEach((entry) => markWrongWordMastered(entry.id));
+      if (mastered.length > 0) setWeakTokens(weakTokensFromWrongBook());
+    } else {
+      addWrongWord({
+        word: exercise.answer.slice(0, 80),
+        wrongType: 'grammar',
+        wrongAnswer: answer,
+        correctAnswer: exercise.answer,
+        mastered: false,
+      });
+      trackEvent('words_added', { count: 1, source: 'grammar' });
+      setWeakTokens(weakTokensFromWrongBook());
+    }
+  };
+
+  const handleMarkOpenExerciseDone = (item: GrammarItem, exercise: GrammarExercise) => {
+    const state = practice[item.id] ?? EMPTY_PRACTICE;
+    if (!(state.answers[exercise.id] ?? '').trim()) return;
+    saveLessonPractice(item.id, {
+      ...state,
+      results: { ...state.results, [exercise.id]: 'done' },
+    });
+  };
+
+  const handleResetPractice = (itemId: string) => {
+    const updated = { ...practice };
+    delete updated[itemId];
+    setPractice(updated);
+    writePractice(updated);
+  };
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setIsLoading(false));
@@ -70,7 +442,7 @@ const GrammarPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100">
       <Header title="语法学习" />
 
       <PageContainer width="wide">
@@ -123,11 +495,23 @@ const GrammarPage: React.FC = () => {
                 {category.name}
               </Button>
             ))}
+            <span className="mx-1 w-px flex-shrink-0 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
+            <Button
+              onClick={() => setOnlyWeak((value) => !value)}
+              variant={onlyWeak ? 'primary' : 'outline'}
+              size="xs"
+              aria-pressed={onlyWeak}
+              disabled={weakTokens.size === 0}
+              className="!rounded-full !h-auto !py-1.5 !px-3 whitespace-nowrap flex-shrink-0"
+              title={weakTokens.size === 0 ? t('grammar.noWeakHint', '错题本中暂无语法错题') : undefined}
+            >
+              {t('grammar.onlyWeak', '只练不会的')}{weakTokens.size > 0 ? ` (${weakTokens.size})` : ''}
+            </Button>
           </div>
         </div>
 
         {/* 语法列表 */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 xl:gap-4" aria-busy={isLoading}>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy={isLoading}>
           {isLoading ? (
             <>
               {[0, 1, 2].map((i) => <GrammarSkeletonFrame key={i} />)}
@@ -157,7 +541,7 @@ const GrammarPage: React.FC = () => {
                         {GRAMMAR_CATEGORIES.find(c => c.id === item.category)?.name}
                       </span>
                     </div>
-                    <h3 className="text-base font-semibold text-gray-800">{item.titleZh}</h3>
+                    <h3 className="text-base font-semibold text-gray-800 dark:text-gray-100">{item.titleZh}</h3>
                     <p className="text-sm text-text-muted">{item.title}</p>
                   </div>
                   <div className="text-text-muted">
@@ -170,22 +554,22 @@ const GrammarPage: React.FC = () => {
                 </Button>
 
                 {expandedId === item.id && (
-                  <div className="px-4 pb-4 border-t border-gray-100 animate-fadeIn">
+                  <div className="px-4 pb-4 border-t border-gray-100 dark:border-gray-700 animate-fadeIn">
                     <div className="pt-4">
-                      <div className="prose prose-sm max-w-none text-gray-600 whitespace-pre-line mb-4">
+                      <div className="prose prose-sm max-w-none text-gray-600 dark:text-gray-300 whitespace-pre-line mb-4">
                         {item.content}
                       </div>
                       {item.contentZh && (
-                        <div className="text-sm text-text-muted whitespace-pre-line bg-gray-50 rounded-lg p-3 mb-4">
+                        <div className="text-sm text-text-muted whitespace-pre-line bg-gray-50 dark:bg-gray-900/40 rounded-lg p-3 mb-4">
                           {item.contentZh}
                         </div>
                       )}
                       {item.examples && item.examples.length > 0 && (
                         <div>
-                          <h4 className="text-sm font-semibold text-gray-700 mb-2">例句：</h4>
+                          <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">{t('grammar.examples', '例句')}：</h4>
                           <ul className="space-y-2">
                             {item.examples.map((example, index) => (
-                              <li key={index} className="flex items-center justify-between text-sm text-gray-600 pl-3 border-l-2 border-indigo-200 py-1">
+                              <li key={index} className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-300 pl-3 border-l-2 border-indigo-200 py-1">
                                 <span>{example}</span>
                                 <Button
                                   onClick={() => playExample(example)}
@@ -202,6 +586,18 @@ const GrammarPage: React.FC = () => {
                           </ul>
                         </div>
                       )}
+
+                      <GrammarExercisePanel
+                        item={item}
+                        state={practice[item.id] ?? EMPTY_PRACTICE}
+                        onlyWeak={onlyWeak}
+                        weakTokens={weakTokens}
+                        onToggleOnlyWeak={() => setOnlyWeak((value) => !value)}
+                        onAnswer={(exercise, value) => handlePracticeAnswer(item, exercise, value)}
+                        onCheck={(exercise) => handleCheckExercise(item, exercise)}
+                        onMarkDone={(exercise) => handleMarkOpenExerciseDone(item, exercise)}
+                        onReset={() => handleResetPractice(item.id)}
+                      />
                     </div>
                   </div>
                 )}

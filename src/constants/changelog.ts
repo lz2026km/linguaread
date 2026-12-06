@@ -13,6 +13,17 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.30',
+    date: '2026-12-06',
+    changes: [
+      '性能优化：首页摘要化、搜索索引管线、IndexedDB 持久化、词汇聚合记忆化',
+      '数据修复：考试选项中文与题型补全、考题去重、悬空引用修复',
+      '内容扩充：发音语料、图片词典、词族、播客剧集、考试家族等新数据域',
+      '学习闭环：分级结果生效、每日计划、目标自动追踪、课程/语法练习、考试模式、统一 SRS、词汇浏览器、听力听写跟读',
+      '版本号统一为v7.1.30',
+    ],
+  },
+  {
     version: '7.1.27',
     date: '2026-12-05',
     changes: [

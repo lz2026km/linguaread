@@ -1,6 +1,7 @@
 // 40 additional podcast shows with hosts, metadata and recent episode notes.
 import type { MegaPodcastShow } from './mega-shows';
 import { enhancePodcastShows } from './podcastQualityFix';
+import { withPodcastEpisodes } from './mega-episodes';
 
 const rawMegaPodcastShows2: MegaPodcastShow[] = [
   {
@@ -725,4 +726,4 @@ const rawMegaPodcastShows2: MegaPodcastShow[] = [
   },
 ];
 
-export const megaPodcastShows2: MegaPodcastShow[] = enhancePodcastShows(rawMegaPodcastShows2);
+export const megaPodcastShows2: MegaPodcastShow[] = withPodcastEpisodes(enhancePodcastShows(rawMegaPodcastShows2));

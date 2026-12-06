@@ -3,6 +3,7 @@ import { phrasalVerbsV7 } from './phrasal-verbs-v7';
 import { expandedPhrasalVerbs } from './phrasal-verb-expanded';
 import { megaPhrasalVerbs } from './mega-phrasal';
 import { megaPhrasalVerbs2 } from './mega-phrasal-2';
+import { megaPhrasalVerbs3 } from './mega-phrasal-3';
 
 export interface MergedPhrasalVerb {
   id: string;
@@ -60,12 +61,28 @@ const expandedPhrasalVerbsMerged: MergedPhrasalVerb[] = expandedPhrasalVerbs.map
   category: 'general',
 }));
 
-export const allPhrasalVerbs: MergedPhrasalVerb[] = [
+const mergedPhrasalVerbs: MergedPhrasalVerb[] = [
   ...basePhrasalVerbsMerged,
   ...phrasalVerbsV7Merged,
   ...expandedPhrasalVerbsMerged,
   ...megaPhrasalVerbs,
   ...megaPhrasalVerbs2,
+];
+
+// One entry per verb: the legacy banks repeated the same verb with near-identical
+// senses, so the richest entry wins and the duplicates are dropped.
+const byVerb = new Map<string, MergedPhrasalVerb>();
+for (const entry of mergedPhrasalVerbs) {
+  const key = entry.verb.trim().toLowerCase();
+  const current = byVerb.get(key);
+  if (!current || entry.meaning.length + entry.example.length > current.meaning.length + current.example.length) {
+    byVerb.set(key, entry);
+  }
+}
+
+export const allPhrasalVerbs: MergedPhrasalVerb[] = [
+  ...byVerb.values(),
+  ...megaPhrasalVerbs3,
 ];
 
 export function getAllPhrasalVerbs(): MergedPhrasalVerb[] {

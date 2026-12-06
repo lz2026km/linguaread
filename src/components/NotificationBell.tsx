@@ -19,11 +19,36 @@ export default function NotificationBell() {
     const refresh = () => setCount(getUnreadCount());
     window.addEventListener('notification-change', refresh);
     window.addEventListener('storage', refresh);
-    const timer = window.setInterval(refresh, 60000);
+
+    // Poll only while the tab is visible; hidden tabs do not need to re-read
+    // the notification store every minute.
+    let timer: number | null = null;
+    const start = () => {
+      if (timer === null) timer = window.setInterval(refresh, 60000);
+    };
+    const stop = () => {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    };
+    const handleVisibility = () => {
+      if (document.hidden) {
+        stop();
+      } else {
+        refresh();
+        start();
+      }
+    };
+
+    if (!document.hidden) start();
+    document.addEventListener('visibilitychange', handleVisibility);
+
     return () => {
       window.removeEventListener('notification-change', refresh);
       window.removeEventListener('storage', refresh);
-      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      stop();
     };
   }, []);
 

@@ -2,13 +2,13 @@ import { useState, useMemo, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { MessageSquare, Headphones, BookOpen, PenLine, NotebookPen, BookMarked, Flame, Plus, Target, CheckCircle, X } from 'lucide-react';
+import { MessageSquare, Headphones, BookOpen, PenLine, NotebookPen, BookMarked, Flame, Plus, Target, CheckCircle, X, Zap, RefreshCw } from 'lucide-react';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
-import { getGoals, createGoal, deleteGoal, incrementGoalProgress, getCompletionRate } from '../services/goals/goalService';
+import { getGoals, createGoal, deleteGoal, getCompletionRate, processGoalEvents, subscribeToGoalUpdates } from '../services/goals/goalService';
 import type { Goal } from '../services/goals/goalService';
 import Button from '../components/ui/Button';
 import { useToast } from '../components/ui/useToast';
@@ -26,6 +26,13 @@ export default function GoalsPage() {
   useEffect(() => {
     const id = requestAnimationFrame(() => setIsLoading(false));
     return () => cancelAnimationFrame(id);
+  }, []);
+
+  // Auto-track goal progress from learning events (idempotent across reloads).
+  useEffect(() => {
+    setGoals(processGoalEvents());
+    const unsubscribe = subscribeToGoalUpdates(() => setGoals(getGoals()));
+    return unsubscribe;
   }, []);
   const [newGoal, setNewGoal] = useState({
     title: '',
@@ -86,13 +93,6 @@ export default function GoalsPage() {
     setNewGoal({ title: '', description: '', type: 'daily', category: 'vocabulary', target: 10, unit: 'items' });
   };
 
-  const handleIncrement = (goalId: string) => {
-    const updated = incrementGoalProgress(goalId);
-    if (updated) {
-      setGoals(prev => prev.map(g => g.id === goalId ? updated : g));
-    }
-  };
-
   const handleDelete = (goalId: string) => {
     if (window.confirm('Delete this goal?')) {
       deleteGoal(goalId);
@@ -118,8 +118,24 @@ export default function GoalsPage() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200">{t('goals.overview', '目标概览')}</h2>
+              <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-2xs text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400">
+                <Zap className="w-3 h-3" aria-hidden="true" />
+                {t('goals.autoTracked', '自动追踪')}
+              </span>
             </div>
+            <Button
+              variant="ghost"
+              size="xs"
+              onClick={() => setGoals(processGoalEvents())}
+              icon={<RefreshCw className="w-3 h-3" />}
+              aria-label={t('goals.syncProgress', '同步最新学习进度')}
+            >
+              {t('goals.sync', '同步')}
+            </Button>
           </div>
+          <p className="mb-4 text-xs text-text-muted">
+            {t('goals.autoTrackHint', '进度来自阅读、测验、单词、学习时长与打卡记录，无需手动添加。')}
+          </p>
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-3">
@@ -153,7 +169,7 @@ export default function GoalsPage() {
         </div>
 
         {/* Goals Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" aria-busy={isLoading}>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4" aria-busy={isLoading}>
           {isLoading
             ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-40 w-full rounded-card" />)
             : filteredGoals.map((goal) => {
@@ -219,16 +235,10 @@ export default function GoalsPage() {
                     {goal.type}
                   </span>
 
-                  {!goal.completed && (
-                    <Button
-                      onClick={() => handleIncrement(goal.id)}
-                      variant="soft"
-                      size="xs"
-                      className="!rounded-lg"
-                    >
-                      +1 {goal.unit}
-                    </Button>
-                  )}
+                  <span className="flex items-center gap-1 text-2xs text-text-muted" title={t('goals.autoTracked', '自动追踪')}>
+                    <Zap className="w-3 h-3 text-emerald-500" aria-hidden="true" />
+                    {t('goals.autoTrackShort', '自动统计')}
+                  </span>
                 </div>
               </motion.div>
             );

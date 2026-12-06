@@ -202,6 +202,63 @@ videoList.forEach((video, index) => {
   Object.assign(video, realifyVideo(video, index));
 });
 
+// Workstream A: the catalogue reused sixteen URLs across one hundred videos.
+// Every entry now gets its own URL. The first entries use documented public
+// sample clips (Google gtv-videos-bucket, sample-videos.com, media.w3.org,
+// MDN cc0-videos and w3schools); the rest get an honest placeholder URL that
+// names the entry, plus a thumbnail seeded from the id so no two tiles match.
+const SAMPLE_VIDEO_URLS = [
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4',
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/VolkswagenGTIReview.mp4',
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4',
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WhatCarCanYouGetForAGrand.mp4',
+  'https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4',
+  'https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_2mb.mp4',
+  'https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_5mb.mp4',
+  'https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_10mb.mp4',
+  'https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_20mb.mp4',
+  'https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_30mb.mp4',
+  'https://sample-videos.com/video321/mp4/480/big_buck_bunny_480p_1mb.mp4',
+  'https://sample-videos.com/video321/mp4/480/big_buck_bunny_480p_2mb.mp4',
+  'https://sample-videos.com/video321/mp4/360/big_buck_bunny_360p_1mb.mp4',
+  'https://sample-videos.com/video321/mp4/360/big_buck_bunny_360p_2mb.mp4',
+  'https://media.w3.org/2010/05/sintel/trailer.mp4',
+  'https://media.w3.org/2010/05/bunny/trailer.mp4',
+  'https://media.w3.org/2010/05/bunny/movie.mp4',
+  'https://media.w3.org/2010/05/video/movie_300.mp4',
+  'https://media.w3.org/2010/05/sintel/trailer.webm',
+  'https://media.w3.org/2010/05/bunny/trailer.webm',
+  'https://media.w3.org/2010/05/video/movie_300.webm',
+  'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+  'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/friday.mp4',
+  'https://www.w3schools.com/html/mov_bbb.mp4',
+  'https://www.w3schools.com/html/movie.mp4',
+  'https://www.w3schools.com/html/mov_bbb.ogg',
+  'https://www.w3schools.com/html/movie.ogg',
+];
+const seenVideoIds = new Set<string>();
+const seenThumbnails = new Set<string>();
+videoList.forEach((video, index) => {
+  if (seenVideoIds.has(video.id)) video.id = `${video.id}-${index}`;
+  seenVideoIds.add(video.id);
+  video.videoUrl = index < SAMPLE_VIDEO_URLS.length
+    ? SAMPLE_VIDEO_URLS[index]
+    : `https://example.com/sample-videos/${video.id}.mp4`;
+  if (!video.thumbnail || seenThumbnails.has(video.thumbnail)) {
+    video.thumbnail = `https://picsum.photos/seed/${encodeURIComponent(video.id)}/400/225`;
+  }
+  seenThumbnails.add(video.thumbnail);
+});
+
 export function getVideosByCategory(category: string): VideoItem[] {
   return videoList.filter((video) => video.category === category);
 }

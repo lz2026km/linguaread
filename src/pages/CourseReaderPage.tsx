@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, Bookmark, BookmarkCheck, Settings, X, Type, AlignLeft } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, Bookmark, BookmarkCheck, Settings, X, Type, AlignLeft, CheckCircle2, XCircle } from 'lucide-react';
 import { getCourseById, getUnitById } from '../data/courses';
 import {
   saveCourseProgress,
@@ -16,6 +16,8 @@ import { useApp } from '../context/useApp';
 import EmptyState from '../components/ui/EmptyState';
 import PageContainer from '../components/ui/PageContainer';
 import Button from '../components/ui/Button';
+import { trackEvent } from '../services/analytics/eventBus';
+import { processGoalEvents } from '../services/goals/goalService';
 
 // 可选的英文字体
 const fontFamilies = [
@@ -23,6 +25,77 @@ const fontFamilies = [
   { id: 'sans', name: '无衬线', class: 'font-sans' },
   { id: 'mono', name: '等宽体', class: 'font-mono' },
 ];
+
+// ========== 单元练习 ==========
+
+interface UnitExercise {
+  id: string;
+  prompt: string;
+  answer: string;
+}
+
+interface UnitExerciseState {
+  answers: Record<string, string>;
+  /** Checked exercises → whether the answer was judged correct. */
+  results: Record<string, boolean>;
+  completedAt?: string;
+}
+
+const EXERCISE_STORAGE_KEY = 'linguaread_course_exercise_results';
+const EMPTY_EXERCISE_STATE: UnitExerciseState = { answers: {}, results: {} };
+
+const exerciseStorageKey = (courseId: string, unitId: string): string => `${courseId}::${unitId}`;
+
+function readExerciseState(courseId: string, unitId: string): UnitExerciseState {
+  try {
+    const raw = localStorage.getItem(EXERCISE_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    const saved = parsed?.[exerciseStorageKey(courseId, unitId)];
+    if (!saved || typeof saved !== 'object') return { ...EMPTY_EXERCISE_STATE };
+    return {
+      answers: saved.answers && typeof saved.answers === 'object' ? saved.answers : {},
+      results: saved.results && typeof saved.results === 'object' ? saved.results : {},
+      completedAt: typeof saved.completedAt === 'string' ? saved.completedAt : undefined,
+    };
+  } catch {
+    return { ...EMPTY_EXERCISE_STATE };
+  }
+}
+
+function writeExerciseState(courseId: string, unitId: string, state: UnitExerciseState): void {
+  try {
+    const raw = localStorage.getItem(EXERCISE_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    parsed[exerciseStorageKey(courseId, unitId)] = state;
+    localStorage.setItem(EXERCISE_STORAGE_KEY, JSON.stringify(parsed));
+  } catch {
+    // Storage unavailable: the in-memory exercise state still works.
+  }
+}
+
+const normalizeAnswer = (value: string): string =>
+  value
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/[^a-z0-9'\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/**
+ * Lenient grading for open-ended drills: exact match, or ≥70% of the
+ * significant tokens from the expected answer appear in the response.
+ */
+function gradeAnswer(input: string, expected: string): boolean {
+  const given = normalizeAnswer(input);
+  const target = normalizeAnswer(expected);
+  if (!given) return false;
+  if (given === target) return true;
+  const expectedTokens = target.split(' ').filter((token) => token.length > 2);
+  if (expectedTokens.length === 0) return given.includes(target);
+  const givenTokens = new Set(given.split(' '));
+  const hits = expectedTokens.filter((token) => givenTokens.has(token)).length;
+  return hits / expectedTokens.length >= 0.7;
+}
 
 const CourseReaderPage: React.FC = () => {
   const { courseId, unitId } = useParams<{ courseId: string; unitId: string }>();
@@ -45,8 +118,31 @@ const CourseReaderPage: React.FC = () => {
     const saved = localStorage.getItem('linguaread_font_family');
     return saved || 'serif';
   });
+  const [exerciseState, setExerciseState] = useState<UnitExerciseState>(EMPTY_EXERCISE_STATE);
   const course = courseId ? getCourseById(courseId) : undefined;
   const unit = courseId && unitId ? getUnitById(courseId, unitId) : undefined;
+
+  // Units are typed as CourseUnit, but the enhanced corpus carries exercises.
+  const exercises = useMemo<UnitExercise[]>(() => {
+    const raw = (unit as unknown as { exercises?: Array<{ id?: string; prompt?: string; answer?: string }> } | undefined)?.exercises;
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .filter((item) => item && typeof item.prompt === 'string' && typeof item.answer === 'string')
+      .map((item, index) => ({
+        id: item.id ?? `${unit?.id ?? 'unit'}-ex-${index}`,
+        prompt: item.prompt as string,
+        answer: item.answer as string,
+      }));
+  }, [unit]);
+
+  const answeredCount = Object.keys(exerciseState.results).length;
+  const correctCount = Object.values(exerciseState.results).filter(Boolean).length;
+  const correctRate = exercises.length > 0 ? correctCount / exercises.length : 1;
+  const exercisesComplete =
+    exercises.length === 0 ||
+    Boolean(exerciseState.completedAt) ||
+    answeredCount >= exercises.length ||
+    correctRate >= 0.8;
 
   // 查找当前单元索引
   const currentUnitIndex = unit ? course?.units.findIndex(u => u.id === unit.id) ?? -1 : -1;
@@ -79,6 +175,9 @@ const CourseReaderPage: React.FC = () => {
         lastUnitId: unitId,
         lastReadAt: new Date().toISOString(),
       });
+
+      // 加载单元练习状态
+      setExerciseState(readExerciseState(courseId, unitId));
     }
   }, [courseId, unitId]);
 
@@ -136,6 +235,51 @@ const CourseReaderPage: React.FC = () => {
     if (targetUnit && courseId) {
       navigate(`/courses/${courseId}/units/${targetUnit.id}`);
     }
+  };
+
+  // ========== 单元练习 ==========
+
+  const persistExerciseState = (next: UnitExerciseState) => {
+    if (courseId && unitId) writeExerciseState(courseId, unitId, next);
+  };
+
+  const handleExerciseAnswer = (exercise: UnitExercise, value: string) => {
+    const results = { ...exerciseState.results };
+    // Editing an answer invalidates its previous check result.
+    delete results[exercise.id];
+    const next: UnitExerciseState = {
+      ...exerciseState,
+      answers: { ...exerciseState.answers, [exercise.id]: value },
+      results,
+    };
+    setExerciseState(next);
+    persistExerciseState(next);
+  };
+
+  const handleCheckExercise = (exercise: UnitExercise) => {
+    const answer = exerciseState.answers[exercise.id] ?? '';
+    if (!answer.trim()) return;
+    const isCorrect = gradeAnswer(answer, exercise.answer);
+    const results = { ...exerciseState.results, [exercise.id]: isCorrect };
+    const answered = Object.keys(results).length;
+    const correct = Object.values(results).filter(Boolean).length;
+    const complete = exercises.length > 0 && (answered >= exercises.length || correct / exercises.length >= 0.8);
+    const next: UnitExerciseState = { ...exerciseState, results };
+
+    if (complete && !exerciseState.completedAt) {
+      next.completedAt = new Date().toISOString();
+      trackEvent('quiz_complete', {
+        source: 'course',
+        courseId,
+        unitId,
+        correct,
+        total: exercises.length,
+      });
+      processGoalEvents();
+    }
+
+    setExerciseState(next);
+    persistExerciseState(next);
   };
 
   // 字体设置
@@ -274,12 +418,99 @@ const CourseReaderPage: React.FC = () => {
             </div>
           )}
 
+          {/* 单元练习 */}
+          {exercises.length > 0 && (
+            <section
+              aria-labelledby="unit-exercises-title"
+              className={`mb-6 rounded-card border p-4 xl:p-5 ${darkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white'}`}
+            >
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h2 id="unit-exercises-title" className={`text-base font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+                  {t('reader.exercises', '练习巩固')}
+                </h2>
+                <span className={`rounded-full px-2 py-0.5 text-xs ${darkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-600'}`}>
+                  {t('reader.exerciseProgress', '已答 {{answered}}/{{total}} · 正确 {{correct}}', { answered: answeredCount, total: exercises.length, correct: correctCount })}
+                </span>
+              </div>
+              <p className={`mb-4 text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                {t('reader.exerciseHint', '完成全部练习或正确率达到 80% 后即可进入下一单元。')}
+              </p>
+              <ol className="space-y-3">
+                {exercises.map((exercise, index) => {
+                  const result = exerciseState.results[exercise.id];
+                  const checked = result !== undefined;
+                  return (
+                    <li key={exercise.id} className={`rounded-control border p-3 ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
+                      <label htmlFor={`exercise-${index}`} className={`mb-2 block text-sm font-medium ${darkMode ? 'text-gray-100' : 'text-gray-700'}`}>
+                        {index + 1}. {exercise.prompt}
+                      </label>
+                      <div className="flex flex-col gap-2 sm:flex-row">
+                        <input
+                          id={`exercise-${index}`}
+                          type="text"
+                          value={exerciseState.answers[exercise.id] ?? ''}
+                          onChange={(event) => handleExerciseAnswer(exercise, event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') {
+                              event.preventDefault();
+                              handleCheckExercise(exercise);
+                            }
+                          }}
+                          placeholder={t('reader.exercisePlaceholder', '输入你的答案…')}
+                          className={`min-w-0 flex-1 rounded-control border px-3 py-2 text-sm focus:outline-none focus:border-indigo-500 ${
+                            darkMode
+                              ? 'border-gray-600 bg-gray-900 text-gray-100 placeholder-gray-500'
+                              : 'border-gray-200 bg-white text-gray-800 placeholder-gray-400'
+                          }`}
+                        />
+                        <Button
+                          onClick={() => handleCheckExercise(exercise)}
+                          disabled={!(exerciseState.answers[exercise.id] ?? '').trim()}
+                          variant="soft"
+                          size="sm"
+                          className="!h-10 flex-shrink-0"
+                        >
+                          {t('reader.checkAnswer', '检查答案')}
+                        </Button>
+                      </div>
+                      {checked && (
+                        <p
+                          role="status"
+                          className={`mt-2 flex items-start gap-1.5 text-xs ${result ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}
+                        >
+                          {result ? (
+                            <>
+                              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden />
+                              {t('reader.answerCorrect', '回答正确！')}
+                            </>
+                          ) : (
+                            <>
+                              <XCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden />
+                              {t('reader.answerHint', '参考答案：{{answer}}', { answer: exercise.answer })}
+                            </>
+                          )}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          )}
+
           {/* 单元导航 */}
           <div className={`flex items-center justify-between pt-6 mt-6 border-t ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
             <Button onClick={() => navigateToUnit('prev')} disabled={!prevUnit} variant="outline" size="sm" icon={<ChevronLeft className="w-4 h-4" />}>
               {t('reader.prevUnit', '上一单元')}
             </Button>
-            <Button onClick={() => navigateToUnit('next')} disabled={!nextUnit} variant="soft" size="sm" iconRight={<ChevronRight className="w-4 h-4" />}>
+            <Button
+              onClick={() => navigateToUnit('next')}
+              disabled={!nextUnit || !exercisesComplete}
+              variant="soft"
+              size="sm"
+              iconRight={<ChevronRight className="w-4 h-4" />}
+              title={!exercisesComplete ? t('reader.completeExercisesFirst', '完成练习或正确率达到 80% 后可进入下一单元') : undefined}
+            >
               {t('reader.nextUnit', '下一单元')}
             </Button>
           </div>

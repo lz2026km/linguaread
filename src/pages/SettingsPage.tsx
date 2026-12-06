@@ -2,7 +2,7 @@ import Button from '../components/ui/Button';
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { X, Moon, Sun, ChevronDown, ChevronUp, Settings2, Accessibility, Megaphone, User, Palette, Plug, Shield, HelpCircle, Languages, Bell, Lightbulb, SlidersHorizontal, RefreshCw } from 'lucide-react';
+import { X, Moon, Sun, ChevronDown, ChevronUp, Settings2, Accessibility, Megaphone, User, Palette, Plug, Shield, HelpCircle, Languages, Bell, Lightbulb, SlidersHorizontal, RefreshCw, GraduationCap } from 'lucide-react';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
@@ -18,6 +18,7 @@ import { useToast } from '../components/ui/useToast';
 import { APP_VERSION } from '../constants/version';
 import { VERSION_HISTORY as versionHistory } from '../constants/changelog';
 import { checkForUpdates, applyUpdate, onUpdateAvailable } from '../services/pwa';
+import { summarizeOnboarding, type OnboardingSummary } from '../services/onboarding/profileStorage';
 
 type FlagMap = ReturnType<typeof getAllFeatureFlags>;
 type ExperimentAssignment = ReturnType<typeof getAllAssignments>[number];
@@ -32,6 +33,7 @@ const SettingsPage: React.FC = () => {
   const [a11yStatus, setA11yStatus] = useState('');
   const [updateState, setUpdateState] = useState<UpdateState>('idle');
   const [updateMessage, setUpdateMessage] = useState('');
+  const [onboardingSummary, setOnboardingSummary] = useState<OnboardingSummary | null>(() => summarizeOnboarding());
   const { darkMode, toggleDarkMode } = useApp();
   const { toast } = useToast();
   const versionDialogRef = useRef<HTMLDivElement>(null);
@@ -56,6 +58,16 @@ const SettingsPage: React.FC = () => {
       toast({ description: t('settings.experimentsUnavailable', 'Experiment service unavailable — showing default assignments'), variant: 'warning' });
     }
   }, [t, toast]);
+
+  useEffect(() => {
+    const sync = () => setOnboardingSummary(summarizeOnboarding());
+    window.addEventListener('storage', sync);
+    window.addEventListener('linguaread:onboarding-updated', sync);
+    return () => {
+      window.removeEventListener('storage', sync);
+      window.removeEventListener('linguaread:onboarding-updated', sync);
+    };
+  }, []);
 
   // Version-history dialog: Escape/backdrop close + focus management.
   useEffect(() => {
@@ -217,6 +229,63 @@ const SettingsPage: React.FC = () => {
                 );
               })}
             </div>
+          </div>
+        </section>
+
+        {/* 学习偏好与重新测评 */}
+        <section className="mb-6" aria-labelledby="learning-profile-title">
+          <div className={`rounded-2xl p-4 sm:p-6 shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <GraduationCap className={`w-5 h-5 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`} aria-hidden="true" />
+                <div>
+                  <h3 id="learning-profile-title" className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+                    {t('settings.learningProfile', '学习偏好与水平')}
+                  </h3>
+                  <p className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-500'}`}>
+                    {t('settings.learningProfileHint', '测评结果会同步到首页推荐与每日计划')}
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/onboarding?retake=1"
+                className="inline-flex items-center gap-1.5 rounded-control bg-indigo-600 px-3 py-2 text-xs font-medium text-white hover:bg-indigo-700"
+              >
+                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                {t('settings.retakePlacement', '重新测评')}
+              </Link>
+            </div>
+
+            {onboardingSummary ? (
+              <>
+                <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {[
+                    { label: t('settings.profileLevel', '当前等级'), value: onboardingSummary.levelLabel || t('settings.profileLevelUnset', '未定级') },
+                    { label: t('settings.profileGoal', '学习目标'), value: onboardingSummary.goalLabel || '—' },
+                    { label: t('settings.profileMinutes', '每日时长'), value: `${onboardingSummary.dailyMinutes} 分钟` },
+                    { label: t('settings.profileReminder', '提醒时间'), value: onboardingSummary.notifications ? onboardingSummary.reminderTime : t('common.off', '已关闭') },
+                  ].map((item) => (
+                    <div key={item.label} className={`rounded-xl px-3 py-2.5 border ${darkMode ? 'bg-gray-700/50 border-gray-600' : 'bg-gray-50 border-gray-200'}`}>
+                      <dt className={`text-2xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{item.label}</dt>
+                      <dd className={`mt-0.5 text-sm font-medium truncate ${darkMode ? 'text-white' : 'text-gray-800'}`}>{item.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {onboardingSummary.interests.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {onboardingSummary.interests.map((interest) => (
+                      <span key={interest.id} className="rounded-full bg-indigo-50 px-2 py-0.5 text-2xs text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-300">
+                        {interest.label}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              <p className={`mt-4 text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                {t('settings.noProfile', '还没有完成入学测评，点击「重新测评」开始。')}
+              </p>
+            )}
           </div>
         </section>
 

@@ -6,8 +6,17 @@ export interface AnalyticsEvent {
 
 const STORAGE_KEY = 'linguaread_analytics';
 const MAX_EVENTS = 5000;
+const FLUSH_DELAY_MS = 1500;
 
-function getStoredEvents(): AnalyticsEvent[] {
+/**
+ * Events are appended to an in-memory array and persisted in batches. The
+ * previous implementation parsed and re-stringified up to 5,000 events on every
+ * single tracked interaction.
+ */
+let memoryEvents: AnalyticsEvent[] | null = null;
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+
+function readStoredEvents(): AnalyticsEvent[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
@@ -18,19 +27,45 @@ function getStoredEvents(): AnalyticsEvent[] {
   }
 }
 
-function saveEvents(events: AnalyticsEvent[]): void {
-  const trimmed = events.slice(-MAX_EVENTS);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+function getMemoryEvents(): AnalyticsEvent[] {
+  if (memoryEvents === null) memoryEvents = readStoredEvents();
+  return memoryEvents;
+}
+
+function writeEvents(events: AnalyticsEvent[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(events.slice(-MAX_EVENTS)));
+  } catch {
+    // Quota errors must not break the app.
+  }
+}
+
+function flushEvents(): void {
+  if (flushTimer !== null) {
+    clearTimeout(flushTimer);
+    flushTimer = null;
+  }
+  if (memoryEvents !== null) writeEvents(memoryEvents);
+}
+
+function scheduleFlush(): void {
+  if (flushTimer !== null) return;
+  flushTimer = setTimeout(flushEvents, FLUSH_DELAY_MS);
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', flushEvents);
 }
 
 export function trackEvent(type: string, properties: Record<string, unknown> = {}): void {
-  const events = getStoredEvents();
+  const events = getMemoryEvents();
   events.push({
     type,
     properties,
     timestamp: new Date().toISOString(),
   });
-  saveEvents(events);
+  if (events.length > MAX_EVENTS * 2) events.splice(0, events.length - MAX_EVENTS);
+  scheduleFlush();
 }
 
 export function trackPageView(path: string): void {
@@ -42,32 +77,31 @@ export function trackAction(action: string, target: string): void {
 }
 
 export function getEvents(): AnalyticsEvent[] {
-  return getStoredEvents();
+  return getMemoryEvents().slice(-MAX_EVENTS);
 }
 
 export function getEventCount(type: string): number {
-  return getStoredEvents().filter((e) => e.type === type).length;
+  return getMemoryEvents().filter((e) => e.type === type).length;
 }
 
 export function getEventsByDateRange(start: string, end: string): AnalyticsEvent[] {
   const startDate = new Date(start);
   const endDate = new Date(end);
-  return getStoredEvents().filter((e) => {
+  return getMemoryEvents().filter((e) => {
     const d = new Date(e.timestamp);
     return d >= startDate && d <= endDate;
   });
 }
 
 export function clearOldEvents(keepDays: number = 30): void {
-  const events = getStoredEvents();
   const cutoff = new Date();
   cutoff.setDate(cutoff.getDate() - keepDays);
-  const filtered = events.filter((e) => new Date(e.timestamp) >= cutoff);
-  saveEvents(filtered);
+  memoryEvents = getMemoryEvents().filter((e) => new Date(e.timestamp) >= cutoff);
+  flushEvents();
 }
 
 export function getEventSummary(): { total: number; byType: Record<string, number> } {
-  const events = getStoredEvents();
+  const events = getMemoryEvents();
   const byType: Record<string, number> = {};
   for (const e of events) {
     byType[e.type] = (byType[e.type] ?? 0) + 1;
@@ -76,5 +110,11 @@ export function getEventSummary(): { total: number; byType: Record<string, numbe
 }
 
 export function clearAllEvents(): void {
-  localStorage.removeItem(STORAGE_KEY);
+  memoryEvents = [];
+  flushEvents();
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // ignore
+  }
 }

@@ -8,10 +8,12 @@ import { culturalEssaysV7 } from './cultural-essays-v7';
 import { expandedReadingPassages } from './expanded-passages';
 import { megaReadingPassages } from './mega-passages';
 import { megaReadingPassages2 } from './mega-passages-2';
+import { megaPassages3 } from './mega-passages-3';
 import { withReadingBackfills } from './readingExplanationBackfill';
 import { applyReadingQualityFix } from './readingQualityFix';
 import { literaryPassages } from './literary-passages';
-import { professionalPassages50 } from './professional-passages-50';
+import { professionalPassagesExtended } from './professional-passages-50';
+import { getReadingOptionZh } from './readingOptionZh';
 import { satStylePassages } from './sat-style';
 import { scientificPapersV7 } from './scientific-papers-v7';
 import type { ReadingPassageV7 } from './business-cases-v7';
@@ -35,6 +37,8 @@ export interface FillInBlankQuestion {
   sentenceZh: string;
   blank: string;
   options: string[];
+  /** Workstream A: Chinese gloss for each option. */
+  optionsZh?: string[];
   correctAnswer: string;
   explanation: string;
   explanationZh: string;
@@ -362,7 +366,26 @@ const baseReadingComprehensions: ReadingComprehension[] = [
   },
 ];
 
-export const readingComprehensions: ReadingComprehension[] = applyReadingQualityFix(withReadingBackfills([
+// Workstream A: fill the Chinese option glosses that the fill-in-the-blank
+// banks never carried, and include the 40 extended professional passages that
+// were previously only reachable through the module's own getters.
+import { countWords as countEnglishWords } from '../../utils/wordCount';
+
+const withFillInOptionsZh = (passages: ReadingComprehension[]): ReadingComprehension[] =>
+  passages.map((passage) => ({
+    ...passage,
+    // Recompute after the quality repairs above may have appended paragraphs,
+    // so the displayed word count always matches the final passage text.
+    wordCount: countEnglishWords(passage.passage),
+    fillInBlanks: (passage.fillInBlanks || []).map((item) => ({
+      ...item,
+      optionsZh: item.optionsZh && item.optionsZh.length === (item.options || []).length
+        ? item.optionsZh
+        : (item.options || []).map((option) => getReadingOptionZh(option)),
+    })),
+  }));
+
+export const readingComprehensions: ReadingComprehension[] = withFillInOptionsZh(applyReadingQualityFix(withReadingBackfills([
   ...baseReadingComprehensions,
   ...readingExpansion1,
   ...readingExpansion2,
@@ -371,14 +394,15 @@ export const readingComprehensions: ReadingComprehension[] = applyReadingQuality
   ...businessPassages,
   ...expandedReadingPassages,
   ...literaryPassages,
-  ...professionalPassages50,
+  ...professionalPassagesExtended,
   ...satStylePassages,
   ...businessCasesComprehensions,
   ...culturalEssaysComprehensions,
   ...scientificPapersComprehensions,
   ...megaReadingPassages,
   ...megaReadingPassages2,
-]));
+  ...megaPassages3,
+])));
 
 const allReadingComprehensions: ReadingComprehension[] = readingComprehensions;
 

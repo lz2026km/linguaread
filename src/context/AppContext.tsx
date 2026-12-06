@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, createContext, useContext, ReactNode } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { FavoriteWord, FavoriteArticle, Bookmark, QuizHistory, Level } from '../types';
 import { Note } from '../utils/storage';
@@ -65,6 +65,66 @@ const initDarkMode = (): boolean => {
 };
 
 const readAnimationsEnabled = getAnimationsPreference;
+
+/**
+ * Split context values.
+ *
+ * Appearance changes (dark mode) used to re-render every consumer of the
+ * library state and vice versa. The provider now publishes two narrower
+ * contexts; `useApp()` remains the composed backward-compatible hook while new
+ * code can subscribe only to what it needs via `useAppearance()` /
+ * `useLibrary()`.
+ */
+export interface AppearanceContextValue {
+  darkMode: boolean;
+  setDarkMode: (next: boolean) => void;
+  toggleDarkMode: () => void;
+}
+
+export interface LibraryContextValue {
+  favorites: FavoriteWord[];
+  selectedLevel: Level;
+  setSelectedLevel: (level: Level) => void;
+  addToFavorites: (word: FavoriteWord) => void;
+  removeFromFavorites: (wordId: string) => void;
+  isFavorited: (word: string) => boolean;
+  refreshFavorites: () => void;
+  favoriteArticles: FavoriteArticle[];
+  addToFavoriteArticles: (article: FavoriteArticle) => void;
+  removeFromFavoriteArticles: (articleId: string) => void;
+  isArticleFavorited: (articleId: string) => boolean;
+  refreshFavoriteArticles: () => void;
+  bookmarks: Bookmark[];
+  addToBookmarks: (bookmark: Bookmark) => void;
+  removeFromBookmarks: (bookmarkId: string) => void;
+  isBookmarked: (articleId: string) => boolean;
+  refreshBookmarks: () => void;
+  quizHistory: QuizHistory[];
+  addToQuizHistory: (history: QuizHistory) => void;
+  refreshQuizHistory: () => void;
+  notes: Note[];
+  addToNotes: (note: Omit<Note, 'id' | 'createdAt' | 'updatedAt'>) => void;
+  removeFromNotes: (noteId: string) => void;
+  refreshNotes: () => void;
+  isOnline: boolean;
+  offlineMode: boolean;
+  setOfflineMode: (offline: boolean) => void;
+}
+
+export const AppearanceContext = createContext<AppearanceContextValue | undefined>(undefined);
+export const LibraryContext = createContext<LibraryContextValue | undefined>(undefined);
+
+export function useAppearance(): AppearanceContextValue {
+  const context = useContext(AppearanceContext);
+  if (!context) throw new Error('useAppearance must be used within an AppProvider');
+  return context;
+}
+
+export function useLibrary(): LibraryContextValue {
+  const context = useContext(LibraryContext);
+  if (!context) throw new Error('useLibrary must be used within an AppProvider');
+  return context;
+}
 
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [favorites, setFavorites] = useState<FavoriteWord[]>([]);
@@ -226,52 +286,64 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const value = useMemo(() => ({
-    darkMode,
-    setDarkMode,
-    toggleDarkMode,
-    favorites,
-    selectedLevel,
-    setSelectedLevel,
-    addToFavorites,
-    removeFromFavorites,
-    isFavorited,
-    refreshFavorites,
-    favoriteArticles,
-    addToFavoriteArticles,
-    removeFromFavoriteArticles,
-    isArticleFavorited: isArticleFav,
-    refreshFavoriteArticles,
-    bookmarks,
-    addToBookmarks,
-    removeFromBookmarks,
-    isBookmarked,
-    refreshBookmarks,
-    quizHistory,
-    addToQuizHistory,
-    refreshQuizHistory,
-    notes,
-    addToNotes,
-    removeFromNotes,
-    refreshNotes,
-    isOnline,
-    offlineMode,
-    setOfflineMode,
-  }), [
-    darkMode, setDarkMode, toggleDarkMode, favorites, selectedLevel, addToFavorites,
-    removeFromFavorites, isFavorited, refreshFavorites, favoriteArticles,
-    addToFavoriteArticles, removeFromFavoriteArticles, isArticleFav,
-    refreshFavoriteArticles, bookmarks, addToBookmarks, removeFromBookmarks,
-    isBookmarked, refreshBookmarks, quizHistory, addToQuizHistory,
-    refreshQuizHistory, notes, addToNotes, removeFromNotes, refreshNotes,
-    isOnline, offlineMode, setOfflineMode,
-  ]);
+  const appearanceValue = useMemo<AppearanceContextValue>(
+    () => ({ darkMode, setDarkMode, toggleDarkMode }),
+    [darkMode, setDarkMode, toggleDarkMode]
+  );
+
+  const libraryValue = useMemo<LibraryContextValue>(
+    () => ({
+      favorites,
+      selectedLevel,
+      setSelectedLevel,
+      addToFavorites,
+      removeFromFavorites,
+      isFavorited,
+      refreshFavorites,
+      favoriteArticles,
+      addToFavoriteArticles,
+      removeFromFavoriteArticles,
+      isArticleFavorited: isArticleFav,
+      refreshFavoriteArticles,
+      bookmarks,
+      addToBookmarks,
+      removeFromBookmarks,
+      isBookmarked,
+      refreshBookmarks,
+      quizHistory,
+      addToQuizHistory,
+      refreshQuizHistory,
+      notes,
+      addToNotes,
+      removeFromNotes,
+      refreshNotes,
+      isOnline,
+      offlineMode,
+      setOfflineMode,
+    }),
+    [
+      favorites, selectedLevel, addToFavorites, removeFromFavorites, isFavorited,
+      refreshFavorites, favoriteArticles, addToFavoriteArticles,
+      removeFromFavoriteArticles, isArticleFav, refreshFavoriteArticles,
+      bookmarks, addToBookmarks, removeFromBookmarks, isBookmarked,
+      refreshBookmarks, quizHistory, addToQuizHistory, refreshQuizHistory,
+      notes, addToNotes, removeFromNotes, refreshNotes, isOnline, offlineMode,
+      setOfflineMode,
+    ]
+  );
+
+  // Composed value keeps the existing `useApp()` API unchanged.
+  const value = useMemo(() => ({ ...appearanceValue, ...libraryValue }), [appearanceValue, libraryValue]);
 
   return (
     <MotionConfig reducedMotion={animationsEnabled ? 'user' : 'always'}>
-      <AppContext.Provider value={value}>
-        {children}
-      </AppContext.Provider>
+      <AppearanceContext.Provider value={appearanceValue}>
+        <LibraryContext.Provider value={libraryValue}>
+          <AppContext.Provider value={value}>
+            {children}
+          </AppContext.Provider>
+        </LibraryContext.Provider>
+      </AppearanceContext.Provider>
     </MotionConfig>
   );
 };

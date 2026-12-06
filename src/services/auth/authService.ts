@@ -5,6 +5,49 @@ import { oauthProviders } from './oauthProviders';
 const MOCK_USERS_KEY = 'linguaread_mock_users';
 const MOCK_CURRENT_USER_KEY = 'linguaread_user';
 
+/**
+ * Demo credential storage.
+ *
+ * Passwords are hashed with SHA-256 (crypto.subtle) before they touch
+ * localStorage. Legacy plaintext entries are upgraded on the next successful
+ * login. Without a secure context (`crypto.subtle` unavailable) a clearly
+ * marked, non-cryptographic demo encoding is used instead; this is a local mock
+ * backend, not a production auth server.
+ */
+let warnedAboutWeakCrypto = false;
+
+function toHex(buffer: ArrayBuffer): string {
+  return Array.from(new Uint8Array(buffer))
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function hashPassword(password: string): Promise<string> {
+  if (!password) return '';
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) {
+    if (!warnedAboutWeakCrypto) {
+      warnedAboutWeakCrypto = true;
+      console.warn('[authService] crypto.subtle unavailable; using demo-only password encoding');
+    }
+    return `demo:${btoa(unescape(encodeURIComponent(password)))}`;
+  }
+  const digest = await subtle.digest('SHA-256', new TextEncoder().encode(`linguaread:${password}`));
+  return `sha256:${toHex(digest)}`;
+}
+
+async function verifyPassword(stored: string, candidate: string): Promise<boolean> {
+  if (stored.startsWith('sha256:') || stored.startsWith('demo:')) {
+    return stored === (await hashPassword(candidate));
+  }
+  // Legacy plaintext entry.
+  return stored === candidate;
+}
+
+function needsRehash(stored: string): boolean {
+  return Boolean(stored) && !stored.startsWith('sha256:') && !stored.startsWith('demo:');
+}
+
 function getMockUsers(): Record<string, { user: User; password: string }> {
   const data = localStorage.getItem(MOCK_USERS_KEY);
   if (!data) return {};
@@ -68,8 +111,11 @@ export const authService = {
     if (!entry) {
       throw { code: 'USER_NOT_FOUND', message: 'No account found with this email.' } as AuthError;
     }
-    if (entry.password !== password) {
+    if (!(await verifyPassword(entry.password, password))) {
       throw { code: 'INVALID_PASSWORD', message: 'Incorrect password. Please try again.' } as AuthError;
+    }
+    if (needsRehash(entry.password)) {
+      entry.password = await hashPassword(password);
     }
 
     entry.user.lastActive = new Date().toISOString();
@@ -93,7 +139,7 @@ export const authService = {
     const user = createMockUser(data.email, data.name);
     if (data.language) user.settings.language = data.language;
 
-    users[data.email.toLowerCase()] = { user, password: data.password };
+    users[data.email.toLowerCase()] = { user, password: await hashPassword(data.password) };
     saveMockUsers(users);
 
     const session = sessionManager.createSession(user.id);
@@ -148,11 +194,11 @@ export const authService = {
     const users = getMockUsers();
     const key = user.email.toLowerCase();
     const entry = users[key];
-    if (!entry || entry.password !== data.currentPassword) {
+    if (!entry || !(await verifyPassword(entry.password, data.currentPassword))) {
       throw { code: 'INVALID_PASSWORD', message: 'Current password is incorrect.' } as AuthError;
     }
 
-    entry.password = data.newPassword;
+    entry.password = await hashPassword(data.newPassword);
     saveMockUsers(users);
     return true;
   },
@@ -175,7 +221,7 @@ export const authService = {
       throw { code: 'EMAIL_EXISTS', message: 'Email already in use.' } as AuthError;
     }
     const entry = users[currentKey];
-    if (!entry || entry.password !== password) {
+    if (!entry || !(await verifyPassword(entry.password, password))) {
       throw { code: 'INVALID_PASSWORD', message: 'Current password is incorrect.' } as AuthError;
     }
 
@@ -201,7 +247,7 @@ export const authService = {
     const key = user.email.toLowerCase();
     const entry = users[key];
     if (!entry) throw { code: 'USER_NOT_FOUND', message: 'User not found.' } as AuthError;
-    if (entry.password !== password) {
+    if (!(await verifyPassword(entry.password, password))) {
       throw { code: 'INVALID_PASSWORD', message: 'Password is incorrect.' } as AuthError;
     }
 

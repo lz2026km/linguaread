@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { Trophy, Zap } from 'lucide-react';
@@ -37,7 +37,7 @@ const getLevelColor = (level: number): { from: string; to: string; text: string 
 };
 
 const XpLevelBar: React.FC<XpLevelBarProps> = ({ xp, level, xpToNext }) => {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const { darkMode } = useApp();
   const lang = i18n.language;
 
@@ -48,7 +48,7 @@ const XpLevelBar: React.FC<XpLevelBarProps> = ({ xp, level, xpToNext }) => {
 
   const levelTitle = useMemo(() => getLevelTitle(level, lang), [level, lang]);
   const levelColor = useMemo(() => getLevelColor(level), [level]);
-  const uniqueId = useMemo(() => `xp-${Math.random().toString(36).slice(2, 9)}`, []);
+  const progressId = useId();
 
   return (
     <motion.div
@@ -65,7 +65,7 @@ const XpLevelBar: React.FC<XpLevelBarProps> = ({ xp, level, xpToNext }) => {
             <Trophy className="w-4 h-4 text-white" />
           </div>
           <div>
-            <p className={`text-sm font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+            <p id={`${progressId}-label`} className={`text-sm font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               {lang === 'zh-CN' ? '等级' : 'Level'} {level}
             </p>
             <p className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
@@ -85,9 +85,16 @@ const XpLevelBar: React.FC<XpLevelBarProps> = ({ xp, level, xpToNext }) => {
       </div>
 
       <div className="relative">
-        <div className={`h-2.5 rounded-full overflow-hidden ${
-          darkMode ? 'bg-gray-700' : 'bg-gray-100'
-        }`}>
+        <div
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percentage}
+          aria-labelledby={`${progressId}-label`}
+          className={`h-2.5 rounded-full overflow-hidden ${
+            darkMode ? 'bg-gray-700' : 'bg-gray-100'
+          }`}
+        >
           <motion.div
             className="h-full rounded-full relative overflow-hidden"
             initial={{ width: '0%' }}

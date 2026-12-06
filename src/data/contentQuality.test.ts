@@ -19,6 +19,7 @@ import { getAllClozeTests500 } from './exams/cloze-500';
 import { getAllTranslationQuestions500 } from './exams/translation-500';
 import { getAllWritingPrompts500 } from './exams/writing-prompts-500';
 import { megaPodcastShows } from './podcasts/mega-shows';
+import { countWords } from '../utils/wordCount';
 
 const words = (s: string): number => (String(s || '').match(/[A-Za-z0-9'’-]+/g) || []).length;
 const articleWords = (s: string): number => String(s || '').trim().split(/\s+/).filter(Boolean).length;
@@ -62,7 +63,7 @@ describe('content quality workstream', () => {
     blogPosts.forEach((p) => p.content.split('\n\n').forEach((para) => blogParas.set(para, (blogParas.get(para) || 0) + 1)));
     expect(Math.max(0, ...blogParas.values())).toBeLessThanOrEqual(3);
     expect(readingComprehensions.flatMap((r) => r.matchPairs).every((pair) => !!pair.explanation?.trim())).toBe(true);
-    expect(readingComprehensions.every((r) => words(r.passage) >= 250 && r.wordCount === words(r.passage))).toBe(true);
+    expect(readingComprehensions.every((r) => countWords(r.passage) >= 250 && r.wordCount === countWords(r.passage))).toBe(true);
     expect(readingComprehensions.some((r) => r.questions.some((q) => q.options.length === 0))).toBe(true);
   });
 

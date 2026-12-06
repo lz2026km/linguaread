@@ -23,7 +23,6 @@ const ComprehensionQuestions: React.FC<ComprehensionQuestionsProps> = ({
   const [isComplete, setIsComplete] = useState(false);
 
   const currentQuestion = questions[currentIndex];
-  const isCorrect = selectedAnswer === currentQuestion?.correctAnswer;
 
   const handleAnswer = (index: number) => {
     if (showResult) return;

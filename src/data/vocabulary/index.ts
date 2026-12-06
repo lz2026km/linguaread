@@ -1,10 +1,11 @@
-import { shuffleArray } from '../../utils/dedupe';
+import { memoize, shuffleArray } from '../../utils/dedupe';
 
 export { coreVocabulary } from './core-1000';
 export type { VocabularyEntry } from './core-1000';
 export { megaCoreVocabulary } from './mega-core';
 export { megaCoreVocabulary2 } from './mega-core-2';
 export type { MegaCoreVocabularyEntry2 } from './mega-core-2';
+export { megaCoreVocabulary3 } from './mega-core-3';
 export { assignCefr, levelFromFrequency, withAssignedCefr } from './assignCefr';
 export { advancedVocabulary } from './advanced-2000';
 export type { AdvancedVocabularyEntry } from './advanced-2000';
@@ -46,8 +47,9 @@ export { toeflEssentialVocab } from './toefl-essential';
 import { coreVocabulary, VocabularyEntry } from './core-1000';
 import { megaCoreVocabulary } from './mega-core';
 import { megaCoreVocabulary2 } from './mega-core-2';
+import { megaCoreVocabulary3 } from './mega-core-3';
 import { withAssignedCefr } from './assignCefr';
-import { backfillVocabularyFrequency, rewriteTemplatedDefinition } from './vocabularyQualityFix';
+import { backfillVocabularyFrequency, deepenShortDefinition, ensureUniqueDefinitions, rewriteTemplatedDefinition, rewriteTemplatedExample } from './vocabularyQualityFix';
 import { advancedVocabulary, AdvancedVocabularyEntry } from './advanced-2000';
 import { businessVocabulary } from './business-1000';
 import { academicVocabulary } from './academic-1000';
@@ -96,46 +98,53 @@ const satAdvancedRenumbered = satAdvancedVocabulary.map((v, i) => ({
 
 export type AllVocabularyEntry = VocabularyEntry | AdvancedVocabularyEntry | any;
 
-export function getAllVocabulary(): AllVocabularyEntry[] {
+const tagged = <T extends object>(entries: T[], category: string): Array<T & { category?: string }> =>
+  entries.map((entry) => {
+    const record = entry as T & { category?: string };
+    return record.category ? record : { ...record, category };
+  });
+
+function buildAllVocabulary(): AllVocabularyEntry[] {
   const merged: AllVocabularyEntry[] = [
-    ...coreVocabulary,
-    ...megaCoreVocabulary,
-    ...megaCoreVocabulary2,
-    ...advancedVocabulary,
-    ...businessVocabulary,
-    ...businessAdvancedVocab,
-    ...academicVocabulary,
-    ...academicAdvancedVocabulary,
-    ...conversationalVocabulary,
-    ...conversationalAdvancedVocabulary,
-    ...financeVocabulary,
-    ...financeVocabulary500,
-    ...legalVocabulary,
-    ...legalVocabulary500,
-    ...medicalVocabulary,
-    ...medicalVocabulary500,
-    ...techVocabulary,
-    ...emergingTechVocabulary,
-    ...philosophyVocabulary,
-    ...historyVocabulary,
-    ...humanitiesVocabulary,
-    ...naturalSciencesVocabulary,
-    ...socialSciencesVocabulary,
-    ...globalAffairsVocabulary,
-    ...scienceResearchVocabulary,
-    ...healthWellnessVocabulary,
-    ...creativeArtsVocabulary,
-    ...creativeArtsVocabulary400,
-    ...generalExpansion1,
-    ...generalExpansion2,
-    ...greAdvancedRenumbered,
-    ...greEssentialVocab,
-    ...legalAdvancedVocab,
-    ...medicalAdvancedVocab,
-    ...satAdvancedRenumbered,
-    ...satEssentialVocab,
-    ...toeflAdvancedVocabulary,
-    ...toeflEssentialVocab,
+    ...tagged(coreVocabulary, 'core'),
+    ...tagged(megaCoreVocabulary, 'core'),
+    ...tagged(megaCoreVocabulary2, 'core'),
+    ...tagged(megaCoreVocabulary3, 'core'),
+    ...tagged(advancedVocabulary, 'advanced'),
+    ...tagged(businessVocabulary, 'business'),
+    ...tagged(businessAdvancedVocab, 'business'),
+    ...tagged(academicVocabulary, 'academic'),
+    ...tagged(academicAdvancedVocabulary, 'academic'),
+    ...tagged(conversationalVocabulary, 'conversational'),
+    ...tagged(conversationalAdvancedVocabulary, 'conversational'),
+    ...tagged(financeVocabulary, 'finance'),
+    ...tagged(financeVocabulary500, 'finance'),
+    ...tagged(legalVocabulary, 'legal'),
+    ...tagged(legalVocabulary500, 'legal'),
+    ...tagged(medicalVocabulary, 'medical'),
+    ...tagged(medicalVocabulary500, 'medical'),
+    ...tagged(techVocabulary, 'tech'),
+    ...tagged(emergingTechVocabulary, 'tech'),
+    ...tagged(philosophyVocabulary, 'philosophy'),
+    ...tagged(historyVocabulary, 'humanities'),
+    ...tagged(humanitiesVocabulary, 'humanities'),
+    ...tagged(naturalSciencesVocabulary, 'natural-sciences'),
+    ...tagged(socialSciencesVocabulary, 'social-sciences'),
+    ...tagged(globalAffairsVocabulary, 'global-affairs'),
+    ...tagged(scienceResearchVocabulary, 'natural-sciences'),
+    ...tagged(healthWellnessVocabulary, 'health'),
+    ...tagged(creativeArtsVocabulary, 'creative-arts'),
+    ...tagged(creativeArtsVocabulary400, 'creative-arts'),
+    ...tagged(generalExpansion1, 'general'),
+    ...tagged(generalExpansion2, 'general'),
+    ...tagged(greAdvancedRenumbered, 'advanced'),
+    ...tagged(greEssentialVocab, 'advanced'),
+    ...tagged(legalAdvancedVocab, 'legal'),
+    ...tagged(medicalAdvancedVocab, 'medical'),
+    ...tagged(satAdvancedRenumbered, 'advanced'),
+    ...tagged(satEssentialVocab, 'advanced'),
+    ...tagged(toeflAdvancedVocabulary, 'advanced'),
+    ...tagged(toeflEssentialVocab, 'advanced'),
   ];
   // 1) 按 id 去重（保留首次出现）
   const byId = new Map<string, AllVocabularyEntry>();
@@ -172,9 +181,23 @@ export function getAllVocabulary(): AllVocabularyEntry[] {
   }
   // 3) Repair legacy levels (missing levels and the invalid "senior" stage)
   // deterministically at aggregation time, so the source files stay untouched.
-  return withAssignedCefr(result)
-    .map(backfillVocabularyFrequency)
-    .map(rewriteTemplatedDefinition);
+  // 4) Repair definitions first, then examples, so an example frame can quote
+  // the repaired definition rather than the old template.
+  return ensureUniqueDefinitions(
+    withAssignedCefr(result)
+      .map(backfillVocabularyFrequency)
+      .map(rewriteTemplatedDefinition)
+      .map(rewriteTemplatedExample)
+      .map(deepenShortDefinition)
+  );
+}
+
+// The merged corpus is large and every page asks for it, so the result is
+// memoised; Map-based de-duplication above keeps the first pass linear.
+export const getAllVocabulary = memoize(buildAllVocabulary);
+
+export function clearVocabularyCache(): void {
+  getAllVocabulary.clear();
 }
 
 export function getVocabularyByCategory(category: string): AllVocabularyEntry[] {

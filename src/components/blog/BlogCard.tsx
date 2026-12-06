@@ -39,16 +39,32 @@ const BlogCard: React.FC<BlogCardProps> = ({
       }`}
     >
       <div className="relative h-40 overflow-hidden">
-        <img
-          src={coverImage}
-          alt={title}
-          className="w-full h-full object-cover transition-transform hover:scale-105"
-          onError={(e) => {
-            (e.target as HTMLImageElement).src = `data:image/svg+xml,${encodeURIComponent(
-              `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="160"><rect width="400" height="160" fill="%236366f1"/><text x="200" y="85" text-anchor="middle" fill="white" font-size="16">${title}</text></svg>`
-            )}`;
-          }}
-        />
+        {coverImage.startsWith('gradient://') ? (
+          (() => {
+            const parts = coverImage.split('/');
+            const c2 = parts[parts.length - 1] || '6366f1';
+            const c1 = parts[parts.length - 2] || '8b5cf6';
+            return (
+              <div
+                role="img"
+                aria-label={title}
+                className="w-full h-full transition-transform hover:scale-105"
+                style={{ background: `linear-gradient(135deg, #${c1}, #${c2})` }}
+              />
+            );
+          })()
+        ) : (
+          <img
+            src={coverImage}
+            alt={title}
+            className="w-full h-full object-cover transition-transform hover:scale-105"
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = `data:image/svg+xml,${encodeURIComponent(
+                `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="160"><rect width="400" height="160" fill="%236366f1"/><text x="200" y="85" text-anchor="middle" fill="white" font-size="16">${title}</text></svg>`
+              )}`;
+            }}
+          />
+        )}
         <div className="absolute top-3 left-3">
           <span className="px-2 py-1 rounded-full text-xs font-medium bg-indigo-500 text-white">
             {category}

@@ -9,8 +9,10 @@ import { blogPosts } from '../../data/blog/posts';
 import { listeningLessons } from '../../data/listening/listeningLessons';
 import { readingComprehensions } from '../../data/reading/readingComprehensions';
 import { mockTutors } from '../../data/tutors/mockTutors';
-import { getAllVocabulary } from '../../data/vocabulary';
+import { getVocabulary } from '../vocabulary/vocabularyCache';
 import { lazyImport } from '../../utils/dedupe';
+import { logger } from '../../utils/logger';
+import { readSearchCache, writeSearchCache, deleteSearchCache } from './idbCache';
 
 /**
  * IMPORTANT — bundle boundaries
@@ -38,24 +40,63 @@ export interface CorpusEntry {
 const CACHE_KEY = 'linguaread_corpus_cache';
 const CACHE_TTL = 5 * 60 * 1000;
 const VERSION_KEY = 'linguaread_corpus_version';
-const CURRENT_VERSION = '1.0.0';
+const CURRENT_VERSION = '1.1.0';
+const IDB_KEY = 'corpus';
 let cachedCorpus: CorpusEntry[] | null = null;
 let cacheTimestamp = 0;
+
+interface CorpusPointer {
+  storage: 'idb';
+  version: string;
+  totalDocuments: number;
+  timestamp: number;
+}
 
 function isCacheValid(): boolean {
   return cachedCorpus !== null && Date.now() - cacheTimestamp < CACHE_TTL;
 }
 
+/**
+ * Persist the corpus in IndexedDB (tens of MB do not fit in localStorage) and
+ * keep only a small validated pointer in localStorage.
+ */
 function persistCache(corpus: CorpusEntry[]): void {
+  const pointer: CorpusPointer = {
+    storage: 'idb',
+    version: CURRENT_VERSION,
+    totalDocuments: corpus.length,
+    timestamp: Date.now(),
+  };
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({
-      data: corpus,
-      timestamp: Date.now(),
-      version: CURRENT_VERSION,
-    }));
-  } catch { /* ignore quota errors */ }
+    localStorage.setItem(CACHE_KEY, JSON.stringify(pointer));
+    localStorage.setItem(VERSION_KEY, CURRENT_VERSION);
+  } catch {
+    // localStorage may be unavailable (private mode); IndexedDB still works.
+  }
+  void writeSearchCache('corpus', {
+    key: IDB_KEY,
+    version: CURRENT_VERSION,
+    totalDocuments: corpus.length,
+    timestamp: Date.now(),
+    data: corpus,
+  });
 }
 
+function readPointer(): CorpusPointer | null {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<CorpusPointer> & { data?: unknown };
+    if (parsed.storage !== 'idb') return null;
+    if (parsed.version !== CURRENT_VERSION) return null;
+    if (typeof parsed.totalDocuments !== 'number' || typeof parsed.timestamp !== 'number') return null;
+    return parsed as CorpusPointer;
+  } catch {
+    return null;
+  }
+}
+
+/** Synchronous legacy path: only full payloads written by older versions. */
 function loadCache(): CorpusEntry[] | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
@@ -68,6 +109,19 @@ function loadCache(): CorpusEntry[] | null {
   } catch {
     return null;
   }
+}
+
+/** Async path used by search initialisation: validate pointer + IDB payload. */
+async function loadCacheAsync(): Promise<CorpusEntry[] | null> {
+  const pointer = readPointer();
+  if (!pointer || Date.now() - pointer.timestamp > CACHE_TTL) return null;
+  const record = await readSearchCache<CorpusEntry[]>('corpus', IDB_KEY);
+  if (!record) return null;
+  if (record.version !== CURRENT_VERSION || record.totalDocuments !== pointer.totalDocuments) {
+    return null;
+  }
+  if (!Array.isArray(record.data)) return null;
+  return record.data;
 }
 
 function safeArray<T>(arr: T[] | undefined | null): T[] {
@@ -144,7 +198,7 @@ function buildExamCorpus(): CorpusEntry[] {
 }
 
 function buildVocabularyCorpus(): CorpusEntry[] {
-  return safeArray(getAllVocabulary()).map(v => ({
+  return safeArray(getVocabulary()).map(v => ({
     id: `vocabulary-${v.id}`,
     type: 'vocabulary' as const,
     title: v.word || '',
@@ -287,7 +341,7 @@ export function buildCorpus(): CorpusEntry[] {
     try {
       corpus.push(...builder());
     } catch (error) {
-   console.warn('[corpus.ts] Ignored error:', error);
+   logger.warn('[corpus.ts] Ignored error:', error);
  }
   }
 
@@ -323,6 +377,14 @@ const loadCorpusModules = lazyImport(async () => {
 
 export async function buildCorpusAsync(): Promise<CorpusEntry[]> {
   await loadCorpusModules();
+  if (!isCacheValid()) {
+    const cached = await loadCacheAsync();
+    if (cached) {
+      cachedCorpus = dedupeCorpus(cached);
+      cacheTimestamp = Date.now();
+      return cachedCorpus;
+    }
+  }
   return buildCorpus();
 }
 
@@ -333,6 +395,7 @@ export function invalidateCorpusCache(): void {
     localStorage.removeItem(CACHE_KEY);
     localStorage.removeItem(VERSION_KEY);
   } catch { /* ignore */ }
+  void deleteSearchCache('corpus', IDB_KEY);
 }
 
 export function getCorpusStats(): Record<string, number> {

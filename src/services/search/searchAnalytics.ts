@@ -14,25 +14,54 @@ interface SearchTrend {
 
 const ANALYTICS_KEY = 'linguaread_search_analytics';
 const MAX_EVENTS = 1000;
+const FLUSH_DELAY_MS = 1200;
 
-function loadEvents(): SearchEvent[] {
+/**
+ * In-memory event log flushed in batches. Every tracked search used to
+ * JSON.parse + JSON.stringify the whole 1,000-event array.
+ */
+let memoryEvents: SearchEvent[] | null = null;
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+
+function readStoredEvents(): SearchEvent[] {
   try {
     const raw = localStorage.getItem(ANALYTICS_KEY);
-    return raw ? JSON.parse(raw) : [];
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
 }
 
-function saveEvents(events: SearchEvent[]): void {
+function getEvents(): SearchEvent[] {
+  if (memoryEvents === null) memoryEvents = readStoredEvents();
+  return memoryEvents;
+}
+
+function flushEvents(): void {
+  if (flushTimer !== null) {
+    clearTimeout(flushTimer);
+    flushTimer = null;
+  }
+  if (memoryEvents === null) return;
   try {
-    const trimmed = events.slice(-MAX_EVENTS);
-    localStorage.setItem(ANALYTICS_KEY, JSON.stringify(trimmed));
-  } catch { /* ignore */ }
+    localStorage.setItem(ANALYTICS_KEY, JSON.stringify(memoryEvents.slice(-MAX_EVENTS)));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+function scheduleFlush(): void {
+  if (flushTimer !== null) return;
+  flushTimer = setTimeout(flushEvents, FLUSH_DELAY_MS);
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', flushEvents);
 }
 
 export function trackSearch(query: string, resultCount: number, clickedResult?: { id: string; position: number }): void {
-  const events = loadEvents();
+  const events = getEvents();
   events.push({
     query: query.toLowerCase().trim(),
     resultCount,
@@ -40,22 +69,25 @@ export function trackSearch(query: string, resultCount: number, clickedResult?: 
     clickedResultPosition: clickedResult?.position,
     timestamp: Date.now(),
   });
-  saveEvents(events);
+  if (events.length > MAX_EVENTS * 2) events.splice(0, events.length - MAX_EVENTS);
+  scheduleFlush();
 }
 
 export function trackSearchDuration(query: string, duration: number): void {
-  const events = loadEvents();
-  const lastEvent = events.filter(e => e.query === query.toLowerCase().trim()).pop();
-  if (lastEvent) {
-    lastEvent.duration = duration;
-    saveEvents(events);
+  const events = getEvents();
+  const normalized = query.toLowerCase().trim();
+  for (let i = events.length - 1; i >= 0; i--) {
+    if (events[i].query === normalized) {
+      events[i].duration = duration;
+      scheduleFlush();
+      return;
+    }
   }
 }
 
 export function getTopQueries(limit = 10): Array<{ query: string; count: number }> {
-  const events = loadEvents();
   const counts = new Map<string, number>();
-  for (const e of events) {
+  for (const e of getEvents()) {
     counts.set(e.query, (counts.get(e.query) || 0) + 1);
   }
   return Array.from(counts.entries())
@@ -65,19 +97,17 @@ export function getTopQueries(limit = 10): Array<{ query: string; count: number 
 }
 
 export function getNoResultQueries(): string[] {
-  const events = loadEvents();
   const noResult = new Set<string>();
-  for (const e of events) {
+  for (const e of getEvents()) {
     if (e.resultCount === 0) noResult.add(e.query);
   }
   return Array.from(noResult);
 }
 
 export function getSearchTrends(days = 30): SearchTrend[] {
-  const events = loadEvents();
+  const events = getEvents();
   const now = Date.now();
   const cutoff = now - days * 24 * 60 * 60 * 1000;
-  const recent = events.filter(e => e.timestamp > cutoff);
 
   const dateCounts = new Map<string, number>();
   for (let i = 0; i < days; i++) {
@@ -85,7 +115,8 @@ export function getSearchTrends(days = 30): SearchTrend[] {
     dateCounts.set(d.toISOString().split('T')[0], 0);
   }
 
-  for (const e of recent) {
+  for (const e of events) {
+    if (e.timestamp <= cutoff) continue;
     const dateStr = new Date(e.timestamp).toISOString().split('T')[0];
     dateCounts.set(dateStr, (dateCounts.get(dateStr) || 0) + 1);
   }
@@ -96,8 +127,7 @@ export function getSearchTrends(days = 30): SearchTrend[] {
 }
 
 export function getAverageClickPosition(): number {
-  const events = loadEvents();
-  const positions = events
+  const positions = getEvents()
     .filter(e => e.clickedResultPosition !== undefined)
     .map(e => e.clickedResultPosition!);
   if (positions.length === 0) return 0;
@@ -105,28 +135,26 @@ export function getAverageClickPosition(): number {
 }
 
 export function getCTR(): number {
-  const events = loadEvents();
+  const events = getEvents();
   if (events.length === 0) return 0;
   const clicked = events.filter(e => e.clickedResultId).length;
   return clicked / events.length;
 }
 
 export function getSearchVolume(): number {
-  return loadEvents().length;
+  return getEvents().length;
 }
 
 export function getAverageResultsPerQuery(): number {
-  const events = loadEvents();
+  const events = getEvents();
   if (events.length === 0) return 0;
   return events.reduce((s, e) => s + e.resultCount, 0) / events.length;
 }
 
 export function getPeakSearchHour(): number {
-  const events = loadEvents();
   const hourCounts = new Array(24).fill(0);
-  for (const e of events) {
-    const hour = new Date(e.timestamp).getHours();
-    hourCounts[hour]++;
+  for (const e of getEvents()) {
+    hourCounts[new Date(e.timestamp).getHours()]++;
   }
   return hourCounts.indexOf(Math.max(...hourCounts));
 }
@@ -146,7 +174,7 @@ export interface SearchAnalyticsSummary {
 export function getSearchAnalyticsSummary(): SearchAnalyticsSummary {
   return {
     totalSearches: getSearchVolume(),
-    uniqueQueries: new Set(loadEvents().map(e => e.query)).size,
+    uniqueQueries: new Set(getEvents().map(e => e.query)).size,
     topQueries: getTopQueries(10),
     noResultQueries: getNoResultQueries(),
     averageClickPosition: getAverageClickPosition(),
@@ -158,5 +186,11 @@ export function getSearchAnalyticsSummary(): SearchAnalyticsSummary {
 }
 
 export function clearAnalytics(): void {
-  localStorage.removeItem(ANALYTICS_KEY);
+  memoryEvents = [];
+  flushEvents();
+  try {
+    localStorage.removeItem(ANALYTICS_KEY);
+  } catch {
+    // ignore
+  }
 }

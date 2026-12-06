@@ -7,6 +7,7 @@ import { routes } from '../routes/routesConfig';
 import { useApp } from '../context/useApp';
 import NotificationBell from './NotificationBell';
 import Button from './ui/Button';
+import { useHeaderSlot, headerPropsSignature } from './perf/HeaderSlot';
 
 // PERF: these two modules pull in the search corpus (search modal) and the
 // realtime suggestion engine + user menu (header extras). Keeping them as
@@ -37,6 +38,8 @@ interface HeaderProps {
   showSearch?: boolean;
   onBack?: () => void;
   rightActions?: React.ReactNode;
+  /** Internal: set by Layout for the single persistent header instance. */
+  slot?: boolean;
 }
 
 /** Resolve a human-readable page title from the single IA source. */
@@ -61,7 +64,7 @@ function getRouteTitle(pathname: string, isZh: boolean): string {
   return isZh ? '首页' : 'Home';
 }
 
-const Header: React.FC<HeaderProps> = ({
+const HeaderInner: React.FC<HeaderProps> = ({
   title,
   showBack = false,
   showSearch = true,
@@ -206,6 +209,38 @@ const Header: React.FC<HeaderProps> = ({
       </Suspense>
     </>
   );
+};
+
+/**
+ * Persistent header wrapper.
+ *
+ * Inside Layout a HeaderSlotContext is present: page-level Header instances
+ * register their props and render nothing, while Layout renders the single
+ * `slot` instance. Outside Layout (tests, storybook) Header renders normally.
+ */
+const Header: React.FC<HeaderProps> = (props) => {
+  const slot = useHeaderSlot();
+  const registerId = useRef(Symbol('page-header')).current;
+  const isSlotHeader = props.slot === true;
+  const signature = headerPropsSignature(props);
+
+  useEffect(() => {
+    if (isSlotHeader || !slot) return;
+    slot.register(registerId, {
+      title: props.title,
+      showBack: props.showBack,
+      showSearch: props.showSearch,
+      onBack: props.onBack,
+      rightActions: props.rightActions,
+    });
+    return () => slot.unregister(registerId);
+    // Signature covers the primitive props; rightActions is intentionally
+    // captured on the first registration to avoid render loops.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slot, isSlotHeader, registerId, signature]);
+
+  if (!isSlotHeader && slot) return null;
+  return <HeaderInner {...props} />;
 };
 
 export default Header;

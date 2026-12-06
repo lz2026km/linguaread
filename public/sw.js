@@ -5,8 +5,16 @@ const CACHE_VERSION = 'v15'; // injected at build: __SW_VERSION__
 const STATIC_CACHE = `lingua-static-${CACHE_VERSION}`;
 const API_CACHE = `lingua-api-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `lingua-runtime-${CACHE_VERSION}`;
+// Content (images/fonts) is not tied to an app version: it survives updates.
+const CONTENT_CACHE = 'lingua-content';
 const SYNC_QUEUE = 'lingua-sync-queue';
 const OFFLINE_PAGE = '/offline.html';
+
+// Bounded caches: without limits the runtime/API caches grow forever.
+const API_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const API_CACHE_LIMIT = 50;
+const RUNTIME_CACHE_LIMIT = 80;
+const CONTENT_CACHE_LIMIT = 120;
 
 /** Give up replaying a queued mutation after this many failed attempts. */
 const MAX_SYNC_RETRIES = 5;
@@ -32,6 +40,13 @@ const PRECACHE_MANIFEST = []; // injected at build: __PRECACHE_MANIFEST__
 
 const STATIC_ASSETS = [...new Set([...REQUIRED_SHELL, ...PRECACHE_MANIFEST])];
 
+// Keep the install precache small: the app shell + hashed entry assets only.
+// Route chunks and content are cached lazily at runtime.
+const PRECACHE_BUDGET = 48;
+if (STATIC_ASSETS.length > PRECACHE_BUDGET) {
+  console.warn(`[sw] Precache manifest has ${STATIC_ASSETS.length} entries (budget ${PRECACHE_BUDGET})`);
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
@@ -51,30 +66,44 @@ self.addEventListener('install', (event) => {
         throw new Error(`[sw] Precache incomplete (${missing.length} missing): ${missing.join(', ')}`);
       }
 
-      await self.skipWaiting();
+      // Do NOT skipWaiting here: the old app version keeps serving until the
+      // user confirms the update (services/pwa.ts applyUpdate posts a message).
     })()
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
         keys
           // Only prune our own outdated caches; never delete the pending
-          // offline write queue (nor caches owned by other apps on origin).
+          // offline write queue or versionless content cache.
           .filter((key) =>
             key.startsWith('lingua-') &&
             key !== STATIC_CACHE &&
             key !== API_CACHE &&
             key !== RUNTIME_CACHE &&
+            key !== CONTENT_CACHE &&
             key !== SYNC_QUEUE
           )
           .map((key) => caches.delete(key))
-      )
-    )
+      );
+
+      // Navigation preload lets the browser start the navigation request in
+      // parallel with service-worker startup.
+      if (self.registration.navigationPreload) {
+        try {
+          await self.registration.navigationPreload.enable();
+        } catch (error) {
+          console.warn('[sw] Navigation preload unavailable:', error);
+        }
+      }
+
+      await self.clients.claim();
+    })()
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -86,15 +115,34 @@ self.addEventListener('fetch', (event) => {
   if (isApiRequest(url)) {
     event.respondWith(networkFirst(request));
   } else if (request.mode === 'navigate') {
-    event.respondWith(networkFirst(request));
-  } else if (isHashedAsset(url, request) || isAssetDestination(request)) {
+    event.respondWith(handleNavigation(event));
+  } else if (isHashedAsset(url, request)) {
     // Bundled assets have content-hashed filenames that cannot be listed in
     // the install precache. Cache them at runtime with stale-while-revalidate.
-    event.respondWith(staleWhileRevalidate(request));
+    event.respondWith(staleWhileRevalidate(request, RUNTIME_CACHE, RUNTIME_CACHE_LIMIT));
+  } else if (isAssetDestination(request)) {
+    const isContent = request.destination === 'image' || request.destination === 'font';
+    event.respondWith(
+      staleWhileRevalidate(
+        request,
+        isContent ? CONTENT_CACHE : RUNTIME_CACHE,
+        isContent ? CONTENT_CACHE_LIMIT : RUNTIME_CACHE_LIMIT
+      )
+    );
   } else {
     event.respondWith(networkFirst(request));
   }
 });
+
+async function handleNavigation(event) {
+  try {
+    const preloaded = await event.preloadResponse;
+    if (preloaded) return preloaded;
+  } catch {
+    // Preload unsupported/failed: fall through to the network-first handler.
+  }
+  return networkFirst(event.request);
+}
 
 function isApiRequest(url) {
   return url.pathname.startsWith('/api/') || url.pathname.includes('api.');
@@ -113,10 +161,22 @@ async function networkFirst(request) {
     const response = await fetch(request);
     if (response.ok) {
       try {
-        const cache = await caches.open(request.mode === 'navigate' ? STATIC_CACHE : API_CACHE);
-        // Always await + swallow quota errors: an unhandled rejection here
-        // would abort the response stream.
-        await cache.put(request, response.clone());
+        const cacheName = request.mode === 'navigate' ? STATIC_CACHE : API_CACHE;
+        const cache = await caches.open(cacheName);
+        const copy = response.clone();
+        const headers = new Headers(copy.headers);
+        headers.set('sw-cached-at', String(Date.now()));
+        await cache.put(
+          request,
+          new Response(copy.body, {
+            status: copy.status,
+            statusText: copy.statusText,
+            headers,
+          })
+        );
+        if (cacheName === API_CACHE) {
+          await pruneCache(cacheName, API_CACHE_LIMIT, API_CACHE_TTL_MS);
+        }
       } catch (error) {
         console.warn('[sw] Cache write failed:', error);
       }
@@ -132,14 +192,15 @@ async function networkFirst(request) {
   }
 }
 
-async function staleWhileRevalidate(request) {
+async function staleWhileRevalidate(request, cacheName, maxEntries) {
   const cached = await caches.match(request);
   const fetchPromise = fetch(request)
     .then(async (response) => {
       if (response.ok) {
         try {
-          const cache = await caches.open(RUNTIME_CACHE);
+          const cache = await caches.open(cacheName);
           await cache.put(request, response.clone());
+          await pruneCache(cacheName, maxEntries);
         } catch {
           // Cache quota/availability issues must not break the response.
         }
@@ -149,6 +210,31 @@ async function staleWhileRevalidate(request) {
     .catch(() => cached);
 
   return cached || fetchPromise;
+}
+
+/** Keep a cache bounded and (optionally) drop entries older than a TTL. */
+async function pruneCache(cacheName, maxEntries, ttlMs) {
+  try {
+    const cache = await caches.open(cacheName);
+    const requests = await cache.keys();
+    const now = Date.now();
+    let excess = requests.length - maxEntries;
+    for (const request of requests) {
+      let remove = false;
+      if (ttlMs) {
+        const response = await cache.match(request);
+        const cachedAt = Number(response?.headers.get('sw-cached-at') || 0);
+        if (cachedAt && now - cachedAt > ttlMs) remove = true;
+      }
+      if (!remove && excess > 0) {
+        remove = true;
+        excess -= 1;
+      }
+      if (remove) await cache.delete(request);
+    }
+  } catch (error) {
+    console.warn('[sw] Cache prune failed:', error);
+  }
 }
 
 self.addEventListener('message', (event) => {

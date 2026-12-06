@@ -12,8 +12,8 @@ const SearchSkeleton: React.FC = () => {
       </div>
 
       <div className="flex gap-2">
-        {[1, 2, 3, 4, 5].map(i => (
-          <div key={i} className="h-8 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse" style={{ width: `${60 + Math.random() * 40}px` }} />
+        {[72, 96, 64, 88, 80].map((width, i) => (
+          <div key={i} className="h-8 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse" style={{ width: `${width}px` }} />
         ))}
       </div>
 

@@ -5,8 +5,28 @@ const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 function generateToken(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const length = 64;
+  const cryptoObj = typeof globalThis.crypto !== 'undefined' ? globalThis.crypto : null;
+
+  if (cryptoObj?.getRandomValues) {
+    // Rejection sampling keeps the character distribution uniform (256 % 62 != 0).
+    const max = 256 - (256 % chars.length);
+    const bytes = new Uint8Array(length);
+    let token = '';
+    while (token.length < length) {
+      cryptoObj.getRandomValues(bytes);
+      for (const byte of bytes) {
+        if (byte >= max) continue;
+        token += chars.charAt(byte % chars.length);
+        if (token.length === length) break;
+      }
+    }
+    return token;
+  }
+
+  // Non-secure context fallback (local demo only).
   let token = '';
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < length; i++) {
     token += chars.charAt(Math.floor(Math.random() * chars.length));
   }
   return token;

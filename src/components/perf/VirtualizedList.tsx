@@ -84,3 +84,18 @@ function VirtualizedList<T>({
 }
 
 export default VirtualizedList;
+
+/**
+ * Adoption helper: choose virtualization only when the list is long enough for
+ * it to pay off. Pages can call this before switching to <VirtualizedList />.
+ */
+export const VIRTUALIZATION_THRESHOLD = 40;
+
+export function shouldVirtualize(
+  itemCount: number,
+  itemHeight: number,
+  containerHeight: number
+): boolean {
+  if (itemCount <= VIRTUALIZATION_THRESHOLD || itemHeight <= 0 || containerHeight <= 0) return false;
+  return itemCount * itemHeight > containerHeight * 1.5;
+}

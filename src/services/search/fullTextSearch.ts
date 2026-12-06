@@ -39,6 +39,37 @@ export function tokenize(text: string): string[] {
     .filter(t => t.length > 1 && !STOP_WORDS.has(t));
 }
 
+interface EntryTokens {
+  title: string[];
+  titleZh: string[];
+  content: string[];
+  combined: string[];
+}
+
+/**
+ * Tokenisation cache keyed by corpus entry. BM25 scoring used to re-tokenise
+ * every document for every term and again for the average length; the corpus
+ * entries are immutable, so their tokens can be reused for the whole session.
+ */
+const entryTokenCache = new WeakMap<CorpusEntry, EntryTokens>();
+
+function getEntryTokens(entry: CorpusEntry): EntryTokens {
+  let cached = entryTokenCache.get(entry);
+  if (!cached) {
+    const title = tokenize(entry.title);
+    const titleZh = tokenize(entry.titleZh);
+    const content = tokenize(entry.content);
+    cached = {
+      title,
+      titleZh,
+      content,
+      combined: [...title, ...titleZh, ...content],
+    };
+    entryTokenCache.set(entry, cached);
+  }
+  return cached;
+}
+
 export function computeTF(term: string, document: string): number {
   if (!document) return 0;
   const tokens = tokenize(document);
@@ -52,9 +83,8 @@ export function computeIDF(term: string, corpus: CorpusEntry[]): number {
   const n = corpus.length;
   const termLower = term.toLowerCase();
   const docFreq = corpus.filter(e => {
-    if (!e.content && !e.title) return false;
-    return tokenize(e.content).includes(termLower) ||
-      tokenize(e.title).includes(termLower);
+    const tokens = getEntryTokens(e);
+    return tokens.content.includes(termLower) || tokens.title.includes(termLower);
   }).length;
   return Math.log((n - docFreq + 0.5) / (docFreq + 0.5) + 1);
 }
@@ -65,10 +95,11 @@ export function bm25Score(
   docIdf: Map<string, number>,
   avgDocLength: number,
   k1 = 1.5,
-  b = 0.75
+  b = 0.75,
+  precomputedTokens?: string[]
 ): number {
-  if (!document || queryTerms.length === 0) return 0;
-  const docTokens = tokenize(document);
+  if (queryTerms.length === 0) return 0;
+  const docTokens = precomputedTokens ?? tokenize(document);
   const docLength = docTokens.length;
   if (docLength === 0) return 0;
 
@@ -140,12 +171,24 @@ function matchesFilters(entry: CorpusEntry, options: SearchOptions): boolean {
   return true;
 }
 
+const searchResultCache = new WeakMap<CorpusEntry[], Map<string, SearchResult[]>>();
+const SEARCH_CACHE_LIMIT = 30;
+
 export function searchCorpus(corpus: CorpusEntry[], options: SearchOptions): SearchResult[] {
   const { query, limit = 20, offset = 0, sort = 'relevance' } = options;
   if (!query || !query.trim()) return [];
 
   const queryTerms = tokenize(query);
   if (queryTerms.length === 0) return [];
+
+  const cacheKey = JSON.stringify({ query, types: options.types, levels: options.levels, sort });
+  let cache = searchResultCache.get(corpus);
+  if (!cache) {
+    cache = new Map();
+    searchResultCache.set(corpus, cache);
+  }
+  const cached = cache.get(cacheKey);
+  if (cached) return cached.slice(offset, offset + limit);
 
   const filtered = corpus.filter(e => matchesFilters(e, options));
   if (filtered.length === 0) return [];
@@ -155,14 +198,17 @@ export function searchCorpus(corpus: CorpusEntry[], options: SearchOptions): Sea
     idfMap.set(term, computeIDF(term, filtered));
   }
 
-  const totalLength = filtered.reduce((sum, e) => sum + tokenize(e.content).length, 0);
+  let totalLength = 0;
+  for (const entry of filtered) {
+    totalLength += getEntryTokens(entry).combined.length;
+  }
   const avgDocLength = totalLength / filtered.length || 1;
 
   const results: SearchResult[] = [];
 
   for (const entry of filtered) {
-    const docText = `${entry.title} ${entry.titleZh} ${entry.content}`;
-    const score = bm25Score(queryTerms, docText, idfMap, avgDocLength);
+    const tokens = getEntryTokens(entry);
+    const score = bm25Score(queryTerms, '', idfMap, avgDocLength, 1.5, 0.75, tokens.combined);
 
     if (score <= 0) continue;
 
@@ -198,6 +244,12 @@ export function searchCorpus(corpus: CorpusEntry[], options: SearchOptions): Sea
     if (sort === 'title') return a.entry.title.localeCompare(b.entry.title);
     return b.score - a.score;
   });
+
+  cache.set(cacheKey, results);
+  if (cache.size > SEARCH_CACHE_LIMIT) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
 
   return results.slice(offset, offset + limit);
 }

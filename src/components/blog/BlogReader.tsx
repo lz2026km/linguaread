@@ -156,11 +156,27 @@ const BlogReader: React.FC<BlogReaderProps> = ({
             animate={{ opacity: 1 }}
             className="mb-8 rounded-card overflow-hidden"
           >
-            <img
-              src={article.coverImage}
-              alt={article.title}
-              className="w-full h-48 sm:h-64 object-cover"
-            />
+            {article.coverImage.startsWith('gradient://') ? (
+              (() => {
+                const parts = article.coverImage.split('/');
+                const c2 = parts[parts.length - 1] || '6366f1';
+                const c1 = parts[parts.length - 2] || '8b5cf6';
+                return (
+                  <div
+                    role="img"
+                    aria-label={article.title}
+                    className="w-full h-48 sm:h-64"
+                    style={{ background: `linear-gradient(135deg, #${c1}, #${c2})` }}
+                  />
+                );
+              })()
+            ) : (
+              <img
+                src={article.coverImage}
+                alt={article.title}
+                className="w-full h-48 sm:h-64 object-cover"
+              />
+            )}
           </motion.div>
         )}
 

@@ -18,6 +18,7 @@ import {
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 import { initializeCard, calculateRetrievability, getCardStats } from '../services/srs/fsrs';
 import { loadSchedule } from '../services/srs/scheduler';
+import UnifiedDeckPanel from '../components/srs/UnifiedDeckPanel';
 
 interface SrsForecastDay {
   label: string;
@@ -207,6 +208,16 @@ const ReviewPage: React.FC = () => {
           subtitle={t('review.subtitle', '遵循记忆曲线，科学安排每一次复习')}
           icon={<Brain className="w-5 h-5" />}
         />
+
+        {/* 统一复习队列（词汇 / 习语 / 语法 / 听力 / 写作 / 错题） */}
+        <UnifiedDeckPanel className="mb-8" />
+
+        <div className="flex items-center gap-2 mb-3">
+          <CalendarClock className="w-4 h-4 text-indigo-500" aria-hidden="true" />
+          <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+            {t('review.ebbinghausSection', '艾宾浩斯单词复习')}
+          </h2>
+        </div>
         {/* 进度卡片 */}
         <div className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-indigo-100 dark:border-indigo-900/40 mb-6 transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between mb-3">

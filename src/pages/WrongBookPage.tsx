@@ -3,7 +3,7 @@ import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from 'react';
-import { AlertCircle, CheckCircle, Trash2, RefreshCw, Filter, Sparkles, ClipboardList , PencilLine, BookOpen, Volume2, FileText } from 'lucide-react';
+import { AlertCircle, CheckCircle, Trash2, RefreshCw, Filter, Sparkles, ClipboardList , PencilLine, BookOpen, Volume2, FileText, Brain } from 'lucide-react';
 import Header from '../components/Header';
 import { WrongWord, WrongType, WRONG_TYPE_LABELS } from '../types';
 import {
@@ -14,7 +14,14 @@ import {
   clearAllWrongWords,
   getUnmasteredWrongWordCount,
 } from '../utils/storage';
+import { addCard, type UnifiedCardType } from '../services/srs/unifiedDeck';
 import Button from '../components/ui/Button';
+
+const wrongTypeToCardType = (wrongType: WrongType): UnifiedCardType => {
+  if (wrongType === 'grammar') return 'grammar';
+  if (wrongType === 'pronunciation') return 'listening';
+  return 'wrong-answer';
+};
 
 const WrongBookPage: React.FC = () => {
   const { t } = useTranslation();
@@ -22,6 +29,8 @@ const WrongBookPage: React.FC = () => {
   const [filterType, setFilterType] = useState<WrongType | 'all'>('all');
   const [showMastered, setShowMastered] = useState<boolean>(true);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [addedToReview, setAddedToReview] = useState<Set<string>>(new Set());
+  const [reviewMessage, setReviewMessage] = useState('');
 
   useEffect(() => {
     loadWrongWords();
@@ -30,6 +39,31 @@ const WrongBookPage: React.FC = () => {
   const loadWrongWords = () => {
     const words = getWrongWords();
     setWrongWords(words);
+  };
+
+  const handleAddToReview = (word: WrongWord) => {
+    addCard({
+      type: wrongTypeToCardType(word.wrongType),
+      front: word.word,
+      back: `正确：${word.correctAnswer}｜你的答案：${word.wrongAnswer}`,
+      source: '错题本',
+    });
+    setAddedToReview((prev) => new Set(prev).add(word.id));
+    setReviewMessage(`已将「${word.word}」加入统一复习队列`);
+  };
+
+  const handleAddAllToReview = () => {
+    const pending = wrongWords.filter((word) => !addedToReview.has(word.id));
+    pending.forEach((word) => {
+      addCard({
+        type: wrongTypeToCardType(word.wrongType),
+        front: word.word,
+        back: `正确：${word.correctAnswer}｜你的答案：${word.wrongAnswer}`,
+        source: '错题本',
+      });
+    });
+    setAddedToReview(new Set(wrongWords.map((word) => word.id)));
+    setReviewMessage(`已将 ${pending.length} 道错题加入统一复习队列`);
   };
 
   const filteredWords = wrongWords.filter(w => {
@@ -161,7 +195,14 @@ const WrongBookPage: React.FC = () => {
 
         {/* 清空按钮 */}
         {wrongWords.length > 0 && (
-          <div className="flex justify-end mb-4">
+          <div className="flex flex-wrap items-center justify-end gap-2 mb-4">
+            <Button variant="soft"
+              onClick={handleAddAllToReview}
+              className="flex items-center space-x-1 px-3 py-1.5 rounded-lg"
+              icon={<Brain className="w-4 h-4" />}
+            >
+              <span className="text-sm">全部加入复习</span>
+            </Button>
             <Button variant="ghost"
               onClick={() => setShowClearConfirm(true)}
               className="flex items-center space-x-1 px-3 py-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
@@ -170,6 +211,12 @@ const WrongBookPage: React.FC = () => {
               <span className="text-sm">清空全部</span>
             </Button>
           </div>
+        )}
+
+        {reviewMessage && (
+          <p className="text-xs text-indigo-600 dark:text-indigo-300 mb-3" role="status" aria-live="polite">
+            {reviewMessage}
+          </p>
         )}
 
         {/* 错题列表 */}
@@ -205,6 +252,19 @@ const WrongBookPage: React.FC = () => {
                       )}
                     </div>
                     <div className="flex items-center space-x-2">
+                      <Button variant="ghost"
+                        onClick={() => handleAddToReview(word)}
+                        disabled={addedToReview.has(word.id)}
+                        className={`p-1.5 rounded-lg transition-colors ${
+                          addedToReview.has(word.id)
+                            ? 'text-indigo-400'
+                            : 'text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30'
+                        }`}
+                        title={addedToReview.has(word.id) ? '已加入复习' : '加入复习'}
+                        aria-label={`${addedToReview.has(word.id) ? '已加入复习' : '加入复习'} ${word.word}`}
+                      >
+                        <Brain className="w-5 h-5" />
+                      </Button>
                       <Button variant="ghost"
                         onClick={() => handleToggleMastered(word)}
                         className={`p-1.5 rounded-lg transition-colors ${

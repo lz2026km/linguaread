@@ -3,6 +3,7 @@ import {
   type SyncItem as SyncQueueItem,
 } from './offline/syncManager';
 import { APP_VERSION } from '../constants/version';
+import { logger } from '../utils/logger';
 
 /** Signatures are intentionally small and serialisable for UI state machines. */
 export type UpdateCheckState = 'up-to-date' | 'available' | 'error' | 'unavailable';
@@ -26,6 +27,18 @@ let updateWorkerStateHandler: { worker: ServiceWorker; handler: (event: Event) =
 // A fresh install also fires `controllerchange` (clients.claim) and must not
 // reload the page the user is reading.
 let reloadOnControllerChange = false;
+let lastUpdateCheck = 0;
+
+function handleVisibilityChange(): void {
+  if (document.hidden) return;
+  // Re-check for a new worker when the tab becomes visible again, at most
+  // once every five minutes to avoid a network request per tab focus.
+  if (Date.now() - lastUpdateCheck < 5 * 60 * 1000) return;
+  lastUpdateCheck = Date.now();
+  void checkForUpdates().catch(() => {
+    // Update checks are best-effort.
+  });
+}
 
 function handleUpdateFound(): void {
   const newWorker = swRegistration?.installing;
@@ -66,7 +79,7 @@ function handleControllerChange(): void {
 
 export async function registerSW(): Promise<ServiceWorkerRegistration | null> {
   if (!('serviceWorker' in navigator) || !navigator.serviceWorker) {
-    console.warn('Service workers not supported');
+    logger.warn('Service workers not supported');
     return null;
   }
 
@@ -76,6 +89,7 @@ export async function registerSW(): Promise<ServiceWorkerRegistration | null> {
     swRegistration = await navigator.serviceWorker.register('/sw.js');
     swRegistration.addEventListener('updatefound', handleUpdateFound);
     navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     installingWorker = swRegistration.installing ?? swRegistration.waiting ?? null;
     installingStateHandler = handleInstallingStateChange;
@@ -100,6 +114,7 @@ function unregisterSWListeners(): void {
   if (navigator.serviceWorker) {
     navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange);
   }
+  document.removeEventListener('visibilitychange', handleVisibilityChange);
   if (installingWorker && installingStateHandler) {
     installingWorker.removeEventListener('statechange', installingStateHandler);
   }
@@ -143,7 +158,7 @@ async function fetchRemoteVersion(): Promise<string | null> {
           : null;
     return typeof version === 'string' && version.trim() ? version.trim() : null;
   } catch (error) {
-    console.warn('[pwa] Remote version check failed:', error);
+    logger.warn('[pwa] Remote version check failed:', error);
     return null;
   }
 }
@@ -179,7 +194,7 @@ export async function checkForUpdates(): Promise<UpdateCheckResult> {
     await registration.update();
   } catch (error) {
     updateError = error;
-    console.warn('[pwa] Service worker update request failed:', error);
+    logger.warn('[pwa] Service worker update request failed:', error);
   }
 
   const hasController = Boolean(navigator.serviceWorker.controller);
@@ -305,7 +320,7 @@ export async function subscribePush(): Promise<PushSubscribeResult> {
   if (!applicationServerKey) {
     const reason = 'VITE_VAPID_PUBLIC_KEY is not configured';
     if (import.meta.env.DEV) {
-      console.warn(`[pwa] ${reason}; push subscription skipped`);
+      logger.warn(`[pwa] ${reason}; push subscription skipped`);
     }
     return { status: 'unconfigured', reason };
   }

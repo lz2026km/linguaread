@@ -12,8 +12,16 @@ import ReviewSession from '../components/flashcard/ReviewSession';
 import StatsPanel from '../components/flashcard/StatsPanel';
 import { Card, Grade } from '../services/srs/fsrs';
 import { getTodayDeck, recordReview, getDeckStats } from '../services/srs/scheduler';
+import {
+  getDueCards as getUnifiedDueCards,
+  getStats as getUnifiedStats,
+  gradeCard as gradeUnifiedCard,
+  loadUnifiedDeck,
+} from '../services/srs/unifiedDeck';
 import ConfettiEffect from '../components/ui/ConfettiEffect';
 import Button from '../components/ui/Button';
+
+type DeckSource = 'classic' | 'unified';
 
 interface SessionRecord {
   cardId: string;
@@ -33,24 +41,49 @@ const FlashcardPage: React.FC = () => {
   const [sessionStartTime, setSessionStartTime] = useState<number>(0);
   const [cardStartTime, setCardStartTime] = useState<number>(0);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [deckSource, setDeckSource] = useState<DeckSource>('classic');
+  const [sessionSource, setSessionSource] = useState<DeckSource>('classic');
 
   const deckStats = useMemo(() => {
     void refreshKey;
+    if (deckSource === 'unified') {
+      const unified = getUnifiedStats();
+      const mastered = loadUnifiedDeck().filter(
+        (card) => card.fsrsState.state === 'review' && card.fsrsState.stability > 21
+      ).length;
+      return {
+        due: unified.due,
+        newCards: unified.newCards,
+        learning: unified.learning,
+        review: unified.review,
+        total: unified.total,
+        mastered,
+      };
+    }
     return getDeckStats();
-  }, [refreshKey]);
+  }, [refreshKey, deckSource]);
 
   const currentCard = cards[currentIndex];
   const progress = cards.length > 0 ? ((currentIndex + 1) / cards.length) * 100 : 0;
   const sessionTime = sessionStartTime > 0 ? Math.floor((Date.now() - sessionStartTime) / 1000) : 0;
 
+  const loadDueCards = useCallback((source: DeckSource) => {
+    if (source === 'unified') {
+      return getUnifiedDueCards(20).map((card) => card.fsrsState);
+    }
+    return getTodayDeck(20);
+  }, []);
+
   useEffect(() => {
-    const dueCards = getTodayDeck(20);
-    setCards(dueCards);
-  }, [sessionStarted]);
+    if (!sessionStarted) {
+      setCards(loadDueCards(deckSource));
+    }
+  }, [sessionStarted, deckSource, loadDueCards]);
 
   const handleStartSession = () => {
-    const dueCards = getTodayDeck(20);
+    const dueCards = loadDueCards(deckSource);
     setCards(dueCards);
+    setSessionSource(deckSource);
     setCurrentIndex(0);
     setIsFlipped(false);
     setSessionStarted(true);
@@ -65,7 +98,11 @@ const FlashcardPage: React.FC = () => {
     (grade: Grade) => {
       if (!currentCard) return;
       const timeSpent = Date.now() - cardStartTime;
-      recordReview(currentCard.id, grade);
+      if (sessionSource === 'unified') {
+        gradeUnifiedCard(currentCard.id, grade);
+      } else {
+        recordReview(currentCard.id, grade);
+      }
       const newRecord: SessionRecord = {
         cardId: currentCard.id,
         grade,
@@ -82,7 +119,7 @@ const FlashcardPage: React.FC = () => {
         setCardStartTime(Date.now());
       }
     },
-    [currentCard, currentIndex, cards.length, cardStartTime]
+    [currentCard, currentIndex, cards.length, cardStartTime, sessionSource]
   );
 
   const handleFlip = () => setIsFlipped(!isFlipped);
@@ -146,6 +183,25 @@ const FlashcardPage: React.FC = () => {
               <p className="text-lg font-bold text-green-600">{deckStats.review}</p>
               <p className="text-xs text-text-muted">{t('flashcard.review', '复习中')}</p>
             </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 mb-4" role="group" aria-label={t('flashcard.deckSource', '卡片来源')}>
+            <Button
+              variant={deckSource === 'classic' ? 'primary' : 'outline'}
+              onClick={() => setDeckSource('classic')}
+              aria-pressed={deckSource === 'classic'}
+              className="!rounded-control"
+            >
+              {t('flashcard.classicDeck', '经典卡片')}
+            </Button>
+            <Button
+              variant={deckSource === 'unified' ? 'primary' : 'outline'}
+              onClick={() => setDeckSource('unified')}
+              aria-pressed={deckSource === 'unified'}
+              className="!rounded-control"
+            >
+              {t('flashcard.unifiedDeck', '统一复习队列')}
+            </Button>
           </div>
 
           {deckStats.due === 0 ? (

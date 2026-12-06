@@ -5,8 +5,11 @@ import { examBanksAggregate, clozeTests500, translationQuestions500, writingProm
 import { expandedExams } from './exams/expanded-papers';
 import { megaExamPapers } from './mega-exams';
 import { megaExamPapers2 } from './mega-exams-2';
+import { megaExamPapers3 } from './exams/mega-exams-3';
+import { megaUniqueExamPapers3 } from './exams/mega-unique-3';
 import { enhanceExamPapers } from './exams/paperEnhancer';
 import { repairExamPapers } from './exams/examExplanationFix';
+import { applyExamContentV8 } from './exams/examContentV8';
 export { megaOrphanExamPapers, MEGA_ORPHAN_EXAMS_VERSION } from './exams/mega-orphans';
 
 export interface ExamQuestion {
@@ -14,6 +17,8 @@ export interface ExamQuestion {
   question: string;
   questionZh: string;
   options: string[];
+  /** Workstream A: Chinese gloss for each option, same order as `options`. */
+  optionsZh?: string[];
   correctAnswer: number; // 选项索引 0-3，填空题答案在 options 中
   explanation: string;
   /** Workstream B: Chinese half of a bilingual explanation. */
@@ -22,6 +27,8 @@ export interface ExamQuestion {
   skill?: string;
   /** Workstream B: Easy | Medium | Hard. */
   difficulty?: string;
+  /** Workstream A: question shape inferred from the stem and options. */
+  type?: 'mcq' | 'open' | 'writing' | 'cloze' | 'listening' | 'translation';
 }
 
 export interface ExamPaper {
@@ -1057,9 +1064,14 @@ const writingPapers: ExamPaper[] = writingPrompts500.map((w) => ({
 
 rawExams.push(...clozePapers, ...translationPapers, ...writingPapers);
 
+// Content workstream A: new curated papers (110 exam-family papers + 20 papers
+// of extra unique questions for the thinnest families).
+rawExams.push(...megaExamPapers3, ...megaUniqueExamPapers3);
+
 // Content workstream B: keep every original paper (tests rely on them), flag
 // single-question pseudo-papers, and expose grouped real practice papers.
-export const exams = enhanceExamPapers(repairExamPapers(rawExams));
+// Content workstream A: dedupe exact duplicates and annotate optionsZh/type.
+export const exams = applyExamContentV8(enhanceExamPapers(repairExamPapers(rawExams)));
 export { getPracticeExamPapers } from './exams/paperEnhancer';
 
 // 获取所有级别

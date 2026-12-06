@@ -34,40 +34,44 @@ function tokenize(text: string): string[] {
   return text.toLowerCase().split(/\s+/).filter(t => t.length > 0);
 }
 
-function titleStartsWith(term: string, entries: CorpusEntry[]): string[] {
-  return entries
-    .filter(e => e.title.toLowerCase().startsWith(term) || e.titleZh.includes(term))
-    .map(e => e.title)
-    .slice(0, 3);
-}
-
-function findCorpusMatches(query: string, entries: CorpusEntry[]): string[] {
+/**
+ * One pass over the corpus collecting title prefix matches, substring matches
+ * and category counts. Previously this scanned the whole corpus three times
+ * per keystroke-driven suggestion request.
+ */
+function collectCorpusSuggestions(
+  query: string,
+  entries: CorpusEntry[]
+): { startsWith: string[]; matches: string[]; categories: string[] } {
   const lower = query.toLowerCase();
-  return entries
-    .filter(e =>
-      e.title.toLowerCase().includes(lower) ||
-      e.titleZh.includes(lower) ||
-      e.tags.some(t => t.toLowerCase().includes(lower))
-    )
-    .map(e => e.title)
-    .slice(0, 5);
-}
-
-function getCategorySuggestions(query: string, entries: CorpusEntry[]): string[] {
-  const lower = query.toLowerCase();
+  const startsWith: string[] = [];
+  const matches: string[] = [];
   const categories = new Map<string, number>();
+
   for (const entry of entries) {
+    const title = entry.title.toLowerCase();
+    if (startsWith.length < 3 && (title.startsWith(lower) || entry.titleZh.includes(lower))) {
+      startsWith.push(entry.title);
+    }
     if (
-      entry.category.toLowerCase().includes(lower) ||
-      entry.type.toLowerCase().includes(lower)
+      matches.length < 5 &&
+      (title.includes(lower) ||
+        entry.titleZh.includes(lower) ||
+        entry.tags.some(t => t.toLowerCase().includes(lower)))
     ) {
+      matches.push(entry.title);
+    }
+    if (entry.category.toLowerCase().includes(lower) || entry.type.toLowerCase().includes(lower)) {
       categories.set(entry.category, (categories.get(entry.category) || 0) + 1);
     }
   }
-  return Array.from(categories.entries())
+
+  const topCategories = Array.from(categories.entries())
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
     .map(([cat]) => cat);
+
+  return { startsWith, matches, categories: topCategories };
 }
 
 export function getPopularSearches(): string[] {
@@ -131,9 +135,10 @@ export function getSuggestions(query: string, limit = 8, corpus?: CorpusEntry[])
   const suggestions: string[] = [];
 
   if (corpus && corpus.length > 0) {
-    suggestions.push(...titleStartsWith(lower, corpus));
-    suggestions.push(...findCorpusMatches(lower, corpus));
-    suggestions.push(...getCategorySuggestions(lower, corpus));
+    const collected = collectCorpusSuggestions(lower, corpus);
+    suggestions.push(...collected.startsWith);
+    suggestions.push(...collected.matches);
+    suggestions.push(...collected.categories);
   }
 
   if (lower.length >= 2) {

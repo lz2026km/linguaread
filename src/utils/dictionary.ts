@@ -1,7 +1,6 @@
 import { WordDefinition } from '../types';
 
 const DICTIONARY_API = 'https://api.dictionaryapi.dev/api/v2/entries/en';
-const CN_DICTIONARY_API = 'https://api.dictionaryapi.dev/api/v2/entries/en';
 
 // 常用单词的中文翻译映射（扩展版 - 约500个高频词）
 const commonWordsCN: Record<string, string> = {
@@ -1329,20 +1328,32 @@ const commonWordsCN: Record<string, string> = {
 // 获取单词中文翻译
 export const getChineseTranslation = async (word: string): Promise<string | null> => {
   const cleanWord = word.replace(/[^a-zA-Z]/g, '').toLowerCase();
+  if (!cleanWord) return null;
 
-  // 先检查本地映射
+  // 1) 本地词汇语料优先（按需加载，避免把整个语料打进初始包）
+  try {
+    const { findVocabularyByWord } = await import('../services/vocabulary/vocabularyCache');
+    const entry = findVocabularyByWord(cleanWord);
+    const local = entry?.definitionZh || entry?.definition;
+    if (local) return local;
+  } catch {
+    // 语料不可用时继续使用内置映射
+  }
+
+  // 2) 内置高频词映射
   if (commonWordsCN[cleanWord]) {
     return commonWordsCN[cleanWord];
   }
 
-  // 尝试从中文词典API获取
+  // 3) 远程词典仅作补充（没有中文释义时返回 null，由调用方降级）
   try {
-    const response = await fetch(`${CN_DICTIONARY_API}?word=${cleanWord}`);
+    const response = await fetch(`${DICTIONARY_API}/${cleanWord}`);
     if (response.ok) {
       const data = await response.json();
-      return data.translation || null;
+      const meaning = data?.[0]?.meanings?.[0]?.definitions?.[0]?.definition;
+      if (typeof meaning === 'string' && meaning.trim()) return meaning;
     }
-  } catch (error) {
+  } catch {
     // 静默失败，使用英文翻译
   }
 
@@ -1354,6 +1365,32 @@ export const fetchWordDefinition = async (word: string): Promise<WordDefinition 
   try {
     const cleanWord = word.replace(/[^a-zA-Z]/g, '').toLowerCase();
     if (!cleanWord) return null;
+
+    // 本地词汇语料优先，远程词典仅作补充。
+    try {
+      const { findVocabularyByWord } = await import('../services/vocabulary/vocabularyCache');
+      const entry = findVocabularyByWord(cleanWord);
+      if (entry?.definition) {
+        return {
+          word: entry.word || cleanWord,
+          phonetic: entry.phonetic,
+          phonetics: entry.phonetic ? [{ text: entry.phonetic }] : [],
+          meanings: [
+            {
+              partOfSpeech: entry.partOfSpeech || 'unknown',
+              definitions: [
+                {
+                  definition: entry.definition,
+                  example: entry.example,
+                },
+              ],
+            },
+          ],
+        };
+      }
+    } catch {
+      // 本地语料不可用时回退远程
+    }
 
     const response = await fetch(`${DICTIONARY_API}/${cleanWord}`);
 

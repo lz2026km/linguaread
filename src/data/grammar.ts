@@ -10555,7 +10555,26 @@ function genericStudyNote(title: string, category?: string): string {
   return studyNoteFor(title, category || 'structure');
 }
 
-export const grammarData: GrammarItem[] = enhanceGrammarItems(rawGrammarData.map(backfillGrammarContent));
+// 学校阶段到 CEFR 的映射：阶段本身不是 CEFR，但能唯一确定一个合理的欧标等级。
+const CEFR_BY_STAGE: Record<string, string> = {
+  elementary: 'A2',
+  junior: 'B1',
+  senior: 'B2',
+  university: 'C1',
+};
+
+export type GrammarItemWithCefr = GrammarItem & { cefr: string };
+
+const withCefr = (item: GrammarItem): GrammarItemWithCefr => {
+  const raw = String(item.level || '').trim();
+  const direct = raw.toUpperCase();
+  const cefr = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].includes(direct)
+    ? direct
+    : CEFR_BY_STAGE[raw.toLowerCase()] || 'B1';
+  return { ...item, cefr };
+};
+
+export const grammarData: GrammarItemWithCefr[] = enhanceGrammarItems(rawGrammarData.map(backfillGrammarContent)).map(withCefr);
 
 // 获取语法数据（按等级和分类筛选）
 export const getGrammarByLevel = (level: string): GrammarItem[] => {

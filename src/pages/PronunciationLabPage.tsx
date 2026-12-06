@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Volume2, Target, TrendingUp, Mic, Square } from 'lucide-react';
 import Header from '../components/Header';
@@ -17,6 +17,25 @@ import {
 } from '../services/speech/pronunciationScorer';
 import { getPronunciationStats, trackPronunciation } from '../services/audio/audioAnalytics';
 import Button from '../components/ui/Button';
+import {
+  minimalPairs,
+  wordStressItems,
+  sentenceStressItems,
+  connectedSpeechItems,
+  type MinimalPair,
+  type WordStressItem,
+  type SentenceStressItem,
+  type ConnectedSpeechItem,
+} from '../data/pronunciation';
+
+function speakText(text: string, rate = 0.9): void {
+  if (typeof window === 'undefined' || typeof window.speechSynthesis === 'undefined') return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-US';
+  utterance.rate = rate;
+  window.speechSynthesis.speak(utterance);
+}
 
 interface ShadowingScorePanelProps {
   words: string[];
@@ -256,6 +275,284 @@ const WORD_SETS: Array<{ id: string; label: string; labelZh: string; words: stri
   },
 ];
 
+type DrillTab = 'pairs' | 'wordStress' | 'sentenceStress' | 'connected';
+
+const DRILL_TABS: Array<{ id: DrillTab; label: string }> = [
+  { id: 'pairs', label: '最小对立' },
+  { id: 'wordStress', label: '单词重音' },
+  { id: 'sentenceStress', label: '句子重音' },
+  { id: 'connected', label: '连读弱读' },
+];
+
+const PhonemeDrill: React.FC<{ darkMode: boolean }> = ({ darkMode }) => {
+  const [tab, setTab] = useState<DrillTab>('pairs');
+  const contrasts = useMemo(() => Array.from(new Set(minimalPairs.map((pair) => pair.contrast))), []);
+  const [contrast, setContrast] = useState('all');
+  const pairs = useMemo(
+    () => (contrast === 'all' ? minimalPairs : minimalPairs.filter((pair) => pair.contrast === contrast)),
+    [contrast]
+  );
+  const [pairIndex, setPairIndex] = useState(0);
+  const pair: MinimalPair | undefined = pairs[pairIndex % Math.max(pairs.length, 1)];
+  const [target, setTarget] = useState<'A' | 'B'>('A');
+  const [answer, setAnswer] = useState<'A' | 'B' | null>(null);
+  const [pairScore, setPairScore] = useState({ correct: 0, total: 0 });
+
+  const [wordIndex, setWordIndex] = useState(0);
+  const wordItem: WordStressItem | undefined = wordStressItems[wordIndex % Math.max(wordStressItems.length, 1)];
+  const [stressAnswer, setStressAnswer] = useState<number | null>(null);
+
+  const [sentenceIndex, setSentenceIndex] = useState(0);
+  const sentenceItem: SentenceStressItem | undefined =
+    sentenceStressItems[sentenceIndex % Math.max(sentenceStressItems.length, 1)];
+  const [sentenceRevealed, setSentenceRevealed] = useState(false);
+
+  const [connectedIndex, setConnectedIndex] = useState(0);
+  const connectedItem: ConnectedSpeechItem | undefined =
+    connectedSpeechItems[connectedIndex % Math.max(connectedSpeechItems.length, 1)];
+
+  useEffect(() => {
+    setPairIndex(0);
+  }, [contrast]);
+
+  useEffect(() => {
+    setTarget(Math.random() < 0.5 ? 'A' : 'B');
+    setAnswer(null);
+  }, [pair?.id]);
+
+  useEffect(() => {
+    setStressAnswer(null);
+  }, [wordIndex]);
+
+  useEffect(() => {
+    setSentenceRevealed(false);
+  }, [sentenceIndex]);
+
+  const card = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200';
+  const muted = 'text-text-muted';
+
+  const choosePair = (side: 'A' | 'B') => {
+    if (answer || !pair) return;
+    setAnswer(side);
+    setPairScore((prev) => ({
+      correct: prev.correct + (side === target ? 1 : 0),
+      total: prev.total + 1,
+    }));
+  };
+
+  return (
+    <div className={`rounded-card p-4 border ${card}`}>
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        <h3 className={`text-sm font-medium ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>音位训练</h3>
+        <span className={`ml-auto text-xs ${muted}`}>
+          {minimalPairs.length} 组最小对立 · {wordStressItems.length} 个重音词 · {sentenceStressItems.length} 个句子 · {connectedSpeechItems.length} 条连读
+        </span>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5 mb-3" role="tablist" aria-label="音位训练类型">
+        {DRILL_TABS.map((item) => (
+          <Button
+            key={item.id}
+            role="tab"
+            aria-selected={tab === item.id}
+            size="sm"
+            variant={tab === item.id ? 'primary' : 'outline'}
+            onClick={() => setTab(item.id)}
+            className="!rounded-full"
+          >
+            {item.label}
+          </Button>
+        ))}
+      </div>
+
+      {tab === 'pairs' && pair && (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className={`text-xs ${muted}`}>
+              对比音
+              <select
+                value={contrast}
+                onChange={(event) => setContrast(event.target.value)}
+                aria-label="选择最小对立音"
+                className="ml-1 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 text-xs"
+              >
+                <option value="all">全部</option>
+                {contrasts.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <span className={`text-xs ${muted}`}>
+              得分 {pairScore.correct}/{pairScore.total}
+            </span>
+            <span className={`text-xs ${muted} ml-auto`}>
+              {pairIndex + 1} / {pairs.length}
+            </span>
+          </div>
+
+          <p className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+            点击播放，听一个单词，然后选出你听到的是哪一个。
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="soft" size="sm" onClick={() => speakText(target === 'A' ? pair.wordA : pair.wordB)} icon={<Volume2 className="w-4 h-4" />}>
+              播放
+            </Button>
+            <Button
+              variant={answer === 'A' ? (target === 'A' ? 'success' : 'danger') : 'outline'}
+              size="sm"
+              onClick={() => choosePair('A')}
+              aria-pressed={answer === 'A'}
+            >
+              A. {pair.wordA}
+            </Button>
+            <Button
+              variant={answer === 'B' ? (target === 'B' ? 'success' : 'danger') : 'outline'}
+              size="sm"
+              onClick={() => choosePair('B')}
+              aria-pressed={answer === 'B'}
+            >
+              B. {pair.wordB}
+            </Button>
+          </div>
+
+          {answer && (
+            <div className={`rounded-control p-3 text-sm ${darkMode ? 'bg-gray-700/60' : 'bg-gray-50'}`} aria-live="polite">
+              <p className="font-medium text-gray-800 dark:text-gray-100">
+                {answer === target ? '正确！' : `再听一次：目标是 ${target === 'A' ? pair.wordA : pair.wordB}`}
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                <div>
+                  <span className="font-medium text-gray-800 dark:text-gray-100">{pair.wordA}</span>{' '}
+                  <span className="text-xs text-text-muted">{pair.ipaA} · {pair.meaningZhA}</span>
+                </div>
+                <div>
+                  <span className="font-medium text-gray-800 dark:text-gray-100">{pair.wordB}</span>{' '}
+                  <span className="text-xs text-text-muted">{pair.ipaB} · {pair.meaningZhB}</span>
+                </div>
+              </div>
+              <Button
+                size="sm"
+                variant="primary"
+                className="mt-3"
+                onClick={() => setPairIndex((index) => (index + 1) % Math.max(pairs.length, 1))}
+              >
+                下一组
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'wordStress' && wordItem && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <p className="text-2xl font-bold text-gray-800 dark:text-gray-100">{wordItem.word}</p>
+            <span className={`text-xs ${muted}`}>
+              {wordIndex + 1} / {wordStressItems.length}
+            </span>
+          </div>
+          <p className={`text-sm ${muted}`}>{wordItem.ipa} · {wordItem.meaningZh} · {wordItem.syllables} 个音节</p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="soft" size="sm" onClick={() => speakText(wordItem.word)} icon={<Volume2 className="w-4 h-4" />}>
+              播放
+            </Button>
+            {Array.from({ length: wordItem.syllables }, (_, index) => index + 1).map((syllable) => (
+              <Button
+                key={syllable}
+                size="sm"
+                variant={
+                  stressAnswer === syllable
+                    ? syllable === wordItem.stressedSyllable
+                      ? 'success'
+                      : 'danger'
+                    : stressAnswer !== null && syllable === wordItem.stressedSyllable
+                      ? 'success'
+                      : 'outline'
+                }
+                onClick={() => {
+                  if (stressAnswer === null) setStressAnswer(syllable);
+                }}
+                aria-pressed={stressAnswer === syllable}
+              >
+                第 {syllable} 音节
+              </Button>
+            ))}
+          </div>
+          {stressAnswer !== null && (
+            <p className={`text-sm ${stressAnswer === wordItem.stressedSyllable ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`} aria-live="polite">
+              重音在第 {wordItem.stressedSyllable} 音节。{wordItem.tip}
+            </p>
+          )}
+          <Button size="sm" variant="outline" onClick={() => setWordIndex((index) => index + 1)}>
+            下一个单词
+          </Button>
+        </div>
+      )}
+
+      {tab === 'sentenceStress' && sentenceItem && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-gray-800 dark:text-gray-100">{sentenceItem.sentence}</p>
+            <span className={`text-xs ${muted} ml-2 flex-shrink-0`}>
+              {sentenceIndex + 1} / {sentenceStressItems.length}
+            </span>
+          </div>
+          <p className={`text-xs ${muted}`}>{sentenceItem.sentenceZh}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="soft" size="sm" onClick={() => speakText(sentenceItem.sentence)} icon={<Volume2 className="w-4 h-4" />}>
+              播放
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setSentenceRevealed((value) => !value)}>
+              {sentenceRevealed ? '隐藏提示' : '显示重音'}
+            </Button>
+          </div>
+          {sentenceRevealed && (
+            <div className={`rounded-control p-3 text-sm ${darkMode ? 'bg-gray-700/60' : 'bg-gray-50'}`}>
+              <p className="text-gray-800 dark:text-gray-100">
+                焦点词：<span className="font-semibold text-indigo-600 dark:text-indigo-300">{sentenceItem.focusWord}</span>
+              </p>
+              <p className="text-xs text-text-muted mt-1">{sentenceItem.stressPattern}</p>
+              <p className="text-xs text-text-muted mt-1">{sentenceItem.tip}</p>
+            </div>
+          )}
+          <Button size="sm" variant="outline" onClick={() => setSentenceIndex((index) => index + 1)}>
+            下一句
+          </Button>
+        </div>
+      )}
+
+      {tab === 'connected' && connectedItem && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <p className="text-lg font-semibold text-gray-800 dark:text-gray-100">
+              {connectedItem.phrase} <span className="text-indigo-600 dark:text-indigo-300">→ {connectedItem.reduced}</span>
+            </p>
+            <span className={`text-xs ${muted}`}>
+              {connectedIndex + 1} / {connectedSpeechItems.length}
+            </span>
+          </div>
+          <p className={`text-xs ${muted}`}>{connectedItem.phraseZh} · 规则：{connectedItem.rule}</p>
+          <p className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>{connectedItem.explanationZh}</p>
+          <p className={`text-xs ${muted}`}>{connectedItem.explanation}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="soft" size="sm" onClick={() => speakText(connectedItem.phrase)} icon={<Volume2 className="w-4 h-4" />}>
+              播放原句
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => speakText(connectedItem.reduced, 0.75)}>
+              播放弱读
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setConnectedIndex((index) => index + 1)}>
+              下一条
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const PronunciationLabPage: React.FC = () => {
   const { t } = useTranslation();
   const { darkMode } = useApp();
@@ -307,6 +604,8 @@ const PronunciationLabPage: React.FC = () => {
           </div>
 
           <PronunciationLab words={currentWords} />
+
+          <PhonemeDrill darkMode={darkMode} />
 
           <ShadowingScorePanel words={currentWords} darkMode={darkMode} />
 

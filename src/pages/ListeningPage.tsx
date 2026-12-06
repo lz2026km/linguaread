@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Headphones, Clock, BookOpen, ChevronRight, CheckCircle, ArrowLeft, Mic2 } from 'lucide-react';
@@ -10,6 +10,8 @@ import EmptyState from '../components/ui/EmptyState';
 import AudioPlayer from '../components/listening/AudioPlayer';
 import TranscriptViewer from '../components/listening/TranscriptViewer';
 import ComprehensionQuestions from '../components/listening/ComprehensionQuestions';
+import DictationMode from '../components/listening/DictationMode';
+import ShadowingMode from '../components/listening/ShadowingMode';
 import {
   listeningLessons, getListeningLessonsByLevel,
   LISTENING_CATEGORIES, LISTENING_LEVELS,
@@ -23,6 +25,7 @@ const ListeningPage: React.FC = () => {
   const [selectedLevel, setSelectedLevel] = useState('beginner');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeLesson, setActiveLesson] = useState<ListeningLesson | null>(null);
+  const [practiceMode, setPracticeMode] = useState<'transcript' | 'dictation' | 'shadowing'>('transcript');
   const [currentTime, setCurrentTime] = useState(0);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const [abLoop, setAbLoop] = useState<{ start: number | null; end: number | null }>({ start: null, end: null });
@@ -30,6 +33,8 @@ const ListeningPage: React.FC = () => {
   const [showQuestions, setShowQuestions] = useState(false);
   const [score, setScore] = useState<number | null>(null);
   const [completedLessons, setCompletedLessons] = useState<Set<string>>(new Set());
+  const practiceModeRef = useRef(practiceMode);
+  practiceModeRef.current = practiceMode;
 
   const filteredLessons = useMemo(() => {
     let lessons = getListeningLessonsByLevel(selectedLevel);
@@ -41,6 +46,7 @@ const ListeningPage: React.FC = () => {
 
   const handleLessonClick = (lesson: ListeningLesson) => {
     setActiveLesson(lesson);
+    setPracticeMode('transcript');
     setCurrentTime(0);
     setPlaybackSpeed(1);
     setAbLoop({ start: null, end: null });
@@ -53,7 +59,9 @@ const ListeningPage: React.FC = () => {
   }, []);
 
   const handleAudioEnded = useCallback(() => {
-    setShowQuestions(true);
+    // Keep dictation/shadowing practice open; only the transcript flow jumps
+    // straight into the comprehension quiz.
+    if (practiceModeRef.current === 'transcript') setShowQuestions(true);
   }, []);
 
   const handleQuizComplete = useCallback((quizScore: number) => {
@@ -123,6 +131,37 @@ const ListeningPage: React.FC = () => {
           />
 
           {!showQuestions && score === null && (
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('listening.modeLabel', '练习模式')}>
+              {([
+                { id: 'transcript' as const, label: t('listening.modeTranscript', '原文') },
+                { id: 'dictation' as const, label: t('listening.modeDictation', '听写') },
+                { id: 'shadowing' as const, label: t('listening.modeShadowing', '跟读') },
+              ]).map((mode) => (
+                <Button
+                  key={mode.id}
+                  role="tab"
+                  aria-selected={practiceMode === mode.id}
+                  size="sm"
+                  variant={practiceMode === mode.id ? 'primary' : 'outline'}
+                  onClick={() => setPracticeMode(mode.id)}
+                  className="!rounded-full"
+                >
+                  {mode.label}
+                </Button>
+              ))}
+              <Button
+                size="sm"
+                variant="soft"
+                onClick={() => setShowQuestions(true)}
+                className="!rounded-full"
+                icon={<BookOpen className="w-3.5 h-3.5" />}
+              >
+                {t('listening.comprehension', '理解题')}
+              </Button>
+            </div>
+          )}
+
+          {!showQuestions && score === null && practiceMode === 'transcript' && (
             <TranscriptViewer
               segments={activeLesson.segments}
               currentTime={currentTime}
@@ -131,7 +170,23 @@ const ListeningPage: React.FC = () => {
             />
           )}
 
-          {activeLesson.vocabulary.length > 0 && !showQuestions && score === null && (
+          {!showQuestions && score === null && practiceMode === 'dictation' && (
+            <DictationMode
+              lessonId={activeLesson.id}
+              segments={activeLesson.segments}
+              darkMode={darkMode}
+            />
+          )}
+
+          {!showQuestions && score === null && practiceMode === 'shadowing' && (
+            <ShadowingMode
+              lessonId={activeLesson.id}
+              segments={activeLesson.segments}
+              darkMode={darkMode}
+            />
+          )}
+
+          {activeLesson.vocabulary.length > 0 && !showQuestions && score === null && practiceMode === 'transcript' && (
             <div className={`${cardBg} rounded-xl p-4 border`}>
               <h3 className={`text-sm font-semibold ${textPrimary} mb-2`}>{t('listening.keyVocabulary', '重点词汇')}</h3>
               <div className="flex flex-wrap gap-2">

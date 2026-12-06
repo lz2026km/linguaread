@@ -114,6 +114,7 @@ import {
   StoryPlayerPage,
   InfrastructurePage,
   NotesPage,
+  VocabularyExplorerPage,
 } from './LazyPage';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 
@@ -266,4 +267,6 @@ export const routes: RouteConfig[] = [
   { path: '/ai-workbench', element: AIWorkbenchPage, label: 'AI Workbench', labelZh: 'AI 工作台', icon: 'bot', showInSidebar: true },
   { path: '/story-player', element: StoryPlayerPage, label: 'Story Player', labelZh: '互动故事', icon: 'book-open' },
   { path: '/infrastructure', element: InfrastructurePage, label: 'Infrastructure', labelZh: '基础设施', icon: 'server' },
+  // ===== v7.1.30 practice systems =====
+  { path: '/vocabulary/explorer', element: VocabularyExplorerPage, label: 'Vocabulary Explorer', labelZh: '词汇浏览器', icon: 'library', showInSidebar: true },
 ];

@@ -13,14 +13,17 @@ export interface BlogPostLike {
   category: string;
   publishedAt: string;
   image?: string;
+  contentZh?: string;
 }
 
 const IMAGE_TOKEN_NOTE = `
-Image placeholder policy: posts without licensed artwork receive
-'placeholder://blog/<canonical-category>'. This is a documented token, not a
-network URL: the asset pipeline is expected to resolve it to a real image.
-Consumers should treat the token as "artwork pending" rather than attempt to
-fetch it.`;
+Image placeholder policy: posts without licensed artwork receive a token, not a
+network URL.
+- 'gradient://blog/<category>/<hex-from>/<hex-to>' describes a two-colour
+  gradient that renders as artwork while the asset pipeline is pending.
+- 'placeholder://blog/<category>' is the legacy token kept for older posts.
+Consumers should parse the token or treat it as "artwork pending" rather than
+attempt to fetch it; the blog card already falls back to an inline SVG on error.`;
 
 export { IMAGE_TOKEN_NOTE };
 
@@ -191,6 +194,78 @@ const FAMILIES: Family[] = [
       'Track consistency rather than intensity. A row of small marks on a calendar is surprisingly motivating, and breaking the row is a clearer signal than a low score on one test. If you miss a day, resume immediately rather than compensating with an enormous session. The decision to return matters more than the length of the gap.',
     ],
   },
+  {
+    pattern: /^Revise for one feature at a time/,
+    variants: [
+      'Revise in passes, each with one question. First ask whether the structure delivers the promise of the opening; then ask whether every claim has support; finally read for rhythm and cut what slows the reader down. Mixing the three questions produces a draft that is half-edited everywhere. Separating them gives each problem your full attention for ten minutes.',
+      'A revision pass is cheaper when it has a checklist. Write down the three faults you made most often in earlier pieces and look only for those. New faults will survive this pass, but the old ones disappear. Over a few pieces the checklist shortens, and the habits it named stop needing conscious attention.',
+      'Read the draft in a different medium. Print it, change the font, or listen to it through a screen reader. The unfamiliar surface makes clumsy sentences stand out because you are no longer filling gaps from memory. Ten minutes of discomfort saves a reader ten minutes of confusion.',
+      'Finish each pass by writing one sentence about what changed and why. That note is the beginning of your next revision checklist, and it turns a vague feeling of improvement into evidence. If a change made the piece worse, the note also gives you permission to undo it without embarrassment.',
+    ],
+  },
+  {
+    pattern: /^Compare your work with a model/,
+    variants: [
+      'Use a model as a mirror, not a template. After your own draft exists, put the model beside it and mark only the places where the two make different decisions: how a claim is introduced, how evidence is ordered, how a paragraph ends. Each mark is a choice you can adopt deliberately or reject with a reason. Copying the model wholesale hides those decisions.',
+      'When a model sentence seems better, rewrite it from memory before looking again. The gap between your version and the original tells you exactly which resource you are missing: a verb, a connector, a way of compressing an idea. That gap is your next lesson, and it is far more specific than "write more like a professional".',
+      'Compare at the level of purpose rather than style. Ask what the model was trying to do for its reader at each point, then ask whether your draft does the same job in a different way. Two pieces can look unlike each other and still solve the same problem. Purpose is the part worth imitating; surface style is the part worth inventing.',
+      'Keep the comparison short. One paragraph against one paragraph is enough for a useful lesson; a whole essay against a whole essay produces admiration without action. Finish by writing one rule of your own that you will test in the next piece. A rule you invented is easier to remember than a rule you borrowed.',
+    ],
+  },
+  {
+    pattern: /^Cohesion depends on repetition/,
+    variants: [
+      'Cohesion is what makes a paragraph feel like one thing rather than a list. Repeat a key term instead of reaching for a synonym, use a pronoun only when the reference is unmistakable, and let linkers mark real turns in the argument. A paragraph that begins with one claim and ends with the evidence for that claim needs very little decoration.',
+      'Test cohesion by covering the connectors. If the paragraph still makes sense, the linkers were doing their job as signals rather than as glue. If it collapses, the relationships between sentences were carried entirely by words like however and therefore, and the sentences themselves need to be reordered or rewritten.',
+      'Old information belongs at the beginning of a sentence, new information at the end. Following that pattern makes each sentence feel like a natural continuation of the last. When a paragraph jumps, check whether a sentence starts with something the reader has not met yet. Moving the familiar part to the front often fixes the whole passage.',
+      'A short paragraph can be cohesive without a single linker. Repetition of a noun, a consistent tense, and a stable point of view do most of the work. Linkers are useful at the seams between paragraphs, where the topic changes; inside a paragraph they are often a sign that the sentences have not been ordered well.',
+    ],
+  },
+  {
+    pattern: /^Extensive reading means consuming/,
+    variants: [
+      'Extensive reading builds fluency because the text is easy enough to enjoy and long enough to matter. Choose material where you understand most of the page without a dictionary, and let the unknown words stay unknown unless they keep returning. The goal is hours of comfortable contact with the language, not a complete vocabulary list.',
+      'Keep a separate pile for intensive reading. One text is read quickly for pleasure, another is examined slowly for structure and vocabulary. Mixing the two purposes in the same book makes both harder: you either stop too often to enjoy the story, or you rush past the detail worth studying. Two piles, two habits.',
+      'Track pages rather than words learned. Pages are a measure of exposure, and exposure is what extensive reading actually delivers. Vocabulary and intuition accumulate underneath the count. When you want proof of progress, reread a page from a book you found difficult a month ago and notice how differently it feels.',
+      'Let a series carry you. A long series with familiar characters and repeated situations lowers the cost of each new book and makes reading a habit rather than a decision. When the series ends, choose the next one just above the level you have reached. Continuous reading matters more than a perfect choice of title.',
+    ],
+  },
+  {
+    pattern: /^Grammar is a system of choices/,
+    variants: [
+      'Grammar is a set of choices about meaning, not a list of prohibitions. The present perfect says something about now, the past simple says something finished then, and a writer who knows the difference can choose deliberately. Learn the choice behind a form and the label becomes much easier to remember.',
+      'When a rule seems arbitrary, look for the distinction it protects. Articles, for example, separate "one of many" from "the one we both know". Once the distinction is visible, the rule stops being a rule and becomes a tool. The same move works for tense, prepositions, and word order.',
+      'Study grammar through contrasts rather than definitions. Put two versions of a sentence side by side and ask what changed for the reader: certainty, time, politeness, emphasis. A contrast makes the meaning of a form concrete, while a definition often just replaces one label with another.',
+      'Errors are information about which choice was invisible to you. When a teacher marks a form, ask what you meant at that moment and which alternative would have expressed it. Recording the intended meaning, not just the correction, turns a red mark into a decision you can make correctly next time.',
+    ],
+  },
+  {
+    pattern: /^Time management is a skill/,
+    variants: [
+      'Time management is a skill you train by estimating and comparing. Before a task, write how long you expect it to take; afterwards, write the real number. The gap is your personal data, and it is far more useful than a general productivity rule. Most learners discover they underestimate reading and overestimate writing.',
+      'Give each study block one visible outcome. "Read chapter three" is a time slot; "explain chapter three in five sentences" is an outcome. An outcome tells you when to stop and gives the next session a starting point. Time spent without an outcome feels busy and leaves very little behind.',
+      'Protect the first ten minutes. Starting is the expensive part of any session, so remove every decision from it: keep the page open, the exercise chosen, and the goal written at the top. Once the ten minutes are done, continuing is easy. A prepared start is worth more than an extra hour of good intentions.',
+      'Schedule recovery with the same seriousness as work. A study plan that ignores sleep, travel, and ordinary life collapses in the first busy week. Leave one empty slot in every week and treat it as part of the plan. The learner who can continue after a difficult week beats the learner who burns out in three days.',
+    ],
+  },
+  {
+    pattern: /^Negotiation depends on precise language/,
+    variants: [
+      'Negotiation depends on precise language because a small change of modal verb changes what you have promised. "We could consider" leaves the decision open, "we will consider" commits you to a process, and "we can agree" commits you to the outcome. Choose the verb that matches what you are actually willing to do.',
+      'Separate the issue from the relationship in what you say. A sentence such as "the deadline is the problem" keeps the disagreement on the table, while "you are being unrealistic" moves it to the person. The first invites a solution; the second invites a defence. Precision here is mostly a matter of choosing the subject of the sentence.',
+      'Ask a clarifying question before making a counter-offer. "Which part matters most: the price, the timing, or the scope?" turns a single number into a set of possible trades. Most negotiations have more dimensions than they appear to, and the question is what makes them visible. A counter-offer made too early often solves the wrong problem.',
+      'Summarise the agreement in your own words and ask the other side to correct you. This catches the polite ambiguities that later become disputes: who does what, by when, and at what cost. A written summary sent within a day is not a formality; it is part of the negotiation itself.',
+    ],
+  },
+  {
+    pattern: /^Travel and literature provide context/,
+    variants: [
+      'Travel and literature supply the context that a textbook cannot: why a phrase is polite in one city and formal in another, or what a landscape looks like when a novel mentions it. You do not need to travel far. A local market, a museum label, or a novel set in a city you know can do the same work of attaching language to experience.',
+      'Read a book from the place you are visiting, preferably one written for local readers rather than tourists. Names, food, and small social details appear without explanation, and that unexplained texture is exactly what makes the language real. Bring one question from the book to a conversation and see how the answer differs from the page.',
+      'Keep a travel notebook in the target language. Describe one scene each day in five sentences, using only words you actually saw or heard. The limit is the point: it forces you to notice details rather than write a generic entry. A month later the notebook is a record of both the journey and your progress.',
+      'Literature gives you voices, travel gives you situations. A novel can teach you how a character complains, jokes, or hesitates, while a journey teaches you how those moves land in real time. Alternate them and each fills the gaps of the other. Language learned from both feels less like a subject and more like a place.',
+    ],
+  },
 ];
 
 const TAILS = [
@@ -243,6 +318,53 @@ const hash = (text: string): number => {
     h = Math.imul(h, 16777619);
   }
   return h >>> 0;
+};
+
+const ZH_CATEGORY: Record<string, string> = {
+  'Language Learning': '语言学习',
+  Pronunciation: '发音',
+  'Exam Prep': '考试备考',
+  Grammar: '语法',
+  Vocabulary: '词汇',
+  'Reading & Writing': '阅读与写作',
+  'Business & Work': '商务与职场',
+  'Technology & AI': '科技与人工智能',
+  'Culture & Society': '文化与社会',
+  'Study Habits': '学习习惯',
+  'Podcasts & Media': '播客与媒体',
+  General: '通用英语',
+};
+
+const ZH_SUMMARY_FRAMES = [
+  '本文属于“{c}”栏目，围绕“{t}”展开，梳理核心概念、常见误区与可以直接练习的步骤。',
+  '这篇文章从“{c}”的角度讨论“{t}”，并用具体例子说明怎样把方法用到日常学习中。',
+  '文章以“{t}”为主题，结合“{c}”中的真实场景，给出可操作的学习建议和短练习。',
+  '本文把“{t}”拆成几个可以马上尝试的小步骤，适合放在“{c}”学习计划里逐步实践。',
+  '这篇“{c}”文章用平实的语言解释“{t}”，并提醒读者注意最容易混淆的细节。',
+  '文章讨论“{t}”的来龙去脉，附有例证与反思问题，可作为“{c}”单元的补充阅读。',
+  '本文以“{t}”为线索，比较不同做法的效果，最后给出一份简洁的行动清单。',
+  '这篇短文属于“{c}”，从“{t}”切入，说明哪些习惯值得保留、哪些需要及时调整。',
+  '文章围绕“{t}”提出问题、给出证据，并建议读者用自己的材料做一次小实验。',
+  '本文把“{t}”讲成一个可以复述的故事，读完能带走一个概念、一个例子和一个问题。',
+];
+
+const GRADIENT_PALETTES: Array<[string, string]> = [
+  ['6366f1', '8b5cf6'], ['0ea5e9', '22c55e'], ['f59e0b', 'ef4444'],
+  ['14b8a6', '3b82f6'], ['ec4899', 'f97316'], ['84cc16', '06b6d4'],
+  ['a855f7', 'ec4899'], ['f43f5e', 'fbbf24'], ['10b981', '6366f1'],
+  ['64748b', '0ea5e9'],
+];
+
+const buildContentZh = (title: string, category: string, seed: number): string => {
+  const frame = ZH_SUMMARY_FRAMES[seed % ZH_SUMMARY_FRAMES.length];
+  return frame
+    .replace(/\{c\}/g, ZH_CATEGORY[category] || '英语学习')
+    .replace(/\{t\}/g, title);
+};
+
+const gradientToken = (category: string, seed: number): string => {
+  const [from, to] = GRADIENT_PALETTES[seed % GRADIENT_PALETTES.length];
+  return `gradient://blog/${slugOf(category)}/${from}/${to}`;
 };
 
 const wc = (text: string): number => (text.match(/[A-Za-z0-9'’-]+/g) || []).length;
@@ -303,10 +425,13 @@ export function enhanceBlogPost<T extends BlogPostLike>(
   return {
     ...post,
     content,
+    contentZh: post.contentZh || buildContentZh(post.title, category, seed),
     category,
     publishedAt,
     authorAvatar: post.authorAvatar || AVATARS[seed % AVATARS.length],
-    image: post.image || `placeholder://blog/${slugOf(category)}`,
+    image: post.image && !post.image.startsWith('placeholder://')
+      ? post.image
+      : gradientToken(category, seed),
   };
 }
 

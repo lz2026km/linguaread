@@ -1,6 +1,6 @@
 import { buildCorpus, type CorpusEntry } from './corpus';
 import { searchCorpus, type SearchOptions, type SearchResult } from './fullTextSearch';
-import { buildIndex, searchIndex, persistIndex, loadIndex, type InvertedIndex } from './searchIndex';
+import { buildIndex, searchIndex, persistIndex, loadIndex, loadIndexAsync, type InvertedIndex } from './searchIndex';
 import {
   trackSearch as trackSearchAnalytics,
   trackSearchDuration,
@@ -15,6 +15,7 @@ import { getPersonalizedSuggestions as getPersonalizedSuggestionsImpl } from './
 import { recordSearch } from './trendingSearches';
 import { federateSearch, type FederatedResult } from './federatedIndex';
 import { isFeatureEnabled } from '../featureFlags/featureFlags';
+import { logger } from '../../utils/logger';
 
 const RECENT_SEARCHES_KEY = 'linguaread_recent_searches';
 const MAX_RECENT = 10;
@@ -28,6 +29,22 @@ function ensureInitialized(): { index: InvertedIndex; corpus: CorpusEntry[] } {
   }
   if (!searchIndexInstance) {
     const loaded = loadIndex();
+    if (loaded && loaded.totalDocuments === corpusInstance.length) {
+      searchIndexInstance = loaded;
+    } else {
+      searchIndexInstance = buildIndex(corpusInstance);
+      persistIndex(searchIndexInstance);
+    }
+  }
+  return { index: searchIndexInstance, corpus: corpusInstance };
+}
+
+async function ensureInitializedAsync(): Promise<{ index: InvertedIndex; corpus: CorpusEntry[] }> {
+  if (!corpusInstance) {
+    corpusInstance = buildCorpus();
+  }
+  if (!searchIndexInstance) {
+    const loaded = (await loadIndexAsync()) ?? loadIndex();
     if (loaded && loaded.totalDocuments === corpusInstance.length) {
       searchIndexInstance = loaded;
     } else {
@@ -56,20 +73,24 @@ export async function search(
   options: AdvancedSearchOptions = { query: '' }
 ): Promise<SearchResult[]> {
   const startTime = Date.now();
-  const { index, corpus } = ensureInitialized();
+  const { index, corpus } = await ensureInitializedAsync();
   const advancedEnabled = isFeatureEnabled('search.advancedPipeline', true);
 
   const mergedOptions: SearchOptions = { ...options, query };
-  let results = searchCorpus(corpus, mergedOptions);
-
-  if (results.length === 0) {
-    const indexResults = searchIndex(index, query, corpus);
-    results = indexResults.slice(0, mergedOptions.limit || 20).map(r => ({
+  // Inverted index is the primary path: it only visits documents containing
+  // the query terms. The linear BM25 scan remains a fallback for queries the
+  // index cannot serve (e.g. tokenisation mismatch) instead of always running.
+  let results: SearchResult[] = searchIndex(index, query, corpus)
+    .slice(0, mergedOptions.limit || 20)
+    .map(r => ({
       entry: r.entry,
       score: r.score,
       highlights: [],
       snippet: r.entry.content.slice(0, 200),
     }));
+
+  if (results.length === 0) {
+    results = searchCorpus(corpus, mergedOptions);
   }
 
   if (advancedEnabled) {
@@ -84,7 +105,7 @@ export async function search(
           snippet: r.snippet,
         }));
       } catch (error) {
-   console.warn('[index.ts] Ignored error:', error);
+   logger.warn('[index.ts] Ignored error:', error);
  }
     }
 
@@ -102,7 +123,7 @@ export async function search(
           .sort((a, b) => b.score - a.score);
       }
     } catch (error) {
-   console.warn('[index.ts] Ignored error:', error);
+   logger.warn('[index.ts] Ignored error:', error);
  }
 
     // 分面过滤：调用方显式传入选中分面时生效
@@ -113,7 +134,7 @@ export async function search(
         const allowedIds = new Set(filtered.map(e => e.id));
         results = results.filter(r => allowedIds.has(r.entry.id));
       } catch (error) {
-   console.warn('[index.ts] Ignored error:', error);
+   logger.warn('[index.ts] Ignored error:', error);
  }
     }
   }

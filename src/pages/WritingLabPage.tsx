@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
@@ -11,6 +11,8 @@ import {
   Lightbulb,
   PenTool,
   X,
+  Library,
+  Search,
 } from 'lucide-react';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
@@ -21,8 +23,9 @@ import WritingFeedbackPanel from '../components/ui/WritingFeedbackPanel';
 import { checkGrammar, getSuggestions } from '../services/writing/grammarChecker';
 import { scoreWriting, type WritingScore } from '../services/ai/writingRubric';
 import Button from '../components/ui/Button';
+import { writingPrompts, type WritingPrompt } from '../data/mega-writing-prompts';
 
-type TabKey = 'practice' | 'models' | 'mine';
+type TabKey = 'practice' | 'prompts' | 'models' | 'mine';
 type Difficulty = '初级' | '中级' | '高级';
 type GrammarReport = ReturnType<typeof checkGrammar>;
 
@@ -68,9 +71,37 @@ interface ModelEssay {
 
 const TAB_ITEMS: { key: TabKey; label: string; icon: React.FC<{ className?: string }> }[] = [
   { key: 'practice', label: '练习', icon: PenTool },
+  { key: 'prompts', label: '题目库', icon: Library },
   { key: 'models', label: '范文', icon: BookOpen },
   { key: 'mine', label: '我的作文', icon: FileText },
 ];
+
+const PROMPT_TYPE_LABELS: Record<string, string> = {
+  'argumentative-essay': '议论文',
+  'discussion-essay': '讨论文',
+  'personal-narrative': '记叙文',
+  'formal-report': '报告',
+};
+
+const promptToExercise = (prompt: WritingPrompt, index: number): WritingExercise => {
+  const difficulty: Difficulty =
+    prompt.level === 'B1' ? '初级' : prompt.level === 'B2' ? '中级' : '高级';
+  const type =
+    prompt.type === 'personal-narrative'
+      ? '日记'
+      : prompt.type === 'formal-report'
+        ? '书信'
+        : '命题作文';
+  return {
+    id: 1000 + index,
+    type,
+    title: prompt.title,
+    difficulty,
+    wordRange: String(prompt.wordLimit),
+    promptEn: prompt.prompt,
+    promptZh: prompt.promptZh,
+  };
+};
 
 const TYPE_STYLES: Record<string, string> = {
   看图写话: 'bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300',
@@ -235,8 +266,36 @@ const WritingLabPage: React.FC = () => {
   const [rubricScore, setRubricScore] = useState<WritingScore | null>(null);
   const [checkError, setCheckError] = useState('');
   const [checking, setChecking] = useState(false);
+  const [promptType, setPromptType] = useState('all');
+  const [promptLevel, setPromptLevel] = useState('all');
+  const [promptSearch, setPromptSearch] = useState('');
+  const [promptLimit, setPromptLimit] = useState(20);
 
   const wordCount = countWords(draft);
+
+  const promptTypes = useMemo(
+    () => Array.from(new Set(writingPrompts.map((prompt) => prompt.type))),
+    []
+  );
+  const promptLevels = useMemo(
+    () => Array.from(new Set(writingPrompts.map((prompt) => prompt.level))),
+    []
+  );
+  const filteredPrompts = useMemo(() => {
+    const keyword = promptSearch.trim().toLowerCase();
+    return writingPrompts.filter((prompt) => {
+      if (promptType !== 'all' && prompt.type !== promptType) return false;
+      if (promptLevel !== 'all' && prompt.level !== promptLevel) return false;
+      if (!keyword) return true;
+      return (
+        prompt.title.toLowerCase().includes(keyword) ||
+        prompt.topic.toLowerCase().includes(keyword) ||
+        prompt.topicZh.includes(promptSearch.trim()) ||
+        prompt.promptZh.includes(promptSearch.trim())
+      );
+    });
+  }, [promptType, promptLevel, promptSearch]);
+  const visiblePrompts = filteredPrompts.slice(0, promptLimit);
 
   const startWriting = (exercise: WritingExercise) => {
     setActiveExercise(exercise);
@@ -562,6 +621,119 @@ const WritingLabPage: React.FC = () => {
                   </div>
                 </div>
               </>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'prompts' && (
+          <div className="space-y-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" aria-hidden="true" />
+              <input
+                type="search"
+                value={promptSearch}
+                onChange={(event) => {
+                  setPromptSearch(event.target.value);
+                  setPromptLimit(20);
+                }}
+                placeholder={t('writing.promptSearch', '搜索题目、话题或中文提示...')}
+                aria-label={t('writing.promptSearch', '搜索写作题目')}
+                className="w-full pl-10 pr-4 py-2.5 rounded-control border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('writing.promptType', '题目类型')}>
+              <Button size="xs" variant={promptType === 'all' ? 'primary' : 'ghost'} onClick={() => setPromptType('all')} className="!rounded-full">
+                全部类型
+              </Button>
+              {promptTypes.map((type) => (
+                <Button
+                  key={type}
+                  size="xs"
+                  variant={promptType === type ? 'primary' : 'ghost'}
+                  onClick={() => setPromptType(type)}
+                  aria-pressed={promptType === type}
+                  className="!rounded-full"
+                >
+                  {PROMPT_TYPE_LABELS[type] ?? type}
+                </Button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('writing.promptLevel', '难度')}>
+              <Button size="xs" variant={promptLevel === 'all' ? 'primary' : 'ghost'} onClick={() => setPromptLevel('all')} className="!rounded-full">
+                全部难度
+              </Button>
+              {promptLevels.map((level) => (
+                <Button
+                  key={level}
+                  size="xs"
+                  variant={promptLevel === level ? 'primary' : 'ghost'}
+                  onClick={() => setPromptLevel(level)}
+                  aria-pressed={promptLevel === level}
+                  className="!rounded-full"
+                >
+                  {level}
+                </Button>
+              ))}
+            </div>
+
+            <p className="text-sm text-text-muted">
+              {t('writing.promptCount', '共 {{count}} 个题目', { count: filteredPrompts.length })}
+            </p>
+
+            {visiblePrompts.map((prompt) => (
+              <div
+                key={prompt.id}
+                className="bg-white dark:bg-gray-800 rounded-card p-4 border border-gray-100 dark:border-gray-700 shadow-e1 transition-shadow hover:shadow-md"
+              >
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">
+                    {PROMPT_TYPE_LABELS[prompt.type] ?? prompt.type}
+                  </span>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300">
+                    {prompt.level}
+                  </span>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
+                    {prompt.topicZh}
+                  </span>
+                  <span className="ml-auto text-xs text-text-muted">{prompt.wordLimit} 词</span>
+                </div>
+                <h3 className="font-semibold text-gray-800 dark:text-gray-100 mb-1">{prompt.title}</h3>
+                <p className="text-sm text-text-muted mb-2">{prompt.promptZh}</p>
+                <p className="text-xs text-text-muted/80 mb-3 line-clamp-2">{prompt.prompt}</p>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                  <p className="text-xs text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg px-2.5 py-1.5 flex-1">
+                    💡 {prompt.tips}
+                  </p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      startWriting(promptToExercise(prompt, writingPrompts.indexOf(prompt)));
+                      setActiveTab('practice');
+                    }}
+                  >
+                    {t('writing.startWriting', '开始写作')}
+                  </Button>
+                </div>
+              </div>
+            ))}
+
+            {visiblePrompts.length < filteredPrompts.length && (
+              <div className="flex justify-center">
+                <Button variant="outline" onClick={() => setPromptLimit((limit) => limit + 20)}>
+                  {t('writing.loadMorePrompts', '加载更多题目')}
+                </Button>
+              </div>
+            )}
+
+            {filteredPrompts.length === 0 && (
+              <EmptyState
+                icon={<Search className="w-12 h-12" />}
+                title={t('writing.noPrompts', '没有匹配的题目')}
+                description={t('writing.noPromptsDesc', '试试更换类型、难度或搜索关键词')}
+              />
             )}
           </div>
         )}

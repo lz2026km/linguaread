@@ -3,6 +3,8 @@
 // This module supplies authored variants in both languages and normalises a
 // few placeholder attributions without changing the source files.
 
+import { quoteTranslationFor } from './quoteTranslations';
+
 export interface QuoteLike {
   id: number;
   text: string;
@@ -75,11 +77,18 @@ export function enhanceQuote<T extends QuoteLike>(quote: T): T {
   const commentaryZh = quote.commentaryZh && quote.commentaryZh.trim()
     ? quote.commentaryZh
     : COMMENTARY_ZH[seed % COMMENTARY_ZH.length];
-  const translationZh = quote.translationZh && quote.translationZh.trim()
+  // A templated placeholder is not a translation: replace it with the authored
+  // Chinese version when we have one.
+  const templatedTranslation = /^\u5173\u4e8e.*\u7684\u4e00\u53e5\u8bdd[\uff1a:]/.test(String(quote.translationZh || ''));
+  const translationZh = quote.translationZh && quote.translationZh.trim() && !templatedTranslation
     ? quote.translationZh
     : `关于${quote.category}的一句话：${quote.text}`;
   const author = AUTHOR_FIXES[quote.author] || quote.author;
-  return { ...quote, commentary, commentaryZh, translationZh, author };
+  const authoredTranslation = quoteTranslationFor(quote.text);
+  const finalTranslationZh = authoredTranslation && (templatedTranslation || !quote.translationZh || !quote.translationZh.trim())
+    ? authoredTranslation
+    : translationZh;
+  return { ...quote, commentary, commentaryZh, translationZh: finalTranslationZh, author };
 }
 
 export function enhanceQuotes<T extends QuoteLike>(quotes: T[]): T[] {

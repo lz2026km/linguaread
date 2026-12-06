@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback, useState } from 'react';
+import React, { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +16,13 @@ import QuickActions from './QuickActions';
 import XpTracker from './XpTracker';
 import BottomNav from './BottomNav';
 import AppShellBridge from './legal/AppShellBridge';
-import SidebarPrefetchBridge from './perf/SidebarPrefetchBridge';
+import Header from './Header';
+import {
+  HeaderSlotContext,
+  headerPropsSignature,
+  type HeaderSlotContextValue,
+  type HeaderSlotProps,
+} from './perf/HeaderSlot';
 import { trackPageView } from '../services/analytics/eventBus';
 import { getAnimationsPreference } from '../context/appearancePreference';
 
@@ -33,6 +39,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [commandPaletteMounted, setCommandPaletteMounted] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [pageHeaderProps, setPageHeaderProps] = useState<HeaderSlotProps | null>(null);
+  const activeHeaderIdRef = useRef<symbol | null>(null);
+  const headerSignatureRef = useRef('');
   const location = useLocation();
   const { i18n } = useTranslation();
   const [animationsEnabled, setAnimationsEnabled] = useState(getAnimationsPreference);
@@ -72,8 +81,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     }
   }, [location.pathname]);
 
-  const handleKeyDown = useCallback((e: KeyboardEvent) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+  const handleKeyDown = useCallback((e: KeyboardEvent) => {    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
       e.preventDefault();
       setCommandPaletteOpen(prev => !prev);
     }
@@ -91,6 +99,24 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
+
+  const headerSlotValue = useMemo<HeaderSlotContextValue>(() => ({
+    register: (id, props) => {
+      activeHeaderIdRef.current = id;
+      const signature = headerPropsSignature(props);
+      setPageHeaderProps((prev) => {
+        if (prev && headerSignatureRef.current === signature) return prev;
+        headerSignatureRef.current = signature;
+        return props;
+      });
+    },
+    unregister: (id) => {
+      if (activeHeaderIdRef.current !== id) return;
+      activeHeaderIdRef.current = null;
+      headerSignatureRef.current = '';
+      setPageHeaderProps(null);
+    },
+  }), []);
 
   return (
     <MotionConfig reducedMotion={animationsEnabled ? 'user' : 'always'}>
@@ -111,16 +137,18 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <XpTracker />
 
       <DesktopSidebar collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed((c) => !c)} />
-      <SidebarPrefetchBridge />
 
-      <main
-        id="main-content"
-        className="flex-1 min-w-0 lg:ml-[var(--sidebar-w)] transition-[margin] duration-300"
-      >
-        <SEOProvider>
-          <AppShellBridge>{children}</AppShellBridge>
-        </SEOProvider>
-      </main>
+      <HeaderSlotContext.Provider value={headerSlotValue}>
+        <Header slot {...(pageHeaderProps ?? {})} />
+        <main
+          id="main-content"
+          className="flex-1 min-w-0 lg:ml-[var(--sidebar-w)] transition-[margin] duration-300"
+        >
+          <SEOProvider>
+            <AppShellBridge>{children}</AppShellBridge>
+          </SEOProvider>
+        </main>
+      </HeaderSlotContext.Provider>
 
       <QuickActions />
       <BottomNav />
