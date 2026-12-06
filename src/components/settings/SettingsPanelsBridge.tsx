@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useToast } from '../ui/useToast';
 import AccessibilitySettings from './AccessibilitySettings';
 import CacheSettings from './CacheSettings';
@@ -47,6 +48,7 @@ type AccessibilityState = { fontSize: number; lineHeight: number; reducedMotion:
 type NotificationState = { dailyReminder: boolean; reminderTime: string; achievementNotifications: boolean; studyReminder: boolean; weeklyReport: boolean };
 
 const SettingsPanelsBridge: React.FC<SettingsPanelsBridgeProps> = ({ compact = true }) => {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const [accessibility, setAccessibility] = useState<AccessibilityState>(() => {
     const base = read(A11Y_KEY, { fontSize: 16, lineHeight: 1.6 });
@@ -81,12 +83,12 @@ const SettingsPanelsBridge: React.FC<SettingsPanelsBridgeProps> = ({ compact = t
     const notify = (description: string) => toast({ description, variant: 'warning' });
     if (storageErrorPending) {
       storageErrorPending = false;
-      notify('部分设置读取失败，已使用默认值');
+      notify(t('settings.panels.storageReadError', '部分设置读取失败，已使用默认值'));
     }
-    const onSaveError = () => notify('设置保存失败，请检查浏览器存储权限');
+    const onSaveError = () => notify(t('settings.panels.storageSaveError', '设置保存失败，请检查浏览器存储权限'));
     window.addEventListener('linguaread-settings-save-error', onSaveError);
     return () => window.removeEventListener('linguaread-settings-save-error', onSaveError);
-  }, [toast]);
+  }, [toast, t]);
 
   const saveAccessibility = useCallback((next: AccessibilityState) => {
     setAccessibility(next);
@@ -138,21 +140,21 @@ const SettingsPanelsBridge: React.FC<SettingsPanelsBridgeProps> = ({ compact = t
 
   return (
     <div data-testid="settings-panels-bridge" className="space-y-3">
-      {panel('Accessibility', <AccessibilitySettings settings={accessibility} onSave={saveAccessibility} />)}
-      {panel('Notifications', <NotificationSettings settings={notifications} onSave={saveNotifications} />)}
-      {panel('Cache & data', <CacheSettings
+      {panel(t('settings.panels.accessibility', '无障碍设置'), <AccessibilitySettings settings={accessibility} onSave={saveAccessibility} />)}
+      {panel(t('settings.panels.notifications', '通知设置'), <NotificationSettings settings={notifications} onSave={saveNotifications} />)}
+      {panel(t('settings.panels.cacheData', '缓存与数据'), <CacheSettings
         onClearArticleCache={() => {
-          void clearAllCache().then(() => toast({ description: '文章缓存已清空', variant: 'success' }))
+          void clearAllCache().then(() => toast({ description: t('settings.panels.articleCacheCleared', '文章缓存已清空'), variant: 'success' }))
             .catch((error) => {
               console.error('[SettingsPanelsBridge] Article cache clear failed:', error);
-              toast({ description: '文章缓存清除失败', variant: 'error' });
+              toast({ description: t('settings.panels.articleCacheError', '文章缓存清除失败'), variant: 'error' });
             });
         }}
         onClearAudioCache={() => {
-          void clearAudioCache().then(() => toast({ description: '音频缓存已清空', variant: 'success' }))
+          void clearAudioCache().then(() => toast({ description: t('settings.panels.audioCacheCleared', '音频缓存已清空'), variant: 'success' }))
             .catch((error) => {
               console.error('[SettingsPanelsBridge] Audio cache clear failed:', error);
-              toast({ description: '音频缓存清除失败', variant: 'error' });
+              toast({ description: t('settings.panels.audioCacheError', '音频缓存清除失败'), variant: 'error' });
             });
         }}
         onClearAllData={() => {
@@ -170,11 +172,11 @@ const SettingsPanelsBridge: React.FC<SettingsPanelsBridgeProps> = ({ compact = t
             authService.logout();
             appKeys.forEach((key) => localStorage.removeItem(key));
             window.dispatchEvent(new CustomEvent('linguaread-data-cleared'));
-            toast({ description: '本地数据已全部清除', variant: 'success' });
+            toast({ description: t('settings.panels.allDataCleared', '本地数据已全部清除'), variant: 'success' });
             window.location.assign('/landing');
           } catch (error) {
             console.error('[SettingsPanelsBridge] Clear-all failed:', error);
-            toast({ description: '本地数据清除失败', variant: 'error' });
+            toast({ description: t('settings.panels.clearAllError', '本地数据清除失败'), variant: 'error' });
           }
         }}
       />)}

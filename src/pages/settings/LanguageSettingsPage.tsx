@@ -72,10 +72,10 @@ export default function LanguageSettingsPage() {
       // Both persisted keys are written only on Save.
       localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
       localStorage.setItem('language', toI18nLanguage(prefs.uiLanguage));
-      toast({ description: t('settings.language.saved', 'Language settings saved'), variant: 'success' });
+      toast({ description: t('settings.language.saved', '语言设置已保存'), variant: 'success' });
     } catch (error) {
       console.error('[LanguageSettings] Save failed:', error);
-      toast({ description: t('settings.language.saveError', 'Could not save language settings'), variant: 'error' });
+      toast({ description: t('settings.language.saveError', '语言设置保存失败'), variant: 'error' });
     }
   };
 
@@ -85,14 +85,14 @@ export default function LanguageSettingsPage() {
 
       <PageContainer width="default" className="space-y-6">
         <PageHeader
-          title={t('settings.language.title', 'Language Settings')}
+          title={t('settings.language.title', '语言设置')}
           subtitle={t('settings.language.subtitle', '选择界面语言')}
           icon={<Languages className="w-5 h-5" />}
         />
         {/* UI Language */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
-          <h3 className="font-semibold text-gray-800 dark:text-white mb-1">{t('settings.language.uiLanguage', 'App Language')}</h3>
-          <p className="text-xs text-gray-500 dark:text-gray-300 mb-4">{t('settings.language.uiLanguageDesc', 'Choose the language for the app interface')}</p>
+          <h3 className="font-semibold text-gray-800 dark:text-white mb-1">{t('settings.language.uiLanguage', '界面语言')}</h3>
+          <p className="text-xs text-gray-500 dark:text-gray-300 mb-4">{t('settings.language.uiLanguageDesc', '选择应用界面使用的语言')}</p>
           <p className="text-[10px] text-gray-400 dark:text-gray-500 mb-3">
             {t('settings.language.supportedUiNote', '界面语言目前仅提供简体中文与 English。')}
           </p>
@@ -122,7 +122,7 @@ export default function LanguageSettingsPage() {
 
         {/* Save */}
         <Button variant="ghost" size="lg" fullWidth className="rounded-xl" onClick={() => void handleSave()}>
-          {t('settings.language.save', 'Save Changes')}
+          {t('settings.language.save', '保存更改')}
         </Button>
       </PageContainer>
     </div>

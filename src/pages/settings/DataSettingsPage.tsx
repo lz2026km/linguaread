@@ -1,5 +1,5 @@
 import Button from '../../components/ui/Button';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Database, CheckCircle2 } from 'lucide-react';
@@ -17,16 +17,16 @@ function formatBytes(bytes: number): string {
 }
 
 // Sizes are derived from the actual app-owned localStorage entries instead of
-// displaying invented numbers.
-const STORAGE_GROUPS: { label: string; match: (key: string) => boolean }[] = [
-  { label: 'Learning Progress', match: (k) => /progress|xp|srs|review|achievement|stats|quiz|vocab|book|note|highlight/i.test(k) },
-  { label: 'Chat History', match: (k) => /chat|message|conversation/i.test(k) },
-  { label: 'Bookings', match: (k) => /booking|lesson|tutor/i.test(k) },
-  { label: 'Settings', match: (k) => /setting|pref|appearance|theme|language|notification|connected|profile|accessib|privacy|contrast|screen|feature|flag/i.test(k) },
-  { label: 'Cache', match: (k) => /cache|asset|offline|sync|queue/i.test(k) },
+// displaying invented numbers. Patterns stay in the same order as their labels.
+const STORAGE_PATTERNS: ((key: string) => boolean)[] = [
+  (k) => /progress|xp|srs|review|achievement|stats|quiz|vocab|book|note|highlight/i.test(k),
+  (k) => /chat|message|conversation/i.test(k),
+  (k) => /booking|lesson|tutor/i.test(k),
+  (k) => /setting|pref|appearance|theme|language|notification|connected|profile|accessib|privacy|contrast|screen|feature|flag/i.test(k),
+  (k) => /cache|asset|offline|sync|queue/i.test(k),
   // Anything app-owned that no pattern above recognised, including legacy
   // non-prefixed keys such as `darkMode` / `language`.
-  { label: 'Other', match: () => true },
+  () => true,
 ];
 
 function isAppOwnedKey(key: string): boolean {
@@ -34,19 +34,6 @@ function isAppOwnedKey(key: string): boolean {
     key === 'darkMode' ||
     key === 'language' ||
     key === 'i18nextLng';
-}
-
-function measureStorage() {
-  const buckets = STORAGE_GROUPS.map((group) => ({ label: group.label, bytes: 0 }));
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (!key) continue;
-    if (!isAppOwnedKey(key)) continue;
-    const size = (key.length + (localStorage.getItem(key)?.length ?? 0)) * 2;
-    const groupIndex = STORAGE_GROUPS.findIndex((group) => group.match(key));
-    if (groupIndex >= 0) buckets[groupIndex].bytes += size;
-  }
-  return buckets.map((bucket) => ({ label: bucket.label, size: formatBytes(bucket.bytes) }));
 }
 
 export default function DataSettingsPage() {
@@ -57,22 +44,44 @@ export default function DataSettingsPage() {
   const [exportComplete, setExportComplete] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+
+  const measureStorage = useCallback(() => {
+    const labels = [
+      t('settings.data.bucketProgress', '学习进度'),
+      t('settings.data.bucketChat', '聊天记录'),
+      t('settings.data.bucketBookings', '预约记录'),
+      t('settings.data.bucketSettings', '设置'),
+      t('settings.data.bucketCache', '缓存'),
+      t('settings.data.bucketOther', '其他'),
+    ];
+    const buckets = labels.map((label) => ({ label, bytes: 0 }));
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key) continue;
+      if (!isAppOwnedKey(key)) continue;
+      const size = (key.length + (localStorage.getItem(key)?.length ?? 0)) * 2;
+      const groupIndex = STORAGE_PATTERNS.findIndex((group) => group(key));
+      if (groupIndex >= 0) buckets[groupIndex].bytes += size;
+    }
+    return buckets.map((bucket) => ({ label: bucket.label, size: formatBytes(bucket.bytes) }));
+  }, [t]);
+
   const [storedData, setStoredData] = useState(measureStorage);
 
   useEffect(() => {
     setStoredData(measureStorage());
-  }, [exportComplete, importing]);
+  }, [exportComplete, importing, measureStorage]);
 
   const handleExport = async () => {
     setExporting(true);
     try {
       await triggerExport();
       setExportComplete(true);
-      toast({ description: t('settings.data.exportSuccess', 'Export complete! Check your downloads.'), variant: 'success' });
+      toast({ description: t('settings.data.exportSuccess', '导出完成！请查看下载文件。'), variant: 'success' });
       setTimeout(() => setExportComplete(false), 3000);
     } catch (error) {
       console.error('[DataSettings] Export failed:', error);
-      toast({ description: t('settings.data.exportError', 'Export failed. Please try again.'), variant: 'error' });
+      toast({ description: t('settings.data.exportError', '导出失败，请重试。'), variant: 'error' });
     } finally {
       setExporting(false);
     }
@@ -92,15 +101,15 @@ export default function DataSettingsPage() {
         const result = await importData(file);
         if (result.success) {
           const skipped = result.skippedCategories.length
-            ? t('settings.data.importSkipped', ' ({{count}} categories skipped)', { count: result.skippedCategories.length })
+            ? t('settings.data.importSkipped', '（已跳过 {{count}} 个分类）', { count: result.skippedCategories.length })
             : '';
           toast({ description: `${result.message}${skipped}`, variant: 'success' });
         } else {
-          toast({ description: result.message || t('settings.data.importError', 'Import failed'), variant: 'error' });
+          toast({ description: result.message || t('settings.data.importError', '导入失败'), variant: 'error' });
         }
       } catch (error) {
         console.error('[DataSettings] Import failed:', error);
-        toast({ description: t('settings.data.importError', 'Import failed. Please check the file and try again.'), variant: 'error' });
+        toast({ description: t('settings.data.importError', '导入失败，请检查文件后重试。'), variant: 'error' });
       } finally {
         setImporting(false);
       }
@@ -121,11 +130,11 @@ export default function DataSettingsPage() {
       authService.logout();
       appKeys.forEach((key) => localStorage.removeItem(key));
       setStoredData(measureStorage());
-      toast({ description: t('settings.data.deleteSuccess', 'Account data deleted. Redirecting...'), variant: 'success' });
+      toast({ description: t('settings.data.deleteSuccess', '账户数据已删除，正在跳转...'), variant: 'success' });
       window.location.assign('/landing');
     } catch (error) {
       console.error('[DataSettings] Delete failed:', error);
-      toast({ description: t('settings.data.deleteError', 'Could not delete data. Please try again.'), variant: 'error' });
+      toast({ description: t('settings.data.deleteError', '无法删除数据，请重试。'), variant: 'error' });
     }
   };
 
@@ -135,22 +144,22 @@ export default function DataSettingsPage() {
 
       <PageContainer width="default" className="space-y-6">
         <PageHeader
-          title={t('settings.data.title', 'Data & Privacy')}
+          title={t('settings.data.title', '数据与隐私')}
           subtitle={t('settings.data.subtitle', '导出、导入与管理你的学习数据')}
           icon={<Database className="w-5 h-5" />}
         />
         {/* Export Data */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
-          <h3 className="font-semibold text-gray-800 dark:text-white mb-1">{t('settings.data.export', 'Export Your Data')}</h3>
+          <h3 className="font-semibold text-gray-800 dark:text-white mb-1">{t('settings.data.export', '导出你的数据')}</h3>
           <p className="text-xs text-gray-500 dark:text-gray-300 mb-4">
-            {t('settings.data.exportDesc', 'Download a copy of all your learning data, progress, and settings.')}
+            {t('settings.data.exportDesc', '下载包含全部学习数据、进度与设置的副本。')}
           </p>
           <Button variant="ghost"
             onClick={handleExport}
             disabled={exporting}
             className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-500 disabled:opacity-50 transition-colors"
           >
-            {exporting ? t('settings.data.exporting', 'Exporting...') : t('settings.data.exportButton', 'Export Data')}
+            {exporting ? t('settings.data.exporting', '正在导出...') : t('settings.data.exportButton', '导出数据')}
           </Button>
 
           {exportComplete && (
@@ -162,16 +171,16 @@ export default function DataSettingsPage() {
               className="flex items-center gap-1.5 text-sm text-emerald-600 dark:text-emerald-400 mt-2"
             >
               <CheckCircle2 className="w-4 h-4" />
-              {t('settings.data.exportSuccess', 'Export complete! Check your downloads.')}
+              {t('settings.data.exportSuccess', '导出完成！请查看下载文件。')}
             </motion.p>
           )}
         </div>
 
         {/* Import Data */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
-          <h3 className="font-semibold text-gray-800 dark:text-white mb-1">{t('settings.data.import', 'Import Data')}</h3>
+          <h3 className="font-semibold text-gray-800 dark:text-white mb-1">{t('settings.data.import', '导入数据')}</h3>
           <p className="text-xs text-gray-500 dark:text-gray-300 mb-4">
-            {t('settings.data.importDesc', 'Restore your data from a previously exported file.')}
+            {t('settings.data.importDesc', '从之前导出的文件恢复数据。')}
           </p>
           <Button variant="ghost"
             onClick={handleImport}
@@ -179,14 +188,14 @@ export default function DataSettingsPage() {
             className="w-full py-3 bg-gray-50 dark:bg-gray-800/50 text-gray-800 dark:text-white rounded-xl font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
           >
             {importing
-              ? t('settings.data.importing', 'Importing...')
-              : t('settings.data.importButton', 'Import Data')}
+              ? t('settings.data.importing', '正在导入...')
+              : t('settings.data.importButton', '导入数据')}
           </Button>
         </div>
 
         {/* Stored Data */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
-          <h3 className="font-semibold text-gray-800 dark:text-white mb-3">{t('settings.data.storedData', 'Stored Data')}</h3>
+          <h3 className="font-semibold text-gray-800 dark:text-white mb-3">{t('settings.data.storedData', '已存储数据')}</h3>
           <div className="space-y-2">
             {storedData.map((item) => (
               <div key={item.label} className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-700 last:border-0">
@@ -199,9 +208,9 @@ export default function DataSettingsPage() {
 
         {/* Danger Zone */}
         <div className="bg-red-50 dark:bg-red-500/5 rounded-2xl border border-red-200 dark:border-red-500/20 p-4">
-          <h3 className="font-semibold text-red-600 dark:text-red-400 mb-1">{t('settings.data.dangerZone', 'Danger Zone')}</h3>
+          <h3 className="font-semibold text-red-600 dark:text-red-400 mb-1">{t('settings.data.dangerZone', '危险区域')}</h3>
           <p className="text-xs text-gray-500 dark:text-gray-300 mb-4">
-            {t('settings.data.deleteWarning', 'Permanently delete your account and all associated data. This action cannot be undone.')}
+            {t('settings.data.deleteWarning', '永久删除你的账户及所有关联数据，此操作无法撤销。')}
           </p>
 
           {!showDeleteConfirm ? (
@@ -209,7 +218,7 @@ export default function DataSettingsPage() {
               onClick={() => setShowDeleteConfirm(true)}
               className="w-full py-3 bg-red-100 text-red-600 dark:bg-red-600/20 dark:text-red-400 rounded-xl font-medium hover:bg-red-200 dark:hover:bg-red-600/30 transition-colors"
             >
-              {t('settings.data.deleteAccount', 'Delete Account')}
+              {t('settings.data.deleteAccount', '删除账户')}
             </Button>
           ) : (
             <motion.div
@@ -218,7 +227,7 @@ export default function DataSettingsPage() {
               className="space-y-3"
             >
               <p className="text-sm text-red-600 dark:text-red-300">
-                {t('settings.data.confirmDelete', 'Type "DELETE" to confirm:')}
+                {t('settings.data.confirmDelete', '输入“DELETE”以确认：')}
               </p>
               <input
                 type="text"
@@ -232,14 +241,14 @@ export default function DataSettingsPage() {
                   onClick={() => { setShowDeleteConfirm(false); setDeleteConfirmText(''); }}
                   className="flex-1 py-2.5 bg-white dark:bg-gray-800/50 text-gray-800 dark:text-white border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                 >
-                  {t('settings.data.cancel', 'Cancel')}
+                  {t('settings.data.cancel', '取消')}
                 </Button>
                 <Button variant="ghost"
                   onClick={handleDeleteAccount}
                   disabled={deleteConfirmText !== 'DELETE'}
                   className="flex-1 py-2.5 bg-red-600 text-white rounded-xl hover:bg-red-500 disabled:opacity-50 transition-colors"
                 >
-                  {t('settings.data.confirmButton', 'Delete Forever')}
+                  {t('settings.data.confirmButton', '永久删除')}
                 </Button>
               </div>
             </motion.div>

@@ -1,5 +1,5 @@
 import Button from '../../components/ui/Button';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Bell } from 'lucide-react';
@@ -21,23 +21,14 @@ interface NotificationSetting {
   enabled: boolean;
 }
 
-const META: Record<string, { label: string; description: string }> = {
-  lessons: { label: 'Lesson Reminders', description: 'Get reminded before scheduled lessons' },
-  goals: { label: 'Goal Progress', description: 'Updates on your goal progress' },
-  streak: { label: 'Streak Reminders', description: 'Reminders to maintain your learning streak' },
-  achievements: { label: 'Achievements', description: 'When you earn new badges or achievements' },
-  messages: { label: 'New Messages', description: 'Notifications for new chat messages' },
-  tutors: { label: 'Tutor Responses', description: 'When a tutor responds to your message' },
-  promotions: { label: 'Promotions', description: 'Special offers and discounts' },
-  newsletter: { label: 'Newsletter', description: 'Weekly learning tips and updates' },
-};
+type NotificationMeta = Record<string, { label: string; description: string }>;
 
-function toSettings(prefs: NotificationPreferences): NotificationSetting[] {
+function toSettings(prefs: NotificationPreferences, meta: NotificationMeta): NotificationSetting[] {
   return prefs.settings.map((entry) => ({
     id: entry.id,
     enabled: entry.enabled,
-    label: META[entry.id]?.label ?? entry.id,
-    description: META[entry.id]?.description ?? '',
+    label: meta[entry.id]?.label ?? entry.id,
+    description: meta[entry.id]?.description ?? '',
   }));
 }
 
@@ -45,13 +36,58 @@ export default function NotificationSettingsPage() {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [prefs, setPrefs] = useState<NotificationPreferences>(getNotificationPreferences);
-  const [settings, setSettings] = useState<NotificationSetting[]>(() => toSettings(prefs));
+
+  const meta = useMemo<NotificationMeta>(() => ({
+    lessons: {
+      label: t('settings.notifications.lessonReminders', '课程提醒'),
+      description: t('settings.notifications.lessonRemindersDesc', '课程开始前提醒你'),
+    },
+    goals: {
+      label: t('settings.notifications.goalProgress', '目标进度'),
+      description: t('settings.notifications.goalProgressDesc', '学习目标进度更新'),
+    },
+    streak: {
+      label: t('settings.notifications.streakReminders', '连续学习提醒'),
+      description: t('settings.notifications.streakRemindersDesc', '提醒你保持连续学习'),
+    },
+    achievements: {
+      label: t('settings.notifications.achievements', '成就'),
+      description: t('settings.notifications.achievementsDesc', '获得新徽章或成就时通知你'),
+    },
+    messages: {
+      label: t('settings.notifications.newMessages', '新消息'),
+      description: t('settings.notifications.newMessagesDesc', '收到新聊天消息时通知你'),
+    },
+    tutors: {
+      label: t('settings.notifications.tutorResponses', '导师回复'),
+      description: t('settings.notifications.tutorResponsesDesc', '导师回复你的消息时通知你'),
+    },
+    promotions: {
+      label: t('settings.notifications.promotions', '优惠活动'),
+      description: t('settings.notifications.promotionsDesc', '特惠与折扣信息'),
+    },
+    newsletter: {
+      label: t('settings.notifications.newsletter', '每周资讯'),
+      description: t('settings.notifications.newsletterDesc', '每周学习技巧与动态'),
+    },
+  }), [t]);
+
+  const [settings, setSettings] = useState<NotificationSetting[]>(() => toSettings(prefs, meta));
 
   useEffect(() => {
     // getNotificationPreferences() repairs corrupt storage with sanitized
     // defaults, so there is no separate "load error" path anymore.
     configureNotificationSettings();
   }, []);
+
+  // Re-translate the list when the app language changes, keeping toggles.
+  useEffect(() => {
+    setSettings((prev) => prev.map((s) => ({
+      ...s,
+      label: meta[s.id]?.label ?? s.id,
+      description: meta[s.id]?.description ?? '',
+    })));
+  }, [meta]);
 
   const toggleSetting = (id: string) => {
     setSettings((prev) =>
@@ -70,10 +106,10 @@ export default function NotificationSettingsPage() {
     try {
       saveNotificationPreferences(next);
       setPrefs(next);
-      toast({ description: t('settings.notifications.saved', 'Notification settings saved'), variant: 'success' });
+      toast({ description: t('settings.notifications.saved', '通知设置已保存'), variant: 'success' });
     } catch (error) {
       console.error('[NotificationSettings] Save failed:', error);
-      toast({ description: t('settings.notifications.saveError', 'Could not save notification settings'), variant: 'error' });
+      toast({ description: t('settings.notifications.saveError', '通知设置保存失败'), variant: 'error' });
     }
   };
 
@@ -83,7 +119,7 @@ export default function NotificationSettingsPage() {
 
       <PageContainer width="default" className="space-y-6">
         <PageHeader
-          title={t('settings.notifications.title', 'Notification Settings')}
+          title={t('settings.notifications.title', '通知设置')}
           subtitle={t('settings.notifications.subtitle', '按需开启提醒，专注你的学习节奏')}
           icon={<Bell className="w-5 h-5" />}
         />
@@ -117,14 +153,14 @@ export default function NotificationSettingsPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="font-medium text-gray-800 dark:text-white">{t('settings.notifications.reminderTime', 'Reminder time')}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-300">{t('settings.notifications.reminderTimeDesc', 'When your daily reminder should fire')}</p>
+              <p className="font-medium text-gray-800 dark:text-white">{t('settings.notifications.reminderTime', '提醒时间')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-300">{t('settings.notifications.reminderTimeDesc', '每日提醒的发送时间')}</p>
             </div>
             <input
               type="time"
               value={prefs.reminderTime}
               onChange={(e) => setPrefs(prev => ({ ...prev, reminderTime: e.target.value }))}
-              aria-label={t('settings.notifications.reminderTime', 'Reminder time')}
+              aria-label={t('settings.notifications.reminderTime', '提醒时间')}
               className="px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white text-sm focus:outline-none"
             />
           </div>
@@ -134,8 +170,8 @@ export default function NotificationSettingsPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <p className="font-medium text-gray-800 dark:text-white">{t('settings.notifications.quietHours', 'Quiet Hours')}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-300">{t('settings.notifications.quietHoursDesc', 'Pause notifications during specific hours')}</p>
+              <p className="font-medium text-gray-800 dark:text-white">{t('settings.notifications.quietHours', '免打扰时段')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-300">{t('settings.notifications.quietHoursDesc', '在指定时段暂停通知')}</p>
             </div>
             <Button variant="ghost"
               onClick={() => setPrefs(prev => ({
@@ -144,7 +180,7 @@ export default function NotificationSettingsPage() {
               }))}
               role="switch"
               aria-checked={prefs.quietHours.enabled}
-              aria-label={t('settings.notifications.quietHours', 'Quiet Hours')}
+              aria-label={t('settings.notifications.quietHours', '免打扰时段')}
               className={`w-12 h-6 !px-0 rounded-full transition-colors ${prefs.quietHours.enabled ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'}`}
             >
               <motion.div
@@ -161,7 +197,7 @@ export default function NotificationSettingsPage() {
               className="flex items-center gap-4"
             >
               <div>
-                <label className="text-xs text-gray-500 dark:text-gray-300 block mb-1">{t('settings.notifications.quietFrom', 'From')}</label>
+                <label className="text-xs text-gray-500 dark:text-gray-300 block mb-1">{t('settings.notifications.quietFrom', '从')}</label>
                 <input
                   type="time"
                   value={prefs.quietHours.start}
@@ -173,7 +209,7 @@ export default function NotificationSettingsPage() {
                 />
               </div>
               <div>
-                <label className="text-xs text-gray-500 dark:text-gray-300 block mb-1">{t('settings.notifications.quietTo', 'To')}</label>
+                <label className="text-xs text-gray-500 dark:text-gray-300 block mb-1">{t('settings.notifications.quietTo', '到')}</label>
                 <input
                   type="time"
                   value={prefs.quietHours.end}
@@ -190,7 +226,7 @@ export default function NotificationSettingsPage() {
 
         {/* Save */}
         <Button variant="ghost" size="lg" fullWidth className="rounded-xl" onClick={handleSave}>
-          {t('settings.notifications.save', 'Save Changes')}
+          {t('settings.notifications.save', '保存更改')}
         </Button>
       </PageContainer>
     </div>

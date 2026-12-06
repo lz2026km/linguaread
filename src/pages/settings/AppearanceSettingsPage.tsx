@@ -30,24 +30,24 @@ const STORAGE_KEY = 'linguaread_appearance';
  */
 const THEME_KEY = 'linguaread_theme_preference';
 
-const themes: { id: Theme; label: string; icon: LucideIcon }[] = [
-  { id: 'dark', label: 'Dark', icon: Moon },
-  { id: 'light', label: 'Light', icon: Sun },
-  { id: 'system', label: 'System', icon: Monitor },
+const themes: { id: Theme; icon: LucideIcon }[] = [
+  { id: 'dark', icon: Moon },
+  { id: 'light', icon: Sun },
+  { id: 'system', icon: Monitor },
 ];
 
-const accentColors: { id: AccentColor; label: string; color: string }[] = [
-  { id: 'blue', label: 'Blue', color: '#4f46e5' },
-  { id: 'purple', label: 'Purple', color: '#7c3aed' },
-  { id: 'emerald', label: 'Emerald', color: '#10B981' },
-  { id: 'amber', label: 'Amber', color: '#F59E0B' },
-  { id: 'rose', label: 'Rose', color: '#F43F5E' },
+const accentColors: { id: AccentColor; color: string }[] = [
+  { id: 'blue', color: '#4f46e5' },
+  { id: 'purple', color: '#7c3aed' },
+  { id: 'emerald', color: '#10B981' },
+  { id: 'amber', color: '#F59E0B' },
+  { id: 'rose', color: '#F43F5E' },
 ];
 
-const fontSizes: { id: FontSize; label: string; size: string }[] = [
-  { id: 'small', label: 'Small', size: '14px' },
-  { id: 'medium', label: 'Medium', size: '16px' },
-  { id: 'large', label: 'Large', size: '18px' },
+const fontSizes: { id: FontSize; size: string }[] = [
+  { id: 'small', size: '14px' },
+  { id: 'medium', size: '16px' },
+  { id: 'large', size: '18px' },
 ];
 
 const DEFAULT_PREFS: AppearancePrefs = {
@@ -122,6 +122,24 @@ export default function AppearanceSettingsPage() {
   const { toast } = useToast();
   const [prefs, setPrefs] = useState<AppearancePrefs>(loadPrefs);
 
+  const themeLabels: Record<Theme, string> = {
+    dark: t('settings.appearance.themeDark', '深色'),
+    light: t('settings.appearance.themeLight', '浅色'),
+    system: t('settings.appearance.themeSystem', '跟随系统'),
+  };
+  const accentLabels: Record<AccentColor, string> = {
+    blue: t('settings.appearance.accentBlue', '蓝色'),
+    purple: t('settings.appearance.accentPurple', '紫色'),
+    emerald: t('settings.appearance.accentEmerald', '翠绿'),
+    amber: t('settings.appearance.accentAmber', '琥珀'),
+    rose: t('settings.appearance.accentRose', '玫红'),
+  };
+  const fontLabels: Record<FontSize, string> = {
+    small: t('settings.appearance.fontSmall', '小'),
+    medium: t('settings.appearance.fontMedium', '中'),
+    large: t('settings.appearance.fontLarge', '大'),
+  };
+
   useEffect(() => {
     if (prefsLoadFailed) {
       prefsLoadFailed = false;
@@ -166,9 +184,9 @@ export default function AppearanceSettingsPage() {
       const { theme, ...rest } = prefs;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(rest));
       localStorage.setItem(THEME_KEY, theme);
-      toast({ description: t('settings.appearance.saved', 'Appearance settings saved'), variant: 'success' });
+      toast({ description: t('settings.appearance.saved', '外观设置已保存'), variant: 'success' });
     } catch {
-      toast({ description: t('settings.appearance.saveError', 'Could not save appearance settings'), variant: 'error' });
+      toast({ description: t('settings.appearance.saveError', '外观设置保存失败'), variant: 'error' });
     }
   };
 
@@ -178,13 +196,13 @@ export default function AppearanceSettingsPage() {
 
       <PageContainer width="default" className="space-y-6">
         <PageHeader
-          title={t('settings.appearance.titlePage', 'Appearance')}
+          title={t('settings.appearance.titlePage', '外观')}
           subtitle={t('settings.appearance.subtitle', '打造最舒适的学习界面')}
           icon={<Palette className="w-5 h-5" />}
         />
         {/* Theme */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
-          <h3 className="font-semibold text-gray-800 dark:text-white mb-3">{t('settings.appearance.theme', 'Theme')}</h3>
+          <h3 className="font-semibold text-gray-800 dark:text-white mb-3">{t('settings.appearance.theme', '主题')}</h3>
           <div className="grid grid-cols-3 gap-3">
             {themes.map((theme) => (
               <motion.button
@@ -199,7 +217,7 @@ export default function AppearanceSettingsPage() {
                 }`}
               >
                 <theme.icon className="w-6 h-6 mx-auto mb-1" />
-                <span className="text-sm text-gray-800 dark:text-white">{theme.label}</span>
+                <span className="text-sm text-gray-800 dark:text-white">{themeLabels[theme.id]}</span>
               </motion.button>
             ))}
           </div>
@@ -207,14 +225,14 @@ export default function AppearanceSettingsPage() {
 
         {/* Accent Color */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
-          <h3 className="font-semibold text-gray-800 dark:text-white mb-3">{t('settings.appearance.accentColor', 'Accent Color')}</h3>
+          <h3 className="font-semibold text-gray-800 dark:text-white mb-3">{t('settings.appearance.accentColor', '强调色')}</h3>
           <div className="flex gap-3">
             {accentColors.map((color) => (
               <motion.button
                 key={color.id}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => updatePref('accentColor', color.id)}
-                aria-label={color.label}
+                aria-label={accentLabels[color.id]}
                 aria-pressed={prefs.accentColor === color.id}
                 className={`w-12 h-12 rounded-full transition-all ${
                   prefs.accentColor === color.id ? 'ring-2 ring-indigo-500 ring-offset-2 ring-offset-white dark:ring-offset-gray-900' : ''
@@ -227,7 +245,7 @@ export default function AppearanceSettingsPage() {
 
         {/* Font Size */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
-          <h3 className="font-semibold text-gray-800 dark:text-white mb-3">{t('settings.appearance.fontSize', 'Font Size')}</h3>
+          <h3 className="font-semibold text-gray-800 dark:text-white mb-3">{t('settings.appearance.fontSize', '字号')}</h3>
           <div className="grid grid-cols-3 gap-3">
             {fontSizes.map((font) => (
               <motion.button
@@ -242,7 +260,7 @@ export default function AppearanceSettingsPage() {
                 }`}
               >
                 <span className="text-gray-800 dark:text-white" style={{ fontSize: font.size }}>Aa</span>
-                <span className="text-xs text-gray-500 dark:text-gray-300 block mt-1">{font.label}</span>
+                <span className="text-xs text-gray-500 dark:text-gray-300 block mt-1">{fontLabels[font.id]}</span>
               </motion.button>
             ))}
           </div>
@@ -252,14 +270,14 @@ export default function AppearanceSettingsPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium text-gray-800 dark:text-white">{t('settings.appearance.animations', 'Animations')}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-300">{t('settings.appearance.animationsDesc', 'Enable smooth transitions and animations')}</p>
+              <p className="font-medium text-gray-800 dark:text-white">{t('settings.appearance.animations', '动画')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-300">{t('settings.appearance.animationsDesc', '启用平滑过渡与动画效果')}</p>
             </div>
             <Button variant="ghost"
               onClick={() => updatePref('animations', !prefs.animations)}
               role="switch"
               aria-checked={prefs.animations}
-              aria-label={t('settings.appearance.animations', 'Animations')}
+              aria-label={t('settings.appearance.animations', '动画')}
               className={`w-12 h-6 !px-0 rounded-full transition-colors ${prefs.animations ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'}`}
             >
               <motion.div
@@ -271,14 +289,14 @@ export default function AppearanceSettingsPage() {
 
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium text-gray-800 dark:text-white">{t('settings.appearance.compactMode', 'Compact Mode')}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-300">{t('settings.appearance.compactModeDesc', 'Reduce spacing for more content on screen')}</p>
+              <p className="font-medium text-gray-800 dark:text-white">{t('settings.appearance.compactMode', '紧凑模式')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-300">{t('settings.appearance.compactModeDesc', '缩小间距，在屏幕上显示更多内容')}</p>
             </div>
             <Button variant="ghost"
               onClick={() => updatePref('compactMode', !prefs.compactMode)}
               role="switch"
               aria-checked={prefs.compactMode}
-              aria-label={t('settings.appearance.compactMode', 'Compact Mode')}
+              aria-label={t('settings.appearance.compactMode', '紧凑模式')}
               className={`w-12 h-6 !px-0 rounded-full transition-colors ${prefs.compactMode ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-white/20'}`}
             >
               <motion.div
@@ -291,7 +309,7 @@ export default function AppearanceSettingsPage() {
 
         {/* Save */}
         <Button variant="ghost" size="lg" fullWidth onClick={handleSave}>
-          {t('settings.appearance.save', 'Save Changes')}
+          {t('settings.appearance.save', '保存更改')}
         </Button>
       </PageContainer>
     </div>

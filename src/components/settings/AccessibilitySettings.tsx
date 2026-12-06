@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import {
 
@@ -26,6 +27,7 @@ export default function AccessibilitySettings({
   settings,
   onSave,
 }: AccessibilitySettingsProps) {
+  const { t } = useTranslation();
   const [localSettings, setLocalSettings] = useState({ ...settings });
   const [saved, setSaved] = useState(false);
 
@@ -74,7 +76,7 @@ export default function AccessibilitySettings({
       <div className="flex items-center gap-2 mb-4">
         <Accessibility className="w-5 h-5 text-indigo-500" />
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-          Accessibility Settings
+          {t('settings.a11y.title', '无障碍设置')}
         </h3>
       </div>
 
@@ -85,9 +87,9 @@ export default function AccessibilitySettings({
             <Type className="w-4 h-4 text-indigo-500" />
           </div>
           <div>
-            <p className="text-sm font-medium text-gray-900 dark:text-white">Font Size</p>
+            <p className="text-sm font-medium text-gray-900 dark:text-white">{t('settings.a11y.fontSize', '字号')}</p>
             <p className="text-xs text-text-muted">
-              Current: {localSettings.fontSize}px
+              {t('settings.a11y.current', '当前：')}{localSettings.fontSize}px
             </p>
           </div>
         </div>
@@ -113,9 +115,9 @@ export default function AccessibilitySettings({
             <AlignJustify className="w-4 h-4 text-green-500" />
           </div>
           <div>
-            <p className="text-sm font-medium text-gray-900 dark:text-white">Line Height</p>
+            <p className="text-sm font-medium text-gray-900 dark:text-white">{t('settings.a11y.lineHeight', '行高')}</p>
             <p className="text-xs text-text-muted">
-              Current: {localSettings.lineHeight.toFixed(1)}
+              {t('settings.a11y.current', '当前：')}{localSettings.lineHeight.toFixed(1)}
             </p>
           </div>
         </div>
@@ -143,10 +145,10 @@ export default function AccessibilitySettings({
             </div>
             <div>
               <p className="text-sm font-medium text-gray-900 dark:text-white">
-                Reduced Motion
+                {t('settings.a11y.reducedMotion', '减少动态效果')}
               </p>
               <p className="text-xs text-text-muted">
-                Minimize animations throughout the app
+                {t('settings.a11y.reducedMotionDesc', '尽量减少应用内的动画效果')}
               </p>
             </div>
           </div>
@@ -166,10 +168,10 @@ export default function AccessibilitySettings({
             </div>
             <div>
               <p className="text-sm font-medium text-gray-900 dark:text-white">
-                High Contrast Mode
+                {t('settings.a11y.highContrast', '高对比度模式')}
               </p>
               <p className="text-xs text-text-muted">
-                Increase contrast for better visibility
+                {t('settings.a11y.highContrastDesc', '提高对比度以提升可见性')}
               </p>
             </div>
           </div>
@@ -189,10 +191,10 @@ export default function AccessibilitySettings({
             </div>
             <div>
               <p className="text-sm font-medium text-gray-900 dark:text-white">
-                Screen Reader Mode
+                {t('settings.a11y.screenReader', '屏幕阅读器模式')}
               </p>
               <p className="text-xs text-text-muted">
-                Optimize layout for screen readers
+                {t('settings.a11y.screenReaderDesc', '为屏幕阅读器优化布局')}
               </p>
             </div>
           </div>
@@ -214,7 +216,7 @@ export default function AccessibilitySettings({
         }`}
       >
         <Save className="w-4 h-4" />
-        {saved ? 'Saved!' : 'Save Settings'}
+        {saved ? t('settings.a11y.saved', '已保存') : t('settings.a11y.save', '保存设置')}
       </Button>
     </div>
   );

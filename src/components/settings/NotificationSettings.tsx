@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import {
 
@@ -23,6 +24,7 @@ interface NotificationSettingsProps {
 }
 
 export default function NotificationSettings({ settings, onSave }: NotificationSettingsProps) {
+  const { t } = useTranslation();
   const [localSettings, setLocalSettings] = useState({ ...settings });
   const [saved, setSaved] = useState(false);
 
@@ -68,7 +70,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
       <div className="flex items-center gap-2 mb-4">
         <Bell className="w-5 h-5 text-indigo-500" />
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-          Notification Preferences
+          {t('settings.notificationPrefs.title', '通知偏好')}
         </h3>
       </div>
 
@@ -80,9 +82,9 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
               <Clock className="w-4 h-4 text-indigo-500" />
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-900 dark:text-white">Daily Reminder</p>
+              <p className="text-sm font-medium text-gray-900 dark:text-white">{t('settings.notificationPrefs.dailyReminder', '每日提醒')}</p>
               <p className="text-xs text-text-muted">
-                Get reminded to study every day
+                {t('settings.notificationPrefs.dailyReminderDesc', '每天提醒你学习')}
               </p>
             </div>
           </div>
@@ -98,7 +100,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
             className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700"
           >
             <label className="block text-xs font-medium text-text-muted mb-1.5">
-              Reminder Time
+              {t('settings.notificationPrefs.reminderTime', '提醒时间')}
             </label>
             <input
               type="time"
@@ -119,10 +121,10 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
             </div>
             <div>
               <p className="text-sm font-medium text-gray-900 dark:text-white">
-                Achievement Notifications
+                {t('settings.notificationPrefs.achievementNotifications', '成就通知')}
               </p>
               <p className="text-xs text-text-muted">
-                Get notified when you unlock achievements
+                {t('settings.notificationPrefs.achievementNotificationsDesc', '解锁成就时通知我')}
               </p>
             </div>
           </div>
@@ -142,10 +144,10 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
             </div>
             <div>
               <p className="text-sm font-medium text-gray-900 dark:text-white">
-                Study Reminder
+                {t('settings.notificationPrefs.studyReminder', '学习提醒')}
               </p>
               <p className="text-xs text-text-muted">
-                Remind me to continue reading
+                {t('settings.notificationPrefs.studyReminderDesc', '提醒我继续阅读')}
               </p>
             </div>
           </div>
@@ -165,10 +167,10 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
             </div>
             <div>
               <p className="text-sm font-medium text-gray-900 dark:text-white">
-                Weekly Report
+                {t('settings.notificationPrefs.weeklyReport', '每周报告')}
               </p>
               <p className="text-xs text-text-muted">
-                Receive a weekly learning summary
+                {t('settings.notificationPrefs.weeklyReportDesc', '接收每周学习摘要')}
               </p>
             </div>
           </div>
@@ -190,7 +192,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
         }`}
       >
         <Save className="w-4 h-4" />
-        {saved ? 'Saved!' : 'Save Preferences'}
+        {saved ? t('settings.notificationPrefs.saved', '已保存') : t('settings.notificationPrefs.save', '保存偏好')}
       </Button>
     </div>
   );

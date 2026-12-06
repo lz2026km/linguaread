@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import {
   Shield,
@@ -28,6 +29,7 @@ export default function PrivacySettings({
   onSave,
   onDeleteAccount,
 }: PrivacySettingsProps) {
+  const { t } = useTranslation();
   const [localSettings, setLocalSettings] = useState({ ...settings });
   const [saved, setSaved] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -69,11 +71,17 @@ export default function PrivacySettings({
     </Button>
   );
 
-  const RETENTION_OPTIONS = [
-    { label: '30 days', value: 30 },
-    { label: '90 days', value: 90 },
-    { label: '1 year', value: 365 },
-    { label: 'Forever', value: 99999 },
+  const cookieOptions = [
+    { label: t('settings.privacyPanel.cookieEssential', '仅必要'), value: 'Essential Only' },
+    { label: t('settings.privacyPanel.cookieFunctional', '功能性'), value: 'Functional' },
+    { label: t('settings.privacyPanel.cookieAll', '全部'), value: 'All' },
+  ];
+
+  const retentionOptions = [
+    { label: t('settings.privacyPanel.retention30', '30 天'), value: 30 },
+    { label: t('settings.privacyPanel.retention90', '90 天'), value: 90 },
+    { label: t('settings.privacyPanel.retentionYear', '1 年'), value: 365 },
+    { label: t('settings.privacyPanel.retentionForever', '永久'), value: 99999 },
   ];
 
   return (
@@ -81,7 +89,7 @@ export default function PrivacySettings({
       <div className="flex items-center gap-2 mb-4">
         <Shield className="w-5 h-5 text-indigo-500" />
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-          Privacy Settings
+          {t('settings.privacyPanel.title', '隐私设置')}
         </h3>
       </div>
 
@@ -94,10 +102,10 @@ export default function PrivacySettings({
             </div>
             <div>
               <p className="text-sm font-medium text-gray-900 dark:text-white">
-                Analytics Opt-in
+                {t('settings.privacyPanel.analyticsOptIn', '参与数据分析')}
               </p>
               <p className="text-xs text-text-muted">
-                Help improve the app by sharing anonymous usage data
+                {t('settings.privacyPanel.analyticsDesc', '分享匿名使用数据，帮助改进应用')}
               </p>
             </div>
           </div>
@@ -116,28 +124,28 @@ export default function PrivacySettings({
           </div>
           <div>
             <p className="text-sm font-medium text-gray-900 dark:text-white">
-              Cookie Preferences
+              {t('settings.privacyPanel.cookiePrefs', 'Cookie 偏好设置')}
             </p>
             <p className="text-xs text-text-muted">
-              Manage how cookies are used
+              {t('settings.privacyPanel.cookieDesc', '管理 Cookie 的使用方式')}
             </p>
           </div>
         </div>
         <div className="flex gap-2">
-          {['Essential Only', 'Functional', 'All'].map((pref) => (
+          {cookieOptions.map((pref) => (
             <Button variant="ghost"
-              key={pref}
+              key={pref.value}
               onClick={() => {
-                setLocalSettings((prev) => ({ ...prev, cookiePreferences: pref }));
+                setLocalSettings((prev) => ({ ...prev, cookiePreferences: pref.value }));
                 setSaved(false);
               }}
               className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg transition-colors ${
-                localSettings.cookiePreferences === pref
+                localSettings.cookiePreferences === pref.value
                   ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-600'
                   : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted border border-transparent hover:bg-gray-200 dark:hover:bg-gray-600'
               }`}
             >
-              {pref}
+              {pref.label}
             </Button>
           ))}
         </div>
@@ -151,15 +159,15 @@ export default function PrivacySettings({
           </div>
           <div>
             <p className="text-sm font-medium text-gray-900 dark:text-white">
-              Data Retention
+              {t('settings.privacyPanel.dataRetention', '数据保留')}
             </p>
             <p className="text-xs text-text-muted">
-              How long to keep your activity data
+              {t('settings.privacyPanel.dataRetentionDesc', '活动数据的保留时长')}
             </p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          {RETENTION_OPTIONS.map((opt) => (
+          {retentionOptions.map((opt) => (
             <Button variant="ghost"
               key={opt.value}
               onClick={() => handleRetentionChange(opt.value)}
@@ -186,7 +194,7 @@ export default function PrivacySettings({
         }`}
       >
         <Save className="w-4 h-4" />
-        {saved ? 'Saved!' : 'Save Privacy Settings'}
+        {saved ? t('settings.privacyPanel.saved', '已保存') : t('settings.privacyPanel.save', '保存隐私设置')}
       </Button>
 
       {/* Delete Account */}
@@ -195,17 +203,17 @@ export default function PrivacySettings({
           <AlertTriangle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="text-sm font-medium text-red-700 dark:text-red-400">
-              Delete Account
+              {t('settings.privacyPanel.deleteAccount', '删除账号')}
             </p>
             <p className="text-xs text-red-600/70 dark:text-red-400/70 mt-0.5">
-              Permanently delete your account and all associated data.
+              {t('settings.privacyPanel.deleteAccountDesc', '永久删除你的账号及所有关联数据。')}
             </p>
             <Button variant="danger"
               onClick={() => setShowDeleteConfirm(true)}
               className="mt-3 flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-red-500 hover:bg-red-600 rounded-lg transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              Delete Account
+              {t('settings.privacyPanel.deleteAccount', '删除账号')}
             </Button>
           </div>
         </div>
@@ -214,13 +222,13 @@ export default function PrivacySettings({
       <ConfirmDialog
         open={showDeleteConfirm}
         onOpenChange={setShowDeleteConfirm}
-        title="Delete Account?"
-        description="This action is permanent and cannot be undone. All your data will be erased."
+        title={t('settings.privacyPanel.deleteTitle', '确定删除账号？')}
+        description={t('settings.privacyPanel.deleteDesc', '此操作不可撤销，你的所有数据将被永久删除。')}
         onConfirm={() => {
           onDeleteAccount?.();
           setShowDeleteConfirm(false);
         }}
-        confirmText="Delete Account"
+        confirmText={t('settings.privacyPanel.deleteConfirm', '删除账号')}
         variant="danger"
       />
     </div>
