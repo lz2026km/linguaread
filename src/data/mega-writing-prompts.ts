@@ -115,3 +115,13 @@ export const writingPrompts: WritingPrompt[] = [
   { id: 'wp-099', title: "Personal Narrative: A Moment That Changed My View on Friendship", prompt: "Tell the story of one moment when friendship changed your thinking. Describe what happened, what you expected, and what you understood afterwards.", promptZh: "讲述友谊改变你想法的一个瞬间。描述发生了什么、你原本的预期，以及你之后明白了什么。", type: 'personal-narrative', level: 'B1', topic: "friendship", topicZh: "友谊", wordLimit: 180, tips: "Use past tenses for the events, a short present-tense sentence for the lesson, and one sensory detail that makes the scene vivid." },
   { id: 'wp-100', title: "Formal Report: Recommendations on Friendship", prompt: "Write a short report for a decision-maker on how friendships survive distance and time. Summarise the situation, present two options, recommend one, and outline the next steps.", promptZh: "为决策者写一份关于友谊如何经受距离与时间的考验的简短报告。概述现状，提出两种方案，推荐其中一种，并列出下一步。", type: 'formal-report', level: 'C1', topic: "friendship", topicZh: "友谊", wordLimit: 220, tips: "Use headings, objective language, and modal verbs such as \"should\" and \"would\" for recommendations; avoid personal anecdotes." },
 ];
+
+// Content workstream A: model essays, rubric scores and Chinese feedback for
+// every prompt above (mega-writing-samples.ts).
+export {
+  megaWritingSamples,
+  getWritingSampleByPromptId,
+  MEGA_WRITING_SAMPLES_VERSION,
+  MEGA_WRITING_SAMPLES_STATS,
+} from './mega-writing-samples';
+export type { ModelEssay, WritingRubricScore } from './mega-writing-samples';

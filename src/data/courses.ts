@@ -39,6 +39,7 @@ import { writingMasterUnits } from './courses/expanded/writing-master';
 import { megaCourseUnits } from './courses/mega-units';
 import { megaCourseUnits2 } from './courses/mega-units-2';
 import { megaCourseUnits3 } from './courses/mega-units-3';
+import { megaCourseUnits4 } from './courses/mega-units-4';
 import { withCourseEnhancements, dedupeUnitBodies, type EnhancedCourseUnit } from './courses/courseEnhancer';
 
 // ============================================================
@@ -3205,6 +3206,14 @@ megaCourseUnits3.forEach((unit) => {
   const pool = isJunior ? juniorCourses : elementaryCourses;
   const cursor = isJunior ? juniorCursor++ : elementaryCursor++;
   const course = pool[cursor % pool.length];
+  if (course) {
+    course.units.push(unit as unknown as CourseUnit);
+  }
+});
+
+// Content workstream B: attach 200 rich units round-robin to real courses.
+megaCourseUnits4.forEach((unit, index) => {
+  const course = courses[index % courses.length];
   if (course) {
     course.units.push(unit as unknown as CourseUnit);
   }

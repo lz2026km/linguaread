@@ -10,6 +10,7 @@ import { sportsIdioms } from './sports-idioms';
 import { megaIdioms } from './mega-idioms';
 import { megaIdioms2 } from './mega-idioms-2';
 import { megaIdioms3 } from './mega-idioms-3';
+import { megaIdioms4 } from './mega-idioms-4';
 
 export interface AggregatedIdiom {
   key: string;
@@ -19,6 +20,9 @@ export interface AggregatedIdiom {
   example: string;
   exampleZh?: string;
   category: string;
+  origin?: string;
+  register?: string;
+  l1Equivalent?: string;
 }
 
 // Seventy fragmented source categories are consolidated to twelve canonical
@@ -59,6 +63,9 @@ const normalize = (
     example: entry.example,
     exampleZh: entry.exampleZh,
     category: canonicalIdiomCategory(getCategory(entry)),
+    origin: entry.origin,
+    register: entry.register,
+    l1Equivalent: entry.l1Equivalent,
   }));
 
 const rawAggregatedIdioms: AggregatedIdiom[] = [
@@ -74,6 +81,7 @@ const rawAggregatedIdioms: AggregatedIdiom[] = [
   ...normalize('mega', megaIdioms, (e) => e.category || 'common'),
   ...normalize('mega2', megaIdioms2 as unknown as Array<{ [key: string]: any }>, (e) => e.category || 'everyday'),
   ...normalize('mega3', megaIdioms3 as unknown as Array<{ [key: string]: any }>, (e) => e.category || 'everyday'),
+  ...normalize('mega4', megaIdioms4 as unknown as Array<{ [key: string]: any }>, (e) => e.category || 'everyday'),
 ];
 
 // 汇总 src/data/idioms/ 下此前未被引用的 9 个习语数据集，并按规范化短语去重
@@ -103,4 +111,4 @@ export const aggregatedIdioms: AggregatedIdiom[] = (() => {
   return result;
 })();
 
-export { academicIdioms300, businessIdioms, everydayIdioms500, expandedIdioms1000, expandedIdioms2000, idiomStories, modernSlang500, regionalBritish300, sportsIdioms, megaIdioms, megaIdioms2 };
+export { academicIdioms300, businessIdioms, everydayIdioms500, expandedIdioms1000, expandedIdioms2000, idiomStories, modernSlang500, regionalBritish300, sportsIdioms, megaIdioms, megaIdioms2, megaIdioms4 };

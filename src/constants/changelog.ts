@@ -13,6 +13,16 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.32',
+    date: '2026-12-08',
+    changes: [
+      '内容质量：考试解析改为题目专属解析，词汇型伪考题改造为真实考试题型',
+      '内容补充：搭配、句块、备考、口语、课程单元、习语等补齐，并新增写作范文与口语评分示例',
+      '课程单元：清除模板尾巴，内容去重',
+      '版本号统一为v7.1.32',
+    ],
+  },
+  {
     version: '7.1.31',
     date: '2026-12-06',
     changes: [

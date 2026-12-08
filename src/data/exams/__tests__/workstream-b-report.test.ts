@@ -43,7 +43,7 @@ describe('content workstream B', () => {
     expect(megaExamPapers2.every((p) => p.questions.length >= 10 && p.questions.length <= 20)).toBe(true);
     expect(megaExamPapers2.every((p) => p.questions.every((q) => words(q.explanation) >= 15 && q.explanation.includes('中文') && !!q.skill && !!q.difficulty && !!q.explanationZh))).toBe(true);
 
-    expect(report.readingPassages).toBe(800);
+    expect(report.readingPassages).toBe(1000);
     expect(report.newReadingPassages).toBe(176);
     expect(report.emptyExplanationZh).toBe(0);
     expect(report.wordCountMismatch).toBe(0);
@@ -55,7 +55,7 @@ describe('content workstream B', () => {
     expect(megaListeningLessons2.every((l) => wc(l.transcript) >= 200 && wc(l.transcript) <= 350 && l.questions.length >= 3 && l.questions.length <= 5 && l.audioUrl.startsWith('tts://en/') && l.segments.length > 0 && !!l.transcriptZh)).toBe(true);
 
     expect(report.courses).toBe(41);
-    expect(report.units).toBe(1850);
+    expect(report.units).toBe(2050);
     expect(report.newCourseUnits).toBe(249);
     expect(report.boilerplateUnits).toBe(0);
     expect(report.unitsWithoutExercises).toBe(0);

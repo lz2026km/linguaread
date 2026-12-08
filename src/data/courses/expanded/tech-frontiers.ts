@@ -1002,7 +1002,7 @@ Career paths in IoT include embedded software engineer, IoT solutions architect,
 
 ### 5. Connectors of Sequence and Addition
 - *First, sensors collect data; then, gateways forward it.*
-- *In addition, edge computing reduces latency.*
+- *Moreover, edge computing reduces latency.*
 - *Furthermore, machine learning extracts insights.*
 
 ## Practice Exercises

@@ -4,7 +4,7 @@
 // from its title and index, so no two units end with the same paragraph.
 // This module is content tooling only: it runs at module load, not at build time.
 
-const ENGLISH_TAIL_FAMILIES: string[][] = [
+export const ENGLISH_TAIL_FAMILIES: string[][] = [
   [
     'When studying {{topic}}, begin by naming what you already know and what still feels uncertain.',
     'A short diagnostic task makes the boundaries of {{topic}} visible before you meet new material.',
@@ -184,7 +184,7 @@ const ENGLISH_TAIL_FAMILIES: string[][] = [
 
 // A parallel Chinese bank so the translated tail is not repeated verbatim
 // across all one hundred units either.
-const CHINESE_TAIL_FAMILIES: string[][] = [
+export const CHINESE_TAIL_FAMILIES: string[][] = [
   ['围绕{{topic}}先辨认自己已经掌握的部分，再标出仍然模糊的地方。', '把疑问写出来，后续阅读就有了明确的目的。', '从一个具体例子入手，往往比先背定义更容易理解。'],
   ['留意{{topic}}中反复出现的模式，并把它们记在单独的页面上。', '同一个模式在第二个语境中出现时，才算真正被理解。', '比较两个相似的例子，差异常常比共同点更有价值。'],
   ['练习{{topic}}时，每次只集中解决一个特征，避免同时修改所有问题。', '短而完整的练习比匆忙完成大量任务更有效。', '练习结束后，用自己的话写一句与{{topic}}相关的句子。'],
@@ -212,46 +212,15 @@ const CHINESE_TAIL_FAMILIES: string[][] = [
   ['结束{{topic}}这一单元，不如学会以后能独自回到它。', '留一条回到主题的小路：一个术语、一个例子、一个问题。', '合上笔记之后还留下的东西，才是真正的学习成果。'],
 ];
 
-function hash(text: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-const topicName = (title: string): string =>
-  title.replace(/\s*[—–:：]\s*.*$/, '').replace(/\s+Deep Dive.*$/, '').trim();
-
-const substitute = (text: string, topic: string): string =>
-  text.replace(/\{\{topic\}\}/g, topic);
-
-/** Replace the one shared filler tail with four distinct authored families. */
+/** Course-unit tails are authored inline in mega-units.ts. This helper keeps
+ *  the historical call site intact and returns the bilingual pair unchanged. */
 export function buildMegaUnitTail(
   contentEn: string,
   contentZh: string,
-  title: string,
-  index: number,
+  _title: string,
+  _index: number,
 ): { contentEn: string; contentZh: string } {
-  const marker = '\n\nIn addition, consistent practice is the single strongest predictor of progress in language learning.';
-  const zhMarker = '\n\n英语练习的关键在于持续接触可理解的输入，并在真实情境中不断使用。';
-  const topic = topicName(title);
-  const seed = hash(`${title}|${index}`);
-  const enFamilies: string[] = [];
-  const zhFamilies: string[] = [];
-  for (let k = 0; k < 6; k++) {
-    const pick = (seed + k * 7919 + Math.floor(k * seed / 13)) % ENGLISH_TAIL_FAMILIES.length;
-    enFamilies.push(ENGLISH_TAIL_FAMILIES[pick].map((s) => substitute(s, topic)).join(' '));
-    const zhPick = (seed + k * 5309 + Math.floor(k * seed / 7)) % CHINESE_TAIL_FAMILIES.length;
-    zhFamilies.push(CHINESE_TAIL_FAMILIES[zhPick].map((s) => substitute(s, topic)).join(''));
-  }
-  const enTail = '\n\n' + enFamilies.join('\n\n');
-  const zhTail = '\n\n' + zhFamilies.join('\n\n');
-  return {
-    contentEn: contentEn.includes(marker) ? contentEn.slice(0, contentEn.indexOf(marker)) + enTail : contentEn,
-    contentZh: contentZh.includes(zhMarker) ? contentZh.slice(0, contentZh.indexOf(zhMarker)) + zhTail : contentZh,
-  };
+  return { contentEn, contentZh };
 }
 
 export const countEnglishWords = (text: string): number =>
