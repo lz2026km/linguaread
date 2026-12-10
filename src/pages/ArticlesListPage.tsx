@@ -17,6 +17,7 @@ import { getArticlesByCategory } from '../data/articles';
 import { useApp } from '../context/useApp';
 import { getReadingHistory, clearReadingHistory, ReadingHistoryItem } from '../utils/storage';
 import Button from '../components/ui/Button';
+import Pagination from '../components/ui/Pagination';
 
 const ArticlesListPage: React.FC = () => {
   const { selectedLevel, setSelectedLevel } = useApp();
@@ -32,9 +33,11 @@ const ArticlesListPage: React.FC = () => {
   const [searchLevel, setSearchLevel] = useState('all');
   const [searchAuthor, setSearchAuthor] = useState('');
 
-  // 分页：每次展示的文章数量
+  // 分页：列表与搜索浮层都按页挂载，避免一次渲染上千篇文章卡片
   const PAGE_SIZE = 12;
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [page, setPage] = useState(0);
+  const SEARCH_PAGE_SIZE = 24;
+  const [searchPage, setSearchPage] = useState(0);
 
   // 浏览历史状态
   const [showHistory, setShowHistory] = useState(false);
@@ -71,7 +74,8 @@ const ArticlesListPage: React.FC = () => {
 
   // 筛选条件变化时重置分页
   useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
+    setPage(0);
+    setSearchPage(0);
   }, [selectedLevel, selectedCategory, searchQuery, searchAuthor, searchLevel]);
 
   // 搜索面板选择的难度优先于全局级别，避免二者冲突导致空结果
@@ -140,8 +144,16 @@ const ArticlesListPage: React.FC = () => {
 
   // 当前需要展示的文章与分页状态
   const baseArticles = hasSearchCondition ? filteredArticles : articles;
-  const displayArticles = baseArticles.slice(0, visibleCount);
-  const hasMoreArticles = baseArticles.length > visibleCount;
+  const totalPages = Math.max(1, Math.ceil(baseArticles.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages - 1);
+  const displayArticles = baseArticles.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+
+  const searchTotalPages = Math.max(1, Math.ceil(filteredArticles.length / SEARCH_PAGE_SIZE));
+  const searchCurrentPage = Math.min(searchPage, searchTotalPages - 1);
+  const searchPageArticles = filteredArticles.slice(
+    searchCurrentPage * SEARCH_PAGE_SIZE,
+    (searchCurrentPage + 1) * SEARCH_PAGE_SIZE
+  );
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
@@ -239,14 +251,18 @@ const ArticlesListPage: React.FC = () => {
             >
               <ArticlesKit articles={displayArticles} />
             </motion.div>
-            {hasMoreArticles && (
-              <div className="mt-5 flex justify-center">
-                <Button
-                  onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                  variant="outline"
-                >
-                  {t('articles.loadMore', '加载更多（剩余 {{count}} 篇）').replace('{{count}}', String(baseArticles.length - visibleCount))}
-                </Button>
+            {totalPages > 1 && (
+              <div className="mt-5 flex flex-col items-center gap-2">
+                <span className="text-xs text-text-muted">
+                  {t('articles.pageOf', '第 {{page}} / {{total}} 页', { page: currentPage + 1, total: totalPages })}
+                </span>
+                <Pagination
+                  page={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                  label={t('articles.pagination', '文章分页')}
+                  className="flex-wrap justify-center"
+                />
               </div>
             )}
           </>
@@ -349,9 +365,23 @@ const ArticlesListPage: React.FC = () => {
               </p>
               {filteredArticles.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
-                  {filteredArticles.map((article) => (
+                  {searchPageArticles.map((article) => (
                     <ArticleCard key={article.id} article={article} />
                   ))}
+                  {searchTotalPages > 1 && (
+                    <div className="col-span-full mt-4 flex flex-col items-center gap-2">
+                      <span className="text-xs text-text-muted">
+                        {t('articles.pageOf', '第 {{page}} / {{total}} 页', { page: searchCurrentPage + 1, total: searchTotalPages })}
+                      </span>
+                      <Pagination
+                        page={searchCurrentPage}
+                        totalPages={searchTotalPages}
+                        onPageChange={setSearchPage}
+                        label={t('articles.searchPagination', '搜索结果分页')}
+                        className="flex-wrap justify-center"
+                      />
+                    </div>
+                  )}
                 </div>
               ) : (
                 <EmptyState

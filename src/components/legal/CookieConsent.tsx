@@ -66,19 +66,22 @@ export default function CookieConsent({ onAccept, onReject }: CookieConsentProps
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 100, opacity: 0 }}
-        className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6"
+        className="pointer-events-none fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6"
       >
-        <div className="max-w-2xl mx-auto bg-gray-900 rounded-card border border-white/10 shadow-2xl overflow-hidden">
+        <div
+          role="region"
+          aria-label="Cookie 偏好设置"
+          className="pointer-events-auto max-w-2xl mx-auto bg-gray-900 rounded-card border border-white/10 shadow-2xl overflow-hidden"
+        >
           <div className="p-4 md:p-6">
             <div className="flex items-start gap-3">
               <div className="p-2 bg-indigo-500/10 rounded-lg shrink-0">
                 <Cookie className="w-6 h-6 text-indigo-400" />
               </div>
               <div className="flex-1">
-                <h3 className="text-lg font-semibold text-white mb-1">Cookie Preferences</h3>
+                <h3 className="text-lg font-semibold text-white mb-1">Cookie 偏好设置</h3>
                 <p className="text-sm text-text-muted leading-relaxed">
-                  We use cookies to enhance your learning experience, analyze site traffic, and personalize content.
-                  You can choose which cookies you allow below.
+                  我们使用 Cookie 改善学习体验、分析站点流量并个性化内容，您可以在下方选择允许的类别。
                 </p>
               </div>
             </div>
@@ -90,16 +93,16 @@ export default function CookieConsent({ onAccept, onReject }: CookieConsentProps
                 className="mt-4 space-y-3 pl-11"
               >
                 {[
-                  { key: 'necessary' as const, label: 'Necessary', desc: 'Required for the app to function. Cannot be disabled.', always: true },
-                  { key: 'analytics' as const, label: 'Analytics', desc: 'Help us understand how you use LinguaRead to improve it.' },
-                  { key: 'marketing' as const, label: 'Marketing', desc: 'Used to show relevant ads and measure campaign performance.' },
-                  { key: 'personalization' as const, label: 'Personalization', desc: 'Remember your preferences and customize your experience.' },
+                  { key: 'necessary' as const, label: '必要 Cookie', desc: '应用运行所必需，无法关闭。', always: true },
+                  { key: 'analytics' as const, label: '分析 Cookie', desc: '帮助我们了解使用情况并改进产品。' },
+                  { key: 'marketing' as const, label: '营销 Cookie', desc: '用于展示相关内容与衡量推广效果。' },
+                  { key: 'personalization' as const, label: '个性化 Cookie', desc: '记住您的偏好，定制使用体验。' },
                 ].map((item) => (
                   <div key={item.key} className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium text-white">{item.label}</span>
-                        {item.always && <span className="text-2xs px-1.5 py-0.5 bg-gray-700 text-text-muted rounded">Always On</span>}
+                        {item.always && <span className="text-2xs px-1.5 py-0.5 bg-gray-700 text-text-muted rounded">始终开启</span>}
                       </div>
                       <p className="text-xs text-text-muted mt-0.5">{item.desc}</p>
                     </div>
@@ -122,19 +125,19 @@ export default function CookieConsent({ onAccept, onReject }: CookieConsentProps
           <div className="flex items-center gap-2 p-4 border-t border-white/5 bg-gray-900/50">
             <Button variant="ghost" onClick={() => setShowDetails(!showDetails)} className="flex items-center gap-1.5 px-3 py-2 text-sm text-text-muted hover:text-white transition-colors">
               <Settings className="w-4 h-4" />
-              {showDetails ? 'Hide Details' : 'Customize'}
+              {showDetails ? '收起详情' : '自定义'}
             </Button>
             <div className="flex-1" />
             <Button variant="ghost" onClick={handleReject} className="px-4 py-2 text-sm text-text-muted hover:text-white transition-colors">
-              Reject All
+              拒绝全部
             </Button>
             {showDetails ? (
               <Button variant="primary" onClick={handleSavePreferences} className="px-4 py-2 text-sm bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-medium transition-colors">
-                Save Preferences
+                保存偏好
               </Button>
             ) : (
               <Button variant="primary" onClick={handleAcceptAll} className="px-4 py-2 text-sm bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-medium transition-colors">
-                Accept All
+                接受全部
               </Button>
             )}
           </div>

@@ -9,6 +9,7 @@ import NoResultsIllustration from '../components/ui/illustrations/NoResultsIllus
 import { allPhrasalVerbs } from '../data/phrasalVerbs';
 import { useApp } from '../context/useApp';
 import Button from '../components/ui/Button';
+import Pagination from '../components/ui/Pagination';
 import { Checkbox } from '../components/ui/Checkbox';
 import PerfWidgets from '../components/perf/PerfWidgets';
 
@@ -18,7 +19,8 @@ const PhrasalVerbsPage: React.FC = () => {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [visibleCount, setVisibleCount] = useState(60);
+  const PAGE_SIZE = 60;
+  const [page, setPage] = useState(0);
   const [exactMatch, setExactMatch] = useState(false);
 
   const categories = useMemo(() => {
@@ -41,7 +43,9 @@ const PhrasalVerbsPage: React.FC = () => {
     });
   }, [query, category, exactMatch]);
 
-  const shown = filtered.slice(0, visibleCount);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages - 1);
+  const shown = filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
 
   const cardBg = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100';
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
@@ -60,7 +64,7 @@ const PhrasalVerbsPage: React.FC = () => {
         <div className="mb-3 flex items-center gap-4">
           <Checkbox
             checked={exactMatch}
-            onCheckedChange={(checked) => setExactMatch(checked === 'checked')}
+            onCheckedChange={(checked) => { setExactMatch(checked === 'checked'); setPage(0); }}
             label={t('phrasal.exactMatch', 'Exact verb match')}
           />
           <PerfWidgets
@@ -74,7 +78,7 @@ const PhrasalVerbsPage: React.FC = () => {
           <Search className="w-4 h-4 text-text-muted" />
           <input
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => { setQuery(e.target.value); setPage(0); }}
             placeholder="搜索短语动词 / 释义"
             className={`flex-1 bg-transparent outline-none text-sm ${textPrimary}`}
           />
@@ -85,7 +89,7 @@ const PhrasalVerbsPage: React.FC = () => {
           {categories.map((cat) => (
             <Button variant="outline"
               key={cat}
-              onClick={() => { setCategory(cat); setVisibleCount(60); }}
+              onClick={() => { setCategory(cat); setPage(0); }}
               className={`whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 category === cat
                   ? 'bg-indigo-600 text-white'
@@ -106,7 +110,7 @@ const PhrasalVerbsPage: React.FC = () => {
             illustration={<NoResultsIllustration size={96} />}
             title={t('phrasal.emptyTitle', '没有匹配的短语动词')}
             description={t('phrasal.emptyDesc', '试试更换关键词或分类筛选')}
-            action={{ label: t('phrasal.reset', '重置筛选'), onClick: () => { setQuery(''); setCategory('all'); } }}
+            action={{ label: t('phrasal.reset', '重置筛选'), onClick: () => { setQuery(''); setCategory('all'); setPage(0); } }}
           />
         ) : (
         <div className="space-y-2">
@@ -145,16 +149,19 @@ const PhrasalVerbsPage: React.FC = () => {
         </div>
         )}
 
-        {visibleCount < filtered.length && (
-          <Button
-            onClick={() => setVisibleCount((c) => c + 60)}
-            variant="soft"
-            size="lg"
-            fullWidth
-            className="mt-4"
-          >
-            {t('phrasal.loadMore', '加载更多（剩余 {{count}} 条）', { count: filtered.length - visibleCount })}
-          </Button>
+        {totalPages > 1 && (
+          <div className="mt-4 flex flex-col items-center gap-2">
+            <p className={`text-xs ${textSecondary}`}>
+              {t('phrasal.pageOf', '第 {{page}} / {{total}} 页', { page: currentPage + 1, total: totalPages })}
+            </p>
+            <Pagination
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              label={t('phrasal.pagination', '短语动词分页')}
+              className="flex-wrap justify-center"
+            />
+          </div>
         )}
       </PageContainer>
     </div>

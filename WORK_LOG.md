@@ -9,7 +9,7 @@
 | **项目名** | LinguaRead 双语阅读平台 |
 | **开发端口** | 本地 5169 |
 | **GitHub** | https://github.com/lz2026km/linguaread |
-| **当前版本** | v7.1.32（2026-12-08） |
+| **当前版本** | v7.1.33（2026-12-10） |
 | **dev分支** | main |
 | **pkg路径** | `/tmp/linguaread_pkg/linguaread/` |
 | **数据文件规范** | 参考 skill: `linguaread-articles-format` |

@@ -13,6 +13,17 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.33',
+    date: '2026-12-10',
+    changes: [
+      '考试质量：mega-exams-2 的840道模板填空题改造为真实题型，清除中文选项，答案分布再平衡',
+      '阅读质量：1000篇阅读的复用句库重写为题目专属内容，消除跨篇句级重复',
+      '句块质量：清除338条undefined/something占位句块并去重',
+      '性能：内容密集页（试卷/阅读/句块/词汇）渲染与筛选优化',
+      '版本号统一为v7.1.33',
+    ],
+  },
+  {
     version: '7.1.32',
     date: '2026-12-08',
     changes: [

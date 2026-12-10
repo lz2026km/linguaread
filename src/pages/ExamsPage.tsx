@@ -5,6 +5,7 @@ import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
+import Pagination from '../components/ui/Pagination';
 import ExamRunnerSkeleton from '../components/skeletons/ExamRunnerSkeleton';
 import ExamRunner from '../components/exams/ExamRunner';
 import { exams, ExamPaper, ExamQuestion } from '../data/exams';
@@ -22,6 +23,7 @@ import {
 // The raw `exams` array contains ~1,160 single-question bundle shells that
 // were folded into grouped practice papers. Show only usable papers.
 const practiceExams = getPracticeExamPapers(exams).filter(paper => paper.questions.length > 0);
+const PAPERS_PER_PAGE = 30;
 
 type ExamState = 'list' | 'playing' | 'result';
 
@@ -60,6 +62,8 @@ const ExamsPage: React.FC = () => {
   const [correctCount, setCorrectCount] = useState(0);
   const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([]);
   const [expandedLevels, setExpandedLevels] = useState<string[]>(['elementary', 'junior', 'senior', 'university']);
+  // 每个年级最多 355 套试卷：分页挂载，避免一次性生成近千张卡片。
+  const [levelPages, setLevelPages] = useState<Record<string, number>>({});
 
   // Group practice papers by level (bundle shells are hidden)
   const groupedExams = {
@@ -246,7 +250,11 @@ const ExamsPage: React.FC = () => {
             </div>
           )}
 
-          {Object.entries(groupedExams).map(([level, papers]) => (
+          {Object.entries(groupedExams).map(([level, papers]) => {
+            const totalPages = Math.max(1, Math.ceil(papers.length / PAPERS_PER_PAGE));
+            const currentPage = Math.min(levelPages[level] ?? 0, totalPages - 1);
+            const pagePapers = papers.slice(currentPage * PAPERS_PER_PAGE, (currentPage + 1) * PAPERS_PER_PAGE);
+            return (
             <div key={level} className="mb-4">
               {/* Level Header */}
               <Button
@@ -271,7 +279,7 @@ const ExamsPage: React.FC = () => {
               {/* Papers List */}
               {expandedLevels.includes(level) && (
                 <div className="space-y-2 pl-4">
-                  {papers.map((paper) => {
+                  {pagePapers.map((paper) => {
                     const inProgress = inProgressAttempts.find((attempt) => attempt.paperId === paper.id);
                     return (
                       <div
@@ -306,10 +314,18 @@ const ExamsPage: React.FC = () => {
                       </div>
                     );
                   })}
+                  <Pagination
+                    page={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={(next) => setLevelPages((prev) => ({ ...prev, [level]: next }))}
+                    label={t('exams.pagination', `${levelNames[level]}试卷分页`)}
+                    className="mt-3 flex-wrap justify-center"
+                  />
                 </div>
               )}
             </div>
-          ))}
+            );
+          })}
           </div>
           )}
         </PageContainer>

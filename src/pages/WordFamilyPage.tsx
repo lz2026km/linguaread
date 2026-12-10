@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, ChevronDown, Lightbulb, Search, X, Sparkles, Layers } from 'lucide-react';
 import Header from '../components/Header';
 import Button from '../components/ui/Button';
+import Pagination from '../components/ui/Pagination';
 import { wordFamilyRoots } from '../data/mega-word-families';
 
 const WordFamilyPage: React.FC = () => {
@@ -14,6 +15,8 @@ const WordFamilyPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const PAGE_SIZE = 24;
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 200);
@@ -40,6 +43,16 @@ const WordFamilyPage: React.FC = () => {
         )
     );
   }, [search]);
+
+  // 230 个词根按页挂载；搜索或换页时收起详情，避免跨页残留。
+  useEffect(() => setPage(0), [search]);
+  const totalPages = Math.max(1, Math.ceil(filteredRoots.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages - 1);
+  const pageRoots = filteredRoots.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+  const handlePageChange = (next: number) => {
+    setPage(next);
+    setExpandedId(null);
+  };
 
   const toggleRoot = (id: string) => {
     setExpandedId((prev) => (prev === id ? null : id));
@@ -99,7 +112,7 @@ const WordFamilyPage: React.FC = () => {
           <VocabularySkeleton />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 xl:gap-4">
-            {filteredRoots.map((root) => {
+            {pageRoots.map((root) => {
               const isExpanded = expandedId === root.root;
               return (
                 <React.Fragment key={root.root}>
@@ -170,6 +183,21 @@ const WordFamilyPage: React.FC = () => {
                 </React.Fragment>
               );
             })}
+          </div>
+        )}
+
+        {!loading && totalPages > 1 && (
+          <div className="mt-5 flex flex-col items-center gap-2">
+            <span className="text-xs text-text-muted">
+              {t('wordFamily.pageOf', '第 {{page}} / {{total}} 页', { page: currentPage + 1, total: totalPages })}
+            </span>
+            <Pagination
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+              label={t('wordFamily.pagination', '词族分页')}
+              className="flex-wrap justify-center"
+            />
           </div>
         )}
 

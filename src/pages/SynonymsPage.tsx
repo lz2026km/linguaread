@@ -6,6 +6,7 @@ import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
+import Pagination from '../components/ui/Pagination';
 import { synonymsAntonyms } from '../data/synonyms-antonyms';
 import { megaSynonyms } from '../data/mega-synonyms';
 import { megaSynonyms2 } from '../data/mega-synonyms-2';
@@ -33,7 +34,8 @@ const SynonymsPage: React.FC = () => {
   const [query, setQuery] = useState('');
   const [level, setLevel] = useState('all');
   const [expandedWord, setExpandedWord] = useState<string | null>(null);
-  const [visibleCount, setVisibleCount] = useState(60);
+  const PAGE_SIZE = 60;
+  const [page, setPage] = useState(0);
 
   const levels = useMemo(() => ['all', ...Array.from(new Set(allWords.map((w) => w.level))).sort()], []);
 
@@ -56,7 +58,9 @@ const SynonymsPage: React.FC = () => {
     });
   }, [deduped, query, level]);
 
-  const shown = filtered.slice(0, visibleCount);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages - 1);
+  const shown = filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
   const cardBg = darkMode ? 'bg-stone-800 border-stone-700' : 'bg-white border-stone-200';
   const textPrimary = darkMode ? 'text-stone-100' : 'text-stone-800';
   const textSecondary = darkMode ? 'text-stone-400' : 'text-stone-500';
@@ -75,7 +79,7 @@ const SynonymsPage: React.FC = () => {
           <Search className="w-4 h-4 text-stone-400" />
           <input
             value={query}
-            onChange={(e) => { setQuery(e.target.value); setVisibleCount(60); }}
+            onChange={(e) => { setQuery(e.target.value); setPage(0); }}
             placeholder={t('synonyms.search', '搜索单词 / 同义词 / 反义词')}
             className={`flex-1 bg-transparent outline-none text-sm ${textPrimary}`}
           />
@@ -85,7 +89,7 @@ const SynonymsPage: React.FC = () => {
           {levels.map((lv) => (
             <Button variant="outline"
               key={lv}
-              onClick={() => { setLevel(lv); setVisibleCount(60); }}
+              onClick={() => { setLevel(lv); setPage(0); }}
               className={`whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 level === lv ? 'bg-amber-600 text-white'
                   : darkMode ? 'bg-stone-800 text-stone-300 hover:bg-stone-700'
@@ -104,7 +108,7 @@ const SynonymsPage: React.FC = () => {
             icon={<ListFilter className="w-12 h-12" />}
             title={t('synonyms.emptyTitle', '没有匹配的词汇')}
             description={t('synonyms.emptyDesc', '试试更换关键词或等级筛选')}
-            action={{ label: t('synonyms.reset', '重置筛选'), onClick: () => { setQuery(''); setLevel('all'); setVisibleCount(60); } }}
+            action={{ label: t('synonyms.reset', '重置筛选'), onClick: () => { setQuery(''); setLevel('all'); setPage(0); } }}
           />
         ) : (
           <div className="space-y-2">
@@ -146,10 +150,19 @@ const SynonymsPage: React.FC = () => {
           </div>
         )}
 
-        {visibleCount < filtered.length && (
-          <Button onClick={() => setVisibleCount((n) => n + 60)} variant="soft" size="lg" fullWidth className="mt-4">
-            {t('synonyms.loadMore', '加载更多（剩余 {{count}} 条）', { count: filtered.length - visibleCount })}
-          </Button>
+        {totalPages > 1 && (
+          <div className="mt-4 flex flex-col items-center gap-2">
+            <p className={`text-xs ${textSecondary}`}>
+              {t('synonyms.pageOf', '第 {{page}} / {{total}} 页', { page: currentPage + 1, total: totalPages })}
+            </p>
+            <Pagination
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              label={t('synonyms.pagination', '同义词分页')}
+              className="flex-wrap justify-center"
+            />
+          </div>
         )}
       </PageContainer>
     </div>

@@ -3,6 +3,7 @@ import { megaCourseUnits } from './courses/mega-units';
 import { megaCourseUnits2 } from './courses/mega-units-2';
 import { grammarData } from './grammar';
 import { quizQuestions } from './quiz';
+import { getAllQuizQuestions } from './quiz/index';
 import { exams } from './exams';
 import { megaExamPapers } from './mega-exams';
 import { articles } from './articles';
@@ -77,6 +78,53 @@ describe('content quality workstream', () => {
     expect((dailyQuotes as unknown as WithMetaList).every((q) => !!q.commentary && q.commentary !== '[object Object]' && !!q.commentaryZh && !!q.translationZh)).toBe(true);
     expect((allOralScenarios as unknown as WithMetaList).every((s) => (s.modelDialogue?.length || 0) > 0 && (s.rubric?.length || 0) > 0)).toBe(true);
     expect((megaPodcastShows as unknown as WithMetaList).every((s) => (s.episodeCount || 0) <= 1000)).toBe(true);
+  });
+
+  it('quiz banks contain question-specific content and no legacy templates', () => {
+    const banned = [
+      'a concept that people commonly meet in many different contexts',
+      'describes the way an action happens, namely',
+      'especially when someone makes a deliberate choice in a particular situation',
+      '指在具体情境中出现的相关概念或行为，常用于说明其含义与用法',
+      'relates to the idea of',
+      'the only option that fits the meaning and the context given here',
+      'The remaining choices describe different ideas',
+      'The teacher explained the word',
+      'asked every student to use it in a sentence today',
+      'characters decide to',
+      'Her description of the event was',
+      'Nobody could agree on how to measure the',
+      'deserve a closer look',
+      'discussed the',
+      'compared the',
+      'lists the',
+      'changed between the first and second drafts',
+    ];
+    const asText = (items: unknown[]): string => JSON.stringify(items.map((item) => {
+      const q = item as Record<string, unknown>;
+      return {
+        word: q.word,
+        definition: q.definition,
+        definitionZh: q.definitionZh,
+        example: q.example,
+        exampleZh: q.exampleZh,
+        explanation: q.explanation,
+        explanationZh: q.explanationZh,
+        correctAnswer: q.correctAnswer,
+        options: q.options,
+        prompt: q.prompt,
+      };
+    }));
+    const bank = quizQuestions as unknown as Record<string, unknown>[];
+    const serialized = asText([...getAllQuizQuestions() as unknown[], ...bank]);
+    banned.forEach((phrase) => expect(serialized).not.toContain(phrase));
+
+    const rewritten = bank.filter((q) => /^(mega-q-|mq2-|mq3-)/.test(String(q.id)));
+    expect(rewritten.length).toBeGreaterThanOrEqual(1000);
+    expect(rewritten.every((q) => words(String(q.explanation || '')) >= 20)).toBe(true);
+    expect(rewritten.every((q) => String(q.definitionZh || '').trim().length > 0)).toBe(true);
+    expect(new Set(bank.map((q) => String(q.id))).size).toBe(bank.length);
+    expect(bank.length).toBeGreaterThanOrEqual(2000);
   });
 
   it('generator banks have no duplicate prompts', () => {

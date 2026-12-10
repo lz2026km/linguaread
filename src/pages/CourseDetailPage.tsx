@@ -12,19 +12,8 @@ import { getCourseById } from '../data/courses';
 import { getCourseOverallProgress, getCourseProgress } from '../utils/storage';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 import Button from '../components/ui/Button';
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.06 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 12 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' } },
-};
+import VirtualGrid from '../components/perf/VirtualGrid';
+import { shouldVirtualize } from '../components/perf/VirtualizedList';
 
 const CourseDetailPage: React.FC = () => {
   const { courseId } = useParams<{ courseId: string }>();
@@ -65,6 +54,73 @@ const CourseDetailPage: React.FC = () => {
   const handlePreview = (e: React.MouseEvent, text: string) => {
     e.stopPropagation();
     speak(text);
+  };
+
+  // 个别课程含 260+ 单元：虚拟网格只挂载视口内的行。
+  const virtualizeUnits = shouldVirtualize(course.units.length, 104, 640);
+  const renderUnit = (unit: typeof course.units[number], index: number) => {
+    const unitProgress = getCourseProgress(course.id, unit.id);
+    const isCompleted = unitProgress?.completed || false;
+    const hasStarted = unitProgress !== null;
+
+    return (
+      <motion.div
+        key={unit.id}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        onClick={() => handleUnitClick(unit.id)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleUnitClick(unit.id); } }}
+        className="card-hover bg-white dark:bg-gray-800 rounded-card shadow-e1 border border-gray-100 dark:border-gray-700 p-4 cursor-pointer transition-colors hover:border-indigo-300"
+      >
+        <div className="flex items-center gap-3">
+          <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
+            isCompleted ? 'bg-green-100' : hasStarted ? 'bg-indigo-100' : 'bg-gray-100'
+          }`}>
+            {isCompleted ? (
+              <CheckCircle className="w-5 h-5 text-green-600" />
+            ) : hasStarted ? (
+              <span className="text-sm font-medium text-indigo-600">{index + 1}</span>
+            ) : (
+              <Circle className="w-5 h-5 text-text-muted" />
+            )}
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <h3 className="font-medium text-gray-800 truncate">{unit.titleZh}</h3>
+              {hasStarted && !isCompleted && (
+                <span className="text-xs px-1.5 py-0.5 bg-indigo-50 text-indigo-600 rounded">
+                  在学
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-text-muted truncate">{unit.title}</p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={(e) => handlePreview(e, unit.contentEn.substring(0, 100))}
+              variant="ghost"
+              size="sm"
+              className="!px-2 text-text-muted hover:text-indigo-600 dark:text-text-muted"
+              title={t('courseDetail.preview', '预览朗读')}
+              aria-label={t('courseDetail.readAloud', '朗读 ' + unit.titleZh)}
+            >
+              <Volume2 className="w-4 h-4" />
+            </Button>
+            <ChevronRight className="w-5 h-5 text-text-muted" />
+          </div>
+        </div>
+
+        <div className="mt-3 pt-3 border-t border-gray-50 flex items-center justify-between text-xs text-text-muted">
+          <span>{unit.wordCount} 词</span>
+          <span>Unit {index + 1}</span>
+        </div>
+      </motion.div>
+    );
   };
 
   return (
@@ -116,78 +172,25 @@ const CourseDetailPage: React.FC = () => {
         {/* Unit list */}
         <div>
           <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">{t('courseDetail.units', '课程单元')}</h2>
-          <motion.div
-            className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-3"
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            aria-busy={isLoading}
-          >
-            {isLoading
-              ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-card" />)
-              : course.units.map((unit, index) => {
-              const unitProgress = getCourseProgress(course.id, unit.id);
-              const isCompleted = unitProgress?.completed || false;
-              const hasStarted = unitProgress !== null;
-
-              return (
-                <motion.div
-                  key={unit.id}
-                  variants={itemVariants}
-                  onClick={() => handleUnitClick(unit.id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleUnitClick(unit.id); } }}
-                  className="card-hover bg-white dark:bg-gray-800 rounded-card shadow-e1 border border-gray-100 dark:border-gray-700 p-4 cursor-pointer transition-colors hover:border-indigo-300"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
-                      isCompleted ? 'bg-green-100' : hasStarted ? 'bg-indigo-100' : 'bg-gray-100'
-                    }`}>
-                      {isCompleted ? (
-                        <CheckCircle className="w-5 h-5 text-green-600" />
-                      ) : hasStarted ? (
-                        <span className="text-sm font-medium text-indigo-600">{index + 1}</span>
-                      ) : (
-                        <Circle className="w-5 h-5 text-text-muted" />
-                      )}
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-medium text-gray-800 truncate">{unit.titleZh}</h3>
-                        {hasStarted && !isCompleted && (
-                          <span className="text-xs px-1.5 py-0.5 bg-indigo-50 text-indigo-600 rounded">
-                            在学
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-sm text-text-muted truncate">{unit.title}</p>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <Button
-                        onClick={(e) => handlePreview(e, unit.contentEn.substring(0, 100))}
-                        variant="ghost"
-                        size="sm"
-                        className="!px-2 text-text-muted hover:text-indigo-600 dark:text-text-muted"
-                        title={t('courseDetail.preview', '预览朗读')}
-                        aria-label={t('courseDetail.readAloud', '朗读 ' + unit.titleZh)}
-                      >
-                        <Volume2 className="w-4 h-4" />
-                      </Button>
-                      <ChevronRight className="w-5 h-5 text-text-muted" />
-                    </div>
-                  </div>
-
-                  <div className="mt-3 pt-3 border-t border-gray-50 flex items-center justify-between text-xs text-text-muted">
-                    <span>{unit.wordCount} 词</span>
-                    <span>Unit {index + 1}</span>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </motion.div>
+          <div aria-busy={isLoading}>
+            {isLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-3">
+                {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-card" />)}
+              </div>
+            ) : virtualizeUnits ? (
+              <VirtualGrid
+                items={course.units}
+                getKey={(unit) => unit.id}
+                renderItem={renderUnit}
+                minColumnWidth={320}
+                rowHeight={104}
+              />
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3 gap-3">
+                {course.units.map(renderUnit)}
+              </div>
+            )}
+          </div>
         </div>
       </PageContainer>
 

@@ -17,6 +17,8 @@ import { articles } from '../data/articles';
 import { useApp } from '../context/useApp';
 import Button from '../components/ui/Button';
 import PageContainer from '../components/ui/PageContainer';
+import VirtualizedList from '../components/perf/VirtualizedList';
+import { shouldVirtualize } from '../components/perf/VirtualizedList';
 
 const COMPREHENSION_PROGRESS_KEY = 'linguaread_reading_comprehension_progress';
 
@@ -1088,6 +1090,56 @@ const ReadingCompPage: React.FC = () => {
     );
   }
 
+  // 大学级可达 150+ 篇章：只挂载视口内的行，并限制入场动画延迟。
+  const virtualizePassages = shouldVirtualize(filteredPassages.length, 128, 640);
+  const renderPassage = (passage: ReadingComprehension, i: number) => (
+    <motion.button
+      key={passage.id}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: Math.min(i * 0.05, 0.25) }}
+      onClick={() => startPassage(passage)}
+      className={`w-full text-left ${cardBg} rounded-control p-4 border hover:shadow-md transition-all`}
+    >
+      <div className="flex items-start justify-between">
+        <div className="flex-1">
+          <div className="flex items-center gap-2 mb-1">
+            <span className={`px-2 py-0.5 text-xs font-medium rounded ${
+              passage.level === 'elementary' ? 'bg-green-100 text-green-700' :
+              passage.level === 'junior' ? 'bg-indigo-100 text-indigo-700' :
+              passage.level === 'senior' ? 'bg-violet-100 text-violet-700' :
+              'bg-amber-100 text-amber-700'
+            }`}>
+              {READING_LEVELS.find(l => l.id === passage.level)?.nameZh}
+            </span>
+            <span className="text-xs text-text-muted">{passage.categoryZh}</span>
+          </div>
+          <h3 className={`font-semibold ${textPrimary}`}>{passage.title}</h3>
+          <p className={`text-sm ${textSecondary}`}>{passage.titleZh}</p>
+          <div className="flex items-center gap-3 mt-2">
+            <span className="flex items-center gap-1 text-xs text-text-muted">
+              <Clock className="w-3 h-3" /> ~{passage.estimatedMinutes} min
+            </span>
+            <span className="text-xs text-text-muted">{passage.wordCount} words</span>
+            <span className="text-xs text-text-muted">{passage.questions.length} questions</span>
+            {allProgress[passage.id] && (
+              <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-2xs font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+                <CheckCircle className="h-3 w-3" />
+                已完成 {allProgress[passage.id].mcqScore ?? 0}%
+              </span>
+            )}
+            {wrongQueue.some((entry) => entry.passageId === passage.id && new Date(entry.dueAt) <= new Date()) && (
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-2xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                待复习
+              </span>
+            )}
+          </div>
+        </div>
+        <ChevronRight className="w-5 h-5 text-text-muted mt-1" />
+      </div>
+    </motion.button>
+  );
+
   return (
     <div className={`min-h-screen ${bgClass}`}>
       <Header title="阅读理解" />
@@ -1147,55 +1199,19 @@ const ReadingCompPage: React.FC = () => {
           />
         )}
 
-        <div className="space-y-3">
-          {filteredPassages.map((passage, i) => (
-            <motion.button
-              key={passage.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-              onClick={() => startPassage(passage)}
-              className={`w-full text-left ${cardBg} rounded-control p-4 border hover:shadow-md transition-all`}
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className={`px-2 py-0.5 text-xs font-medium rounded ${
-                      passage.level === 'elementary' ? 'bg-green-100 text-green-700' :
-                      passage.level === 'junior' ? 'bg-indigo-100 text-indigo-700' :
-                      passage.level === 'senior' ? 'bg-violet-100 text-violet-700' :
-                      'bg-amber-100 text-amber-700'
-                    }`}>
-                      {READING_LEVELS.find(l => l.id === passage.level)?.nameZh}
-                    </span>
-                    <span className="text-xs text-text-muted">{passage.categoryZh}</span>
-                  </div>
-                  <h3 className={`font-semibold ${textPrimary}`}>{passage.title}</h3>
-                  <p className={`text-sm ${textSecondary}`}>{passage.titleZh}</p>
-                  <div className="flex items-center gap-3 mt-2">
-                    <span className="flex items-center gap-1 text-xs text-text-muted">
-                      <Clock className="w-3 h-3" /> ~{passage.estimatedMinutes} min
-                    </span>
-                    <span className="text-xs text-text-muted">{passage.wordCount} words</span>
-                    <span className="text-xs text-text-muted">{passage.questions.length} questions</span>
-                    {allProgress[passage.id] && (
-                      <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-2xs font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
-                        <CheckCircle className="h-3 w-3" />
-                        已完成 {allProgress[passage.id].mcqScore ?? 0}%
-                      </span>
-                    )}
-                    {wrongQueue.some((entry) => entry.passageId === passage.id && new Date(entry.dueAt) <= new Date()) && (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-2xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-                        待复习
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <ChevronRight className="w-5 h-5 text-text-muted mt-1" />
-              </div>
-            </motion.button>
-          ))}
-        </div>
+        {virtualizePassages ? (
+          <VirtualizedList
+            items={filteredPassages}
+            itemHeight={128}
+            containerHeight={640}
+            getKey={(passage) => passage.id}
+            renderItem={renderPassage}
+          />
+        ) : (
+          <div className="space-y-3">
+            {filteredPassages.map(renderPassage)}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
+import Pagination from '../components/ui/Pagination';
 import { allCollocations } from '../data/collocations';
 import { useApp } from '../context/useApp';
 
@@ -15,7 +16,8 @@ const CollocationsPage: React.FC = () => {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [visibleCount, setVisibleCount] = useState(60);
+  const PAGE_SIZE = 60;
+  const [page, setPage] = useState(0);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -38,7 +40,9 @@ const CollocationsPage: React.FC = () => {
     });
   }, [query, category]);
 
-  const shown = filtered.slice(0, visibleCount);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages - 1);
+  const shown = filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
   const cardBg = darkMode ? 'bg-stone-800 border-stone-700' : 'bg-white border-stone-200';
   const textPrimary = darkMode ? 'text-stone-100' : 'text-stone-800';
   const textSecondary = darkMode ? 'text-stone-400' : 'text-stone-500';
@@ -57,7 +61,7 @@ const CollocationsPage: React.FC = () => {
           <Search className="w-4 h-4 text-stone-400" />
           <input
             value={query}
-            onChange={(e) => { setQuery(e.target.value); setVisibleCount(60); }}
+            onChange={(e) => { setQuery(e.target.value); setPage(0); }}
             placeholder={t('collocations.search', '搜索搭配 / 中文释义')}
             className={`flex-1 bg-transparent outline-none text-sm ${textPrimary}`}
           />
@@ -67,7 +71,7 @@ const CollocationsPage: React.FC = () => {
           {categories.map((cat) => (
             <Button variant="outline"
               key={cat}
-              onClick={() => { setCategory(cat); setVisibleCount(60); }}
+              onClick={() => { setCategory(cat); setPage(0); }}
               className={`whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 category === cat
                   ? 'bg-amber-600 text-white'
@@ -88,7 +92,7 @@ const CollocationsPage: React.FC = () => {
             icon={<ListFilter className="w-12 h-12" />}
             title={t('collocations.emptyTitle', '没有匹配的搭配')}
             description={t('collocations.emptyDesc', '试试更换关键词或分类筛选')}
-            action={{ label: t('collocations.reset', '重置筛选'), onClick: () => { setQuery(''); setCategory('all'); setVisibleCount(60); } }}
+            action={{ label: t('collocations.reset', '重置筛选'), onClick: () => { setQuery(''); setCategory('all'); setPage(0); } }}
           />
         ) : (
           <div className="space-y-2">
@@ -126,16 +130,19 @@ const CollocationsPage: React.FC = () => {
           </div>
         )}
 
-        {visibleCount < filtered.length && (
-          <Button
-            onClick={() => setVisibleCount((n) => n + 60)}
-            variant="soft"
-            size="lg"
-            fullWidth
-            className="mt-4"
-          >
-            {t('collocations.loadMore', '加载更多（剩余 {{count}} 条）', { count: filtered.length - visibleCount })}
-          </Button>
+        {totalPages > 1 && (
+          <div className="mt-4 flex flex-col items-center gap-2">
+            <p className={`text-xs ${textSecondary}`}>
+              {t('collocations.pageOf', '第 {{page}} / {{total}} 页', { page: currentPage + 1, total: totalPages })}
+            </p>
+            <Pagination
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              label={t('collocations.pagination', '搭配词库分页')}
+              className="flex-wrap justify-center"
+            />
+          </div>
         )}
       </PageContainer>
     </div>

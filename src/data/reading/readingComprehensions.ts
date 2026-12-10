@@ -18,6 +18,8 @@ import { professionalPassagesExtended } from './professional-passages-50';
 import { getReadingOptionZh } from './readingOptionZh';
 import { satStylePassages } from './sat-style';
 import { scientificPapersV7 } from './scientific-papers-v7';
+import { diversifyReadingPassages } from './uniqueSentences';
+import { fillMissingQuestions } from './clozeQuestions';
 import type { ReadingPassageV7 } from './business-cases-v7';
 
 export interface ReadingComprehensionQuestion {
@@ -387,7 +389,7 @@ const withFillInOptionsZh = (passages: ReadingComprehension[]): ReadingComprehen
     })),
   }));
 
-export const readingComprehensions: ReadingComprehension[] = withFillInOptionsZh(applyReadingQualityFix(withReadingBackfills([
+export const readingComprehensions: ReadingComprehension[] = withFillInOptionsZh(diversifyReadingPassages(fillMissingQuestions(applyReadingQualityFix(withReadingBackfills([
   ...baseReadingComprehensions,
   ...readingExpansion1,
   ...readingExpansion2,
@@ -407,7 +409,7 @@ export const readingComprehensions: ReadingComprehension[] = withFillInOptionsZh
   ...megaPassages4,
   ...megaPassages5,
   ...megaClozeSets5,
-])));
+])))));
 
 const allReadingComprehensions: ReadingComprehension[] = readingComprehensions;
 

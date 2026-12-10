@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Search, Volume2, X, Images } from 'lucide-react';
 import Header from '../components/Header';
 import PageHeader from '../components/ui/PageHeader';
 import PageContainer from '../components/ui/PageContainer';
 import EmptyState from '../components/ui/EmptyState';
 import Button from '../components/ui/Button';
+import Pagination from '../components/ui/Pagination';
 import {
   pictureDictionary,
   pictureThemes,
@@ -17,8 +18,13 @@ const PictureDictionaryPage: React.FC = () => {
   const [theme, setTheme] = useState(pictureThemes[0]?.key ?? 'animals-nature');
   const [search, setSearch] = useState('');
   const [detail, setDetail] = useState<PictureDictionaryEntry | null>(null);
+  const PAGE_SIZE = 48;
+  const [page, setPage] = useState(0);
 
   const isSearching = search.trim() !== '';
+
+  // 搜索可命中全部 1000 个词条：分页挂载，避免一次性铺开整张词表。
+  useEffect(() => setPage(0), [theme, search]);
 
   const currentTheme = pictureThemes.find((item) => item.key === theme) ?? pictureThemes[0];
 
@@ -34,6 +40,10 @@ const PictureDictionaryPage: React.FC = () => {
     }
     return pictureDictionary.filter((entry) => entry.theme === theme);
   }, [theme, search]);
+
+  const totalPages = Math.max(1, Math.ceil(words.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages - 1);
+  const pageWords = words.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
 
   const speak = (text: string) => {
     if (typeof window === 'undefined' || typeof window.speechSynthesis === 'undefined') return;
@@ -111,7 +121,7 @@ const PictureDictionaryPage: React.FC = () => {
 
         {/* 单词卡片 */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 xl:gap-4">
-          {words.map((item) => (
+          {pageWords.map((item) => (
             <div
               key={item.id}
               role="button"
@@ -151,6 +161,21 @@ const PictureDictionaryPage: React.FC = () => {
             </div>
           ))}
         </div>
+
+        {totalPages > 1 && (
+          <div className="mt-5 flex flex-col items-center gap-2">
+            <span className="text-xs text-text-muted">
+              {t('picture.pageOf', '第 {{page}} / {{total}} 页', { page: currentPage + 1, total: totalPages })}
+            </span>
+            <Pagination
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              label={t('picture.pagination', '图片词典分页')}
+              className="flex-wrap justify-center"
+            />
+          </div>
+        )}
 
         {words.length === 0 && (
           <EmptyState

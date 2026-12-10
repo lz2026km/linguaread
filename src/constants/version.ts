@@ -22,6 +22,6 @@ function readInjectedVersion(): string | undefined {
   return undefined;
 }
 
-export const APP_VERSION = readInjectedVersion() ?? '7.1.32';
+export const APP_VERSION = readInjectedVersion() ?? '7.1.33';
 
 export default APP_VERSION;

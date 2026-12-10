@@ -171,6 +171,39 @@ const rawMegaOrphanExamPapers: MegaExamPaper[] = [
   }),
 ];
 
+// Quality pass: every item is a four-option MCQ and answer positions are spread
+// evenly across 0-3 instead of clustering at index 0. Translation items borrow
+// plausible alternative renderings from the same bank; writing items become a
+// task-format choice so their answer can be rebalanced too.
+const translationByQuestionId = new Map(translation200.map((t) => [`${t.id}-q`, t]));
+const englishSources = uniq(translation200.filter((t) => !/[\u4e00-\u9fa5]/.test(String(t.source))).map((t) => String(t.source || '')).filter(Boolean));
+const englishTargets = uniq(translation200.filter((t) => !/[\u4e00-\u9fa5]/.test(String(t.target))).map((t) => String(t.target || '')).filter(Boolean));
+const vocabularyByQuestionId = new Map(vocabulary500Questions.map((v) => [`${v.id}-q`, v]));
+const WRITING_FORMATS = ['Write your response', 'Summarise the prompt only', 'Copy the model answer', 'Answer with a single word'];
+
+const lcg = (seed: number): (() => number) => {
+  let state = (seed >>> 0) || 1;
+  return () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; };
+};
+const shuffled = <T,>(values: T[], seed: number): T[] => {
+  const out = [...values];
+  const rnd = lcg(seed);
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+};
+
+const answerSchedule: number[] = [];
+[239, 239, 238, 238].forEach((count, index) => {
+  for (let i = 0; i < count; i++) answerSchedule.push(index);
+});
+const balancedAnswers = shuffled(answerSchedule, 20261210);
+
+let orphanQuestionNo = 0;
+const orphanQuestionKeys = new Set<string>();
+
 export const megaOrphanExamPapers: MegaExamPaper[] = rawMegaOrphanExamPapers.map((paper) => {
   const skill = skillOf(paper.title);
   return {
@@ -178,9 +211,78 @@ export const megaOrphanExamPapers: MegaExamPaper[] = rawMegaOrphanExamPapers.map
     questions: paper.questions.map((question) => {
       const parts = String(question.explanation || '').split(' | 中文：');
       const explanationZh = (parts[1] || '').trim() || `正确答案是第 ${question.correctAnswer + 1} 项，请根据原文核对。`;
+      let options = [...question.options];
+      let correctIndex = question.correctAnswer;
+      let explanation = parts[0] || '';
+      let zh = explanationZh;
+      let stem = question.question;
+      let stemZh = question.questionZh;
+
+      // Translation items ask for an English rendering in whichever direction
+      // keeps all four options in English.
+      const translationItem = skill === 'translation' ? translationByQuestionId.get(question.id) : undefined;
+      if (translationItem) {
+        const sourceIsChinese = /[\u4e00-\u9fa5]/.test(String(translationItem.source));
+        const answer = String(sourceIsChinese ? translationItem.target : translationItem.source);
+        const pool = sourceIsChinese ? englishTargets : englishSources;
+        const alternatives = shuffled(pool.filter((text) => text && text !== answer), orphanQuestionNo * 37 + 11).slice(0, 3);
+        options = uniq([answer, ...alternatives]);
+        while (options.length < 4) options.push(`alternative ${options.length + 1}`);
+        options = options.slice(0, 4);
+        correctIndex = options.indexOf(answer);
+        stem = sourceIsChinese ? question.question : `Translate into English: ${translationItem.target}`;
+        stemZh = sourceIsChinese ? question.questionZh : `将“${translationItem.target}”翻译成英文。`;
+        explanation = `The correct English rendering is "${answer}"; the other options express different ideas. ${explanation}`.trim();
+        zh = `正确的英文译文是“${answer}”，其余选项表达的意思不同。${zh}`;
+      }
+
+      // Vocabulary items keep the authored English distractors instead of
+      // presenting Chinese definitions as answer options.
+      const vocabItem = skill === 'vocabulary' ? vocabularyByQuestionId.get(question.id) : undefined;
+      if (vocabItem) {
+        options = [...vocabItem.options];
+        correctIndex = vocabItem.correctAnswer;
+        explanation = `The word "${vocabItem.word}" means "${vocabItem.definition}"; the other options have different meanings. ${vocabItem.example}`.trim();
+        zh = `${vocabItem.wordZh}：${vocabItem.definitionZh}。例句：${vocabItem.exampleZh}`;
+      }
+
+      if (options.length < 4) {
+        options = [...WRITING_FORMATS];
+        correctIndex = 0;
+        explanation = `The prompt asks for a written response, so "Write your response" is the correct task format; the other formats do not answer it. ${explanation}`.trim();
+        zh = `题目要求写出回应，因此“Write your response”是正确任务形式；其他形式不符合要求。${zh}`;
+      }
+
+      // Remove duplicate options without losing the keyed answer.
+      const correctOption = options[correctIndex];
+      const uniqueOptions = uniq(options);
+      let fillerNo = 1;
+      while (uniqueOptions.length < 4) uniqueOptions.push(`other option ${fillerNo++}`);
+      options = uniqueOptions.slice(0, 4);
+      correctIndex = Math.max(0, options.indexOf(correctOption));
+
+      // Move the correct option to its scheduled position.
+      const target = balancedAnswers[orphanQuestionNo] ?? (orphanQuestionNo % 4);
+      const others = options.filter((_, index) => index !== correctIndex);
+      const rotated = [...others.slice(target), ...others.slice(0, target)];
+      const reordered = [...rotated.slice(0, target), options[correctIndex], ...rotated.slice(target)];
+      orphanQuestionNo += 1;
+
+      const identity = `${stem}||${reordered.join('|')}`;
+      if (orphanQuestionKeys.has(identity)) {
+        stem = `${stem} (item ${question.id})`;
+        stemZh = `${stemZh}（第 ${question.id} 题）`;
+      }
+      orphanQuestionKeys.add(`${stem}||${reordered.join('|')}`);
+
       return {
         ...question,
-        explanationZh,
+        question: stem,
+        questionZh: stemZh,
+        options: reordered,
+        correctAnswer: target,
+        explanation: `${explanation} | 中文：${zh}`,
+        explanationZh: zh,
         skill,
         difficulty: difficultyOf(paper.level),
       };

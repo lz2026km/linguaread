@@ -386,10 +386,7 @@ const CourseReaderPage: React.FC = () => {
                   {paragraph.split(' ').map((word, wIndex) => (
                     <span
                       key={wIndex}
-                      role="button"
-                      tabIndex={0}
                       onClick={() => handleSpeakWord(word.replace(/[.,!?;:]/g, ''))}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSpeakWord(word.replace(/[.,!?;:]/g, '')); } }}
                       className={`cursor-pointer rounded px-0.5 transition-colors ${
                         darkMode
                           ? 'hover:bg-gray-700 hover:text-yellow-300'

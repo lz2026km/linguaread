@@ -15,6 +15,8 @@ import {
   getInProgressAttempts,
   type ExamAttempt,
 } from '../services/exams/examSession';
+import VirtualGrid from '../components/perf/VirtualGrid';
+import { shouldVirtualize } from '../components/perf/VirtualizedList';
 
 type LevelFilter = 'elementary' | 'junior' | 'senior' | 'university';
 
@@ -145,6 +147,43 @@ const ExamPapersPage: React.FC = () => {
   const levelInfo = LEVELS.find(l => l.id === levelFilter);
   const levelColor = levelInfo?.color || 'bg-indigo-500';
 
+  // 高年级可达 350+ 套试卷：仅挂载视口内的卡片，筛选与考试入口保持不变。
+  const virtualizePapers = shouldVirtualize(filteredPapers.length, 132, 640);
+  const renderPaper = (paper: ExamPaper, idx: number) => {
+    const inProgress = inProgressAttempts.find((attempt) => attempt.paperId === paper.id);
+    return (
+      <div key={paper.id} className="flex flex-col gap-2">
+        <Button
+          onClick={() => setSelectedPaper(paper)}
+          variant="outline"
+          className="!w-full !h-auto !p-4 !rounded-card !text-left flex-col !items-start shadow-e1 hover:shadow-md"
+        >
+          <span className="flex items-center justify-between w-full">
+            <span className="flex items-center gap-3">
+              <span className={`w-10 h-10 rounded-lg ${levelColor} flex items-center justify-center text-white font-bold text-sm`}>
+                {idx + 1}
+              </span>
+              <span className="text-left">
+                <span className="block font-semibold text-gray-800 dark:text-gray-100">{paper.titleZh}</span>
+                <span className="block text-xs text-text-muted mt-0.5">{paper.levelName} · {paper.questions.length}{t('examPapers.questionUnit', '题')}</span>
+              </span>
+            </span>
+            <ChevronRight className="w-5 h-5 text-text-muted" />
+          </span>
+        </Button>
+        <Button
+          onClick={() => startExamMode(paper)}
+          variant={inProgress ? 'primary' : 'soft'}
+          size="sm"
+          fullWidth
+          icon={<Timer className="w-3.5 h-3.5" />}
+        >
+          {inProgress ? t('examPapers.resumeExam', '继续考试') : t('examPapers.examMode', '考试模式')}
+        </Button>
+      </div>
+    );
+  };
+
   // 解析试卷中的阅读理解题目（以 passage 开头的题目）
   const parsePaperQuestions = (paper: ExamPaper) => {
     const result: Array<{ type: 'choice' | 'fillblank' | 'reading'; data: ExamQuestion[] | { passage: string; passageZh: string; questions: ExamQuestion[] } }> = [];
@@ -227,52 +266,31 @@ const ExamPapersPage: React.FC = () => {
                   size="sm"
                   className="!rounded-full !h-auto !py-2 !px-4 flex-shrink-0"
                 >
-                  {t('level.' + level.id, level.name)}
+                  {t('level.' + level.id, level.nameZh)}
                 </Button>
               ))}
             </div>
 
             {/* 试卷列表 */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy={isLoading}>
-              {isLoading
-                ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={`skeleton-${i}`} className="h-24 w-full rounded-card" />)
-                : filteredPapers.map((paper, idx) => {
-                const inProgress = inProgressAttempts.find((attempt) => attempt.paperId === paper.id);
-                return (
-                <div key={paper.id} className="flex flex-col gap-2">
-                <Button
-                  onClick={() => setSelectedPaper(paper)}
-                  variant="outline"
-                  className="!w-full !h-auto !p-4 !rounded-card !text-left flex-col !items-start shadow-e1 hover:shadow-md"
-                >
-                  <span className="flex items-center justify-between w-full">
-                    <span className="flex items-center gap-3">
-                      <span className={`w-10 h-10 rounded-lg ${levelColor} flex items-center justify-center text-white font-bold text-sm`}>
-                        {idx + 1}
-                      </span>
-                      <span className="text-left">
-                        <span className="block font-semibold text-gray-800 dark:text-gray-100">{paper.titleZh}</span>
-                        <span className="block text-xs text-text-muted mt-0.5">{paper.levelName} · {paper.questions.length}{t('examPapers.questionUnit', '题')}</span>
-                      </span>
-                    </span>
-                    <ChevronRight className="w-5 h-5 text-text-muted" />
-                  </span>
-                </Button>
-                <Button
-                  onClick={() => startExamMode(paper)}
-                  variant={inProgress ? 'primary' : 'soft'}
-                  size="sm"
-                  fullWidth
-                  icon={<Timer className="w-3.5 h-3.5" />}
-                >
-                  {inProgress ? t('examPapers.resumeExam', '继续考试') : t('examPapers.examMode', '考试模式')}
-                </Button>
+            <div aria-busy={isLoading}>
+              {isLoading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
+                  {Array.from({ length: 6 }).map((_, i) => <Skeleton key={`skeleton-${i}`} className="h-24 w-full rounded-card" />)}
                 </div>
-                );
-              })}
-
-              {!isLoading && filteredPapers.length === 0 && (
-                <EmptyState className="col-span-full" icon={<SearchX />} title={t('examPapers.empty', '该级别暂无试卷')} description={t('examPapers.emptyHint', '试试切换其他级别')} />
+              ) : filteredPapers.length === 0 ? (
+                <EmptyState icon={<SearchX />} title={t('examPapers.empty', '该级别暂无试卷')} description={t('examPapers.emptyHint', '试试切换其他级别')} />
+              ) : virtualizePapers ? (
+                <VirtualGrid
+                  items={filteredPapers}
+                  getKey={(paper) => paper.id}
+                  renderItem={renderPaper}
+                  minColumnWidth={280}
+                  rowHeight={132}
+                />
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
+                  {filteredPapers.map(renderPaper)}
+                </div>
               )}
             </div>
           </>
