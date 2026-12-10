@@ -1,5 +1,5 @@
 import Button from '../ui/Button';
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, MessageSquare, Send } from 'lucide-react';
 
@@ -53,13 +53,22 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
     }, 2000);
   };
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     onClose();
     setTimeout(() => {
       setStep('category');
       setData({ category: 'bug', title: '', description: '', email: '', severity: 'medium' });
     }, 300);
-  };
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') handleClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, handleClose]);
 
   return (
     <AnimatePresence>
@@ -73,6 +82,9 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={handleClose} aria-hidden="true" />
 
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="feedback-modal-title"
             className="relative w-full max-w-lg bg-gray-900 rounded-card border border-white/10 shadow-2xl overflow-hidden"
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -81,7 +93,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
             <div className="flex items-center justify-between p-4 border-b border-white/10">
               <div className="flex items-center gap-2">
                 <MessageSquare className="w-5 h-5 text-indigo-400" />
-                <h2 className="text-lg font-semibold text-white">Send Feedback</h2>
+                <h2 id="feedback-modal-title" className="text-lg font-semibold text-white">Send Feedback</h2>
               </div>
               <Button aria-label="关闭反馈" variant="ghost" size="sm" onClick={handleClose} className="p-1 hover:bg-white/10 rounded-lg transition-colors">
                 <X className="w-5 h-5 text-gray-600 dark:text-gray-300" />

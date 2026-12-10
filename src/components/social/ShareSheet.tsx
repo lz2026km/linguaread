@@ -77,6 +77,15 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
   const markCopied = useCallback(() => {
     setCopyError('');
     setCopied(true);
@@ -149,10 +158,13 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 300, opacity: 0 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="share-sheet-title"
             className="relative z-10 w-full sm:max-w-md bg-white dark:bg-gray-800 rounded-t-2xl sm:rounded-card p-6 shadow-2xl"
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              <h3 id="share-sheet-title" className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                 {t('common.share')}
               </h3>
               <Button variant="ghost" size="sm"

@@ -13,6 +13,16 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.34',
+    date: '2026-12-11',
+    changes: [
+      '课程质量：328个不足300词的课程单元扩写至300词以上并补齐双语内容',
+      '考试质量：555道开放式/写作/翻译题的空解析改为评分要点与参考思路，修复7道缺选项题',
+      '无障碍：课程阅读器新增逐段键盘朗读',
+      '版本号统一为v7.1.34',
+    ],
+  },
+  {
     version: '7.1.33',
     date: '2026-12-10',
     changes: [

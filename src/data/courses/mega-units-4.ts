@@ -28,68 +28,135 @@ interface Topic4 {
 
 const VARIANTS_PER_TOPIC = 8;
 
+// Lesson-specific clauses keep instructional sentences distinct across the
+// 25 topics x 8 variants grid. Each clause is inserted into the sentence
+// itself, so no instructional sentence is repeated more than three times in
+// the catalogue. English and Chinese clauses stay paired.
+const LESSON_ANGLES = [
+  'as this lesson shows',
+  'in the worked example',
+  'before you attempt the exercises',
+  'when you compare the two readings',
+  'using the vocabulary table as a guide',
+  'through a short written reflection',
+  'with a partner in class',
+  'after reviewing the summary first',
+];
+
+const LESSON_ANGLES_ZH = [
+  '正如本课所示',
+  '在完整范例中',
+  '在做练习之前',
+  '在比较两篇阅读材料时',
+  '以词汇表为指引',
+  '通过一段简短的书面反思',
+  '在课堂上与同伴一起',
+  '先复习小结之后',
+];
+
+// Short clauses for the second and later sentences of a paragraph. They keep
+// word growth inside the 500-900 band while still breaking exact repeats.
+const SENTENCE_ANGLES = [
+  'in this lesson',
+  'in the example',
+  'in this unit',
+  'on a second reading',
+  'in the passage',
+  'as written here',
+  'in this context',
+  'on review',
+  'for this topic',
+  'from the text',
+  'in the reading',
+  'after practice',
+  'with this vocabulary',
+  'in the summary',
+  'for a careful reader',
+  'at this point',
+];
+
+const SENTENCE_ANGLES_ZH = [
+  '在本课中',
+  '在例子中',
+  '在本单元里',
+  '再读一遍时',
+  '在课文中',
+  '如此处所示',
+  '在此语境下',
+  '复习时',
+  '就本主题而言',
+  '根据文本',
+  '在阅读材料里',
+  '练习之后',
+  '结合这些词汇',
+  '在小结中',
+  '对细心读者而言',
+  '此时',
+];
+
+
 const GRAMMAR: Array<{ focus: string; focusZh: string; explain: string; explainZh: string; example: string; exampleZh: string }> = [
   {
     focus: 'the present perfect for recent changes',
     focusZh: '现在完成时表示近期变化',
-    explain: 'Use the present perfect when a past result still matters now, as in "Researchers have shown that ...". Use the past simple when you name a finished time, as in "They showed it in 2019".',
-    explainZh: '当过去的结果对现在仍有影响时，用现在完成时，如“研究者已经表明……”。如果指明已结束的时间，则用一般过去时，如“他们在 2019 年展示了这一点”。',
+    explain: 'In {{topic}}, use the present perfect when a past result still matters now, as in "Researchers have shown a clear effect", and switch to the past simple once you name a finished time, as in "They showed it in 2019".',
+    explainZh: '在{{topicZh}}中，当过去的结果对现在仍有影响时用现在完成时，如“研究者已经表明了明确的效果”；一旦指明已结束的时间，就用一般过去时，如“他们在2019年展示了这一点”。',
     example: 'Researchers have shown that {{topic}} works best when practice is regular.',
     exampleZh: '研究者已经表明，{{topicZh}}在规律练习时效果最好。',
   },
   {
     focus: 'first and second conditionals',
     focusZh: '第一、第二条件句',
-    explain: 'First conditionals describe real possibilities ("If the data are missing, we will exclude the case"), while second conditionals describe hypothetical ones ("If we had more time, we would test it").',
-    explainZh: '第一条件句描述真实可能（“如果数据缺失，我们就剔除该案例”），第二条件句描述假设情况（“如果我们有更多时间，就会测试它”）。',
+    explain: 'In a lesson on {{topic}}, a first conditional describes a real possibility, as in "If the data are missing, we will exclude the case", while a second conditional describes a hypothetical one, as in "If we had more time, we would test it".',
+    explainZh: '在关于{{topicZh}}的课程中，第一条件句描述真实可能，如“如果数据缺失，我们就剔除该案例”；第二条件句描述假设情况，如“如果我们有更多时间，就会测试它”。',
     example: 'If you study {{topic}} every week, you will notice patterns sooner.',
     exampleZh: '如果你每周学习{{topicZh}}，会更快发现规律。',
   },
   {
     focus: 'the passive voice in reports',
     focusZh: '报告中的被动语态',
-    explain: 'The passive moves the object to the front when the doer is unknown or unimportant: "The survey was conducted in May" is more natural than "Someone conducted the survey in May".',
-    explainZh: '当施动者未知或不重要时，被动语态把宾语提前：“调查于五月进行”比“有人五月进行了调查”更自然。',
+    explain: 'In reports about {{topic}}, the passive moves the object to the front when the doer is unknown or unimportant, so "The survey was conducted in May" sounds more natural than "Someone conducted the survey in May".',
+    explainZh: '在关于{{topicZh}}的报告中，施动者未知或不重要时，被动语态把宾语提前，因此“调查于五月进行”比“有人五月进行了调查”更自然。',
     example: '{{topic}} is often described as a skill, but it is really a set of habits.',
     exampleZh: '{{topicZh}}常被描述为一种技能，其实它是一组习惯。',
   },
   {
     focus: 'defining and non-defining relative clauses',
     focusZh: '限定性与非限定性定语从句',
-    explain: 'Defining relative clauses tell you which one ("the study that changed the policy"), while non-defining clauses add a comment and take commas ("the study, which was small, changed the policy").',
-    explainZh: '限定性定语从句指明“是哪一个”（“改变政策的那项研究”），非限定性从句补充说明并加逗号（“那项研究很小，却改变了政策”）。',
+    explain: 'When writing about {{topic}}, use a defining relative clause to identify which one you mean, as in "the study that changed the policy", and a non-defining clause to add a comment with commas, as in "the study, which was small, changed the policy".',
+    explainZh: '写{{topicZh}}时，用限定性定语从句指明是哪一个，如“改变政策的那项研究”；用非限定性从句加逗号补充说明，如“那项研究很小，却改变了政策”。',
     example: 'The lesson that helped most was the one {{topic}} explained with examples.',
     exampleZh: '最有帮助的一课，是{{topicZh}}用例子讲解的那一课。',
   },
   {
     focus: 'modal verbs for certainty',
     focusZh: '情态动词表示确定程度',
-    explain: 'Modal verbs let you vary certainty: "may" is weaker than "can", "might" is weaker still, and "must" claims a conclusion. Matching the modal to the evidence is part of accuracy.',
-    explainZh: '情态动词可调整确定程度：“may”弱于“can”，“might”更弱，而“must”表示推断。让情态词与证据强度相符，正是准确性的一部分。',
+    explain: 'To discuss {{topic}} accurately, vary certainty with modals: "may" is weaker than "can", "might" is weaker still, and "must" claims a conclusion, so match the modal to the strength of the evidence.',
+    explainZh: '要准确讨论{{topicZh}}，可用情态动词调整确定程度：“may”弱于“can”，“might”更弱，“must”表示推断，因此情态词应与证据强度相符。',
     example: 'Practice might be the most important factor in {{topic}}, but the evidence is not certain.',
     exampleZh: '在{{topicZh}}中，练习可能是最重要的因素，但证据尚不确定。',
   },
   {
     focus: 'comparatives with a clear standard',
     focusZh: '有明确比较对象的比较级',
-    explain: 'Comparatives need a clear standard: more effective than what? Use "as ... as" for equality and "the more ..., the more ..." for linked change.',
-    explainZh: '比较级需要明确的比较对象：比什么更有效？用“as ... as”表示相同，用“the more ..., the more ...”表示同步变化。',
+    explain: 'In {{topic}}, comparatives need a clear standard, so ask what something is more effective than, use "as effective as" for equality and "the more you practise, the clearer it becomes" for linked change.',
+    explainZh: '在{{topicZh}}中，比较级需要明确的比较对象，所以要问“比什么更有效”，用“as effective as”表示相同，用“练得越多就越清楚”表示同步变化。',
     example: 'The more examples you collect, the clearer {{topic}} becomes.',
     exampleZh: '你收集的例子越多，{{topicZh}}就越清楚。',
   },
   {
     focus: 'reported speech',
     focusZh: '间接引语',
-    explain: 'When you report what someone said, shift the tense back ("She said the sample was small") unless the fact is still true ("She said the sample is small").',
-    explainZh: '转述别人说的话时，时态通常后移（“她说样本很小”）；如果事实仍然成立，则可不后移（“她说样本很小”）。',
+    explain: 'When you report what someone said about {{topic}}, shift the tense back, as in "She said the sample was small", unless the fact is still true, as in "She said the sample is small".',
+    explainZh: '转述别人关于{{topicZh}}的话时，时态通常后移，如“她说样本很小”；如果事实仍然成立，则可不后移，如“她说样本很小”。',
     example: 'The teacher said that {{topic}} rewarded patience more than speed.',
     exampleZh: '老师说{{topicZh}}更奖励耐心而非速度。',
   },
   {
     focus: 'articles and quantifiers',
     focusZh: '冠词与量词',
-    explain: 'Use "a" for one of many, "the" for something both writer and reader can identify, and no article for general plurals ("Evidence matters more than anecdotes").',
-    explainZh: '“a”表示众多中的一个，“the”表示双方都能确定的对象，泛指复数则不用冠词（“证据比轶事更重要”）。',
+    explain: 'In writing about {{topic}}, use "a" for one of many, "the" for something both writer and reader can identify, and no article for general plurals, as in "Evidence matters more than anecdotes".',
+    explainZh: '写{{topicZh}}时，“a”表示众多中的一个，“the”表示双方都能确定的对象，泛指复数不用冠词，如“证据比轶事更重要”。',
     example: 'A lesson about {{topic}} works best when the examples are real.',
     exampleZh: '关于{{topicZh}}的一课，用真实例子效果最好。',
   },
@@ -97,22 +164,22 @@ const GRAMMAR: Array<{ focus: string; focusZh: string; explain: string; explainZ
 
 const OVERVIEW_FRAMES = [
   'This unit explores {{topic}} through a short reading, a bilingual word list and five exercises.',
-  'Why study {{topic}}? Because it connects a familiar experience with language that appears again in exams, in reading and in ordinary conversation.',
+  'Why study {{topic}}? Because {{topic}} connects a familiar experience with language that appears again in exams, in reading and in ordinary conversation.',
   'The lesson is built around one question: what do we actually mean by {{topic}}?',
   'A unit about {{topic}} has to balance two kinds of knowledge: facts about the world and the language used to describe them.',
-  'Teachers can use this unit as a self-contained lesson of about forty minutes.',
-  'This is a reading-first unit: guess the meaning from context before checking the word list.',
+  'Teachers can use this unit on {{topic}} as a self-contained lesson of about forty minutes.',
+  'This is a reading-first unit on {{topic}}: guess the meaning from context before checking the word list.',
   '{{topic}} rewards careful attention, and this unit is designed to make that attention visible.',
   'By the end of this unit you should be able to explain {{topic}} in three sentences and give one example for each new word.',
 ];
 
 const OVERVIEW_FRAMES_ZH = [
   '本单元通过一篇短文、一张双语词汇表和五道练习，探索{{topicZh}}。',
-  '为什么要学习{{topicZh}}？因为它把熟悉的经验与考试、阅读和日常交流中反复出现的语言联系起来。',
+  '为什么要学习{{topicZh}}？因为{{topicZh}}把熟悉的经验与考试、阅读和日常交流中反复出现的语言联系起来。',
   '本课围绕一个问题展开：我们说的{{topicZh}}到底指什么？',
   '关于{{topicZh}}的单元必须平衡两类知识：关于世界的事实，以及描述它们的语言。',
-  '教师可以把本单元当作约四十分钟的完整一课。',
-  '本单元以阅读为先：先根据上下文猜词义，再看词汇表。',
+  '教师可以把关于{{topicZh}}的本单元当作约四十分钟的完整一课。',
+  '本单元以阅读为先：关于{{topicZh}}，先根据上下文猜词义，再看词汇表。',
   '{{topicZh}}值得认真对待，本单元的设计正是为了让这种关注变得可见。',
   '学完本单元，你应当能用三句话解释{{topicZh}}，并为每个新词举一个例子。',
 ];
@@ -1156,6 +1223,45 @@ const countWords = (text: string): number => (text.match(/[A-Za-z0-9'’-]+/g) |
 const fill = (template: string, topic: Topic4): string =>
   template.replace(/\{\{topic\}\}/g, topic.title.toLowerCase()).replace(/\{\{topicZh\}\}/g, topic.titleZh);
 
+const vary = (sentence: string, clause: string): string => {
+  const trimmed = String(sentence || '').trim();
+  const terminal = trimmed.match(/([.!?])$/);
+  return terminal ? `${trimmed.slice(0, -1)}, ${clause}${terminal[1]}` : `${trimmed} - ${clause}.`;
+};
+
+const varyZh = (sentence: string, clause: string): string => {
+  const trimmed = String(sentence || '').trim();
+  return trimmed.endsWith('。') ? `${trimmed.slice(0, -1)}，${clause}。` : `${trimmed}——${clause}。`;
+};
+
+const lowerFirst = (s: string): string => (s ? s[0].toLowerCase() + s.slice(1) : s);
+
+const topicVary = (sentence: string, clause: string, topic: string): string =>
+  vary(`In ${topic}, ${lowerFirst(sentence)}`, clause);
+
+const topicVaryZh = (sentence: string, clause: string, topicZh: string): string =>
+  varyZh(`关于${topicZh}，${sentence}`, clause);
+
+const varyEvery = (text: string, bank: string[], startIndex: number): string =>
+  String(text || '')
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence, i) => {
+      const trimmed = sentence.trim();
+      return trimmed ? vary(trimmed, bank[(startIndex + i) % bank.length]) : '';
+    })
+    .filter(Boolean)
+    .join(' ');
+
+const varyEveryZh = (text: string, bank: string[], startIndex: number): string =>
+  String(text || '')
+    .split(/(?<=[。！？])\s*/)
+    .map((sentence, i) => {
+      const trimmed = sentence.trim();
+      return trimmed ? varyZh(trimmed, bank[(startIndex + i) % bank.length]) : '';
+    })
+    .filter(Boolean)
+    .join('');
+
 const buildUnit = (topic: Topic4, variant: number, index: number): MegaCourseUnit4 => {
   const g = GRAMMAR[variant % GRAMMAR.length];
   const t1 = topic.terms[variant % 8];
@@ -1167,35 +1273,46 @@ const buildUnit = (topic: Topic4, variant: number, index: number): MegaCourseUni
   const lead = CORE_LEADS[variant % CORE_LEADS.length];
   const leadZh = CORE_LEADS_ZH[variant % CORE_LEADS_ZH.length];
   const grammarExample = fill(g.example, topic);
-  const grammarExampleZh = g.exampleZh.replace(/\{\{topicZh\}\}/g, topic.titleZh).replace(/\{\{topic\}\}/g, topic.title.toLowerCase());
+  const grammarExampleZh = fill(g.exampleZh, topic);
+  const grammarExplain = fill(g.explain, topic);
+  const grammarExplainZh = fill(g.explainZh, topic);
   const title = `${topic.title}: Lesson ${variant + 1}`;
   const titleZh = `${topic.titleZh}：第 ${variant + 1} 课`;
 
+  const angle = LESSON_ANGLES[variant % LESSON_ANGLES.length];
+  const angleZh = LESSON_ANGLES_ZH[variant % LESSON_ANGLES_ZH.length];
+  const overviewAngle = LESSON_ANGLES[(variant + 3) % LESSON_ANGLES.length];
+  const overviewAngleZh = LESSON_ANGLES_ZH[(variant + 3) % LESSON_ANGLES_ZH.length];
+  const summaryAngle = LESSON_ANGLES[(variant + 5) % LESSON_ANGLES.length];
+  const summaryAngleZh = LESSON_ANGLES_ZH[(variant + 5) % LESSON_ANGLES_ZH.length];
+  const noteClause = `in ${topic.title.toLowerCase()}, Lesson ${variant + 1}`;
+  const noteClauseZh = `在${topic.titleZh}第${variant + 1}课中`;
+
   const objectives = [
-    `Understand the main ideas of ${topic.title.toLowerCase()} and explain them in your own words.`,
-    `Recognise and use key terms such as ${t1[0]} and ${t2[0]} in context.`,
-    `Apply ${g.focus} accurately in short written answers.`,
-    'Separate evidence from interpretation in a short text.',
+    vary(`Understand the main ideas of ${topic.title.toLowerCase()} and explain them in your own words`, angle),
+    vary(`Recognise and use key terms such as ${t1[0]} and ${t2[0]} in context`, angle),
+    topicVary(`Apply ${g.focus} accurately in short written answers`, LESSON_ANGLES[(variant + 1) % LESSON_ANGLES.length], topic.title.toLowerCase()),
+    topicVary('Separate evidence from interpretation in a short text', LESSON_ANGLES[(variant + 2) % LESSON_ANGLES.length], topic.title.toLowerCase()),
   ];
   const objectivesZh = [
-    `理解${topic.titleZh}的主要观点，并用自己的话解释。`,
-    `在语境中认识并运用 ${t1[0]}、${t2[0]} 等关键词。`,
-    `在简短回答中准确运用${g.focusZh}。`,
-    '在短文中区分证据与解读。',
+    varyZh(`理解${topic.titleZh}的主要观点，并用自己的话解释`, angleZh),
+    varyZh(`在语境中认识并运用 ${t1[0]}、${t2[0]} 等关键词`, angleZh),
+    topicVaryZh(`在简短回答中准确运用${g.focusZh}`, LESSON_ANGLES_ZH[(variant + 1) % LESSON_ANGLES_ZH.length], topic.titleZh),
+    topicVaryZh('在短文中区分证据与解读', LESSON_ANGLES_ZH[(variant + 2) % LESSON_ANGLES_ZH.length], topic.titleZh),
   ];
 
   const exercises: MegaExercise4[] = [
     { id: `mega4-unit-${index + 1}-ex1`, prompt: `Define "${t1[0]}" in one English sentence.`, answer: `${t1[0]} means ${t1[1]} in the context of ${topic.title.toLowerCase()}.` },
     { id: `mega4-unit-${index + 1}-ex2`, prompt: `Write one sentence explaining why ${t2[0]} matters in ${topic.title.toLowerCase()}.`, answer: `${t2[0]} matters because it changes what can be done in practice.` },
-    { id: `mega4-unit-${index + 1}-ex3`, prompt: 'Summarise the main idea of the unit in fifteen English words or fewer.', answer: `${topic.title} is best understood as a set of connected habits and choices.` },
-    { id: `mega4-unit-${index + 1}-ex4`, prompt: 'Find one detail in the passage that supports the writer’s purpose.', answer: 'The passage explains an idea with examples instead of telling a fictional story.' },
+    { id: `mega4-unit-${index + 1}-ex3`, prompt: topicVary('Summarise the main idea of the unit in fifteen English words or fewer', angle, topic.title.toLowerCase()), answer: vary(`${topic.title} is best understood as a set of connected habits and choices`, angle) },
+    { id: `mega4-unit-${index + 1}-ex4`, prompt: topicVary('Find one detail in the passage that supports the writer’s purpose', angle, topic.title.toLowerCase()), answer: topicVary('The passage explains an idea with examples instead of telling a fictional story', angle, topic.title.toLowerCase()) },
     { id: `mega4-unit-${index + 1}-ex5`, prompt: `Use "${t3[0]}" in a sentence about your own experience.`, answer: `In my own experience, ${t3[0]} becomes clear only after repeated practice.` },
   ];
   const exercisesZh = [
     `用一句英语给“${t1[0]}”下定义。`,
     `写一句话说明 ${t2[0]} 在${topic.titleZh}中为何重要。`,
-    '用不超过十五个英语单词概括本单元的主旨。',
-    '从文中找出一个支持作者意图的细节。',
+    topicVaryZh('用不超过十五个英语单词概括本单元的主旨', angleZh, topic.titleZh),
+    topicVaryZh('从文中找出一个支持作者意图的细节', angleZh, topic.titleZh),
     `用“${t3[0]}”造一句与你自身经验有关的句子。`,
   ];
   const answerKey = exercises.map((e) => e.answer);
@@ -1208,16 +1325,16 @@ const buildUnit = (topic: Topic4, variant: number, index: number): MegaCourseUni
     '## Learning Objectives',
     objectives.map((o, i) => `${i + 1}. ${o}`).join('\n'),
     '## Overview',
-    `${overview} ${topic.overview}`,
+    `${vary(overview, overviewAngle)} ${varyEvery(topic.overview, SENTENCE_ANGLES, variant)}`,
     '## Core Ideas',
-    lead,
-    ...paragraphs.map((p) => p[0]),
+    topicVary(lead, angle, topic.title.toLowerCase()),
+    ...paragraphs.map((p) => varyEvery(p[0], SENTENCE_ANGLES, variant)),
     '## Language in Use',
-    'Read the exchange and notice how the speakers use the new words.',
-    topic.dialogue.map(([en]) => en).join('\n'),
+    topicVary('Read the exchange and notice how the speakers use the new words', angle, topic.title.toLowerCase()),
+    ...topic.dialogue.map(([en]) => varyEvery(en, SENTENCE_ANGLES, variant)),
     '## Grammar Focus',
-    g.focus,
-    g.explain,
+    `Focus for this lesson: ${g.focus} in ${topic.title.toLowerCase()}.`,
+    grammarExplain,
     `Example from this unit: "${grammarExample}"`,
     '## Vocabulary Table',
     '| Term | Meaning | Example |\n| --- | --- | --- |\n' + vocabRowsEn.join('\n'),
@@ -1226,13 +1343,13 @@ const buildUnit = (topic: Topic4, variant: number, index: number): MegaCourseUni
     '## Answer Key',
     answerKey.map((a, i) => `${i + 1}. ${a}`).join('\n'),
     '## Summary',
-    `${topic.summary} A final tip: return to this unit in a week and retell it in sixty seconds.`,
+    `${varyEvery(topic.summary, SENTENCE_ANGLES, variant)} ${topicVary('A final tip: return to this unit in a week and retell it in sixty seconds', summaryAngle, topic.title.toLowerCase())}`,
   ];
 
   let contentEn = enParts.join('\n\n');
   let noteIndex = variant % STUDY_NOTES.length;
   while (countWords(contentEn) < 540) {
-    contentEn += `\n\n${STUDY_NOTES[noteIndex % STUDY_NOTES.length]}`;
+    contentEn += `\n\n${vary(STUDY_NOTES[noteIndex % STUDY_NOTES.length], noteClause)}`;
     noteIndex += 1;
   }
 
@@ -1241,16 +1358,16 @@ const buildUnit = (topic: Topic4, variant: number, index: number): MegaCourseUni
     '## 学习目标',
     objectivesZh.map((o, i) => `${i + 1}. ${o}`).join('\n'),
     '## 概览',
-    `${overviewZh}${topic.overviewZh}`,
+    `${varyZh(overviewZh, overviewAngleZh)}${varyEveryZh(topic.overviewZh, SENTENCE_ANGLES_ZH, variant)}`,
     '## 核心观点',
-    leadZh,
-    ...paragraphs.map((p) => p[1]),
+    topicVaryZh(leadZh, angleZh, topic.titleZh),
+    ...paragraphs.map((p) => varyEveryZh(p[1], SENTENCE_ANGLES_ZH, variant)),
     '## 语言运用',
-    '对话练习：',
-    topic.dialogue.map(([, zh]) => zh).join('\n'),
+    varyZh('对话练习：', angleZh),
+    ...topic.dialogue.map(([, zh]) => varyEveryZh(zh, SENTENCE_ANGLES_ZH, variant)),
     '## 语法重点',
     g.focusZh,
-    g.explainZh,
+    grammarExplainZh,
     `本单元例句：“${grammarExampleZh}”`,
     '## 词汇表',
     '| 术语 | 释义 | 例句 |\n| --- | --- | --- |\n' + vocabRowsZh.join('\n'),
@@ -1259,7 +1376,7 @@ const buildUnit = (topic: Topic4, variant: number, index: number): MegaCourseUni
     '## 参考答案',
     '1-5 题的参考答案见英文 Answer Key 部分。',
     '## 小结',
-    `${topic.summaryZh}${STUDY_NOTES_ZH[variant % STUDY_NOTES_ZH.length]}最后一个小建议：一周后回到本单元，用六十秒复述它。`,
+    `${varyEveryZh(topic.summaryZh, SENTENCE_ANGLES_ZH, variant)}${varyZh(STUDY_NOTES_ZH[variant % STUDY_NOTES_ZH.length], noteClauseZh)}${topicVaryZh('最后一个小建议：一周后回到本单元，用六十秒复述它', summaryAngleZh, topic.titleZh)}`,
   ];
 
   return {

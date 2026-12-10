@@ -2,7 +2,7 @@ import type { CourseUnit } from '../../../types';
 
 export const conversationMasteryUnits: CourseUnit[] = [
   {
-    id: 'cm-001',
+    id: 'cmconv-001',
     title: 'Conversation Unit 1',
     titleZh: '对话单元1',
     contentEn: `Conversation Unit 1 develops expertise in conversation mastery. This unit combines theoretical understanding with practical application, examining key concepts, methods, and techniques relevant to students, professionals, and engaged learners. Through structured analysis and practice, you will build knowledge and skills that transfer to multiple contexts.
@@ -164,7 +164,7 @@ Conversation skills benefit social relationships, professional networking, custo
     wordCount: 2510
   },
   {
-    id: 'cm-002',
+    id: 'cmconv-002',
     title: 'Conversation Unit 2',
     titleZh: '对话单元2',
     contentEn: `Conversation Unit 2 develops expertise in conversation mastery. This unit combines theoretical understanding with practical application, examining key concepts, methods, and techniques relevant to students, professionals, and engaged learners. Through structured analysis and practice, you will build knowledge and skills that transfer to multiple contexts.
@@ -326,7 +326,7 @@ Conversation skills benefit social relationships, professional networking, custo
     wordCount: 2510
   },
   {
-    id: 'cm-003',
+    id: 'cmconv-003',
     title: 'Conversation Unit 3',
     titleZh: '对话单元3',
     contentEn: `Conversation Unit 3 develops expertise in conversation mastery. This unit combines theoretical understanding with practical application, examining key concepts, methods, and techniques relevant to students, professionals, and engaged learners. Through structured analysis and practice, you will build knowledge and skills that transfer to multiple contexts.
@@ -488,7 +488,7 @@ Conversation skills benefit social relationships, professional networking, custo
     wordCount: 2510
   },
   {
-    id: 'cm-004',
+    id: 'cmconv-004',
     title: 'Conversation Unit 4',
     titleZh: '对话单元4',
     contentEn: `Conversation Unit 4 develops expertise in conversation mastery. This unit combines theoretical understanding with practical application, examining key concepts, methods, and techniques relevant to students, professionals, and engaged learners. Through structured analysis and practice, you will build knowledge and skills that transfer to multiple contexts.
@@ -650,7 +650,7 @@ Conversation skills benefit social relationships, professional networking, custo
     wordCount: 2510
   },
   {
-    id: 'cm-005',
+    id: 'cmconv-005',
     title: 'Conversation Unit 5',
     titleZh: '对话单元5',
     contentEn: `Conversation Unit 5 develops expertise in conversation mastery. This unit combines theoretical understanding with practical application, examining key concepts, methods, and techniques relevant to students, professionals, and engaged learners. Through structured analysis and practice, you will build knowledge and skills that transfer to multiple contexts.
@@ -812,7 +812,7 @@ Conversation skills benefit social relationships, professional networking, custo
     wordCount: 2510
   },
   {
-    id: 'cm-006',
+    id: 'cmconv-006',
     title: 'Conversation Unit 6',
     titleZh: '对话单元6',
     contentEn: `Conversation Unit 6 develops expertise in conversation mastery. This unit combines theoretical understanding with practical application, examining key concepts, methods, and techniques relevant to students, professionals, and engaged learners. Through structured analysis and practice, you will build knowledge and skills that transfer to multiple contexts.
@@ -974,7 +974,7 @@ Conversation skills benefit social relationships, professional networking, custo
     wordCount: 2510
   },
   {
-    id: 'cm-007',
+    id: 'cmconv-007',
     title: 'Conversation Unit 7',
     titleZh: '对话单元7',
     contentEn: `Conversation Unit 7 develops expertise in conversation mastery. This unit combines theoretical understanding with practical application, examining key concepts, methods, and techniques relevant to students, professionals, and engaged learners. Through structured analysis and practice, you will build knowledge and skills that transfer to multiple contexts.
@@ -1136,7 +1136,7 @@ Conversation skills benefit social relationships, professional networking, custo
     wordCount: 2510
   },
   {
-    id: 'cm-008',
+    id: 'cmconv-008',
     title: 'Conversation Unit 8',
     titleZh: '对话单元8',
     contentEn: `Conversation Unit 8 develops expertise in conversation mastery. This unit combines theoretical understanding with practical application, examining key concepts, methods, and techniques relevant to students, professionals, and engaged learners. Through structured analysis and practice, you will build knowledge and skills that transfer to multiple contexts.
@@ -1298,7 +1298,7 @@ Conversation skills benefit social relationships, professional networking, custo
     wordCount: 2510
   },
   {
-    id: 'cm-009',
+    id: 'cmconv-009',
     title: 'Conversation Unit 9',
     titleZh: '对话单元9',
     contentEn: `Conversation Unit 9 develops expertise in conversation mastery. This unit combines theoretical understanding with practical application, examining key concepts, methods, and techniques relevant to students, professionals, and engaged learners. Through structured analysis and practice, you will build knowledge and skills that transfer to multiple contexts.
@@ -1460,7 +1460,7 @@ Conversation skills benefit social relationships, professional networking, custo
     wordCount: 2510
   },
   {
-    id: 'cm-010',
+    id: 'cmconv-010',
     title: 'Conversation Unit 10',
     titleZh: '对话单元10',
     contentEn: `Conversation Unit 10 develops expertise in conversation mastery. This unit combines theoretical understanding with practical application, examining key concepts, methods, and techniques relevant to students, professionals, and engaged learners. Through structured analysis and practice, you will build knowledge and skills that transfer to multiple contexts.

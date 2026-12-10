@@ -41,6 +41,7 @@ import { megaCourseUnits2 } from './courses/mega-units-2';
 import { megaCourseUnits3 } from './courses/mega-units-3';
 import { megaCourseUnits4 } from './courses/mega-units-4';
 import { withCourseEnhancements, dedupeUnitBodies, type EnhancedCourseUnit } from './courses/courseEnhancer';
+import { expandShortUnits, reconcileWordCounts } from './courses/shortUnitExpander';
 
 // ============================================================
 // 人教版小学英语 PEP（三年级起点）3-6年级共24个单元
@@ -3234,4 +3235,18 @@ courses.forEach((course) => {
     unitCursor += 1;
     return unit as unknown as CourseUnit;
   });
+});
+
+// Course quality workstream A: every unit must carry at least 300 words of
+// real, level-appropriate English with a complete Chinese translation. Short
+// legacy and repaired units receive topic-specific bilingual practice blocks;
+// no id, title, objective, vocabulary item, exercise or placement is changed.
+courses.forEach((course) => {
+  course.units = expandShortUnits(course.units as CourseUnit[], course.level) as CourseUnit[];
+});
+
+// Word counts are derived from the final English body, including any closing
+// sentences added by the deduplication pass above.
+courses.forEach((course) => {
+  course.units = reconcileWordCounts(course.units as CourseUnit[]) as CourseUnit[];
 });

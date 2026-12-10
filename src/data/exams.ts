@@ -11,6 +11,7 @@ import { megaUniqueExamPapers3 } from './exams/mega-unique-3';
 import { enhanceExamPapers } from './exams/paperEnhancer';
 import { repairExamPapers } from './exams/examExplanationFix';
 import { applyExamContentV8 } from './exams/examContentV8';
+import { applyOpenQuestionGuidance } from './exams/openQuestionGuidance';
 export { megaOrphanExamPapers, MEGA_ORPHAN_EXAMS_VERSION } from './exams/mega-orphans';
 
 export interface ExamQuestion {
@@ -1072,7 +1073,7 @@ rawExams.push(...megaExamPapers3, ...megaUniqueExamPapers3);
 // Content workstream B: keep every original paper (tests rely on them), flag
 // single-question pseudo-papers, and expose grouped real practice papers.
 // Content workstream A: dedupe exact duplicates and annotate optionsZh/type.
-export const exams = applyExamContentV8(enhanceExamPapers(repairExamPapers([...rawExams, ...megaExamPapers4])));
+export const exams = applyOpenQuestionGuidance(applyExamContentV8(enhanceExamPapers(repairExamPapers([...rawExams, ...megaExamPapers4]))));
 export { getPracticeExamPapers } from './exams/paperEnhancer';
 
 // 获取所有级别

@@ -94,6 +94,17 @@ export default function ReadingListsWidget() {
     if (shareTimerRef.current) clearTimeout(shareTimerRef.current);
   }, []);
 
+  useEffect(() => {
+    if (!selectedList && !showCreateModal) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (showCreateModal) setShowCreateModal(false);
+      else if (selectedList) setSelectedList(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedList, showCreateModal]);
+
   const filteredLists = lists.filter((list) => {
     const matchesSearch = list.name.toLowerCase().includes(searchQuery.toLowerCase());
     if (activeTab === 'my') return matchesSearch && list.author === 'Me';
@@ -302,11 +313,12 @@ export default function ReadingListsWidget() {
               exit={{ scale: 0.9, opacity: 0 }}
               role="dialog"
               aria-modal="true"
+              aria-labelledby="reading-list-detail-title"
               className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{selectedList.name}</h3>
+                  <h3 id="reading-list-detail-title" className="text-lg font-semibold text-gray-900 dark:text-white">{selectedList.name}</h3>
                   <p className="mt-1 text-sm text-gray-500 dark:text-gray-300">{selectedList.description}</p>
                 </div>
                 <Button variant="ghost" size="sm"
@@ -363,14 +375,18 @@ export default function ReadingListsWidget() {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="reading-list-create-title"
               className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl"
             >
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                <h3 id="reading-list-create-title" className="text-lg font-semibold text-gray-900 dark:text-white">
                   Create Reading List
                 </h3>
                 <Button variant="ghost" size="sm"
                   onClick={() => setShowCreateModal(false)}
+                  aria-label="关闭创建书单窗口"
                   className="p-1 text-gray-600 dark:text-gray-300 hover:text-gray-600 dark:hover:text-gray-600"
                 >
                   <X className="w-5 h-5" />

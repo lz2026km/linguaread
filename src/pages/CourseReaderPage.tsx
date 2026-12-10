@@ -101,7 +101,7 @@ const CourseReaderPage: React.FC = () => {
   const { courseId, unitId } = useParams<{ courseId: string; unitId: string }>();
   const navigate = useNavigate();
   const contentRef = useRef<HTMLDivElement>(null);
-  const { speak } = useSpeechSynthesis();
+  const { speak, stop } = useSpeechSynthesis();
   const { darkMode } = useApp();
   const { t } = useTranslation();
 
@@ -181,6 +181,19 @@ const CourseReaderPage: React.FC = () => {
     }
   }, [courseId, unitId]);
 
+  // 离开页面或切换单元时停止朗读，避免语音在后台继续播放。
+  useEffect(() => () => stop(), [stop, courseId, unitId]);
+
+  // 阅读设置浮层：Escape 关闭。
+  useEffect(() => {
+    if (!showSettings) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowSettings(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showSettings]);
+
   // 滚动时更新进度
   const handleScroll = useCallback(() => {
     if (!contentRef.current || !courseId || !unitId) return;
@@ -203,6 +216,11 @@ const CourseReaderPage: React.FC = () => {
   // 朗读单词
   const handleSpeakWord = (word: string) => {
     speak(word);
+  };
+
+  // 朗读整段：每次 speak() 会先取消上一段，保证同一时间只有一路语音。
+  const handleSpeakParagraph = (paragraph: string) => {
+    speak(paragraph);
   };
 
   // 切换书签
@@ -381,23 +399,37 @@ const CourseReaderPage: React.FC = () => {
               </Button>
             </div>
             <div className="prose prose-lg max-w-none">
-              {unit.contentEn.split('\n\n').map((paragraph, pIndex) => (
-                <p key={pIndex} className={`mb-4 leading-relaxed ${currentFontClass}`} style={{ fontSize: `${fontSize}px`, color: darkMode ? 'var(--border-default)' : undefined }}>
-                  {paragraph.split(' ').map((word, wIndex) => (
-                    <span
-                      key={wIndex}
-                      onClick={() => handleSpeakWord(word.replace(/[.,!?;:]/g, ''))}
-                      className={`cursor-pointer rounded px-0.5 transition-colors ${
-                        darkMode
-                          ? 'hover:bg-gray-700 hover:text-yellow-300'
-                          : 'hover:text-indigo-600 hover:bg-indigo-50'
-                      }`}
+              {unit.contentEn.split('\n\n').map((paragraph, pIndex) => {
+                const readLabel = t('reader.readParagraph', '朗读第 {{index}} 段', { index: pIndex + 1 });
+                return (
+                  <div key={pIndex} className="flex items-start gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSpeakParagraph(paragraph)}
+                      aria-label={readLabel}
+                      title={readLabel}
+                      className={`mt-1 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border border-transparent text-indigo-500 transition-colors hover:bg-indigo-50 hover:text-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:text-indigo-400 dark:hover:bg-gray-700 dark:focus-visible:ring-offset-gray-800`}
                     >
-                      {word}{' '}
-                    </span>
-                  ))}
-                </p>
-              ))}
+                      <Volume2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <p className={`mb-4 flex-1 leading-relaxed ${currentFontClass}`} style={{ fontSize: `${fontSize}px`, color: darkMode ? 'var(--border-default)' : undefined }}>
+                      {paragraph.split(' ').map((word, wIndex) => (
+                        <span
+                          key={wIndex}
+                          onClick={() => handleSpeakWord(word.replace(/[.,!?;:]/g, ''))}
+                          className={`cursor-pointer rounded px-0.5 transition-colors ${
+                            darkMode
+                              ? 'hover:bg-gray-700 hover:text-yellow-300'
+                              : 'hover:text-indigo-600 hover:bg-indigo-50'
+                          }`}
+                        >
+                          {word}{' '}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -551,9 +583,14 @@ const CourseReaderPage: React.FC = () => {
       {/* 设置浮层 */}
       {showSettings && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-end">
-          <div className={`rounded-t-2xl w-full p-4 max-w-2xl xl:max-w-4xl mx-auto ${darkMode ? 'bg-gray-800' : 'bg-white'}`}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reader-settings-title"
+            className={`rounded-t-2xl w-full p-4 max-w-2xl xl:max-w-4xl mx-auto ${darkMode ? 'bg-gray-800' : 'bg-white'}`}
+          >
             <div className="flex items-center justify-between mb-4">
-              <h3 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>{t('reader.settings', '阅读设置')}</h3>
+              <h3 id="reader-settings-title" className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>{t('reader.settings', '阅读设置')}</h3>
               <Button onClick={() => setShowSettings(false)} variant="ghost" size="sm" className="!px-2" aria-label={t('common.close', '关闭')}>
                 <X className="w-5 h-5" />
               </Button>

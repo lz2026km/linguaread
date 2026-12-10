@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSubscription } from '../../context/useSubscription';
@@ -31,6 +31,15 @@ export function UpgradeModal({ children, feature }: UpgradeModalProps) {
 
   const requiredTier = feature ? TIER_FEATURES[feature]?.[0] : null;
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
+
   const handleUpgrade = async () => {
     setIsLoading(true);
     try {
@@ -60,10 +69,14 @@ export function UpgradeModal({ children, feature }: UpgradeModalProps) {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="upgrade-modal-title"
               className="relative bg-white dark:bg-gray-800 rounded-card shadow-2xl p-6 max-w-sm w-full"
             >
               <Button variant="ghost"
                 onClick={() => setIsOpen(false)}
+                aria-label={t('common.close', '关闭')}
                 className="absolute top-3 right-3 text-text-muted hover:text-gray-600"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -71,7 +84,7 @@ export function UpgradeModal({ children, feature }: UpgradeModalProps) {
 
               <div className="text-center">
                 <Crown className="w-12 h-12 mb-3 mx-auto text-amber-500" aria-hidden="true" />
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                <h3 id="upgrade-modal-title" className="text-xl font-bold text-gray-900 dark:text-white mb-2">
                   {t('upgrade.title', 'Upgrade Required')}
                 </h3>
                 <p className="text-text-muted mb-6">
