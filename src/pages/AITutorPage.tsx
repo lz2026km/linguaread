@@ -10,7 +10,13 @@ import {
   scenarioCategories,
 } from '../services/ai/tutorScenarios';
 import { analyzeText } from '../services/ai/correctionEngine';
-import { createAIProvider, createConversationPrompt, type AIProviderConfig } from '../services/ai';
+import {
+  answerLocalTutor,
+  buildLocalTutorContext,
+  createAIProvider,
+  createConversationPrompt,
+  type AIProviderConfig,
+} from '../services/ai';
 import ScenarioCard from '../components/tutor/ScenarioCard';
 import ChatBubble from '../components/tutor/ChatBubble';
 import Header from '../components/Header';
@@ -19,6 +25,7 @@ import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
+import LocalEngineBadge from '../components/ai/LocalEngineBadge';
 import type { ConversationScenario } from '../services/ai/tutorScenarios';
 import type { Correction } from '../services/ai/correctionEngine';
 import { safeGet, safeSet } from '../utils/storage';
@@ -115,17 +122,6 @@ export default function AITutorPage() {
     });
   }, []);
 
-  const buildFallbackResponse = useCallback((userMessage: string, scenario: ConversationScenario): string => {
-    const responses = [
-      `That's a good attempt! In ${scenario.id} situations, people often say things differently. Let me suggest: "${userMessage.replace(/\bi\b/g, 'I')}". Can you try again with a slightly different phrasing?`,
-      `Great effort! Here's a more natural way to express that: "${userMessage.charAt(0).toUpperCase() + userMessage.slice(1)}." In this scenario, you might also want to add more details.`,
-      `You're making progress! Consider using more specific vocabulary. For example, in a ${scenario.id} setting, words like "${scenario.vocabularyHints[Math.floor(Math.random() * scenario.vocabularyHints.length)]}" would be very appropriate.`,
-      `Nice work! Let me help you refine that. Try structuring your sentence like this: greeting → main request → polite closing. This makes your conversation sound more natural.`,
-      `That's getting better! Remember, in this scenario, it's polite to ask follow-up questions. Try saying something like "Could you also help me with..." or "One more thing..."`,
-    ];
-    return responses[Math.floor(Math.random() * responses.length)];
-  }, []);
-
   const handleSendMessage = useCallback(async () => {
     if (!inputText.trim() || !selectedScenario) return;
 
@@ -145,11 +141,16 @@ export default function AITutorPage() {
     setInputText('');
     setIsTyping(true);
 
+    const localContext = buildLocalTutorContext(
+      `AI 导师 · ${selectedScenario.id}`,
+      { localVocabulary: selectedScenario.vocabularyHints.slice(0, 12) }
+    );
     let aiResponseText: string;
     try {
-      // Reuse the provider configured on AISettingsPage; do not pretend a
-      // hard-coded OpenAI provider is connected when the user has no key.
-      const provider = createAIProvider(loadAIConfig());
+      // Reuse the provider configured on AISettingsPage. Without a runtime key
+      // this is the local engine: grounded in the scenario and what the learner
+      // actually typed, and explicitly labelled as on-device.
+      const provider = createAIProvider(loadAIConfig(), localContext);
       const prompt = createConversationPrompt(userText);
       const historyMessages = [...messages, userMessage]
         .slice(-10)
@@ -160,10 +161,16 @@ export default function AITutorPage() {
         { role: 'user', content: prompt.user },
       ]);
       aiResponseText = provider.isRealProvider
-        ? response.content
-        : `${response.content}\n（演示：当前使用 Mock 提供方，可在 AI 设置中配置真实模型）`;
+        ? `${response.content}\n（外部模型回复，已配置 API Key）`
+        : response.content;
     } catch {
-      aiResponseText = buildFallbackResponse(userText, selectedScenario);
+      aiResponseText = answerLocalTutor(userText, {
+        ...localContext,
+        history: [...messages, userMessage].map(m => ({
+          role: m.isUser ? 'user' as const : 'assistant' as const,
+          content: m.text,
+        })),
+      }).text;
     }
 
     const aiMessage: Message = {
@@ -175,7 +182,7 @@ export default function AITutorPage() {
     };
     setMessages(prev => [...prev, aiMessage]);
     setIsTyping(false);
-  }, [inputText, selectedScenario, messages, buildFallbackResponse]);
+  }, [inputText, selectedScenario, messages]);
 
   const handleScenarioSelect = useCallback((scenario: ConversationScenario) => {
     setSelectedScenario(scenario);
@@ -473,6 +480,12 @@ export default function AITutorPage() {
                 <div className="text-right text-xs text-gray-500 dark:text-gray-300">
                   {messages.filter(m => m.isUser).length} messages
                 </div>
+              </div>
+
+              <div className="mb-3">
+                <LocalEngineBadge>
+                  {t('aiTutor.localEngineNote', '本地引擎：根据场景词表和你的输入生成追问；语法提示来自本地规则，未连接外部模型。')}
+                </LocalEngineBadge>
               </div>
 
               {/* Messages */}

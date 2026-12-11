@@ -13,6 +13,17 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.37',
+    date: '2026-12-12',
+    changes: [
+      '平台升级：补齐 PWA 清单与图标、安装引导、离线优先与后台同步，应用可安装',
+      '功能真实化：AI 助手/导师/聊天从演示回复升级为本地可用的真实对话能力',
+      '架构优化：内容页重数据按需加载，首屏 chunk 与内存占用下降',
+      '占位清理：清除剩余敬请期待/演示占位，未实现能力诚实标注',
+      '版本号统一为v7.1.37',
+    ],
+  },
+  {
     version: '7.1.36',
     date: '2026-12-12',
     changes: [

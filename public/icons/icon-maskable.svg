@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="老刘爱英语">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#7c3aed"/>
+  </linearGradient></defs>
+  <rect width="512" height="512" rx="0" fill="url(#g)"/>
+  <g transform="translate(256 256) scale(0.76) translate(-256 -256)" fill="#fff">
+    <path d="M102 205 L243 235 L243 374 L102 327 Z"/>
+    <path d="M269 235 L410 205 L410 327 L269 374 Z"/>
+  </g>
+  <g transform="translate(256 256) scale(0.76) translate(-256 -256)" fill="#312e81" opacity="0.5">
+    <rect x="128" y="261" width="88" height="9" rx="4"/><rect x="128" y="292" width="88" height="9" rx="4"/>
+    <rect x="296" y="261" width="88" height="9" rx="4"/><rect x="296" y="292" width="88" height="9" rx="4"/>
+  </g>
+</svg>

@@ -1,7 +1,7 @@
 // NOTE: both lines below are rewritten by the `linguaread-version-artifacts`
 // Vite plugin during `vite build`. The literals here are valid fallbacks for
 // dev/preview builds that do not run the production plugin.
-const CACHE_VERSION = 'v21'; // injected at build: __SW_VERSION__
+const CACHE_VERSION = 'v22'; // injected at build: __SW_VERSION__
 const STATIC_CACHE = `lingua-static-${CACHE_VERSION}`;
 const API_CACHE = `lingua-api-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `lingua-runtime-${CACHE_VERSION}`;
@@ -9,6 +9,7 @@ const RUNTIME_CACHE = `lingua-runtime-${CACHE_VERSION}`;
 const CONTENT_CACHE = 'lingua-content';
 const SYNC_QUEUE = 'lingua-sync-queue';
 const OFFLINE_PAGE = '/offline.html';
+const MANIFEST_URL = '/manifest.webmanifest';
 
 // Bounded caches: without limits the runtime/API caches grow forever.
 const API_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -27,11 +28,22 @@ const REQUIRED_SHELL = [
   '/',
   '/index.html',
   '/offline.html',
+  '/manifest.webmanifest',
+  // Kept for older bookmarks / browsers that cached the previous manifest.
   '/manifest.json',
   '/version.json',
   '/icon-192.png',
   '/icon-512.png',
   '/apple-touch-icon.png',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/icon-maskable-192.png',
+  '/icons/icon-maskable-512.png',
+  '/icons/icon.svg',
+  '/icons/icon-maskable.svg',
+  '/icons/shortcut-read.png',
+  '/icons/shortcut-vocabulary.png',
+  '/icons/shortcut-quiz.png',
 ];
 
 // Hashed build entry assets (scripts/styles/modulepreloads) are injected at
@@ -66,8 +78,12 @@ self.addEventListener('install', (event) => {
         throw new Error(`[sw] Precache incomplete (${missing.length} missing): ${missing.join(', ')}`);
       }
 
-      // Do NOT skipWaiting here: the old app version keeps serving until the
-      // user confirms the update (services/pwa.ts applyUpdate posts a message).
+      // Update flow (two steps, deliberately not automatic on install):
+      //   1. The waiting worker is advertised by services/pwa.ts.
+      //   2. On user confirmation applyUpdate() posts 'skipWaiting'; the
+      //      message handler below calls self.skipWaiting(), and activate
+      //      finishes the handover with self.clients.claim().
+      // This keeps a fresh install from reloading the page mid-reading.
     })()
   );
 });
@@ -116,6 +132,16 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(networkFirst(request));
   } else if (request.mode === 'navigate') {
     event.respondWith(handleNavigation(event));
+  } else if (isFontRequest(url, request)) {
+    // Font files are versionless content: keep them across app updates.
+    event.respondWith(staleWhileRevalidate(request, CONTENT_CACHE, CONTENT_CACHE_LIMIT));
+  } else if (isPwaAsset(url)) {
+    // Manifest + icons must stay available offline for a reliable install and
+    // standalone launch. Manifests are small, so revalidate on every fetch.
+    const cacheName = url.pathname.endsWith('.webmanifest') || url.pathname === '/manifest.json'
+      ? RUNTIME_CACHE
+      : CONTENT_CACHE;
+    event.respondWith(staleWhileRevalidate(request, cacheName, RUNTIME_CACHE_LIMIT));
   } else if (isHashedAsset(url, request)) {
     // Bundled assets have content-hashed filenames that cannot be listed in
     // the install precache. Cache them at runtime with stale-while-revalidate.
@@ -137,7 +163,9 @@ self.addEventListener('fetch', (event) => {
 async function handleNavigation(event) {
   try {
     const preloaded = await event.preloadResponse;
-    if (preloaded) return preloaded;
+    // A failed preload can resolve to an error response rather than reject;
+    // only a successful one may bypass the offline app-shell fallback.
+    if (preloaded && preloaded.ok) return preloaded;
   } catch {
     // Preload unsupported/failed: fall through to the network-first handler.
   }
@@ -146,6 +174,27 @@ async function handleNavigation(event) {
 
 function isApiRequest(url) {
   return url.pathname.startsWith('/api/') || url.pathname.includes('api.');
+}
+
+function isPwaAsset(url) {
+  if (url.origin !== self.location.origin) return false;
+  const path = url.pathname;
+  return (
+    path === MANIFEST_URL ||
+    path === '/manifest.json' ||
+    path.startsWith('/icons/') ||
+    path === '/icon-192.png' ||
+    path === '/icon-512.png' ||
+    path === '/apple-touch-icon.png'
+  );
+}
+
+function isFontRequest(url, request) {
+  return (
+    request.destination === 'font' ||
+    url.hostname === 'fonts.gstatic.com' ||
+    /\.(?:woff2?|ttf|otf|eot)(?:\?|$)/i.test(url.pathname)
+  );
 }
 
 function isHashedAsset(url, request) {
@@ -180,13 +229,28 @@ async function networkFirst(request) {
       } catch (error) {
         console.warn('[sw] Cache write failed:', error);
       }
+    } else if (response.type === 'opaque') {
+      // Cross-origin stylesheets/fonts without CORS are opaque but still
+      // cacheable; skipping them would leave Google Fonts unusable offline.
+      try {
+        const cache = await caches.open(request.mode === 'navigate' ? STATIC_CACHE : CONTENT_CACHE);
+        await cache.put(request, response.clone());
+      } catch (error) {
+        console.warn('[sw] Opaque cache write failed:', error);
+      }
     }
     return response;
   } catch {
-    const cached = await caches.match(request);
+    const cached = await caches.match(request, { ignoreSearch: true });
     if (cached) return cached;
     if (request.mode === 'navigate') {
-      return caches.match(OFFLINE_PAGE) || new Response('Offline', { status: 503, statusText: 'Offline' });
+      // Every SPA route renders from the same app shell. Precached '/' and
+      // '/index.html' therefore cover routes that were never visited online.
+      const shell =
+        (await caches.match('/', { ignoreSearch: true })) ||
+        (await caches.match('/index.html', { ignoreSearch: true })) ||
+        (await caches.match(OFFLINE_PAGE));
+      return shell || new Response('Offline', { status: 503, statusText: 'Offline' });
     }
     return new Response('', { status: 503, statusText: 'Offline' });
   }
@@ -196,7 +260,7 @@ async function staleWhileRevalidate(request, cacheName, maxEntries) {
   const cached = await caches.match(request);
   const fetchPromise = fetch(request)
     .then(async (response) => {
-      if (response.ok) {
+      if (response.ok || response.type === 'opaque') {
         try {
           const cache = await caches.open(cacheName);
           await cache.put(request, response.clone());
@@ -237,10 +301,14 @@ async function pruneCache(cacheName, maxEntries, ttlMs) {
   }
 }
 
+// The page never auto-activates a fresh worker: it posts one of these messages
+// only after the user confirms the update prompt (services/pwa.ts applyUpdate).
 self.addEventListener('message', (event) => {
-  if (event.data === 'skipWaiting') {
-    self.skipWaiting();
-  }
+  const data = event.data;
+  const requested = data === 'skipWaiting' ||
+    (data && typeof data === 'object' &&
+      (data.type === 'skipWaiting' || data.type === 'SKIP_WAITING'));
+  if (requested) self.skipWaiting();
 });
 
 self.addEventListener('sync', (event) => {

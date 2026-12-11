@@ -351,6 +351,9 @@ const WritingLabPage: React.FC = () => {
           subtitle={t('writing.subtitle', '智能批改 · 范文参考 · 写作进阶')}
           icon={<PenTool className="w-5 h-5" />}
         />
+        <p className="mb-5 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+          本地规则批改：语法、词汇与结构评分由浏览器内规则计算，不调用真实 AI
+        </p>
         <div className="flex bg-white dark:bg-gray-800 rounded-card p-1 shadow-e1 border border-gray-100 dark:border-gray-700 mb-5 transition-shadow hover:shadow-md" role="tablist" aria-label={t('writing.tabsLabel', '写作栏目')}>
           {TAB_ITEMS.map((tab) => {
             const Icon = tab.icon;
@@ -426,7 +429,7 @@ const WritingLabPage: React.FC = () => {
                 <div className="text-center py-6" role="status" aria-live="polite">
                   <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-indigo-500 dark:text-indigo-400" />
                   <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-1">
-                    {t('writing.submitSuccess', '提交成功，已完成智能批改')}
+                    {t('writing.submitSuccess', '提交成功，已完成本地规则批改')}
                   </h3>
                   <p className="text-sm text-text-muted">
                     下面是本次作文的语法检查与写作评分

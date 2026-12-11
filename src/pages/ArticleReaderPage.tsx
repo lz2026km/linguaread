@@ -22,7 +22,6 @@ import ImmersiveMode from '../components/reader/ImmersiveMode';
 import ReadingStatsOverlay from '../components/reader/ReadingStatsOverlay';
 import ParagraphNav from '../components/reader/ParagraphNav';
 import ReadAlong from '../components/reader/ReadAlong';
-import { getArticleById } from '../data/articles';
 import { Article, FavoriteArticle, Bookmark as BookmarkType } from '../types';
 import { useApp } from '../context/useApp';
 import { addReadingTime, addReadingHistory, safeGet, safeSet, Note } from '../utils/storage';
@@ -68,6 +67,8 @@ import {
 } from '../services/annotations';
 import Button from '../components/ui/Button';
 import PageContainer from '../components/ui/PageContainer';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState } from './_CorpusState';
 
 // 表情服务按段落设计，-1 表示文章级表情
 const ARTICLE_REACTION_INDEX = -1;
@@ -281,6 +282,12 @@ const ArticleReaderPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [article, setArticle] = useState<Article | null>(null);
+  // The ~15 MB article corpus is loaded on demand; while it loads the reader
+  // already renders ReaderSkeleton, and a failure gets an explicit retry state.
+  const { data: articleModule, error: corpusError, retry: retryCorpus } = useLazyCorpus(
+    'articles',
+    () => import('../data/articles'),
+  );
   const [selectedWord, setSelectedWord] = useState<string>('');
   const [selectedSentence, setSelectedSentence] = useState<string>('');
   const startTimeRef = useRef<number>(0);
@@ -501,7 +508,7 @@ const ArticleReaderPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id || !articleModule) return;
     let cancelled = false;
 
     const applyArticle = (foundArticle: Article) => {
@@ -521,7 +528,7 @@ const ArticleReaderPage: React.FC = () => {
       });
     };
 
-    const found = getArticleById(id);
+    const found = articleModule.getArticleById(id);
     if (found) {
       applyArticle(found);
       return () => {
@@ -559,7 +566,7 @@ const ArticleReaderPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [id, navigate, setReadingStartedAt]);
+  }, [id, navigate, setReadingStartedAt, articleModule]);
 
   // 离开页面时保存阅读时长（只累计页面可见的时间）
   useEffect(() => {
@@ -1568,6 +1575,22 @@ const ArticleReaderPage: React.FC = () => {
   const togglePinnedTool = (id: string) => {
     readerActions.togglePinnedTool(id);
   };
+
+  if (corpusError) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <Header showBack title="文章阅读" />
+        <PageContainer width="default" className="pt-4">
+          <CorpusErrorState
+            error={corpusError}
+            onRetry={retryCorpus}
+            label="文章数据"
+            dark={darkMode}
+          />
+        </PageContainer>
+      </div>
+    );
+  }
 
   if (!article) {
     return <ReaderSkeleton darkMode={darkMode} />;

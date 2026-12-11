@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -8,8 +8,9 @@ import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
-import { getCourseById } from '../data/courses';
 import { getCourseOverallProgress, getCourseProgress } from '../utils/storage';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 import Button from '../components/ui/Button';
 import VirtualGrid from '../components/perf/VirtualGrid';
@@ -18,15 +19,30 @@ import { shouldVirtualize } from '../components/perf/VirtualizedList';
 const CourseDetailPage: React.FC = () => {
   const { courseId } = useParams<{ courseId: string }>();
   const navigate = useNavigate();
-  const course = courseId ? getCourseById(courseId) : undefined;
   const { speak } = useSpeechSynthesis();
   const { t } = useTranslation();
-  const [isLoading, setIsLoading] = useState(true);
+  // The course corpus (~17 MB) is loaded only when a course is opened.
+  const { data: courseModule, loading: isLoading, error, retry } = useLazyCorpus(
+    'courses',
+    () => import('../data/courses'),
+  );
+  const course = courseId && courseModule ? courseModule.getCourseById(courseId) : undefined;
 
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setIsLoading(false));
-    return () => cancelAnimationFrame(id);
-  }, []);
+  if (isLoading || error) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+        <Header title={t('courseDetail.title', '课程详情')} showBack />
+        <PageContainer width="default">
+          <PageHeader title={t('courseDetail.title', '课程详情')} icon={<BookOpen />} />
+          {isLoading ? (
+            <CorpusSkeleton label="课程详情" dark={false} />
+          ) : (
+            <CorpusErrorState error={error} onRetry={retry} label="课程详情" />
+          )}
+        </PageContainer>
+      </div>
+    );
+  }
 
   if (!course) {
     return (

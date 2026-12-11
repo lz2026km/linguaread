@@ -289,6 +289,9 @@ const SpeakingPracticePage: React.FC = () => {
       <Header title="Speaking Practice" showBack />
       <PageContainer width="wide">
         <PageHeader title={t('speakingPractice.title', 'Speaking Practice')} subtitle={t('speakingPractice.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
+        <p className="mb-4 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+          估算评分：由语音识别转写文本与本地文本比对得出，非声学发音评测；无逐词时间信息时流利度按默认值计
+        </p>
 
         {/* Category Filter */}
         <div className="flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-hide">
@@ -455,6 +458,9 @@ const SpeakingPracticePage: React.FC = () => {
               <ScoreDisplay score={score.overall} />
               <p className="text-center text-sm text-gray-600 dark:text-text-muted mt-2">
                 {score.feedback}
+              </p>
+              <p className="text-center text-xs text-text-muted mt-1">
+                本地估算：基于转写文本匹配，不是真实发音或 AI 评分
               </p>
               <div className="flex justify-center gap-3 mt-4">
                 {audioUrl && (

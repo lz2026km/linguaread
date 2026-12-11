@@ -12,6 +12,8 @@ export interface AISendOptions {
 export interface AIProvider {
   sendMessage(messages: AIMessage[], options?: AISendOptions): Promise<AIMessage>;
   sendMessageStream?(messages: AIMessage[], options?: AISendOptions): AsyncGenerator<string>;
+  /** False when the provider runs entirely on-device. */
+  readonly isRealProvider?: boolean;
 }
 
 export interface AIProviderConfig {

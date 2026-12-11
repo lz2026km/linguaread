@@ -1,17 +1,13 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
-import Skeleton from '../components/skeletons/Skeleton';
-import { idioms } from '../data/idioms';
-import { idiomsV7 } from '../data/idioms-v7';
-import { idiomsExpansion1 } from '../data/idioms-expansion-1';
-import { idiomsExpansion2 } from '../data/idioms-expansion-2';
-import { aggregatedIdioms } from '../data/idioms/index';
 import { Search, Languages, SearchX } from 'lucide-react';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import Button from '../components/ui/Button';
 import VirtualGrid from '../components/perf/VirtualGrid';
 import { shouldVirtualize } from '../components/perf/VirtualizedList';
@@ -58,11 +54,37 @@ const CATEGORY_LABELS: Record<string, string> = {
   sports: '体育',
 };
 
-// 合并三套数据源并按短语去重
-const allIdioms: DisplayIdiom[] = (() => {
+type IdiomSources = {
+  idioms: typeof import('../data/idioms')['idioms'];
+  idiomsV7: typeof import('../data/idioms-v7')['idiomsV7'];
+  idiomsExpansion1: typeof import('../data/idioms-expansion-1')['idiomsExpansion1'];
+  idiomsExpansion2: typeof import('../data/idioms-expansion-2')['idiomsExpansion2'];
+  aggregatedIdioms: typeof import('../data/idioms/index')['aggregatedIdioms'];
+};
+
+/** Load all idiom corpora together, on demand. */
+const loadIdiomCorpus = async (): Promise<IdiomSources> => {
+  const [base, v7, ex1, ex2, agg] = await Promise.all([
+    import('../data/idioms'),
+    import('../data/idioms-v7'),
+    import('../data/idioms-expansion-1'),
+    import('../data/idioms-expansion-2'),
+    import('../data/idioms/index'),
+  ]);
+  return {
+    idioms: base.idioms,
+    idiomsV7: v7.idiomsV7,
+    idiomsExpansion1: ex1.idiomsExpansion1,
+    idiomsExpansion2: ex2.idiomsExpansion2,
+    aggregatedIdioms: agg.aggregatedIdioms,
+  };
+};
+
+// 合并多套数据源并按短语去重
+function mergeIdioms(src: IdiomSources): DisplayIdiom[] {
   const seen = new Set<string>();
   const items: DisplayIdiom[] = [];
-  for (const i of idioms) {
+  for (const i of src.idioms) {
     const key = i.phrase.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
@@ -74,7 +96,7 @@ const allIdioms: DisplayIdiom[] = (() => {
       category: 'common',
     });
   }
-  for (const i of idiomsV7) {
+  for (const i of src.idiomsV7) {
     const key = i.idiom.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
@@ -88,7 +110,7 @@ const allIdioms: DisplayIdiom[] = (() => {
       category: i.category || 'common',
     });
   }
-  for (const i of idiomsExpansion1) {
+  for (const i of src.idiomsExpansion1) {
     const key = i.idiom.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
@@ -102,7 +124,7 @@ const allIdioms: DisplayIdiom[] = (() => {
       category: i.category || 'common',
     });
   }
-  for (const i of idiomsExpansion2) {
+  for (const i of src.idiomsExpansion2) {
     const key = i.idiom.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
@@ -116,7 +138,7 @@ const allIdioms: DisplayIdiom[] = (() => {
       category: i.category || 'common',
     });
   }
-  for (const i of aggregatedIdioms) {
+  for (const i of src.aggregatedIdioms) {
     const key = i.idiom.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
@@ -131,20 +153,19 @@ const allIdioms: DisplayIdiom[] = (() => {
     });
   }
   return items;
-})();
-
-const categoryIds = ['all', ...Array.from(new Set(allIdioms.map(i => i.category))).filter(c => CATEGORY_LABELS[c])];
+}
 
 const IdiomsPage: React.FC = () => {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setIsLoading(false));
-    return () => cancelAnimationFrame(id);
-  }, []);
+  const { data: corpus, loading, error, retry } = useLazyCorpus('idioms', loadIdiomCorpus);
+  const allIdioms = useMemo(() => (corpus ? mergeIdioms(corpus) : []), [corpus]);
+  const categoryIds = useMemo(
+    () => ['all', ...Array.from(new Set(allIdioms.map(i => i.category))).filter(c => CATEGORY_LABELS[c])],
+    [allIdioms],
+  );
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
@@ -157,7 +178,7 @@ const IdiomsPage: React.FC = () => {
         i.example.toLowerCase().includes(q);
       return matchCategory && matchSearch;
     });
-  }, [search, selectedCategory]);
+  }, [search, selectedCategory, allIdioms]);
 
   // 1000+ 条习语时只挂载视口内的行，避免一次性渲染全部卡片。
   const useVirtualGrid = shouldVirtualize(filtered.length, 196, 640);
@@ -183,6 +204,26 @@ const IdiomsPage: React.FC = () => {
       </div>
     </motion.div>
   );
+
+  if (loading || error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
+        <Header title={t('idioms.title', '英语习语')} />
+        <PageContainer width="wide">
+          <PageHeader
+            title={t('idioms.heading', '英语习语')}
+            subtitle={t('idioms.subtitle', '掌握地道表达')}
+            icon={<Languages />}
+          />
+          {loading ? (
+            <CorpusSkeleton label="习语词库" />
+          ) : (
+            <CorpusErrorState error={error} onRetry={retry} label="习语词库" />
+          )}
+        </PageContainer>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
@@ -219,17 +260,7 @@ const IdiomsPage: React.FC = () => {
           {filtered.length === allIdioms.length ? t('idioms.all', '全部习语 · ' + allIdioms.length + ' 条') : t('idioms.found', '找到 ' + filtered.length + ' 条相关习语')}
         </p>
 
-        {isLoading && (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy="true">
-            {Array.from({ length: 9 }).map((_, i) => (
-              <div key={i} className="bg-white dark:bg-gray-800 rounded-card p-4 shadow-e1 border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md">
-                <div className="flex gap-3"><Skeleton className="w-8 h-8 rounded-full flex-shrink-0" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-1/2" /></div></div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {!isLoading && filtered.length > 0 && (
+        {filtered.length > 0 && (
           useVirtualGrid ? (
             <VirtualGrid
               items={filtered}
@@ -245,7 +276,7 @@ const IdiomsPage: React.FC = () => {
           )
         )}
 
-        {!isLoading && filtered.length === 0 && (
+        {filtered.length === 0 && (
           <EmptyState icon={<SearchX />} title={t('idioms.noResults', '未找到匹配的习语')} description={t('idioms.noResultsHint', '试试其他关键词或分类')} />
         )}
       </PageContainer>

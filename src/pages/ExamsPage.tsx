@@ -6,11 +6,11 @@ import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
 import Pagination from '../components/ui/Pagination';
-import ExamRunnerSkeleton from '../components/skeletons/ExamRunnerSkeleton';
 import ExamRunner from '../components/exams/ExamRunner';
-import { exams, ExamPaper, ExamQuestion } from '../data/exams';
-import { getPracticeExamPapers } from '../data/exams/paperEnhancer';
+import type { ExamPaper, ExamQuestion } from '../data/exams';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import {
   formatCountdown,
   getExamHistoryStats,
@@ -22,7 +22,14 @@ import {
 
 // The raw `exams` array contains ~1,160 single-question bundle shells that
 // were folded into grouped practice papers. Show only usable papers.
-const practiceExams = getPracticeExamPapers(exams).filter(paper => paper.questions.length > 0);
+// Both ~15 MB modules are loaded on demand instead of with this page's JS.
+const loadExamCorpus = async () => {
+  const [examModule, enhancer] = await Promise.all([
+    import('../data/exams'),
+    import('../data/exams/paperEnhancer'),
+  ]);
+  return enhancer.getPracticeExamPapers(examModule.exams).filter(paper => paper.questions.length > 0);
+};
 const PAPERS_PER_PAGE = 30;
 
 type ExamState = 'list' | 'playing' | 'result';
@@ -36,12 +43,8 @@ interface WrongAnswer {
 const ExamsPage: React.FC = () => {
   const { speak } = useSpeechSynthesis();
   const { t } = useTranslation();
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setIsLoading(false));
-    return () => cancelAnimationFrame(id);
-  }, []);
+  const { data: corpus, loading: isLoading, error, retry } = useLazyCorpus('exams', loadExamCorpus);
+  const practiceExams = corpus ?? [];
 
   const [examState, setExamState] = useState<ExamState>('list');
   const [currentPaper, setCurrentPaper] = useState<ExamPaper | null>(null);
@@ -203,8 +206,10 @@ const ExamsPage: React.FC = () => {
             icon={<ListChecks />}
             count={t('exams.count', '共 ' + practiceExams.length + ' 套')}
           />
-          {isLoading ? (
-            <ExamRunnerSkeleton />
+          {error ? (
+            <CorpusErrorState error={error} onRetry={retry} label="试卷题库" />
+          ) : isLoading ? (
+            <CorpusSkeleton label="试卷题库" />
           ) : (
           <div className="space-y-3">
           {inProgressAttempts.length > 0 && (

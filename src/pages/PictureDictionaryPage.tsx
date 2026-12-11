@@ -7,19 +7,28 @@ import PageContainer from '../components/ui/PageContainer';
 import EmptyState from '../components/ui/EmptyState';
 import Button from '../components/ui/Button';
 import Pagination from '../components/ui/Pagination';
-import {
-  pictureDictionary,
-  pictureThemes,
-  type PictureDictionaryEntry,
-} from '../data/mega-picture-dictionary';
+import type { PictureDictionaryEntry } from '../data/mega-picture-dictionary';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 
 const PictureDictionaryPage: React.FC = () => {
   const { t } = useTranslation();
-  const [theme, setTheme] = useState(pictureThemes[0]?.key ?? 'animals-nature');
+  const [theme, setTheme] = useState('animals-nature');
   const [search, setSearch] = useState('');
   const [detail, setDetail] = useState<PictureDictionaryEntry | null>(null);
   const PAGE_SIZE = 48;
   const [page, setPage] = useState(0);
+
+  // ~1,000 illustrated entries: load the corpus only when this page mounts.
+  const { data: corpus, loading, error, retry } = useLazyCorpus(
+    'pictureDictionary',
+    async () => {
+      const module = await import('../data/mega-picture-dictionary');
+      return { dictionary: module.pictureDictionary, themes: module.pictureThemes };
+    },
+  );
+  const pictureDictionary = useMemo(() => corpus?.dictionary ?? [], [corpus]);
+  const pictureThemes = useMemo(() => corpus?.themes ?? [], [corpus]);
 
   const isSearching = search.trim() !== '';
 
@@ -39,7 +48,7 @@ const PictureDictionaryPage: React.FC = () => {
       );
     }
     return pictureDictionary.filter((entry) => entry.theme === theme);
-  }, [theme, search]);
+  }, [theme, search, pictureDictionary]);
 
   const totalPages = Math.max(1, Math.ceil(words.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages - 1);
@@ -60,7 +69,27 @@ const PictureDictionaryPage: React.FC = () => {
       counts[entry.theme] = (counts[entry.theme] ?? 0) + 1;
     });
     return counts;
-  }, []);
+  }, [pictureDictionary]);
+
+  if (loading || error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
+        <Header title={t('picture.title', '图片词典')} />
+        <PageContainer width="wide">
+          <PageHeader
+            title={t('picture.title', '图片词典')}
+            subtitle={t('picture.subtitle', '共 {{count}} 个单词，看图学词更轻松', { count: 0 })}
+            icon={<Images className="w-5 h-5" />}
+          />
+          {loading ? (
+            <CorpusSkeleton label="图片词典" />
+          ) : (
+            <CorpusErrorState error={error} onRetry={retry} label="图片词典" />
+          )}
+        </PageContainer>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">

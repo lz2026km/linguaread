@@ -6,8 +6,9 @@ import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import NoResultsIllustration from '../components/ui/illustrations/NoResultsIllustration';
-import { allPhrasalVerbs } from '../data/phrasalVerbs';
 import { useApp } from '../context/useApp';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import Button from '../components/ui/Button';
 import Pagination from '../components/ui/Pagination';
 import { Checkbox } from '../components/ui/Checkbox';
@@ -23,11 +24,18 @@ const PhrasalVerbsPage: React.FC = () => {
   const [page, setPage] = useState(0);
   const [exactMatch, setExactMatch] = useState(false);
 
+  // The phrasal-verb corpus is ~400 KB; load it only when this page is opened.
+  const { data: corpus, loading, error, retry } = useLazyCorpus(
+    'phrasalVerbs',
+    () => import('../data/phrasalVerbs').then((module) => module.allPhrasalVerbs),
+  );
+  const allPhrasalVerbs = useMemo(() => corpus ?? [], [corpus]);
+
   const categories = useMemo(() => {
     const set = new Set<string>();
     allPhrasalVerbs.forEach((p) => p.category && set.add(p.category));
     return ['all', ...Array.from(set).sort()];
-  }, []);
+  }, [allPhrasalVerbs]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -41,7 +49,7 @@ const PhrasalVerbsPage: React.FC = () => {
         (p.meaningZh || '').includes(q)
       );
     });
-  }, [query, category, exactMatch]);
+  }, [query, category, exactMatch, allPhrasalVerbs]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages - 1);
@@ -50,6 +58,26 @@ const PhrasalVerbsPage: React.FC = () => {
   const cardBg = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100';
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
   const textSecondary = darkMode ? 'text-text-muted' : 'text-text-muted';
+
+  if (loading || error) {
+    return (
+      <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+        <Header />
+        <PageContainer width="wide" className="xl:px-12">
+          <PageHeader
+            title={t('phrasal.title', '短语动词')}
+            subtitle={t('phrasal.subtitle', '共 {{count}} 个高频短语动词 · 适合口语与写作提分', { count: 0 })}
+            icon={<Layers className="w-5 h-5" />}
+          />
+          {loading ? (
+            <CorpusSkeleton label="短语动词词库" dark={darkMode} />
+          ) : (
+            <CorpusErrorState error={error} onRetry={retry} label="短语动词词库" dark={darkMode} />
+          )}
+        </PageContainer>
+      </div>
+    );
+  }
 
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>

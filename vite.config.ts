@@ -76,7 +76,7 @@ function versionArtifactsPlugin(version: string): Plugin {
         const source = fs.readFileSync(swPath, 'utf8')
         const next = source
           .replace(
-            "const CACHE_VERSION = 'v15'; // injected at build: __SW_VERSION__",
+            /const CACHE_VERSION = 'v\d+'; \/\/ injected at build: __SW_VERSION__/,
             `const CACHE_VERSION = ${JSON.stringify(swVersion)};`
           )
           .replace(

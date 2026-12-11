@@ -8,7 +8,8 @@ import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
-import { createAIProvider, type AIProviderConfig } from '../services/ai';
+import LocalEngineBadge from '../components/ai/LocalEngineBadge';
+import { buildLocalTutorContext, createAIProvider, type AIProviderConfig } from '../services/ai';
 import { getMasteryReport } from '../services/ai/adaptiveEngine';
 import { getAvailableStories, type StoryTemplate } from '../services/ai/storyGenerator';
 import { getUsageStats, trackUsage, type UsageStats } from '../services/ai/usageTracker';
@@ -61,7 +62,7 @@ const AIAssistantPage: React.FC = () => {
     {
       id: '1',
       role: 'assistant',
-      content: '你好！我是老刘爱英语AI助手\n\n我可以帮助你：\n解答英语语法问题\n提供口语提升建议\n分享高效学习方法\n讲解词汇记忆技巧\n指导听力训练方法\n\n有什么英语学习问题都可以问我！',
+      content: '你好！我是老刘爱英语的本地学习引擎。\n\n我可以在这台设备上帮你：\n• 按本地规则讲解语法、给出例句和练习\n• 用内置短语表做翻译提示\n• 讲单词用法与搭配\n• 检查你写的英文\n\n我不联网，也没有接入外部 AI；回答会标明依据。有什么英语学习问题都可以直接问我！',
       timestamp: new Date(),
     },
   ]);
@@ -114,16 +115,18 @@ const AIAssistantPage: React.FC = () => {
     setInputText('');
     setIsLoading(true);
     try {
-      // Reuse the provider configured on AISettingsPage instead of a fixed mock.
+      // Reuse the provider configured on AISettingsPage. Without a runtime key
+      // this is the deterministic local engine, grounded in this device's
+      // lookup history and adaptive level instead of canned demo replies.
       const config = loadAIConfig();
-      const provider = createAIProvider(config);
+      const provider = createAIProvider(config, buildLocalTutorContext('AI 英语助手'));
       const response = await provider.sendMessage([
         ...messages.map(m => ({ role: m.role, content: m.content })),
         { role: 'user', content: userMessage.content }
       ]);
       const replyContent = provider.isRealProvider
-        ? response.content
-        : `${response.content}\n（演示：当前使用 Mock 提供方，可在 AI 设置中配置真实模型）`;
+        ? `${response.content}\n（外部模型回复，已配置 API Key）`
+        : response.content;
       const aiResponse: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
@@ -135,8 +138,8 @@ const AIAssistantPage: React.FC = () => {
         const inputTokens = Math.ceil(userMessage.content.length / 4);
         const outputTokens = Math.ceil(replyContent.length / 4);
         trackUsage({
-          model: config.model || 'mock',
-          provider: provider.isRealProvider ? config.type : 'mock',
+          model: config.model || 'local-rules',
+          provider: provider.isRealProvider ? config.type : 'local',
           inputTokens,
           outputTokens,
           totalTokens: inputTokens + outputTokens,
@@ -231,6 +234,7 @@ const AIAssistantPage: React.FC = () => {
           icon={<Bot />}
           className="pt-4 sm:pt-6"
         />
+        <LocalEngineBadge className="mb-4" />
 
         {/* Quick prompts */}
         <div className="flex flex-wrap gap-2 mb-4 justify-center">

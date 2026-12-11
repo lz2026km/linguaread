@@ -1,7 +1,7 @@
 {
   "name": "react_repo",
   "private": true,
-  "version": "7.1.36",
+  "version": "7.1.37",
   "type": "module",
   "scripts": {
     "dev": "vite",

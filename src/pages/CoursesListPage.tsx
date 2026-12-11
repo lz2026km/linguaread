@@ -84,7 +84,7 @@ const CoursesListPage: React.FC = () => {
               </div>
             ))
           ) : courses.length === 0 ? (
-            <EmptyState className="col-span-full" icon={<BookOpen />} title={t('courses.empty', '暂无课程')} description={t('courses.emptyHint', '课程即将上线，敬请期待')} />
+            <EmptyState className="col-span-full" icon={<BookOpen />} title={t('courses.empty', '没有符合条件的课程')} description={t('courses.emptyHint', '试试调整难度或分类筛选，或清除搜索关键词后重试。')} />
           ) : courses.map((course) => {
             const levelInfo = getLevelInfo(course.level);
             const progress = getCourseOverallProgress(course.id, course.units.length);

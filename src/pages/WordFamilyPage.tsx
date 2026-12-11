@@ -1,31 +1,33 @@
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
-import VocabularySkeleton from '../components/skeletons/VocabularySkeleton';
 import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, ChevronDown, Lightbulb, Search, X, Sparkles, Layers } from 'lucide-react';
 import Header from '../components/Header';
 import Button from '../components/ui/Button';
 import Pagination from '../components/ui/Pagination';
-import { wordFamilyRoots } from '../data/mega-word-families';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 
 const WordFamilyPage: React.FC = () => {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
   const PAGE_SIZE = 24;
   const [page, setPage] = useState(0);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 200);
-    return () => clearTimeout(timer);
-  }, []);
+  // Load the word-family corpus on demand; the old fixed 200 ms fake spinner
+  // is replaced by the real chunk-loading state below.
+  const { data: corpus, loading, error, retry } = useLazyCorpus(
+    'wordFamilies',
+    () => import('../data/mega-word-families').then((module) => module.wordFamilyRoots),
+  );
+  const wordFamilyRoots = useMemo(() => corpus ?? [], [corpus]);
 
   const totalDerivatives = useMemo(
     () => wordFamilyRoots.reduce((sum, root) => sum + root.derivatives.length, 0),
-    []
+    [wordFamilyRoots]
   );
 
   const filteredRoots = useMemo(() => {
@@ -42,7 +44,7 @@ const WordFamilyPage: React.FC = () => {
             word.meaningZh.includes(search.trim())
         )
     );
-  }, [search]);
+  }, [search, wordFamilyRoots]);
 
   // 230 个词根按页挂载；搜索或换页时收起详情，避免跨页残留。
   useEffect(() => setPage(0), [search]);
@@ -64,6 +66,26 @@ const WordFamilyPage: React.FC = () => {
         roots: wordFamilyRoots.length,
         words: totalDerivatives,
       });
+
+  if (loading || error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
+        <Header title={t('wordFamily.title', '词族学习')} />
+        <PageContainer width="wide">
+          <PageHeader
+            title={t('wordFamily.title', '词族学习')}
+            subtitle={t('wordFamily.subtitleNew', '一个词根，串起一整族单词')}
+            icon={<Sparkles className="w-5 h-5" />}
+          />
+          {loading ? (
+            <CorpusSkeleton label="词族词库" />
+          ) : (
+            <CorpusErrorState error={error} onRetry={retry} label="词族词库" />
+          )}
+        </PageContainer>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
@@ -108,11 +130,8 @@ const WordFamilyPage: React.FC = () => {
           </span>
         </div>
 
-        {loading ? (
-          <VocabularySkeleton />
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 xl:gap-4">
-            {pageRoots.map((root) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 xl:gap-4">
+          {pageRoots.map((root) => {
               const isExpanded = expandedId === root.root;
               return (
                 <React.Fragment key={root.root}>
@@ -182,11 +201,10 @@ const WordFamilyPage: React.FC = () => {
                   )}
                 </React.Fragment>
               );
-            })}
-          </div>
-        )}
+          })}
+        </div>
 
-        {!loading && totalPages > 1 && (
+        {totalPages > 1 && (
           <div className="mt-5 flex flex-col items-center gap-2">
             <span className="text-xs text-text-muted">
               {t('wordFamily.pageOf', '第 {{page}} / {{total}} 页', { page: currentPage + 1, total: totalPages })}
@@ -201,7 +219,7 @@ const WordFamilyPage: React.FC = () => {
           </div>
         )}
 
-        {!loading && filteredRoots.length === 0 && (
+        {filteredRoots.length === 0 && (
           <EmptyState
             icon={<Search className="w-12 h-12" />}
             title={t('wordFamily.emptyTitle', '未找到匹配的词根')}

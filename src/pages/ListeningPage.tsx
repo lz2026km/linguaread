@@ -12,12 +12,10 @@ import TranscriptViewer from '../components/listening/TranscriptViewer';
 import ComprehensionQuestions from '../components/listening/ComprehensionQuestions';
 import DictationMode from '../components/listening/DictationMode';
 import ShadowingMode from '../components/listening/ShadowingMode';
-import {
-  listeningLessons, getListeningLessonsByLevel,
-  LISTENING_CATEGORIES, LISTENING_LEVELS,
-  type ListeningLesson,
-} from '../data/listening/listeningLessons';
+import type { ListeningLesson } from '../data/listening/listeningLessons';
 import { useApp } from '../context/useApp';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 
 const ListeningPage: React.FC = () => {
   const { t } = useTranslation();
@@ -36,13 +34,26 @@ const ListeningPage: React.FC = () => {
   const practiceModeRef = useRef(practiceMode);
   practiceModeRef.current = practiceMode;
 
+  // The listening corpus (~11 MB with transcripts) is loaded only here.
+  const { data: corpus, loading, error, retry } = useLazyCorpus(
+    'listeningLessons',
+    () => import('../data/listening/listeningLessons'),
+  );
+  const listeningLessons = corpus?.listeningLessons ?? [];
+  const LISTENING_LEVELS = corpus?.LISTENING_LEVELS ?? [];
+  const LISTENING_CATEGORIES = corpus?.LISTENING_CATEGORIES ?? [];
+  const getListeningLessonsByLevel = useCallback(
+    (level: string) => (corpus ? corpus.getListeningLessonsByLevel(level) : []),
+    [corpus],
+  );
+
   const filteredLessons = useMemo(() => {
     let lessons = getListeningLessonsByLevel(selectedLevel);
     if (selectedCategory !== 'all') {
       lessons = lessons.filter(l => l.category === selectedCategory);
     }
     return lessons;
-  }, [selectedLevel, selectedCategory]);
+  }, [selectedLevel, selectedCategory, getListeningLessonsByLevel]);
 
   const handleLessonClick = (lesson: ListeningLesson) => {
     setActiveLesson(lesson);
@@ -84,6 +95,26 @@ const ListeningPage: React.FC = () => {
   const cardBg = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100';
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
   const textSecondary = darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500';
+
+  if (loading || error) {
+    return (
+      <div className={`min-h-screen ${bgClass}`}>
+        <Header title={t('listening.title', '听力训练')} />
+        <PageContainer width="wide" className="space-y-4">
+          <PageHeader
+            title={t('listening.titleEn', 'Listening Practice')}
+            subtitle={t('listening.subtitle', '听力练习 · {{count}} 课', { count: 0 })}
+            icon={<Mic2 className="w-5 h-5" />}
+          />
+          {loading ? (
+            <CorpusSkeleton label="听力课程" dark={darkMode} />
+          ) : (
+            <CorpusErrorState error={error} onRetry={retry} label="听力课程" dark={darkMode} />
+          )}
+        </PageContainer>
+      </div>
+    );
+  }
 
   if (activeLesson) {
     return (

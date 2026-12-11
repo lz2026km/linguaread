@@ -7,6 +7,7 @@ import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
+import LocalEngineBadge from '../components/ai/LocalEngineBadge';
 import {
   getContacts,
   getChats,
@@ -18,7 +19,11 @@ import {
 } from '../services/messaging/chatService';
 import type { Message, Contact, Chat } from '../services/messaging/chatService';
 import { useToast } from '../components/ui/useToast';
-import { createAIProvider, type AIProviderConfig } from '../services/ai/index';
+import {
+  createAIProvider,
+  buildLocalTutorContext,
+  type AIProviderConfig,
+} from '../services/ai/index';
 import {
   createConversation,
   addTurn,
@@ -200,28 +205,35 @@ export default function ChatPage() {
       pendingAttachmentRef.current = null;
     }
 
-    // Reply generation uses the configured AI provider. When only the mock
-    // provider is available, label the reply as a demo instead of pretending
-    // the contact answered.
+    // With no runtime API key the provider is the deterministic local tutoring
+    // engine. It answers from built-in language rules and this device's
+    // learning state; it never pretends a real contact or remote AI replied.
     try {
       const config = getAIConfig();
-      const provider = createAIProvider(config);
+      const recentHistory = messages.slice(-8).map(message => ({
+        role: message.senderId === CURRENT_USER_ID ? 'user' as const : 'assistant' as const,
+        content: message.text,
+      }));
+      const provider = createAIProvider(config, {
+        ...buildLocalTutorContext('聊天'),
+        history: recentHistory,
+      });
       const result = await provider.sendMessage(
         [{ role: 'system', content: 'You are a friendly English learning partner. Keep replies short.' },
          { role: 'user', content: sentText }],
         { maxTokens: 120 }
       );
       const replyText = provider.isRealProvider
-        ? result.content
-        : `${result.content}\n— ${t('chat.replyDemoNote', '演示回复（未连接真实联系人或 AI 服务）')}`;
-      const replyMsg = createLocalMessage(selectedChatId, 'ai-demo', replyText);
+        ? `${result.content}\n— ${t('chat.replyRealNote', '外部模型回复（已配置 API Key）')}`
+        : result.content;
+      const replyMsg = createLocalMessage(selectedChatId, 'ai-local', replyText);
       setMessages(prev => [...prev, replyMsg]);
     } catch (error) {
       console.error('[ChatPage] Reply generation failed:', error);
       toast({ description: t('chat.replyError', '自动回复失败，你的消息已保留'), variant: 'warning' });
       if (usedFallback) setMessages(prev => prev.filter(m => m.id !== msg.id));
     }
-  }, [inputText, selectedChatId, attachments, toast, t]);
+  }, [inputText, selectedChatId, attachments, messages, toast, t]);
 
   const handleCall = (feature: string) => {
     toast({
@@ -232,7 +244,7 @@ export default function ChatPage() {
 
   const handleSaveConversation = () => {
     if (!selectedContact) return;
-    let context = createConversation('Chat demo conversation', selectedContact.name);
+    let context = createConversation('Chat conversation (local)', selectedContact.name);
     for (const message of messages) {
       context = addTurn(
         context,
@@ -405,6 +417,12 @@ export default function ChatPage() {
               <Button onClick={handleSaveConversation} variant="ghost" size="sm" className="!px-2" aria-label={t('chat.saveConversation', '保存对话历史')} title={t('chat.saveConversation', '保存对话历史')}><Save className="w-4 h-4" /></Button>
               <Button onClick={() => handleCall(t('chat.call', '语音通话'))} variant="ghost" size="sm" className="!px-2" aria-label={t('chat.callDemoLabel', '语音通话（演示）')} title={t('chat.callDemoLabel', '语音通话（演示）')}><Phone className="w-4 h-4" /></Button>
               <Button onClick={() => handleCall(t('chat.videoCall', '视频通话'))} variant="ghost" size="sm" className="!px-2" aria-label={t('chat.videoCallDemoLabel', '视频通话（演示）')} title={t('chat.videoCallDemoLabel', '视频通话（演示）')}><Video className="w-4 h-4" /></Button>
+            </div>
+
+            <div className="px-4 pt-3">
+              <LocalEngineBadge>
+                {t('chat.localEngineNote', '自动回复来自本地学习引擎，未连接真实联系人或外部模型')}
+              </LocalEngineBadge>
             </div>
 
             {/* Messages */}

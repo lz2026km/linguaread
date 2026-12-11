@@ -7,11 +7,11 @@ import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
-import { GrammarSkeletonFrame } from '../components/ui/Skeletons';
 import { GRAMMAR_CATEGORIES } from '../types';
 import type { GrammarItem } from '../types';
-import { getGrammarByCategory, getGrammarById } from '../data/grammar';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import Button from '../components/ui/Button';
 import { addWrongWord, getWrongWords, markWrongWordMastered } from '../utils/storage';
 import { trackEvent } from '../services/analytics/eventBus';
@@ -323,7 +323,21 @@ const GrammarPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [expandedSectionHeight, setExpandedSectionHeight] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+  // Load the ~2.5 MB grammar corpus on demand; wrappers keep the existing
+  // filter/deep-link behaviour unchanged once it is available.
+  const { data: grammarModule, loading: isLoading, error, retry } = useLazyCorpus(
+    'grammar',
+    () => import('../data/grammar'),
+  );
+  const getGrammarByCategory = useCallback(
+    (level: string, category: string) =>
+      grammarModule ? grammarModule.getGrammarByCategory(level, category) : [],
+    [grammarModule],
+  );
+  const getGrammarById = useCallback(
+    (id: string) => (grammarModule ? grammarModule.getGrammarById(id) : undefined),
+    [grammarModule],
+  );
   const { speak, stop } = useSpeechSynthesis();
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
@@ -331,7 +345,10 @@ const GrammarPage: React.FC = () => {
   // grammar ids with "grammar-", so strip that prefix before looking up.
   const sourceId = searchParams.get('id');
   const grammarId = sourceId?.startsWith('grammar-') ? sourceId.slice('grammar-'.length) : sourceId;
-  const linkedGrammar = useMemo(() => grammarId ? getGrammarById(grammarId) : undefined, [grammarId]);
+  const linkedGrammar = useMemo(
+    () => (grammarId ? getGrammarById(grammarId) : undefined),
+    [grammarId, getGrammarById],
+  );
 
   const [practice, setPractice] = useState<Record<string, GrammarPracticeState>>(readPractice);
   const [onlyWeak, setOnlyWeak] = useState(false);
@@ -422,11 +439,6 @@ const GrammarPage: React.FC = () => {
   };
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => setIsLoading(false));
-    return () => cancelAnimationFrame(id);
-  }, []);
-
-  useEffect(() => {
     if (!linkedGrammar) return;
     setSelectedLevel(linkedGrammar.level);
     setSelectedCategory(GRAMMAR_CATEGORIES.some(c => c.id === linkedGrammar.category) ? linkedGrammar.category : 'all');
@@ -435,7 +447,7 @@ const GrammarPage: React.FC = () => {
 
   const grammarItems = useMemo(() => {
     return getGrammarByCategory(selectedLevel, selectedCategory);
-  }, [selectedLevel, selectedCategory]);
+  }, [selectedLevel, selectedCategory, getGrammarByCategory]);
 
   const levels = [
     { id: 'elementary', name: '小学', color: 'bg-green-500' },
@@ -574,6 +586,22 @@ const GrammarPage: React.FC = () => {
     </motion.div>
   );
 
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100">
+        <Header title={t('grammar.title', '语法学习')} />
+        <PageContainer width="wide">
+          <PageHeader
+            title={t('grammar.title', '语法学习')}
+            subtitle={t('grammar.subtitle', '系统掌握各阶段语法要点')}
+            icon={<BookOpen />}
+          />
+          <CorpusErrorState error={error} onRetry={retry} label="语法词库" />
+        </PageContainer>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100">
       <Header title="语法学习" />
@@ -646,9 +674,7 @@ const GrammarPage: React.FC = () => {
         {/* 语法列表 */}
         <div aria-busy={isLoading}>
           {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
-              {[0, 1, 2].map((i) => <GrammarSkeletonFrame key={i} />)}
-            </div>
+            <CorpusSkeleton label="语法词库" dark={false} />
           ) : grammarItems.length > 0 ? (
             virtualizeGrammar ? (
               <VirtualGrid

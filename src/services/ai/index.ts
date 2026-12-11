@@ -1,9 +1,10 @@
 import { OpenAIProvider } from './providers/openaiProvider';
 import { AnthropicProvider } from './providers/anthropicProvider';
 import { AzureOpenAIProvider } from './providers/azureProvider';
-import { createMockProvider } from './mockProvider';
+import { createLocalTutorProvider } from './localTutorProvider';
 import { filterResponse } from './safetyFilter';
 import { isFeatureEnabled } from '../featureFlags/featureFlags';
+import { LOCAL_ENGINE_NOTICE, type LocalTutorContext } from './localTutorEngine';
 
 export { OpenAIProvider, createOpenAIProvider } from './providers/openaiProvider';
 export type { OpenAIConfig, ChatMessage as OpenAIChatMessage, ChatCompletionResponse as OpenAIChatResponse, StreamChunk as OpenAIStreamChunk } from './providers/openaiProvider';
@@ -39,6 +40,25 @@ export {
   createConversationPrompt,
 } from './promptTemplates';
 export type { PromptTemplate } from './promptTemplates';
+
+// Deterministic on-device tutoring engine (no network, no model claims).
+export {
+  answerLocalTutor,
+  resolveCEFRLevel,
+  LOCAL_ENGINE_NOTICE,
+} from './localTutorEngine';
+export type {
+  CEFRLevel,
+  TutorIntent,
+  LocalTutorContext,
+  TutorAnswer,
+} from './localTutorEngine';
+export { createLocalTutorProvider } from './localTutorProvider';
+export {
+  buildLocalTutorContext,
+  collectLocalCEFR,
+  collectLocalVocabulary,
+} from './localLearningState';
 
 export {
   trackUsage,
@@ -119,21 +139,18 @@ function buildRequester(
   return messages => provider.chat(messages);
 }
 
-function createMockAdapter(): AIProvider {
-  const mock = createMockProvider();
+function createLocalAdapter(localContext?: LocalTutorContext): AIProvider {
+  const local = createLocalTutorProvider(localContext);
   return {
     isRealProvider: false,
-    async sendMessage(messages, options) {
-      const typed = toTypedChatMessages(messages)
-        .filter(m => m.role !== 'system')
-        .map(m => ({ role: m.role as 'user' | 'assistant', content: m.content, timestamp: new Date().toISOString() }));
+    async sendMessage(messages) {
       try {
-        const res = await mock.sendMessage(typed, options);
+        const res = await local.sendMessage(messages);
         return { role: res.role, content: filterResponse(res.content), timestamp: res.timestamp };
       } catch {
         return {
           role: 'assistant',
-          content: 'AI 服务暂不可用，请稍后再试。',
+          content: `本地引擎暂不可用，请重试。${LOCAL_ENGINE_NOTICE}`,
           timestamp: new Date().toISOString(),
         };
       }
@@ -141,7 +158,12 @@ function createMockAdapter(): AIProvider {
   };
 }
 
-export function createAIProvider(config: AIProviderConfig): AIProvider {
+/**
+ * `localContext` carries small, caller-supplied learning state (page, CEFR,
+ * words from the local notebook). It is ignored for real providers and never
+ * persisted by the AI service itself.
+ */
+export function createAIProvider(config: AIProviderConfig, localContext?: LocalTutorContext): AIProvider {
   const requestedType = config.type ?? 'mock';
   const flagEnabled = isFeatureEnabled('ai.realProviders', true);
   // Runtime-supplied key only. No build-time environment reads: VITE_* values
@@ -151,9 +173,9 @@ export function createAIProvider(config: AIProviderConfig): AIProvider {
 
   if (!canUseReal) {
     if (import.meta.env.DEV && requestedType !== 'mock' && !apiKey) {
-      console.warn('[ai] No runtime API key supplied; using the mock provider.');
+      console.warn('[ai] No runtime API key supplied; using the local tutoring engine.');
     }
-    return createMockAdapter();
+    return createLocalAdapter(localContext);
   }
 
   const requester = buildRequester(requestedType, apiKey!, config);
@@ -169,7 +191,7 @@ export function createAIProvider(config: AIProviderConfig): AIProvider {
           timestamp: new Date().toISOString(),
         };
       } catch {
-        return createMockAdapter().sendMessage(messages);
+        return createLocalAdapter(localContext).sendMessage(messages);
       }
     },
   };

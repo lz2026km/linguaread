@@ -40,7 +40,7 @@ const SpeechLabPage: React.FC = () => {
               支持语言 ${getSupportedLanguages().length} 种`} icon={<Mic className="w-5 h-5 text-indigo-600" />} />
 
         <p className="inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-          模拟评分：发音分数由本地文本比对生成，不上传录音
+          估算评分：分数由语音识别转写文本与本地目标文本比对得出，不是声学发音评测；录音不上传
         </p>
 
         <section className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
@@ -80,6 +80,9 @@ const SpeechLabPage: React.FC = () => {
               <p className="text-xs text-gray-500 mt-1">
                 字符准确率 {analysis.characterAccuracy}% · 单词准确率 {analysis.wordAccuracy}% ·
                 文本相似度 {compareTexts(item.word, transcript).similarity}%
+              </p>
+              <p className="text-xs text-gray-500 mt-1">
+                流利度为默认值（没有逐词时间戳时按 80 计）；全部指标仅反映转写文本，不代表真实发音质量。
               </p>
             </div>
           )}

@@ -7,10 +7,9 @@ import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import Pagination from '../components/ui/Pagination';
-import { synonymsAntonyms } from '../data/synonyms-antonyms';
-import { megaSynonyms } from '../data/mega-synonyms';
-import { megaSynonyms2 } from '../data/mega-synonyms-2';
 import { useApp } from '../context/useApp';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 
 interface WordEntry {
   word: string;
@@ -22,11 +21,19 @@ interface WordEntry {
   exampleZh?: string;
 }
 
-const allWords: WordEntry[] = [
-  ...synonymsAntonyms.map((w) => ({ ...w })),
-  ...megaSynonyms.map((w) => ({ ...w })),
-  ...megaSynonyms2.map((w) => ({ ...w })),
-];
+/** Merge the three synonym sources only after their chunks have loaded. */
+const loadSynonymCorpus = async (): Promise<WordEntry[]> => {
+  const [base, mega, mega2] = await Promise.all([
+    import('../data/synonyms-antonyms'),
+    import('../data/mega-synonyms'),
+    import('../data/mega-synonyms-2'),
+  ]);
+  return [
+    ...base.synonymsAntonyms.map((word) => ({ ...word })),
+    ...mega.megaSynonyms.map((word) => ({ ...word })),
+    ...mega2.megaSynonyms2.map((word) => ({ ...word })),
+  ];
+};
 
 const SynonymsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -37,7 +44,13 @@ const SynonymsPage: React.FC = () => {
   const PAGE_SIZE = 60;
   const [page, setPage] = useState(0);
 
-  const levels = useMemo(() => ['all', ...Array.from(new Set(allWords.map((w) => w.level))).sort()], []);
+  const { data: corpus, loading, error, retry } = useLazyCorpus('synonyms', loadSynonymCorpus);
+  const allWords = useMemo(() => corpus ?? [], [corpus]);
+
+  const levels = useMemo(
+    () => ['all', ...Array.from(new Set(allWords.map((w) => w.level))).sort()],
+    [allWords],
+  );
 
   const deduped = useMemo(() => {
     const seen = new Set<string>();
@@ -47,7 +60,7 @@ const SynonymsPage: React.FC = () => {
       seen.add(key);
       return true;
     });
-  }, []);
+  }, [allWords]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -64,6 +77,26 @@ const SynonymsPage: React.FC = () => {
   const cardBg = darkMode ? 'bg-stone-800 border-stone-700' : 'bg-white border-stone-200';
   const textPrimary = darkMode ? 'text-stone-100' : 'text-stone-800';
   const textSecondary = darkMode ? 'text-stone-400' : 'text-stone-500';
+
+  if (loading || error) {
+    return (
+      <div className={`min-h-screen ${darkMode ? 'bg-stone-900' : 'bg-stone-50'}`}>
+        <Header />
+        <PageContainer className="xl:max-w-6xl 2xl:max-w-[1600px]" width="wide">
+          <PageHeader
+            title={t('synonyms.title', '同义词与反义词')}
+            subtitle={t('synonyms.subtitle', '共 {{count}} 组词汇关系 · 含语义细微差别与例句', { count: 0 })}
+            icon={<BookMarked className="w-5 h-5" />}
+          />
+          {loading ? (
+            <CorpusSkeleton label="同义词词库" dark={darkMode} />
+          ) : (
+            <CorpusErrorState error={error} onRetry={retry} label="同义词词库" dark={darkMode} />
+          )}
+        </PageContainer>
+      </div>
+    );
+  }
 
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-stone-900' : 'bg-stone-50'}`}>

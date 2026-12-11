@@ -3,6 +3,7 @@ import { AppProvider } from './context/AppContext';
 import { AuthProvider } from './context/AuthContext';
 import { SubscriptionProvider } from './context/SubscriptionContext';
 import { ToastProvider } from './components/ui/Toast';
+import PwaRuntime from './components/pwa/PwaRuntime';
 import Layout from './components/Layout';
 import RuntimeIntegrations from './components/analytics/RuntimeIntegrations';
 import { LazyPage } from './routes/LazyPage';
@@ -28,6 +29,7 @@ function App() {
           <AppProvider>
             <RuntimeIntegrations />
             <ToastProvider>
+              <PwaRuntime />
               <Layout>
                 <Suspense fallback={<LoadingFallback />}>
                   <Routes>

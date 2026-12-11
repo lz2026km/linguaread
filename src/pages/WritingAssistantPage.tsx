@@ -132,7 +132,7 @@ const WritingAssistantPage: React.FC = () => {
       <PageContainer width="default">
         <PageHeader title={t('writingAssistant.title', '写作助手')} subtitle={t('writingAssistant.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
         <p className="mb-4 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-          本地模拟批改：语法与评分规则在浏览器内运行，不调用真实 AI 服务
+          本地规则批改：语法与评分规则在浏览器内运行，不调用真实 AI 服务
         </p>
 
         {/* Writing Prompts */}
@@ -179,7 +179,7 @@ const WritingAssistantPage: React.FC = () => {
                 className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white dark:text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 btn-press"
               >
                 {isAnalyzing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                {isAnalyzing ? '分析中...' : 'AI 分析'}
+                {isAnalyzing ? '分析中...' : '本地分析'}
               </Button>
               <Button variant="ghost"
                 onClick={handleSmartCheck}
@@ -197,7 +197,7 @@ const WritingAssistantPage: React.FC = () => {
         {feedback && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="p-4 rounded-xl border bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800">
             <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2 flex items-center gap-2">
-              <BookOpen className="w-5 h-5" /> AI 反馈
+              <BookOpen className="w-5 h-5" /> 本地反馈
             </h3>
             <div className="text-sm text-green-700 dark:text-green-300 whitespace-pre-wrap">{feedback}</div>
           </motion.div>

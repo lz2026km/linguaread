@@ -7,8 +7,9 @@ import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import QuizSkeleton from '../components/skeletons/QuizSkeleton';
 import { QuizQuestion, QuizHistory } from '../types';
-import { getRandomQuestions } from '../data/quiz';
 import { useApp } from '../context/useApp';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 import { getVoiceSettings } from '../utils/storage';
 import { addXp } from '../services/gamification/xp';
@@ -51,6 +52,11 @@ const QuizPage: React.FC = () => {
   const [showHistory, setShowHistory] = useState(false);
   const [shuffledOptions, setShuffledOptions] = useState<string[]>([]);
   const [adaptiveCandidate, setAdaptiveCandidate] = useState<AdaptiveQuizCandidate | null>(null);
+  // ~1.9 MB question bank: only needed once the user starts a quiz.
+  const { data: quizModule, loading, error, retry } = useLazyCorpus(
+    'quiz',
+    () => import('../data/quiz'),
+  );
   const questionStartedAtRef = useRef<number>(Date.now());
   const audioTimerRef = useRef<number | null>(null);
   const adaptiveSummary = getAdaptiveQuizSummary();
@@ -68,7 +74,8 @@ const QuizPage: React.FC = () => {
 
   // 开始测试
   const startQuiz = () => {
-    const quizQuestions = getRandomQuestions(questionCount, level);
+    if (!quizModule) return;
+    const quizQuestions = quizModule.getRandomQuestions(questionCount, level);
     setQuestions(quizQuestions);
     setCurrentIndex(0);
     setSelectedAnswer(null);
@@ -271,9 +278,15 @@ const QuizPage: React.FC = () => {
                 </div>
               </div>
 
-              <Button variant="ghost" onClick={startQuiz} size="lg" fullWidth icon={<Play className="w-5 h-5" />} className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 hover:shadow-lg">
-                {t('quiz.start', '开始测试')}
-              </Button>
+              {error ? (
+                <CorpusErrorState error={error} onRetry={retry} label="题库" />
+              ) : loading ? (
+                <CorpusSkeleton label="题库" rows={2} />
+              ) : (
+                <Button variant="ghost" onClick={startQuiz} size="lg" fullWidth disabled={!quizModule} icon={<Play className="w-5 h-5" />} className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 hover:shadow-lg">
+                  {t('quiz.start', '开始测试')}
+                </Button>
+              )}
             </div>
           )}
         </PageContainer>
