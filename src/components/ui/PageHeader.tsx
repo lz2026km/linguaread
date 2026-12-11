@@ -58,7 +58,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({
           </div>
         )}
         <div className="min-w-0">
-          <h1 className={twMerge(`${titleSizeClasses[size]} truncate font-bold tracking-tight text-text-primary`, titleClassName)}>
+          <h1 className={twMerge(`${titleSizeClasses[size]} truncate font-bold leading-zh tracking-normal text-text-primary`, titleClassName)}>
             {title}
             {count !== undefined && (
               <span className="ml-2 align-middle text-sm font-normal tracking-normal text-text-muted">{count}</span>

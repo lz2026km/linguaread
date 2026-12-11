@@ -95,7 +95,7 @@ const elementaryQuestions: QuizQuestion[] = [
   { id: 'e-q82', word: 'sheep', phonetic: '/ʃiːp/', correctAnswer: '羊', options: ['牛', '羊', '马', '猪'], level: 'elementary' },
   { id: 'e-q83', word: 'bread', phonetic: '/bred/', correctAnswer: '面包', options: ['蛋糕', '面包', '饼干', '面条'], level: 'elementary' },
   { id: 'e-q84', word: 'clock', phonetic: '/klɒk/', correctAnswer: '时钟', options: ['手表', '时钟', '日历', '指南针'], level: 'elementary' },
-  { id: 'e-q85', word: 'duck', phonetic: '/dʌk/', correctAnswer: '鸭子', options: ['鸡', '鸭', '鹅', '鸟'], level: 'elementary' },
+  { id: 'e-q85', word: 'duck', phonetic: '/dʌk/', correctAnswer: '鸭', options: ['鸡', '鸭', '鹅', '鸟'], level: 'elementary' },
   { id: 'e-q86', word: 'earth', phonetic: '/ɜːθ/', correctAnswer: '地球', options: ['月亮', '太阳', '星星', '地球'], level: 'elementary' },
   { id: 'e-q87', word: 'friend', phonetic: '/frend/', correctAnswer: '朋友', options: ['敌人', '朋友', '陌生人', '邻居'], level: 'elementary' },
   { id: 'e-q88', word: 'green', phonetic: '/ɡriːn/', correctAnswer: '绿色', options: ['红色', '黄色', '蓝色', '绿色'], level: 'elementary' },

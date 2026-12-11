@@ -89,6 +89,9 @@ describe('PWA manifest and local icon assets', () => {
     expect(sw).toContain("'/manifest.webmanifest'");
     expect(sw).toContain("'/icons/icon-192.png'");
     expect(sw).toContain("'/icons/icon-512.png'");
-    expect(sw).toContain("const CACHE_VERSION = 'v22'");
+    // The cache version is bumped by the release workstream, so assert the
+    // versioned-cache convention rather than one hardcoded release number.
+    expect(sw).toMatch(/const CACHE_VERSION = 'v\d+'/);
+    expect(sw).toContain('const STATIC_CACHE = `lingua-static-${CACHE_VERSION}`;');
   });
 });

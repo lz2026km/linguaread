@@ -1100,7 +1100,9 @@ const ArticleReaderPage: React.FC = () => {
   const handleWordClick = useCallback((word: string, sentence: string) => {
     setSelectedWord(word);
     setSelectedSentence(sentence);
-  }, []);
+    // 点击单词立即发声：复用共享 TTS 服务，自动停止文章播放，避免两路语音重叠
+    if (word.trim()) karaokeTts.speakText(word);
+  }, [karaokeTts.speakText]);
 
   // 稳定引用：让 React.memo(Reader) 在页面因滚动重渲染时真正跳过正文重渲染。
   const readerSettings = useMemo(
@@ -1137,6 +1139,7 @@ const ArticleReaderPage: React.FC = () => {
     setSelectedSentence('');
     setLookupWord('');
     setShowLookupHistory(false);
+    karaokeTts.speakText(word);
   };
 
   // 查词历史面板
@@ -2285,6 +2288,7 @@ const ArticleReaderPage: React.FC = () => {
               setSelectedWord(word);
               setSelectedSentence('');
               setShowLookupHistory(false);
+              karaokeTts.speakText(word);
             }}
             onClearHistory={handleClearLookupHistory}
           />
@@ -2298,6 +2302,7 @@ const ArticleReaderPage: React.FC = () => {
           sentence={selectedSentence}
           articleTitle={article.title}
           onClose={handleCloseModal}
+          onSpeak={(value) => karaokeTts.speakText(value)}
         />
       )}
 

@@ -183,7 +183,7 @@ const StatsPage: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-emerald-500" />
-              <h2 className={`font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+              <h2 className={`font-semibold text-text-primary`}>
                 {t('stats.srsTitle', '间隔复习计划')}
               </h2>
             </div>
@@ -222,7 +222,7 @@ const StatsPage: React.FC = () => {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-indigo-500" />
-              <h2 className={`font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>{t('stats.todayCheckIn', '今日打卡')}</h2>
+              <h2 className={`font-semibold text-text-primary`}>{t('stats.todayCheckIn', '今日打卡')}</h2>
             </div>
             {streakData.currentStreak > 0 && (
               <div className="flex items-center gap-1 text-orange-500">
@@ -245,7 +245,7 @@ const StatsPage: React.FC = () => {
           </Button>
           <div aria-live="polite" className="sr-only">{checkInSuccess ? t('stats.checkInSuccess', '打卡成功！') : ''}</div>
 
-          <p className={`text-center text-sm mt-3 ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
+          <p className={`text-center text-sm mt-3 text-text-muted`}>
             累计打卡 <span className="font-semibold text-indigo-500">{totalCheckIns}</span> 天
           </p>
         </section>
@@ -255,9 +255,9 @@ const StatsPage: React.FC = () => {
           <div className={"surface-card hover-lift p-4"}>
             <div className="flex items-center gap-2 mb-2">
               <Clock className="w-4 h-4 text-amber-500" />
-              <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>今日学习时长</span>
+              <span className={`text-sm text-text-muted`}>今日学习时长</span>
             </div>
-            <p className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+            <p className={`text-2xl font-bold tabular-nums text-text-primary`}>
               {formatReadingTime(totalReadingTime)}
             </p>
           </div>
@@ -265,9 +265,9 @@ const StatsPage: React.FC = () => {
           <div className={"surface-card hover-lift p-4"}>
             <div className="flex items-center gap-2 mb-2">
               <BookOpen className="w-4 h-4 text-green-500" />
-              <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>累计阅读</span>
+              <span className={`text-sm text-text-muted`}>累计阅读</span>
             </div>
-            <p className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+            <p className={`text-2xl font-bold tabular-nums text-text-primary`}>
               {totalReadArticles} 篇
             </p>
           </div>
@@ -275,9 +275,9 @@ const StatsPage: React.FC = () => {
           <div className={"surface-card hover-lift p-4"}>
             <div className="flex items-center gap-2 mb-2">
               <TrendingUp className="w-4 h-4 text-indigo-500" />
-              <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>最长连续</span>
+              <span className={`text-sm text-text-muted`}>最长连续</span>
             </div>
-            <p className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+            <p className={`text-2xl font-bold tabular-nums text-text-primary`}>
               {streakData.longestStreak} 天
             </p>
           </div>
@@ -285,9 +285,9 @@ const StatsPage: React.FC = () => {
           <div className={"surface-card hover-lift p-4"}>
             <div className="flex items-center gap-2 mb-2">
               <Trophy className="w-4 h-4 text-amber-500" />
-              <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>{t('stats.unlocked', '已解锁成就')}</span>
+              <span className={`text-sm text-text-muted`}>{t('stats.unlocked', '已解锁成就')}</span>
             </div>
-            <p className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+            <p className={`text-2xl font-bold tabular-nums text-text-primary`}>
               {unlockedCount}/{ACHIEVEMENTS.length}
             </p>
           </div>
@@ -301,11 +301,11 @@ const StatsPage: React.FC = () => {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-indigo-500" />
-              <h2 className={`font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>{t('stats.calendar', '本月打卡日历')}</h2>
+              <h2 className={`font-semibold text-text-primary`}>{t('stats.calendar', '本月打卡日历')}</h2>
             </div>
             <div className="flex items-center gap-2">
               <Button onClick={prevMonth} variant="ghost" size="sm" aria-label={t('stats.prevMonth', '上个月')} icon={<ChevronLeft className="w-4 h-4" />} />
-              <span className={`text-sm font-medium min-w-[80px] text-center ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+              <span className={`text-sm font-medium min-w-[80px] text-center text-text-primary`}>
                 {monthName}
               </span>
               <Button onClick={nextMonth} variant="ghost" size="sm" aria-label={t('stats.nextMonth', '下个月')} icon={<ChevronRight className="w-4 h-4" />} />
@@ -315,7 +315,7 @@ const StatsPage: React.FC = () => {
           {/* 星期标题 */}
           <div className="grid grid-cols-7 gap-1 mb-2">
             {weekDays.map(day => (
-              <div key={day} className={`text-center text-xs py-1 font-medium ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
+              <div key={day} className={`text-center text-xs py-1 font-medium text-text-muted`}>
                 {day}
               </div>
             ))}
@@ -343,11 +343,11 @@ const StatsPage: React.FC = () => {
           <div className="flex items-center justify-center gap-4 mt-4">
             <div className="flex items-center gap-1.5">
               <div className="w-4 h-4 rounded bg-gradient-to-br from-green-400 to-emerald-500" />
-              <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>已打卡</span>
+              <span className={`text-xs text-text-muted`}>已打卡</span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className={`w-4 h-4 rounded ${darkMode ? 'bg-gray-700' : 'bg-gray-100'}`} />
-              <span className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>未打卡</span>
+              <span className={`text-xs text-text-muted`}>未打卡</span>
             </div>
           </div>
         </section>
@@ -361,7 +361,7 @@ const StatsPage: React.FC = () => {
         {/* 最近解锁成就 */}
         {recentAchievements.length > 0 && (
           <section className={"surface-card hover-lift p-5"}>
-            <h2 className={`font-semibold mb-3 flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+            <h2 className={`font-semibold mb-3 flex items-center gap-2 text-text-primary`}>
               <Trophy className="w-5 h-5 text-amber-500" />
               {t('stats.recentUnlocks', '最近解锁')}
             </h2>
@@ -370,8 +370,8 @@ const StatsPage: React.FC = () => {
                 <div key={achievement.id} className={`flex items-center gap-3 p-3 rounded-control ${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
                   <span className="text-2xl">{achievement.icon}</span>
                   <div>
-                    <p className={`font-medium ${darkMode ? 'text-white' : 'text-gray-800'}`}>{achievement.titleZh}</p>
-                    <p className={`text-xs ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>{achievement.descriptionZh}</p>
+                    <p className={`font-medium text-text-primary`}>{achievement.titleZh}</p>
+                    <p className={`text-xs text-text-muted`}>{achievement.descriptionZh}</p>
                   </div>
                 </div>
               ))}

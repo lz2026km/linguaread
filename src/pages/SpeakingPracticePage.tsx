@@ -18,6 +18,7 @@ import {
 
 } from '../services/speech/pronunciationScorer';
 import { AudioRecorder } from '../services/speech/audioRecorder';
+import { speakTextDirect } from '../services/ttsKaraoke';
 import { getPronunciationStats, trackPronunciation } from '../services/audio/audioAnalytics';
 import Button from '../components/ui/Button';
 import { useToast } from '../components/ui/useToast';
@@ -55,6 +56,7 @@ const SpeakingPracticePage: React.FC = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [micError, setMicError] = useState('');
+  const [ttsError, setTtsError] = useState('');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -379,14 +381,16 @@ const SpeakingPracticePage: React.FC = () => {
             </p>
             <Button variant="soft"
               onClick={() => {
-                const utterance = new SpeechSynthesisUtterance(currentSentence.text);
-                utterance.lang = 'en-US';
-                speechSynthesis.speak(utterance);
+                const ok = speakTextDirect(currentSentence.text, { lang: 'en-US', rate: 0.9 });
+                setTtsError(ok ? '' : '当前浏览器不支持语音合成');
               }}
               className="mt-3 flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800"
             >
               <Volume2 size={16} /> Listen
             </Button>
+            {ttsError && (
+              <p role="status" className="mt-2 text-xs text-amber-600">{ttsError}</p>
+            )}
           </motion.div>
         </AnimatePresence>
 

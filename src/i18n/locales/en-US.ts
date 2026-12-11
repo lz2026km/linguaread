@@ -1225,6 +1225,9 @@ export default {
     recordPronunciation: 'Record Pronunciation',
     comparePronunciation: 'Compare Pronunciation',
     pronunciationScore: 'Pronunciation Score',
+    ttsNotSupported: 'Speech synthesis is not supported in this browser',
+    ttsFailed: 'Playback failed. Check your device volume or try again later',
+    audioFallbackFailed: 'Both audio and speech playback failed. Check volume or your connection',
   },
   sync: {
     lastSync: 'Last sync',

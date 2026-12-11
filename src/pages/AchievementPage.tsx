@@ -221,9 +221,9 @@ const AchievementPage: React.FC = () => {
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Trophy className="w-5 h-5 text-amber-500" />
-              <h2 className={`font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>成就进度</h2>
+              <h2 className={`font-semibold text-text-primary`}>成就进度</h2>
             </div>
-            <span className={`text-sm font-medium ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
+            <span className="text-sm font-medium tabular-nums text-text-muted">
               {totalUnlocked} / {ACHIEVEMENTS.length}
             </span>
           </div>
@@ -236,7 +236,7 @@ const AchievementPage: React.FC = () => {
             />
           </div>
 
-          <p className={`text-sm mt-2 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
+          <p className={`text-sm mt-2 text-text-muted`}>
             <Sparkles className="inline w-4 h-4 text-amber-500 mr-1" aria-hidden="true" />
             {t('achievement.encourage', '已解锁 ' + totalUnlocked + ' 个成就，继续加油！')}
           </p>
@@ -254,7 +254,7 @@ const AchievementPage: React.FC = () => {
               icon={cat.icon}
             >
               {cat.label}
-              <span className={`text-xs ${category === cat.id ? 'opacity-75' : ''}`}>
+              <span className={`text-xs tabular-nums ${category === cat.id ? 'opacity-90' : ''}`}>
                 {cat.id === 'all' ? categoryStats[cat.id] : `${ACHIEVEMENTS.filter(a => a.category === cat.id && checkUnlock(a)).length}/${categoryStats[cat.id]}`}
               </span>
             </Button>
@@ -285,7 +285,7 @@ const AchievementPage: React.FC = () => {
                 className={`surface-card hover-lift p-4 ${
                   unlocked
                     ? 'border-amber-300/70 bg-gradient-to-br from-amber-50/60 to-white shadow-glow dark:border-amber-700/40 dark:from-amber-950/25 dark:to-transparent'
-                    : 'opacity-75'
+                    : 'border-subtle'
                 }`}
               >
                 <div className="flex items-start gap-3">
@@ -302,10 +302,10 @@ const AchievementPage: React.FC = () => {
 
                   {/* 内容 */}
                   <div className="flex-1 min-w-0">
-                    <h3 className={`font-semibold text-sm mb-1 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+                    <h3 className={`font-semibold text-sm mb-1 text-text-primary`}>
                       {achievement.titleZh}
                     </h3>
-                    <p className={`text-xs mb-2 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
+                    <p className={`text-xs mb-2 text-text-muted`}>
                       {achievement.descriptionZh}
                     </p>
 
@@ -333,14 +333,14 @@ const AchievementPage: React.FC = () => {
                             style={{ width: `${progress.percent}%` }}
                           />
                         </div>
-                        <span className={`text-xs ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
+                        <span className={`text-xs text-text-muted`}>
                           {progress.current >= 3600 ? `${Math.floor(progress.current / 3600)}h` : `${Math.floor(progress.current / 60)}m`} / {progress.target >= 3600 ? `${progress.target / 3600}h` : `${progress.target / 60}m`}
                         </span>
                       </div>
                     ) : (
                       <div className="flex items-center gap-1">
                         <CheckCircle2 className={`w-3.5 h-3.5 ${unlocked ? 'text-green-500' : 'text-gray-600 dark:text-gray-300'}`} />
-                        <span className={`text-xs ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>
+                        <span className={`text-xs text-text-muted`}>
                           {unlocked ? '已完成' : '未完成'}
                         </span>
                       </div>

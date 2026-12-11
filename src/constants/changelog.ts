@@ -13,6 +13,17 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.38',
+    date: '2026-12-13',
+    changes: [
+      'BUG修复：点击阅读无声音——音频播放失败自动回退TTS，修复cancel→speak静默丢失、语音列表为空与暂停态残留',
+      'UI优化：阅读器/词典/词汇页朗读控件与状态反馈打磨',
+      '功能优化：本地AI辅导、写作反馈与PWA安装体验增强',
+      '数据优化：全库重复ID/占位内容/字段完整性审计与修复',
+      '版本号统一为v7.1.38',
+    ],
+  },
+  {
     version: '7.1.37',
     date: '2026-12-12',
     changes: [

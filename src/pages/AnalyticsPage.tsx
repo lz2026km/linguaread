@@ -315,6 +315,7 @@ export default function AnalyticsPage({
             <Button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
+              aria-pressed={activeTab === tab.id}
               variant={activeTab === tab.id ? 'soft' : 'ghost'}
               size="sm"
               className="!rounded-lg whitespace-nowrap"
@@ -346,8 +347,8 @@ export default function AnalyticsPage({
                       {stat.change}
                     </span>
                   </div>
-                  <p className="text-2xl font-bold text-gray-900 dark:text-white">{stat.value}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-300 mt-1">{stat.label}</p>
+                  <p className="text-2xl font-bold tabular-nums text-text-primary">{stat.value}</p>
+                  <p className="text-xs text-text-muted mt-1">{stat.label}</p>
                 </motion.div>
               ))}
             </div>
@@ -358,13 +359,13 @@ export default function AnalyticsPage({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
-                className="lg:col-span-1 p-4 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white"
+                className="rounded-card bg-gradient-to-br from-indigo-500 to-violet-500 p-4 text-white lg:col-span-1"
               >
                 <div className="flex items-center gap-2 mb-2">
                   <Zap className="w-5 h-5" />
                   <span className="text-sm font-medium opacity-90">等级 {level}</span>
                 </div>
-                <p className="text-3xl font-bold">{xp.toLocaleString()} XP</p>
+                <p className="text-3xl font-bold tabular-nums">{xp.toLocaleString()} XP</p>
                 <p className="text-sm opacity-75 mt-1">
                   距下一级还需 {500 - (xp % 500)} XP
                 </p>
@@ -383,19 +384,19 @@ export default function AnalyticsPage({
 
             {/* Audio + runtime performance summary */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+              <div className="surface-card p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Activity className="w-4 h-4 text-emerald-500" />
-                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+                  <h3 className="text-sm font-semibold text-text-primary">
                     {t('analytics.audioTitle', '听力高频词')}
                   </h3>
                 </div>
                 {audioSummary.length === 0 ? (
-                  <p className="text-xs text-gray-500 dark:text-gray-300">{t('analytics.audioEmpty', '暂无音频播放记录')}</p>
+                  <p className="text-xs text-text-muted">{t('analytics.audioEmpty', '暂无音频播放记录')}</p>
                 ) : (
                   <ul className="space-y-1.5">
                     {audioSummary.map(item => (
-                      <li key={item.word} className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-300">
+                      <li key={item.word} className="flex items-center justify-between text-xs text-text-secondary">
                         <span className="truncate">{item.word}</span>
                         <span className="font-medium text-emerald-600 dark:text-emerald-400">{t('analytics.audioPlays', '{{n}} 次', { n: item.count })}</span>
                       </li>
@@ -403,22 +404,22 @@ export default function AnalyticsPage({
                   </ul>
                 )}
               </div>
-              <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+              <div className="surface-card p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Zap className="w-4 h-4 text-amber-500" />
-                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+                  <h3 className="text-sm font-semibold text-text-primary">
                     {t('analytics.vitalsTitle', '运行时性能')}
                   </h3>
                 </div>
                 {vitalsSummary ? (
-                  <div className="grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-300">
+                  <div className="grid grid-cols-2 gap-2 text-xs text-text-secondary">
                     <span>{t('analytics.vitalsMetrics', '指标数 {{n}}', { n: metricCount })}</span>
                     <span>LCP {Math.round(vitalsSummary.lcp ?? 0)} ms</span>
                     <span>CLS {(vitalsSummary.cls ?? 0).toFixed(3)}</span>
                     <span>FID {Math.round(vitalsSummary.fid ?? 0)} ms</span>
                   </div>
                 ) : (
-                  <p className="text-xs text-gray-500 dark:text-gray-300">{t('analytics.vitalsEmpty', '性能指标尚未采集')}</p>
+                  <p className="text-xs text-text-muted">{t('analytics.vitalsEmpty', '性能指标尚未采集')}</p>
                 )}
               </div>
             </div>
@@ -430,10 +431,10 @@ export default function AnalyticsPage({
             />
 
             {/* Insights */}
-            <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+            <div className="surface-card p-4">
               <div className="flex items-center gap-2 mb-4">
                 <TrendingUp className="w-4 h-4 text-indigo-500" />
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-text-primary">
                   学习洞察
                 </h3>
               </div>
@@ -444,7 +445,7 @@ export default function AnalyticsPage({
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.5 + i * 0.1 }}
-                    className="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50"
+                    className="flex items-start gap-3 p-3 rounded-control bg-surface-raised"
                   >
                     <div
                       className={`w-2 h-2 rounded-full mt-1.5 ${
@@ -455,7 +456,7 @@ export default function AnalyticsPage({
                             : 'bg-indigo-500'
                       }`}
                     />
-                    <p className="text-sm text-gray-600 dark:text-gray-300">{insight.text}</p>
+                    <p className="text-sm text-text-secondary">{insight.text}</p>
                   </motion.div>
                 ))}
               </div>
@@ -521,7 +522,7 @@ export default function AnalyticsPage({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-indigo-500" />
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">智能洞察</h3>
+                <h3 className="text-sm font-semibold text-text-primary">智能洞察</h3>
               </div>
               <Button
                 onClick={() => setRefreshKey((key) => key + 1)}
@@ -542,40 +543,40 @@ export default function AnalyticsPage({
             {aggregated ? (
               <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8 gap-4">
                 <div className="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 border border-gray-100 dark:border-gray-700/50">
-                  <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                  <p className="text-2xl font-bold tabular-nums text-text-primary">
                     {aggregated.reading.completedArticles}/{aggregated.reading.totalArticles}
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-300 mt-1">阅读完成</p>
+                  <p className="text-xs text-text-muted mt-1">阅读完成</p>
                 </div>
                 <div className="p-4 rounded-xl bg-green-50 dark:bg-green-900/20 border border-gray-100 dark:border-gray-700/50">
-                  <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                  <p className="text-2xl font-bold tabular-nums text-text-primary">
                     {aggregated.quiz.averageAccuracy}%
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-300 mt-1">
+                  <p className="text-xs text-text-muted mt-1">
                     平均正确率（{aggregated.quiz.totalQuizzes} 次测验）
                   </p>
                 </div>
                 <div className="p-4 rounded-xl bg-violet-50 dark:bg-violet-900/20 border border-gray-100 dark:border-gray-700/50">
-                  <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                  <p className="text-2xl font-bold tabular-nums text-text-primary">
                     {aggregated.vocabulary.masteredWords}/{aggregated.vocabulary.totalWords}
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-300 mt-1">已掌握词汇</p>
+                  <p className="text-xs text-text-muted mt-1">已掌握词汇</p>
                 </div>
                 <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-gray-100 dark:border-gray-700/50">
-                  <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                  <p className="text-2xl font-bold tabular-nums text-text-primary">
                     {aggregated.patterns.currentStreak} 天
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-300 mt-1">当前连续学习</p>
+                  <p className="text-xs text-text-muted mt-1">当前连续学习</p>
                 </div>
               </div>
             ) : (
               <div aria-busy="true"><ChartSkeleton /></div>
             )}
 
-            <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+            <div className="surface-card p-4">
               <div className="flex items-center gap-2 mb-4">
                 <Lightbulb className="w-4 h-4 text-indigo-500" />
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">学习洞察</h3>
+                <h3 className="text-sm font-semibold text-text-primary">学习洞察</h3>
               </div>
               {generatedInsights.length > 0 ? (
                 <div className="space-y-2">
@@ -585,10 +586,10 @@ export default function AnalyticsPage({
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: i * 0.05 }}
-                      className="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50"
+                      className="flex items-start gap-3 p-3 rounded-control bg-surface-raised"
                     >
                       <div className="w-2 h-2 rounded-full mt-1.5 bg-indigo-500" />
-                      <p className="text-sm text-gray-600 dark:text-gray-300">{insight}</p>
+                      <p className="text-sm text-text-secondary">{insight}</p>
                     </motion.div>
                   ))}
                 </div>
@@ -604,48 +605,48 @@ export default function AnalyticsPage({
 
             {aggregated && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
-                <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
-                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">阅读数据</h3>
+                <div className="surface-card p-4">
+                  <h3 className="text-sm font-semibold text-text-primary mb-3">阅读数据</h3>
                   <dl className="space-y-2 text-sm">
                     <div className="flex items-center justify-between">
-                      <dt className="text-gray-500 dark:text-gray-300">累计阅读时长</dt>
-                      <dd className="font-medium text-gray-900 dark:text-white">
+                      <dt className="text-text-muted">累计阅读时长</dt>
+                      <dd className="font-medium text-text-primary">
                         {aggregated.reading.totalMinutes} 分钟
                       </dd>
                     </div>
                     <div className="flex items-center justify-between">
-                      <dt className="text-gray-500 dark:text-gray-300">完成率</dt>
-                      <dd className="font-medium text-gray-900 dark:text-white">
+                      <dt className="text-text-muted">完成率</dt>
+                      <dd className="font-medium text-text-primary">
                         {aggregated.reading.completionRate}%
                       </dd>
                     </div>
                     <div className="flex items-center justify-between">
-                      <dt className="text-gray-500 dark:text-gray-300">篇均时长</dt>
-                      <dd className="font-medium text-gray-900 dark:text-white">
+                      <dt className="text-text-muted">篇均时长</dt>
+                      <dd className="font-medium text-text-primary">
                         {aggregated.reading.averageMinutesPerArticle} 分钟
                       </dd>
                     </div>
                   </dl>
                 </div>
 
-                <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
-                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">词汇与复习</h3>
+                <div className="surface-card p-4">
+                  <h3 className="text-sm font-semibold text-text-primary mb-3">词汇与复习</h3>
                   <dl className="space-y-2 text-sm">
                     <div className="flex items-center justify-between">
-                      <dt className="text-gray-500 dark:text-gray-300">待复习单词</dt>
-                      <dd className="font-medium text-gray-900 dark:text-white">
+                      <dt className="text-text-muted">待复习单词</dt>
+                      <dd className="font-medium text-text-primary">
                         {aggregated.vocabulary.reviewDue}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between">
-                      <dt className="text-gray-500 dark:text-gray-300">平均难度因子</dt>
-                      <dd className="font-medium text-gray-900 dark:text-white">
+                      <dt className="text-text-muted">平均难度因子</dt>
+                      <dd className="font-medium text-text-primary">
                         {aggregated.vocabulary.averageEaseFactor}
                       </dd>
                     </div>
                     <div className="flex items-start justify-between gap-3">
-                      <dt className="text-gray-500 dark:text-gray-300 whitespace-nowrap">薄弱词汇</dt>
-                      <dd className="font-medium text-gray-900 dark:text-white text-right">
+                      <dt className="text-text-muted whitespace-nowrap">薄弱词汇</dt>
+                      <dd className="font-medium text-text-primary text-right">
                         {aggregated.quiz.weakWords.length > 0
                           ? aggregated.quiz.weakWords.slice(0, 3).join('、')
                           : '暂无'}
@@ -654,24 +655,24 @@ export default function AnalyticsPage({
                   </dl>
                 </div>
 
-                <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
-                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">学习模式</h3>
+                <div className="surface-card p-4">
+                  <h3 className="text-sm font-semibold text-text-primary mb-3">学习模式</h3>
                   <dl className="space-y-2 text-sm">
                     <div className="flex items-center justify-between">
-                      <dt className="text-gray-500 dark:text-gray-300">累计学习天数</dt>
-                      <dd className="font-medium text-gray-900 dark:text-white">
+                      <dt className="text-text-muted">累计学习天数</dt>
+                      <dd className="font-medium text-text-primary">
                         {aggregated.patterns.totalDays} 天
                       </dd>
                     </div>
                     <div className="flex items-center justify-between">
-                      <dt className="text-gray-500 dark:text-gray-300">最长连续学习</dt>
-                      <dd className="font-medium text-gray-900 dark:text-white">
+                      <dt className="text-text-muted">最长连续学习</dt>
+                      <dd className="font-medium text-text-primary">
                         {aggregated.patterns.longestStreak} 天
                       </dd>
                     </div>
                     <div className="flex items-center justify-between">
-                      <dt className="text-gray-500 dark:text-gray-300">笔记 / 书签</dt>
-                      <dd className="font-medium text-gray-900 dark:text-white">
+                      <dt className="text-text-muted">笔记 / 书签</dt>
+                      <dd className="font-medium text-text-primary">
                         {aggregated.notesCount} / {aggregated.bookmarksCount}
                       </dd>
                     </div>
@@ -680,13 +681,13 @@ export default function AnalyticsPage({
               </div>
             )}
 
-            <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+            <div className="surface-card p-4">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <Activity className="w-4 h-4 text-indigo-500" />
-                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white">事件流</h3>
+                  <h3 className="text-sm font-semibold text-text-primary">事件流</h3>
                 </div>
-                <span className="text-xs text-gray-500 dark:text-gray-300">
+                <span className="text-xs text-text-muted">
                   共 {eventTotal} 条 · 显示最近 {recentEvents.length} 条
                 </span>
               </div>
@@ -699,15 +700,15 @@ export default function AnalyticsPage({
                     return (
                       <div
                         key={`${event.timestamp}-${i}`}
-                        className="flex items-start justify-between gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50"
+                        className="flex items-start justify-between gap-3 p-3 rounded-control bg-surface-raised"
                       >
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{event.type}</p>
-                          <p className="text-xs text-gray-500 dark:text-gray-300 truncate">
+                          <p className="text-sm font-medium text-text-secondary">{event.type}</p>
+                          <p className="text-xs text-text-muted truncate">
                             {detail || '无附加信息'}
                           </p>
                         </div>
-                        <span className="text-xs text-gray-500 dark:text-gray-300 whitespace-nowrap">
+                        <span className="text-xs text-text-muted whitespace-nowrap">
                           {formatEventTime(event.timestamp)}
                         </span>
                       </div>

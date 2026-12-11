@@ -22,6 +22,7 @@ import Skeleton from '../components/skeletons/Skeleton';
 import WritingFeedbackPanel from '../components/ui/WritingFeedbackPanel';
 import { checkGrammar, getSuggestions } from '../services/writing/grammarChecker';
 import { scoreWriting, type WritingScore } from '../services/ai/writingRubric';
+import WritingFeedbackCard from '../components/ai/WritingFeedbackCard';
 import Button from '../components/ui/Button';
 import { writingPrompts, type WritingPrompt } from '../data/mega-writing-prompts';
 
@@ -529,6 +530,15 @@ const WritingLabPage: React.FC = () => {
                       </div>
                     )}
                   </div>
+                )}
+
+                {grammarReport && rubricScore && (
+                  <WritingFeedbackCard
+                    text={draft}
+                    report={grammarReport}
+                    score={rubricScore}
+                    extraSuggestions={getSuggestions(draft)}
+                  />
                 )}
 
                 <WritingFeedbackPanel

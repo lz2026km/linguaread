@@ -101,7 +101,7 @@ const CourseReaderPage: React.FC = () => {
   const { courseId, unitId } = useParams<{ courseId: string; unitId: string }>();
   const navigate = useNavigate();
   const contentRef = useRef<HTMLDivElement>(null);
-  const { speak, stop } = useSpeechSynthesis();
+  const { speak, stop, error: ttsError } = useSpeechSynthesis();
   const { darkMode } = useApp();
   const { t } = useTranslation();
 
@@ -382,6 +382,9 @@ const CourseReaderPage: React.FC = () => {
           <div className="mb-6">
             <h1 className={`text-2xl font-bold xl:text-3xl mb-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>{unit.titleZh}</h1>
             <p className={`text-lg ${darkMode ? 'text-text-muted' : 'text-gray-600'}`}>{unit.title}</p>
+            {ttsError && (
+              <p role="status" className="mt-2 text-sm text-amber-600">{ttsError}</p>
+            )}
           </div>
 
           {/* 英文内容 */}

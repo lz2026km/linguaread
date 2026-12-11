@@ -157,13 +157,11 @@ const HomePage: React.FC = () => {
   const bgClass = darkMode ? 'bg-gradient-to-b from-gray-900 to-gray-800' : 'bg-gradient-to-b from-indigo-50/50 to-white';
   const cardBgClass = darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100';
   const textPrimaryClass = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondaryClass = darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500';
+  const textSecondaryClass = 'text-text-muted';
 
   return (
     <div className={`min-h-screen ${bgClass}`}>
       <Header />
-
-      <HomeDashboardWidgets />
 
       <PageContainer width="wide">
         <PageHeader
@@ -187,17 +185,17 @@ const HomePage: React.FC = () => {
 
           <div className="relative z-10 flex flex-col gap-6 p-6 xl:flex-row xl:items-center xl:gap-10 xl:p-8">
             <div className="min-w-0 flex-1">
-              <p className="eyebrow flex items-center gap-2 text-white/70">
+              <p className="eyebrow flex items-center gap-2 text-white/85">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 DAILY READING · 每日阅读
               </p>
-              <h2 className="mt-2 text-2xl font-black tracking-tight text-white xl:text-4xl">
+              <h2 className="mt-2 text-2xl font-black leading-zh text-white xl:text-4xl">
                 {t('home.heroTitle', '每天进步一点点')}
               </h2>
               <p className="mt-1.5 text-sm font-medium text-white/85 xl:text-base">
                 {t('home.heroSubtitle', '与全球学习者一起，开启双语阅读之旅')}
               </p>
-              <p className="mt-1 text-xs text-white/60">Read a little every day, grow a lot over time.</p>
+              <p className="mt-1 text-xs text-white/80">Read a little every day, grow a lot over time.</p>
 
               {/* 主行动按钮 */}
               <div className="mt-5 flex flex-wrap gap-2.5">
@@ -264,6 +262,11 @@ const HomePage: React.FC = () => {
           </div>
         </section>
 
+        {/* 学习概览：放在 Hero 之后，首屏先看到主行动，再看到仪表盘。 */}
+        <div className="mb-4 xl:mb-5">
+          <HomeDashboardWidgets />
+        </div>
+
         {/* 个性化：测评级别 / 目标 / 兴趣 / 提醒时间 */}
         <ProfileWelcomeCard className="mb-4 xl:mb-5" />
 
@@ -285,7 +288,7 @@ const HomePage: React.FC = () => {
               <Clock className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-lg font-bold tracking-tight text-text-primary">{totalReadingTime > 0 ? formatReadingTime(totalReadingTime) : '0分钟'}</p>
+              <p className="truncate text-lg font-bold tabular-nums tracking-tight text-text-primary">{totalReadingTime > 0 ? formatReadingTime(totalReadingTime) : '0分钟'}</p>
               <p className="text-xs text-text-muted">累计时长</p>
             </div>
           </div>
@@ -301,7 +304,7 @@ const HomePage: React.FC = () => {
               className="flex-shrink-0"
             />
             <div className="min-w-0">
-              <p className="truncate text-lg font-bold tracking-tight text-text-primary">{monthlyCount} <span className="text-sm font-medium text-text-muted">天</span></p>
+              <p className="truncate text-lg font-bold tabular-nums tracking-tight text-text-primary">{monthlyCount} <span className="text-sm font-medium text-text-muted">天</span></p>
               <p className="text-xs text-text-muted">本月打卡 / 30</p>
             </div>
           </div>
@@ -311,7 +314,7 @@ const HomePage: React.FC = () => {
               <BookOpen className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-lg font-bold tracking-tight text-text-primary">{favorites.length} <span className="text-sm font-medium text-text-muted">个</span></p>
+              <p className="truncate text-lg font-bold tabular-nums tracking-tight text-text-primary">{favorites.length} <span className="text-sm font-medium text-text-muted">个</span></p>
               <p className="text-xs text-text-muted">生词本</p>
             </div>
           </Link>
@@ -321,7 +324,7 @@ const HomePage: React.FC = () => {
               <Library className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-lg font-bold tracking-tight text-text-primary">{digest?.articleCount ?? 0} <span className="text-sm font-medium text-text-muted">篇</span></p>
+              <p className="truncate text-lg font-bold tabular-nums tracking-tight text-text-primary">{digest?.articleCount ?? 0} <span className="text-sm font-medium text-text-muted">篇</span></p>
               <p className="text-xs text-text-muted">文章库</p>
             </div>
           </Link>
@@ -345,7 +348,7 @@ const HomePage: React.FC = () => {
         <section className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-4 gap-3 xl:gap-4 mb-4 xl:mb-5">
           <Link
             to="/ai-assistant"
-            className={`${darkMode ? 'from-violet-900 to-indigo-900' : 'from-violet-500 to-indigo-600'} bg-gradient-to-br rounded-card p-4 xl:p-5 text-white hover:shadow-lg transition-shadow flex items-center gap-3`}
+            className={`${darkMode ? 'from-violet-900 to-indigo-900' : 'from-violet-500 to-indigo-600'} bg-gradient-to-br rounded-card p-4 xl:p-5 text-white hover:shadow-e2 transition-all duration-fast focus-glow flex items-center gap-3 motion-safe:hover:-translate-y-0.5`}
           >
             <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
               <Bot className="w-6 h-6" />
@@ -358,7 +361,7 @@ const HomePage: React.FC = () => {
           </Link>
           <Link
             to="/word-game"
-            className={`${darkMode ? 'from-violet-900 to-violet-900' : 'from-violet-500 to-violet-600'} bg-gradient-to-br rounded-card p-4 xl:p-5 text-white hover:shadow-lg transition-shadow flex items-center gap-3`}
+            className={`${darkMode ? 'from-violet-900 to-violet-900' : 'from-violet-500 to-violet-600'} bg-gradient-to-br rounded-card p-4 xl:p-5 text-white hover:shadow-e2 transition-all duration-fast focus-glow flex items-center gap-3 motion-safe:hover:-translate-y-0.5`}
           >
             <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
               <Gamepad2 className="w-6 h-6" />
@@ -371,7 +374,7 @@ const HomePage: React.FC = () => {
           </Link>
           <Link
             to="/video-learning"
-            className={`${darkMode ? 'from-rose-900 to-pink-900' : 'from-rose-500 to-pink-600'} bg-gradient-to-br rounded-card p-4 xl:p-5 text-white hover:shadow-lg transition-shadow flex items-center gap-3`}
+            className={`${darkMode ? 'from-rose-900 to-pink-900' : 'from-rose-500 to-pink-600'} bg-gradient-to-br rounded-card p-4 xl:p-5 text-white hover:shadow-e2 transition-all duration-fast focus-glow flex items-center gap-3 motion-safe:hover:-translate-y-0.5`}
           >
             <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
               <Video className="w-6 h-6" />
@@ -384,7 +387,7 @@ const HomePage: React.FC = () => {
           </Link>
           <Link
             to="/learning-methods"
-            className={`${darkMode ? 'from-amber-900 to-orange-900' : 'from-amber-500 to-orange-600'} bg-gradient-to-br rounded-card p-4 xl:p-5 text-white hover:shadow-lg transition-shadow flex items-center gap-3`}
+            className={`${darkMode ? 'from-amber-900 to-orange-900' : 'from-amber-500 to-orange-600'} bg-gradient-to-br rounded-card p-4 xl:p-5 text-white hover:shadow-e2 transition-all duration-fast focus-glow flex items-center gap-3 motion-safe:hover:-translate-y-0.5`}
           >
             <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
               <Lightbulb className="w-6 h-6" />
@@ -417,7 +420,7 @@ const HomePage: React.FC = () => {
                 <Link
                   key={item.step}
                   to={item.path}
-                  className={`flex flex-col gap-2 p-3.5 rounded-xl transition-colors group ${
+                  className={`flex flex-col gap-2 rounded-control p-3.5 transition-colors focus-glow group ${
                     darkMode ? 'bg-gray-700/60 hover:bg-gray-700' : 'bg-gray-50 hover:bg-indigo-50'
                   }`}
                 >
@@ -433,7 +436,7 @@ const HomePage: React.FC = () => {
                     <p className={`text-sm font-medium ${textPrimaryClass} truncate`}>{item.label}</p>
                     <p className={`text-xs ${textSecondaryClass} truncate`}>{item.desc}</p>
                   </div>
-                  <span className={`flex items-center gap-1 text-xs font-medium ${darkMode ? 'text-indigo-400' : 'text-indigo-600'} opacity-0 group-hover:opacity-100 transition-opacity`}>
+                  <span className={`flex items-center gap-1 text-xs font-medium ${darkMode ? 'text-indigo-400' : 'text-indigo-600'} opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity`}>
                     开始 <ArrowRight className="w-3 h-3" />
                   </span>
                 </Link>
@@ -495,7 +498,7 @@ const HomePage: React.FC = () => {
                   </span>
                   <span className={`text-xs ${textSecondaryClass}`}>每日更新</span>
                 </div>
-                <p className={`text-sm leading-relaxed font-serif ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'} line-clamp-6`}>
+                <p className={`text-sm leading-relaxed font-serif text-text-muted line-clamp-6`}>
                   {countryOfTheDay.introduction}
                 </p>
               </div>
@@ -644,7 +647,7 @@ const HomePage: React.FC = () => {
                 '大声朗读有助于记忆，发音也更标准',
                 '用英语写日记，哪怕只有几句话',
               ].map((tip, i) => (
-                <div key={i} className={`flex items-start gap-2 text-xs xl:text-sm ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'}`}>
+                <div key={i} className={`flex items-start gap-2 text-xs xl:text-sm text-text-muted`}>
                   <Pin className="w-3.5 h-3.5 text-amber-500 mt-0.5 flex-shrink-0" aria-hidden="true" />
                   <span>{tip}</span>
                 </div>
@@ -689,7 +692,7 @@ const HomePage: React.FC = () => {
                 onClick={() => setShowCheckIn(false)}
                 variant="ghost"
                 size="sm"
-                className="!px-1.5 text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-200"
+                className="icon-button !px-1.5 text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-200"
                 aria-label={t('common.close', '关闭')}
               >
                 <X className="w-5 h-5" />
@@ -735,7 +738,7 @@ const HomePage: React.FC = () => {
                   }}
                   variant="ghost"
                   size="sm"
-                  className="!px-2"
+                  className="icon-button !px-2"
                   aria-label={t('home.prevMonth', '上个月')}
                 >
                   <ChevronLeft className="w-5 h-5 text-gray-600 dark:text-gray-300" />
@@ -754,7 +757,7 @@ const HomePage: React.FC = () => {
                   }}
                   variant="ghost"
                   size="sm"
-                  className="!px-2"
+                  className="icon-button !px-2"
                   aria-label={t('home.nextMonth', '下个月')}
                 >
                   <ChevronRight className="w-5 h-5 text-gray-600 dark:text-gray-300" />
@@ -785,7 +788,7 @@ const HomePage: React.FC = () => {
                           ? 'bg-green-500 text-white'
                           : isToday
                           ? darkMode ? 'bg-indigo-900 text-indigo-300' : 'bg-indigo-100 text-indigo-600'
-                          : darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-600'
+                          : 'text-text-muted'
                       }`}
                     >
                       {day}

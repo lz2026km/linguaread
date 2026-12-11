@@ -1225,6 +1225,9 @@ export default {
     recordPronunciation: '录制发音',
     comparePronunciation: '对比发音',
     pronunciationScore: '发音评分',
+    ttsNotSupported: '当前浏览器不支持语音合成',
+    ttsFailed: '朗读失败，请检查设备音量或稍后重试',
+    audioFallbackFailed: '音频与语音合成均播放失败，请检查音量或稍后重试',
   },
   sync: {
     lastSync: '上次同步',

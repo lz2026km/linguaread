@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
 import { Card } from '../../services/srs/fsrs';
+import { speakTextDirect } from '../../services/ttsKaraoke';
 import { Volume2 } from 'lucide-react';
 import Button from '../ui/Button';
 
@@ -49,10 +50,7 @@ const Flashcard: React.FC<FlashcardProps> = ({
 
   const handleSpeak = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const utterance = new SpeechSynthesisUtterance(card.word);
-    utterance.lang = 'en-US';
-    utterance.rate = 0.8;
-    speechSynthesis.speak(utterance);
+    speakTextDirect(card.word, { lang: 'en-US', rate: 0.8 });
   };
 
   const stateColor = {

@@ -55,6 +55,10 @@ export type {
 } from './localTutorEngine';
 export { createLocalTutorProvider } from './localTutorProvider';
 export {
+  LOCAL_TUTOR_QUICK_PROMPTS,
+  type LocalTutorQuickPrompt,
+} from './localTutorPrompts';
+export {
   buildLocalTutorContext,
   collectLocalCEFR,
   collectLocalVocabulary,

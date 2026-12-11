@@ -15,6 +15,7 @@ import {
   buildLocalTutorContext,
   createAIProvider,
   createConversationPrompt,
+  LOCAL_TUTOR_QUICK_PROMPTS,
   type AIProviderConfig,
 } from '../services/ai';
 import ScenarioCard from '../components/tutor/ScenarioCard';
@@ -508,6 +509,25 @@ export default function AITutorPage() {
 
               {/* Input Area */}
               <div className="mt-4 p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                <div className="mb-2 flex flex-wrap items-center gap-1.5" aria-label="本地导师快捷提问">
+                  <span className="text-[11px] text-gray-500 dark:text-gray-300">本地导师快捷提问：</span>
+                  {LOCAL_TUTOR_QUICK_PROMPTS.slice(0, 5).map(promptItem => (
+                    <Button
+                      key={promptItem.id}
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      className="!h-auto !rounded-full !py-1 !px-2.5 !text-[11px]"
+                      title={promptItem.hintZh}
+                      onClick={() => {
+                        setInputText(promptItem.prompt);
+                        inputRef.current?.focus();
+                      }}
+                    >
+                      {promptItem.labelZh}
+                    </Button>
+                  ))}
+                </div>
                 <div className="flex items-end gap-2">
                   <Button
                     onClick={toggleVoiceInput}

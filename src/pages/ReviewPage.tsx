@@ -114,7 +114,7 @@ const ReviewPage: React.FC = () => {
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
   const swipeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { speak } = useSpeechSynthesis();
+  const { speak, error: ttsError } = useSpeechSynthesis();
 
   useEffect(() => () => {
     if (swipeTimerRef.current) clearTimeout(swipeTimerRef.current);
@@ -382,6 +382,9 @@ const ReviewPage: React.FC = () => {
                   </div>
                   {currentWord.phonetic && (
                     <p className="text-gray-500">{currentWord.phonetic}</p>
+                  )}
+                  {ttsError && (
+                    <p role="status" className="mt-1 text-xs text-amber-600">{ttsError}</p>
                   )}
                 </div>
 

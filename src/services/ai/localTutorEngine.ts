@@ -22,6 +22,8 @@ export type TutorIntent =
   | 'vocabulary'
   | 'pronunciation'
   | 'writing'
+  | 'exam-writing'
+  | 'register'
   | 'study-plan'
   | 'out-of-scope'
   | 'general';
@@ -208,6 +210,158 @@ const GRAMMAR_RULES: GrammarRule[] = [
     ],
     mistake: '❌ I will call you in Monday.　✅ I will call you on Monday.',
   },
+  {
+    id: 'since-vs-for',
+    titleZh: 'since 与 for',
+    title: 'Since vs. for',
+    patterns: [
+      /since\s*(和|vs\.?|与)\s*for/i,
+      /for\s*(和|vs\.?|与)\s*since/i,
+      /since.{0,30}for.{0,20}区别/i,
+      /\bsince\s+(19\d{2}|20\d{2}|january|monday|yesterday|last\s+year|i\s+was|i\s+started)\b/i,
+      /\bfor\s+(three|two|several|many|a)\s+(years|months|weeks|days|hours)\b/i,
+    ],
+    simple: 'for 后面接一段时间（for three years，三年）；since 后面接点（since 2020，从 2020 年起）。两者常和现在完成时一起用。',
+    standard: 'for + 一段时间（for two weeks / for a long time），回答“多久”；since + 时间点（since 2019 / since last Monday / since I was a child），回答“从何时起”。since 引导的从句常用一般过去时（since I moved here），主句常用现在完成时。',
+    advanced: '在正式写作里 since 还可以作连词表示“因为”，语气比 because 弱，常放在句首：Since the data are limited, we draw a cautious conclusion. 不要和“自从”的用法混淆。',
+    examples: [
+      'I have studied English for three years.（我学英语三年了）',
+      'I have studied English since 2021.（我从 2021 年起学英语）',
+    ],
+    mistake: '❌ I have studied English since three years.　✅ I have studied English for three years. 一段时间前用 for。',
+  },
+  {
+    id: 'some-vs-any',
+    titleZh: 'some 与 any',
+    title: 'Some vs. any',
+    patterns: [/some\s*(和|vs\.?|与)\s*any/i, /any\s*(和|vs\.?|与)\s*some/i, /some.{0,20}any.{0,20}区别/i],
+    simple: '肯定句一般用 some（I have some questions）；否定句和疑问句一般用 any（I do not have any questions）。',
+    standard: 'some 常用于肯定句，以及表示请求或建议的疑问句（Would you like some tea?）；any 常用于否定句、普通疑问句和条件句（If you have any questions...）。some 还可表示“某个”（some day），any 可表示“任何一个”（Any student can join）。',
+    examples: ['There is some milk in the fridge.', 'Are there any apples left?'],
+    mistake: '❌ I do not have some money.　✅ I do not have any money. 否定句中通常用 any。',
+  },
+  {
+    id: 'will-vs-going-to',
+    titleZh: 'will 与 be going to',
+    title: 'Will vs. be going to',
+    patterns: [/will\s*(和|vs\.?|与)\s*going\s+to/i, /going\s+to\s*(和|vs\.?|与)\s*will/i, /将来时.{0,20}区别/i],
+    simple: 'be going to 表示“打算、计划好的事”；will 常表示临时决定、预测或承诺。看云的时候说：It is going to rain.',
+    standard: 'be going to 强调说话前已有的计划或现有迹象（I am going to visit my grandma tomorrow）；will 常用于说话时作出的决定（I will answer the phone）、预测（It will rain tomorrow）和承诺（I will help you）。很多日常场景里两者可以互换，语气差别很细微。',
+    advanced: '书面语里 will 更常用于客观预测，be going to 偏口语。注意 be going to 后面接动词原形：I am going to study，不要说成 I will going to study。',
+    examples: ['I am going to study abroad next year.（已计划好）', 'I will help you with your English.（临时承诺）'],
+    mistake: '❌ I will going to study.　✅ I am going to study. going to 前需要 be 动词。',
+  },
+  {
+    id: 'ed-ing-adjectives',
+    titleZh: '-ed 与 -ing 形容词',
+    title: '-ed vs. -ing adjectives',
+    patterns: [
+      /\bed\s*(和|vs\.?|与)\s*ing\b/i,
+      /\b(bored|boring|interested|interesting|excited|exciting|tired|tiring|confused|confusing|surprised|surprising)\b/i,
+    ],
+    simple: '-ing 形容词表示“令人……的”（The book is interesting）；-ed 形容词表示“人感到……的”（I am interested）。',
+    standard: '-ing 形容词描述事物本身的性质：a boring class（一节无聊的课）；-ed 形容词描述人的感受：I am bored（我感到无聊）。常见成对词：interested / interesting、excited / exciting、tired / tiring、confused / confusing、surprised / surprising。',
+    examples: ['I was excited about the trip. The trip was exciting.', 'The lecture was confusing, so I felt confused.'],
+    mistake: '❌ I am interesting in English.　✅ I am interested in English. 表示“感兴趣”用 -ed。',
+  },
+  {
+    id: 'gerund-infinitive',
+    titleZh: '动名词与不定式',
+    title: 'Gerund vs. infinitive',
+    patterns: [
+      /动名词.{0,12}不定式|gerund.{0,20}infinitive/i,
+      /\b(enjoy|avoid|finish|mind|suggest|keep|practise|practice)\s+(doing|to\s+do)\b/i,
+      /\b(want|decide|hope|plan|agree|promise)\s+(doing|to\s+do)\b/i,
+      /\b(enjoy|avoid|finish|mind|suggest)\s+to\b/i,
+    ],
+    simple: '有些动词后面接 doing（enjoy doing, avoid doing, finish doing）；有些接 to do（want to do, decide to do, hope to do）。',
+    standard: '常接动名词（doing）的动词：enjoy, avoid, finish, mind, suggest, keep, practise；常接不定式（to do）的动词：want, decide, hope, plan, agree, promise。介词后面也用 doing：be good at drawing、look forward to seeing you。',
+    advanced: '少数动词两种形式都有但意思不同：remember doing（记得做过）与 remember to do（记得去做）；stop doing（停止正在做的事）与 stop to do（停下来去做另一件事）。',
+    examples: ['I enjoy reading in my free time.', 'She decided to study abroad.'],
+    mistake: '❌ I enjoy to read.　✅ I enjoy reading. enjoy 后接动名词。',
+  },
+  {
+    id: 'make-vs-do',
+    titleZh: 'make 与 do 的搭配',
+    title: 'Make vs. do collocations',
+    patterns: [
+      /make\s*(和|vs\.?|与)\s*do/i,
+      /do\s*(和|vs\.?|与)\s*make/i,
+      /\b(make|do)\s+(a\s+decision|homework|research|progress|a\s+mistake|the\s+dishes|a\s+promise)\b/i,
+    ],
+    simple: 'make 偏向“创造、产生结果”（make a decision, make progress）；do 偏向“执行、完成任务”（do homework, do the dishes）。',
+    standard: '常见 make 搭配：make a decision / make progress / make a mistake / make a promise / make friends。常见 do 搭配：do homework / do research / do the dishes / do exercise / do your best。很多搭配属于习惯用法，最好整组记忆。',
+    examples: ['I need to make a decision today.', 'I do my homework after dinner.'],
+    mistake: '❌ do a decision / make homework　✅ make a decision / do homework',
+  },
+  {
+    id: 'because-vs-because-of',
+    titleZh: 'because 与 because of',
+    title: 'Because vs. because of',
+    patterns: [/because\s*(和|vs\.?|与)\s*because\s*of/i, /\bbecause\s+of\b/i],
+    simple: 'because 后面接完整句子（because it rained）；because of 后面接名词或动名词（because of the rain）。',
+    standard: 'because 是连词，后接“主语 + 谓语”的从句；because of 是介词短语，后接名词、代词或动名词。同类区别还有 although（接句子）与 despite（接名词或动名词）。',
+    examples: ['We stayed home because it rained.', 'We stayed home because of the rain.'],
+    mistake: '❌ because of it rained　✅ because it rained / because of the rain',
+  },
+  {
+    id: 'too-vs-enough',
+    titleZh: 'too 与 enough',
+    title: 'Too vs. enough',
+    patterns: [
+      /too\s*(和|vs\.?|与)\s*enough/i,
+      /\btoo\s+(young|old|tired|busy|early|late|expensive)\b/i,
+      /\benough\s+(time|money|sleep|to\s+\w+)\b/i,
+    ],
+    simple: 'too + 形容词表示“太……（以致于不能）”；enough 放在形容词或副词后面，表示“足够……”。',
+    standard: 'too + adj. + to do 表示否定结果：He is too young to go alone（他太小，不能独自去）。adj./adv. + enough + to do 表示足够：She is old enough to decide（她够大，可以自己决定）。enough 修饰名词时放在名词前：enough time。',
+    examples: ['It is too cold to swim today.', 'We have enough time to finish.'],
+    mistake: '❌ He is enough old.　✅ He is old enough. enough 修饰形容词时要后置。',
+  },
+  {
+    id: 'relative-clauses',
+    titleZh: '定语从句 who / which / that',
+    title: 'Relative clauses',
+    patterns: [/定语从句|relative\s+clause/i, /\b(the\s+(man|woman|girl|boy|book|city))\s+(who|which|that)\b/i],
+    simple: '定语从句用来修饰前面的名词。指人常用 who/that，指物常用 which/that：The man who lives next door is a doctor.',
+    standard: '限定性定语从句不用逗号：The book that I bought is interesting。非限定性定语从句用逗号，且不能用 that：My brother, who lives in Beijing, is a teacher。关系词作宾语时可以省略（The book I bought...）。',
+    examples: ['The girl who won the prize is my classmate.', 'This is the house where I was born.'],
+    mistake: '❌ My brother, that lives in Beijing, is a teacher.　✅ My brother, who lives in Beijing, is a teacher. 非限定性从句不用 that。',
+  },
+  {
+    id: 'used-to-vs-be-used-to',
+    titleZh: 'used to 与 be used to',
+    title: 'Used to vs. be used to',
+    patterns: [/used\s+to\s*(和|vs\.?|与)\s*be\s+used\s+to/i, /\bbe\s+used\s+to\b/i, /\bget\s+used\s+to\b/i],
+    simple: 'used to + 动词原形表示“过去常常（现在不这样了）”；be used to + 名词/动名词表示“习惯于”。',
+    standard: 'used to do 表示“过去常常、过去的状态”，暗示现在已改变（I used to live here）。be used to doing / 名词 表示“已经习惯”（I am used to getting up early）。get used to 强调“逐渐习惯”的过程。',
+    examples: ['I used to walk to school, but now I take the bus.', 'She is used to working late.'],
+    mistake: '❌ I am used to get up early.　✅ I am used to getting up early. be used to 后接动名词。',
+  },
+  {
+    id: 'must-vs-have-to',
+    titleZh: 'must 与 have to',
+    title: 'Must vs. have to',
+    patterns: [/must\s*(和|vs\.?|与)\s*have\s+to/i, /have\s+to\s*(和|vs\.?|与)\s*must/i],
+    simple: 'must 多表示说话人认为“必须”；have to 多表示外部规定或客观需要“不得不”。',
+    standard: 'must 强调内在必要性和说话人的态度（I must finish this today）；have to 强调外部要求（I have to wear a uniform at school）。过去或将来的“必须”通常用 have to 的变形（had to / will have to），因为 must 没有过去式。',
+    examples: ['I must remember to call her.', 'We had to leave early because of the rain.'],
+    mistake: '❌ I musted go.　✅ I had to go. must 没有过去式。',
+  },
+  {
+    id: 'place-prepositions',
+    titleZh: '地点介词 in / on / at',
+    title: 'Prepositions of place',
+    patterns: [
+      /地点介词|prepositions?\s+of\s+place/i,
+      /\bin\s+(the\s+room|the\s+kitchen|the\s+box)\b/i,
+      /\bon\s+(the\s+table|the\s+wall)\b/i,
+    ],
+    simple: 'in 表示“在……里面”（in the room），on 表示“在……上面”（on the table），at 表示“在某一点/地点”（at the bus stop）。',
+    standard: 'in 用于封闭空间或较大区域（in the room / in Beijing）；on 用于表面或街道（on the table / on Main Street）；at 用于具体地点或活动场所（at the door / at school）。判断依据是空间关系，和时间介词的 in/on/at 思路类似。',
+    examples: ['My keys are on the table.', 'She is waiting at the bus stop.'],
+    mistake: '❌ I will meet you in the bus stop.　✅ I will meet you at the bus stop.',
+  },
 ];
 
 const LEXICON: LexiconEntry[] = [
@@ -307,6 +461,190 @@ const LEXICON: LexiconEntry[] = [
     collocations: ['improve your pronunciation', 'word pronunciation'],
     examples: ['Practice improves your pronunciation.', 'Her pronunciation is very clear.'],
   },
+  {
+    key: 'take part in',
+    meaningZh: '参加（活动）',
+    partOfSpeech: '短语动词',
+    usage: 'take part in + 活动，强调“参与”；join 侧重“加入组织或某人”。',
+    collocations: ['take part in an activity', 'take an active part in'],
+    examples: ['I took part in the English competition.', 'Everyone can take part in the discussion.'],
+  },
+  {
+    key: 'be responsible for',
+    meaningZh: '对……负责',
+    partOfSpeech: '搭配',
+    usage: 'be responsible for + 名词/动名词；responsible 后不能用 to do。',
+    collocations: ['be responsible for the project', 'be responsible for cleaning'],
+    examples: ['She is responsible for the sales team.', 'Who is responsible for this mistake?'],
+  },
+  {
+    key: 'in charge of',
+    meaningZh: '主管；负责',
+    partOfSpeech: '搭配',
+    usage: 'in charge of + 名词，指“掌管、主管”；和 be responsible for 接近，但更强调管理权。',
+    collocations: ['be in charge of a team', 'the person in charge'],
+    examples: ['He is in charge of the library.', 'I am in charge of ordering the books.'],
+  },
+  {
+    key: 'on purpose',
+    meaningZh: '故意地',
+    partOfSpeech: '副词短语',
+    usage: 'on purpose = deliberately；反义表达是 by accident（偶然地）。',
+    collocations: ['do something on purpose', 'not on purpose'],
+    examples: ['He apologised because he broke the cup on purpose.', 'I did not ignore you on purpose.'],
+  },
+  {
+    key: 'by accident',
+    meaningZh: '偶然地；意外地',
+    partOfSpeech: '副词短语',
+    usage: 'by accident 表示“不是故意的”，常位于句末；也可以说 by chance。',
+    collocations: ['find something by accident', 'meet by accident'],
+    examples: ['I found this old photo by accident.', 'We met by accident at the station.'],
+  },
+  {
+    key: 'get used to',
+    meaningZh: '逐渐习惯于',
+    partOfSpeech: '短语',
+    usage: 'get used to + 名词/动名词，强调“从不习惯到习惯”的过程；be used to 表示已经习惯的状态。',
+    collocations: ['get used to the weather', 'get used to getting up early'],
+    examples: ['I am still getting used to the food here.', 'You will get used to it soon.'],
+  },
+  {
+    key: 'be familiar with',
+    meaningZh: '熟悉……',
+    partOfSpeech: '搭配',
+    usage: '人作主语用 be familiar with something；事物作主语用 be familiar to somebody。',
+    collocations: ['be familiar with the rules', 'be familiar to readers'],
+    examples: ['I am familiar with this software.', 'This song is familiar to most students.'],
+  },
+  {
+    key: 'contribute to',
+    meaningZh: '有助于；促成',
+    partOfSpeech: '短语动词',
+    usage: 'contribute to + 名词/动名词，表示“对……有贡献 / 促成”；to 是介词。',
+    collocations: ['contribute to the discussion', 'contribute to success'],
+    examples: ['Reading contributes to a larger vocabulary.', 'Everyone contributed to the project.'],
+  },
+  {
+    key: 'result in',
+    meaningZh: '导致（结果）',
+    partOfSpeech: '短语动词',
+    usage: 'result in 后面接“结果”；主语通常是原因。和 result from 方向相反。',
+    collocations: ['result in a change', 'result in failure'],
+    examples: ['The storm resulted in delays.', 'Hard work can result in success.'],
+  },
+  {
+    key: 'result from',
+    meaningZh: '由……引起',
+    partOfSpeech: '短语动词',
+    usage: 'result from 后面接“原因”；主语通常是结果。和 result in 方向相反。',
+    collocations: ['result from a mistake', 'result from poor planning'],
+    examples: ['The delays resulted from the storm.', 'Many problems result from poor planning.'],
+  },
+  {
+    key: 'look after',
+    meaningZh: '照顾',
+    partOfSpeech: '短语动词',
+    usage: 'look after = take care of，比 take care of 更口语化；后接名词或代词。',
+    collocations: ['look after the children', 'look after yourself'],
+    examples: ['I look after my little brother after school.', 'Please look after your passport.'],
+  },
+  {
+    key: 'give up',
+    meaningZh: '放弃',
+    partOfSpeech: '短语动词',
+    usage: 'give up + 名词/动名词；give it up 中代词要放在中间。',
+    collocations: ['give up smoking', 'never give up'],
+    examples: ['He gave up smoking last year.', 'Do not give up when it gets hard.'],
+  },
+  {
+    key: 'deal with',
+    meaningZh: '处理；应对',
+    partOfSpeech: '短语动词',
+    usage: 'deal with + 名词，表示“处理问题/与人打交道”；比 handle 更常用在口语和写作中。',
+    collocations: ['deal with a problem', 'deal with pressure'],
+    examples: ['We need to deal with this problem quickly.', 'She knows how to deal with difficult customers.'],
+  },
+  {
+    key: 'complement',
+    meaningZh: '补充；与……相辅相成（动词）',
+    partOfSpeech: '动词',
+    usage: 'complement 表示“使完整、相配”；compliment 表示“赞美”。两个词只差一个字母，含义完全不同。',
+    collocations: ['complement each other', 'complement the main idea'],
+    examples: ['The two colours complement each other.', 'This example complements the argument.'],
+  },
+  {
+    key: 'compliment',
+    meaningZh: '赞美（动词/名词）',
+    partOfSpeech: '动词/名词',
+    usage: 'compliment somebody on something 表示“因某事称赞某人”；不要和 complement（补充）混淆。',
+    collocations: ['compliment somebody on', 'pay a compliment'],
+    examples: ['She complimented me on my English.', 'He took it as a compliment.'],
+  },
+  {
+    key: 'adapt',
+    meaningZh: '适应；改编',
+    partOfSpeech: '动词',
+    usage: 'adapt to + 名词 表示“适应”；adapt something for 表示“为……改编”。adopt 是“采纳/收养”。',
+    collocations: ['adapt to a new environment', 'be adapted from'],
+    examples: ['It takes time to adapt to a new city.', 'The book was adapted for younger readers.'],
+  },
+  {
+    key: 'adopt',
+    meaningZh: '采纳；收养',
+    partOfSpeech: '动词',
+    usage: 'adopt a plan / an idea 表示“采纳”；adopt a child 表示“收养”。不要和 adapt（适应）混淆。',
+    collocations: ['adopt a policy', 'adopt an approach'],
+    examples: ['The school adopted a new reading plan.', 'They decided to adopt a puppy.'],
+  },
+  {
+    key: 'in terms of',
+    meaningZh: '就……而言',
+    partOfSpeech: '介词短语',
+    usage: 'in terms of + 名词，用于限定讨论角度，是考试写作里较正式的表达。',
+    collocations: ['in terms of cost', 'in terms of quality'],
+    examples: ['In terms of price, this one is better.', 'In terms of grammar, the essay is strong.'],
+  },
+  {
+    key: 'play a role in',
+    meaningZh: '在……中起作用',
+    partOfSpeech: '搭配',
+    usage: 'play a role in + 名词/动名词；可用 an important / key role 加强语气。',
+    collocations: ['play an important role in', 'play a key role in'],
+    examples: ['Education plays a key role in development.', 'Family plays a role in language learning.'],
+  },
+  {
+    key: 'have an impact on',
+    meaningZh: '对……有影响',
+    partOfSpeech: '搭配',
+    usage: 'have an impact on + 名词；正式写作里比 affect 更显客观，impact 前常加 positive / negative。',
+    collocations: ['have a positive impact on', 'have a negative impact on'],
+    examples: ['Exercise has a positive impact on health.', 'Social media has an impact on how we read.'],
+  },
+  {
+    key: 'a wide range of',
+    meaningZh: '广泛的；各种各样的',
+    partOfSpeech: '搭配',
+    usage: 'a wide range of + 复数名词或不可数名词，是考试写作中常用的正式表达。',
+    collocations: ['a wide range of topics', 'a wide range of choices'],
+    examples: ['The course covers a wide range of topics.', 'Students have a wide range of interests.'],
+  },
+  {
+    key: 'furthermore',
+    meaningZh: '此外；而且',
+    partOfSpeech: '副词',
+    usage: 'furthermore 用于补充并加强前一个论点，语体正式；放在句首并用逗号隔开。',
+    collocations: ['Furthermore, ...', 'Furthermore, it is clear that ...'],
+    examples: ['The plan is cheap. Furthermore, it is easy to apply.', 'Furthermore, the results were consistent.'],
+  },
+  {
+    key: 'nevertheless',
+    meaningZh: '尽管如此',
+    partOfSpeech: '副词',
+    usage: 'nevertheless 表示让步转折，语体正式，相当于 however，但转折力度更强。',
+    collocations: ['Nevertheless, ...', 'It is, nevertheless, true that ...'],
+    examples: ['It rained all day. Nevertheless, we went out.', 'The task was hard; nevertheless, we finished it.'],
+  },
 ];
 
 const PHRASEBOOK: PhraseEntry[] = [
@@ -341,7 +679,17 @@ const OUT_OF_SCOPE_PATTERNS: RegExp[] = [
 ];
 
 const LEARNING_ASK_PATTERN =
-  /用法|意思|翻译|语法|单词|词汇|搭配|怎么说|怎么用|造句|grammar|vocabulary|word|usage|translate|meaning|phrase|pronunciation|写作|作文|口语|听力|学习|method|example|例子/i;
+  /用法|意思|翻译|语法|单词|词汇|搭配|怎么说|怎么用|造句|grammar|vocabulary|word|usage|translate|meaning|phrase|pronunciation|写作|作文|口语|听力|学习|method|example|例子|语体|正式|非正式|register|rubric|评分标准|考试|雅思|托福|四级|六级|考研|批改|改错|纠正|检查句子/i;
+
+/** Explicit correction requests win over a grammar keyword in the same sentence. */
+const WRITING_REQUEST_PATTERN =
+  /作文|写作|essay|writing|批改|改错|纠正|改一下|这句话.{0,8}(对吗|怎么改|怎么改)|检查.{0,6}(句子|英文|这段|作文)|correct\s+(this|my)|grammar\s+check/i;
+
+const EXAM_WRITING_PATTERN =
+  /考试作文|考试写作|写作评分|评分标准|作文评分|写作检查清单|雅思|托福|中考|高考|四级|六级|考研|rubric|exam\s+writing|ielts|toefl/i;
+
+const REGISTER_PATTERN =
+  /语体|正式.{0,4}非正式|非正式|书面语|口语化|formal|informal|register/i;
 
 const FOLLOW_UP_PATTERN =
   /^(再|另外|继续|举个|举一个|例子|为什么|为什么.?|不懂|没懂|没听懂|more|another|again|why|example|go on|\?)/i;
@@ -440,8 +788,19 @@ function classify(input: string, context?: LocalTutorContext): Classification {
   if (isOutOfScope(subject)) {
     return { intent: 'out-of-scope', subject };
   }
+  if (EXAM_WRITING_PATTERN.test(subject)) {
+    return { intent: 'exam-writing', subject, followUpTopic };
+  }
+  if (REGISTER_PATTERN.test(subject)) {
+    return { intent: 'register', subject, followUpTopic };
+  }
   if (/翻译|translate|translation|译成|译为|怎么说|what.*(in english|in chinese)/i.test(subject)) {
     return { intent: 'translation', subject, followUpTopic };
+  }
+  // An explicit correction request takes priority over grammar keywords that
+  // happen to appear inside the sentence being corrected.
+  if (WRITING_REQUEST_PATTERN.test(subject)) {
+    return { intent: 'writing', subject, followUpTopic };
   }
   const grammarRule = findGrammarRule(subject);
   if (grammarRule) return { intent: 'grammar', subject, grammarRule, followUpTopic };
@@ -449,9 +808,6 @@ function classify(input: string, context?: LocalTutorContext): Classification {
   if (lexiconEntry) return { intent: 'vocabulary', subject, lexiconEntry, followUpTopic };
   if (/发音|音标|pronunciation|phonetic|\bipa\b|重音|stress|intonation/i.test(subject)) {
     return { intent: 'pronunciation', subject, followUpTopic };
-  }
-  if (/作文|写作|批改|essay|writing|correct|改一下|这句话对吗/i.test(subject)) {
-    return { intent: 'writing', subject, followUpTopic };
   }
   if (/学习方法|怎么提高|如何学|学习计划|study plan|study method|how (can i|to) improve|口语练习/i.test(subject)) {
     return { intent: 'study-plan', subject, followUpTopic };
@@ -471,6 +827,8 @@ function buildFollowUp(intent: TutorIntent, level: CEFRLevel, rule?: GrammarRule
       case 'vocabulary': return `试着用 "${entry?.key ?? '这个词'}" 说一句关于今天的话。`;
       case 'pronunciation': return '你想再核对哪一个词的音标？';
       case 'writing': return '把改好的句子再抄一遍，我帮你用本地规则复核。';
+      case 'exam-writing': return '要不要先按清单写三句（观点、理由、例子），我再帮你检查？';
+      case 'register': return '你能把一句口语说法改成正式说法吗？';
       case 'study-plan': return '你今天愿意先试第一步吗？';
       case 'out-of-scope': return '要不要我教你用英语说这个话题的常用词？';
       default: return '你想先练语法、单词还是翻译？说一个具体例子就行。';
@@ -486,6 +844,8 @@ function buildFollowUp(intent: TutorIntent, level: CEFRLevel, rule?: GrammarRule
       : '你能把你查到的词放进一个真实场景里造句吗？';
     case 'pronunciation': return '你想让我用本地 IPA 小词表再核对哪个词，或者对比哪两个词？';
     case 'writing': return '要不要把你改写后的段落再发一次，我用同一套本地规则帮你复核？';
+    case 'exam-writing': return '把按清单改写后的段落发给我，我用同一套本地规则再检查一遍。';
+    case 'register': return '你能把一句正式句子改成日常口语，并说出改了哪些词吗？';
     case 'study-plan': return '你每天大概有多少时间？告诉我，我把步骤压缩到适合你的长度。';
     case 'out-of-scope': return '要不要我教你用英语描述这个话题的常用表达？';
     default: return '你想先练语法、词汇还是翻译？给我一个具体句子，我就接着讲。';
@@ -496,8 +856,8 @@ function grammarBody(rule: GrammarRule | undefined, level: CEFRLevel): { body: s
   if (!rule) {
     return {
       body: [
-        '我本地语法规则库目前覆盖这些主题：现在完成时与一般过去时、条件句、被动语态、主谓一致、冠词、比较级、many/much、there be、时间介词。',
-        '你可以说“解释现在完成时”或“present perfect 怎么用”，我会按你的水平讲，并给例句和一个练习。',
+        '我本地语法规则库覆盖这些主题：现在完成时与一般过去时、条件句、被动语态、主谓一致、冠词、比较级、many/much、there be、时间介词，以及 since/for、some/any、will/be going to、-ed/-ing 形容词、动名词/不定式、make/do、because/because of、too/enough、定语从句、used to/be used to、must/have to、地点介词。',
+        '你可以说“解释现在完成时”或“since 和 for 有什么区别”，我会按你的水平讲，并给例句和一个练习。',
       ].join('\n'),
       cited: ['本地语法规则库（主题索引）'],
     };
@@ -550,8 +910,8 @@ function vocabularyBody(
   if (!entry) {
     return {
       body: [
-        '本地小词表目前收录：look forward to、make a decision、be used to、affect / effect、advice、however、although、despite、opportunity、conversation、pronunciation 等。',
-        '背单词建议：先看例句，再把词放进自己的句子里；比单独抄单词表有效。你也可以把本机查词记录里的词发给我，我按同样方式讲。',
+        '本地小词表收录三类内容：① 易混词：affect/effect、advice、complement/compliment、adapt/adopt；② 高频搭配：look forward to、make a decision、be used to、get used to、take part in、be responsible for、in charge of、deal with、give up、on purpose、by accident；③ 写作表达：in terms of、play a role in、have an impact on、a wide range of、furthermore、nevertheless。',
+        '背搭配建议：先看例句，再把整个搭配放进自己的句子里；比单独抄单词表有效。你也可以把本机查词记录里的词发给我，我按同样方式讲。',
       ].join('\n'),
       cited: ['本地小词表（主题索引）', '本地词汇学习方法'],
     };
@@ -661,13 +1021,76 @@ function outOfScopeBody(reason?: string): { body: string; cited: string[] } {
   return { body: lines.join('\n'), cited: [] };
 }
 
+/**
+ * Exam-writing feedback patterns. Deliberately a checklist rather than a
+ * fabricated score: the engine has no model and never pretends to grade like
+ * an examiner.
+ */
+function examWritingBody(input: string, level: CEFRLevel): { body: string; cited: string[] } {
+  const levelIndex = CEFR_LEVELS.indexOf(level);
+  const wordCount = (input.match(/[A-Za-z]+/g) ?? []).length;
+  const lines = [
+    '【考试写作 · 本地检查清单】',
+    '说明：我不会给出虚构分数，也不代表考官评分；下面是按常见评分维度整理的本地自查项。',
+    '',
+    '一、结构',
+    '1. 开头是否直接回应题目，并写出你的观点（thesis statement）？',
+    '2. 主体每段是否只有一个中心，并有例子或理由支撑？',
+    '3. 结尾是否总结观点，而不是提出全新的论点？',
+    '',
+    '二、衔接',
+    '• 段与段之间是否用了 however / therefore / in addition 等连接词？',
+    '• 连接词是否堆得太多？多数段落一段一个就够。',
+    '',
+    '三、语体与用词',
+    '• 正式写作尽量避免缩写（do not 代替 don\'t）和太口语的词（children 代替 kids）。',
+    '• 不要反复写 I think；可换成 In my view 或 It is widely believed that。',
+  ];
+  if (levelIndex <= 1) {
+    lines.push('', '入门做法：先写三句——一句观点、一句理由、一句例子；然后逐句检查时态和主谓一致。');
+  } else {
+    lines.push('', '常见中式表达提醒（本地规则提示，不是绝对禁令）：',
+      '• “With the development of society” 常被过度使用；可直接说 “Nowadays, ...”。',
+      '• “I very like it” 不地道；说 “I like it very much” 或 “I really like it”。');
+  }
+  if (levelIndex >= 4) {
+    lines.push('', '进阶：用 may / tend to / in general 等保留语气，避免过度绝对化；检查名词化表达是否让句子过重。');
+  }
+  lines.push('', '改前 → 改后示例：',
+    '• I very like English. → I like English very much.',
+    '• In my opinion I think it is good. → In my opinion, it is good.',
+    '',
+    `本次输入约 ${wordCount} 个英文词；这只是计数，不是评分。`);
+  return { body: lines.join('\n'), cited: ['本地考试写作检查清单', `CEFR 水平推断：${level}`] };
+}
+
+function registerBody(level: CEFRLevel): { body: string; cited: string[] } {
+  const levelIndex = CEFR_LEVELS.indexOf(level);
+  const lines = [
+    '【语体：正式与非正式】',
+    '语体（register）指语言随场合变化的正式程度。作文、申请信和报告通常用较正式的语体；聊天、日记可以用非正式语体。',
+    '',
+    '本地对照表：',
+    '• 缩写：非正式 I\'m / don\'t / can\'t；正式 I am / do not / cannot。',
+    '• 词汇：非正式 kids / a lot of / get；正式 children / many / obtain。',
+    '• 句式：非正式多用短句和省略；正式写作常用完整句和连接词。',
+    '',
+    '注意：正式不等于堆砌长难词；清晰永远优先。',
+  ];
+  if (levelIndex >= 3) {
+    lines.push('', '进阶：学术写作常用被动语态和名词化（The results were analysed / the analysis of ...），但过度使用会降低可读性，适当用主动语态平衡。');
+  }
+  return { body: lines.join('\n'), cited: ['本地语体规则表', `CEFR 水平推断：${level}`] };
+}
+
 function generalBody(level: CEFRLevel, page?: string, followUpTopic?: string): { body: string; cited: string[] } {
   const lines = [
     '你好，我是老刘爱英语的本地学习引擎。我可以在这台设备上帮你：',
-    '• 讲语法规则、给例句和练习',
+    '• 讲语法规则、给例句和练习（含易混点，如 since/for、-ed/-ing）',
     '• 查本地短语表，做逐词翻译提示',
-    '• 讲单词用法、搭配和例句',
-    '• 按本地写作规则检查你写的英文',
+    '• 讲单词用法、搭配和写作表达',
+    '• 按本地写作规则检查你写的英文，并给考试写作自查清单',
+    '• 解释正式与非正式语体的差别',
   ];
   if (page) lines.push('', `当前位置：${page}。`);
   if (followUpTopic) lines.push(`接着你上一个问题“${followUpTopic}”继续：`);
@@ -701,6 +1124,12 @@ export function answerLocalTutor(input: string, context: LocalTutorContext = {})
       break;
     case 'writing':
       composed = writingBody(classification.subject, context.localWritingSample);
+      break;
+    case 'exam-writing':
+      composed = examWritingBody(classification.subject, level);
+      break;
+    case 'register':
+      composed = registerBody(level);
       break;
     case 'study-plan':
       composed = studyPlanBody(level);

@@ -61,7 +61,12 @@ const OnboardingOverlay: React.FC = () => {
   const current = STEPS[step];
   const isLast = step === STEPS.length - 1;
   const top = targetRect ? targetRect.top + targetRect.height + 12 : 200;
-  const left = targetRect ? Math.min(Math.max(targetRect.left + targetRect.width / 2, 16), window.innerWidth - 16) : window.innerWidth / 2;
+  // Keep the 288px-wide popover fully inside the viewport: it is centred on
+  // `left`, so the clamp must account for half its width, not just 16px.
+  const popoverHalf = 144;
+  const left = targetRect
+    ? Math.min(Math.max(targetRect.left + targetRect.width / 2, popoverHalf + 8), Math.max(popoverHalf + 8, window.innerWidth - popoverHalf - 8))
+    : window.innerWidth / 2;
 
   return (
     <div ref={overlayRef} className="fixed inset-0 z-[100]">
@@ -79,7 +84,7 @@ const OnboardingOverlay: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.2 }}
-          className="absolute z-10 w-72 -translate-x-1/2 rounded-control bg-white p-4 shadow-xl dark:bg-gray-800"
+          className="absolute z-10 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-control bg-white p-4 shadow-xl dark:bg-gray-800"
           style={{ top, left }}
         >
           <div className="absolute -top-2 left-1/2 -translate-x-1/2 h-3 w-3 rotate-45 bg-white dark:bg-gray-800" />

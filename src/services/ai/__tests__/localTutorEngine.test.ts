@@ -115,4 +115,73 @@ describe('localTutorEngine — deterministic bilingual local capability', () => 
     expect(reply.content).toContain(LOCAL_ENGINE_NOTICE);
     expect(new Date(reply.timestamp).getTime()).not.toBeNaN();
   });
+
+  test('covers high-value Chinese-learner confusions from the local rule book', () => {
+    const cases = [
+      { input: 'since 和 for 有什么区别', phrase: '一段时间' },
+      { input: 'bored 和 boring 有什么区别？', phrase: '-ed' },
+      { input: 'make 和 do 的搭配有什么区别？', phrase: 'make a decision' },
+      { input: 'used to 和 be used to 有什么区别？', phrase: '过去常常' },
+      { input: 'too 和 enough 怎么用？', phrase: 'enough' },
+    ];
+
+    for (const item of cases) {
+      const answer = answerLocalTutor(item.input, { cefr: 'B1' });
+      expect(answer.intent).toBe('grammar');
+      expect(answer.text).toContain(item.phrase);
+      expect(answer.citedCorpus.join('')).toContain('本地语法规则库');
+    }
+  });
+
+  test('explains expanded collocations and register explicitly', () => {
+    const collocation = answerLocalTutor('in terms of 怎么用？', { cefr: 'B1' });
+    expect(collocation.intent).toBe('vocabulary');
+    expect(collocation.text).toContain('就……而言');
+    expect(collocation.text).toContain('常见搭配');
+
+    const register = answerLocalTutor('正式和非正式语体有什么区别？', { cefr: 'B2' });
+    expect(register.intent).toBe('register');
+    expect(register.text).toContain('语体');
+    expect(register.text).toContain('children');
+    expect(register.citedCorpus.join('')).toContain('本地语体规则表');
+  });
+
+  test('gives an honest exam-writing checklist instead of a fabricated score', () => {
+    const answer = answerLocalTutor('请按本地规则给我考试作文的检查清单', { cefr: 'B2' });
+
+    expect(answer.intent).toBe('exam-writing');
+    expect(answer.text).toContain('考试写作');
+    expect(answer.text).toContain('我不会给出虚构分数');
+    expect(answer.text).toContain('thesis statement');
+    expect(answer.text).toContain('改前 → 改后');
+    expect(answer.text).not.toMatch(/你的(作文)?(得分|分数)是\s*\d+/);
+    expect(answer.citedCorpus.join('')).toContain('本地考试写作检查清单');
+  });
+
+  test('adapts the exam-writing checklist to CEFR level and stays deterministic', () => {
+    const beginner = answerLocalTutor('考试作文怎么检查', { cefr: 'A1' });
+    const advanced = answerLocalTutor('考试作文怎么检查', { cefr: 'C1' });
+
+    expect(beginner.text).toContain('入门做法');
+    expect(advanced.text).toContain('进阶');
+    expect(advanced.text.length).toBeGreaterThan(beginner.text.length);
+    expect(answerLocalTutor('考试作文怎么检查', { cefr: 'C1' }).text).toBe(advanced.text);
+  });
+
+  test('an explicit correction request wins over grammar keywords inside the sentence', () => {
+    const answer = answerLocalTutor('请批改这句话：I have seen him yesterday.', { cefr: 'B1' });
+
+    expect(answer.intent).toBe('writing');
+    expect(answer.text).toContain('本地规则检查');
+    expect(answer.citedCorpus.join('')).toContain('correctionEngine');
+  });
+
+  test('new intents keep the explicit local-only stance', () => {
+    for (const sample of ['考试作文怎么检查', '正式和非正式语体有什么区别？', 'since 和 for 有什么区别']) {
+      const answer = answerLocalTutor(sample);
+      expect(answer.stance).toBe('local-only');
+      expect(answer.text).toContain(LOCAL_ENGINE_NOTICE);
+      expect(answer.text).not.toMatch(/已连接外部|联网查询完成|OpenAI 模型/i);
+    }
+  });
 });

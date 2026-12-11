@@ -12,13 +12,16 @@ interface DictionaryModalProps {
   sentence: string;
   articleTitle: string;
   onClose: () => void;
+  /** 可选：使用阅读器共享 TTS 服务朗读，避免与文章播放重叠。 */
+  onSpeak?: (word: string) => boolean | void;
 }
 
-const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, articleTitle, onClose }) => {
+const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, articleTitle, onClose, onSpeak }) => {
   const [definition, setDefinition] = useState<WordDefinition | null>(null);
   const [chineseTranslation, setChineseTranslation] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [audioError, setAudioError] = useState('');
   const { addToFavorites, isFavorited } = useApp();
 
   const isFavoritedWord = isFavorited(word);
@@ -91,8 +94,14 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
   }, [word]);
 
   const handlePlayAudio = () => {
+    setAudioError('');
+    if (onSpeak) {
+      const ok = onSpeak(word);
+      if (ok === false) setAudioError('当前浏览器不支持语音合成');
+      return;
+    }
     const audioUrl = definition?.phonetics?.find(p => p.audio)?.audio;
-    playPronunciation(word, audioUrl);
+    playPronunciation(word, audioUrl, setAudioError);
   };
 
   const handleFavorite = () => {
@@ -183,6 +192,20 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
                     </Button>
                   </div>
                 </div>
+
+                {/* 显式朗读入口：点击单词后即可听到发音 */}
+                <button
+                  type="button"
+                  onClick={handlePlayAudio}
+                  aria-label={`朗读单词 ${word}`}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100 active:scale-95 transition-colors"
+                >
+                  <Volume2 className="w-4 h-4" aria-hidden="true" />
+                  朗读单词
+                </button>
+                {audioError && (
+                  <p role="status" className="mt-2 text-xs text-amber-600">{audioError}</p>
+                )}
                 {/* 中文翻译展示区域 */}
                 {chineseTranslation && (
                   <div className="mt-3 sm:mt-4 p-3 sm:p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-control border border-green-100">

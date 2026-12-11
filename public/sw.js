@@ -1,7 +1,7 @@
 // NOTE: both lines below are rewritten by the `linguaread-version-artifacts`
 // Vite plugin during `vite build`. The literals here are valid fallbacks for
 // dev/preview builds that do not run the production plugin.
-const CACHE_VERSION = 'v22'; // injected at build: __SW_VERSION__
+const CACHE_VERSION = 'v23'; // injected at build: __SW_VERSION__
 const STATIC_CACHE = `lingua-static-${CACHE_VERSION}`;
 const API_CACHE = `lingua-api-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `lingua-runtime-${CACHE_VERSION}`;

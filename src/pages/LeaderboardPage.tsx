@@ -104,9 +104,9 @@ const LeaderboardPage: React.FC = () => {
 
   const getRankIcon = (rank: number) => {
     if (rank === 1) return <Crown className="w-5 h-5 text-amber-500" />;
-    if (rank === 2) return <Medal className="w-5 h-5 text-gray-600 dark:text-gray-300" />;
+    if (rank === 2) return <Medal className="w-5 h-5 text-text-muted" />;
     if (rank === 3) return <Medal className="w-5 h-5 text-amber-600" />;
-    return <span className="w-5 h-5 flex items-center justify-center text-sm text-gray-500">{rank}</span>;
+    return <span className="w-5 h-5 flex items-center justify-center text-sm text-text-muted">{rank}</span>;
   };
 
   const podium = leaderboard.slice(0, 3);
@@ -120,9 +120,9 @@ const LeaderboardPage: React.FC = () => {
         <div className="text-center mb-6">
           <div className="flex items-center justify-center gap-2 mb-2">
             <Trophy className="w-6 h-6 text-amber-500" />
-            <h1 className="text-2xl font-bold text-gray-800 dark:text-white">学习排行榜</h1>
+            <h1 className="text-2xl font-bold text-text-primary">学习排行榜</h1>
           </div>
-          <p className="text-gray-500 text-sm">你的真实学习数据已加入榜单，与社区一起进步</p>
+          <p className="text-sm text-text-muted">你的真实学习数据已加入榜单，与社区一起进步</p>
           <p className="mt-2 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
             演示数据：其他用户与积分为本地模拟，仅用于界面展示
           </p>
@@ -132,8 +132,8 @@ const LeaderboardPage: React.FC = () => {
         <div className="mb-6 grid grid-cols-3 gap-3">
           {podium.map((item, idx) => (
             <div
-              key={item.name}
-              className={`surface-card hover-lift flex flex-col items-center p-5 ${
+              key={`${item.rank}-${item.name}`}
+              className={`surface-card hover-lift flex min-w-0 flex-col items-center justify-center gap-1.5 p-4 sm:p-5 ${
                 idx === 0
                   ? 'border-amber-300/70 bg-gradient-to-b from-amber-50 via-white to-violet-50/40 shadow-glow dark:border-amber-700/50 dark:from-amber-950/30 dark:via-gray-900 dark:to-violet-950/20'
                   : 'bg-gradient-to-b from-white to-surface-raised dark:from-gray-800 dark:to-gray-900'
@@ -141,8 +141,8 @@ const LeaderboardPage: React.FC = () => {
             >
               {getRankIcon(item.rank)}
               <span className="text-3xl my-2" aria-hidden>{item.avatar}</span>
-              <p className="text-sm font-medium text-gray-800 dark:text-white text-center truncate max-w-full">{item.name}</p>
-              <p className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">{item.value.toLocaleString()}</p>
+              <p className="text-sm font-medium text-text-primary text-center truncate max-w-full">{item.name}</p>
+              <p className="text-xs font-semibold tabular-nums text-indigo-600 dark:text-indigo-400">{item.value.toLocaleString()}</p>
             </div>
           ))}
         </div>
@@ -153,24 +153,24 @@ const LeaderboardPage: React.FC = () => {
           <div className="relative z-10">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
-              <p className="text-white/85 text-sm flex items-center gap-1"><UserRound className="w-4 h-4" />我的排名</p>
-              <p className="text-3xl font-bold">#{myRank}</p>
+              <p className="text-white/90 text-sm flex items-center gap-1"><UserRound className="w-4 h-4" />我的排名</p>
+              <p className="text-3xl font-bold tabular-nums">#{myRank}</p>
             </div>
             <div className="flex items-center gap-5">
               <div className="text-center">
-                <p className="text-white/85 text-xs">累计积分</p>
+                <p className="text-white/90 text-xs">累计积分</p>
                 <p className="font-bold">{userStats.total.toLocaleString()}</p>
               </div>
               <div className="text-center">
-                <p className="text-white/85 text-xs">阅读</p>
+                <p className="text-white/90 text-xs">阅读</p>
                 <p className="font-bold">{userStats.readingMinutes}min</p>
               </div>
               <div className="text-center">
-                <p className="text-white/85 text-xs">打卡</p>
+                <p className="text-white/90 text-xs">打卡</p>
                 <p className="font-bold">{userStats.checkIns}天</p>
               </div>
               <div className="text-center hidden sm:block">
-                <p className="text-white/85 text-xs">成就</p>
+                <p className="text-white/90 text-xs">成就</p>
                 <p className="font-bold">{userStats.achievements}</p>
               </div>
             </div>
@@ -183,13 +183,14 @@ const LeaderboardPage: React.FC = () => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
             return (
-              <Button variant="soft" size="sm"
+              <Button variant={isActive ? 'soft' : 'ghost'} size="sm"
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
+                aria-pressed={isActive}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg transition-all ${
                   isActive
                     ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-300'
-                    : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-200'
+                    : 'text-text-muted hover:text-text-primary'
                 }`}
               >
                 <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-600' : ''}`} />
@@ -198,7 +199,7 @@ const LeaderboardPage: React.FC = () => {
             );
           })}
         </div>
-        <p className="text-xs text-gray-600 dark:text-gray-300 mb-3 text-center">排序依据：{TAB_LABEL[activeTab]}</p>
+        <p className="text-xs text-text-muted mb-3 text-center">排序依据：{TAB_LABEL[activeTab]}</p>
 
         <div className="space-y-2">
           {leaderboard.map((item) => (
@@ -213,26 +214,26 @@ const LeaderboardPage: React.FC = () => {
               <div className="w-10 flex items-center justify-center">{getRankIcon(item.rank)}</div>
               <span className="text-2xl mr-3" aria-hidden>{item.avatar}</span>
               <div className="flex-1 ml-1 min-w-0">
-                <p className={`font-medium truncate ${item.isMe ? 'text-indigo-700 dark:text-indigo-200' : 'text-gray-800 dark:text-white'}`}>
+                <p className={`font-medium truncate ${item.isMe ? 'text-indigo-700 dark:text-indigo-200' : 'text-text-primary'}`}>
                   {item.name}
                 </p>
-                <p className="text-xs text-gray-600 dark:text-gray-300">{item.label}</p>
+                <p className="text-xs text-text-muted">{item.label}</p>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-indigo-600 dark:text-indigo-300 font-semibold">
+                <span className="font-semibold tabular-nums text-indigo-600 dark:text-indigo-300">
                   {item.value.toLocaleString()}
                 </span>
                 {item.isMe ? (
                   <Star className="w-4 h-4 text-amber-500" />
                 ) : (
-                  <ChevronRight className="w-4 h-4 text-gray-600 dark:text-gray-300" />
+                  <ChevronRight className="w-4 h-4 text-text-muted" />
                 )}
               </div>
             </div>
           ))}
         </div>
 
-        <div className="mt-6 text-center text-xs text-gray-600 dark:text-gray-300">
+        <div className="mt-6 text-center text-xs text-text-muted">
           <p>榜单为本地演示数据，你的排名由真实学习记录实时计算</p>
           <p className="mt-1">积分 = XP + 答题得分 + 打卡奖励 + 成就奖励</p>
         </div>

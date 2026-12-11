@@ -1,4 +1,5 @@
 import { WordDefinition } from '../types';
+import { speakTextDirect } from '../services/ttsKaraoke';
 
 const DICTIONARY_API = 'https://api.dictionaryapi.dev/api/v2/entries/en';
 
@@ -1406,22 +1407,66 @@ export const fetchWordDefinition = async (word: string): Promise<WordDefinition 
   }
 };
 
-// 使用Web Speech API播放发音
-export const playPronunciation = (word: string, audioUrl?: string): void => {
-  // 如果有音频文件URL，优先使用
-  if (audioUrl) {
-    const audio = new Audio(audioUrl);
-    audio.play().catch(console.error);
+// 使用 Web Speech API 播放发音（远程音频失败时自动回退）
+export const playPronunciation = (
+  word: string,
+  audioUrl?: string,
+  onError?: (message: string) => void,
+): void => {
+  const spoken = word.replace(/[^a-zA-Z'\- ]/g, '').trim();
+  if (!spoken) return;
+
+  const speakFallback = () => {
+    const ok = speakTextDirect(spoken, {
+      lang: 'en-US',
+      rate: 0.9,
+      pitch: 1,
+      onError: (error) => {
+        // cancel()/pause() 触发的中断不是真正的失败
+        if (error === 'canceled' || error === 'interrupted') return;
+        const message = '音频与语音合成均播放失败，请检查音量或稍后重试';
+        onError?.(message);
+        console.warn('[dictionary] 发音播放失败：', error);
+      },
+    });
+    if (!ok) {
+      const message = '当前浏览器不支持语音合成';
+      onError?.(message);
+      console.warn('[dictionary]', message);
+    }
+  };
+
+  // 无有效远程音频时直接走语音合成
+  if (!audioUrl || !/^https?:\/\//i.test(audioUrl)) {
+    speakFallback();
     return;
   }
 
-  // 否则使用Web Speech API
-  if ('speechSynthesis' in window) {
-    const utterance = new SpeechSynthesisUtterance(word);
-    utterance.lang = 'en-US';
-    utterance.rate = 0.9;
-    utterance.pitch = 1;
-    window.speechSynthesis.speak(utterance);
+  try {
+    const audio = new Audio(audioUrl);
+    let settled = false;
+    const fallback = () => {
+      if (settled) return;
+      settled = true;
+      try {
+        audio.pause();
+      } catch {
+        // 忽略暂停失败
+      }
+      speakFallback();
+    };
+
+    audio.preload = 'auto';
+    if (typeof audio.addEventListener === 'function') {
+      audio.addEventListener('error', fallback, { once: true });
+      audio.addEventListener('ended', () => { settled = true; }, { once: true });
+    }
+    const promise = audio.play();
+    if (promise && typeof promise.catch === 'function') {
+      promise.catch(fallback);
+    }
+  } catch {
+    speakFallback();
   }
 };
 

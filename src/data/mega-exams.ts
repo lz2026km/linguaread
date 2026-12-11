@@ -355,7 +355,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces plastic pollution, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了塑料污染，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲座谈到「Rivers carry much of this debris from inland cities to the sea」，并进一步指出「Seabirds mistake floating pieces for food and feed them to their chicks」，整段都在讨论塑料污染的问题，因此主旨题选「围绕塑料污染的主要问题」；其他选项录音里没有提及。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -813,7 +813,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces ocean acidification, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了海洋酸化，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者举例「Of course, corals and shellfish build shells from calcium carbonate, which dissolves more easily in acidic water」，随后承认「Taken together, these findings suggest that ocean acidification works best when expectations are realistic」，可见题目问的是围绕海洋酸化的问题，答案是「围绕海洋酸化的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -1271,7 +1271,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces urban cycling, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了城市骑行，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者先描述城市骑行的具体情形（「Cities that built networks first saw the number of riders rise quickly」），再说明限制（「Bicycles take far less space than cars, both on roads and when parked」），因此选「围绕城市骑行的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -1729,7 +1729,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces urban community gardens, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了城市社区花园，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音先说「Whether urban community gardens continues to grow will depend as much on public trust as on technology」，又提到「The main obstacle is land: a garden survives only while its lease is renewed」这样的局限，说明主题是城市社区花园，对应选项「围绕城市社区花园的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -2187,7 +2187,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces renewable energy, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了可再生能源，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音中的「Of course, governments often support renewables through subsidies or guaranteed prices」点出了可再生能源的局限，而开头则描述其表现，因此主旨为「围绕可再生能源的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -2645,7 +2645,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces exercise and mental health, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了运动与心理健康，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲座谈到「Trials show that thirty minutes of brisk walking can reduce symptoms of anxiety」，并进一步指出「Outdoor activity adds daylight exposure, which helps regulate sleep」，整段都在讨论运动与心理健康的问题，因此主旨题选「围绕运动与心理健康的主要问题」；其他选项录音里没有提及。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -3103,7 +3103,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces water scarcity, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了水资源短缺，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者举例「Of course, agriculture consumes the largest share, mostly for irrigation」，随后承认「Whether water scarcity continues to grow will depend as much on public trust as on technology」，可见题目问的是围绕水资源短缺的问题，答案是「围绕水资源短缺的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -3561,7 +3561,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces bilingual education, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了双语教育，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者先描述双语教育的具体情形（「Parents sometimes fear that a second language will slow their child down」），再说明限制（「Programmes that suddenly drop the home language tend to lose the earlier benefits」），因此选「围绕双语教育的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -4019,7 +4019,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces space debris, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了太空垃圾，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音先说「For policy makers, the lesson is that space debris cannot be judged by a single number」，又提到「Tracking networks catalogue larger objects but miss many smaller ones」这样的局限，说明主题是太空垃圾，对应选项「围绕太空垃圾的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -4477,7 +4477,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces coral reefs, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了珊瑚礁，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音中的「Of course, overfishing removes the fish that clean the reef and keep algae in check」点出了珊瑚礁的局限，而开头则描述其表现，因此主旨为「围绕珊瑚礁的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -4935,7 +4935,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces sleep and memory, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了睡眠与记忆，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲座谈到「During deep sleep the brain replays patterns recorded earlier in the day」，并进一步指出「This replay appears to strengthen connections between neurons, a process called consolidation」，整段都在讨论睡眠与记忆的问题，因此主旨题选「围绕睡眠与记忆的主要问题」；其他选项录音里没有提及。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -5393,7 +5393,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces artificial intelligence in medicine, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了医学中的人工智能，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者举例「Of course, machine-learning models can flag suspicious shadows on medical scans」，随后承认「For policy makers, the lesson is that artificial intelligence in medicine cannot be judged by a single number」，可见题目问的是围绕医学中的人工智能的问题，答案是「围绕医学中的人工智能的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -5851,7 +5851,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces museum accessibility, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了博物馆无障碍，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者先描述博物馆无障碍的具体情形（「Critics argue that interactive exhibits sometimes prioritise spectacle over explanation」），再说明限制（「Quiet hours were introduced for visitors who find crowded galleries overwhelming」），因此选「围绕博物馆无障碍的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -6309,7 +6309,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces early language learning, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了早期语言学习，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音先说「Taken together, these findings suggest that early language learning works best when expectations are realistic」，又提到「Songs and stories make repetition enjoyable, which is why they are effective」这样的局限，说明主题是早期语言学习，对应选项「围绕早期语言学习的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -6767,7 +6767,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces electric vehicles, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了电动汽车，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音中的「Of course, public fast chargers reduce range anxiety on long journeys」点出了电动汽车的局限，而开头则描述其表现，因此主旨为「围绕电动汽车的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -7225,7 +7225,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces food waste, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了食物浪费，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲座谈到「Simple changes, such as smaller plates and better fridges, cut household waste noticeably」，并进一步指出「Roughly a third of food produced for people is lost or thrown away」，整段都在讨论食物浪费的问题，因此主旨题选「围绕食物浪费的主要问题」；其他选项录音里没有提及。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -7683,7 +7683,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces noise pollution, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了噪音污染，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者举例「Of course, some cities now publish noise maps to guide planning decisions」，随后承认「Taken together, these findings suggest that noise pollution works best when expectations are realistic」，可见题目问的是围绕噪音污染的问题，答案是「围绕噪音污染的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -8141,7 +8141,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces remote work, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了远程办公，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者先描述远程办公的具体情形（「Managers often worry that informal conversations disappear when teams are scattered」），再说明限制（「Surveys of software teams found that focused work improved while mentoring suffered」），因此选「围绕远程办公的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -8599,7 +8599,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces volunteering, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了志愿服务，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音先说「Whether volunteering continues to grow will depend as much on public trust as on technology」，又提到「Organisations benefit from extra hands, but training volunteers also costs time」这样的局限，说明主题是志愿服务，对应选项「围绕志愿服务的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -9057,7 +9057,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces sustainable fashion, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了可持续时尚，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音中的「Of course, clothes are now worn far fewer times before being discarded than a generation ago」点出了可持续时尚的局限，而开头则描述其表现，因此主旨为「围绕可持续时尚的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -9515,7 +9515,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces space exploration, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了太空探索，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲座谈到「Private companies have lowered the cost of reaching orbit」，并进一步指出「International cooperation on the space station survived political tension」，整段都在讨论太空探索的问题，因此主旨题选「围绕太空探索的主要问题」；其他选项录音里没有提及。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -9973,7 +9973,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces public libraries, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了公共图书馆，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者举例「Of course, supporters reply that access to information is not the same as access to a quiet, warm, staffed space」，随后承认「Whether public libraries continues to grow will depend as much on public trust as on technology」，可见题目问的是围绕公共图书馆的问题，答案是「围绕公共图书馆的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -10431,7 +10431,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces digital privacy, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了数字隐私，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者先描述数字隐私的具体情形（「Data collected for one purpose is often reused for another」），再说明限制（「Encryption protects messages in transit, but not the person at either end」），因此选「围绕数字隐私的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -10889,7 +10889,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces community theatre, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了社区剧场，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音先说「For policy makers, the lesson is that community theatre cannot be judged by a single number」，又提到「Tickets are usually cheap, which makes theatre available to families on tight budgets」这样的局限，说明主题是社区剧场，对应选项「围绕社区剧场的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -11347,7 +11347,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces plastic pollution, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了塑料污染，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音中的「Of course, rivers carry much of this debris from inland cities to the sea」点出了塑料污染的局限，而开头则描述其表现，因此主旨为「围绕塑料污染的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -11805,7 +11805,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces ocean acidification, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了海洋酸化，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲座谈到「Some seagrasses appear to benefit from the extra carbon, complicating the picture」，并进一步指出「Cutting emissions is the only way to address the cause rather than the symptoms」，整段都在讨论海洋酸化的问题，因此主旨题选「围绕海洋酸化的主要问题」；其他选项录音里没有提及。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -12263,7 +12263,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces urban cycling, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了城市骑行，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者举例「Of course, winter weather and long distances remain barriers for many commuters」，随后承认「For policy makers, the lesson is that urban cycling cannot be judged by a single number」，可见题目问的是围绕城市骑行的问题，答案是「围绕城市骑行的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -12721,7 +12721,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces urban community gardens, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了城市社区花园，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者先描述城市社区花园的具体情形（「Gardeners share tools, compost and watering duties through a simple rota」），再说明限制（「Studies in several cities found that households near a garden ate more fresh produce」），因此选「围绕城市社区花园的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -13179,7 +13179,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces renewable energy, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了可再生能源，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音先说「Taken together, these findings suggest that renewable energy works best when expectations are realistic」，又提到「Their output changes with the weather, so storage or backup power is needed」这样的局限，说明主题是可再生能源，对应选项「围绕可再生能源的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -13637,7 +13637,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces exercise and mental health, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了运动与心理健康，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音中的「Of course, trials show that thirty minutes of brisk walking can reduce symptoms of anxiety」点出了运动与心理健康的局限，而开头则描述其表现，因此主旨为「围绕运动与心理健康的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -14095,7 +14095,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces water scarcity, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了水资源短缺，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲座谈到「Cities often lose a quarter of their water through leaking pipes」，并进一步指出「Desalination produces drinking water from the sea but requires large amounts of energy」，整段都在讨论水资源短缺的问题，因此主旨题选「围绕水资源短缺的主要问题」；其他选项录音里没有提及。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -14553,7 +14553,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces bilingual education, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了双语教育，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者举例「Of course, the quality of teachers matters more than the exact number of hours taught in each language」，随后承认「Taken together, these findings suggest that bilingual education works best when expectations are realistic」，可见题目问的是围绕双语教育的问题，答案是「围绕双语教育的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -15011,7 +15011,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces space debris, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了太空垃圾，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者先描述太空垃圾的具体情形（「Thousands of defunct satellites and fragments orbit the Earth at high speed」），再说明限制（「A piece the size of a marble can damage a spacecraft because of its enormous velocity」），因此选「围绕太空垃圾的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -15469,7 +15469,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces coral reefs, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了珊瑚礁，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音先说「Whether coral reefs continues to grow will depend as much on public trust as on technology」，又提到「Reefs cover less than one percent of the ocean floor but shelter a quarter of marine species」这样的局限，说明主题是珊瑚礁，对应选项「围绕珊瑚礁的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -15927,7 +15927,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces sleep and memory, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了睡眠与记忆，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音中的「Of course, during deep sleep the brain replays patterns recorded earlier in the day」点出了睡眠与记忆的局限，而开头则描述其表现，因此主旨为「围绕睡眠与记忆的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -16385,7 +16385,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces artificial intelligence in medicine, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了医学中的人工智能，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲座谈到「A model is only as good as the data used to train it」，并进一步指出「Hospitals worry about liability when a suggestion turns out to be wrong」，整段都在讨论医学中的人工智能的问题，因此主旨题选「围绕医学中的人工智能的主要问题」；其他选项录音里没有提及。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -16843,7 +16843,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces museum accessibility, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了博物馆无障碍，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者举例「Of course, online collections allow people far from a city to see objects in detail」，随后承认「Whether museum accessibility continues to grow will depend as much on public trust as on technology」，可见题目问的是围绕博物馆无障碍的问题，答案是「围绕博物馆无障碍的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -17301,7 +17301,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces early language learning, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了早期语言学习，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "讲者先描述早期语言学习的具体情形（「Starting early helps pronunciation, but grammar and vocabulary need years of practice」），再说明限制（「Babies can tell apart sounds from many languages before their first birthday」），因此选「围绕早期语言学习的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -17759,7 +17759,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces electric vehicles, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了电动汽车，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音先说「For policy makers, the lesson is that electric vehicles cannot be judged by a single number」，又提到「Grids that rely on coal reduce the climate benefit of switching to electric cars」这样的局限，说明主题是电动汽车，对应选项「围绕电动汽车的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"
@@ -18217,7 +18217,7 @@ const rawMegaExamPapers: ExamPaper[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces food waste, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-        "explanationZh": "讲者介绍了食物浪费，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+        "explanationZh": "录音中的「Of course, simple changes, such as smaller plates and better fridges, cut household waste noticeably」点出了食物浪费的局限，而开头则描述其表现，因此主旨为「围绕食物浪费的主要问题」。",
         "skill": "Listening",
         "difficulty": "Easy",
         "type": "listening"

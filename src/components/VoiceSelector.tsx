@@ -9,7 +9,7 @@ interface VoiceSelectorProps {
 }
 
 const VoiceSelector: React.FC<VoiceSelectorProps> = ({ onTestVoice }) => {
-  const { voices, voiceSettings, updateVoiceSettings, speak } = useSpeechSynthesis();
+  const { voices, voiceSettings, updateVoiceSettings, speak, error: ttsError } = useSpeechSynthesis();
 
   // 测试当前选择的语音
   const handleTestVoice = () => {
@@ -108,6 +108,9 @@ const VoiceSelector: React.FC<VoiceSelectorProps> = ({ onTestVoice }) => {
         <Volume2 className="w-4 h-4" />
         <span>测试语音</span>
       </Button>
+      {ttsError && (
+        <p role="status" className="mt-2 text-xs text-amber-600">{ttsError}</p>
+      )}
 
       {/* 测试时自动播放 */}
       <div className="mt-4 flex items-center justify-between">

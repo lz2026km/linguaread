@@ -26,6 +26,17 @@ describe('primitive surface polish', () => {
     expect(container.querySelector('.bg-gradient-to-r')).toBeInTheDocument();
   });
 
+  it('uses Chinese-friendly title rhythm and a press response on buttons', () => {
+    const { container } = render(<PageHeader title="文章列表" subtitle="精选双语文章" />);
+    const title = container.querySelector('h1');
+    expect(title?.className).toContain('leading-zh');
+    expect(title?.className).not.toContain('tracking-tight');
+
+    render(<Button variant="primary">继续</Button>);
+    const button = screen.getAllByRole('button', { name: '继续' })[0];
+    expect(button.className).toContain('active:scale-[0.98]');
+  });
+
   it('keeps semantic badge colours and adds an inset ring', () => {
     const { container } = render(<Badge variant="success">已完成</Badge>);
     const badge = container.querySelector('.bg-green-100');

@@ -53,7 +53,7 @@ export const megaTestPreps4: MegaTestPrep4[] = [
             ],
             "correctAnswer": 0,
             "explanation": "The speaker introduces renewable energy, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-            "explanationZh": "讲者介绍了可再生能源，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+            "explanationZh": "讲座谈到「Wind and solar farms produce electricity without burning fuel」，并进一步指出「Their output changes with the weather, so storage or backup power is needed」，整段都在讨论可再生能源的问题，因此主旨题选「围绕可再生能源的主要问题」；其他选项录音里没有提及。",
             "difficulty": "medium",
             "estimatedTime": 75,
             "type": "listening"
@@ -125,7 +125,7 @@ export const megaTestPreps4: MegaTestPrep4[] = [
             ],
             "correctAnswer": 0,
             "explanation": "The speaker introduces artificial intelligence in medicine, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-            "explanationZh": "讲者介绍了医学中的人工智能，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+            "explanationZh": "要概括这段独白，抓住讲者反复谈到的医学中的人工智能即可；「For policy makers, the lesson is that artificial intelligence in medicine cannot be judged by a single number」正是相关细节，故选「围绕医学中的人工智能的主要问题」。",
             "difficulty": "medium",
             "estimatedTime": 60,
             "type": "listening"
@@ -2561,7 +2561,7 @@ export const megaTestPreps4: MegaTestPrep4[] = [
             ],
             "correctAnswer": 0,
             "explanation": "The speaker introduces urban community gardens, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-            "explanationZh": "讲者介绍了城市社区花园，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+            "explanationZh": "这段独白围绕城市社区花园展开：讲者说「Studies in several cities found that households near a garden ate more fresh produce」，又补充「Of course, the main obstacle is land: a garden survives only while its lease is renewed」，主旨自然对应「围绕城市社区花园的主要问题」。",
             "difficulty": "easy",
             "estimatedTime": 90,
             "type": "listening"
@@ -2633,7 +2633,7 @@ export const megaTestPreps4: MegaTestPrep4[] = [
             ],
             "correctAnswer": 0,
             "explanation": "The speaker introduces sleep and memory, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-            "explanationZh": "讲者介绍了睡眠与记忆，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+            "explanationZh": "录音先说「Taken together, these findings suggest that sleep and memory works best when expectations are realistic」，又提到「This replay appears to strengthen connections between neurons, a process called consolidation」这样的局限，说明主题是睡眠与记忆，对应选项「围绕睡眠与记忆的主要问题」。",
             "difficulty": "easy",
             "estimatedTime": 75,
             "type": "listening"
@@ -3344,7 +3344,7 @@ export const megaTestPreps4: MegaTestPrep4[] = [
             ],
             "correctAnswer": 0,
             "explanation": "The speaker introduces urban cycling, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-            "explanationZh": "讲者介绍了城市骑行，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+            "explanationZh": "录音中的「Of course, winter weather and long distances remain barriers for many commuters」点出了城市骑行的局限，而开头则描述其表现，因此主旨为「围绕城市骑行的主要问题」。",
             "difficulty": "medium",
             "estimatedTime": 60,
             "type": "listening"
@@ -3416,7 +3416,7 @@ export const megaTestPreps4: MegaTestPrep4[] = [
             ],
             "correctAnswer": 0,
             "explanation": "The speaker introduces coral reefs, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-            "explanationZh": "讲者介绍了珊瑚礁，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+            "explanationZh": "讲座谈到「Reefs cover less than one percent of the ocean floor but shelter a quarter of marine species」，并进一步指出「Coral is an animal that lives with tiny algae partners inside its tissues」，整段都在讨论珊瑚礁的问题，因此主旨题选「围绕珊瑚礁的主要问题」；其他选项录音里没有提及。",
             "difficulty": "medium",
             "estimatedTime": 105,
             "type": "listening"
@@ -4869,7 +4869,7 @@ export const megaTestPreps4: MegaTestPrep4[] = [
             ],
             "correctAnswer": 0,
             "explanation": "The speaker introduces ocean acidification, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-            "explanationZh": "讲者介绍了海洋酸化，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+            "explanationZh": "讲者举例「Of course, some seagrasses appear to benefit from the extra carbon, complicating the picture」，随后承认「Taken together, these findings suggest that ocean acidification works best when expectations are realistic」，可见题目问的是围绕海洋酸化的问题，答案是「围绕海洋酸化的主要问题」。",
             "difficulty": "medium",
             "estimatedTime": 105,
             "type": "listening"
@@ -4941,7 +4941,7 @@ export const megaTestPreps4: MegaTestPrep4[] = [
             ],
             "correctAnswer": 0,
             "explanation": "The speaker introduces space debris, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-            "explanationZh": "讲者介绍了太空垃圾，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+            "explanationZh": "讲者先描述太空垃圾的具体情形（「A piece the size of a marble can damage a spacecraft because of its enormous velocity」），再说明限制（「Collisions create more fragments, raising the risk of further collisions」），因此选「围绕太空垃圾的主要问题」。",
             "difficulty": "medium",
             "estimatedTime": 90,
             "type": "listening"
@@ -6264,7 +6264,7 @@ export const megaTestPreps4: MegaTestPrep4[] = [
             ],
             "correctAnswer": 0,
             "explanation": "The speaker introduces plastic pollution, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-            "explanationZh": "讲者介绍了塑料污染，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+            "explanationZh": "录音先说「Whether plastic pollution continues to grow will depend as much on public trust as on technology」，又提到「Researchers argue that reducing production is more effective than cleaning up afterwards」这样的局限，说明主题是塑料污染，对应选项「围绕塑料污染的主要问题」。",
             "difficulty": "medium",
             "estimatedTime": 60,
             "type": "listening"
@@ -6336,7 +6336,7 @@ export const megaTestPreps4: MegaTestPrep4[] = [
             ],
             "correctAnswer": 0,
             "explanation": "The speaker introduces bilingual education, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-            "explanationZh": "讲者介绍了双语教育，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+            "explanationZh": "录音中的「Of course, programmes that suddenly drop the home language tend to lose the earlier benefits」点出了双语教育的局限，而开头则描述其表现，因此主旨为「围绕双语教育的主要问题」。",
             "difficulty": "medium",
             "estimatedTime": 105,
             "type": "listening"
@@ -7724,7 +7724,7 @@ export const megaTestPreps4: MegaTestPrep4[] = [
             ],
             "correctAnswer": 0,
             "explanation": "The speaker introduces community theatre, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-            "explanationZh": "讲者介绍了社区剧场，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+            "explanationZh": "讲座谈到「Professional theatres sometimes recruit talent discovered on these small stages」，并进一步指出「Community theatres are run by volunteers and often perform in converted buildings」，整段都在讨论社区剧场的问题，因此主旨题选「围绕社区剧场的主要问题」；其他选项录音里没有提及。",
             "difficulty": "medium",
             "estimatedTime": 60,
             "type": "listening"
@@ -7796,7 +7796,7 @@ export const megaTestPreps4: MegaTestPrep4[] = [
             ],
             "correctAnswer": 0,
             "explanation": "The speaker introduces water scarcity, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-            "explanationZh": "讲者介绍了水资源短缺，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+            "explanationZh": "讲者举例「Of course, rainwater harvesting on roofs reduces demand during dry months」，随后承认「Whether water scarcity continues to grow will depend as much on public trust as on technology」，可见题目问的是围绕水资源短缺的问题，答案是「围绕水资源短缺的主要问题」。",
             "difficulty": "medium",
             "estimatedTime": 105,
             "type": "listening"
@@ -9184,7 +9184,7 @@ export const megaTestPreps4: MegaTestPrep4[] = [
             ],
             "correctAnswer": 0,
             "explanation": "The speaker introduces digital privacy, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-            "explanationZh": "讲者介绍了数字隐私，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+            "explanationZh": "讲者先描述数字隐私的具体情形（「Users can reduce exposure, but the burden should not fall on them alone」），再说明限制（「Every click, search and location ping can be recorded by companies and governments」），因此选「围绕数字隐私的主要问题」。",
             "difficulty": "medium",
             "estimatedTime": 60,
             "type": "listening"
@@ -9256,7 +9256,7 @@ export const megaTestPreps4: MegaTestPrep4[] = [
             ],
             "correctAnswer": 0,
             "explanation": "The speaker introduces exercise and mental health, gives examples and then mentions a limitation, so the lecture is about the issues surrounding it. The other options are never mentioned.",
-            "explanationZh": "讲者介绍了运动与心理健康，举例说明随后又提到局限，因此讲座主题是围绕它的问题。其他选项从未提及。",
+            "explanationZh": "录音先说「For policy makers, the lesson is that exercise and mental health cannot be judged by a single number」，又提到「Small, repeatable routines work better than ambitious plans that are abandoned」这样的局限，说明主题是运动与心理健康，对应选项「围绕运动与心理健康的主要问题」。",
             "difficulty": "medium",
             "estimatedTime": 105,
             "type": "listening"

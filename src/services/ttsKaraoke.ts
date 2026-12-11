@@ -54,6 +54,115 @@ function messageForError(error: string): string {
 }
 
 /**
+ * Generation token shared by *every* speak path in the app (article playback,
+ * one-off previews, dictionary pronunciation, quiz audio...). Incrementing it
+ * invalidates utterances that were scheduled but have not spoken yet, so two
+ * controls can never talk over each other.
+ */
+let speechGeneration = 0;
+
+function defer(fn: () => void, ms: number): void {
+  if (typeof window !== 'undefined' && typeof window.setTimeout === 'function') {
+    window.setTimeout(fn, ms);
+  } else {
+    setTimeout(fn, ms);
+  }
+}
+
+/**
+ * Cancel → resume → deferred speak.
+ *
+ * Chrome can silently drop an utterance issued in the same task as `cancel()`.
+ * Resuming first also handles browsers that leave `paused === true` after a
+ * cancel or after the tab was backgrounded.
+ */
+function scheduleAfterCancel(
+  synth: SpeechSynthesis,
+  utterance: SpeechSynthesisUtterance,
+  delay = 24
+): void {
+  const generation = ++speechGeneration;
+  try {
+    synth.cancel();
+    synth.resume();
+  } catch (error) {
+    console.warn('[ttsKaraoke] cancel/resume failed:', error);
+  }
+
+  const fire = () => {
+    if (generation !== speechGeneration) return; // a newer speak won the race
+    try {
+      if (synth.paused) synth.resume();
+      synth.speak(utterance);
+    } catch (error) {
+      console.warn('[ttsKaraoke] speak failed:', error);
+    }
+  };
+
+  defer(fire, delay);
+}
+
+/** Invalidate pending speech and stop any audio currently playing. */
+export function cancelScheduledSpeech(): void {
+  speechGeneration += 1;
+  if (typeof window === 'undefined' || !window.speechSynthesis) return;
+  try {
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.resume();
+  } catch (error) {
+    console.warn('[ttsKaraoke] cancel failed:', error);
+  }
+}
+
+export interface DirectSpeakOptions {
+  lang?: string;
+  rate?: number;
+  pitch?: number;
+  voiceURI?: string;
+  delay?: number;
+  onStart?: () => void;
+  onEnd?: () => void;
+  onError?: (error: string) => void;
+  onBoundary?: (event: SpeechSynthesisEvent) => void;
+}
+
+/**
+ * Robust one-shot speech for controls outside the karaoke reader (dictionary,
+ * flashcards, quizzes, etc.). A missing/empty voice list is fine: the
+ * language-tagged utterance still speaks with the browser default voice.
+ * Returns false when speech synthesis is unavailable, so callers can surface
+ * a Chinese status message.
+ */
+export function speakTextDirect(text: string, options: DirectSpeakOptions = {}): boolean {
+  if (typeof window === 'undefined' || !window.speechSynthesis || !text.trim()) return false;
+  const synth = window.speechSynthesis;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = options.lang || 'en-US';
+  utterance.rate = Math.max(0.5, Math.min(2, options.rate ?? 1));
+  utterance.pitch = Math.max(0, Math.min(2, options.pitch ?? 1));
+
+  if (options.voiceURI) {
+    try {
+      const voice = synth.getVoices().find((item) => item.voiceURI === options.voiceURI);
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang || utterance.lang;
+      }
+    } catch {
+      // Empty/unavailable voice list: keep the language tag and speak anyway.
+    }
+  }
+
+  utterance.onstart = () => options.onStart?.();
+  utterance.onend = () => options.onEnd?.();
+  utterance.onerror = (event) => options.onError?.(event.error);
+  utterance.onboundary = (event) => options.onBoundary?.(event);
+
+  scheduleAfterCancel(synth, utterance, options.delay ?? 24);
+  return true;
+}
+
+/**
  * TTS Karaoke Service - word-level highlighting for text-to-speech.
  *
  * The service is a singleton shared by the reader body, the read-along panel
@@ -96,7 +205,9 @@ export class TTSKaraokeService {
 
   isSupported(): boolean {
     // Some browsers only expose the API after a user gesture; retry lazily.
-    if (!this.synth) this.checkSupport();
+    // Also refresh when the cached reference is stale (API replaced/removed).
+    if (typeof window === 'undefined') return false;
+    if (!this.synth || this.synth !== window.speechSynthesis) this.checkSupport();
     return !!this.synth;
   }
 
@@ -126,6 +237,8 @@ export class TTSKaraokeService {
   }
 
   private halt(): void {
+    // Invalidate anything scheduled but not spoken yet before stopping audio.
+    speechGeneration += 1;
     if (!this.synth) return;
     try {
       this.synth.cancel();
@@ -320,9 +433,6 @@ export class TTSKaraokeService {
     const sentence = this.sentences[this.currentState.currentSentenceIndex];
     if (!sentence) return;
 
-    this.synth.cancel();
-    this.synth.resume();
-
     const utterance = new SpeechSynthesisUtterance(sentence.text);
     this.applyUtteranceSettings(utterance);
     utterance.onboundary = this.handleBoundary;
@@ -333,7 +443,7 @@ export class TTSKaraokeService {
     };
 
     this.currentUtterance = utterance;
-    this.synth.speak(utterance);
+    scheduleAfterCancel(this.synth, utterance);
     this.updateState({
       progress: (this.currentState.currentSentenceIndex / Math.max(1, this.sentences.length)) * 100,
     });
@@ -450,7 +560,7 @@ export class TTSKaraokeService {
       utterance.lang = voice.lang || utterance.lang;
     }
     utterance.onerror = this.handleError;
-    synth.speak(utterance);
+    scheduleAfterCancel(synth, utterance);
     return true;
   }
 

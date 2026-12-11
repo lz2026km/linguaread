@@ -181,23 +181,26 @@ export function useReaderTTS(text: string): ReaderTTSApi {
   loopTargetRef.current = loopTarget;
   const savedExtrasRef = useRef<PersistedExtras>(initialExtras);
 
-  const isSupported = useMemo(() => {
+  // Recomputed every render (the voices effect below also triggers a render)
+  // so browsers that expose speechSynthesis late are detected, not stuck false.
+  const isSupported = (() => {
     try {
       return service.isSupported();
     } catch (error) {
       console.error('[useReaderTTS] Could not detect TTS support:', error);
       return false;
     }
-  }, [service]);
+  })();
 
   // Voices: initial read, voiceschanged listener plus a bounded fallback poll
   // for browsers that populate the list asynchronously without firing events.
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.speechSynthesis) return;
+    const synth = typeof window === 'undefined' ? null : window.speechSynthesis;
+    if (!synth) return;
     let attempts = 0;
     let poll: number | null = null;
     const refresh = () => {
-      const available = window.speechSynthesis.getVoices();
+      const available = synth.getVoices();
       setVoices(available);
       return available.length;
     };
@@ -210,12 +213,28 @@ export function useReaderTTS(text: string): ReaderTTSApi {
         }
       }, 250);
     }
-    window.speechSynthesis.addEventListener?.('voiceschanged', refresh);
+    synth.addEventListener?.('voiceschanged', refresh);
     return () => {
       if (poll) window.clearInterval(poll);
-      window.speechSynthesis.removeEventListener?.('voiceschanged', refresh);
+      // `synth` is captured so cleanup is safe even if the API is replaced.
+      synth.removeEventListener?.('voiceschanged', refresh);
     };
   }, []);
+
+  // A persisted voiceURI may no longer exist (voice pack changed / browser
+  // update). Migrate it to a valid English voice so previews never go silent.
+  useEffect(() => {
+    if (voices.length === 0) return;
+    const currentURI = settingsRef.current.voiceURI;
+    if (!currentURI || voices.some((voice) => voice.voiceURI === currentURI)) return;
+    const english = voices.filter((voice) => /^en(-|_)?/i.test(voice.lang || ''));
+    const pool = english.length > 0 ? english : voices;
+    const fallback = pool.find((voice) => /^en-us$/i.test(voice.lang || '')) ?? pool[0];
+    if (!fallback) return;
+    const next = { ...settingsRef.current, voiceURI: fallback.voiceURI };
+    setSettings(next);
+    saveSettings(next);
+  }, [voices]);
 
   useEffect(() => {
     const unsubscribe = service.onStateChange(setState);
@@ -433,12 +452,14 @@ export function useReaderTTS(text: string): ReaderTTSApi {
   const speakText = useCallback(
     (value: string, options: SpeakOptions = {}) => {
       const current = settingsRef.current;
-      return service.speakOnce(value, {
+      const ok = service.speakOnce(value, {
         voiceURI: current.voiceURI,
         rate: options.rate ?? current.speed,
         pitch: options.pitch ?? current.pitch,
         ...options,
       });
+      if (!ok) setError('当前浏览器不支持语音合成');
+      return ok;
     },
     [service]
   );
@@ -446,11 +467,12 @@ export function useReaderTTS(text: string): ReaderTTSApi {
   const previewVoice = useCallback(
     (voiceURI: string) => {
       const current = settingsRef.current;
-      service.speakOnce('Hello, this is how I sound when reading your article.', {
+      const ok = service.speakOnce('Hello, this is how I sound when reading your article.', {
         voiceURI,
         rate: current.speed,
         pitch: current.pitch,
       });
+      if (!ok) setError('当前浏览器不支持语音合成');
     },
     [service]
   );

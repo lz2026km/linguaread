@@ -950,7 +950,11 @@ const fillFrame = (frame: string, entry: ExampleEntry): string =>
     .replace(/\{z\}/g, String(entry.definitionZh || '').split('；')[0].trim())
     .replace(/\{d\}/g, lowerFirst(String(entry.definition || '')).replace(/\.$/, ''));
 
-const TEMPLATED_EXAMPLE = /Her description of the event was|The teacher explained the word .* and then asked every student/;
+// Mega-core (mega-core-2/3/...) shipped a third generic frame that was never
+// routed through the POS-specific rewriter: "In the story, the characters
+// decide to <word> something important, and the result changes what happens
+// next." It is as templated as the two legacy frames above, so catch it too.
+const TEMPLATED_EXAMPLE = /Her description of the event was|The teacher explained the word .* and then asked every student|In the story, the characters decide to .* something important/;
 
 /** Replace the shared example frames with a frame chosen for the entry's part of speech. */
 export function rewriteTemplatedExample<T extends ExampleEntry>(entry: T): T {

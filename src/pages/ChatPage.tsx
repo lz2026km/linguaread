@@ -22,6 +22,7 @@ import { useToast } from '../components/ui/useToast';
 import {
   createAIProvider,
   buildLocalTutorContext,
+  LOCAL_TUTOR_QUICK_PROMPTS,
   type AIProviderConfig,
 } from '../services/ai/index';
 import {
@@ -423,6 +424,22 @@ export default function ChatPage() {
               <LocalEngineBadge>
                 {t('chat.localEngineNote', '自动回复来自本地学习引擎，未连接真实联系人或外部模型')}
               </LocalEngineBadge>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5" aria-label="本地导师快捷提问">
+                <span className="text-[11px] text-gray-500 dark:text-gray-400">快捷提问（点击填入）：</span>
+                {LOCAL_TUTOR_QUICK_PROMPTS.slice(0, 5).map(promptItem => (
+                  <Button
+                    key={promptItem.id}
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    className="!h-auto !rounded-full !py-1 !px-2.5 !text-[11px]"
+                    title={promptItem.hintZh}
+                    onClick={() => setInputText(promptItem.prompt)}
+                  >
+                    {promptItem.labelZh}
+                  </Button>
+                ))}
+              </div>
             </div>
 
             {/* Messages */}

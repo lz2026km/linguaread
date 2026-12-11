@@ -19,6 +19,7 @@ import Button from '../components/ui/Button';
 import { getAllVocabulary } from '../data/vocabulary';
 import { addFavoriteWord, getFavoriteWords } from '../utils/storage';
 import { addCard, loadUnifiedDeck } from '../services/srs/unifiedDeck';
+import { speakTextDirect } from '../services/ttsKaraoke';
 
 interface ExplorerEntry {
   id: string;
@@ -73,13 +74,8 @@ function matchesExamFilter(entry: ExplorerEntry, filter: string): boolean {
   }
 }
 
-function speak(text: string): void {
-  if (typeof window === 'undefined' || typeof window.speechSynthesis === 'undefined') return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'en-US';
-  utterance.rate = 0.9;
-  window.speechSynthesis.speak(utterance);
+function speak(text: string): boolean {
+  return speakTextDirect(text, { lang: 'en-US', rate: 0.9 });
 }
 
 const VocabularyExplorerPage: React.FC = () => {
@@ -94,6 +90,7 @@ const VocabularyExplorerPage: React.FC = () => {
   const [favoriteWords, setFavoriteWords] = useState<Set<string>>(new Set());
   const [srsWords, setSrsWords] = useState<Set<string>>(new Set());
   const [feedback, setFeedback] = useState('');
+  const [ttsError, setTtsError] = useState('');
 
   const allVocabulary = useMemo(() => getAllVocabulary() as ExplorerEntry[], []);
 
@@ -316,6 +313,11 @@ const VocabularyExplorerPage: React.FC = () => {
             {feedback}
           </p>
         )}
+        {ttsError && (
+          <p className="text-xs text-amber-600 mb-3" role="status" aria-live="polite">
+            {ttsError}
+          </p>
+        )}
 
         {pageEntries.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
@@ -339,7 +341,10 @@ const VocabularyExplorerPage: React.FC = () => {
                     <Button
                       variant="ghost"
                       size="xs"
-                      onClick={() => speak(entry.word)}
+                      onClick={() => {
+                        const ok = speak(entry.word);
+                        setTtsError(ok ? '' : '当前浏览器不支持语音合成');
+                      }}
                       aria-label={t('vocabExplorer.speak', '朗读 {{word}}', { word: entry.word })}
                       className="!rounded-full flex-shrink-0"
                       icon={<Volume2 className="w-4 h-4" />}

@@ -9,7 +9,12 @@ import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
 import LocalEngineBadge from '../components/ai/LocalEngineBadge';
-import { buildLocalTutorContext, createAIProvider, type AIProviderConfig } from '../services/ai';
+import {
+  buildLocalTutorContext,
+  createAIProvider,
+  LOCAL_TUTOR_QUICK_PROMPTS,
+  type AIProviderConfig,
+} from '../services/ai';
 import { getMasteryReport } from '../services/ai/adaptiveEngine';
 import { getAvailableStories, type StoryTemplate } from '../services/ai/storyGenerator';
 import { getUsageStats, trackUsage, type UsageStats } from '../services/ai/usageTracker';
@@ -33,11 +38,22 @@ interface Message {
   timestamp: Date;
 }
 
-const aiPrompts = [
-  { id: 1, text: '解释这个语法', icon: BookOpen },
-  { id: 2, text: '如何提高口语', icon: Lightbulb },
-  { id: 3, text: '推荐学习方法', icon: Sparkles },
-  { id: 4, text: '解释这个短语', icon: BookOpen },
+interface QuickPrompt {
+  id: string;
+  label: string;
+  prompt: string;
+  icon: typeof BookOpen;
+}
+
+const aiPrompts: QuickPrompt[] = [
+  { id: 'speaking', label: '如何提高口语', prompt: '如何提高口语', icon: Lightbulb },
+  { id: 'study-plan', label: '推荐学习方法', prompt: '推荐学习方法', icon: Sparkles },
+  ...LOCAL_TUTOR_QUICK_PROMPTS.map((item, index) => ({
+    id: item.id,
+    label: item.labelZh,
+    prompt: item.prompt,
+    icon: index % 2 === 0 ? BookOpen : Brain,
+  })),
 ];
 
 function getRecommendedDifficulty(report: { overallMastery: number; learningVelocity: number }): number {
@@ -241,17 +257,21 @@ const AIAssistantPage: React.FC = () => {
           {aiPrompts.map(prompt => (
             <Button
               key={prompt.id}
-              onClick={() => handlePromptClick(prompt.text)}
+              onClick={() => handlePromptClick(prompt.prompt)}
               variant="outline"
               size="sm"
               className="!rounded-full !h-auto !py-1.5 !px-3 sm:!px-4 !text-xs sm:!text-sm shadow-sm"
               icon={<prompt.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
-              aria-label={t('ai.quickPrompt', '快捷提问: ' + prompt.text)}
+              aria-label={t('ai.quickPrompt', '快捷提问: ' + prompt.label)}
             >
-              {prompt.text}
+              {prompt.label}
             </Button>
           ))}
         </div>
+
+        <p className="mb-4 text-center text-xs text-gray-500 dark:text-gray-400">
+          本地知识范围：语法易混点 · 高频搭配与语体 · 考试写作清单 · 规则批改（不联网，无外部模型）
+        </p>
 
         {/* Messages */}
         <div className="space-y-4 mb-4 max-h-[50vh] overflow-y-auto">

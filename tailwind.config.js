@@ -107,7 +107,17 @@ module.exports = {
         sm: 'calc(var(--radius) - 4px)',
         control: 'var(--radius-control)',
         card: 'var(--radius-card)',
+        'card-lg': 'var(--radius-card-lg)',
         chip: 'var(--radius-chip)',
+      },
+      /* WCAG 2.5.8 touch targets. `min-h-touch` / `min-w-touch` give icon-only
+         controls and filter chips a 44px hit area without forcing every inline
+         control (e.g. xs buttons in dense toolbars) to grow. */
+      minHeight: {
+        touch: '2.75rem',
+      },
+      minWidth: {
+        touch: '2.75rem',
       },
       /* Brand gradients — indigo → violet → accent, plus a soft mesh used by
          hero surfaces. Mirrored in index.css so utilities and CSS agree. */

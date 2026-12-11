@@ -19,7 +19,7 @@ const DictationExercise: React.FC<DictationExerciseProps> = ({
 }) => {
   const [userInput, setUserInput] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const { speak, stop } = useSpeechSynthesis();
+  const { speak, stop, error: ttsError } = useSpeechSynthesis();
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const isCorrect = userInput.trim().toLowerCase() === sentence.toLowerCase();
@@ -58,6 +58,9 @@ const DictationExercise: React.FC<DictationExerciseProps> = ({
           Play Audio
         </Button>
       </div>
+      {ttsError && (
+        <p role="status" className="mb-3 text-xs text-amber-600">{ttsError}</p>
+      )}
 
       {/* Input */}
       <textarea

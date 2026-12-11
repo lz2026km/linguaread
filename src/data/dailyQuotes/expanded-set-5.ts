@@ -3,7 +3,8 @@ import { Quote } from './expanded';
 export const expandedQuotes5: Quote[] = [
   { id: 1001, text: 'Success is walking from failure to failure with no loss of enthusiasm.', author: 'Winston Churchill', category: 'persistence' },
   { id: 1002, text: 'The only limit to our realization of tomorrow is our doubts of today.', author: 'Franklin D. Roosevelt', category: 'doubt' },
-  { id: 1003, text: 'Do not go where the path may lead; go instead where there is no path and leave a trail.', author: 'Ralph Waldo Emerson', category: 'leadership' },
+  // Renumbered from 1003: that id belongs to a different quote in mega-quotes.
+  { id: 9003, text: 'Do not go where the path may lead; go instead where there is no path and leave a trail.', author: 'Ralph Waldo Emerson', category: 'leadership' },
   { id: 1004, text: 'Your limitation—it is only your imagination.', author: 'Unknown', category: 'mindset' },
   { id: 1005, text: 'Great things never come from comfort zones.', author: 'Unknown', category: 'growth' },
   { id: 1006, text: 'Dream it. Wish it. Do it.', author: 'Unknown', category: 'action' },
@@ -55,9 +56,11 @@ export const expandedQuotes5: Quote[] = [
   { id: 1052, text: 'Don\'t be afraid to give up the good to go for the great.', author: 'John D. Rockefeller', category: 'ambition' },
   { id: 1053, text: 'I find that the harder I work, the more luck I seem to have.', author: 'Thomas Jefferson', category: 'hard work' },
   { id: 1054, text: 'The way to get started is to quit talking and begin doing.', author: 'Walt Disney', category: 'action' },
-  { id: 1055, text: 'If you are not willing to risk the usual, you will have to settle for the ordinary.', author: 'Jim Rohn', category: 'risk' },
+  // Renumbered from 1055: that id belongs to a different quote in mega-quotes.
+  { id: 9055, text: 'If you are not willing to risk the usual, you will have to settle for the ordinary.', author: 'Jim Rohn', category: 'risk' },
   { id: 1056, text: 'Take up one idea. Make that one idea your life.', author: 'Swami Vivekananda', category: 'focus' },
-  { id: 1057, text: 'Success is not the absence of failure; it is the persistence through failure.', author: 'Aisha Tyler', category: 'persistence' },
+  // Renumbered from 1057: that id belongs to a different quote in mega-quotes.
+  { id: 9057, text: 'Success is not the absence of failure; it is the persistence through failure.', author: 'Aisha Tyler', category: 'persistence' },
   { id: 1058, text: 'The only way to do great work is to love what you do.', author: 'Steve Jobs', category: 'passion' },
   { id: 1059, text: 'Innovation distinguishes between a leader and a follower.', author: 'Steve Jobs', category: 'innovation' },
   { id: 1060, text: 'Stay hungry, stay foolish.', author: 'Steve Jobs', category: 'motivation' },
@@ -69,7 +72,8 @@ export const expandedQuotes5: Quote[] = [
   { id: 1066, text: 'The greatest glory in living lies not in never falling, but in rising every time we fall.', author: 'Nelson Mandela', category: 'courage' },
   { id: 1067, text: 'The way to get started is to quit talking and begin doing.', author: 'Walt Disney', category: 'action' },
   { id: 1068, text: 'If life were predictable it would cease to be life, and be without flavor.', author: 'Eleanor Roosevelt', category: 'life' },
-  { id: 1069, text: 'Spread love everywhere you go.', author: 'Mother Teresa', category: 'love' },
+  // Renumbered from 1069: that id belongs to a different quote in mega-quotes.
+  { id: 9069, text: 'Spread love everywhere you go.', author: 'Mother Teresa', category: 'love' },
   { id: 1070, text: 'Always remember that you are absolutely unique. Just like everyone else.', author: 'Margaret Mead', category: 'individuality' },
   { id: 1071, text: 'The best time to plant a tree was 20 years ago. The second best time is now.', author: 'Chinese Proverb', category: 'perseverance' },
   { id: 1072, text: 'Tell me and I forget. Teach me and I remember. Involve me and I learn.', author: 'Benjamin Franklin', category: 'education' },

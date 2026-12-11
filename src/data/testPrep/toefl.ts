@@ -17,6 +17,7 @@ import { megaTestPreps2 } from './mega-testprep-2';
 import { megaTestPreps3 } from './mega-testprep-3';
 import { megaTestPreps4 } from './mega-testprep-4';
 import { megaTestPreps5 } from './mega-testprep-5';
+import { applyTestPrepQuality } from './testPrepQualityFix';
 
 export interface TestQuestion {
   id: string;
@@ -393,7 +394,7 @@ export const getAllTestPreps = (): TestPrep[] => {
   const becTotal = becSections.reduce((sum, s) => sum + s.questions.length, 0);
   const caeTotal = caeSections.reduce((sum, s) => sum + s.questions.length, 0);
 
-  return withQuestionTypes([
+  return applyTestPrepQuality(withQuestionTypes([
     {
       id: 'toefl',
       name: 'TOEFL',
@@ -483,5 +484,5 @@ export const getAllTestPreps = (): TestPrep[] => {
     ...(megaTestPreps3 as unknown as TestPrep[]), // content workstream B: +600 TOEIC / Duolingo / Cambridge questions
     ...(megaTestPreps4 as unknown as TestPrep[]), // content workstream A: +400 TOEIC / Duolingo / Cambridge / IELTS / TOEFL questions
     ...(megaTestPreps5 as unknown as TestPrep[]), // workstream E: +400 TOEIC / Duolingo / KET / PET / FCE / IELTS / TOEFL / DET questions
-  ]);
+  ]));
 };

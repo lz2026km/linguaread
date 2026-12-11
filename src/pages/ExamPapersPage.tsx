@@ -15,6 +15,7 @@ import {
   getInProgressAttempts,
   type ExamAttempt,
 } from '../services/exams/examSession';
+import FilterChip from '../components/visual/FilterChip';
 import VirtualGrid from '../components/perf/VirtualGrid';
 import { shouldVirtualize } from '../components/perf/VirtualizedList';
 
@@ -25,9 +26,9 @@ const ChoiceQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: nu
   const letters = ['A', 'B', 'C', 'D'];
   return (
     <div className="surface-card mb-5 p-4">
-      <p className="font-medium text-gray-800 mb-3">
-        <span className="text-indigo-600 font-bold">{index}.</span> {q.question}
-        {q.questionZh && <span className="text-text-muted text-sm ml-2">（{q.questionZh}）</span>}
+      <p className="mb-3 font-medium leading-zh text-text-primary">
+        <span className="font-bold text-indigo-600 dark:text-indigo-300">{index}.</span> {q.question}
+        {q.questionZh && <span className="ml-2 text-sm text-text-muted">（{q.questionZh}）</span>}
       </p>
       <div className="space-y-2 ml-4">
         {q.options.map((opt, i) => {
@@ -36,14 +37,14 @@ const ChoiceQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: nu
           return (
             <div
               key={`${opt}-${i}`}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all ${
+              className={`flex min-h-touch items-center gap-2 rounded-lg px-3 py-2 text-sm transition-all sm:min-h-0 ${
                 isSelected
-                  ? 'bg-green-50 border border-green-300 text-green-700 font-medium'
-                  : 'bg-gray-50 border border-transparent text-gray-700'
+                  ? 'bg-green-50 font-medium text-green-800 ring-1 ring-inset ring-green-300 dark:bg-green-900/30 dark:text-green-200 dark:ring-green-700/50'
+                  : 'bg-surface-raised text-text-secondary ring-1 ring-inset ring-border-subtle'
               }`}
             >
-              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
-                isSelected ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-600'
+              <span className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                isSelected ? 'bg-green-500 text-white' : 'bg-surface text-text-muted ring-1 ring-inset ring-border-default'
               }`}>
                 {letters[i]}
               </span>
@@ -54,11 +55,11 @@ const ChoiceQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: nu
         })}
       </div>
       {showAnswer && (
-        <div className="mt-3 flex items-start gap-2 p-3 bg-green-50 rounded-lg">
-          <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-          <div className="text-sm text-green-700">
+        <div className="mt-3 flex items-start gap-2 rounded-lg bg-green-50 p-3 dark:bg-green-900/25">
+          <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-500" />
+          <div className="text-sm text-green-800 dark:text-green-200">
             <span className="font-medium">答案：{letters[q.correctAnswer]} </span>
-            {q.explanation && <span className="text-green-600">— {q.explanation}</span>}
+            {q.explanation && <span className="text-green-700 dark:text-green-300">— {q.explanation}</span>}
           </div>
         </div>
       )}
@@ -70,16 +71,16 @@ const ChoiceQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: nu
 const FillBlankQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: number }> = ({ q, showAnswer, index }) => {
   return (
     <div className="surface-card mb-5 p-4">
-      <p className="font-medium text-gray-800 mb-3">
-        <span className="text-indigo-600 font-bold">{index}.</span> {q.question}
-        {q.questionZh && <span className="text-text-muted text-sm ml-2">（{q.questionZh}）</span>}
+      <p className="mb-3 font-medium leading-zh text-text-primary">
+        <span className="font-bold text-indigo-600 dark:text-indigo-300">{index}.</span> {q.question}
+        {q.questionZh && <span className="ml-2 text-sm text-text-muted">（{q.questionZh}）</span>}
       </p>
       {showAnswer && (
-        <div className="mt-3 flex items-start gap-2 p-3 bg-green-50 rounded-lg">
-          <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-          <div className="text-sm text-green-700">
+        <div className="mt-3 flex items-start gap-2 rounded-lg bg-green-50 p-3 dark:bg-green-900/25">
+          <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-500" />
+          <div className="text-sm text-green-800 dark:text-green-200">
             <span className="font-medium">答案：{q.options[q.correctAnswer]} </span>
-            {q.explanation && <span className="text-green-600">— {q.explanation}</span>}
+            {q.explanation && <span className="text-green-700 dark:text-green-300">— {q.explanation}</span>}
           </div>
         </div>
       )}
@@ -97,12 +98,12 @@ const ReadingComprehension: React.FC<{
 }> = ({ passage, passageZh, questions, showAnswer, startIndex }) => {
   return (
     <div className="mb-6">
-      <div className="bg-indigo-50 border border-indigo-100 rounded-control p-4 mb-4">
-        <div className="flex items-center gap-2 mb-2">
-          <BookOpen className="w-4 h-4 text-indigo-600" />
-          <span className="text-sm font-semibold text-indigo-700">阅读理解</span>
+      <div className="mb-4 rounded-control border border-indigo-100 bg-indigo-50 p-4 dark:border-indigo-900/40 dark:bg-indigo-950/30">
+        <div className="mb-2 flex items-center gap-2">
+          <BookOpen className="h-4 w-4 text-indigo-600 dark:text-indigo-300" />
+          <span className="text-sm font-semibold text-indigo-700 dark:text-indigo-300">阅读理解</span>
         </div>
-        <p className="text-gray-800 text-sm leading-relaxed mb-2">{passage}</p>
+        <p className="mb-2 text-sm leading-relaxed text-text-primary">{passage}</p>
         {passageZh && <p className="text-text-muted text-xs leading-relaxed">{passageZh}</p>}
       </div>
       {questions.map((q, i) => (
@@ -156,7 +157,7 @@ const ExamPapersPage: React.FC = () => {
         <Button
           onClick={() => setSelectedPaper(paper)}
           variant="outline"
-          className="!h-auto !w-full !flex-col !items-start !rounded-card !p-4 !text-left shadow-e1 hover:shadow-e2 motion-safe:hover:-translate-y-0.5"
+          className="!h-auto !w-full !flex-col !items-start !rounded-card !p-4 !text-left shadow-e1 hover:shadow-e2 focus-glow motion-safe:hover:-translate-y-0.5"
         >
           <span className="flex items-center justify-between w-full">
             <span className="flex items-center gap-3">
@@ -176,6 +177,7 @@ const ExamPapersPage: React.FC = () => {
           variant={inProgress ? 'primary' : 'soft'}
           size="sm"
           fullWidth
+          className="min-h-touch sm:min-h-0"
           icon={<Timer className="w-3.5 h-3.5" />}
         >
           {inProgress ? t('examPapers.resumeExam', '继续考试') : t('examPapers.examMode', '考试模式')}
@@ -259,15 +261,14 @@ const ExamPapersPage: React.FC = () => {
             {/* 级别选择 */}
             <div className="mb-4 flex gap-2 overflow-x-auto rounded-card border border-subtle bg-surface p-2 shadow-e1 [&>*]:flex-shrink-0">
               {LEVELS.map(level => (
-                <Button
+                <FilterChip
                   key={level.id}
                   onClick={() => setLevelFilter(level.id as LevelFilter)}
-                  variant={levelFilter === level.id ? 'primary' : 'outline'}
-                  size="sm"
-                  className="!rounded-full !h-auto !py-2 !px-4 flex-shrink-0"
+                  active={levelFilter === level.id}
+                  className="flex-shrink-0"
                 >
                   {t('level.' + level.id, level.nameZh)}
-                </Button>
+                </FilterChip>
               ))}
             </div>
 

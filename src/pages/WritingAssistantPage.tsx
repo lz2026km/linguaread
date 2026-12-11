@@ -10,6 +10,7 @@ import { useApp } from '../context/useApp';
 import { useToast } from '../components/ui/useToast';
 import { checkGrammar, getSuggestions } from '../services/writing/grammarChecker';
 import { scoreWriting, type WritingScore } from '../services/ai/writingRubric';
+import WritingFeedbackCard from '../components/ai/WritingFeedbackCard';
 
 type GrammarReport = ReturnType<typeof checkGrammar>;
 
@@ -314,6 +315,16 @@ const WritingAssistantPage: React.FC = () => {
               )}
             </div>
           </motion.div>
+        )}
+
+        {grammarReport && rubricScore && (
+          <WritingFeedbackCard
+            className="mt-4"
+            text={text}
+            report={grammarReport}
+            score={rubricScore}
+            extraSuggestions={getSuggestions(text)}
+          />
         )}
       </PageContainer>
     </div>

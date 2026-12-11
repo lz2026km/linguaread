@@ -388,7 +388,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces the modern short story and returns to it throughout.",
-        "explanationZh": "讲者介绍了现代短篇小说，并在全课反复回到这一主题。"
+        "explanationZh": "录音一开头就点明话题是现代短篇小说，后面用「现代短篇小说源自十九世纪的杂志，作者篇幅有限，学会用少数场景暗示完整的人生。」说明它的特点，所以主旨题选「现代短篇小说」。"
       },
       {
         "id": "q2",
@@ -448,7 +448,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "从「所以下次遇到现代短篇小说时，希望你先问证据支持什么，再决定相信什么。」可见，讲者希望听众用证据判断，正确选项为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -874,7 +874,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces local journalism and returns to it throughout.",
-        "explanationZh": "讲者介绍了地方新闻，并在全课反复回到这一主题。"
+        "explanationZh": "讲者把地方新闻作为整节课的主线，并举例说「读者可以通过订阅、参加会议，以及像看标题一样看更正声明，来支持地方新闻。」，因此这段录音的主要内容是「地方新闻」。"
       },
       {
         "id": "q2",
@@ -934,7 +934,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者的建议可以从「所以下次遇到地方新闻时，希望你先问证据支持什么，再决定相信什么。」看出来：先检验说法再接受，答案「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -1366,7 +1366,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces coral reef ecology and returns to it throughout.",
-        "explanationZh": "讲者介绍了珊瑚礁生态学，并在全课反复回到这一主题。"
+        "explanationZh": "从「科学家通过移植珊瑚碎片、培育耐热品系，以及减少本地污染和过度捕捞来修复珊瑚礁。」可以看出，讲者在解释珊瑚礁生态学的特点，因此主旨应选「珊瑚礁生态学」。"
       },
       {
         "id": "q2",
@@ -1426,7 +1426,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "录音中的「我想越过口号，所以会请每位嘉宾说出他们最看重的证据。」体现了审慎的态度，正确选项为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -1899,7 +1899,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces attention and returns to it throughout.",
-        "explanationZh": "讲者介绍了注意力，并在全课反复回到这一主题。"
+        "explanationZh": "这段材料的主线很清楚——注意力；「威廉·詹姆斯把注意力称为在众多对象中占有其一，这一早期描述至今仍被心理学呼应。」是其中一个具体例证，答案为「注意力」。"
       },
       {
         "id": "q2",
@@ -1959,7 +1959,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者不主张直接下结论，而是说「研究者区分选择性注意力（过滤干扰）与持续性注意力（长时间保持专注）。」，所以第4题选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -2381,7 +2381,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces artificial intelligence and returns to it throughout.",
-        "explanationZh": "讲者介绍了人工智能，并在全课反复回到这一主题。"
+        "explanationZh": "讲者围绕人工智能逐层展开，其中「训练需要巨大算力，数据中心的能源需求已成为严肃的环境与经济问题。」最有代表性，因此本题答案是「人工智能」。"
       },
       {
         "id": "q2",
@@ -2441,7 +2441,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "录音并没有让人盲从，而是借「现代人工智能系统从大规模数据中学习统计模式，而非遵循手写规则，因此其错误难以预料。」说明核实的重要，故选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -2883,7 +2883,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces recycling and returns to it throughout.",
-        "explanationZh": "讲者介绍了回收利用，并在全课反复回到这一主题。"
+        "explanationZh": "讲者以回收利用为题，随后用「总结一下：回收利用不是单一事实，而是一场对话，而你现在更有能力加入了。」展开论述，主旨自然落在「回收利用」。"
       },
       {
         "id": "q2",
@@ -2943,7 +2943,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者并未要求听众回避话题，而是给出「一份关于回收利用的新报告正引起关注，一如往常，细节比标题更重要。」这样的提醒，答案是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -3377,7 +3377,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces street food and returns to it throughout.",
-        "explanationZh": "讲者介绍了街头小吃，并在全课反复回到这一主题。"
+        "explanationZh": "要回答主旨题，先看讲者反复强调的内容——街头小吃；「街头小吃在许多城市是廉价餐食的主要来源，既养活摊贩，也服务没时间做饭的上班族。」正是对它的展开，故选「街头小吃」。"
       },
       {
         "id": "q2",
@@ -3437,7 +3437,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "关于态度，录音明确说过「开始之前先提醒一句：街头小吃属于那种简单版本容易记、却在重要细节上出错的题材。」，即不要轻信，答案是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -3879,7 +3879,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces bilingual classrooms and returns to it throughout.",
-        "explanationZh": "讲者介绍了双语课堂，并在全课反复回到这一主题。"
+        "explanationZh": "整段讲座的核心是双语课堂，例如讲者说「双语项目差异很大：有的用母语教授大部分科目，有的用目标语言授课，这会影响结果。」；这正是第1题要找的「双语课堂」。"
       },
       {
         "id": "q2",
@@ -3939,7 +3939,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "要判断讲者的态度，听「所以下次遇到双语课堂时，希望你先问证据支持什么，再决定相信什么。」这句就够了，它支持的正是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -4392,7 +4392,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces small business and returns to it throughout.",
-        "explanationZh": "讲者介绍了小企业，并在全课反复回到这一主题。"
+        "explanationZh": "讲者先交代主题是小企业，再以「在多数经济体中，中小企业雇用大多数劳动者，不过定义因国家和行业而异。」为例深入说明，所以概括最准确的是「小企业」。"
       },
       {
         "id": "q2",
@@ -4452,7 +4452,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "听课时要留意讲者的提醒：「所以下次遇到小企业时，希望你先问证据支持什么，再决定相信什么。」；这与「在接受说法前用证据检验」的意思一致。"
       }
     ],
     "vocabulary": [
@@ -4908,7 +4908,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces loneliness and returns to it throughout.",
-        "explanationZh": "讲者介绍了孤独感，并在全课反复回到这一主题。"
+        "explanationZh": "讲座从孤独感说起，并指出「孤独感描述的是社交联系缺失带来的痛苦，而非单纯独处，在拥挤的房间里也可能发生。」，可见「孤独感」才是对主旨的正确概括。"
       },
       {
         "id": "q2",
@@ -4968,7 +4968,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者在课上提醒「年老、丧亲、搬家、残障和远程工作常触发孤独，不过年轻人报告的比率也高。」，这说明应当先核实再接受说法，对应「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -5430,7 +5430,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces the printing press and returns to it throughout.",
-        "explanationZh": "讲者介绍了活字印刷，并在全课反复回到这一主题。"
+        "explanationZh": "要概括本节，得抓住讲者真正花时间解释的活字印刷；「识字率与印刷共同扩展，不过数百年后阅读才从精英走向大众。」说明了原因，答案是「活字印刷」。"
       },
       {
         "id": "q2",
@@ -5490,7 +5490,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者用「所以下次遇到活字印刷时，希望你先问证据支持什么，再决定相信什么。」提醒我们分清事实与说法，因此答案为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -5929,7 +5929,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces nutrition and returns to it throughout.",
-        "explanationZh": "讲者介绍了营养学，并在全课反复回到这一主题。"
+        "explanationZh": "这节课围绕营养学展开：讲者提到「含糖饮料与体重增加和代谢风险的联系最为一致，因为液体热量不易产生饱腹感。」，由此可以判断第1题的答案是「营养学」。"
       },
       {
         "id": "q2",
@@ -5989,7 +5989,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者强调要用材料来验证说法，「证据更支持富含蔬菜、水果、全谷物、豆类和坚果的整体饮食模式，而非单一“超级食物”。」就是例证，所以选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -6405,7 +6405,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces the sonnet and returns to it throughout.",
-        "explanationZh": "讲者介绍了十四行诗，并在全课反复回到这一主题。"
+        "explanationZh": "开头提出要谈十四行诗，随后用「总结一下：十四行诗不是单一事实，而是一场对话，而你现在更有能力加入了。」作具体说明，其余干扰项在课里没有依据，答案是「十四行诗」。"
       },
       {
         "id": "q2",
@@ -6465,7 +6465,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "要选出态度题的答案，需抓住讲者说的「本讲我们从三个角度看十四行诗：它是什么，如何被研究，以及为何至今重要。」——它主张先核实后相信，即「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -6899,7 +6899,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces headline writing and returns to it throughout.",
-        "explanationZh": "讲者介绍了新闻标题写作，并在全课反复回到这一主题。"
+        "explanationZh": "本课不是泛谈学习方法，而是聚焦新闻标题写作：讲者用「好标题承诺故事能够兑现的内容；误导性标题借来的注意力，文章无法偿还。」把话题铺开，故选「新闻标题写作」。"
       },
       {
         "id": "q2",
@@ -6959,7 +6959,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲座里的这句话「好标题承诺故事能够兑现的内容；误导性标题借来的注意力，文章无法偿还。」直接呼应了「在接受说法前用证据检验」的建议。"
       }
     ],
     "vocabulary": [
@@ -7391,7 +7391,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces black hole astronomy and returns to it throughout.",
-        "explanationZh": "讲者介绍了黑洞天文学，并在全课反复回到这一主题。"
+        "explanationZh": "听者若能抓住讲者说的「引力波探测器LIGO和Virgo记录了黑洞并合的涟漪，证实了一个世纪前的预测。」，就能判断全课讲的是黑洞天文学，故第1题选「黑洞天文学」。"
       },
       {
         "id": "q2",
@@ -7451,7 +7451,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "这句「今天我们请来两位嘉宾，他们都研究黑洞天文学多年。」表明讲者反对轻信标题或第一印象，对应「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -7912,7 +7912,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces friendship and returns to it throughout.",
-        "explanationZh": "讲者介绍了友谊，并在全课反复回到这一主题。"
+        "explanationZh": "录音始终在讨论友谊，这一点从「总结一下：友谊不是单一事实，而是一场对话，而你现在更有能力加入了。」就能看出来，所以选「友谊」。"
       },
       {
         "id": "q2",
@@ -7972,7 +7972,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者在说明友谊时特别提到「关于社会关系的研究提示，人能维持的亲密关系数量有限，尽管这个数字因人和文化而异。」，由此可判断态度题应选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -8407,7 +8407,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces battery technology and returns to it throughout.",
-        "explanationZh": "讲者介绍了电池技术，并在全课反复回到这一主题。"
+        "explanationZh": "录音一开头就点明话题是电池技术，后面用「研究者警告采矿有真实代价，需求预测也差异巨大，因此乐观与否定都为时过早。」说明它的特点，所以主旨题选「电池技术」。"
       },
       {
         "id": "q2",
@@ -8467,7 +8467,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "从「研究者警告采矿有真实代价，需求预测也差异巨大，因此乐观与否定都为时过早。」可见，讲者希望听众用证据判断，正确选项为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -8908,7 +8908,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces urban heat islands and returns to it throughout.",
-        "explanationZh": "讲者介绍了城市热岛，并在全课反复回到这一主题。"
+        "explanationZh": "讲者把城市热岛作为整节课的主线，并举例说「遮荫不平等是可测量的：低收入社区往往树木更少，夏季温度明显更高。」，因此这段录音的主要内容是「城市热岛」。"
       },
       {
         "id": "q2",
@@ -8968,7 +8968,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者的建议可以从「以下是我们能够确认的，以及仍在核实中的内容。」看出来：先检验说法再接受，答案「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -9409,7 +9409,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces language loss and returns to it throughout.",
-        "explanationZh": "讲者介绍了语言流失，并在全课反复回到这一主题。"
+        "explanationZh": "从「当父母不再对孩子使用某种语言时，它便开始消失，往往是因为学校教育、迁移或歧视让多数语言显得更有用。」可以看出，讲者在解释语言流失的特点，因此主旨应选「语言流失」。"
       },
       {
         "id": "q2",
@@ -9469,7 +9469,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "录音中的「双语教育研究发现，对母语的强力支持可能促进而非妨碍多数语言的学习。」体现了审慎的态度，正确选项为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -9921,7 +9921,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces textbooks and returns to it throughout.",
-        "explanationZh": "讲者介绍了教科书，并在全课反复回到这一主题。"
+        "explanationZh": "这段材料的主线很清楚——教科书；「总结一下：教科书不是单一事实，而是一场对话，而你现在更有能力加入了。」是其中一个具体例证，答案为「教科书」。"
       },
       {
         "id": "q2",
@@ -9981,7 +9981,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者不主张直接下结论，而是说「开放教育资源提供免费授权的替代品，研究显示在质量受监督时，以更低成本取得相当的学习效果。」，所以第4题选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -10435,7 +10435,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces housing markets and returns to it throughout.",
-        "explanationZh": "讲者介绍了住房市场，并在全课反复回到这一主题。"
+        "explanationZh": "讲者围绕住房市场逐层展开，其中「今天我们请来两位嘉宾，他们都研究住房市场多年。」最有代表性，因此本题答案是「住房市场」。"
       },
       {
         "id": "q2",
@@ -10495,7 +10495,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "录音并没有让人盲从，而是借「所以下次遇到住房市场时，希望你先问证据支持什么，再决定相信什么。」说明核实的重要，故选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -10966,7 +10966,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces aging populations and returns to it throughout.",
-        "explanationZh": "讲者介绍了人口老龄化，并在全课反复回到这一主题。"
+        "explanationZh": "讲者以人口老龄化为题，随后用「日本、意大利和韩国是人口最老的国家之一，出生率下降和寿命延长改变着所有社会系统。」展开论述，主旨自然落在「人口老龄化」。"
       },
       {
         "id": "q2",
@@ -11026,7 +11026,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者并未要求听众回避话题，而是给出「为较短退休期设计的养老金和医疗体系面临资金压力，随之而来的是关于退休年龄和移民的争论。」这样的提醒，答案是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -11476,7 +11476,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces archives and returns to it throughout.",
-        "explanationZh": "讲者介绍了档案，并在全课反复回到这一主题。"
+        "explanationZh": "要回答主旨题，先看讲者反复强调的内容——档案；「纸张会朽坏，数字格式会变得无法读取，因此档案员迁移文件并维护恒温恒湿存储。」正是对它的展开，故选「档案」。"
       },
       {
         "id": "q2",
@@ -11536,7 +11536,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "关于态度，录音明确说过「所以下次遇到档案时，希望你先问证据支持什么，再决定相信什么。」，即不要轻信，答案是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -11989,7 +11989,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces mental health and returns to it throughout.",
-        "explanationZh": "讲者介绍了心理健康，并在全课反复回到这一主题。"
+        "explanationZh": "整段讲座的核心是心理健康，例如讲者说「污名仍是障碍：调查发现人们因担心在工作或家庭中受评判而延迟求助。」；这正是第1题要找的「心理健康」。"
       },
       {
         "id": "q2",
@@ -12049,7 +12049,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "要判断讲者的态度，听「以下是我们能够确认的，以及仍在核实中的内容。」这句就够了，它支持的正是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -12467,7 +12467,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces poetry in translation and returns to it throughout.",
-        "explanationZh": "讲者介绍了诗歌翻译，并在全课反复回到这一主题。"
+        "explanationZh": "讲者先交代主题是诗歌翻译，再以「翻译诗歌时必须在声音与意义之间取舍：保留韵律可能改变字面意义，保留意义又可能丢失音乐性。」为例深入说明，所以概括最准确的是「诗歌翻译」。"
       },
       {
         "id": "q2",
@@ -12527,7 +12527,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "听课时要留意讲者的提醒：「本讲我们从三个角度看诗歌翻译：它是什么，如何被研究，以及为何至今重要。」；这与「在接受说法前用证据检验」的意思一致。"
       }
     ],
     "vocabulary": [
@@ -12966,7 +12966,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces data journalism and returns to it throughout.",
-        "explanationZh": "讲者介绍了数据新闻，并在全课反复回到这一主题。"
+        "explanationZh": "讲座从数据新闻说起，并指出「图表可能因截断坐标轴、挑选时间段或掩盖多数的分母而误导，因此可视化的选择很重要。」，可见「数据新闻」才是对主旨的正确概括。"
       },
       {
         "id": "q2",
@@ -13026,7 +13026,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者在课上提醒「数据新闻工作者把报道与统计结合起来，在数据能支撑任何结论之前先清理混乱的公开数据集。」，这说明应当先核实再接受说法，对应「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -13476,7 +13476,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces photosynthesis research and returns to it throughout.",
-        "explanationZh": "讲者介绍了光合作用研究，并在全课反复回到这一主题。"
+        "explanationZh": "要概括本节，得抓住讲者真正花时间解释的光合作用研究；「作物研究者调整光利用、水分效率和叶片结构，因为即使很小的增益，在全球粮食生产中也十分可观。」说明了原因，答案是「光合作用研究」。"
       },
       {
         "id": "q2",
@@ -13536,7 +13536,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者用「所以下次遇到光合作用研究时，希望你先问证据支持什么，再决定相信什么。」提醒我们分清事实与说法，因此答案为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -13975,7 +13975,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces habit and returns to it throughout.",
-        "explanationZh": "讲者介绍了习惯，并在全课反复回到这一主题。"
+        "explanationZh": "这节课围绕习惯展开：讲者提到「习惯通过稳定情境中的重复形成：提示触发行为，行为带来奖赏，循环由此强化。」，由此可以判断第1题的答案是「习惯」。"
       },
       {
         "id": "q2",
@@ -14035,7 +14035,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者强调要用材料来验证说法，「杜希格和詹姆斯·克利尔推广了“提示—惯常—奖赏”与习惯叠加，不过学术研究对改变速度更为谨慎。」就是例证，所以选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -14459,7 +14459,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces open-source software and returns to it throughout.",
-        "explanationZh": "讲者介绍了开源软件，并在全课反复回到这一主题。"
+        "explanationZh": "开头提出要谈开源软件，随后用「开源代码公开可供任何人查看、修改和再分发，许可证从宽松到严格的各不相同。」作具体说明，其余干扰项在课里没有依据，答案是「开源软件」。"
       },
       {
         "id": "q2",
@@ -14519,7 +14519,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "要选出态度题的答案，需抓住讲者说的「事情始于一个雨天的下午，一个关心开源软件的人决定去核实一件别人都默认的事。」——它主张先核实后相信，即「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -14963,7 +14963,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces wildfires and returns to it throughout.",
-        "explanationZh": "讲者介绍了野火，并在全课反复回到这一主题。"
+        "explanationZh": "本课不是泛谈学习方法，而是聚焦野火：讲者用「火是许多生态系统的自然部分，有些种子只在受热后才萌发，食草动物也会回到新生草地。」把话题铺开，故选「野火」。"
       },
       {
         "id": "q2",
@@ -15023,7 +15023,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲座里的这句话「以下是我们能够确认的，以及仍在核实中的内容。」直接呼应了「在接受说法前用证据检验」的建议。"
       }
     ],
     "vocabulary": [
@@ -15447,7 +15447,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces architecture and returns to it throughout.",
-        "explanationZh": "讲者介绍了建筑，并在全课反复回到这一主题。"
+        "explanationZh": "听者若能抓住讲者说的「现代主义承诺了采光、功能和大规模住房，但批评者指出，混凝土高塔有时忽视了居民真实的生活方式。」，就能判断全课讲的是建筑，故第1题选「建筑」。"
       },
       {
         "id": "q2",
@@ -15507,7 +15507,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "这句「本讲我们从三个角度看建筑：它是什么，如何被研究，以及为何至今重要。」表明讲者反对轻信标题或第一印象，对应「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -15955,7 +15955,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces teacher training and returns to it throughout.",
-        "explanationZh": "讲者介绍了教师培训，并在全课反复回到这一主题。"
+        "explanationZh": "录音始终在讨论教师培训，这一点从「许多国家的教师反映行政负担沉重，在薪酬和支持不足之处，留任是长期难题。」就能看出来，所以选「教师培训」。"
       },
       {
         "id": "q2",
@@ -16015,7 +16015,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者在说明教师培训时特别提到「研究一致发现，教师素质是学校层面影响学生学习最强的因素之一，然而培训差异极大。」，由此可判断态度题应选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -16458,7 +16458,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces central banks and returns to it throughout.",
-        "explanationZh": "讲者介绍了中央银行，并在全课反复回到这一主题。"
+        "explanationZh": "录音一开头就点明话题是中央银行，后面用「中央银行设定利率，监管部分金融体系，并在危机中充当最后贷款人。」说明它的特点，所以主旨题选「中央银行」。"
       },
       {
         "id": "q2",
@@ -16518,7 +16518,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "从「所以下次遇到中央银行时，希望你先问证据支持什么，再决定相信什么。」可见，讲者希望听众用证据判断，正确选项为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -16985,7 +16985,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces community gardens and returns to it throughout.",
-        "explanationZh": "讲者介绍了社区花园，并在全课反复回到这一主题。"
+        "explanationZh": "讲者把社区花园作为整节课的主线，并举例说「你现在能做的最有用的事，是把本课的一个观点讲给别人听。」，因此这段录音的主要内容是「社区花园」。"
       },
       {
         "id": "q2",
@@ -17045,7 +17045,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者的建议可以从「研究报告园艺者的饮食和幸福感有适度改善，不过参与者本身可能已更健康。」看出来：先检验说法再接受，答案「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -17504,7 +17504,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces archaeology and returns to it throughout.",
-        "explanationZh": "讲者介绍了考古学，并在全课反复回到这一主题。"
+        "explanationZh": "从「发掘一旦取出就会破坏语境，因此记录位置与记录器物本身同样重要。」可以看出，讲者在解释考古学的特点，因此主旨应选「考古学」。"
       },
       {
         "id": "q2",
@@ -17564,7 +17564,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "录音中的「所以下次遇到考古学时，希望你先问证据支持什么，再决定相信什么。」体现了审慎的态度，正确选项为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -18006,7 +18006,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces posture and returns to it throughout.",
-        "explanationZh": "讲者介绍了姿势，并在全课反复回到这一主题。"
+        "explanationZh": "这段材料的主线很清楚——姿势；「研究削弱了“唯一完美姿势”的观念：变换姿势和规律活动，比笔直端坐更重要。」是其中一个具体例证，答案为「姿势」。"
       },
       {
         "id": "q2",
@@ -18066,7 +18066,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者不主张直接下结论，而是说「研究削弱了“唯一完美姿势”的观念：变换姿势和规律活动，比笔直端坐更重要。」，所以第4题选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -18487,7 +18487,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces oral storytelling and returns to it throughout.",
-        "explanationZh": "讲者介绍了口头叙事，并在全课反复回到这一主题。"
+        "explanationZh": "讲者围绕口头叙事逐层展开，其中「数字档案如今记录着濒危的口传传统，但社区理应追问：录音归谁所有，谁从中受益。」最有代表性，因此本题答案是「口头叙事」。"
       },
       {
         "id": "q2",
@@ -18547,7 +18547,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "录音并没有让人盲从，而是借「记录当代说书人的研究者发现，每次表演都有所不同：情节保留，细节却随听众和气氛变化。」说明核实的重要，故选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -18982,7 +18982,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces corrections and returns to it throughout.",
-        "explanationZh": "讲者介绍了新闻更正，并在全课反复回到这一主题。"
+        "explanationZh": "讲者以新闻更正为题，随后用「愿意被更正是实际的保障：它把错误变成公开知识的一部分，而不是隐藏起来。」展开论述，主旨自然落在「新闻更正」。"
       },
       {
         "id": "q2",
@@ -19042,7 +19042,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者并未要求听众回避话题，而是给出「所以下次遇到新闻更正时，希望你先问证据支持什么，再决定相信什么。」这样的提醒，答案是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -19482,7 +19482,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces memory research and returns to it throughout.",
-        "explanationZh": "讲者介绍了记忆研究，并在全课反复回到这一主题。"
+        "explanationZh": "要回答主旨题，先看讲者反复强调的内容——记忆研究；「伊丽莎白·洛夫特斯关于目击证词的实验表明，问题的措辞能改变人们报告的所见。」正是对它的展开，故选「记忆研究」。"
       },
       {
         "id": "q2",
@@ -19542,7 +19542,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "关于态度，录音明确说过「我想越过口号，所以会请每位嘉宾说出他们最看重的证据。」，即不要轻信，答案是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -19997,7 +19997,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces time and returns to it throughout.",
-        "explanationZh": "讲者介绍了时间，并在全课反复回到这一主题。"
+        "explanationZh": "整段讲座的核心是时间，例如讲者说「物理时间由原子钟以极高的精度测量，而体验中的时间会随注意力和新奇感伸缩。」；这正是第1题要找的「时间」。"
       },
       {
         "id": "q2",
@@ -20057,7 +20057,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "要判断讲者的态度，听「想到时间的有限会改变优先次序：关于人生回顾的研究报告称，人们更看重关系与贡献，而非地位与积累。」这句就够了，它支持的正是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -20502,7 +20502,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces social media platforms and returns to it throughout.",
-        "explanationZh": "讲者介绍了社交媒体平台，并在全课反复回到这一主题。"
+        "explanationZh": "讲者先交代主题是社交媒体平台，再以「你现在能做的最有用的事，是把本课的一个观点讲给别人听。」为例深入说明，所以概括最准确的是「社交媒体平台」。"
       },
       {
         "id": "q2",
@@ -20562,7 +20562,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "听课时要留意讲者的提醒：「大规模内容审核结合自动检测与人工复核，而受影响的人常常无法了解决定过程。」；这与「在接受说法前用证据检验」的意思一致。"
       }
     ],
     "vocabulary": [
@@ -21026,7 +21026,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces biodiversity and returns to it throughout.",
-        "explanationZh": "讲者介绍了生物多样性，并在全课反复回到这一主题。"
+        "explanationZh": "讲座从生物多样性说起，并指出「栖息地丧失是物种减少的首要原因，其次是过度利用、入侵物种、污染和气候变化。」，可见「生物多样性」才是对主旨的正确概括。"
       },
       {
         "id": "q2",
@@ -21086,7 +21086,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者在课上提醒「以下是我们能够确认的，以及仍在核实中的内容。」，这说明应当先核实再接受说法，对应「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -21530,7 +21530,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces music and returns to it throughout.",
-        "explanationZh": "讲者介绍了音乐，并在全课反复回到这一主题。"
+        "explanationZh": "要概括本节，得抓住讲者真正花时间解释的音乐；「记谱法使欧洲的复杂复调成为可能，但许多传统口头传承音乐，并把变化视为核心。」说明了原因，答案是「音乐」。"
       },
       {
         "id": "q2",
@@ -21590,7 +21590,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者用「音乐疗法在临床环境中对情绪和压力显示出适度益处，其机制仍在研究中。」提醒我们分清事实与说法，因此答案为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -22021,7 +22021,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces online learning and returns to it throughout.",
-        "explanationZh": "讲者介绍了在线学习，并在全课反复回到这一主题。"
+        "explanationZh": "这节课围绕在线学习展开：讲者提到「慕课研究发现，结构、截止日期和社会问责对完成率的提升，远胜于视频制作水准。」，由此可以判断第1题的答案是「在线学习」。"
       },
       {
         "id": "q2",
@@ -22081,7 +22081,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者强调要用材料来验证说法，「对低龄学生而言，混合式学习（面授与在线结合）总体上比完全远程教学更有研究支持。」就是例证，所以选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -22543,7 +22543,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces international trade and returns to it throughout.",
-        "explanationZh": "讲者介绍了国际贸易，并在全课反复回到这一主题。"
+        "explanationZh": "开头提出要谈国际贸易，随后用「今天我们请来两位嘉宾，他们都研究国际贸易多年。」作具体说明，其余干扰项在课里没有依据，答案是「国际贸易」。"
       },
       {
         "id": "q2",
@@ -22603,7 +22603,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "要选出态度题的答案，需抓住讲者说的「今天我们请来两位嘉宾，他们都研究国际贸易多年。」——它主张先核实后相信，即「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -23052,7 +23052,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces policing and returns to it throughout.",
-        "explanationZh": "讲者介绍了警务，并在全课反复回到这一主题。"
+        "explanationZh": "本课不是泛谈学习方法，而是聚焦警务：讲者用「训练时数与主题差异很大，一些警局花在枪械上的时间远多于降级或危机应对。」把话题铺开，故选「警务」。"
       },
       {
         "id": "q2",
@@ -23112,7 +23112,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲座里的这句话「社区警务通过巡逻和会议建立关系，不过它对犯罪的影响比它对信任的影响更有证据支持。」直接呼应了「在接受说法前用证据检验」的建议。"
       }
     ],
     "vocabulary": [
@@ -23535,7 +23535,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces the Cold War and returns to it throughout.",
-        "explanationZh": "讲者介绍了冷战，并在全课反复回到这一主题。"
+        "explanationZh": "听者若能抓住讲者说的「1991年后开放的档案修正了种种解释，历史学家仍在争论戈尔巴乔夫等个人在结束冷战中起了多大作用。」，就能判断全课讲的是冷战，故第1题选「冷战」。"
       },
       {
         "id": "q2",
@@ -23595,7 +23595,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "这句「所以下次遇到冷战时，希望你先问证据支持什么，再决定相信什么。」表明讲者反对轻信标题或第一印象，对应「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -24036,7 +24036,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces first aid and returns to it throughout.",
-        "explanationZh": "讲者介绍了急救，并在全课反复回到这一主题。"
+        "explanationZh": "录音始终在讨论急救，这一点从「对心脏骤停，立即进行胸外按压并呼叫急救，能大幅提高生存机会。」就能看出来，所以选「急救」。"
       },
       {
         "id": "q2",
@@ -24096,7 +24096,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者在说明急救时特别提到「一份关于急救的新报告正引起关注，一如往常，细节比标题更重要。」，由此可判断态度题应选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -24522,7 +24522,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces magical realism and returns to it throughout.",
-        "explanationZh": "讲者介绍了魔幻现实主义，并在全课反复回到这一主题。"
+        "explanationZh": "录音一开头就点明话题是魔幻现实主义，后面用「魔幻现实主义以平实的笔调呈现不可能的事件，使非凡之物不加解释地置身日常。」说明它的特点，所以主旨题选「魔幻现实主义」。"
       },
       {
         "id": "q2",
@@ -24582,7 +24582,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "从「这一手法根植于拉丁美洲文学，那里原住民与殖民传统交汇，评论家也争论该词的适用范围。」可见，讲者希望听众用证据判断，正确选项为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -25034,7 +25034,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces breaking news and returns to it throughout.",
-        "explanationZh": "讲者介绍了突发新闻，并在全课反复回到这一主题。"
+        "explanationZh": "讲者把突发新闻作为整节课的主线，并举例说「读者可以通过查看时间戳、具名来源，以及其他媒体是否独立印证来帮助自己判断。」，因此这段录音的主要内容是「突发新闻」。"
       },
       {
         "id": "q2",
@@ -25094,7 +25094,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者的建议可以从「在突发新闻的第一个小时，记者要在速度与核实之间权衡，而早期数字几乎总会被修正。」看出来：先检验说法再接受，答案「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -25525,7 +25525,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces coral reef ecology and returns to it throughout.",
-        "explanationZh": "讲者介绍了珊瑚礁生态学，并在全课反复回到这一主题。"
+        "explanationZh": "从「今天我们请来两位嘉宾，他们都研究珊瑚礁生态学多年。」可以看出，讲者在解释珊瑚礁生态学的特点，因此主旨应选「珊瑚礁生态学」。"
       },
       {
         "id": "q2",
@@ -25585,7 +25585,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "录音中的「今天我们请来两位嘉宾，他们都研究珊瑚礁生态学多年。」体现了审慎的态度，正确选项为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -26054,7 +26054,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces attention and returns to it throughout.",
-        "explanationZh": "讲者介绍了注意力，并在全课反复回到这一主题。"
+        "explanationZh": "这段材料的主线很清楚——注意力；「总结一下：注意力不是单一事实，而是一场对话，而你现在更有能力加入了。」是其中一个具体例证，答案为「注意力」。"
       },
       {
         "id": "q2",
@@ -26114,7 +26114,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "从「通知机制利用我们对新奇信号的检查倾向，对手机的研究发现，它的存在本身就会降低可用的专注力。」可见，讲者希望听众用证据判断，正确选项为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -26545,7 +26545,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces quantum computing and returns to it throughout.",
-        "explanationZh": "讲者介绍了量子计算，并在全课反复回到这一主题。"
+        "explanationZh": "讲者围绕量子计算逐层展开，其中「这种优势并非普遍：量子算法已知在因数分解、某些优化和分子模拟上出色，但并非适用于所有任务。」最有代表性，因此本题答案是「量子计算」。"
       },
       {
         "id": "q2",
@@ -26605,7 +26605,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "录音并没有让人盲从，而是借「谷歌、IBM和学术团队已展示经典机器难以匹敌的特定任务，不过实际价值仍有争论。」说明核实的重要，故选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -27051,7 +27051,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces recycling and returns to it throughout.",
-        "explanationZh": "讲者介绍了回收利用，并在全课反复回到这一主题。"
+        "explanationZh": "讲者以回收利用为题，随后用「德国和韩国通过押金制度和分类规则实现高回收率，说明基础设施与习惯比意愿更重要。」展开论述，主旨自然落在「回收利用」。"
       },
       {
         "id": "q2",
@@ -27111,7 +27111,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者并未要求听众回避话题，而是给出「以下是我们能够确认的，以及仍在核实中的内容。」这样的提醒，答案是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -27547,7 +27547,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces street food and returns to it throughout.",
-        "explanationZh": "讲者介绍了街头小吃，并在全课反复回到这一主题。"
+        "explanationZh": "要回答主旨题，先看讲者反复强调的内容——街头小吃；「你现在能做的最有用的事，是把本课的一个观点讲给别人听。」正是对它的展开，故选「街头小吃」。"
       },
       {
         "id": "q2",
@@ -27607,7 +27607,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者不主张直接下结论，而是说「开始之前先提醒一句：街头小吃属于那种简单版本容易记、却在重要细节上出错的题材。」，所以第4题选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -28052,7 +28052,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces homework and returns to it throughout.",
-        "explanationZh": "讲者介绍了家庭作业，并在全课反复回到这一主题。"
+        "explanationZh": "整段讲座的核心是家庭作业，例如讲者说「反馈比数量更重要：引导下一次尝试的批注，比一个分数更有帮助。」；这正是第1题要找的「家庭作业」。"
       },
       {
         "id": "q2",
@@ -28112,7 +28112,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "要判断讲者的态度，听「作业研究发现，对年龄较大的学生益处更明显（练习巩固技能），对幼儿的证据则较弱。」这句就够了，它支持的正是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -28568,7 +28568,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces personal savings and returns to it throughout.",
-        "explanationZh": "讲者介绍了个人储蓄，并在全课反复回到这一主题。"
+        "explanationZh": "讲者先交代主题是个人储蓄，再以「今天我们请来两位嘉宾，他们都研究个人储蓄多年。」为例深入说明，所以概括最准确的是「个人储蓄」。"
       },
       {
         "id": "q2",
@@ -28628,7 +28628,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "听课时要留意讲者的提醒：「今天我们请来两位嘉宾，他们都研究个人储蓄多年。」；这与「在接受说法前用证据检验」的意思一致。"
       }
     ],
     "vocabulary": [
@@ -29104,7 +29104,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces digital access and returns to it throughout.",
-        "explanationZh": "讲者介绍了数字接入，并在全课反复回到这一主题。"
+        "explanationZh": "讲座从数字接入说起，并指出「总结一下：数字接入不是单一事实，而是一场对话，而你现在更有能力加入了。」，可见「数字接入」才是对主旨的正确概括。"
       },
       {
         "id": "q2",
@@ -29164,7 +29164,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者在课上提醒「数字鸿沟包含三个层面：设备可及、负担得起的连接，以及善用二者的技能。」，这说明应当先核实再接受说法，对应「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -29606,7 +29606,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces oral history and returns to it throughout.",
-        "explanationZh": "讲者介绍了口述历史，并在全课反复回到这一主题。"
+        "explanationZh": "要概括本节，得抓住讲者真正花时间解释的口述历史；「提问者的问题塑造所听到的内容，因此口述历史学家公布方法与问题清单。」说明了原因，答案是「口述历史」。"
       },
       {
         "id": "q2",
@@ -29666,7 +29666,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者用「记忆随时间与讲述而变化，学者把它视为人们理解过去的证据，而非单纯的错误。」提醒我们分清事实与说法，因此答案为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -30137,7 +30137,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces stress and returns to it throughout.",
-        "explanationZh": "讲者介绍了压力，并在全课反复回到这一主题。"
+        "explanationZh": "这节课围绕压力展开：讲者提到「长期压力与心血管、免疫和心理健康风险相关，因此恢复期很重要。」，由此可以判断第1题的答案是「压力」。"
       },
       {
         "id": "q2",
@@ -30197,7 +30197,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者强调要用材料来验证说法，「正念项目在试验中显示小到中等益处，热情的宣称应与这些证据对照评估。」就是例证，所以选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -30613,7 +30613,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces the unreliable narrator and returns to it throughout.",
-        "explanationZh": "讲者介绍了不可靠叙述者，并在全课反复回到这一主题。"
+        "explanationZh": "开头提出要谈不可靠叙述者，随后用「这一手法之所以有效，是因为读者必须把叙述与文本悄然呈现的内容相比较，在表层故事下再建一层。」作具体说明，其余干扰项在课里没有依据，答案是「不可靠叙述者」。"
       },
       {
         "id": "q2",
@@ -30673,7 +30673,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "要选出态度题的答案，需抓住讲者说的「开始之前先提醒一句：不可靠叙述者属于那种简单版本容易记、却在重要细节上出错的题材。」——它主张先核实后相信，即「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -31115,7 +31115,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces wire services and returns to it throughout.",
-        "explanationZh": "讲者介绍了通讯社，并在全课反复回到这一主题。"
+        "explanationZh": "本课不是泛谈学习方法，而是聚焦通讯社：讲者用「通讯社强调可核实的事实和中立措辞，把评论留给订阅媒体。」把话题铺开，故选「通讯社」。"
       },
       {
         "id": "q2",
@@ -31175,7 +31175,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲座里的这句话「通讯社强调可核实的事实和中立措辞，把评论留给订阅媒体。」直接呼应了「在接受说法前用证据检验」的建议。"
       }
     ],
     "vocabulary": [
@@ -31610,7 +31610,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces black hole astronomy and returns to it throughout.",
-        "explanationZh": "讲者介绍了黑洞天文学，并在全课反复回到这一主题。"
+        "explanationZh": "讲座从黑洞天文学说起，并指出「霍金表明黑洞应发出微弱辐射，这引出关于信息以及引力与量子物理边界的重要问题。」，可见「黑洞天文学」才是对主旨的正确概括。"
       },
       {
         "id": "q2",
@@ -31670,7 +31670,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "这句「我想越过口号，所以会请每位嘉宾说出他们最看重的证据。」表明讲者反对轻信标题或第一印象，对应「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -32132,7 +32132,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces friendship and returns to it throughout.",
-        "explanationZh": "讲者介绍了友谊，并在全课反复回到这一主题。"
+        "explanationZh": "录音始终在讨论友谊，这一点从「维系友谊的小小举动，隔几个月的一条消息、生日的一通电话，比宏大姿态更为重要。」就能看出来，所以选「友谊」。"
       },
       {
         "id": "q2",
@@ -32192,7 +32192,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "要选出态度题的答案，需抓住讲者说的「所以下次遇到友谊时，希望你先问证据支持什么，再决定相信什么。」——它主张先核实后相信，即「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -32617,7 +32617,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces artificial intelligence and returns to it throughout.",
-        "explanationZh": "讲者介绍了人工智能，并在全课反复回到这一主题。"
+        "explanationZh": "录音一开头就点明话题是人工智能，后面用「事情始于一个雨天的下午，一个关心人工智能的人决定去核实一件别人都默认的事。」说明它的特点，所以主旨题选「人工智能」。"
       },
       {
         "id": "q2",
@@ -32677,7 +32677,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "从「现代人工智能系统从大规模数据中学习统计模式，而非遵循手写规则，因此其错误难以预料。」可见，讲者希望听众用证据判断，正确选项为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -33107,7 +33107,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces urban heat islands and returns to it throughout.",
-        "explanationZh": "讲者介绍了城市热岛，并在全课反复回到这一主题。"
+        "explanationZh": "讲者把城市热岛作为整节课的主线，并举例说「绿色屋顶、行道树和浅色路面降低地表温度，树木还在最需要的地方提供遮荫。」，因此这段录音的主要内容是「城市热岛」。"
       },
       {
         "id": "q2",
@@ -33167,7 +33167,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者的建议可以从「一份关于城市热岛的新报告正引起关注，一如往常，细节比标题更重要。」看出来：先检验说法再接受，答案「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -33612,7 +33612,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces language loss and returns to it throughout.",
-        "explanationZh": "讲者介绍了语言流失，并在全课反复回到这一主题。"
+        "explanationZh": "从「联合国教科文组织估计，数千种语言濒危，许多少数民族语言的说话者正在老去。」可以看出，讲者在解释语言流失的特点，因此主旨应选「语言流失」。"
       },
       {
         "id": "q2",
@@ -33672,7 +33672,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者在说明语言流失时特别提到「本讲我们从三个角度看语言流失：它是什么，如何被研究，以及为何至今重要。」，由此可判断态度题应选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -34113,7 +34113,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces vocational training and returns to it throughout.",
-        "explanationZh": "讲者介绍了职业教育，并在全课反复回到这一主题。"
+        "explanationZh": "这段材料的主线很清楚——职业教育；「评估发现，学徒制改善了未能完成大学的年轻人的就业结果，因此资助决策意义重大。」是其中一个具体例证，答案为「职业教育」。"
       },
       {
         "id": "q2",
@@ -34173,7 +34173,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者不主张直接下结论，而是说「德国的双元制连接企业与学校，广受研究，但它依赖雇主参与和强大的工会。」，所以第4题选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -34637,7 +34637,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces agriculture and returns to it throughout.",
-        "explanationZh": "讲者介绍了农业，并在全课反复回到这一主题。"
+        "explanationZh": "讲者围绕农业逐层展开，其中「土壤退化、水资源枯竭和气候波动威胁生产，有机与常规农业之争涉及产量、投入和生物多样性。」最有代表性，因此本题答案是「农业」。"
       },
       {
         "id": "q2",
@@ -34697,7 +34697,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "录音并没有让人盲从，而是借「所以下次遇到农业时，希望你先问证据支持什么，再决定相信什么。」说明核实的重要，故选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -35155,7 +35155,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces civic trust and returns to it throughout.",
-        "explanationZh": "讲者介绍了公民信任，并在全课反复回到这一主题。"
+        "explanationZh": "讲者以公民信任为题，随后用「极化使测量变得复杂：人们可能信任抽象意义上的机构，却不信任由对立党派掌控的机构。」展开论述，主旨自然落在「公民信任」。"
       },
       {
         "id": "q2",
@@ -35215,7 +35215,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者并未要求听众回避话题，而是给出「调查显示，许多民主国家的政府与媒体信任数十年来有所下降，不过趋势因机构和国别而异。」这样的提醒，答案是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -35661,7 +35661,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces epidemics in history and returns to it throughout.",
-        "explanationZh": "讲者介绍了历史上的疫病，并在全课反复回到这一主题。"
+        "explanationZh": "要回答主旨题，先看讲者反复强调的内容——历史上的疫病；「十四世纪四十年代的黑死病夺去欧洲很大比例的人口，重塑了劳动力、工资与宗教生活。」正是对它的展开，故选「历史上的疫病」。"
       },
       {
         "id": "q2",
@@ -35721,7 +35721,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "关于态度，录音明确说过「事情始于一个雨天的下午，一个关心历史上的疫病的人决定去核实一件别人都默认的事。」，即不要轻信，答案是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -36173,7 +36173,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces sleep hygiene and returns to it throughout.",
-        "explanationZh": "讲者介绍了睡眠卫生，并在全课反复回到这一主题。"
+        "explanationZh": "整段讲座的核心是睡眠卫生，例如讲者说「以下是我们能够确认的，以及仍在核实中的内容。」；这正是第1题要找的「睡眠卫生」。"
       },
       {
         "id": "q2",
@@ -36233,7 +36233,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "录音并没有让人盲从，而是借「以下是我们能够确认的，以及仍在核实中的内容。」说明核实的重要，故选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -36661,7 +36661,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces the literary essay and returns to it throughout.",
-        "explanationZh": "讲者介绍了文学随笔，并在全课反复回到这一主题。"
+        "explanationZh": "讲者先交代主题是文学随笔，再以「优秀的随笔通常既有论证，也有独特的声音，读者听到的是一个人在思考，而非一份被宣读的总结。」为例深入说明，所以概括最准确的是「文学随笔」。"
       },
       {
         "id": "q2",
@@ -36721,7 +36721,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "听课时要留意讲者的提醒：「所以下次遇到文学随笔时，希望你先问证据支持什么，再决定相信什么。」；这与「在接受说法前用证据检验」的意思一致。"
       }
     ],
     "vocabulary": [
@@ -37173,7 +37173,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces fact-checking and returns to it throughout.",
-        "explanationZh": "讲者介绍了事实核查，并在全课反复回到这一主题。"
+        "explanationZh": "讲座从事实核查说起，并指出「一条主张即便并非虚假，也可能具有误导性：准确的数字一旦脱离语境，常造成错误印象。」，可见「事实核查」才是对主旨的正确概括。"
       },
       {
         "id": "q2",
@@ -37233,7 +37233,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者在课上提醒「反向图片搜索和元数据检查，有助于核实灾害或选举期间传播的照片。」，这说明应当先核实再接受说法，对应「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -37699,7 +37699,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces photosynthesis research and returns to it throughout.",
-        "explanationZh": "讲者介绍了光合作用研究，并在全课反复回到这一主题。"
+        "explanationZh": "要概括本节，得抓住讲者真正花时间解释的光合作用研究；「植物在叶绿体中捕获阳光，用能量分解水，并把二氧化碳合成糖。」说明了原因，答案是「光合作用研究」。"
       },
       {
         "id": "q2",
@@ -37759,7 +37759,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者用「今天我们请来两位嘉宾，他们都研究光合作用研究多年。」提醒我们分清事实与说法，因此答案为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -38198,7 +38198,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces habit and returns to it throughout.",
-        "explanationZh": "讲者介绍了习惯，并在全课反复回到这一主题。"
+        "explanationZh": "这节课围绕习惯展开：讲者提到「总结一下：习惯不是单一事实，而是一场对话，而你现在更有能力加入了。」，由此可以判断第1题的答案是「习惯」。"
       },
       {
         "id": "q2",
@@ -38258,7 +38258,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者强调要用材料来验证说法，「研究者发现，错过一天很少会破坏习惯，但连续错过许多天会削弱自动联系。」就是例证，所以选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -38692,7 +38692,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces battery technology and returns to it throughout.",
-        "explanationZh": "讲者介绍了电池技术，并在全课反复回到这一主题。"
+        "explanationZh": "开头提出要谈电池技术，随后用「能量密度对手机和汽车很重要，而成本、充电速度、循环寿命与安全决定一项技术能否普及。」作具体说明，其余干扰项在课里没有依据，答案是「电池技术」。"
       },
       {
         "id": "q2",
@@ -38752,7 +38752,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "要选出态度题的答案，需抓住讲者说的「研究者警告采矿有真实代价，需求预测也差异巨大，因此乐观与否定都为时过早。」——它主张先核实后相信，即「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -39196,7 +39196,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces wildfires and returns to it throughout.",
-        "explanationZh": "讲者介绍了野火，并在全课反复回到这一主题。"
+        "explanationZh": "本课不是泛谈学习方法，而是聚焦野火：讲者用「数十年的灭火使加利福尼亚等地积累了浓密燃料，使真正发生的火灾更炽热、更难控制。」把话题铺开，故选「野火」。"
       },
       {
         "id": "q2",
@@ -39256,7 +39256,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲座里的这句话「一份关于野火的新报告正引起关注，一如往常，细节比标题更重要。」直接呼应了「在接受说法前用证据检验」的建议。"
       }
     ],
     "vocabulary": [
@@ -39689,7 +39689,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces architecture and returns to it throughout.",
-        "explanationZh": "讲者介绍了建筑，并在全课反复回到这一主题。"
+        "explanationZh": "听者若能抓住讲者说的「本讲我们从三个角度看建筑：它是什么，如何被研究，以及为何至今重要。」，就能判断全课讲的是建筑，故第1题选「建筑」。"
       },
       {
         "id": "q2",
@@ -39749,7 +39749,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者强调要用材料来验证说法，「本讲我们从三个角度看建筑：它是什么，如何被研究，以及为何至今重要。」就是例证，所以选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -40191,7 +40191,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces standardized testing and returns to it throughout.",
-        "explanationZh": "讲者介绍了标准化考试，并在全课反复回到这一主题。"
+        "explanationZh": "录音始终在讨论标准化考试，这一点从「考试的效度取决于分数能否预测它所声称预测的内容，这一技术问题常被政治争论掩盖。」就能看出来，所以选「标准化考试」。"
       },
       {
         "id": "q2",
@@ -40251,7 +40251,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者在说明标准化考试时特别提到「考试的效度取决于分数能否预测它所声称预测的内容，这一技术问题常被政治争论掩盖。」，由此可判断态度题应选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -40704,7 +40704,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces small business and returns to it throughout.",
-        "explanationZh": "讲者介绍了小企业，并在全课反复回到这一主题。"
+        "explanationZh": "录音一开头就点明话题是小企业，后面用「本地商铺常提供线上平台无法替代的服务与社交，从维修到邻里建议。」说明它的特点，所以主旨题选「小企业」。"
       },
       {
         "id": "q2",
@@ -40764,7 +40764,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "从「我想越过口号，所以会请每位嘉宾说出他们最看重的证据。」可见，讲者希望听众用证据判断，正确选项为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -41225,7 +41225,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces loneliness and returns to it throughout.",
-        "explanationZh": "讲者介绍了孤独感，并在全课反复回到这一主题。"
+        "explanationZh": "讲者把孤独感作为整节课的主线，并举例说「孤独感描述的是社交联系缺失带来的痛苦，而非单纯独处，在拥挤的房间里也可能发生。」，因此这段录音的主要内容是「孤独感」。"
       },
       {
         "id": "q2",
@@ -41285,7 +41285,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者的建议可以从「年老、丧亲、搬家、残障和远程工作常触发孤独，不过年轻人报告的比率也高。」看出来：先检验说法再接受，答案「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -41745,7 +41745,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces the printing press and returns to it throughout.",
-        "explanationZh": "讲者介绍了活字印刷，并在全课反复回到这一主题。"
+        "explanationZh": "从「你现在能做的最有用的事，是把本课的一个观点讲给别人听。」可以看出，讲者在解释活字印刷的特点，因此主旨应选「活字印刷」。"
       },
       {
         "id": "q2",
@@ -41805,7 +41805,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "录音中的「事情始于一个雨天的下午，一个关心活字印刷的人决定去核实一件别人都默认的事。」体现了审慎的态度，正确选项为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -42266,7 +42266,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces exercise and returns to it throughout.",
-        "explanationZh": "讲者介绍了运动，并在全课反复回到这一主题。"
+        "explanationZh": "这段材料的主线很清楚——运动；「对多数人而言，坚持比强度更重要，只要心率上升，步行、骑车和游泳都算数。」是其中一个具体例证，答案为「运动」。"
       },
       {
         "id": "q2",
@@ -42326,7 +42326,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者不主张直接下结论，而是说「一份关于运动的新报告正引起关注，一如往常，细节比标题更重要。」，所以第4题选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -42734,7 +42734,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces the modern short story and returns to it throughout.",
-        "explanationZh": "讲者介绍了现代短篇小说，并在全课反复回到这一主题。"
+        "explanationZh": "讲者围绕现代短篇小说逐层展开，其中「契诃夫和艾丽丝·门罗等作家表明，平常的家庭场景与戏剧性事件同样有分量。」最有代表性，因此本题答案是「现代短篇小说」。"
       },
       {
         "id": "q2",
@@ -42794,7 +42794,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "录音并没有让人盲从，而是借「所以下次遇到现代短篇小说时，希望你先问证据支持什么，再决定相信什么。」说明核实的重要，故选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -43228,7 +43228,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces press freedom and returns to it throughout.",
-        "explanationZh": "讲者介绍了新闻自由，并在全课反复回到这一主题。"
+        "explanationZh": "讲者以新闻自由为题，随后用「言论自由并非绝对：多数法律体系允许在煽动、诽谤或国家安全方面设限，而每一项例外都有争议。」展开论述，主旨自然落在「新闻自由」。"
       },
       {
         "id": "q2",
@@ -43288,7 +43288,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者并未要求听众回避话题，而是给出「所以下次遇到新闻自由时，希望你先问证据支持什么，再决定相信什么。」这样的提醒，答案是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -43741,7 +43741,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces memory research and returns to it throughout.",
-        "explanationZh": "讲者介绍了记忆研究，并在全课反复回到这一主题。"
+        "explanationZh": "要回答主旨题，先看讲者反复强调的内容——记忆研究；「记忆是重构性的，而非照相式的：每次回忆都重新拼合片段，并可能微妙地改变储存的版本。」正是对它的展开，故选「记忆研究」。"
       },
       {
         "id": "q2",
@@ -43801,7 +43801,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "关于态度，录音明确说过「伊丽莎白·洛夫特斯关于目击证词的实验表明，问题的措辞能改变人们报告的所见。」，即不要轻信，答案是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -44252,7 +44252,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces time and returns to it throughout.",
-        "explanationZh": "讲者介绍了时间，并在全课反复回到这一主题。"
+        "explanationZh": "整段讲座的核心是时间，例如讲者说「常规会压缩记忆中的时间，因为重复的日子彼此融合，因此微小的变化能让一季显得独特。」；这正是第1题要找的「时间」。"
       },
       {
         "id": "q2",
@@ -44312,7 +44312,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "录音并没有让人盲从，而是借「所以下次遇到时间时，希望你先问证据支持什么，再决定相信什么。」说明核实的重要，故选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -44737,7 +44737,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces open-source software and returns to it throughout.",
-        "explanationZh": "讲者介绍了开源软件，并在全课反复回到这一主题。"
+        "explanationZh": "讲者先交代主题是开源软件，再以「开源代码公开可供任何人查看、修改和再分发，许可证从宽松到严格的各不相同。」为例深入说明，所以概括最准确的是「开源软件」。"
       },
       {
         "id": "q2",
@@ -44797,7 +44797,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "听课时要留意讲者的提醒：「事情始于一个雨天的下午，一个关心开源软件的人决定去核实一件别人都默认的事。」；这与「在接受说法前用证据检验」的意思一致。"
       }
     ],
     "vocabulary": [
@@ -45258,7 +45258,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces biodiversity and returns to it throughout.",
-        "explanationZh": "讲者介绍了生物多样性，并在全课反复回到这一主题。"
+        "explanationZh": "讲座从生物多样性说起，并指出「总结一下：生物多样性不是单一事实，而是一场对话，而你现在更有能力加入了。」，可见「生物多样性」才是对主旨的正确概括。"
       },
       {
         "id": "q2",
@@ -45318,7 +45318,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "关于态度，录音明确说过「公民科学，从鸟类计数到昆虫调查，提供了专业团队无法独自收集的数据。」，即不要轻信，答案是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -45759,7 +45759,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces music and returns to it throughout.",
-        "explanationZh": "讲者介绍了音乐，并在全课反复回到这一主题。"
+        "explanationZh": "要概括本节，得抓住讲者真正花时间解释的音乐；「音乐疗法在临床环境中对情绪和压力显示出适度益处，其机制仍在研究中。」说明了原因，答案是「音乐」。"
       },
       {
         "id": "q2",
@@ -45819,7 +45819,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "要判断讲者的态度，听「本讲我们从三个角度看音乐：它是什么，如何被研究，以及为何至今重要。」这句就够了，它支持的正是「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -46269,7 +46269,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces libraries and returns to it throughout.",
-        "explanationZh": "讲者介绍了图书馆，并在全课反复回到这一主题。"
+        "explanationZh": "这节课围绕图书馆展开：讲者提到「公共图书馆借出的远不止书：它们提供网络、求职帮助、儿童活动，以及冬季的温暖空间。」，由此可以判断第1题的答案是「图书馆」。"
       },
       {
         "id": "q2",
@@ -46329,7 +46329,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者强调要用材料来验证说法，「所以下次遇到图书馆时，希望你先问证据支持什么，再决定相信什么。」就是例证，所以选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -46784,7 +46784,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces housing markets and returns to it throughout.",
-        "explanationZh": "讲者介绍了住房市场，并在全课反复回到这一主题。"
+        "explanationZh": "开头提出要谈住房市场，随后用「住房既是居所也是资产，这种双重性使房价上涨时的政策尤为棘手。」作具体说明，其余干扰项在课里没有依据，答案是「住房市场」。"
       },
       {
         "id": "q2",
@@ -46844,7 +46844,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "要选出态度题的答案，需抓住讲者说的「所以下次遇到住房市场时，希望你先问证据支持什么，再决定相信什么。」——它主张先核实后相信，即「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -47312,7 +47312,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces aging populations and returns to it throughout.",
-        "explanationZh": "讲者介绍了人口老龄化，并在全课反复回到这一主题。"
+        "explanationZh": "本课不是泛谈学习方法，而是聚焦人口老龄化：讲者用「你现在能做的最有用的事，是把本课的一个观点讲给别人听。」把话题铺开，故选「人口老龄化」。"
       },
       {
         "id": "q2",
@@ -47372,7 +47372,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲座里的这句话「为较短退休期设计的养老金和医疗体系面临资金压力，随之而来的是关于退休年龄和移民的争论。」直接呼应了「在接受说法前用证据检验」的建议。"
       }
     ],
     "vocabulary": [
@@ -47822,7 +47822,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces archives and returns to it throughout.",
-        "explanationZh": "讲者介绍了档案，并在全课反复回到这一主题。"
+        "explanationZh": "听者若能抓住讲者说的「纸张会朽坏，数字格式会变得无法读取，因此档案员迁移文件并维护恒温恒湿存储。」，就能判断全课讲的是档案，故第1题选「档案」。"
       },
       {
         "id": "q2",
@@ -47882,7 +47882,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "这句「从政府到家族的封存记录造成空白，历史学家谨慎解读这些空白，而不是随意猜测。」表明讲者反对轻信标题或第一印象，对应「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -48328,7 +48328,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces hydration and returns to it throughout.",
-        "explanationZh": "讲者介绍了补水，并在全课反复回到这一主题。"
+        "explanationZh": "录音始终在讨论补水，这一点从「尿液颜色是实用指标：淡黄色说明水分充足，深琥珀色提示需要喝水。」就能看出来，所以选「补水」。"
       },
       {
         "id": "q2",
@@ -48388,7 +48388,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者在说明补水时特别提到「以下是我们能够确认的，以及仍在核实中的内容。」，由此可判断态度题应选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -48801,7 +48801,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces the sonnet and returns to it throughout.",
-        "explanationZh": "讲者介绍了十四行诗，并在全课反复回到这一主题。"
+        "explanationZh": "录音一开头就点明话题是十四行诗，后面用「当代诗人保留十四行的框架却更换主题，写关于悲伤、工作、移民和育儿的十四行诗。」说明它的特点，所以主旨题选「十四行诗」。"
       },
       {
         "id": "q2",
@@ -48861,7 +48861,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "从「所以下次遇到十四行诗时，希望你先问证据支持什么，再决定相信什么。」可见，讲者希望听众用证据判断，正确选项为「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -49296,7 +49296,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces photojournalism and returns to it throughout.",
-        "explanationZh": "讲者介绍了新闻摄影，并在全课反复回到这一主题。"
+        "explanationZh": "讲者把新闻摄影作为整节课的主线，并举例说「数字取证如今检查阴影、元数据和原始文件，以区分纪实影像与经过篡改的图像。」，因此这段录音的主要内容是「新闻摄影」。"
       },
       {
         "id": "q2",
@@ -49356,7 +49356,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者的建议可以从「数字取证如今检查阴影、元数据和原始文件，以区分纪实影像与经过篡改的图像。」看出来：先检验说法再接受，答案「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -49799,7 +49799,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces coral reef ecology and returns to it throughout.",
-        "explanationZh": "讲者介绍了珊瑚礁生态学，并在全课反复回到这一主题。"
+        "explanationZh": "从「珊瑚礁在生命周期的某个阶段养育约四分之一的海洋物种，尽管它们只占海床极小一部分。」可以看出，讲者在解释珊瑚礁生态学的特点，因此主旨应选「珊瑚礁生态学」。"
       },
       {
         "id": "q2",
@@ -49859,7 +49859,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲者在说明珊瑚礁生态学时特别提到「今天我们请来两位嘉宾，他们都研究珊瑚礁生态学多年。」，由此可判断态度题应选「在接受说法前用证据检验」。"
       }
     ],
     "vocabulary": [
@@ -50318,7 +50318,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The speaker introduces attention and returns to it throughout.",
-        "explanationZh": "讲者介绍了注意力，并在全课反复回到这一主题。"
+        "explanationZh": "听者若能抓住讲者说的「注意力是有限的：眼睛也许能收进广阔视野，但每一刻只有一小部分得到集中处理。」，就能判断全课讲的是注意力，故第1题选「注意力」。"
       },
       {
         "id": "q2",
@@ -50378,7 +50378,7 @@ export const megaListeningLessons4: ListeningLesson[] = [
         ],
         "correctAnswer": 0,
         "explanation": "The lesson repeats that evidence should come before belief.",
-        "explanationZh": "课程反复强调，证据应先于信念。"
+        "explanationZh": "讲座里的这句话「研究者区分选择性注意力（过滤干扰）与持续性注意力（长时间保持专注）。」直接呼应了「在接受说法前用证据检验」的建议。"
       }
     ],
     "vocabulary": [

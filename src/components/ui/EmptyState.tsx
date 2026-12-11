@@ -68,7 +68,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
         </div>
       ) : null}
 
-      <h3 className={`${titleSizes[size]} font-bold tracking-tight text-balance text-text-primary`}>
+      <h3 className={`${titleSizes[size]} font-bold leading-zh tracking-normal text-balance text-text-primary`}>
         {title}
       </h3>
 

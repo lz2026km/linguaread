@@ -450,6 +450,15 @@
     box-shadow: var(--elevation-3);
     border-color: var(--brand-violet);
   }
+  /* Clickable surfaces are often <a>/<div role="button">, so the global
+     focus-visible outline is easy to miss against a card border. Give them the
+     same brand ring as `.focus-glow` and keep the lift while focused. */
+  .hover-lift:focus-visible {
+    outline: none;
+    transform: translateY(-2px);
+    border-color: var(--brand-violet);
+    box-shadow: var(--ring-glow), 0 0 0 2px var(--brand-accent);
+  }
 
   /* Brand mesh + decorative dot grid for hero surfaces. */
   .bg-mesh {
@@ -542,7 +551,11 @@
   }
 
   /* WCAG 2.5.8 minimum target for icon-only controls. */
-  .touch-target {
+  .touch-target,
+  .icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     min-width: 2.75rem;
     min-height: 2.75rem;
   }

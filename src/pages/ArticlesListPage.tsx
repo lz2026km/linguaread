@@ -18,6 +18,7 @@ import { useApp } from '../context/useApp';
 import { getReadingHistory, clearReadingHistory, ReadingHistoryItem } from '../utils/storage';
 import Button from '../components/ui/Button';
 import Pagination from '../components/ui/Pagination';
+import FilterChip from '../components/visual/FilterChip';
 
 const ArticlesListPage: React.FC = () => {
   const { selectedLevel, setSelectedLevel } = useApp();
@@ -174,7 +175,7 @@ const ArticlesListPage: React.FC = () => {
           <Button
             onClick={loadReadingHistory}
             variant="outline"
-            className="text-text-muted"
+            className="icon-button text-text-muted"
             icon={<Clock className="w-4 h-4" />}
             aria-label={t('articles.history', '阅读历史')}
           >
@@ -186,17 +187,17 @@ const ArticlesListPage: React.FC = () => {
         <div className="mb-4">
           <div className="flex gap-2 rounded-control border border-subtle bg-surface p-1 shadow-e1">
             {LEVELS.map(level => (
-              <Button
+              <FilterChip
                 key={level.id}
                 onClick={() => setSelectedLevel(level.id as typeof selectedLevel)}
-                variant={selectedLevel === level.id ? 'primary' : 'ghost'}
-                size="sm"
-                className="flex-1 !h-auto !py-2 !rounded-lg !text-sm whitespace-nowrap"
+                active={selectedLevel === level.id}
+                shape="control"
+                className="flex-1 !px-2"
                 aria-label={t('articles.switchLevel', '切换到' + level.nameZh)}
               >
                 <span aria-hidden="true">{level.icon}</span>
                 <span>{level.nameZh}</span>
-              </Button>
+              </FilterChip>
             ))}
           </div>
         </div>
@@ -221,15 +222,14 @@ const ArticlesListPage: React.FC = () => {
           </div>
           <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-hide">
             {CATEGORIES.map((category) => (
-              <Button
+              <FilterChip
                 key={category.id}
                 onClick={() => setSelectedCategory(category.id)}
-                variant={selectedCategory === category.id ? 'primary' : 'outline'}
-                size="sm"
-                className="!rounded-full !h-auto !py-2 !px-4 whitespace-nowrap flex-shrink-0"
+                active={selectedCategory === category.id}
+                className="flex-shrink-0"
               >
                 {category.name}
-              </Button>
+              </FilterChip>
             ))}
           </div>
         </div>
@@ -297,7 +297,7 @@ const ArticlesListPage: React.FC = () => {
                     onClick={() => setSearchQuery('')}
                     variant="ghost"
                     size="sm"
-                    className="!px-1.5"
+                    className="icon-button !px-1.5"
                     aria-label={t('common.clear', '清除')}
                   >
                     <X className="w-4 h-4 text-text-muted" />
@@ -313,24 +313,22 @@ const ArticlesListPage: React.FC = () => {
             <div className="mb-4">
               <p className="text-sm text-text-muted mb-2">难度筛选</p>
               <div className="flex flex-wrap gap-2">
-                <Button
+                <FilterChip
                   onClick={() => setSearchLevel('all')}
-                  variant={searchLevel === 'all' ? 'primary' : 'secondary'}
-                  size="sm"
-                  className="!rounded-lg"
+                  active={searchLevel === 'all'}
+                  shape="control"
                 >
                   {t('common.all', '全部')}
-                </Button>
+                </FilterChip>
                 {LEVELS.map((level) => (
-                  <Button
+                  <FilterChip
                     key={level.id}
                     onClick={() => setSearchLevel(level.id)}
-                    variant={searchLevel === level.id ? 'primary' : 'secondary'}
-                    size="sm"
-                    className="!rounded-lg"
+                    active={searchLevel === level.id}
+                    shape="control"
                   >
                     {level.nameZh}
-                  </Button>
+                  </FilterChip>
                 ))}
               </div>
             </div>
@@ -339,24 +337,22 @@ const ArticlesListPage: React.FC = () => {
             <div className="mb-4">
               <p className="text-sm text-text-muted mb-2">作者筛选</p>
               <div className="flex flex-wrap gap-2">
-                <Button
+                <FilterChip
                   onClick={() => setSearchAuthor('')}
-                  variant={searchAuthor === '' ? 'primary' : 'secondary'}
-                  size="sm"
-                  className="!rounded-lg"
+                  active={searchAuthor === ''}
+                  shape="control"
                 >
                   {t('common.all', '全部')}
-                </Button>
+                </FilterChip>
                 {authors.slice(0, 8).map((author) => (
-                  <Button
+                  <FilterChip
                     key={author}
                     onClick={() => setSearchAuthor(author)}
-                    variant={searchAuthor === author ? 'primary' : 'secondary'}
-                    size="sm"
-                    className="!rounded-lg"
+                    active={searchAuthor === author}
+                    shape="control"
                   >
                     {author}
-                  </Button>
+                  </FilterChip>
                 ))}
               </div>
             </div>
@@ -405,7 +401,7 @@ const ArticlesListPage: React.FC = () => {
           <div className="pt-12 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
             {/* 历史头部 */}
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-800">阅读历史</h2>
+              <h2 className="text-lg font-semibold text-text-primary">阅读历史</h2>
               <div className="flex items-center gap-2">
                 {safeReadingHistory.length > 0 && (
                   <Button
@@ -445,7 +441,7 @@ const ArticlesListPage: React.FC = () => {
                     className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-card cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                   >
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-medium text-gray-800 truncate">{item.titleZh}</h3>
+                      <h3 className="font-medium text-text-primary truncate">{item.titleZh}</h3>
                       <p className="text-sm text-text-muted truncate">{item.title}</p>
                       <p className="text-xs text-text-muted mt-1">
                         {item.author} · {new Date(item.readAt).toLocaleDateString('zh-CN')}
