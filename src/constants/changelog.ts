@@ -13,6 +13,16 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.35',
+    date: '2026-12-11',
+    changes: [
+      '大规模内容扩充：新增约6800条真实双语内容，覆盖写作/口语/阅读/文章/听力/词汇/语法/练习等',
+      '薄弱域补齐：写作范文与提示、口语评分示例、口语情景、长文阅读、图片词典、搭配与句块',
+      '所有新增内容保持中文优先、双语对齐、去重与答案分布均衡',
+      '版本号统一为v7.1.35',
+    ],
+  },
+  {
     version: '7.1.34',
     date: '2026-12-11',
     changes: [

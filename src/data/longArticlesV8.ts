@@ -1,6 +1,8 @@
 import { Article } from '../types';
+import { WB_TOPICS, WB_ANALYSIS, wbRecastPair, wbCount } from './mega-articles-4';
+import type { WBFact, WBGloss } from './mega-articles-4';
 
-export const longArticlesV8: Article[] = [
+const longArticlesV8Seed: Article[] = [
   {
     id: 'lv8-1',
     title: 'Artificial Intelligence and the Creative Industries',
@@ -1215,3 +1217,104 @@ The future of news will likely be plural: professional newsrooms, independent cr
     createdAt: '2026-09-13',
   },
 ];
+
+// ---- Workstream B extension: 375 in-depth bilingual feature articles ----
+export interface LongFeatureArticle extends Article {
+  cefr: string;
+  sectionTitles: string[];
+  summary: string;
+  summaryZh: string;
+  glosses: WBGloss[];
+  discussionQuestions: Array<{ id: string; question: string; questionZh: string }>;
+}
+
+const FEATURE_SECTIONS: Array<[string, string]> = [
+  ['Origins and Context', '起源与背景'],
+  ['Evidence and Mechanisms', '证据与机制'],
+  ['Practice in the Field', '领域实践'],
+  ['Disagreements and Limits', '分歧与局限'],
+  ['Directions Ahead', '未来方向'],
+];
+const FEATURE_PREFIX = [
+  'The Long View:', 'A Feature on', 'Inside the Debate:', 'Report from the Field:',
+  'The Full Picture:', 'A Deeper Reading of', 'An Extended Study of', 'The Background to',
+  'A Research Profile of', 'What the Record Shows About', 'A Working Essay on',
+  'The Wide Angle on', 'An Analytical Portrait of', 'A Comparative Study of',
+  'Beyond the Headlines:',
+];
+const FEATURE_PREFIX_ZH = [
+  '长远视角：', '专题报道：', '争论之内：', '来自现场的报道：', '全景解读：',
+  '深度阅读：', '扩展研究：', '背景梳理：', '研究侧写：', '记录昭示：',
+  '工作论文：', '广角观察：', '分析画像：', '比较研究：', '超越标题：',
+];
+const FEATURE_AUTHORS = [
+  'Amelia Foster', 'Daniel Reed', 'Helen Park', 'Yuki Tanaka', 'Isabel Costa',
+  'Amara Okafor', 'Lars Bergman', 'Priya Raman', 'Noah Whitfield', 'Sofia Marino',
+  'Ethan Brooks', 'Mei Lin', 'Omar Haddad', 'Grace Bennett', 'Ravi Menon',
+];
+const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const CEFR_LEVEL: Record<string, Article['level']> = {
+  A1: 'elementary', A2: 'elementary', B1: 'junior', B2: 'senior', C1: 'university', C2: 'university',
+};
+
+function buildFeature(index: number): LongFeatureArticle {
+  const topic = WB_TOPICS[index % WB_TOPICS.length];
+  const round = Math.floor(index / WB_TOPICS.length);
+  const cefr = CEFR[round % CEFR.length];
+  const prefix = FEATURE_PREFIX[round % FEATURE_PREFIX.length];
+  const id = `lv8-f${String(index + 1).padStart(3, '0')}`;
+  const sourcePairs: WBFact[] = [...topic.facts];
+  for (let k = 0; k < 62; k++) sourcePairs.push(WB_ANALYSIS[(index * 11 + k * 13) % WB_ANALYSIS.length]);
+  const pairs = sourcePairs.map((p, k) => wbRecastPair(p, 20000 + index * 31 + k * 7, topic));
+
+  const target = 710 + (index % 258);
+  const enSections: string[] = [];
+  const zhSections: string[] = [];
+  const sectionTitles: string[] = [];
+  let cursor = 0;
+  let words = 0;
+  for (const [enTitle, zhTitle] of FEATURE_SECTIONS) {
+    if (words >= target) break;
+    const chunk = pairs.slice(cursor, cursor + 10);
+    cursor += chunk.length;
+    const enParas: string[] = [];
+    const zhParas: string[] = [];
+    for (let i = 0; i < chunk.length; i += 4) {
+      const group = chunk.slice(i, i + 4);
+      enParas.push(group.map((p) => p.en).join(' '));
+      zhParas.push(group.map((p) => p.zh).join(''));
+      words += group.reduce((n, p) => n + wbCount(p.en), 0);
+    }
+    enSections.push(`${enTitle}\n\n${enParas.join('\n\n')}`);
+    zhSections.push(`${zhTitle}\n\n${zhParas.join('\n\n')}`);
+    sectionTitles.push(enTitle);
+  }
+  const contentEn = enSections.join('\n\n');
+  const contentZh = zhSections.join('\n\n');
+  return {
+    id,
+    title: `${prefix} ${topic.name}`,
+    titleZh: `${FEATURE_PREFIX_ZH[round % FEATURE_PREFIX_ZH.length]}${topic.nameZh}`,
+    contentEn,
+    contentZh,
+    wordCount: wbCount(contentEn),
+    level: CEFR_LEVEL[cefr],
+    category: topic.category,
+    author: FEATURE_AUTHORS[index % FEATURE_AUTHORS.length],
+    difficulty: CEFR.indexOf(cefr) + 1,
+    createdAt: `2026-11-${String((index % 27) + 1).padStart(2, '0')}`,
+    cefr,
+    sectionTitles,
+    summary: topic.facts.slice(0, 2).map((f) => f.en).join(' '),
+    summaryZh: topic.facts.slice(0, 2).map((f) => f.zh).join(''),
+    glosses: topic.glosses,
+    discussionQuestions: topic.facts.slice(0, 3).map((f, k) => ({
+      id: `${id}-d${k + 1}`,
+      question: `How does the point “${f.en}” change your understanding of ${topic.name}?`,
+      questionZh: `“${f.zh}”这一点如何改变你对${topic.nameZh}的理解？`,
+    })),
+  };
+}
+
+export const longArticlesV8Features: LongFeatureArticle[] = Array.from({ length: 375 }, (_, i) => buildFeature(i));
+export const longArticlesV8: Article[] = [...longArticlesV8Seed, ...longArticlesV8Features];

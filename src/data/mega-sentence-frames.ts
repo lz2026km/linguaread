@@ -517,6 +517,7 @@ const baseSentenceFrames: SentenceFrame[] = [
 export const sentenceFramesByFunction = (fn: string): SentenceFrame[] =>
   sentenceFrames.filter((f) => f.function === fn);
 
-// Content workstream: 86 additional frames from mega-sentence-frames-2.
+// Content workstream: additional frames from mega-sentence-frames-2 and -3.
 import { sentenceFramesExtra } from './mega-sentence-frames-2';
-export const sentenceFrames: SentenceFrame[] = [...baseSentenceFrames, ...sentenceFramesExtra];
+import { sentenceFramesExtra3 } from './mega-sentence-frames-3';
+export const sentenceFrames: SentenceFrame[] = [...baseSentenceFrames, ...sentenceFramesExtra, ...sentenceFramesExtra3];

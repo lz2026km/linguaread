@@ -3,11 +3,14 @@ import { techBlogPosts } from './tech-deep-dives';
 import { megaBlogPosts } from './mega-posts';
 import { megaBlogPosts2 } from './mega-posts-2';
 import { megaBlogPosts3 } from './mega-posts-3';
+import { megaBlogPosts4 } from './mega-posts-4';
 import { enhanceBlogPosts } from './blogEnhancer';
 
 export interface BlogPost {
   id: string;
   title: string;
+  /** Optional Chinese title used by bilingual long-form posts. */
+  titleZh?: string;
   excerpt: string;
   content: string;
   author: string;
@@ -298,6 +301,7 @@ const rawBlogPosts: BlogPost[] = [
   ...megaBlogPosts, // content workstream C: +60 full-length posts
   ...megaBlogPosts2, // content workstream C: +140 long-form posts
   ...megaBlogPosts3, // content workstream C: +100 long-form posts
+  ...megaBlogPosts4, // workstream B: +300 long-form bilingual posts
 ];
 
 export const blogPosts: BlogPost[] = enhanceBlogPosts(rawBlogPosts);

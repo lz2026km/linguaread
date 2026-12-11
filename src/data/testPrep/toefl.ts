@@ -16,6 +16,7 @@ import { megaTestPreps } from './mega-testprep';
 import { megaTestPreps2 } from './mega-testprep-2';
 import { megaTestPreps3 } from './mega-testprep-3';
 import { megaTestPreps4 } from './mega-testprep-4';
+import { megaTestPreps5 } from './mega-testprep-5';
 
 export interface TestQuestion {
   id: string;
@@ -481,5 +482,6 @@ export const getAllTestPreps = (): TestPrep[] => {
     ...(megaTestPreps2 as unknown as TestPrep[]), // content workstream C: +353 questions incl. error ID, equivalence and essays
     ...(megaTestPreps3 as unknown as TestPrep[]), // content workstream B: +600 TOEIC / Duolingo / Cambridge questions
     ...(megaTestPreps4 as unknown as TestPrep[]), // content workstream A: +400 TOEIC / Duolingo / Cambridge / IELTS / TOEFL questions
+    ...(megaTestPreps5 as unknown as TestPrep[]), // workstream E: +400 TOEIC / Duolingo / KET / PET / FCE / IELTS / TOEFL / DET questions
   ]);
 };

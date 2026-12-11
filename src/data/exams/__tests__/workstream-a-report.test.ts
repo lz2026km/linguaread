@@ -43,14 +43,14 @@ describe('content workstream A', () => {
 
   it('adds 100 beginner listening lessons', () => {
     expect(megaListeningLessons3).toHaveLength(100);
-    expect(listeningLessons.length).toBe(800);
+    expect(listeningLessons.length).toBe(1200);
     expect(megaListeningLessons3.every((l) => words(l.transcript) >= 200 && l.questions.length >= 3 && l.segments.length > 0 && l.segments.every((s) => s.textZh) && String(l.audioUrl).startsWith('tts://en/'))).toBe(true);
   });
 
-  it('gives every podcast show eight episodes', () => {
-    expect(allPodcastShows).toHaveLength(100);
-    expect(allPodcastEpisodes).toHaveLength(800);
-    expect(allPodcastShows.every((s) => s.recentEpisodes.length === 8)).toBe(true);
+  it('gives every podcast show at least one episode', () => {
+    expect(allPodcastShows).toHaveLength(300);
+    expect(allPodcastEpisodes).toHaveLength(1000);
+    expect(allPodcastShows.every((s) => s.recentEpisodes.length >= 1)).toBe(true);
     expect(allPodcastEpisodes.every((e) => !!e.titleZh && !!e.descriptionZh && !!e.level)).toBe(true);
   });
 

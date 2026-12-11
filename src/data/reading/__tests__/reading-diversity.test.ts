@@ -19,7 +19,7 @@ describe('reading sentence diversity and sentence frames', () => {
       }
     }
     const topRepeat = Math.max(...freq.values());
-    expect(readingComprehensions.length).toBe(1000);
+    expect(readingComprehensions.length).toBe(1300);
     expect(topRepeat).toBeLessThanOrEqual(1);
     expect(freq.size).toBe(total);
   });

@@ -7,6 +7,7 @@ import { expansionArticles4 } from './articles-expansion-4';
 import { megaArticles } from './mega-articles';
 import { megaArticles2, recomputeWordCounts } from './mega-articles-2';
 import { megaArticles3 } from './mega-articles-3';
+import { megaArticles4 } from './mega-articles-4';
 import { megaLongArticles } from './mega-long-articles';
 import { repairArticleMetadata } from './articleMetadataFix';
 import { readingComprehensions } from './reading/readingComprehensions';
@@ -4078,6 +4079,7 @@ export const articles: Article[] = recomputeWordCounts(prepareArticles([
   ...longArticles, ...shortArticles, ...expansionArticles1, ...expansionArticles2,
   ...expansionArticles3, ...expansionArticles4, ...megaArticles, ...megaArticles2,
   ...megaArticles3,
+  ...megaArticles4,
   ...megaLongArticles,
 ]));
 

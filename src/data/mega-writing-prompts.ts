@@ -1,5 +1,12 @@
-// 100 writing prompts: 25 topics x 4 task formats (argumentative, discussion,
-// personal narrative, formal report), each with a bilingual prompt and a tip.
+// Content workstream A (v7.1.35): 100 original prompts plus 400 expanded
+// bilingual prompts covering IELTS, TOEFL, CET, Gaokao, business and creative.
+import { megaWritingPrompts2 } from './mega-writing-prompts-2';
+
+export { megaWritingPrompts2 } from './mega-writing-prompts-2';
+export type { WritingPromptExtended } from './mega-writing-prompts-2';
+export { megaWritingSamples2, getWritingSample2ByPromptId } from './mega-writing-samples-2';
+export type { ModelEssayExtended } from './mega-writing-samples-2';
+
 export interface WritingPrompt {
   id: string;
   title: string;
@@ -13,7 +20,7 @@ export interface WritingPrompt {
   tips: string;
 }
 
-export const writingPrompts: WritingPrompt[] = [
+const writingPromptsBase: WritingPrompt[] = [
   { id: 'wp-001', title: "Argumentative Essay: Remote Work", prompt: "Write an essay discussing whether employees are more productive at home. Present a clear position, support it with reasons and examples, and acknowledge one opposing view before concluding.", promptZh: "写一篇议论文，讨论员工在家是否更高效。提出明确立场，用理由和例子支持，并在结论前承认一种相反观点。", type: 'argumentative-essay', level: 'B2', topic: "remote work", topicZh: "远程办公", wordLimit: 250, tips: "Open with a concrete scene or statistic, state your thesis in the first paragraph, and give each body paragraph one reason with evidence." },
   { id: 'wp-002', title: "Discuss Both Views: Remote Work", prompt: "Some people argue strongly about whether employees are more productive at home, while others see it very differently. Discuss both views, give your own opinion, and explain which side the evidence supports.", promptZh: "有些人就员工在家是否更高效争论激烈，另一些人则看法不同。讨论双方观点，给出你自己的看法，并说明证据支持哪一方。", type: 'discussion-essay', level: 'B2', topic: "remote work", topicZh: "远程办公", wordLimit: 250, tips: "Give each view its own paragraph, use phrases such as \"Those who support this argue that...\", and save your judgement for the final paragraph." },
   { id: 'wp-003', title: "Personal Narrative: A Moment That Changed My View on Remote Work", prompt: "Tell the story of one moment when remote work changed your thinking. Describe what happened, what you expected, and what you understood afterwards.", promptZh: "讲述远程办公改变你想法的一个瞬间。描述发生了什么、你原本的预期，以及你之后明白了什么。", type: 'personal-narrative', level: 'B1', topic: "remote work", topicZh: "远程办公", wordLimit: 180, tips: "Use past tenses for the events, a short present-tense sentence for the lesson, and one sensory detail that makes the scene vivid." },
@@ -115,6 +122,8 @@ export const writingPrompts: WritingPrompt[] = [
   { id: 'wp-099', title: "Personal Narrative: A Moment That Changed My View on Friendship", prompt: "Tell the story of one moment when friendship changed your thinking. Describe what happened, what you expected, and what you understood afterwards.", promptZh: "讲述友谊改变你想法的一个瞬间。描述发生了什么、你原本的预期，以及你之后明白了什么。", type: 'personal-narrative', level: 'B1', topic: "friendship", topicZh: "友谊", wordLimit: 180, tips: "Use past tenses for the events, a short present-tense sentence for the lesson, and one sensory detail that makes the scene vivid." },
   { id: 'wp-100', title: "Formal Report: Recommendations on Friendship", prompt: "Write a short report for a decision-maker on how friendships survive distance and time. Summarise the situation, present two options, recommend one, and outline the next steps.", promptZh: "为决策者写一份关于友谊如何经受距离与时间的考验的简短报告。概述现状，提出两种方案，推荐其中一种，并列出下一步。", type: 'formal-report', level: 'C1', topic: "friendship", topicZh: "友谊", wordLimit: 220, tips: "Use headings, objective language, and modal verbs such as \"should\" and \"would\" for recommendations; avoid personal anecdotes." },
 ];
+
+export const writingPrompts: WritingPrompt[] = [...writingPromptsBase, ...megaWritingPrompts2];
 
 // Content workstream A: model essays, rubric scores and Chinese feedback for
 // every prompt above (mega-writing-samples.ts).

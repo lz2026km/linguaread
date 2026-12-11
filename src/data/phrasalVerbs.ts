@@ -6,6 +6,7 @@ import { megaPhrasalVerbs2 } from './mega-phrasal-2';
 import { megaPhrasalVerbs3 } from './mega-phrasal-3';
 import { megaPhrasalVerbs4 } from './mega-phrasal-4';
 import { megaPhrasalVerbs5 } from './mega-phrasal-5';
+import { megaPhrasalVerbs6 } from './mega-phrasal-6';
 
 export interface MergedPhrasalVerb {
   id: string;
@@ -91,6 +92,25 @@ export const allPhrasalVerbs: MergedPhrasalVerb[] = (() => {
     seen.add(key);
     extra.push({
       id: `pv-m4-${String(index + 1).padStart(4, '0')}`,
+      verb: entry.verb,
+      meaning: entry.meaning,
+      meaningZh: entry.meaningZh,
+      example: entry.example,
+      exampleZh: entry.exampleZh,
+      level: entry.level,
+      register: entry.register,
+      category: entry.category,
+    });
+  });
+  // Workstream E: 200 further verbs, each with a distinct verb+particle pair.
+  let m6Count = 0;
+  megaPhrasalVerbs6.forEach((entry) => {
+    const key = entry.verb.trim().toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    m6Count += 1;
+    extra.push({
+      id: `pv-m6-${String(m6Count).padStart(4, '0')}`,
       verb: entry.verb,
       meaning: entry.meaning,
       meaningZh: entry.meaningZh,

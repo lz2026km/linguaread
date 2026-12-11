@@ -2,6 +2,7 @@
 // and example sentences come from the curated vocabulary corpus; the emoji is a
 // visual hint, falling back to the theme icon when no specific glyph exists.
 import { pictureDictionaryExtra } from './mega-picture-dictionary-2';
+import { pictureDictionary3 } from './mega-picture-dictionary-3';
 export interface PictureDictionaryEntry {
   id: string;
   word: string;
@@ -11,6 +12,12 @@ export interface PictureDictionaryEntry {
   themeZh: string;
   example: string;
   exampleZh: string;
+  /** Workstream C: optional rich metadata for the 500 new entries. */
+  phonetic?: string;
+  category?: string;
+  definition?: string;
+  definitionZh?: string;
+  svgKey?: string;
 }
 
 export interface PictureTheme {
@@ -955,4 +962,5 @@ const basePictureDictionary: PictureDictionaryEntry[] = [
 ];
 
 // Content workstream: 80 additional entries from mega-picture-dictionary-2.
-export const pictureDictionary: PictureDictionaryEntry[] = [...basePictureDictionary, ...pictureDictionaryExtra];
+// Workstream C: 500 further entries across 15 categories from mega-picture-dictionary-3.
+export const pictureDictionary: PictureDictionaryEntry[] = [...basePictureDictionary, ...pictureDictionaryExtra, ...pictureDictionary3];

@@ -18,6 +18,7 @@ import { megaListeningLessons } from './mega-lessons';
 import { megaListeningLessons2 } from './mega-lessons-2';
 import { megaListeningLessons3 } from './mega-lessons-3';
 import { megaListeningLessons4 } from './mega-lessons-4';
+import { megaListeningLessons5 } from './mega-lessons-5';
 import { withSynthesizedAudio, type AudioEnabledLesson } from './listeningAudioHelper';
 import { enhanceListeningLessons } from './listeningQualityFix';
 import { articles } from '../articles';
@@ -67,6 +68,7 @@ const rawListeningLessons: ListeningLesson[] = withSynthesizedAudio(enhanceListe
   ...megaListeningLessons2,
   ...megaListeningLessons3,
   ...megaListeningLessons4,
+  ...megaListeningLessons5,
   // ===== BEGINNER =====
   {
     id: 'b001',

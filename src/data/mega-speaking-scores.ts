@@ -1,6 +1,9 @@
-// Content workstream A: 50 speaking scoring examples for IELTS and TOEFL.
-// Each sample pairs a realistic transcript with criterion-level band scores,
-// bilingual feedback, strengths, improvements and practice tips.
+// Content workstream A (v7.1.35): 50 original speaking samples plus 250
+// expanded IELTS/TOEFL samples with criterion-level band scores, bilingual
+// feedback, strengths, improvements and practice tips.
+import { megaSpeakingScores2 } from './mega-speaking-scores-2';
+
+export { megaSpeakingScores2, getSpeakingScore2ById } from './mega-speaking-scores-2';
 export interface SpeakingCriterionFeedback {
   criterion: string;
   criterionZh: string;
@@ -29,7 +32,7 @@ export interface SpeakingScoreSample {
   tipsZh: string[];
 }
 
-export const megaSpeakingScores: SpeakingScoreSample[] = [
+const megaSpeakingScoresBase: SpeakingScoreSample[] = [
   {
     "id": "mss-001",
     "test": "IELTS",
@@ -3631,6 +3634,8 @@ export const megaSpeakingScores: SpeakingScoreSample[] = [
     ]
   }
 ];
+
+export const megaSpeakingScores: SpeakingScoreSample[] = [...megaSpeakingScoresBase, ...megaSpeakingScores2];
 
 export const getSpeakingScoreById = (id: string): SpeakingScoreSample | undefined =>
   megaSpeakingScores.find((sample) => sample.id === id);

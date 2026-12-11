@@ -1,6 +1,7 @@
-// Content workstream A: 100 model essays, one for each writing prompt in
-// mega-writing-prompts.ts. Each sample includes a 250-400 word essay, per-
-// criterion rubric scores and Chinese feedback.
+// Content workstream A (v7.1.35): 100 original model essays plus 400 expanded
+// essays matched to mega-writing-prompts-2.ts. Each sample includes a model
+// essay, per-criterion rubric scores and specific Chinese feedback.
+import { megaWritingSamples2 } from './mega-writing-samples-2';
 export interface WritingRubricScore {
   criterion: string;
   criterionZh: string;
@@ -27,7 +28,7 @@ export interface ModelEssay {
   feedbackZh: string;
 }
 
-export const megaWritingSamples: ModelEssay[] = [
+const megaWritingSamplesBase: ModelEssay[] = [
   {
     "id": "mws-001",
     "promptId": "wp-001",
@@ -4929,6 +4930,8 @@ export const megaWritingSamples: ModelEssay[] = [
     "feedbackZh": "文章紧扣“友谊”这一主题，立场明确，结构完整。一项关于老年人的研究发现，有几个密友的人术后恢复得比只有许多泛泛之交的人更快。这一例子有效支撑了论点，结论也能回应题目要求。建议：报告格式保持客观，少用口语化表达，并在建议部分补充时间表。"
   }
 ];
+
+export const megaWritingSamples: ModelEssay[] = [...megaWritingSamplesBase, ...megaWritingSamples2];
 
 export const getWritingSampleByPromptId = (promptId: string): ModelEssay | undefined =>
   megaWritingSamples.find((sample) => sample.promptId === promptId);
