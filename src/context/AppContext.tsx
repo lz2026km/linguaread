@@ -111,15 +111,21 @@ export interface LibraryContextValue {
   setOfflineMode: (offline: boolean) => void;
 }
 
+// These context objects/hooks are part of the public context API and are kept
+// here for import stability; they are consumed alongside AppProvider.
+// eslint-disable-next-line react-refresh/only-export-components
 export const AppearanceContext = createContext<AppearanceContextValue | undefined>(undefined);
+// eslint-disable-next-line react-refresh/only-export-components
 export const LibraryContext = createContext<LibraryContextValue | undefined>(undefined);
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAppearance(): AppearanceContextValue {
   const context = useContext(AppearanceContext);
   if (!context) throw new Error('useAppearance must be used within an AppProvider');
   return context;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useLibrary(): LibraryContextValue {
   const context = useContext(LibraryContext);
   if (!context) throw new Error('useLibrary must be used within an AppProvider');

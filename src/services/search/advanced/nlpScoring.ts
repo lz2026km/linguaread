@@ -18,7 +18,6 @@ export interface TermFrequency {
 
 const DEFAULT_K1 = 1.5;
 const DEFAULT_B = 0.75;
-const IDF_BASE = 10;
 
 export function computeTF(term: string, document: string): number {
   const words = document.toLowerCase().split(/\s+/);

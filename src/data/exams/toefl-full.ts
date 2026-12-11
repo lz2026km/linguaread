@@ -1,4 +1,4 @@
-import { ExamQuestion, ExamPaper } from './elementary-full';
+import { ExamPaper } from './elementary-full';
 
 export const toeflFullExams: ExamPaper[] = [
   {

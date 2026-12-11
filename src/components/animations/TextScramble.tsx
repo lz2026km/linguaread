@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useApp } from '../../context/useApp';
 
 interface TextScrambleProps {
@@ -16,12 +15,11 @@ const defaultChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012345
 const TextScramble: React.FC<TextScrambleProps> = ({
   text,
   className = '',
-  speed = 30,
   chars = defaultChars,
   onComplete,
   autoStart = true,
 }) => {
-  const { darkMode } = useApp();
+  useApp();
   const [displayText, setDisplayText] = useState('');
   const [isAnimating, setIsAnimating] = useState(false);
   const frameRef = useRef<number>();

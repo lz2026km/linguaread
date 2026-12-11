@@ -10,7 +10,7 @@ interface EmptyArticlesProps {
 }
 
 const EmptyArticles: React.FC<EmptyArticlesProps> = ({ onBrowse }) => {
-  const { t } = useTranslation();
+  useTranslation();
 
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4 text-center">

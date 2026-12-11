@@ -52,7 +52,7 @@ const getAvatarColor = (name: string): string => {
 };
 
 const LeaderboardMini: React.FC<LeaderboardMiniProps> = ({ users }) => {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const navigate = useNavigate();
   const { darkMode } = useApp();
   const lang = i18n.language;

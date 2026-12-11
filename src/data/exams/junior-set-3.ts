@@ -1,4 +1,4 @@
-import { ExamQuestion, ExamPaper } from '../exams';
+import { ExamPaper } from '../exams';
 
 export const juniorSet3Exams: ExamPaper[] = [
   {

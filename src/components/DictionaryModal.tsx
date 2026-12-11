@@ -19,7 +19,7 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
   const [chineseTranslation, setChineseTranslation] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { addToFavorites, isFavorited, favorites } = useApp();
+  const { addToFavorites, isFavorited } = useApp();
 
   const isFavoritedWord = isFavorited(word);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -70,7 +70,7 @@ const DictionaryModal: React.FC<DictionaryModalProps> = ({ word, sentence, artic
         if (cnTranslation.status === 'fulfilled' && cnTranslation.value) {
           setChineseTranslation(cnTranslation.value);
         }
-      } catch (err) {
+      } catch {
         if (!abortController.signal.aborted) {
           setError('获取释义时发生错误，请稍后再试');
         }

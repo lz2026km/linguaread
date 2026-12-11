@@ -73,6 +73,19 @@ module.exports = {
           accent: 'var(--brand-accent)',
         },
       },
+      /* Chinese-friendly font stacks. CJK glyphs get a comfortable fallback
+         chain before the generic sans-serif so headlines never fall back to a
+         serif on Windows/macOS. */
+      fontFamily: {
+        sans: ['Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+        zh: ['PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Inter', 'sans-serif'],
+        display: ['Inter', 'PingFang SC', 'Microsoft YaHei', 'system-ui', 'sans-serif'],
+      },
+      /* Opt-in line heights tuned for CJK (slightly looser than Latin). */
+      lineHeight: {
+        zh: '1.75',
+        'zh-relaxed': '1.9',
+      },
       fontSize: {
         '2xs': ['0.625rem', { lineHeight: '0.875rem' }],
         /* Display scale for PageHeader/hero copy. Body text keeps the
@@ -96,11 +109,23 @@ module.exports = {
         card: 'var(--radius-card)',
         chip: 'var(--radius-chip)',
       },
+      /* Brand gradients — indigo → violet → accent, plus a soft mesh used by
+         hero surfaces. Mirrored in index.css so utilities and CSS agree. */
+      backgroundImage: {
+        'brand': 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #8b5cf6 100%)',
+        'brand-soft': 'linear-gradient(135deg, #eef2ff 0%, #f5f3ff 55%, #fdf4ff 100%)',
+        'brand-dark': 'linear-gradient(135deg, #312e81 0%, #4c1d95 55%, #6d28d9 100%)',
+        'mesh': 'radial-gradient(at 18% 12%, rgba(139,92,246,0.28) 0px, transparent 55%), radial-gradient(at 82% 18%, rgba(79,70,229,0.24) 0px, transparent 52%), radial-gradient(at 68% 88%, rgba(236,72,153,0.14) 0px, transparent 50%)',
+        'mesh-dark': 'radial-gradient(at 18% 12%, rgba(139,92,246,0.32) 0px, transparent 55%), radial-gradient(at 82% 18%, rgba(79,70,229,0.28) 0px, transparent 52%), radial-gradient(at 68% 88%, rgba(236,72,153,0.16) 0px, transparent 50%)',
+      },
       boxShadow: {
         e1: 'var(--elevation-1)',
         e2: 'var(--elevation-2)',
         e3: 'var(--elevation-3)',
         e4: 'var(--elevation-4)',
+        glow: '0 0 0 1px rgba(139,92,246,0.18), 0 8px 30px -8px rgba(124,58,237,0.45)',
+        'glow-lg': '0 0 0 1px rgba(139,92,246,0.24), 0 18px 48px -12px rgba(124,58,237,0.55)',
+        'inset-hairline': 'inset 0 1px 0 0 rgba(255,255,255,0.14)',
       },
       spacing: {
         'space-1': 'var(--space-1)',
@@ -169,6 +194,19 @@ module.exports = {
           '0%': { width: 0 },
           '100%': { width: '100%' },
         },
+        /* Slow brand-gradient drift for hero surfaces (motion-safe only). */
+        'gradient-drift': {
+          '0%, 100%': { backgroundPosition: '0% 50%' },
+          '50%': { backgroundPosition: '100% 50%' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { opacity: 0.6, transform: 'scale(1)' },
+          '50%': { opacity: 1, transform: 'scale(1.06)' },
+        },
+        'rise-in': {
+          from: { opacity: 0, transform: 'translateY(14px) scale(0.985)' },
+          to: { opacity: 1, transform: 'translateY(0) scale(1)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -189,6 +227,9 @@ module.exports = {
         'skeleton': 'skeleton 2s infinite linear',
         'float': 'float 3s ease-in-out infinite',
         'spin-slow': 'spin-slow 3s linear infinite',
+        'gradient-drift': 'gradient-drift 12s ease-in-out infinite',
+        'glow-pulse': 'glow-pulse 3.5s ease-in-out infinite',
+        'rise-in': 'rise-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both',
       },
     },
   },

@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart3, Flame } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '../../i18n';
 import { format } from '../../utils/dateHelpers';
 
 interface StudyHeatmapCardProps {
@@ -57,7 +58,7 @@ const StudyHeatmapCard: React.FC<StudyHeatmapCardProps> = ({
           className="text-xs text-indigo-500 hover:text-indigo-600 flex items-center gap-1"
         >
           <BarChart3 className="w-3 h-3" />
-          View full
+          {t('analysis.viewFull')}
         </Link>
       </div>
 
@@ -68,7 +69,7 @@ const StudyHeatmapCard: React.FC<StudyHeatmapCardProps> = ({
               <div
                 key={di}
                 className={`w-3 h-3 rounded-sm ${getIntensity(day.active)} transition-colors`}
-                title={`${format(day.date, 'MMM d')}: ${day.count ? 'Active' : 'No activity'}`}
+                title={`${format(day.date, 'yyyy-MM-dd')}: ${t(day.count ? 'analysis.active' : 'analysis.noActivity')}`}
               />
             ))}
           </div>
@@ -77,13 +78,13 @@ const StudyHeatmapCard: React.FC<StudyHeatmapCardProps> = ({
 
       <div className="flex items-center justify-between mt-3">
         <p className="text-xs text-text-muted">
-          {totalStudyDays} study days this year
+          {t('analysis.studyDaysThisYear', { count: totalStudyDays })}
         </p>
         <div className="flex items-center gap-1 text-2xs text-text-muted">
           <div className="w-2.5 h-2.5 rounded-sm bg-gray-100 dark:bg-gray-800" />
-          <span>Less</span>
+          <span>{t('analysis.less')}</span>
           <div className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />
-          <span>More</span>
+          <span>{t('analysis.more')}</span>
         </div>
       </div>
     </div>

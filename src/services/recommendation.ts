@@ -1,4 +1,4 @@
-import { Article, Level } from '../types';
+import { Article } from '../types';
 
 export interface RecommendationInput {
   articles: Article[];

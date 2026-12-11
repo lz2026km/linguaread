@@ -277,7 +277,7 @@ function extractVisualEntities(description: string): VisualEntity[] {
   return entities.slice(0, 10);
 }
 
-function generateLessonSuggestions(sceneType: string, topics: string[]): string[] {
+function generateLessonSuggestions(sceneType: string, _topics: string[]): string[] {
   const sceneLessons: Record<string, string[]> = {
     classroom: ['School vocabulary', 'Classroom phrases', 'Education topics'],
     office: ['Business communication', 'Workplace vocabulary', 'Email etiquette'],
@@ -481,7 +481,6 @@ export async function multimodalSearch(query: MultimodalQuery): Promise<Multimod
 
 function searchTextContent(text: string, imageAnalysis?: ImageAnalysis, audioAnalysis?: AudioAnalysis): TextSearchResult[] {
   const results: TextSearchResult[] = [];
-  const lower = text.toLowerCase();
 
   if (imageAnalysis) {
     for (const topic of imageAnalysis.educationalTopics) {

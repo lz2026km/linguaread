@@ -51,7 +51,7 @@ const Modal: React.FC<ModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="absolute inset-0 bg-black/50 backdrop-blur-[1px]"
+            className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"
             onClick={onClose}
             aria-hidden="true"
           />
@@ -68,10 +68,11 @@ const Modal: React.FC<ModalProps> = ({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className={`relative z-10 w-full rounded-card surface shadow-e3 ${sizeClasses[size]} mx-4 overflow-hidden`}
+              className={`surface-card relative z-10 mx-4 w-full overflow-hidden shadow-e4 ${sizeClasses[size]}`}
             >
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500" />
               {(title || showClose) && (
-                <div className="flex items-center justify-between gap-2 border-b border-subtle px-6 py-4">
+                <div className="flex items-center justify-between gap-2 border-b border-subtle bg-gradient-to-b from-indigo-50/40 to-transparent px-6 py-4 dark:from-indigo-950/20">
                   {title && (
                     <h2 id={titleId} className="text-lg font-semibold text-text-primary">
                       {title}

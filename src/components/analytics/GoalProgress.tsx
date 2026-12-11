@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import '../../i18n';
 import { motion } from 'framer-motion';
 import { BookOpen, FileText, Brain, ClipboardCheck, Check } from 'lucide-react';
 
@@ -38,6 +40,7 @@ function getColors(key: string) {
 }
 
 export default function GoalProgress({ goals }: GoalProgressProps) {
+  const { t } = useTranslation();
   const goalStats = useMemo(() => {
     return goals.map((goal) => {
       const percentage = Math.min(100, Math.round((goal.current / goal.target) * 100));
@@ -55,11 +58,11 @@ export default function GoalProgress({ goals }: GoalProgressProps) {
     <div className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-          Goals Progress
+          {t('analysis.goalsProgress')}
         </h3>
         {completedCount > 0 && (
           <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400">
-            {completedCount}/{goals.length} completed
+            {t('analysis.completedCount', { count: completedCount, total: goals.length })}
           </span>
         )}
       </div>

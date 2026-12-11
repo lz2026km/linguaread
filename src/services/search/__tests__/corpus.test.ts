@@ -3,7 +3,6 @@ import {
   buildCorpus,
   invalidateCorpusCache,
   getCorpusStats,
-  type CorpusEntry,
 } from '../corpus';
 
 const localStorageMock = (() => {

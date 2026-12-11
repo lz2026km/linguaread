@@ -3,6 +3,8 @@ import path from 'path'
 import react from "@vitejs/plugin-react"
 import { defineConfig, type Plugin } from "vite"
 import sourceIdentifierPlugin from 'vite-plugin-source-identifier'
+import compressionPlugin from './src/plugins/compressionPlugin'
+import readingCorpusPlugin from './src/plugins/readingCorpusPlugin'
 
 const packageJson = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')
@@ -103,6 +105,12 @@ export default defineConfig(({ mode }) => {
       react(),
       sourceIdentifierPlugin({ enabled: !isProd, attributePrefix: 'data-matrix', includeProps: true }),
       versionArtifactsPlugin(appVersion),
+      // Emit *.gz / *.br sidecars for every sizeable JS/CSS asset at build time
+      // and serve them (with correct Content-Encoding) from `vite preview`.
+      compressionPlugin(),
+      // Bake the already-transformed reading corpus into a virtual module so
+      // the cold /reading-comp route skips ~2.4s of runtime data passes.
+      readingCorpusPlugin(),
     ],
     resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
     preview: {

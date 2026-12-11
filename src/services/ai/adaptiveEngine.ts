@@ -46,7 +46,6 @@ const STORAGE_KEY = 'linguaread_adaptive_state';
 const MASTERY_THRESHOLD = 0.85;
 const GUESS_FACTOR = 0.25;
 const SLIPPING_FACTOR = 0.3;
-const LEARNING_RATE = 0.1;
 
 function defaultMastery(skillId: string): SkillMastery {
   return {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Users, BookOpen, Trophy } from 'lucide-react';
+import { Users, BookOpen } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 
 interface ClubCardProps {

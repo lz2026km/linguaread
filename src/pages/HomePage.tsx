@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, Clock, Library, BookOpen, GraduationCap, School, Calendar, Check, X, ChevronLeft, ChevronRight, FileText, ClipboardList, Gamepad2, Lightbulb, Globe, Bot, Video, Pin } from 'lucide-react';
+import { ArrowRight, Sparkles, Clock, Library, BookOpen, GraduationCap, School, Calendar, Check, X, ChevronLeft, ChevronRight, FileText, ClipboardList, Gamepad2, Lightbulb, Globe, Bot, Video, Pin, Flame } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
@@ -11,6 +11,7 @@ import DailyPlanCard from '../components/plan/DailyPlanCard';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
+import ProgressRing from '../components/ui/ProgressRing';
 import XpWidget from '../components/XpWidget';
 import { LEVELS, Level } from '../types';
 import { loadHomeDigest, type HomeDigest } from '../services/home/homeDigest';
@@ -95,6 +96,25 @@ const HomePage: React.FC = () => {
     [selectedYear, selectedMonth]
   );
 
+  // 本周活跃度（周一 → 周日），用于首页的轻量打卡柱状图
+  const weeklyActivity = useMemo(() => {
+    const now = new Date();
+    const todayKey = now.toISOString().split('T')[0];
+    const dayOfWeek = now.getDay();
+    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const monday = new Date(now);
+    monday.setDate(now.getDate() + mondayOffset);
+    const labels = ['一', '二', '三', '四', '五', '六', '日'];
+    return labels.map((label, i) => {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      return { label, key, active: checkInDates.includes(key), isToday: key === todayKey };
+    });
+  }, [checkInDates]);
+
+  const weeklyCheckedCount = weeklyActivity.filter((d) => d.active).length;
+
   const handleCheckIn = () => {
     const result = checkIn();
     if (result) {
@@ -158,12 +178,49 @@ const HomePage: React.FC = () => {
           className="mb-4"
         />
         {/* ① Hero 带：欢迎语 + 级别快捷切换 + 每日谚语 */}
-        <section className="rounded-card p-6 xl:p-8 mb-4 xl:mb-5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 text-white shadow-lg">
-          <div className="flex flex-col xl:flex-row xl:items-center gap-6 xl:gap-10">
-            <div className="flex-1 min-w-0">
-              <h2 className="text-xl xl:text-2xl font-bold mb-1.5 text-white">{t('home.heroTitle', '每天进步一点点')}</h2>
-              <p className="text-white/85 text-sm xl:text-base mb-5">{t('home.heroSubtitle', '与全球学习者一起，开启双语阅读之旅')}</p>
-              <div className="flex flex-wrap gap-2">
+        <section data-testid="home-hero" className="relative mb-4 overflow-hidden rounded-card-lg bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-e3 xl:mb-5">
+          {/* 渐变网格 + 光晕：纯装饰，不参与无障碍树 */}
+          <div className="bg-mesh absolute inset-0 opacity-95" aria-hidden="true" />
+          <div className="absolute -right-16 -top-24 h-64 w-64 rounded-full bg-white/15 blur-3xl motion-safe:animate-glow-pulse" aria-hidden="true" />
+          <div className="absolute -bottom-28 -left-10 h-56 w-56 rounded-full bg-fuchsia-300/25 blur-3xl" aria-hidden="true" />
+          <div className="bg-dots absolute inset-0 text-white/[0.07]" aria-hidden="true" />
+
+          <div className="relative z-10 flex flex-col gap-6 p-6 xl:flex-row xl:items-center xl:gap-10 xl:p-8">
+            <div className="min-w-0 flex-1">
+              <p className="eyebrow flex items-center gap-2 text-white/70">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                DAILY READING · 每日阅读
+              </p>
+              <h2 className="mt-2 text-2xl font-black tracking-tight text-white xl:text-4xl">
+                {t('home.heroTitle', '每天进步一点点')}
+              </h2>
+              <p className="mt-1.5 text-sm font-medium text-white/85 xl:text-base">
+                {t('home.heroSubtitle', '与全球学习者一起，开启双语阅读之旅')}
+              </p>
+              <p className="mt-1 text-xs text-white/60">Read a little every day, grow a lot over time.</p>
+
+              {/* 主行动按钮 */}
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <Link
+                  to="/articles"
+                  className="inline-flex h-11 items-center gap-2 rounded-control bg-white px-5 text-sm font-bold text-indigo-700 shadow-e2 transition-all duration-fast hover:-translate-y-0.5 hover:shadow-e3 focus-glow"
+                >
+                  <BookOpen className="h-4 w-4" aria-hidden="true" />
+                  {t('home.startReading', '开始阅读')}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/courses"
+                  className="inline-flex h-11 items-center gap-2 rounded-control border border-white/30 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur transition-all duration-fast hover:-translate-y-0.5 hover:bg-white/20 focus-glow"
+                >
+                  <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                  {t('home.viewCourses', '浏览课程')}
+                </Link>
+              </div>
+
+              {/* 级别快捷切换 */}
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                <span className="mr-1 text-xs text-white/70">{t('home.selectLevelLabel', '学习级别')}</span>
                 {LEVELS.map((level) => (
                   <Button
                     key={level.id}
@@ -179,26 +236,29 @@ const HomePage: React.FC = () => {
                   >
                     <span aria-hidden="true">{level.icon}</span>
                     <span>{level.nameZh}</span>
-                    {selectedLevel === level.id && <Check className="w-3.5 h-3.5" />}
+                    {selectedLevel === level.id && <Check className="h-3.5 w-3.5" />}
                   </Button>
                 ))}
               </div>
             </div>
-            <div className="xl:w-[400px] flex-shrink-0 bg-white/10 backdrop-blur rounded-xl p-4 border border-white/15">
-              <div className="flex items-center gap-2 mb-2">
-                <Sparkles className="w-4 h-4 text-yellow-300" />
-                <span className="text-xs font-medium text-white/85">{t('home.dailyQuote', '每日谚语')}</span>
+
+            {/* 每日谚语 / 习语卡片 */}
+            <div className="glass-strong xl:w-[380px] flex-shrink-0 rounded-card p-5 text-text-primary shadow-e3">
+              <div className="mb-3 flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-amber-500" aria-hidden="true" />
+                <span className="text-xs font-semibold text-text-secondary">{t('home.dailyQuote', '每日谚语')}</span>
+                <span className="ml-auto text-[10px] tracking-widest text-text-muted">DAILY</span>
               </div>
-              <p className="text-sm italic mb-1 leading-relaxed">
+              <p className="mb-1 font-serif text-sm italic leading-relaxed text-text-primary">
                 {todayQuote ? `"${todayQuote.text}"` : '\u00a0'}
               </p>
-              <p className="text-xs text-white/85 text-right">— {todayQuote?.author ?? ''}</p>
-              <div className="border-t border-white/15 mt-2 pt-2">
-                <p className="text-xs mb-0.5">
-                  <Pin className="inline w-3.5 h-3.5 text-yellow-300 mr-1" aria-hidden="true" />
-                  <span className="font-medium">{t('home.idiom', '习语：')}</span>{todayIdiom?.phrase ?? ''}
+              <p className="text-right text-xs text-text-muted">— {todayQuote?.author ?? ''}</p>
+              <div className="hairline-top mt-3 pt-3">
+                <p className="mb-0.5 text-xs text-text-primary">
+                  <Pin className="mr-1 inline h-3.5 w-3.5 text-violet-500" aria-hidden="true" />
+                  <span className="font-semibold">{t('home.idiom', '习语：')}</span>{todayIdiom?.phrase ?? ''}
                 </p>
-                <p className="text-xs text-white/85">{todayIdiom?.meaning ?? ''}</p>
+                <p className="text-xs text-text-muted">{todayIdiom?.meaning ?? ''}</p>
               </div>
             </div>
           </div>
@@ -218,54 +278,64 @@ const HomePage: React.FC = () => {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35 }}
-          className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 xl:gap-4 mb-4 xl:mb-5"
+          className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5 xl:gap-4 mb-4 xl:mb-5"
         >
-          <div className={`${cardBgClass} rounded-xl p-4 shadow-sm border flex items-center gap-3`}>
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${darkMode ? 'bg-indigo-900/60 text-indigo-400' : 'bg-indigo-50 text-indigo-600'}`}>
-              <Clock className="w-5 h-5" />
+          <div className="surface-card hover-lift flex items-center gap-3 p-4">
+            <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-control bg-gradient-to-br from-indigo-50 to-violet-100 text-indigo-600 dark:from-indigo-900/40 dark:to-violet-900/30 dark:text-indigo-300">
+              <Clock className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className={`text-lg font-bold ${textPrimaryClass} truncate`}>{totalReadingTime > 0 ? formatReadingTime(totalReadingTime) : '0分钟'}</p>
-              <p className={`text-xs ${textSecondaryClass}`}>累计时长</p>
+              <p className="truncate text-lg font-bold tracking-tight text-text-primary">{totalReadingTime > 0 ? formatReadingTime(totalReadingTime) : '0分钟'}</p>
+              <p className="text-xs text-text-muted">累计时长</p>
             </div>
           </div>
-          <div className={`${cardBgClass} rounded-xl p-4 shadow-sm border flex items-center gap-3`}>
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${darkMode ? 'bg-green-900/60 text-green-400' : 'bg-green-50 text-green-600'}`}>
-              <Calendar className="w-5 h-5" />
-            </div>
+
+          <div className="surface-card hover-lift flex items-center gap-3 p-4">
+            <ProgressRing
+              progress={Math.min(100, (monthlyCount / 30) * 100)}
+              size={46}
+              strokeWidth={5}
+              showLabel={false}
+              color="#34d399"
+              label="本月打卡进度"
+              className="flex-shrink-0"
+            />
             <div className="min-w-0">
-              <p className={`text-lg font-bold ${textPrimaryClass} truncate`}>{monthlyCount} 天</p>
-              <p className={`text-xs ${textSecondaryClass}`}>本月打卡</p>
+              <p className="truncate text-lg font-bold tracking-tight text-text-primary">{monthlyCount} <span className="text-sm font-medium text-text-muted">天</span></p>
+              <p className="text-xs text-text-muted">本月打卡 / 30</p>
             </div>
           </div>
-          <Link to="/vocabulary" className={`${cardBgClass} rounded-xl p-4 shadow-sm border flex items-center gap-3 hover:shadow-md transition-shadow`}>
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${darkMode ? 'bg-rose-900/60 text-rose-400' : 'bg-rose-50 text-rose-500'}`}>
-              <BookOpen className="w-5 h-5" />
+
+          <Link to="/vocabulary" className="surface-card hover-lift flex items-center gap-3 p-4">
+            <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-control bg-gradient-to-br from-rose-50 to-pink-100 text-rose-500 dark:from-rose-900/40 dark:to-pink-900/30 dark:text-rose-300">
+              <BookOpen className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className={`text-lg font-bold ${textPrimaryClass} truncate`}>{favorites.length} 个</p>
-              <p className={`text-xs ${textSecondaryClass}`}>生词本</p>
+              <p className="truncate text-lg font-bold tracking-tight text-text-primary">{favorites.length} <span className="text-sm font-medium text-text-muted">个</span></p>
+              <p className="text-xs text-text-muted">生词本</p>
             </div>
           </Link>
-          <Link to="/articles" className={`${cardBgClass} rounded-xl p-4 shadow-sm border flex items-center gap-3 hover:shadow-md transition-shadow`}>
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${darkMode ? 'bg-amber-900/60 text-amber-400' : 'bg-amber-50 text-amber-600'}`}>
-              <Library className="w-5 h-5" />
+
+          <Link to="/articles" className="surface-card hover-lift flex items-center gap-3 p-4">
+            <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-control bg-gradient-to-br from-amber-50 to-orange-100 text-amber-600 dark:from-amber-900/40 dark:to-orange-900/30 dark:text-amber-300">
+              <Library className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className={`text-lg font-bold ${textPrimaryClass} truncate`}>{digest?.articleCount ?? 0} 篇</p>
-              <p className={`text-xs ${textSecondaryClass}`}>文章库</p>
+              <p className="truncate text-lg font-bold tracking-tight text-text-primary">{digest?.articleCount ?? 0} <span className="text-sm font-medium text-text-muted">篇</span></p>
+              <p className="text-xs text-text-muted">文章库</p>
             </div>
           </Link>
+
           <Button
             onClick={() => setShowCheckIn(true)}
             variant={todayCheckedIn ? 'success' : 'primary'}
-            className="!h-auto !py-4 !rounded-card col-span-2 sm:col-span-1 !justify-start !text-left shadow-sm"
+            className="!h-auto !py-4 !rounded-card col-span-2 sm:col-span-1 !justify-start !text-left shadow-e1 hover:shadow-glow"
           >
-            <span className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
-              <Calendar className="w-5 h-5" />
+            <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-control bg-white/20">
+              <Calendar className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="min-w-0 text-left">
-              <span className="block text-lg font-bold truncate">{todayCheckedIn ? t('home.checkedIn', '已打卡') : t('home.checkIn', '打卡')}</span>
+              <span className="block truncate text-lg font-bold">{todayCheckedIn ? t('home.checkedIn', '已打卡') : t('home.checkIn', '打卡')}</span>
               <span className="block text-xs text-white/85">{todayCheckedIn ? t('home.tomorrow', '明天继续加油') : t('home.checkInXp', '立即打卡 +10 XP')}</span>
             </span>
           </Button>
@@ -368,6 +438,38 @@ const HomePage: React.FC = () => {
                   </span>
                 </Link>
               ))}
+            </div>
+
+            {/* 本周活跃度：轻量柱状图，数据来自真实打卡记录 */}
+            <div className="hairline-top mt-4 pt-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Flame className="h-4 w-4 text-amber-500" aria-hidden="true" />
+                  <h3 className="text-sm font-semibold text-text-primary">本周活跃度</h3>
+                  <span className="hidden text-[11px] text-text-muted sm:inline">Weekly activity</span>
+                </div>
+                <span className="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-600 dark:bg-violet-900/30 dark:text-violet-300">
+                  已打卡 {weeklyCheckedCount}/7 天
+                </span>
+              </div>
+              <div className="flex h-24 items-stretch gap-2" role="img" aria-label={`本周打卡 ${weeklyCheckedCount} 天`}>
+                {weeklyActivity.map((day) => (
+                  <div key={day.key} className="flex flex-1 flex-col items-center gap-1.5">
+                    <div className="flex w-full flex-1 items-end overflow-hidden rounded-md bg-surface-raised ring-1 ring-inset ring-border-subtle">
+                      <div
+                        className={`w-full rounded-md transition-all duration-slow ${
+                          day.active
+                            ? `bg-gradient-to-t from-indigo-500 to-violet-500 ${day.isToday ? 'h-full' : 'h-3/4'}`
+                            : 'h-1.5 bg-border-default'
+                        }`}
+                      />
+                    </div>
+                    <span className={`text-[11px] font-medium ${day.isToday ? 'text-violet-600 dark:text-violet-300' : 'text-text-muted'}`}>
+                      {day.label}{day.isToday ? '·今' : ''}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -565,11 +667,12 @@ const HomePage: React.FC = () => {
 
       {/* 打卡弹窗 */}
       {showCheckIn && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className={`${darkMode ? 'bg-gray-800' : 'bg-surface'} rounded-card w-full max-w-sm overflow-hidden`}>
+        <div className="fixed inset-0 z-modal flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
+          <div className="surface-card relative w-full max-w-sm overflow-hidden shadow-e4">
+            <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500" />
             {/* 打卡成功提示 */}
             {checkInSuccess && (
-              <div className="absolute inset-0 z-10 bg-white/95 dark:bg-gray-800/95 flex items-center justify-center">
+              <div className="glass-strong absolute inset-0 z-10 flex items-center justify-center">
                 <div className="text-center" role="status" aria-live="polite">
                   <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <Check className="w-8 h-8 text-green-500" />

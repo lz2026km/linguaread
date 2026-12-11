@@ -4,7 +4,7 @@ import { BookOpen, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const EmptyVocabulary: React.FC = () => {
-  const { t } = useTranslation();
+  useTranslation();
 
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4 text-center">

@@ -32,13 +32,16 @@ const ChartCard: React.FC<ChartCardProps> = ({
       initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
-      className={`rounded-card border border-subtle bg-surface p-6 shadow-e1 ${className}`}
+      className={`surface-card relative overflow-hidden p-5 sm:p-6 ${className}`}
     >
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-transparent opacity-80" />
+      <div className="mb-5 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-lg font-semibold text-text-primary">{title}</h3>
-          {titleZh && <p className="text-sm text-text-muted">{titleZh}</p>}
-          {subtitle && <p className="mt-1 text-xs text-text-muted">{subtitle}</p>}
+          <h3 className="text-base font-bold tracking-tight text-text-primary sm:text-lg">
+            {title}
+            {titleZh && <span className="ml-2 text-sm font-normal text-text-muted">{titleZh}</span>}
+          </h3>
+          {subtitle && <p className="mt-1 text-pretty text-xs leading-zh text-text-muted">{subtitle}</p>}
         </div>
         {actions && <div className="flex flex-shrink-0 items-center gap-2">{actions}</div>}
       </div>

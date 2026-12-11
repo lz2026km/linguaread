@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Clock, BookOpen, Eye } from 'lucide-react';
+import { Clock, Eye } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 
 interface BlogCardProps {

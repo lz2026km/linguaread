@@ -20,9 +20,13 @@ describe('exportFormats', () => {
       href: '',
       download: '',
       click: vi.fn(),
-    } as any);
-    vi.spyOn(document.body, 'appendChild').mockImplementation((() => {}) as any);
-    vi.spyOn(document.body, 'removeChild').mockImplementation((() => {}) as any);
+    } as unknown as HTMLAnchorElement);
+    vi.spyOn(document.body, 'appendChild').mockImplementation(
+      (() => {}) as unknown as typeof document.body.appendChild
+    );
+    vi.spyOn(document.body, 'removeChild').mockImplementation(
+      (() => {}) as unknown as typeof document.body.removeChild
+    );
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
   });

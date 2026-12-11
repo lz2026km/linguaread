@@ -1,5 +1,4 @@
 import React, { useMemo, useCallback } from 'react';
-import { motion } from 'framer-motion';
 import SkillNode from './SkillNode';
 
 interface Skill {
@@ -118,7 +117,7 @@ const SkillTree: React.FC<SkillTreeProps> = ({
 
       {/* Skill nodes (HTML overlays) */}
       <div className="relative" style={{ marginTop: `-${svgHeight}px`, height: svgHeight }}>
-        {levels.map(([level, levelSkills], levelIndex) =>
+        {levels.map(([, levelSkills], levelIndex) =>
           levelSkills.map((skill, index) => {
             const pos = getNodePosition(levelIndex, index, levelSkills.length);
             return (

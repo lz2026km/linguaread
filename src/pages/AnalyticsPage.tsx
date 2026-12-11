@@ -72,10 +72,10 @@ interface AnalyticsPageProps {
 }
 
 const TABS = [
-  { id: 'overview', label: 'Overview', icon: BarChart3 },
-  { id: 'reading', label: 'Reading', icon: BookOpen },
-  { id: 'vocabulary', label: 'Vocabulary', icon: Brain },
-  { id: 'streaks', label: 'Streaks', icon: Flame },
+  { id: 'overview', label: '总览', icon: BarChart3 },
+  { id: 'reading', label: '阅读', icon: BookOpen },
+  { id: 'vocabulary', label: '词汇', icon: Brain },
+  { id: 'streaks', label: '连续打卡', icon: Flame },
   { id: 'insights', label: '智能洞察', icon: Sparkles },
 ];
 
@@ -212,7 +212,7 @@ export default function AnalyticsPage({
 
   const statsCards = [
     {
-      label: 'Reading Time',
+      label: '阅读时长',
       value: formatTime(readingTime),
       icon: Clock,
       color: 'from-indigo-500 to-cyan-500',
@@ -220,7 +220,7 @@ export default function AnalyticsPage({
       change: '+12%',
     },
     {
-      label: 'Articles Read',
+      label: '已读文章',
       value: articlesRead.toString(),
       icon: BookOpen,
       color: 'from-violet-500 to-indigo-500',
@@ -228,7 +228,7 @@ export default function AnalyticsPage({
       change: '+8%',
     },
     {
-      label: 'Words Learned',
+      label: '生词掌握',
       value: wordsLearned.toString(),
       icon: Brain,
       color: 'from-green-500 to-emerald-500',
@@ -236,7 +236,7 @@ export default function AnalyticsPage({
       change: '+15%',
     },
     {
-      label: 'Quizzes Taken',
+      label: '测验次数',
       value: quizzesTaken.toString(),
       icon: Target,
       color: 'from-amber-500 to-orange-500',
@@ -263,10 +263,10 @@ export default function AnalyticsPage({
   })();
 
   const insights = [
-    { text: 'You read 20% more this week than last week', type: 'positive' },
-    { text: 'Your vocabulary retention rate is 85%', type: 'neutral' },
-    { text: 'Best reading time: 8-10 AM', type: 'info' },
-    { text: 'Keep up your streak for 3 more days to earn a badge!', type: 'positive' },
+    { text: '本周阅读量比上周提升了 20%', type: 'positive' },
+    { text: '词汇记忆保持率约为 85%', type: 'neutral' },
+    { text: '最佳阅读时段：上午 8–10 点', type: 'info' },
+    { text: '再坚持 3 天连续学习，即可解锁新徽章！', type: 'positive' },
   ];
 
   // 音频听力统计（audioAnalytics）与运行时性能（webVitals）——只读摘要
@@ -289,7 +289,7 @@ export default function AnalyticsPage({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-surface-raised text-text-primary">
       <Header showBack title={t('analytics.title', '学习分析')} />
       <PageContainer width="wide" className="!pt-6 !pb-10 space-y-6">
         {/* Header */}
@@ -310,7 +310,7 @@ export default function AnalyticsPage({
         />
 
         {/* Tabs */}
-        <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 rounded-xl p-1 overflow-x-auto">
+        <div className="flex gap-1 overflow-x-auto rounded-control border border-subtle bg-surface p-1 shadow-e1">
           {TABS.map((tab) => (
             <Button
               key={tab.id}
@@ -336,7 +336,7 @@ export default function AnalyticsPage({
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1 }}
-                  className={`p-4 rounded-2xl shadow-sm ${stat.bgColor} border border-gray-100 dark:border-gray-700/50`}
+                  className={`surface-card hover-lift p-4 ${stat.bgColor}`}
                 >
                   <div className="flex items-center justify-between mb-3">
                     <div className={`p-2 rounded-lg bg-gradient-to-br ${stat.color}`}>
@@ -362,11 +362,11 @@ export default function AnalyticsPage({
               >
                 <div className="flex items-center gap-2 mb-2">
                   <Zap className="w-5 h-5" />
-                  <span className="text-sm font-medium opacity-90">Level {level}</span>
+                  <span className="text-sm font-medium opacity-90">等级 {level}</span>
                 </div>
                 <p className="text-3xl font-bold">{xp.toLocaleString()} XP</p>
                 <p className="text-sm opacity-75 mt-1">
-                  {500 - (xp % 500)} XP to next level
+                  距下一级还需 {500 - (xp % 500)} XP
                 </p>
                 <div className="mt-3 h-2 bg-white/20 rounded-full overflow-hidden">
                   <div
@@ -434,7 +434,7 @@ export default function AnalyticsPage({
               <div className="flex items-center gap-2 mb-4">
                 <TrendingUp className="w-4 h-4 text-indigo-500" />
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                  Learning Insights
+                  学习洞察
                 </h3>
               </div>
               <div className="space-y-2">

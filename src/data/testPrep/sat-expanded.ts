@@ -1,4 +1,4 @@
-import { TestQuestion, TestSection } from './sat';
+import { TestSection } from './sat';
 
 export const satExpandedReadingQuestions: TestSection[] = [
   {

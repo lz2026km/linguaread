@@ -8,7 +8,7 @@ interface StreakCounterProps {
   insuranceDays?: number;
 }
 
-export default function StreakCounter({ streak, lastCheckIn, insuranceDays = 0 }: StreakCounterProps) {
+export default function StreakCounter({ streak, insuranceDays = 0 }: StreakCounterProps) {
   const calendarDays = useMemo(() => {
     const days: { date: Date; checked: boolean; isToday: boolean }[] = [];
     const today = new Date();
@@ -17,10 +17,6 @@ export default function StreakCounter({ streak, lastCheckIn, insuranceDays = 0 }
     for (let i = 6; i >= 0; i--) {
       const date = new Date(today);
       date.setDate(date.getDate() - i);
-      const checkInDate = new Date(lastCheckIn);
-      checkInDate.setHours(0, 0, 0, 0);
-      const diffDays = Math.floor((today.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24));
-      const checked = i < diffDays || (i === 0 && diffDays >= 0);
       days.push({
         date,
         checked: i <= Math.min(streak - 1, 6),
@@ -28,7 +24,7 @@ export default function StreakCounter({ streak, lastCheckIn, insuranceDays = 0 }
       });
     }
     return days;
-  }, [streak, lastCheckIn]);
+  }, [streak]);
 
   const encouragement = useMemo(() => {
     if (streak === 0) return 'Start your streak today!';

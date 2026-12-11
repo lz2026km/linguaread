@@ -90,9 +90,9 @@ const Tooltip: React.FC<TooltipProps> = ({
         id={tooltipId}
         role="tooltip"
         aria-hidden={!visible}
-        className={`pointer-events-none absolute z-tooltip whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs font-medium text-white shadow-e1 transition-opacity duration-150 dark:bg-gray-700 ${
+        className={`pointer-events-none absolute z-tooltip max-w-[16rem] whitespace-normal rounded-control bg-gray-900/95 px-2.5 py-1.5 text-center text-xs font-medium leading-snug text-white shadow-e3 ring-1 ring-white/10 backdrop-blur transition-all duration-fast dark:bg-gray-800/95 ${
           positionClasses[position]
-        } ${visible ? 'opacity-100' : 'invisible opacity-0'}`}
+        } ${visible ? 'translate-y-0 scale-100 opacity-100' : 'invisible scale-95 opacity-0'}`}
       >
         {content}
       </div>

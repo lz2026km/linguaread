@@ -18,7 +18,7 @@ interface SeasonalEventBannerProps {
 }
 
 const SeasonalEventBanner: React.FC<SeasonalEventBannerProps> = ({ event, onJoin }) => {
-  const { t } = useTranslation();
+  useTranslation();
 
   const getTimeRemaining = (): string => {
     const now = new Date();

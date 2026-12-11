@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { Sparkles, Clock, BookOpen, ArrowRight, Info } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 import { Article, Level } from '../../types';
-import { getRecommendations, RecommendationResult } from '../../services/recommendation';
+import { getRecommendations } from '../../services/recommendation';
 import { articles } from '../../data/articles';
 import { getReadingHistory } from '../../utils/storage/readingHistory';
 
@@ -48,7 +48,7 @@ const CATEGORY_ICONS: Record<string, string> = {
 const UpNextRecommendations: React.FC = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { darkMode, selectedLevel, favoriteArticles, quizHistory } = useApp();
+  const { darkMode, selectedLevel, favoriteArticles } = useApp();
   const lang = i18n.language;
 
   const readingHistory = useMemo(() => {
@@ -84,11 +84,14 @@ const UpNextRecommendations: React.FC = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.3 }}
     >
-      <div className="flex items-center gap-2 mb-3 px-1">
-        <Sparkles className={`w-5 h-5 ${darkMode ? 'text-yellow-400' : 'text-yellow-500'}`} />
-        <h2 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+      <div className="mb-3 flex items-center gap-2 px-1">
+        <span className="flex h-8 w-8 items-center justify-center rounded-control bg-gradient-to-br from-amber-100 to-orange-100 text-amber-600 dark:from-amber-900/40 dark:to-orange-900/30 dark:text-amber-300">
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <h2 className={`text-lg font-bold tracking-tight ${darkMode ? 'text-white' : 'text-gray-800'}`}>
           {t('home.upNext')}
         </h2>
+        <span className="hidden text-[11px] tracking-widest text-text-muted sm:inline">FOR YOU</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -98,11 +101,7 @@ const UpNextRecommendations: React.FC = () => {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 + idx * 0.08, duration: 0.4 }}
-            className={`group relative rounded-control overflow-hidden border transition-all hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer ${
-              darkMode
-                ? 'bg-gray-800 border-gray-700 hover:border-indigo-500/50'
-                : 'bg-white border-gray-100 hover:border-indigo-200'
-            }`}
+            className="surface-card hover-lift group relative cursor-pointer overflow-hidden active:scale-[0.98]"
             onClick={() => handleArticleClick(rec.article.id)}
           >
             <div className="p-4">

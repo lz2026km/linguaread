@@ -1,5 +1,3 @@
-import { User } from '../../types/auth';
-
 interface OAuthMockData {
   email: string;
   name: string;

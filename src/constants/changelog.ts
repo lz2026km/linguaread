@@ -13,6 +13,16 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.36',
+    date: '2026-12-12',
+    changes: [
+      '大幅优化：构建产物预压缩(gzip/brotli)与预览服务按需下发，传输体积降低约82%；慢页(阅读理解/写作)首屏提速',
+      '大幅美化：设计令牌、首页与仪表盘、内容卡片与图表的整体视觉升级，保持indigo/violet品牌与中文优先',
+      '大幅修复：定时器/Promise/静默失败/存储防御/数据重复ID等BUG扫描修复，lint警告大幅清理',
+      '版本号统一为v7.1.36',
+    ],
+  },
+  {
     version: '7.1.35',
     date: '2026-12-11',
     changes: [

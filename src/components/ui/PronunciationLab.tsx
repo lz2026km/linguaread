@@ -19,7 +19,6 @@ const DEFAULT_WORDS = [
 
 const PronunciationLab: React.FC<PronunciationLabProps> = ({
   words = DEFAULT_WORDS,
-  onClose,
 }) => {
   const { darkMode } = useApp();
   const [currentIndex, setCurrentIndex] = useState(0);

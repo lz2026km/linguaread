@@ -10,7 +10,7 @@ import { AllProviders, ProvidersWithRoute } from './Providers';
 interface RenderWithProvidersOptions extends Omit<RenderOptions, 'wrapper'> {
   route?: string;
   darkMode?: boolean;
-  initialProps?: Record<string, any>;
+  initialProps?: Record<string, unknown>;
 }
 
 export function renderWithProviders(

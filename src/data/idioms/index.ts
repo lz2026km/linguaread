@@ -42,7 +42,19 @@ const CATEGORY_GROUPS: Record<string, string[]> = {
 };
 const CANONICAL_CATEGORIES = ['academic', 'business', 'everyday', 'slang', 'regional', 'story', 'sports', 'emotions', 'nature', 'communication', 'work', 'other'];
 
-type LooseEntry = { [key: string]: any };
+interface LooseEntry {
+  id?: string | number;
+  phrase?: string;
+  idiom?: string;
+  meaning: string;
+  meaningZh?: string;
+  example: string;
+  exampleZh?: string;
+  category?: string;
+  origin?: string;
+  register?: string;
+  l1Equivalent?: string;
+}
 
 export function canonicalIdiomCategory(raw: string): string {
   if (CANONICAL_CATEGORIES.includes(raw)) return raw;
@@ -55,12 +67,12 @@ export function canonicalIdiomCategory(raw: string): string {
 const normalize = (
   source: string,
   entries: LooseEntry[],
-  getCategory: (entry: any) => string,
+  getCategory: (entry: LooseEntry) => string,
   phraseKey: 'phrase' | 'idiom' = 'phrase',
 ): AggregatedIdiom[] =>
   entries.map((entry, index) => ({
     key: `${source}-${entry.id ?? index + 1}`,
-    idiom: entry[phraseKey],
+    idiom: entry[phraseKey] as string,
     meaning: entry.meaning,
     meaningZh: entry.meaningZh,
     example: entry.example,

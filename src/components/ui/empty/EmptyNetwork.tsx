@@ -5,7 +5,7 @@ import Button from '../Button';
 
 
 const EmptyNetwork: React.FC = () => {
-  const { t } = useTranslation();
+  useTranslation();
 
   const handleRetry = () => {
     window.location.reload();

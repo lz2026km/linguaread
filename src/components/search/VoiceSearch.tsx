@@ -9,20 +9,28 @@ interface VoiceSearchProps {
   onError?: (error: string) => void;
 }
 
-interface SpeechRecognitionEvent extends Event {
-  results: SpeechRecognitionResultList;
-  resultIndex: number;
+// Vendor-prefixed recognition constructors are absent from lib.dom; describe
+// only the surface this component uses. Event types come from src/types/globals.d.ts.
+interface RecognitionInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  maxAlternatives: number;
+  start(): void;
+  stop(): void;
+  abort(): void;
+  onresult: ((event: SpeechRecognitionEvent) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
+  onend: (() => void) | null;
 }
 
-interface SpeechRecognitionErrorEvent extends Event {
-  error: string;
-}
+type RecognitionConstructor = new () => RecognitionInstance;
 
-declare global {
-  interface Window {
-    SpeechRecognition?: any;
-    webkitSpeechRecognition?: any;
-  }
+// A local view of `window` avoids a global augmentation that could conflict
+// with other modules' vendor-API shims.
+interface RecognitionWindow extends Window {
+  SpeechRecognition?: RecognitionConstructor;
+  webkitSpeechRecognition?: RecognitionConstructor;
 }
 
 const VoiceSearch: React.FC<VoiceSearchProps> = ({ onResult, onError }) => {
@@ -32,10 +40,11 @@ const VoiceSearch: React.FC<VoiceSearchProps> = ({ onResult, onError }) => {
   const [isSupported, setIsSupported] = useState(true);
   const [transcript, setTranscript] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<RecognitionInstance | null>(null);
 
   useEffect(() => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const speechWindow = window as RecognitionWindow;
+    const SpeechRecognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       setIsSupported(false);
       return;

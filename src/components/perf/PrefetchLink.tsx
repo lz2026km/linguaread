@@ -1,5 +1,5 @@
 import React, { useCallback, useRef } from 'react';
-import { Link, LinkProps, useNavigate } from 'react-router-dom';
+import { Link, LinkProps } from 'react-router-dom';
 import { prefetchRoute } from './prefetchRoute';
 
 interface PrefetchLinkProps extends Omit<LinkProps, 'to'> {
@@ -16,7 +16,6 @@ export default function PrefetchLink({
   className = '',
   ...props
 }: PrefetchLinkProps) {
-  const navigate = useNavigate();
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleMouseEnter = useCallback(() => {

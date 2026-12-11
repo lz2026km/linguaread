@@ -77,12 +77,16 @@ const HomeDashboardWidgets: React.FC = () => {
   return (
     <section data-testid="home-dashboard-widgets" className="space-y-5" aria-label={t('home.dashboard', '学习概览')}>
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <HeroBanner
-          streak={stats.streak}
-          articlesRead={stats.articlesRead}
-          wordsLearned={stats.wordsLearned}
-          studyMinutes={stats.studyMinutes}
-        />
+        {/* Demoted to a compact summary: HomePage owns the single hero. */}
+        <div className="min-w-0 flex-1">
+          <HeroBanner
+            compact
+            streak={stats.streak}
+            articlesRead={stats.articlesRead}
+            wordsLearned={stats.wordsLearned}
+            studyMinutes={stats.studyMinutes}
+          />
+        </div>
         <div className="flex items-center gap-3">
           <NotificationsBadge count={0} />
           <QuickAddFab />

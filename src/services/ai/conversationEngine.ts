@@ -39,7 +39,6 @@ export interface ConversationResponse {
 }
 
 const SESSION_KEY = 'linguaread_conversation_sessions';
-const MAX_MESSAGES = 100;
 const MAX_SESSIONS = 10;
 
 const GRAMMAR_RESPONSES: Record<string, string[]> = {
@@ -186,14 +185,6 @@ export function processMessage(
   session: ConversationSession,
   userMessage: string
 ): ConversationResponse {
-  const messageId = generateId();
-  const userMsg: ConversationMessage = {
-    id: messageId,
-    role: 'user',
-    content: userMessage,
-    timestamp: Date.now(),
-  };
-
   const newTopic = detectTopic(userMessage);
   const topicShift = newTopic !== session.context.currentTopic ? newTopic : undefined;
 

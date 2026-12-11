@@ -1,4 +1,6 @@
 import { useId, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import '../../i18n';
 import {
   AreaChart,
   Area,
@@ -14,20 +16,33 @@ interface LearningVelocityChartProps {
   data: Array<{ week: string; wordsPerWeek: number }>;
 }
 
-function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ value: number }>; label?: string }) {
+type Translate = (key: string, options?: Record<string, string | number>) => string;
+
+function CustomTooltip({
+  active,
+  payload,
+  label,
+  t,
+}: {
+  active?: boolean;
+  payload?: Array<{ value: number }>;
+  label?: string;
+  t: Translate;
+}) {
   if (!active || !payload?.length) return null;
 
   return (
     <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-lg dark:border-gray-600 dark:bg-gray-800">
       <p className="text-xs text-text-muted">{label}</p>
       <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
-        {payload[0].value.toLocaleString()} words/week
+        {payload[0].value.toLocaleString()}{t('analysis.perWeek')}
       </p>
     </div>
   );
 }
 
 export default function LearningVelocityChart({ data }: LearningVelocityChartProps) {
+  const { t } = useTranslation();
   // Static gradient ids collide when several charts are mounted at once.
   const idPrefix = useId().replace(/:/g, '');
   const velocityGradientId = `${idPrefix}-velocity-gradient`;
@@ -67,18 +82,23 @@ export default function LearningVelocityChart({ data }: LearningVelocityChartPro
   }, [data, stats]);
 
   const trendArrow = stats.trend === 'up' ? '\u2191' : stats.trend === 'down' ? '\u2193' : '\u2192';
+  const trendLabel = stats.trend === 'up'
+    ? t('analysis.trendUp')
+    : stats.trend === 'down'
+      ? t('analysis.trendDown')
+      : t('analysis.trendStable');
   const trendColor = stats.trend === 'up' ? 'text-green-600 dark:text-green-400' : stats.trend === 'down' ? 'text-red-500 dark:text-red-400' : 'text-text-muted';
 
   return (
     <div className="rounded-control border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-          Learning Velocity
+          {t('analysis.velocity')}
         </h3>
         <div className="flex items-center gap-3 text-xs text-text-muted">
-          <span>Avg: <strong className="text-gray-900 dark:text-white">{stats.avg}</strong>/wk</span>
-          <span>Total: <strong className="text-gray-900 dark:text-white">{stats.total.toLocaleString()}</strong></span>
-          <span className={trendColor}>{trendArrow} {stats.trend}</span>
+          <span>{t('analysis.avgShort')}: <strong className="text-gray-900 dark:text-white">{stats.avg}</strong>{t('analysis.perWeek')}</span>
+          <span>{t('analysis.total')}: <strong className="text-gray-900 dark:text-white">{stats.total.toLocaleString()}</strong></span>
+          <span className={trendColor}>{trendArrow} {trendLabel}</span>
         </div>
       </div>
 
@@ -115,14 +135,14 @@ export default function LearningVelocityChart({ data }: LearningVelocityChartPro
               axisLine={false}
               tickLine={false}
             />
-            <Tooltip content={<CustomTooltip />} />
+            <Tooltip content={<CustomTooltip t={t} />} />
             <ReferenceLine
               y={stats.avg}
               stroke="var(--border-strong)"
               strokeDasharray="4 4"
               strokeWidth={1}
               label={{
-                value: `avg ${stats.avg}`,
+                value: t('analysis.avgReference', { value: stats.avg }),
                 position: 'right',
                 fontSize: 9,
                 fill: 'var(--chart-axis)',
@@ -154,11 +174,11 @@ export default function LearningVelocityChart({ data }: LearningVelocityChartPro
       <div className="mt-2 flex items-center justify-center gap-4 text-2xs text-text-muted">
         <span className="flex items-center gap-1">
           <span className="inline-block h-0.5 w-3 bg-indigo-500" />
-          Words per week
+          {t('analysis.wordsPerWeek')}
         </span>
         <span className="flex items-center gap-1">
           <span className="inline-block h-0.5 w-3 bg-amber-500" />
-          Trend
+          {t('analysis.trend')}
         </span>
       </div>
     </div>

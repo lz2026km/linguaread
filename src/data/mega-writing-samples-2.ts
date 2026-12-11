@@ -1,5 +1,5 @@
 // Content workstream A (v7.1.35): 400 model essays matched to megaWritingPrompts2.
-import type { ModelEssay, WritingRubricScore } from './mega-writing-samples';
+import type { ModelEssay } from './mega-writing-samples';
 
 export interface ModelEssayExtended extends ModelEssay {
   essayZh: string;

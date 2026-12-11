@@ -132,6 +132,7 @@ export default VirtualizedList;
  */
 export const VIRTUALIZATION_THRESHOLD = 40;
 
+// eslint-disable-next-line react-refresh/only-export-components -- Pure helper kept here for compatibility: six pages and one test import it from this path, so moving it would break call sites outside this workstream; HMR of the component is unaffected.
 export function shouldVirtualize(
   itemCount: number,
   itemHeight: number,

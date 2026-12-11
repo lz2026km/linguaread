@@ -101,6 +101,10 @@ const satAdvancedRenumbered = satAdvancedVocabulary.map((v, i) => ({
   id: `satadv${String(i + 1).padStart(3, '0')}`,
 }));
 
+// The corpus merges ~40 datasets with incompatible shapes (some omit `level`
+// or `frequency`). A single `any` keeps the published type stable for callers
+// that read dataset-specific fields without a narrowing step.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AllVocabularyEntry = VocabularyEntry | AdvancedVocabularyEntry | any;
 
 const tagged = <T extends object>(entries: T[], category: string): Array<T & { category?: string }> =>

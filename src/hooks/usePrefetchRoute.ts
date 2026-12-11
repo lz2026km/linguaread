@@ -3,7 +3,7 @@
  * Dynamically imports route chunks when user hovers over links.
  */
 
-import { useRef, useCallback } from 'react';
+import { useRef, useCallback, useEffect } from 'react';
 
 type RouteImport = () => Promise<unknown>;
 
@@ -45,6 +45,10 @@ export function usePrefetchRoute(
       timeoutRef.current = null;
     }
   }, []);
+
+  // A hover can be in flight when the link unmounts; do not let the deferred
+  // import (and its state-free callback) run after teardown.
+  useEffect(() => cancelPrefetch, [cancelPrefetch]);
 
   const onMouseEnter = useCallback(() => {
     prefetch();

@@ -190,7 +190,6 @@ export function getAdaptiveRecommendations(
 ): AdaptiveRecommendation[] {
   const scores = getStoredScores();
   const currentLevel = scores[currentSkill] || 0;
-  const completed = getStoredProgress();
 
   const recommendations: AdaptiveRecommendation[] = [];
 
@@ -267,7 +266,7 @@ export function updateSkillScore(skill: string, score: number): void {
   storeScores(scores);
 }
 
-export function markModuleCompleted(moduleId: string, score: number): void {
+export function markModuleCompleted(moduleId: string, _score: number): void {
   const completed = getStoredProgress();
   if (!completed.includes(moduleId)) {
     completed.push(moduleId);

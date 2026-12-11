@@ -9,6 +9,12 @@ interface HeroBannerProps {
   articlesRead: number;
   wordsLearned: number;
   studyMinutes: number;
+  /**
+   * Compact summary strip. Keeps greeting, date, streak and every stat, but
+   * drops the full-bleed gradient hero treatment so a page that already owns
+   * a hero renders exactly one.
+   */
+  compact?: boolean;
 }
 
 const getGreeting = (lang: string): string => {
@@ -42,6 +48,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
   articlesRead,
   wordsLearned,
   studyMinutes,
+  compact = false,
 }) => {
   const { t, i18n } = useTranslation();
   const { darkMode } = useApp();
@@ -56,8 +63,49 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
     { icon: Clock, value: `${studyMinutes}m`, label: t('home.readingTime') },
   ], [articlesRead, wordsLearned, studyMinutes, t]);
 
+  // Demoted variant: a normal surface card, not a second hero.
+  if (compact) {
+    return (
+      <motion.div
+        data-testid="compact-hero-summary"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+        className="surface-card flex flex-wrap items-center gap-4 p-4"
+        aria-label={t('home.dashboard', '学习概览')}
+      >
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-sm font-bold text-text-primary">{greeting}</h2>
+            {streak > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-xs font-semibold text-orange-600 dark:bg-orange-900/30 dark:text-orange-300">
+                <Flame className="h-3 w-3" aria-hidden="true" />
+                {streak} {t('home.streak')}
+              </span>
+            )}
+          </div>
+          <p className="mt-0.5 text-xs text-text-muted">{formattedDate}</p>
+        </div>
+
+        <div className="grid flex-1 grid-cols-3 gap-2 sm:max-w-md">
+          {stats.map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-control bg-surface-raised px-2 py-2 text-center ring-1 ring-inset ring-border-subtle"
+            >
+              <stat.icon className="mx-auto mb-1 h-3.5 w-3.5 text-indigo-500 dark:text-indigo-300" aria-hidden="true" />
+              <div className="text-sm font-bold leading-tight text-text-primary">{stat.value}</div>
+              <div className="truncate text-2xs text-text-muted">{stat.label}</div>
+            </div>
+          ))}
+        </div>
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div
+      data-testid="hero-banner"
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
@@ -92,10 +140,11 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3, duration: 0.5 }}
-              className="text-white text-sm mt-1"
+              className="text-white/85 text-sm mt-1"
             >
               {formattedDate}
             </motion.p>
+            <p className="mt-0.5 text-xs text-white/60">Keep learning, keep growing.</p>
           </div>
 
           {streak > 0 && (
@@ -139,4 +188,3 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
 };
 
 export default HeroBanner;
-

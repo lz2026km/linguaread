@@ -132,7 +132,7 @@ export async function getAll<S extends StoreName>(
     return await db.getAll(storeName);
   } catch (error) {
     console.error(`Failed to getAll from ${storeName}:`, error);
-    return localStorageFallback.getAll(storeName);
+    return localStorageFallback.getAll(storeName) as LinguareadDB[S]['value'][];
   }
 }
 
@@ -145,7 +145,7 @@ export async function getById<S extends StoreName>(
     return await db.get(storeName, id);
   } catch (error) {
     console.error(`Failed to getById from ${storeName}:`, error);
-    return localStorageFallback.getById(storeName, id);
+    return localStorageFallback.getById(storeName, id) as LinguareadDB[S]['value'] | undefined;
   }
 }
 
@@ -204,11 +204,19 @@ export async function count<S extends StoreName>(
 export async function getByIndex<S extends StoreName>(
   storeName: S,
   indexName: string,
-  query: any
+  query: string | number
 ): Promise<LinguareadDB[S]['value'][]> {
   try {
     const db = await openDatabase();
-    return await db.getAllFromIndex(storeName, indexName as any, query);
+    // The index name is supplied dynamically by callers, so it cannot be
+    // narrowed to the schema's literal union at this boundary.
+    return await db.getAllFromIndex(
+      storeName,
+      indexName as keyof LinguareadDB[S]['indexes'] & string,
+      // The key type is derived from a dynamically chosen index and cannot be
+      // expressed at this generic boundary without an unchecked cast.
+      query as never
+    );
   } catch (error) {
     console.error(`Failed to getByIndex from ${storeName}:`, error);
     return [];
@@ -268,8 +276,13 @@ export async function deleteAll<S extends StoreName>(
 
 const LS_PREFIX = 'linguaread_idb_fallback_';
 
+/** Minimal shape shared by every persisted record in the fallback cache. */
+interface FallbackRecord {
+  id?: string;
+}
+
 const localStorageFallback = {
-  getAll(storeName: string): any[] {
+  getAll(storeName: string): FallbackRecord[] {
     try {
       const data = localStorage.getItem(`${LS_PREFIX}${storeName}`);
       return data ? JSON.parse(data) : [];
@@ -278,14 +291,14 @@ const localStorageFallback = {
     }
   },
 
-  getById(storeName: string, id: string): any | undefined {
+  getById(storeName: string, id: string): FallbackRecord | undefined {
     const items = this.getAll(storeName);
-    return items.find((item: any) => item.id === id);
+    return items.find(item => item.id === id);
   },
 
-  put(storeName: string, value: any): void {
+  put(storeName: string, value: FallbackRecord): void {
     const items = this.getAll(storeName);
-    const idx = items.findIndex((item: any) => item.id === value.id);
+    const idx = items.findIndex(item => item.id === value.id);
     if (idx >= 0) items[idx] = value;
     else items.push(value);
     try {
@@ -296,7 +309,7 @@ const localStorageFallback = {
   },
 
   deleteById(storeName: string, id: string): void {
-    const items = this.getAll(storeName).filter((item: any) => item.id !== id);
+    const items = this.getAll(storeName).filter(item => item.id !== id);
     localStorage.setItem(`${LS_PREFIX}${storeName}`, JSON.stringify(items));
   },
 

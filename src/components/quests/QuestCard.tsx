@@ -12,7 +12,6 @@ interface QuestCardProps {
 
 const QuestCard: React.FC<QuestCardProps> = ({
   quest,
-  onComplete,
   darkMode = false,
 }) => {
   const categoryColor = CATEGORY_COLORS[quest.category] || 'bg-gray-100 text-gray-700';

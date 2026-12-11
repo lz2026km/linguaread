@@ -1,4 +1,4 @@
-import { TestQuestion, TestSection } from './ielts';
+import { TestSection } from './ielts';
 
 export const ieltsExpandedQuestions: TestSection[] = [
   {

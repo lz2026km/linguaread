@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
@@ -34,6 +34,8 @@ export default function WordLookupHistory({
   onClearHistory,
 }: WordLookupHistoryProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  // Unique per instance so multiple histories can coexist without duplicate ids.
+  const clearTitleId = useId();
   const [searchQuery, setSearchQuery] = useState('');
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showReview, setShowReview] = useState(false);
@@ -247,10 +249,10 @@ export default function WordLookupHistory({
               transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
               role="dialog"
               aria-modal="true"
-              aria-labelledby="lookup-clear-title"
+              aria-labelledby={clearTitleId}
               className="relative z-10 w-full max-w-sm bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl"
             >
-              <h3 id="lookup-clear-title" className="text-lg font-semibold text-gray-900 dark:text-white">
+              <h3 id={clearTitleId} className="text-lg font-semibold text-gray-900 dark:text-white">
                 清空查词历史？
               </h3>
               <p className="text-sm text-text-muted mt-2">

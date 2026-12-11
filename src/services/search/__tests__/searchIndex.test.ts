@@ -131,7 +131,6 @@ describe('searchIndex', () => {
 
     it('should restore terms correctly', () => {
       persistIndex(index);
-      const loaded = loadIndex!;
       const restored = loadIndex();
       expect(restored!.terms.size).toBe(index.terms.size);
     });

@@ -1,4 +1,6 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import '../../i18n';
 import { motion } from 'framer-motion';
 import { Flame, Trophy, Target } from 'lucide-react';
 
@@ -15,6 +17,7 @@ export default function StudyStreakWidget({
   last30Days = [],
   streakGoal = 30,
 }: StudyStreakWidgetProps) {
+  const { t } = useTranslation();
   const checkedInSet = useMemo(() => new Set(last30Days), [last30Days]);
 
   const days = useMemo(() => {
@@ -44,7 +47,7 @@ export default function StudyStreakWidget({
     >
       <div className="flex items-center gap-2 mb-4">
         <Flame className="w-4 h-4 text-orange-500" />
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Study Streak</h3>
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{t('analysis.studyStreak')}</h3>
       </div>
 
       {/* Stats */}
@@ -55,7 +58,7 @@ export default function StudyStreakWidget({
           </div>
           <div>
             <p className="text-lg font-bold text-gray-900 dark:text-white">{currentStreak}</p>
-            <p className="text-2xs text-text-muted">Current</p>
+            <p className="text-2xs text-text-muted">{t('analysis.current')}</p>
           </div>
         </div>
         <div className="w-px h-8 bg-gray-200 dark:bg-gray-700" />
@@ -65,7 +68,7 @@ export default function StudyStreakWidget({
           </div>
           <div>
             <p className="text-lg font-bold text-gray-900 dark:text-white">{bestStreak}</p>
-            <p className="text-2xs text-text-muted">Best</p>
+            <p className="text-2xs text-text-muted">{t('analysis.best')}</p>
           </div>
         </div>
       </div>
@@ -76,7 +79,7 @@ export default function StudyStreakWidget({
           <div className="flex items-center gap-1">
             <Target className="w-3 h-3 text-indigo-500" />
             <span className="text-2xs font-medium text-gray-600 dark:text-text-muted">
-              Goal: {streakGoal} days
+              {t('analysis.goalDays', { days: streakGoal })}
             </span>
           </div>
           <span className="text-2xs font-medium text-indigo-600 dark:text-indigo-400">
@@ -96,7 +99,7 @@ export default function StudyStreakWidget({
       {/* Calendar Dots */}
       <div className="space-y-2">
         <p className="text-2xs font-medium text-text-muted uppercase tracking-wider">
-          Last 30 days
+          {t('analysis.last30Days')}
         </p>
         <div className="flex flex-wrap gap-1.5">
           {days.map((day, i) => (
@@ -112,7 +115,7 @@ export default function StudyStreakWidget({
                     ? 'bg-indigo-300 dark:bg-indigo-600'
                     : 'bg-gray-100 dark:bg-gray-700'
               }`}
-              title={`${day.date}${day.checkedIn ? ' (checked in)' : ''}`}
+              title={`${day.date}${day.checkedIn ? t('analysis.checkedIn') : ''}`}
             />
           ))}
         </div>

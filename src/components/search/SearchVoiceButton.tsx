@@ -8,14 +8,36 @@ interface SearchVoiceButtonProps {
   disabled?: boolean;
 }
 
+// Vendor-prefixed constructors are absent from lib.dom; describe only the
+// surface used here. Event types come from src/types/globals.d.ts.
+interface RecognitionInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  start(): void;
+  stop(): void;
+  abort(): void;
+  onresult: ((event: SpeechRecognitionEvent) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+}
+
+type RecognitionConstructor = new () => RecognitionInstance;
+
+interface RecognitionWindow extends Window {
+  SpeechRecognition?: RecognitionConstructor;
+  webkitSpeechRecognition?: RecognitionConstructor;
+}
+
 const SearchVoiceButton: React.FC<SearchVoiceButtonProps> = ({ onResult, disabled = false }) => {
   const { darkMode } = useApp();
   const [isListening, setIsListening] = useState(false);
   const [isSupported, setIsSupported] = useState(true);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<RecognitionInstance | null>(null);
 
   useEffect(() => {
-    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const speechWindow = window as RecognitionWindow;
+    const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
     if (!Recognition) {
       setIsSupported(false);
       return;

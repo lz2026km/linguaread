@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, Clock, Flame, Star, Trophy, Target, Zap, Calendar } from 'lucide-react';
+import { BookOpen, Flame, Star, Trophy, Target, Zap, Calendar } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 
 interface StatsData {

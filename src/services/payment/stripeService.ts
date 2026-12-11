@@ -1,7 +1,6 @@
-import { PaymentMethod, Invoice } from '../../types/subscription';
+import { PaymentMethod } from '../../types/subscription';
 
 const PAYMENT_METHODS_KEY = 'linguaread_payment_methods';
-const INVOICES_KEY = 'linguaread_invoices';
 
 function generateId(): string {
   return 'pm_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
@@ -47,7 +46,7 @@ export const stripeService = {
     return data ? JSON.parse(data) : [];
   },
 
-  async createPaymentIntent(amount: number, currency: string): Promise<{ clientSecret: string; id: string }> {
+  async createPaymentIntent(_amount: number, _currency: string): Promise<{ clientSecret: string; id: string }> {
     await delay(800);
     return {
       id: 'pi_' + Date.now(),
@@ -55,12 +54,12 @@ export const stripeService = {
     };
   },
 
-  async confirmPayment(clientSecret: string): Promise<{ status: 'succeeded' | 'failed' }> {
+  async confirmPayment(_clientSecret: string): Promise<{ status: 'succeeded' | 'failed' }> {
     await delay(1000);
     return { status: 'succeeded' };
   },
 
-  async createSubscription(priceId: string, paymentMethodId: string): Promise<{ id: string; status: string }> {
+  async createSubscription(_priceId: string, _paymentMethodId: string): Promise<{ id: string; status: string }> {
     await delay(1200);
     return {
       id: 'sub_' + Date.now(),
@@ -68,11 +67,11 @@ export const stripeService = {
     };
   },
 
-  async cancelSubscription(subscriptionId: string): Promise<void> {
+  async cancelSubscription(_subscriptionId: string): Promise<void> {
     await delay(800);
   },
 
-  async updateSubscription(subscriptionId: string, newPriceId: string): Promise<void> {
+  async updateSubscription(_subscriptionId: string, _newPriceId: string): Promise<void> {
     await delay(800);
   },
 

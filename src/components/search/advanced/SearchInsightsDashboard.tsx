@@ -10,7 +10,6 @@ interface SearchInsightsDashboardProps {
 
 export const SearchInsightsDashboard: React.FC<SearchInsightsDashboardProps> = ({
   totalSearches: propSearches,
-  totalResults: propResults,
   avgResponseTime: propTime,
 }) => {
   const [history, setHistory] = useState<SearchHistoryEntry[]>([]);

@@ -36,7 +36,6 @@ export function createMockResponse(
   } = options;
 
   const body = typeof data === 'string' ? data : JSON.stringify(data);
-  const ok = status >= 200 && status < 300;
 
   return new Response(body, {
     status,

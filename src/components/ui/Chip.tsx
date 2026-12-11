@@ -13,11 +13,11 @@ interface ChipProps {
 const Chip: React.FC<ChipProps> = ({ label, active = false, onRemove, onClick }) => {
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+      className={`inline-flex items-center gap-1 rounded-chip px-2.5 py-1 text-xs font-medium ring-1 ring-inset transition-all duration-fast ${
         active
-          ? 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300'
-          : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-text-muted'
-      } ${onClick ? 'cursor-pointer hover:bg-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:hover:bg-indigo-800/30' : ''}`}
+          ? 'bg-indigo-100 text-indigo-700 ring-indigo-200 shadow-e1 dark:bg-indigo-900/40 dark:text-indigo-200 dark:ring-indigo-700/50'
+          : 'bg-surface-raised text-text-secondary ring-border-default hover:ring-violet-300 dark:hover:ring-violet-800'
+      } ${onClick ? 'cursor-pointer hover:-translate-y-px hover:shadow-e1 focus-glow' : ''}`}
       onClick={onClick}
       onKeyDown={
         onClick

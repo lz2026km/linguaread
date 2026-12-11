@@ -29,16 +29,6 @@ const vocabularyMap: Map<string, number> = new Map();
 const embeddingCache: Map<string, EmbeddingVector> = new Map();
 let isInitialized = false;
 
-function generateDeterministicRandom(seed: string): number {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    const char = seed.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash = hash & hash;
-  }
-  return (Math.abs(hash) % 10000) / 10000;
-}
-
 function initializeVocabulary(): void {
   if (isInitialized) return;
 
@@ -136,7 +126,6 @@ function generateEmbedding(text: string, dimension: number = DEFAULT_DIMENSION):
   const words = extractWords(text);
 
   for (const ngram of charNGrams) {
-    const seed = computeSeedHash(ngram);
     for (let i = 0; i < dimension; i++) {
       const hash = computeSeedHash(ngram + '_' + i);
       values[i] += (hash % 1000) / 1000 - 0.5;

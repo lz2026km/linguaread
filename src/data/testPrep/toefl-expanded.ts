@@ -1,4 +1,4 @@
-import { TestQuestion, TestSection } from './toefl';
+import { TestSection } from './toefl';
 
 export const toeflExpandedQuestions: TestSection[] = [
   {

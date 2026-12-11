@@ -24,7 +24,7 @@ type LevelFilter = 'elementary' | 'junior' | 'senior' | 'university';
 const ChoiceQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: number }> = ({ q, showAnswer, index }) => {
   const letters = ['A', 'B', 'C', 'D'];
   return (
-    <div className="mb-5 p-4 bg-white dark:bg-gray-800 rounded-card border border-gray-100 dark:border-gray-700 shadow-e1">
+    <div className="surface-card mb-5 p-4">
       <p className="font-medium text-gray-800 mb-3">
         <span className="text-indigo-600 font-bold">{index}.</span> {q.question}
         {q.questionZh && <span className="text-text-muted text-sm ml-2">（{q.questionZh}）</span>}
@@ -69,7 +69,7 @@ const ChoiceQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: nu
 // 填空题渲染
 const FillBlankQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: number }> = ({ q, showAnswer, index }) => {
   return (
-    <div className="mb-5 p-4 bg-white dark:bg-gray-800 rounded-card border border-gray-100 dark:border-gray-700 shadow-e1">
+    <div className="surface-card mb-5 p-4">
       <p className="font-medium text-gray-800 mb-3">
         <span className="text-indigo-600 font-bold">{index}.</span> {q.question}
         {q.questionZh && <span className="text-text-muted text-sm ml-2">（{q.questionZh}）</span>}
@@ -156,7 +156,7 @@ const ExamPapersPage: React.FC = () => {
         <Button
           onClick={() => setSelectedPaper(paper)}
           variant="outline"
-          className="!w-full !h-auto !p-4 !rounded-card !text-left flex-col !items-start shadow-e1 hover:shadow-md"
+          className="!h-auto !w-full !flex-col !items-start !rounded-card !p-4 !text-left shadow-e1 hover:shadow-e2 motion-safe:hover:-translate-y-0.5"
         >
           <span className="flex items-center justify-between w-full">
             <span className="flex items-center gap-3">
@@ -244,7 +244,7 @@ const ExamPapersPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-surface-raised text-text-primary">
       <Header showBack={!!selectedPaper} title={selectedPaper ? selectedPaper.titleZh : '考试试卷集'} onBack={handleBack} />
 
       <PageContainer width={selectedPaper ? 'default' : 'wide'}>
@@ -257,7 +257,7 @@ const ExamPapersPage: React.FC = () => {
               count={t('examPapers.count', '共 ' + exams.length + ' 套')}
             />
             {/* 级别选择 */}
-            <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
+            <div className="mb-4 flex gap-2 overflow-x-auto rounded-card border border-subtle bg-surface p-2 shadow-e1 [&>*]:flex-shrink-0">
               {LEVELS.map(level => (
                 <Button
                   key={level.id}

@@ -1,5 +1,46 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 
+// SpeechRecognition is still vendor-prefixed in many browsers and absent from
+// lib.dom. Describe only the surface this hook consumes.
+interface SpeechAlternative {
+  transcript: string;
+  confidence: number;
+}
+
+interface SpeechResult extends ArrayLike<SpeechAlternative> {
+  isFinal: boolean;
+}
+
+interface SpeechResultEvent {
+  resultIndex: number;
+  results: ArrayLike<SpeechResult>;
+}
+
+interface SpeechErrorEvent {
+  error: string;
+}
+
+interface RecognitionInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  maxAlternatives: number;
+  onstart: (() => void) | null;
+  onresult: ((event: SpeechResultEvent) => void) | null;
+  onerror: ((event: SpeechErrorEvent) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+}
+
+type RecognitionConstructor = new () => RecognitionInstance;
+
+interface VoiceWindow extends Window {
+  SpeechRecognition?: RecognitionConstructor;
+  webkitSpeechRecognition?: RecognitionConstructor;
+}
+
 interface VoiceCommandOptions {
   continuous?: boolean;
   language?: string;
@@ -37,10 +78,11 @@ const useVoiceCommand = (options: VoiceCommandOptions = {}): UseVoiceCommandRetu
   const [transcript, setTranscript] = useState('');
   const [interimTranscript, setInterimTranscript] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<RecognitionInstance | null>(null);
 
   useEffect(() => {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const voiceWindow = window as VoiceWindow;
+    const SpeechRecognition = voiceWindow.SpeechRecognition || voiceWindow.webkitSpeechRecognition;
     setIsSupported(!!SpeechRecognition);
 
     return () => {
@@ -59,7 +101,9 @@ const useVoiceCommand = (options: VoiceCommandOptions = {}): UseVoiceCommandRetu
 
     try {
       setError(null);
-      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      const voiceWindow = window as VoiceWindow;
+      const SpeechRecognition = voiceWindow.SpeechRecognition || voiceWindow.webkitSpeechRecognition;
+      if (!SpeechRecognition) throw new Error('SpeechRecognition unavailable');
       const recognition = new SpeechRecognition();
 
       recognition.continuous = continuous;
@@ -72,7 +116,7 @@ const useVoiceCommand = (options: VoiceCommandOptions = {}): UseVoiceCommandRetu
         onStart?.();
       };
 
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event: SpeechResultEvent) => {
         let interim = '';
         let final = '';
 
@@ -95,7 +139,7 @@ const useVoiceCommand = (options: VoiceCommandOptions = {}): UseVoiceCommandRetu
         }
       };
 
-      recognition.onerror = (event: any) => {
+      recognition.onerror = (event: SpeechErrorEvent) => {
         const errorMsg = getErrorMessage(event.error);
         setError(errorMsg);
         onError?.(errorMsg);

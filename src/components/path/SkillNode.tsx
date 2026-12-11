@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle, Lock, Star, ChevronRight } from 'lucide-react';
+import { CheckCircle, Lock } from 'lucide-react';
 
 interface SkillNodeProps {
   id: string;
@@ -20,17 +20,13 @@ interface SkillNodeProps {
 
 const SkillNode: React.FC<SkillNodeProps> = ({
   id,
-  title,
   titleZh,
   icon,
-  level,
   status,
   xpRequired,
   xpCurrent,
   onClick,
   darkMode = false,
-  x = 0,
-  y = 0,
 }) => {
   const progress = xpRequired > 0 ? Math.min(100, (xpCurrent / xpRequired) * 100) : 0;
 
@@ -42,7 +38,6 @@ const SkillNode: React.FC<SkillNodeProps> = ({
   };
 
   const textPrimary = darkMode ? 'text-gray-100' : 'text-gray-800';
-  const textSecondary = darkMode ? 'text-text-muted' : 'text-text-muted';
 
   return (
     <motion.div

@@ -9,7 +9,7 @@ interface SocialLoginButtonsProps {
 }
 
 export function SocialLoginButtons({ onLogin, isLoading = false }: SocialLoginButtonsProps) {
-  const { t } = useTranslation();
+  useTranslation();
 
   const providers = [
     { id: 'google' as const, name: 'Google', bg: 'bg-white', border: 'border-gray-300', textColor: 'text-gray-700' },

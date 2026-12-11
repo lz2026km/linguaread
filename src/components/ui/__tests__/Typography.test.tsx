@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import { H1, H2, H3, Body, Caption, Lead, Quote, Code, Strong, Em, Link } from '../../ui/typography/Typography';
+import { H1, H2, H3, Body, Caption, Code, Strong, Em } from '../../ui/typography/Typography';
 
 describe('Typography components', () => {
   it('H1 renders with correct tag', () => {

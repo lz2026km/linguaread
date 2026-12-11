@@ -19,7 +19,7 @@ interface BackupMetadata {
 
 interface BackupData {
   metadata: BackupMetadata;
-  data: Record<string, any>;
+  data: Record<string, unknown>;
 }
 
 type BackupListener = (status: BackupStatus) => void;
@@ -142,7 +142,11 @@ export function initCloudBackup(userConfig?: Partial<BackupConfig>): void {
   if (config.autoBackupInterval > 0) {
     autoBackupTimer = setInterval(() => {
       if (navigator.onLine) {
-        createBackup().catch(() => {});
+        // createBackup reports its own failures to status listeners; log only
+        // unexpected rejections so a broken scheduler is still discoverable.
+        createBackup().catch((error: unknown) => {
+          console.warn('[cloudBackup] Scheduled backup rejected:', error);
+        });
       }
     }, config.autoBackupInterval);
   }
@@ -152,7 +156,7 @@ export async function createBackup(): Promise<BackupMetadata | null> {
   notifyListeners({ isBackingUp: true, error: null, progress: 0 });
 
   try {
-    const data: Record<string, any> = {};
+    const data: Record<string, unknown> = {};
     for (const type of DATA_TYPES) {
       const stored = localStorage.getItem(`linguaread_${type}`);
       if (stored) {
@@ -310,6 +314,7 @@ export function getBackupStatus(): BackupStatus {
 
 export function destroyCloudBackup(): void {
   if (autoBackupTimer) clearInterval(autoBackupTimer);
+  autoBackupTimer = null;
 }
 
 export default {

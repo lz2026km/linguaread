@@ -16,7 +16,7 @@ const ParallaxLayer: React.FC<ParallaxLayerProps> = ({
   className = '',
   offset = 0,
 }) => {
-  const { darkMode } = useApp();
+  useApp();
   const elementRef = useRef<HTMLDivElement>(null);
   const [transform, setTransform] = useState('translate3d(0, 0, 0)');
 

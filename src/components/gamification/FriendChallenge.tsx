@@ -40,7 +40,7 @@ const FriendChallengeCard: React.FC<FriendChallengeProps> = ({
   onAccept,
   onDecline,
 }) => {
-  const { t } = useTranslation();
+  useTranslation();
   const [expanded, setExpanded] = useState(false);
 
   const getChallengeTypeLabel = useCallback(() => {
@@ -61,10 +61,6 @@ const FriendChallengeCard: React.FC<FriendChallengeProps> = ({
     if (diffMs <= 0) return 'Ended';
     const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
     return `${days}d left`;
-  };
-
-  const getProgressPercentage = (progress: number): number => {
-    return Math.min(100, Math.round((progress / challenge.target) * 100));
   };
 
   const renderWinner = () => {

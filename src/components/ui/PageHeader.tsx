@@ -47,28 +47,29 @@ const PageHeader: React.FC<PageHeaderProps> = ({
   subtitleClassName = '',
 }) => {
   return (
-    <div className={`mb-5 flex items-start justify-between gap-4 ${className}`}>
-      <div className="flex min-w-0 items-center gap-3">
+    <div className={`relative mb-5 flex items-start justify-between gap-4 ${className}`}>
+      <div className="flex min-w-0 items-center gap-3.5">
         {icon && (
           <div
             aria-hidden="true"
-            className={`flex flex-shrink-0 items-center justify-center rounded-control bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 ${iconSizeClasses[size]}`}
+            className={`relative flex flex-shrink-0 items-center justify-center rounded-control bg-gradient-to-br from-indigo-50 to-violet-100 text-indigo-600 shadow-e1 ring-1 ring-inset ring-indigo-100 dark:from-indigo-900/40 dark:to-violet-900/30 dark:text-indigo-300 dark:ring-indigo-800/40 ${iconSizeClasses[size]}`}
           >
             {icon}
           </div>
         )}
         <div className="min-w-0">
-          <h1 className={twMerge(`${titleSizeClasses[size]} truncate font-bold text-text-primary`, titleClassName)}>
+          <h1 className={twMerge(`${titleSizeClasses[size]} truncate font-bold tracking-tight text-text-primary`, titleClassName)}>
             {title}
             {count !== undefined && (
-              <span className="ml-2 text-sm font-normal text-text-muted">{count}</span>
+              <span className="ml-2 align-middle text-sm font-normal tracking-normal text-text-muted">{count}</span>
             )}
           </h1>
           {subtitle && (
-            <p className={twMerge('mt-0.5 truncate text-sm text-text-muted', subtitleClassName)}>
+            <p className={twMerge('mt-1 text-pretty text-sm leading-zh text-text-muted', subtitleClassName)}>
               {subtitle}
             </p>
           )}
+          <span aria-hidden="true" className="mt-3 block h-0.5 w-12 rounded-full bg-gradient-to-r from-indigo-500 to-violet-500" />
         </div>
       </div>
       {actions && <div className="flex flex-shrink-0 items-center gap-2">{actions}</div>}

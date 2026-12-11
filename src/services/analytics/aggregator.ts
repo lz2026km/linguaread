@@ -74,10 +74,6 @@ function getWeekKey(date: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-function getMonthKey(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-}
-
 function formatDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
@@ -284,7 +280,6 @@ export function aggregateStudyPatterns(checkInDates: string[]): StudyPatternStat
   const weeksSpan = Math.max(spanDays / 7, 1);
   const averageDaysPerWeek = Math.round((sortedDates.length / weeksSpan) * 10) / 10;
 
-  const maxPossible = sortedDates.length * 7;
   const consistency = Math.round(Math.min(100, (sortedDates.length / Math.min(spanDays, 365)) * 100));
 
   return {

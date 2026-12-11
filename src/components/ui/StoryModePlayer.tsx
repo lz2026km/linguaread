@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, RotateCcw, ChevronRight, Trophy, Star, Zap } from 'lucide-react';
 import { useApp } from '../../context/useApp';
@@ -19,7 +19,7 @@ interface StoryModePlayerProps {
   onClose?: () => void;
 }
 
-const StoryModePlayer: React.FC<StoryModePlayerProps> = ({ storyId, onClose }) => {
+const StoryModePlayer: React.FC<StoryModePlayerProps> = () => {
   const { darkMode } = useApp();
   const [selectedStory, setSelectedStory] = useState<StoryTemplate | null>(null);
   const [currentNode, setCurrentNode] = useState<StoryNode | null>(null);

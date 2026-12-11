@@ -35,7 +35,12 @@ function getLast30DaysData(history: XpEntry[]) {
   return days;
 }
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+interface TooltipEntry {
+  value: string | number;
+  payload: { label: string };
+}
+
+const CustomTooltip = ({ active, payload }: { active?: boolean; payload?: TooltipEntry[] }) => {
   if (active && payload && payload.length) {
     return (
       <div className="bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 px-3 py-2 rounded-lg text-xs shadow-lg">

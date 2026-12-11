@@ -9,11 +9,11 @@ import { analyzeText } from '../services/ai/correctionEngine';
 import Header from '../components/Header';
 import EmptyState from '../components/ui/EmptyState';
 import SessionSummary from '../components/reader/SessionSummary';
-import {
-  readingComprehensions, getReadingComprehensionsByLevel, READING_LEVELS,
-  type ReadingComprehension,
-} from '../data/reading/readingComprehensions';
-import { articles } from '../data/articles';
+// Precomputed (build-time) corpus + levels: identical content, but skips the
+// five O(n) transformation passes the source data module runs at import time.
+import { readingCorpus, READING_LEVELS } from 'virtual:linguaread-reading-corpus';
+import type { ReadingComprehension } from '../data/reading/readingComprehensions';
+import type { Article } from '../types';
 import { useApp } from '../context/useApp';
 import Button from '../components/ui/Button';
 import PageContainer from '../components/ui/PageContainer';
@@ -50,6 +50,24 @@ interface ComprehensionProgress {
 }
 
 const WRONG_QUEUE_KEY = 'linguaread_reading_comp_wrong_queue';
+
+type LinkedArticle = Pick<Article, 'id' | 'title' | 'titleZh'>;
+
+/**
+ * The full article corpus is ~15 MB of data. The list view does not need it —
+ * only the optional "read original" link on an opened passage does. Keep it
+ * behind a dynamic import and share one promise across all passages so a cold
+ * visit to /reading-comp never downloads or parses that corpus up front.
+ */
+let articleIndexPromise: Promise<LinkedArticle[]> | null = null;
+function loadArticleIndex(): Promise<LinkedArticle[]> {
+  if (!articleIndexPromise) {
+    articleIndexPromise = import('../data/articles')
+      .then(({ articles }) => articles.map(({ id, title, titleZh }) => ({ id, title, titleZh })))
+      .catch(() => []);
+  }
+  return articleIndexPromise;
+}
 
 // Storage failures are reported to the page so they are visible instead of
 // silently degrading to empty progress data.
@@ -206,6 +224,7 @@ const ReadingCompPage: React.FC = () => {
   const [openAnswers, setOpenAnswers] = useState<Record<string, string>>({});
   const [openFeedback, setOpenFeedback] = useState<Record<string, { score: number; summary: string }>>({});
   const [showSummary, setShowSummary] = useState(false);
+  const [linkedArticle, setLinkedArticle] = useState<LinkedArticle | null>(null);
 
   useEffect(() => {
     if (pendingStorageError) {
@@ -219,8 +238,34 @@ const ReadingCompPage: React.FC = () => {
     };
   }, []);
 
+  // Resolve the "read original" link only after a passage is open, and only
+  // once the article corpus finishes loading in the background. Deferring to
+  // idle keeps the passage UI responsive while the large module is parsed.
+  useEffect(() => {
+    if (!activePassage) {
+      setLinkedArticle(null);
+      return;
+    }
+    let cancelled = false;
+    const { title, titleZh } = activePassage;
+    const resolve = () => {
+      void loadArticleIndex().then((list) => {
+        if (cancelled) return;
+        setLinkedArticle(
+          list.find((article) => article.titleZh === titleZh || article.title === title) ?? null
+        );
+      });
+    };
+    if (typeof requestIdleCallback === 'function') {
+      const handle = requestIdleCallback(resolve);
+      return () => { cancelled = true; cancelIdleCallback(handle); };
+    }
+    const handle = window.setTimeout(resolve, 0);
+    return () => { cancelled = true; window.clearTimeout(handle); };
+  }, [activePassage]);
+
   const basePassages = useMemo(
-    () => getReadingComprehensionsByLevel(selectedLevel),
+    () => readingCorpus.filter((passage) => passage.level === selectedLevel),
     [selectedLevel]
   );
 
@@ -260,6 +305,7 @@ const ReadingCompPage: React.FC = () => {
     setOpenAnswers({});
     setOpenFeedback({});
     setShowSummary(false);
+    setLinkedArticle(null);
     setSavedProgress(loadComprehensionProgress(passage.id));
     setAllProgress(loadAllProgress());
   };
@@ -460,9 +506,6 @@ const ReadingCompPage: React.FC = () => {
     const optionOrder = currentQuestion
       ? shuffledIndices(`${activePassage.id}-${currentQuestion.id}`, currentQuestion.options.length)
       : [];
-    const linkedArticle = articles.find(
-      (article) => article.titleZh === activePassage.titleZh || article.title === activePassage.title
-    );
     const lineReference = (() => {
       if (!currentQuestion) return '';
       const keyword = currentQuestion.options[currentQuestion.correctAnswer] ?? '';
@@ -1155,7 +1198,7 @@ const ReadingCompPage: React.FC = () => {
           </div>
           <div>
             <h1 className={`text-xl font-bold ${textPrimary}`}>Reading Comprehension</h1>
-            <p className={`text-sm ${textSecondary}`}>阅读理解 · {readingComprehensions.length} 篇</p>
+            <p className={`text-sm ${textSecondary}`}>阅读理解 · {readingCorpus.length} 篇</p>
           </div>
         </div>
 

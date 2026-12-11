@@ -80,12 +80,10 @@ const GestureWrapper: React.FC<GestureWrapperProps> = ({
     }
   }, [disabled, isLongPressing]);
 
-  const handleDragEnd = useCallback((_: any, info: PanInfo) => {
+  const handleDragEnd = useCallback((_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (disabled) return;
 
-    const { offset, velocity } = info;
-    const swipe = Math.abs(offset.x) * velocity.x;
-    const swipeY = Math.abs(offset.y) * velocity.y;
+    const { offset } = info;
 
     if (Math.abs(offset.x) > swipeThreshold) {
       if (offset.x > 0) {

@@ -62,18 +62,18 @@ const EmptyState: React.FC<EmptyStateProps> = ({
       ) : icon ? (
         <div
           aria-hidden="true"
-          className={`flex items-center justify-center rounded-full bg-surface-raised text-text-muted ${iconSizes[size]}`}
+          className={`flex items-center justify-center rounded-full bg-gradient-to-br from-indigo-50 to-violet-100 text-indigo-500 ring-1 ring-inset ring-indigo-100/70 dark:from-indigo-900/30 dark:to-violet-900/20 dark:text-indigo-300 dark:ring-indigo-800/30 ${iconSizes[size]}`}
         >
           {icon}
         </div>
       ) : null}
 
-      <h3 className={`${titleSizes[size]} font-semibold text-balance text-text-primary`}>
+      <h3 className={`${titleSizes[size]} font-bold tracking-tight text-balance text-text-primary`}>
         {title}
       </h3>
 
       {description && (
-        <p className="mt-1 max-w-sm text-pretty text-sm text-text-muted">
+        <p className="mt-2 max-w-sm text-pretty text-sm leading-zh text-text-muted">
           {description}
         </p>
       )}

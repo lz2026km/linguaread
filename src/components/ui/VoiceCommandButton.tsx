@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, MicOff, Loader2 } from 'lucide-react';
+import { Mic, MicOff } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 
 interface VoiceCommandButtonProps {
@@ -9,6 +9,27 @@ interface VoiceCommandButtonProps {
   disabled?: boolean;
   size?: 'sm' | 'md' | 'lg';
   className?: string;
+}
+
+// Vendor-prefixed constructors are absent from lib.dom; describe only the
+// surface used here. Event types come from src/types/globals.d.ts.
+interface RecognitionInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  start(): void;
+  stop(): void;
+  abort(): void;
+  onresult: ((event: SpeechRecognitionEvent) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+}
+
+type RecognitionConstructor = new () => RecognitionInstance;
+
+interface RecognitionWindow extends Window {
+  SpeechRecognition?: RecognitionConstructor;
+  webkitSpeechRecognition?: RecognitionConstructor;
 }
 
 const VoiceCommandButton: React.FC<VoiceCommandButtonProps> = ({
@@ -22,10 +43,11 @@ const VoiceCommandButton: React.FC<VoiceCommandButtonProps> = ({
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [isSupported, setIsSupported] = useState(false);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<RecognitionInstance | null>(null);
 
   useEffect(() => {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const speechWindow = window as RecognitionWindow;
+    const SpeechRecognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
     setIsSupported(!!SpeechRecognition);
   }, []);
 
@@ -39,13 +61,14 @@ const VoiceCommandButton: React.FC<VoiceCommandButtonProps> = ({
     }
 
     try {
-      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-      const recognition = new SpeechRecognition();
+      const speechWindow = window as RecognitionWindow;
+    const SpeechRecognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+      const recognition = new (SpeechRecognition!)();
       recognition.continuous = false;
       recognition.interimResults = true;
       recognition.lang = 'en-US';
 
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event: SpeechRecognitionEvent) => {
         const result = event.results[event.results.length - 1];
         const text = result[0].transcript;
         setTranscript(text);

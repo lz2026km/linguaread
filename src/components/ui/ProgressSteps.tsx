@@ -25,11 +25,11 @@ const ProgressSteps: React.FC<ProgressStepsProps> = ({ steps, currentStep, darkM
                 aria-current={active ? 'step' : undefined}
               >
                 <div
-                  className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition-colors ${
+                  className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold transition-all duration-base ${
                     completed
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-glow'
                       : active
-                        ? 'border-2 border-indigo-600 text-indigo-600 dark:text-indigo-400'
+                        ? 'border-2 border-violet-500 bg-violet-50 text-violet-600 shadow-e1 ring-4 ring-violet-500/10 dark:bg-violet-900/30 dark:text-violet-300'
                         : 'border-2 border-gray-300 text-text-muted dark:border-gray-600'
                   }`}
                 >
@@ -55,8 +55,8 @@ const ProgressSteps: React.FC<ProgressStepsProps> = ({ steps, currentStep, darkM
               {i < steps.length - 1 && (
                 <li
                   aria-hidden="true"
-                  className={`mx-1 mb-5 h-0.5 flex-1 ${
-                    completed ? 'bg-indigo-600' : 'bg-gray-200 dark:bg-gray-700'
+                  className={`mx-1 mb-5 h-0.5 flex-1 rounded-full ${
+                    completed ? 'bg-gradient-to-r from-indigo-500 to-violet-600' : 'bg-gray-200 dark:bg-gray-700'
                   }`}
                 />
               )}

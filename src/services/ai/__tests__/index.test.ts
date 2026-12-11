@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { createAIProvider } from '../index';
+import { createAIProvider, type AIProviderConfig } from '../index';
 
 describe('createAIProvider', () => {
   test('creates mock provider for mock type', () => {
@@ -9,7 +9,8 @@ describe('createAIProvider', () => {
   });
 
   test('creates mock provider for unknown type as fallback', () => {
-    const provider = createAIProvider({ type: 'unknown' as any });
+    // Deliberately pass an unsupported value to exercise the mock fallback.
+    const provider = createAIProvider({ type: 'unknown' as AIProviderConfig['type'] });
     expect(provider).toBeDefined();
     expect(typeof provider.sendMessage).toBe('function');
   });

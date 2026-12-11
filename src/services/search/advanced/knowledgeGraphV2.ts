@@ -684,7 +684,6 @@ export function findShortestPathV2(sourceId: string, targetId: string): KGPath |
 export function findConceptChainsV2(startId: string, endId: string, maxLength: number = 5): KGPath[] {
   initializeV2();
   const allPaths: KGPath[] = [];
-  const visited = new Set<string>();
   const queue: Array<{ id: string; path: string[]; edges: KGRelation[] }> = [{
     id: startId,
     path: [startId],

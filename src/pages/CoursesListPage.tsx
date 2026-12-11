@@ -36,10 +36,10 @@ const CoursesListPage: React.FC = () => {
   const handleCourseClick = (courseId: string) => navigate(`/courses/${courseId}`);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <div className="min-h-screen bg-surface-raised text-text-primary">
       <Header title={t('courses.title', '官方课程')} />
 
-      <PageContainer width="wide">
+      <PageContainer width="wide" className="section-rhythm">
         <PageHeader
           title={t('courses.heading', '英语官方课程')}
           subtitle={t('courses.subtitle', '系统学习，循序渐进')}
@@ -50,23 +50,33 @@ const CoursesListPage: React.FC = () => {
 
         {/* 课程简介 */}
         <motion.div
-          className="mb-6 p-4 bg-gradient-to-r from-indigo-500 to-violet-600 rounded-card text-white shadow-e1"
+          className="relative mb-6 overflow-hidden rounded-card bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 p-5 text-white shadow-e2"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <p className="text-sm text-white">
-            {t('courses.intro', '涵盖 {{courses}} 门课程，{{units}} 个教学单元')
-              .replace('{{courses}}', String(courses.length))
-              .replace('{{units}}', String(courses.reduce((s, c) => s + c.units.length, 0)))}
-          </p>
+          <div className="bg-mesh absolute inset-0 opacity-90" aria-hidden="true" />
+          <div className="absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/15 blur-3xl" aria-hidden="true" />
+          <div className="relative z-10 flex items-center gap-4">
+            <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-control bg-white/20 backdrop-blur">
+              <Library className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="eyebrow text-white/70">SYSTEMATIC LEARNING · 系统学习</p>
+              <p className="mt-1 text-sm font-medium text-white/90">
+                {t('courses.intro', '涵盖 {{courses}} 门课程，{{units}} 个教学单元')
+                  .replace('{{courses}}', String(courses.length))
+                  .replace('{{units}}', String(courses.reduce((s, c) => s + c.units.length, 0)))}
+              </p>
+            </div>
+          </div>
         </motion.div>
 
         {/* 课程列表 */}
         <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" variants={stagger} initial="hidden" animate="visible" aria-busy={isLoading}>
           {isLoading ? (
             Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="bg-white dark:bg-gray-800 rounded-card p-4 border border-gray-100 dark:border-gray-700 shadow-e1 transition-shadow hover:shadow-md">
+              <div key={i} className="surface-card hover-lift p-4">
                 <Skeleton className="h-2 w-full rounded-full mb-4" />
                 <Skeleton className="h-5 w-3/4 mb-2" />
                 <Skeleton className="h-4 w-1/2 mb-4" />
@@ -88,7 +98,7 @@ const CoursesListPage: React.FC = () => {
                 tabIndex={0}
                 onClick={() => handleCourseClick(course.id)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCourseClick(course.id); } }}
-                className="card-hover bg-white dark:bg-gray-800 rounded-card shadow-e1 border border-gray-100 dark:border-gray-700 overflow-hidden cursor-pointer transition-colors hover:border-indigo-300"
+                className="surface-card hover-lift cursor-pointer overflow-hidden"
               >
                 <div className={`h-2 bg-gradient-to-r ${course.coverColor}`} />
                 <div className="p-4">
@@ -98,7 +108,7 @@ const CoursesListPage: React.FC = () => {
                         <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">{levelInfo?.nameZh}</span>
                         <span className="text-xs text-text-muted">{course.grade}</span>
                       </div>
-                      <h3 className="text-lg font-semibold text-gray-800">{course.titleZh}</h3>
+                      <h3 className="text-lg font-bold tracking-tight text-text-primary">{course.titleZh}</h3>
                       <p className="text-sm text-text-muted">{course.title}</p>
                     </div>
                     <ChevronRight className="w-5 h-5 text-text-muted" />

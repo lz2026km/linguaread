@@ -156,12 +156,12 @@ const ArticlesListPage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <div className="min-h-screen bg-surface-raised text-text-primary">
       <Header title="文章列表" />
 
-      <PageContainer width="wide">
+      <PageContainer width="wide" className="section-rhythm">
         {/* 搜索和历史按钮栏 */}
-        <div className="mb-4 flex items-center gap-2">
+        <div className="mb-4 flex items-center gap-2 rounded-card border border-subtle bg-surface p-2 shadow-e1">
           <Button
             onClick={() => setShowSearch(true)}
             variant="outline"
@@ -184,7 +184,7 @@ const ArticlesListPage: React.FC = () => {
 
         {/* 级别切换 */}
         <div className="mb-4">
-          <div className="flex gap-2 p-1 bg-white border border-gray-200 rounded-control">
+          <div className="flex gap-2 rounded-control border border-subtle bg-surface p-1 shadow-e1">
             {LEVELS.map(level => (
               <Button
                 key={level.id}
@@ -212,9 +212,12 @@ const ArticlesListPage: React.FC = () => {
 
         {/* 分类筛选 */}
         <div className="mb-5 sm:mb-6">
-          <div className="flex items-center space-x-2 mb-3">
-            <Filter className="w-4 h-4 text-text-muted" />
-            <span className="text-sm text-text-muted">分类筛选</span>
+          <div className="mb-3 flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-50 to-violet-100 text-indigo-600 dark:from-indigo-900/40 dark:to-violet-900/30 dark:text-indigo-300">
+              <Filter className="h-3.5 w-3.5" />
+            </span>
+            <span className="text-sm font-semibold text-text-primary">分类筛选</span>
+            <span className="text-xs text-text-muted">按主题发现文章</span>
           </div>
           <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-hide">
             {CATEGORIES.map((category) => (
@@ -235,7 +238,7 @@ const ArticlesListPage: React.FC = () => {
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy="true">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="bg-white dark:bg-gray-800 rounded-card p-4 border border-gray-100 dark:border-gray-700 shadow-e1 transition-shadow hover:shadow-md">
+              <div key={i} className="surface-card hover-lift p-4">
                 <Skeleton className="h-40 w-full rounded-control mb-3" />
                 <Skeleton className="h-5 w-3/4 mb-2" />
                 <Skeleton className="h-4 w-1/2" />
@@ -279,7 +282,7 @@ const ArticlesListPage: React.FC = () => {
           <div className="pt-12 px-3 sm:px-4 lg:px-6 xl:px-8 max-w-4xl xl:max-w-6xl 2xl:max-w-[1600px] mx-auto">
             {/* 搜索头部 */}
             <div className="flex items-center gap-3 mb-4">
-              <div className="flex-1 flex items-center gap-2 px-4 py-2.5 bg-gray-100 rounded-control">
+              <div className="flex flex-1 items-center gap-2 rounded-control border border-subtle bg-surface-raised px-4 py-2.5 shadow-e1 focus-within:ring-2 focus-within:ring-violet-400/50">
                 <Search className="w-4 h-4 text-text-muted" />
                 <input
                   type="text"

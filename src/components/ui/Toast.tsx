@@ -117,9 +117,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
 const variantConfig = {
   default: {
-    bg: 'surface text-text-primary border border-subtle',
+    bg: 'surface bg-gradient-to-br from-white to-indigo-50/70 text-text-primary border border-subtle dark:from-gray-800 dark:to-indigo-950/40',
     icon: <Info size={18} aria-hidden="true" />,
-    progress: 'bg-indigo-500/60',
+    progress: 'bg-gradient-to-r from-indigo-500 to-violet-500',
   },
   info: {
     bg: 'bg-blue-600 text-white',
@@ -208,7 +208,7 @@ const ToastItemBase: React.FC<ToastItemProps> = ({
       onMouseLeave={resume}
       onFocus={pause}
       onBlur={resume}
-      className={`pointer-events-auto relative overflow-hidden rounded-card shadow-e2 ${config.bg}`}
+      className={`pointer-events-auto relative overflow-hidden rounded-card shadow-e3 ring-1 ring-black/5 backdrop-blur dark:ring-white/10 ${config.bg}`}
     >
       <div className="flex items-start gap-3 p-3">
         <span className="mt-0.5 shrink-0">{config.icon}</span>

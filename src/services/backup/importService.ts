@@ -95,8 +95,16 @@ function parseJSON(content: string): ParsedWord[] {
 
   if (!Array.isArray(words)) return [];
 
+  // Imported JSON is untrusted and uses several alternate field names per source.
+  interface RawWord {
+    word?: string; term?: string;
+    definition?: string; meaning?: string; gloss?: string;
+    example?: string; sentence?: string;
+    partOfSpeech?: string; pos?: string;
+  }
+
   return words
-    .map((w: any) => ({
+    .map((w: RawWord) => ({
       word: w.word || w.term || '',
       definition: w.definition || w.meaning || w.gloss || '',
       example: w.example || w.sentence || undefined,

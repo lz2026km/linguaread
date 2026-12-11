@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Cookie, X, Settings, ShieldCheck } from 'lucide-react';
+import { Cookie, Settings } from 'lucide-react';
 import { safeGet, safeSet } from '../../utils/storage';
 import Button from '../ui/Button';
 

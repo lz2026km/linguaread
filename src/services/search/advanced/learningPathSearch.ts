@@ -420,15 +420,6 @@ function levelToNumber(level: LearnerLevel): number {
   return map[level];
 }
 
-function numberToLevel(num: number): LearnerLevel {
-  if (num < 0.2) return 'beginner';
-  if (num < 0.4) return 'elementary';
-  if (num < 0.6) return 'intermediate';
-  if (num < 0.75) return 'upper-intermediate';
-  if (num < 0.9) return 'advanced';
-  return 'proficient';
-}
-
 function generateMatchReasons(node: typeof LEARNING_NODE_CORPUS[0], profile: LearnerProfile | null, query: string): string[] {
   const reasons: string[] = [];
 
@@ -489,7 +480,10 @@ export async function searchLearningPath(query: PathQuery): Promise<PathSearchRe
 
   const queryEmbedding = getTextEmbedding(normalized);
 
-  const scored: PathSearchNode[] = candidates.map(node => {
+  // Temporary sort key: final score uses personalization/weak-area weighting,
+  // while the reported `relevanceScore` stays the raw query relevance.
+  type ScoredNode = PathSearchNode & { relevanceScore2: number };
+  const scored: ScoredNode[] = candidates.map(node => {
     const relevanceScore = computeRelevanceScore(node, normalized);
     const nodeText = `${node.title} ${node.titleZh} ${node.description}`;
     const nodeEmbedding = getTextEmbedding(nodeText);
@@ -514,13 +508,13 @@ export async function searchLearningPath(query: PathQuery): Promise<PathSearchRe
       estimatedGain,
       matchReasons,
       relevanceScore2: finalScore,
-    } as PathSearchNode & { relevanceScore2: number };
+    };
   });
 
-  scored.sort((a, b) => (b as any).relevanceScore2 - (a as any).relevanceScore2);
+  scored.sort((a, b) => b.relevanceScore2 - a.relevanceScore2);
 
-  const top = scored.slice(0, maxResults).map(node => {
-    const { relevanceScore2, ...rest } = node as any;
+  const top: PathSearchNode[] = scored.slice(0, maxResults).map(node => {
+    const { relevanceScore2: _relevanceScore2, ...rest } = node;
     return rest;
   });
 

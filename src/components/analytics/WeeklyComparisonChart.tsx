@@ -1,4 +1,6 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import '../../i18n';
 import { motion } from 'framer-motion';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { ArrowUp, ArrowDown, Minus, BarChart3 } from 'lucide-react';
@@ -14,12 +16,26 @@ interface WeeklyComparisonChartProps {
   lastWeek: WeekData;
 }
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+interface TooltipEntry {
+  name?: string;
+  value?: string | number;
+  color?: string;
+}
+
+const CustomTooltip = ({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: TooltipEntry[];
+  label?: string | number;
+}) => {
   if (active && payload && payload.length) {
     return (
       <div className="bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 px-3 py-2 rounded-lg text-xs shadow-lg">
         <p className="font-medium mb-1">{label}</p>
-        {payload.map((entry: any, i: number) => (
+        {payload.map((entry, i) => (
           <p key={i} style={{ color: entry.color }}>
             {entry.name}: {entry.value}
           </p>
@@ -51,13 +67,14 @@ function getChangeIndicator(current: number, previous: number) {
 }
 
 export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComparisonChartProps) {
+  const { t } = useTranslation();
   const chartData = useMemo(
     () => [
-      { name: 'Reading (min)', thisWeek: thisWeek.readingTime, lastWeek: lastWeek.readingTime },
-      { name: 'Words', thisWeek: thisWeek.wordsLearned, lastWeek: lastWeek.wordsLearned },
-      { name: 'Quizzes', thisWeek: thisWeek.quizzesTaken, lastWeek: lastWeek.quizzesTaken },
+      { name: t('analysis.readingMinutes'), thisWeek: thisWeek.readingTime, lastWeek: lastWeek.readingTime },
+      { name: t('analysis.words'), thisWeek: thisWeek.wordsLearned, lastWeek: lastWeek.wordsLearned },
+      { name: t('analysis.quizzes'), thisWeek: thisWeek.quizzesTaken, lastWeek: lastWeek.quizzesTaken },
     ],
-    [thisWeek, lastWeek]
+    [thisWeek, lastWeek, t]
   );
 
   return (
@@ -69,7 +86,7 @@ export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComp
       <div className="flex items-center gap-2 mb-4">
         <BarChart3 className="w-4 h-4 text-indigo-500" />
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-          Weekly Comparison
+          {t('analysis.weeklyComparison')}
         </h3>
       </div>
 
@@ -77,7 +94,7 @@ export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComp
       <div className="grid grid-cols-3 gap-3 mb-4">
         <div className="p-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
           <p className="text-2xs font-medium text-indigo-600 dark:text-indigo-400 mb-1">
-            Reading Time
+            {t('analysis.readingTime')}
           </p>
           <p className="text-sm font-bold text-indigo-700 dark:text-indigo-300">
             {thisWeek.readingTime}m
@@ -86,7 +103,7 @@ export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComp
         </div>
         <div className="p-2.5 rounded-lg bg-green-50 dark:bg-green-900/20">
           <p className="text-2xs font-medium text-green-600 dark:text-green-400 mb-1">
-            Words Learned
+            {t('analysis.wordsLearned')}
           </p>
           <p className="text-sm font-bold text-green-700 dark:text-green-300">
             {thisWeek.wordsLearned}
@@ -95,7 +112,7 @@ export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComp
         </div>
         <div className="p-2.5 rounded-lg bg-violet-50 dark:bg-violet-900/20">
           <p className="text-2xs font-medium text-violet-600 dark:text-violet-400 mb-1">
-            Quizzes
+            {t('analysis.quizzes')}
           </p>
           <p className="text-sm font-bold text-violet-700 dark:text-violet-300">
             {thisWeek.quizzesTaken}
@@ -127,14 +144,14 @@ export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComp
             />
             <Bar
               dataKey="lastWeek"
-              name="Last Week"
+              name={t('analysis.lastWeek')}
               fill="var(--border-strong)"
               radius={[4, 4, 0, 0]}
               maxBarSize={24}
             />
             <Bar
               dataKey="thisWeek"
-              name="This Week"
+              name={t('analysis.thisWeek')}
               fill="var(--chart-indigo)"
               radius={[4, 4, 0, 0]}
               maxBarSize={24}

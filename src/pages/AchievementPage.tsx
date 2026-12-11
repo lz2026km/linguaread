@@ -203,7 +203,7 @@ const AchievementPage: React.FC = () => {
   const totalUnlocked = ACHIEVEMENTS.filter(a => checkUnlock(a)).length;
 
   return (
-    <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+    <div className="min-h-screen bg-surface-raised text-text-primary">
       <Header showBack title={t('achievement.title', '成就徽章')} />
 
       <PageContainer width="wide">
@@ -216,7 +216,8 @@ const AchievementPage: React.FC = () => {
         <GamificationWidgets mode="achievements" />
 
         {/* 总体进度 */}
-        <section className={`rounded-2xl p-5 shadow-sm border mb-5 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+        <section className="surface-card relative mb-5 overflow-hidden p-5">
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-amber-400 via-orange-500 to-transparent" />
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Trophy className="w-5 h-5 text-amber-500" />
@@ -242,7 +243,7 @@ const AchievementPage: React.FC = () => {
         </section>
 
         {/* 分类标签 */}
-        <section className="flex gap-2 mb-5 overflow-x-auto pb-2 -mx-3 px-3">
+        <section className="mb-5 flex gap-2 overflow-x-auto rounded-card border border-subtle bg-surface p-2 shadow-e1">
           {categories.map(cat => (
             <Button
               key={cat.id}
@@ -264,7 +265,7 @@ const AchievementPage: React.FC = () => {
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 xl:gap-4" aria-busy={isLoading}>
           {isLoading ? (
             Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="rounded-2xl p-4 border border-gray-100 dark:border-gray-700">
+              <div key={i} className="surface-card p-4">
                 <div className="flex gap-3">
                   <Skeleton className="w-12 h-12 rounded-xl flex-shrink-0" />
                   <div className="flex-1 space-y-2"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-3 w-full" /><Skeleton className="h-1.5 w-full rounded-full" /></div>
@@ -281,14 +282,10 @@ const AchievementPage: React.FC = () => {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25 }}
-                className={`rounded-2xl p-4 border shadow-sm transition-all ${
+                className={`surface-card hover-lift p-4 ${
                   unlocked
-                    ? darkMode
-                      ? 'bg-gray-800 border-amber-500/30'
-                      : 'bg-white border-amber-200'
-                    : darkMode
-                    ? 'bg-gray-800/50 border-gray-700 opacity-70'
-                    : 'bg-white border-gray-100'
+                    ? 'border-amber-300/70 bg-gradient-to-br from-amber-50/60 to-white shadow-glow dark:border-amber-700/40 dark:from-amber-950/25 dark:to-transparent'
+                    : 'opacity-75'
                 }`}
               >
                 <div className="flex items-start gap-3">

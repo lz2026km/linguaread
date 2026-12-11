@@ -1,4 +1,4 @@
-import { TestQuestion, TestSection } from './gre';
+import { TestSection } from './gre';
 
 export const greExpandedVerbalQuestions: TestSection[] = [
   {

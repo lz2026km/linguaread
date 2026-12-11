@@ -112,10 +112,11 @@ const LeaderboardPage: React.FC = () => {
   const podium = leaderboard.slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-950">
+    <div className="relative min-h-screen bg-gradient-to-b from-indigo-50 via-violet-50/40 to-white text-text-primary dark:from-slate-950 dark:via-indigo-950/30 dark:to-slate-900">
+      <div className="bg-mesh pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
       <Header showBack title="排行榜" />
 
-      <PageContainer width="default" className="xl:max-w-6xl">
+      <PageContainer width="default" className="relative xl:max-w-6xl">
         <div className="text-center mb-6">
           <div className="flex items-center justify-center gap-2 mb-2">
             <Trophy className="w-6 h-6 text-amber-500" />
@@ -132,10 +133,10 @@ const LeaderboardPage: React.FC = () => {
           {podium.map((item, idx) => (
             <div
               key={item.name}
-              className={`flex flex-col items-center rounded-2xl border p-4 ${
+              className={`surface-card hover-lift flex flex-col items-center p-5 ${
                 idx === 0
-                  ? 'bg-gradient-to-b from-amber-50 to-white border-amber-200 shadow-lg dark:from-amber-900/20 dark:to-gray-800 dark:border-amber-800'
-                  : 'bg-white border-gray-100 dark:bg-gray-800 dark:border-gray-700'
+                  ? 'border-amber-300/70 bg-gradient-to-b from-amber-50 via-white to-violet-50/40 shadow-glow dark:border-amber-700/50 dark:from-amber-950/30 dark:via-gray-900 dark:to-violet-950/20'
+                  : 'bg-gradient-to-b from-white to-surface-raised dark:from-gray-800 dark:to-gray-900'
               }`}
             >
               {getRankIcon(item.rank)}
@@ -146,7 +147,10 @@ const LeaderboardPage: React.FC = () => {
           ))}
         </div>
 
-        <div className="bg-gradient-to-r from-indigo-500 to-violet-600 rounded-2xl p-4 mb-6 text-white shadow-lg">
+        <div className="relative mb-6 overflow-hidden rounded-card bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 p-5 text-white shadow-glow">
+          <div className="bg-mesh absolute inset-0 opacity-90" aria-hidden="true" />
+          <div className="absolute -right-12 -top-16 h-48 w-48 rounded-full bg-white/15 blur-3xl" aria-hidden="true" />
+          <div className="relative z-10">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
               <p className="text-white/85 text-sm flex items-center gap-1"><UserRound className="w-4 h-4" />我的排名</p>
@@ -171,9 +175,10 @@ const LeaderboardPage: React.FC = () => {
               </div>
             </div>
           </div>
+          </div>
         </div>
 
-        <div className="flex bg-white dark:bg-gray-800 rounded-xl p-1 shadow-sm border border-gray-100 dark:border-gray-700 mb-4">
+        <div className="mb-4 flex rounded-control border border-subtle bg-surface p-1 shadow-e1">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
@@ -199,10 +204,10 @@ const LeaderboardPage: React.FC = () => {
           {leaderboard.map((item) => (
             <div
               key={`${item.name}-${item.rank}`}
-              className={`flex items-center px-4 py-3 rounded-xl border transition-colors ${
+              className={`flex items-center rounded-control border px-4 py-3 transition-all duration-fast motion-safe:hover:-translate-y-px ${
                 item.isMe
-                  ? 'bg-indigo-50 border-indigo-300 dark:bg-indigo-900/30 dark:border-indigo-700'
-                  : 'bg-white border-gray-100 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700'
+                  ? 'border-violet-300 bg-gradient-to-r from-indigo-50 to-violet-50 shadow-e1 ring-1 ring-violet-200 dark:border-violet-700/60 dark:from-indigo-950/40 dark:to-violet-950/30 dark:ring-violet-800/40'
+                  : 'surface-card hover-lift'
               }`}
             >
               <div className="w-10 flex items-center justify-center">{getRankIcon(item.rank)}</div>

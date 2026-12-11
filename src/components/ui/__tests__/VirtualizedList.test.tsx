@@ -11,7 +11,7 @@ describe('VirtualizedList', () => {
         items={items}
         itemHeight={40}
         containerHeight={200}
-        renderItem={(item: any) => <div>{item.text}</div>}
+        renderItem={(item: (typeof items)[number]) => <div>{item.text}</div>}
       />
     );
     expect(screen.getByText('Item 0')).toBeInTheDocument();
@@ -23,7 +23,7 @@ describe('VirtualizedList', () => {
         items={items}
         itemHeight={40}
         containerHeight={200}
-        renderItem={(item: any) => <div>{item.text}</div>}
+        renderItem={(item: (typeof items)[number]) => <div>{item.text}</div>}
       />
     );
     expect(screen.queryByText('Item 99')).not.toBeInTheDocument();
@@ -35,7 +35,7 @@ describe('VirtualizedList', () => {
         items={items}
         itemHeight={40}
         containerHeight={300}
-        renderItem={(item: any) => <div>{item.text}</div>}
+        renderItem={(item: (typeof items)[number]) => <div>{item.text}</div>}
       />
     );
     const scrollContainer = container.firstElementChild as HTMLElement;
@@ -48,7 +48,7 @@ describe('VirtualizedList', () => {
         items={items}
         itemHeight={40}
         containerHeight={200}
-        renderItem={(item: any) => <div>{item.text}</div>}
+        renderItem={(item: (typeof items)[number]) => <div>{item.text}</div>}
         className="custom-class"
       />
     );
@@ -61,7 +61,7 @@ describe('VirtualizedList', () => {
         items={items}
         itemHeight={40}
         containerHeight={200}
-        renderItem={(item: any) => <div>{item.text}</div>}
+        renderItem={(item: (typeof items)[number]) => <div>{item.text}</div>}
         loading={true}
       />
     );

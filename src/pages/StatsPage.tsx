@@ -164,7 +164,7 @@ const StatsPage: React.FC = () => {
   }, []);
 
   return (
-    <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+    <div className="min-h-screen bg-surface-raised text-text-primary">
       <Header showBack title={t('stats.title', '学习统计')} />
 
       <PageContainer width="wide" className="space-y-4">
@@ -172,14 +172,14 @@ const StatsPage: React.FC = () => {
           title={t('stats.title', '学习统计')}
           subtitle={t('stats.subtitle', '记录每一次进步，坚持就是胜利')}
           icon={<BarChart3 className="w-5 h-5" />}
-          actions={<span className="rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 px-3 py-1 text-xs font-medium">{t('stats.totalCheckIns', '累计打卡')} {totalCheckIns}</span>}
+          actions={<span className="rounded-full bg-gradient-to-r from-indigo-50 to-violet-100 px-3 py-1 text-xs font-semibold text-indigo-600 ring-1 ring-inset ring-indigo-100 dark:from-indigo-900/40 dark:to-violet-900/30 dark:text-indigo-300 dark:ring-indigo-800/40">{t('stats.totalCheckIns', '累计打卡')} {totalCheckIns}</span>}
         />
         <StatsWidgets />
         <ServiceDiagnosticsPanel />
         <ExperimentPreviewBridge />
 
         {/* SRS 复习调度（scheduler + fsrs） */}
-        <section className={`rounded-card p-5 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
+        <section className={"surface-card hover-lift p-5"}>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-emerald-500" />
@@ -218,7 +218,7 @@ const StatsPage: React.FC = () => {
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 xl:gap-6 items-start">
           <div className="space-y-4">
         {/* 打卡卡片 */}
-        <section className={`rounded-card p-5 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
+        <section className={"surface-card hover-lift p-5"}>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-indigo-500" />
@@ -252,7 +252,7 @@ const StatsPage: React.FC = () => {
 
         {/* 统计概览 */}
         <section className="grid grid-cols-2 gap-3">
-          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
+          <div className={"surface-card hover-lift p-4"}>
             <div className="flex items-center gap-2 mb-2">
               <Clock className="w-4 h-4 text-amber-500" />
               <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>今日学习时长</span>
@@ -262,7 +262,7 @@ const StatsPage: React.FC = () => {
             </p>
           </div>
 
-          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
+          <div className={"surface-card hover-lift p-4"}>
             <div className="flex items-center gap-2 mb-2">
               <BookOpen className="w-4 h-4 text-green-500" />
               <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>累计阅读</span>
@@ -272,7 +272,7 @@ const StatsPage: React.FC = () => {
             </p>
           </div>
 
-          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
+          <div className={"surface-card hover-lift p-4"}>
             <div className="flex items-center gap-2 mb-2">
               <TrendingUp className="w-4 h-4 text-indigo-500" />
               <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>最长连续</span>
@@ -282,7 +282,7 @@ const StatsPage: React.FC = () => {
             </p>
           </div>
 
-          <div className={`rounded-card p-4 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
+          <div className={"surface-card hover-lift p-4"}>
             <div className="flex items-center gap-2 mb-2">
               <Trophy className="w-4 h-4 text-amber-500" />
               <span className={`text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>{t('stats.unlocked', '已解锁成就')}</span>
@@ -297,7 +297,7 @@ const StatsPage: React.FC = () => {
 
           {/* 本周热力图 */}
         <div className="space-y-4">
-        <section className={`rounded-card p-5 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
+        <section className={"surface-card hover-lift p-5"}>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-indigo-500" />
@@ -326,14 +326,12 @@ const StatsPage: React.FC = () => {
             {calendarData.map((cell, idx) => (
               <div
                 key={cell.day > 0 ? `${cell.day}-${idx}` : `empty-${idx}`}
-                className={`aspect-square rounded-lg flex items-center justify-center text-sm font-medium transition-colors ${
+                className={`flex aspect-square items-center justify-center rounded-lg text-sm font-medium transition-all duration-fast ${
                   cell.day === 0
                     ? ''
                     : cell.checked
-                    ? 'bg-gradient-to-br from-green-400 to-emerald-500 text-white'
-                    : darkMode
-                    ? 'bg-gray-700 text-text-muted'
-                    : 'bg-gray-100 text-text-muted'
+                    ? 'bg-gradient-to-br from-emerald-400 to-green-600 text-white shadow-e1 ring-1 ring-inset ring-green-300/50 motion-safe:hover:scale-105'
+                    : 'bg-surface-raised text-text-muted ring-1 ring-inset ring-border-subtle'
                 }`}
               >
                 {cell.day > 0 ? cell.day : ''}
@@ -362,7 +360,7 @@ const StatsPage: React.FC = () => {
 
         {/* 最近解锁成就 */}
         {recentAchievements.length > 0 && (
-          <section className={`rounded-card p-5 shadow-e1 border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-surface border-gray-100'}`}>
+          <section className={"surface-card hover-lift p-5"}>
             <h2 className={`font-semibold mb-3 flex items-center gap-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               <Trophy className="w-5 h-5 text-amber-500" />
               {t('stats.recentUnlocks', '最近解锁')}

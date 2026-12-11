@@ -1,5 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState } from 'react';
 import { GripVertical, CheckCircle, XCircle, RotateCcw } from 'lucide-react';
 import Button from '../ui/Button';
 

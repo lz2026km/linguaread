@@ -8,7 +8,6 @@ import {
   hasCardExpired,
   getCardStats,
   type Card,
-  type Grade,
 } from '../../srs/fsrs';
 
 function makeCard(overrides: Partial<Card> = {}): Card {

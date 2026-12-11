@@ -28,7 +28,6 @@ function getFeedback(percentage: number) {
 export default function QuizResult({
   score,
   total,
-  correctAnswers,
   wrongWords,
   onRetry,
   onBack,

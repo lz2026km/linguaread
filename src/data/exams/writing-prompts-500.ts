@@ -136,9 +136,6 @@ export const writingPrompts500: WritingPrompt500[] = [
 const _buildWritingGroup = (startId: number, count: number): WritingPrompt500[] => {
   const result: WritingPrompt500[] = [];
   const levels: WritingPrompt500['level'][] = ['elementary', 'junior', 'senior', 'university'];
-  const types: WritingPrompt500['type'][] = ['essay', 'email', 'argument', 'narrative', 'description', 'report', 'review', 'letter', 'summary', 'proposal'];
-  const categories = ['education', 'technology', 'business', 'health', 'environment', 'culture', 'personal', 'travel', 'sports', 'science'];
-
   const _t = (
     text: string,
     textZh: string,

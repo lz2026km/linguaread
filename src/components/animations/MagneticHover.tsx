@@ -1,4 +1,4 @@
-import React, { useRef, useState, useCallback, useEffect, ReactNode } from 'react';
+import React, { useRef, useCallback, ReactNode } from 'react';
 import { motion, useMotionValue, useTransform, useSpring } from 'framer-motion';
 import { useApp } from '../../context/useApp';
 import Button from '../ui/Button';
@@ -19,7 +19,7 @@ const MagneticHover: React.FC<MagneticHoverProps> = ({
   className = '',
   disabled = false,
 }) => {
-  const { darkMode } = useApp();
+  useApp();
   const elementRef = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);

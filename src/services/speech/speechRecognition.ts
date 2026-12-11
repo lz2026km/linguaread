@@ -52,13 +52,6 @@ const ERROR_MESSAGES: Record<SpeechRecognitionError['type'], string> = {
   'unknown': 'An unknown error occurred.',
 };
 
-declare global {
-  interface Window {
-    SpeechRecognition?: any;
-    webkitSpeechRecognition?: any;
-  }
-}
-
 interface SpeechRecognitionInstance extends EventTarget {
   lang: string;
   continuous: boolean;
@@ -73,6 +66,13 @@ interface SpeechRecognitionInstance extends EventTarget {
   onspeechstart: (() => void) | null;
   onspeechend: (() => void) | null;
   onstart: (() => void) | null;
+}
+
+// Vendor-prefixed constructors are absent from lib.dom. A local view of
+// `window` avoids a global augmentation that would conflict with other modules.
+interface SpeechWindow extends Window {
+  SpeechRecognition?: new () => SpeechRecognitionInstance;
+  webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
 }
 
 export class SpeechRecognitionService {
@@ -96,7 +96,8 @@ export class SpeechRecognitionService {
   }
 
   private createRecognition(): SpeechRecognitionInstance | null {
-    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const speechWindow = window as SpeechWindow;
+    const SpeechRecognitionAPI = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
     if (!SpeechRecognitionAPI) {
       this.onError({
         type: 'unknown',
@@ -205,7 +206,8 @@ export class SpeechRecognitionService {
 }
 
 export function isSpeechRecognitionSupported(): boolean {
-  return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  const speechWindow = window as SpeechWindow;
+  return !!(speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition);
 }
 
 export function getSupportedLanguages(): Array<{ code: 'en-US' | 'zh-CN'; name: string }> {
