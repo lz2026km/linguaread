@@ -23,6 +23,13 @@ export {
 } from './translation-500';
 
 export {
+  c2AdvancedWritingTasks,
+  getAllC2AdvancedWritingTasks,
+  C2_ADVANCED_WRITING_VERSION,
+  type C2WritingTask,
+} from './c2-advanced-writing';
+
+export {
   writingPrompts500,
   _allWriting as _writing500All,
   getAllWritingPrompts500,
@@ -152,7 +159,23 @@ import { universityFullExams } from './university-full';
 import { universitySet2Exams } from './university-set-2';
 import { universitySet3Exams } from './university-set-3';
 
-export const examBanksAggregate = [
+import { normalizeDifficultyLabel, rebalanceAnswerIndices } from '../parameterBalance';
+
+interface AggregateQuestion {
+  options: string[];
+  optionsZh?: string[];
+  correctAnswer: number;
+  explanation?: string;
+  difficulty?: string;
+  [key: string]: unknown;
+}
+interface AggregatePaper {
+  id: string;
+  questions: AggregateQuestion[];
+  [key: string]: unknown;
+}
+
+const assembledExamBanks = [
   ...toeflV7Exams,
   ...ieltsV7Exams,
   ...greV7Exams,
@@ -179,7 +202,32 @@ export const examBanksAggregate = [
   ...universitySet2Exams,
   ...universitySet3Exams,
   ...megaOrphanExamPapers,
-];
+] as unknown as AggregatePaper[];
+
+// exams.ts dedupes papers with a key derived from option order. Keep an
+// untouched copy for that pipeline so parameter tuning cannot change counts;
+// the exported bank below is the balanced one.
+export const rawExamBanksForUi: AggregatePaper[] = assembledExamBanks.map((paper) => ({
+  ...paper,
+  questions: paper.questions.map((question) => ({ ...question })),
+}));
+
+// Parameter tuning: several v7 generators always used the same answer slot.
+// Swap option text + Chinese gloss together so explanations stay truthful.
+const balancedAggregateQuestions = rebalanceAnswerIndices(
+  assembledExamBanks.flatMap((paper) => paper.questions),
+);
+let aggregateQuestionCursor = 0;
+for (const paper of assembledExamBanks) {
+  paper.questions = paper.questions.map((question) => {
+    const balanced = balancedAggregateQuestions[aggregateQuestionCursor++];
+    const difficulty = normalizeDifficultyLabel(balanced.difficulty);
+    return difficulty === balanced.difficulty ? balanced : { ...balanced, difficulty };
+  });
+}
+// Keep the original array and paper identities: enhanceExamPapers mutates bundle
+// shells downstream, and replacing papers here would change the UI counts.
+export const examBanksAggregate = assembledExamBanks;
 
 export const EXAM_BANKS_AGGREGATE_VERSION = '1.0.0';
 

@@ -10,6 +10,7 @@ import VoiceSelector from '../components/VoiceSelector';
 import HighContrastToggle from '../components/a11y/HighContrastToggle';
 import ScreenReaderToggle from '../components/settings/ScreenReaderToggle';
 import SettingsPanelsBridge from '../components/settings/SettingsPanelsBridge';
+import LearningParamsPanel from './settings/LearningParamsPanel';
 import { initFeatureFlags, getAllFeatureFlags, setFeatureFlagOverride, isFeatureEnabled, DEFAULT_FLAG_DEFINITIONS } from '../services/featureFlags/featureFlags';
 import { initExperiments, getAllAssignments } from '../services/experiments/abTesting';
 import { announce } from '../services/a11y/screenReader';
@@ -287,6 +288,11 @@ const SettingsPage: React.FC = () => {
               </p>
             )}
           </div>
+        </section>
+
+        {/* 学习参数：集中展示并支持恢复默认值 */}
+        <section className="mb-6" aria-label="学习参数概览">
+          <LearningParamsPanel />
         </section>
 
         {/* 语音设置 */}

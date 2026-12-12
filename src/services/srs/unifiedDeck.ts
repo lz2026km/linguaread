@@ -11,13 +11,14 @@ import {
   type Grade,
 } from './fsrs';
 import { getFavoriteWords, getWrongWords, getQuizHistory } from '../../utils/storage';
+import { SRS_DEFAULTS } from '../../constants/defaults';
 
 const DECK_KEY = 'linguaread_unified_srs_deck_v1';
 const LIMITS_KEY = 'linguaread_unified_srs_limits_v1';
 const DAILY_KEY = 'linguaread_unified_srs_daily_v1';
 
 /** Cards are suspended once they have lapsed this many times (leech). */
-export const LEECH_THRESHOLD = 8;
+export const LEECH_THRESHOLD = SRS_DEFAULTS.leechThreshold;
 
 export type UnifiedCardType =
   | 'vocabulary'
@@ -78,7 +79,10 @@ export interface SeedResult {
   skipped: number;
 }
 
-export const DEFAULT_DAILY_LIMITS: UnifiedDailyLimits = { newCards: 20, reviews: 100 };
+export const DEFAULT_DAILY_LIMITS: UnifiedDailyLimits = {
+  newCards: SRS_DEFAULTS.dailyNewCards,
+  reviews: SRS_DEFAULTS.dailyReviews,
+};
 
 export const UNIFIED_CARD_TYPE_LABELS: Record<
   UnifiedCardType,

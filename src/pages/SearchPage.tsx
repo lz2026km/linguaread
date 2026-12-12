@@ -3,7 +3,6 @@ import React, { useState, useMemo, useRef, useEffect, useCallback, useReducer, S
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
-  SearchX,
   X,
   Target,
   Link2,
@@ -36,7 +35,6 @@ import { analyzeQuery, type IntentType, type QueryIntent } from '../services/sea
 import { getRelatedSearches, recordSearchForRelated, type RelatedSearch } from '../services/search/relatedSearches';
 import { extractEntitiesV2, getRelatedConceptsV2 } from '../services/search/advanced/knowledgeGraphV2';
 import {
-  getSearchHistory,
   addToHistory,
   removeFromHistory,
   clearHistory,
@@ -80,6 +78,9 @@ import type { CorpusEntry } from '../services/search/corpus';
 const SearchKitWorkspace = React.lazy(() => import('../components/search/SearchKitWorkspace'));
 const SearchModal = React.lazy(() => import('../components/search/SearchModal'));
 import SearchVoiceButton from '../components/search/SearchVoiceButton';
+import ActiveFilterBar, { type ActiveFilterChip } from '../components/search/ActiveFilterBar';
+import SearchEmptyState from '../components/search/SearchEmptyState';
+import { loadRecentSearches } from '../components/search/recentSearchStorage';
 import { getSavedSearchCount } from '../components/search/savedSearchStorage';
 import { useDebounce } from '../hooks/useDebounce';
 import { useLocalStorage } from '../hooks/useLocalStorage';
@@ -594,7 +595,8 @@ type SearchUiAction =
   | { type: 'toggleClusterMode' }
   | { type: 'toggleKit' }
   | { type: 'openModal' }
-  | { type: 'closeModal' };
+  | { type: 'closeModal' }
+  | { type: 'clearAll' };
 
 const initialSearchUiState: SearchUiState = {
   phraseMode: null,
@@ -617,6 +619,8 @@ function searchUiReducer(state: SearchUiState, action: SearchUiAction): SearchUi
       return { ...state, modalOpen: true };
     case 'closeModal':
       return { ...state, modalOpen: false };
+    case 'clearAll':
+      return { ...initialSearchUiState };
     default:
       return state;
   }
@@ -689,7 +693,7 @@ const SearchPage: React.FC = () => {
   const [intent, setIntent] = useState<QueryIntent | null>(null);
   const [semantic, setSemantic] = useState<SemanticResult | null>(null);
   const [related, setRelated] = useState<RelatedSearch[]>([]);
-  const [history, setHistory] = useState<SearchHistoryEntry[]>([]);
+  const [history, setHistory] = useState<SearchHistoryEntry[]>(() => loadRecentSearches());
   const [topInterests, setTopInterests] = useState<Array<{ term: string; score: number }>>([]);
   const [knowledgeTopics, setKnowledgeTopics] = useState<KnowledgeTopic[]>([]);
   const [pathResult, setPathResult] = useState<PathSearchResult | null>(null);
@@ -714,7 +718,7 @@ const SearchPage: React.FC = () => {
   useEffect(() => {
     inputRef.current?.focus();
     try {
-      setHistory(getSearchHistory().slice(0, 8));
+      setHistory(loadRecentSearches());
       setTopInterests(getTopInterests(6));
     } catch {
       setHistory([]);
@@ -1185,7 +1189,7 @@ const SearchPage: React.FC = () => {
         recordSearchForRelated(trimmed);
         lastTrackedRef.current = trimmed;
       }
-      setHistory(getSearchHistory().slice(0, 8));
+      setHistory(loadRecentSearches());
       setTopInterests(getTopInterests(6));
     } catch (error) {
       logger.warn('[SearchPage] Could not record search history:', error);
@@ -1219,16 +1223,90 @@ const SearchPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
-  const clearSearch = () => {
+  const clearSearch = useCallback(() => {
     setQuery('');
     setSelectedResult(null);
     inputRef.current?.focus();
-  };
+  }, []);
+
+  /** 一次重置关键词与所有筛选开关，回到干净的搜索起点。 */
+  const clearAllFilters = useCallback(() => {
+    setQuery('');
+    setSelectedResult(null);
+    setShowAdvanced(false);
+    setSemanticMode(false);
+    setEngineMode(false);
+    setMediaSummary('');
+    setOrchestrated(null);
+    setOrchestratorError('');
+    dispatchUi({ type: 'clearAll' });
+    inputRef.current?.focus();
+  }, [setEngineMode]);
+
+  // 统一维护“当前筛选”标签，既用于展示，也用于空状态引导。
+  const activeFilters = useMemo<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    if (query.trim()) {
+      chips.push({ key: 'query', label: `关键词：${query.trim()}`, onRemove: clearSearch });
+    }
+    if (phraseMode) {
+      chips.push({
+        key: 'phrase',
+        label: `语法：${PHRASE_MODE_LABELS[phraseMode]}`,
+        onRemove: () => dispatchUi({ type: 'clearPhraseMode' }),
+      });
+    }
+    if (clusterMode) {
+      chips.push({
+        key: 'cluster',
+        label: '结果聚类',
+        onRemove: () => dispatchUi({ type: 'toggleClusterMode' }),
+      });
+    }
+    if (semanticMode) {
+      chips.push({ key: 'semantic', label: '语义搜索', onRemove: () => setSemanticMode(false) });
+    }
+    if (engineMode) {
+      chips.push({ key: 'engine', label: '全文引擎', onRemove: () => setEngineMode(false) });
+    }
+    if (showAdvanced) {
+      chips.push({ key: 'advanced', label: '高级搜索', onRemove: () => setShowAdvanced(false) });
+    }
+    return chips;
+  }, [query, phraseMode, clusterMode, semanticMode, engineMode, showAdvanced, clearSearch, setEngineMode]);
+
+  const noResultSuggestions = useMemo(() => {
+    const terms: string[] = [];
+    if (spellingSuggestion?.corrected) terms.push(spellingSuggestion.corrected);
+    for (const chip of aiSuggestionChips) {
+      if (terms.length >= 4) break;
+      if (!terms.includes(chip.value)) terms.push(chip.value);
+    }
+    return terms;
+  }, [spellingSuggestion, aiSuggestionChips]);
+
+  // 键盘：输入框自动聚焦；“/” 快速回到搜索框；Esc 清空关键词。
+  useEffect(() => {
+    const onGlobalKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      inputRef.current?.focus();
+    };
+    window.addEventListener('keydown', onGlobalKeyDown);
+    return () => window.removeEventListener('keydown', onGlobalKeyDown);
+  }, []);
 
   const handleRemoveHistory = (id: string) => {
     try {
       removeFromHistory(id);
-      setHistory(getSearchHistory().slice(0, 8));
+      setHistory(loadRecentSearches());
     } catch (error) {
       logger.warn('[SearchPage] Could not remove history item:', error);
       toast({ description: '删除历史记录失败，请稍后重试', variant: 'warning' });
@@ -1699,9 +1777,15 @@ const SearchPage: React.FC = () => {
             ref={inputRef}
             type="text"
             value={query}
+            aria-label="搜索关键词"
+            aria-keyshortcuts="/"
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') commitSearch(query);
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                clearSearch();
+              }
             }}
             placeholder="输入关键词开始搜索.."
             className={`flex-1 px-3 py-3.5 bg-transparent outline-none text-base ${
@@ -1795,6 +1879,16 @@ const SearchPage: React.FC = () => {
             </span>
           )}
         </div>
+
+        {/* 筛选反馈：结果数 + 当前筛选标签 + 一键清除 */}
+        {query.trim() && (
+          <ActiveFilterBar
+            filters={activeFilters}
+            resultCount={effectiveResultCount}
+            onClearAll={clearAllFilters}
+            busy={engineLoading || debouncedQuery !== query.trim()}
+          />
+        )}
 
         {/* 搜索组件套件入口 */}
         <div className="flex flex-wrap items-center gap-2 mb-4">
@@ -1982,17 +2076,13 @@ const SearchPage: React.FC = () => {
           </div>
         )}
 
-        {/* 空状态*/}
+        {/* 空状态：给出可直接点击的下一步建议 */}
         {!query.trim() && (
-          <div className="flex flex-col items-center justify-center py-16">
-            <Search className="w-12 h-12 mb-4 text-gray-600 dark:text-gray-300 dark:text-gray-600" />
-            <h3 className={`text-lg font-semibold ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-700'} mb-2`}>
-              输入关键词开始搜索
-            </h3>
-            <p className={`text-sm ${darkMode ? 'text-gray-500' : 'text-gray-500'}`}>
-              支持搜索文章、语法、课程、试卷和测验
-            </p>
-          </div>
+          <SearchEmptyState
+            variant="no-query"
+            suggestions={contextFallbackChips.slice(0, 4).map((chip) => chip.label)}
+            onSuggestion={applyQuery}
+          />
         )}
 
         {/* 搜索历史 */}
@@ -2034,17 +2124,15 @@ const SearchPage: React.FC = () => {
           </section>
         )}
 
-        {/* 有搜索词但无结果 */}
+        {/* 有搜索词但无结果：提示改词或清除筛选 */}
         {query.trim() && totalResults === 0 && visibleSemanticExtraResults.length === 0 && !usingEngineResults && !engineLoading && (
-          <div className="flex flex-col items-center justify-center py-16">
-            <SearchX className="w-12 h-12 mb-4 text-gray-600 dark:text-gray-300 dark:text-gray-600" />
-            <h3 className={`text-lg font-semibold ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-700'} mb-2`}>
-              未找到相关结果
-            </h3>
-            <p className={`text-sm ${darkMode ? 'text-gray-500' : 'text-gray-500'}`}>
-              请尝试其他关键词
-            </p>
-          </div>
+          <SearchEmptyState
+            variant="no-results"
+            hasActiveFilters={activeFilters.length > 0}
+            onClearFilters={clearAllFilters}
+            suggestions={noResultSuggestions}
+            onSuggestion={applyQuery}
+          />
         )}
 
         {/* 搜索结果 */}

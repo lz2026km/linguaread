@@ -21,6 +21,7 @@ import { satStylePassages } from './sat-style';
 import { scientificPapersV7 } from './scientific-papers-v7';
 import { diversifyReadingPassages } from './uniqueSentences';
 import { fillMissingQuestions } from './clozeQuestions';
+import { rebalanceAnswerIndices } from '../parameterBalance';
 import type { ReadingPassageV7 } from './business-cases-v7';
 
 export interface ReadingComprehensionQuestion {
@@ -390,7 +391,7 @@ const withFillInOptionsZh = (passages: ReadingComprehension[]): ReadingComprehen
     })),
   }));
 
-export const readingComprehensions: ReadingComprehension[] = withFillInOptionsZh(diversifyReadingPassages(fillMissingQuestions(applyReadingQualityFix(withReadingBackfills([
+const assembledReadingComprehensions = withFillInOptionsZh(diversifyReadingPassages(fillMissingQuestions(applyReadingQualityFix(withReadingBackfills([
   ...baseReadingComprehensions,
   ...readingExpansion1,
   ...readingExpansion2,
@@ -412,6 +413,18 @@ export const readingComprehensions: ReadingComprehension[] = withFillInOptionsZh
   ...megaPassages6,
   ...megaClozeSets5,
 ])))));
+
+// Parameter tuning only: balance the correct-option slot across all MCQs.
+// The option strings and their Chinese glosses are swapped together, so the
+// passage text, explanations, ids and counts stay exactly as authored.
+const balancedReadingQuestions = rebalanceAnswerIndices(
+  assembledReadingComprehensions.flatMap((passage) => passage.questions),
+);
+let readingQuestionCursor = 0;
+export const readingComprehensions: ReadingComprehension[] = assembledReadingComprehensions.map((passage) => ({
+  ...passage,
+  questions: passage.questions.map(() => balancedReadingQuestions[readingQuestionCursor++]),
+}));
 
 const allReadingComprehensions: ReadingComprehension[] = readingComprehensions;
 

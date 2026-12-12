@@ -24,6 +24,7 @@ import { enhanceListeningLessons } from './listeningQualityFix';
 import { articles } from '../articles';
 import { readingComprehensions } from '../reading/readingComprehensions';
 import { dedupeParagraphEntries, paragraphSet, countEnglishWords } from '../quality/paragraphVariants';
+import { rebalanceAnswerIndices } from '../parameterBalance';
 
 export interface ComprehensionQuestion {
   id: string;
@@ -587,6 +588,14 @@ const listeningParagraphs = dedupeParagraphEntries(
   ]),
 );
 
+// Parameter tuning: the source generators put the right answer in slot A far
+// too often. Rebalance across the whole aggregate; option text and Chinese
+// glosses move together, so every explanation still quotes the right answer.
+const balancedListeningQuestions = rebalanceAnswerIndices(
+  rawListeningLessons.flatMap((lesson) => lesson.questions),
+);
+let listeningQuestionCursor = 0;
+
 export const listeningLessons: AudioEnabledLesson[] = rawListeningLessons.map((lesson, index) => {
   const transcript = listeningParagraphs[index].en;
   return {
@@ -594,6 +603,7 @@ export const listeningLessons: AudioEnabledLesson[] = rawListeningLessons.map((l
     transcript,
     transcriptZh: listeningParagraphs[index].zh,
     duration: Math.max(lesson.duration, Math.ceil(countEnglishWords(transcript) / 2.2)),
+    questions: lesson.questions.map(() => balancedListeningQuestions[listeningQuestionCursor++]),
   };
 }) as AudioEnabledLesson[];
 

@@ -64,6 +64,9 @@ function versionArtifactsPlugin(version: string): Plugin {
       }
     },
     closeBundle() {
+      // Escape hatch for constrained CI environments; production builds keep
+      // the version and precache injection by default.
+      if (process.env.SKIP_VERSION_INJECTION === '1') return
       try {
         const swPath = path.join(outDir, 'sw.js')
         if (!fs.existsSync(swPath)) {
@@ -123,6 +126,7 @@ export default defineConfig(({ mode }) => {
     build: {
       rollupOptions: {
         output: {
+          inlineDynamicImports: process.env.SINGLE_CHUNK === '1' ? true : undefined,
           // Split the generated data corpus and search engine so the initial
           // shell does not have to parse all content in one chunk.
           manualChunks(id) {

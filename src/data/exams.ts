@@ -1,7 +1,7 @@
 // 考试试卷数据
 import { examsExpansion1 } from './exams-expansion-1';
 import { examsExpansion2 } from './exams-expansion-2';
-import { examBanksAggregate, clozeTests500, translationQuestions500, writingPrompts500 } from './exams/index';
+import { examBanksAggregate, rawExamBanksForUi, clozeTests500, translationQuestions500, writingPrompts500 } from './exams/index';
 import { expandedExams } from './exams/expanded-papers';
 import { megaExamPapers } from './mega-exams';
 import { megaExamPapers2 } from './mega-exams-2';
@@ -12,6 +12,7 @@ import { enhanceExamPapers } from './exams/paperEnhancer';
 import { repairExamPapers } from './exams/examExplanationFix';
 import { applyExamContentV8 } from './exams/examContentV8';
 import { applyOpenQuestionGuidance } from './exams/openQuestionGuidance';
+import { citesOptionLetter, normalizeDifficultyLabel, rebalanceAnswerIndices } from './parameterBalance';
 export { megaOrphanExamPapers, MEGA_ORPHAN_EXAMS_VERSION } from './exams/mega-orphans';
 
 export interface ExamQuestion {
@@ -986,9 +987,9 @@ rawExams.push(...megaExamPapers2); // content workstream B: +315 new exam papers
 rawExams.push(...examsExpansion1);
 rawExams.push(...examsExpansion2);
 
-// 11 个此前未接入的数据集已通过 index.ts 的 examBanksAggregate 汇入 exams（954 项），并在此显式导出。
+// 11 个此前未接入的数据集已通过 index.ts 的 examBanksAggregate 汇入 exams（954 项）；此处使用未调参副本，保证去重计数不变。
 // 已编写但此前未被引用的试卷库（v7 系列 + 各学段完整/套卷）
-rawExams.push(...(examBanksAggregate as unknown as ExamPaper[]));
+rawExams.push(...(rawExamBanksForUi as unknown as ExamPaper[]));
 
 // expanded-papers 与基础试卷存在 junior-6 / senior-6 等重复 ID，统一加前缀重编号
 rawExams.push(
@@ -1073,7 +1074,37 @@ rawExams.push(...megaExamPapers3, ...megaUniqueExamPapers3);
 // Content workstream B: keep every original paper (tests rely on them), flag
 // single-question pseudo-papers, and expose grouped real practice papers.
 // Content workstream A: dedupe exact duplicates and annotate optionsZh/type.
-export const exams = applyOpenQuestionGuidance(applyExamContentV8(enhanceExamPapers(repairExamPapers([...rawExams, ...megaExamPapers4]))));
+const assembledExams = applyOpenQuestionGuidance(applyExamContentV8(enhanceExamPapers(repairExamPapers([...rawExams, ...megaExamPapers4]))));
+
+// Parameter tuning for the UI exam aggregate. Papers whose explanations name
+// an option letter keep their original slot (a swap would make them false);
+// all other four-option MCQs are balanced globally. Explanations quote answer
+// text, so swapping text and gloss together keeps them correct.
+const allExamQuestions = assembledExams.flatMap((paper) => paper.questions);
+const normalized = (text: string) => String(text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+// Two questions with the same stem and the same option set in a different
+// order are distinct content items; swapping their slots would make their
+// dedupe keys collide, so those items are left alone.
+const contentKey = (question: ExamQuestion) =>
+  `${normalized(question.question)}||${[...question.options].map(normalized).sort().join('|')}`;
+const contentFrequency = new Map<string, number>();
+for (const question of allExamQuestions) {
+  const key = contentKey(question);
+  contentFrequency.set(key, (contentFrequency.get(key) || 0) + 1);
+}
+const balancedExamQuestions = rebalanceAnswerIndices(
+  allExamQuestions,
+  (question) => !citesOptionLetter(question.explanation) && contentFrequency.get(contentKey(question)) === 1,
+);
+let examQuestionCursor = 0;
+export const exams: ExamPaper[] = assembledExams.map((paper) => ({
+  ...paper,
+  questions: paper.questions.map((question) => {
+    const balanced = balancedExamQuestions[examQuestionCursor++];
+    const difficulty = normalizeDifficultyLabel(balanced.difficulty);
+    return difficulty === balanced.difficulty ? balanced : { ...balanced, difficulty };
+  }),
+}));
 export { getPracticeExamPapers } from './exams/paperEnhancer';
 
 // 获取所有级别

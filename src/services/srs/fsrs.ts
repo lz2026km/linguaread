@@ -1,3 +1,5 @@
+import { SRS_DEFAULTS } from '../../constants/defaults';
+
 export type CardState = 'new' | 'learning' | 'review' | 'relearning';
 export type Grade = 1 | 2 | 3 | 4;
 
@@ -29,14 +31,11 @@ export interface FSRSParameters {
   w: number[];
 }
 
-const DEFAULT_PARAMETERS: FSRSParameters = {
-  requestRetention: 0.9,
-  maximumInterval: 36500,
-  w: [
-    0.4072, 1.1829, 3.1262, 15.4722, 7.2102, 0.5316, 1.0651, 0.0234,
-    1.533, 0.0867, 0.7233, 1.6698, 0.1344, 1.0148, 2.0271, 0.0963,
-    0.9098, 2.4667, 0.0898, 2.3987,
-  ],
+/** 统一默认参数来自 constants/defaults.ts，避免散落在各服务里。 */
+export const DEFAULT_PARAMETERS: FSRSParameters = {
+  requestRetention: SRS_DEFAULTS.requestRetention,
+  maximumInterval: SRS_DEFAULTS.maximumInterval,
+  w: [...SRS_DEFAULTS.w],
 };
 
 function constrainDifficulty(d: number): number {
@@ -222,7 +221,7 @@ export function getDueCards(
 
 export function getCardsForReview(
   cards: Card[],
-  count: number = 20,
+  count: number = SRS_DEFAULTS.reviewBatchSize,
   parameters: FSRSParameters = DEFAULT_PARAMETERS
 ): Card[] {
   return getDueCards(cards, parameters).slice(0, count);

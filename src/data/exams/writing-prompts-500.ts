@@ -1,4 +1,5 @@
 import { dedupeWritingPrompts } from './generatorDedupe';
+import { c2AdvancedWritingTasks } from './c2-advanced-writing';
 
 export interface WritingPrompt500 {
   id: string;
@@ -244,6 +245,7 @@ const _buildWritingGroup = (startId: number, count: number): WritingPrompt500[] 
 export const _allWriting: WritingPrompt500[] = dedupeWritingPrompts([
   ...writingPrompts500,
   ..._buildWritingGroup(601, 400),
+  ...c2AdvancedWritingTasks,
 ]);
 
 export function getAllWritingPrompts500(): WritingPrompt500[] {

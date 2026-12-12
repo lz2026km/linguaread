@@ -5,6 +5,7 @@ import {
   type Sentence,
   type SpeakOptions,
 } from '../services/ttsKaraoke';
+import { SLEEP_TIMER_OPTIONS, TTS_DEFAULTS, TTS_LIMITS } from '../constants/defaults';
 
 export interface TTSSettings {
   speed: number;
@@ -13,11 +14,17 @@ export interface TTSSettings {
 }
 
 /** Sleep-timer presets (minutes). 0 means "off". */
-export const SLEEP_TIMER_OPTIONS = [0, 5, 10, 15, 30, 45, 60, 90, 120] as const;
+export { SLEEP_TIMER_OPTIONS };
 
 const SETTINGS_KEY = 'linguaread_reader_tts';
 const EXTRAS_KEY = 'linguaread_reader_tts_extras';
-const DEFAULT_SETTINGS: TTSSettings = { speed: 1, voiceURI: '', pitch: 1 };
+
+/** 朗读默认参数（语速 0.95 / 音调 1 / 自动语音），供设置页与测试复用。 */
+export const DEFAULT_SETTINGS: TTSSettings = {
+  speed: TTS_DEFAULTS.speed,
+  voiceURI: TTS_DEFAULTS.voiceURI,
+  pitch: TTS_DEFAULTS.pitch,
+};
 
 interface PersistedExtras {
   sleepEndsAt: number | null;
@@ -28,22 +35,23 @@ interface PersistedExtras {
 }
 
 function clampSpeed(value: number): number {
-  return Math.min(2, Math.max(0.5, value));
+  return Math.min(TTS_LIMITS.maxSpeed, Math.max(TTS_LIMITS.minSpeed, value));
 }
 
 function clampPitch(value: number): number {
-  return Math.min(2, Math.max(0, value));
+  return Math.min(TTS_LIMITS.maxPitch, Math.max(TTS_LIMITS.minPitch, value));
 }
 
-function loadSettings(): TTSSettings {
+/** 读取已保存的朗读参数：缺失/损坏的字段回退到新默认值，已有值保持原样。 */
+export function loadSettings(): TTSSettings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
     const parsed = JSON.parse(raw) as Partial<TTSSettings>;
     return {
-      speed: typeof parsed.speed === 'number' ? clampSpeed(parsed.speed) : 1,
-      voiceURI: typeof parsed.voiceURI === 'string' ? parsed.voiceURI : '',
-      pitch: typeof parsed.pitch === 'number' ? clampPitch(parsed.pitch) : 1,
+      speed: typeof parsed.speed === 'number' && Number.isFinite(parsed.speed) ? clampSpeed(parsed.speed) : DEFAULT_SETTINGS.speed,
+      voiceURI: typeof parsed.voiceURI === 'string' ? parsed.voiceURI : DEFAULT_SETTINGS.voiceURI,
+      pitch: typeof parsed.pitch === 'number' && Number.isFinite(parsed.pitch) ? clampPitch(parsed.pitch) : DEFAULT_SETTINGS.pitch,
     };
   } catch (error) {
     console.error('[useReaderTTS] Could not load TTS settings:', error);
@@ -63,7 +71,7 @@ function defaultExtras(): PersistedExtras {
   return {
     sleepEndsAt: null,
     loopSentenceIndex: null,
-    loopTarget: 1,
+    loopTarget: TTS_DEFAULTS.loopTarget,
     rangeStart: null,
     rangeEnd: null,
   };
@@ -79,9 +87,9 @@ function loadExtras(): PersistedExtras {
       loopSentenceIndex:
         typeof parsed.loopSentenceIndex === 'number' ? parsed.loopSentenceIndex : null,
       loopTarget:
-        typeof parsed.loopTarget === 'number'
-          ? Math.max(1, Math.min(20, Math.round(parsed.loopTarget)))
-          : 1,
+        typeof parsed.loopTarget === 'number' && Number.isFinite(parsed.loopTarget)
+          ? Math.max(1, Math.min(TTS_LIMITS.maxLoopTarget, Math.round(parsed.loopTarget)))
+          : TTS_DEFAULTS.loopTarget,
       rangeStart: typeof parsed.rangeStart === 'number' ? parsed.rangeStart : null,
       rangeEnd: typeof parsed.rangeEnd === 'number' ? parsed.rangeEnd : null,
     };
@@ -160,7 +168,7 @@ export function useReaderTTS(text: string): ReaderTTSApi {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [error, setError] = useState('');
   const initialExtras = useMemo(loadExtras, []);
-  const [sleepMinutes, setSleepMinutesState] = useState(0);
+  const [sleepMinutes, setSleepMinutesState] = useState<number>(TTS_DEFAULTS.sleepMinutes);
   const [sleepRemainingSeconds, setSleepRemainingSeconds] = useState(0);
   const [loopSentenceIndex, setLoopSentenceIndex] = useState<number | null>(
     initialExtras.loopSentenceIndex
@@ -410,7 +418,7 @@ export function useReaderTTS(text: string): ReaderTTSApi {
   }, []);
 
   const setSleepTimer = useCallback((minutes: number) => {
-    const value = Math.max(0, Math.min(120, Math.round(minutes)));
+    const value = Math.max(0, Math.min(TTS_LIMITS.maxSleepMinutes, Math.round(minutes)));
     setSleepMinutesState(value);
     if (value === 0) {
       sleepDeadlineRef.current = null;
@@ -427,9 +435,9 @@ export function useReaderTTS(text: string): ReaderTTSApi {
   }, []);
 
   const setSentenceLoop = useCallback(
-    (index: number | null, times = 1) => {
+    (index: number | null, times = TTS_DEFAULTS.loopTarget) => {
       setLoopSentenceIndex(index);
-      setLoopTarget(Math.max(1, Math.min(20, times)));
+      setLoopTarget(Math.max(1, Math.min(TTS_LIMITS.maxLoopTarget, times)));
       loopCountRef.current = 0;
       if (index !== null) {
         service.acquire(ownerId);

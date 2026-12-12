@@ -144,6 +144,12 @@ function compressionPlugin(): Plugin {
       }
     },
     closeBundle() {
+      // Escape hatch for constrained CI environments that cannot afford the
+      // extra gzip/brotli pass. Production builds keep the default behaviour.
+      if (process.env.SKIP_PRECOMPRESS === '1') {
+        candidates.length = 0
+        return
+      }
       let count = 0
       let rawBytes = 0
       let gzBytes = 0

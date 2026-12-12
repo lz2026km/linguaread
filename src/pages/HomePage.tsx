@@ -6,6 +6,9 @@ import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
 import UpNextRecommendations from '../components/home/UpNextRecommendations';
 import HomeDashboardWidgets from '../components/home/HomeDashboardWidgets';
+import ContinueResumeCard from '../components/home/ContinueResumeCard';
+import type { CourseTitleMap } from '../components/home/continueResumeData';
+import LearningParamsSummary from '../components/home/LearningParamsSummary';
 import ProfileWelcomeCard from '../components/home/ProfileWelcomeCard';
 import DailyPlanCard from '../components/plan/DailyPlanCard';
 import PageContainer from '../components/ui/PageContainer';
@@ -149,6 +152,16 @@ const HomePage: React.FC = () => {
 
   const examLevels = digest?.examLevels ?? [];
 
+  // 首页已有课程预览数据，直接复用它为“继续学习”卡片补上中文课程名。
+  const courseTitles = useMemo<CourseTitleMap>(() => {
+    const map: Record<string, { title: string; unitCount: number }> = {};
+    for (const course of digest?.coursePreview ?? []) {
+      map[course.id] = { title: course.titleZh, unitCount: course.unitCount };
+    }
+    return map;
+  }, [digest]);
+  const selectedLevelLabel = LEVELS.find((level) => level.id === selectedLevel)?.nameZh;
+
   // 每日谚语 / 习语（按日期轮换）
   const todayQuote = digest?.quote ?? null;
   const todayIdiom = digest?.idiom ?? null;
@@ -266,6 +279,15 @@ const HomePage: React.FC = () => {
         <div className="mb-4 xl:mb-5">
           <HomeDashboardWidgets />
         </div>
+
+        {/* 学习快捷卡片：继续上次内容 + 当前学习参数（不改动 Hero / 仪表盘结构） */}
+        <section
+          data-testid="home-learning-shortcuts"
+          className="grid grid-cols-1 gap-4 mb-4 xl:grid-cols-2 xl:gap-5 xl:mb-5"
+        >
+          <ContinueResumeCard courseTitles={courseTitles} />
+          <LearningParamsSummary levelLabel={selectedLevelLabel} />
+        </section>
 
         {/* 个性化：测评级别 / 目标 / 兴趣 / 提醒时间 */}
         <ProfileWelcomeCard className="mb-4 xl:mb-5" />

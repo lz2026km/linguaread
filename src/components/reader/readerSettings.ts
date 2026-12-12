@@ -5,6 +5,7 @@
  */
 
 import { getStoredArray, safeJsonParse } from '../../utils/storageGuard';
+import { READER_DEFAULTS, READER_LIMITS } from '../../constants/defaults';
 
 export type ReaderPreset = 'study' | 'skimming' | 'immersion' | 'custom';
 
@@ -27,12 +28,12 @@ export interface FontOption {
 }
 
 export const DEFAULT_TYPOGRAPHY: ReaderTypography = {
-  fontSize: 18,
-  fontFamily: 'serif',
-  lineHeight: 1.8,
-  letterSpacing: 0,
-  contentWidth: 720,
-  theme: 'default',
+  fontSize: READER_DEFAULTS.fontSize,
+  fontFamily: READER_DEFAULTS.fontFamily,
+  lineHeight: READER_DEFAULTS.lineHeight,
+  letterSpacing: READER_DEFAULTS.letterSpacing,
+  contentWidth: READER_DEFAULTS.contentWidth,
+  theme: READER_DEFAULTS.theme,
 };
 
 export const FONT_OPTIONS: FontOption[] = [
@@ -109,11 +110,31 @@ function clamp(value: number, min: number, max: number, fallback: number): numbe
 function sanitize(value: Partial<ReaderTypography> | null | undefined): ReaderTypography {
   const source = value ?? {};
   return {
-    fontSize: clamp(source.fontSize ?? DEFAULT_TYPOGRAPHY.fontSize, 14, 32, DEFAULT_TYPOGRAPHY.fontSize),
+    fontSize: clamp(
+      source.fontSize ?? DEFAULT_TYPOGRAPHY.fontSize,
+      READER_LIMITS.minFontSize,
+      READER_LIMITS.maxFontSize,
+      DEFAULT_TYPOGRAPHY.fontSize
+    ),
     fontFamily: source.fontFamily || DEFAULT_TYPOGRAPHY.fontFamily,
-    lineHeight: clamp(source.lineHeight ?? DEFAULT_TYPOGRAPHY.lineHeight, 1.4, 2.2, DEFAULT_TYPOGRAPHY.lineHeight),
-    letterSpacing: clamp(source.letterSpacing ?? DEFAULT_TYPOGRAPHY.letterSpacing, 0, 0.08, 0),
-    contentWidth: clamp(source.contentWidth ?? DEFAULT_TYPOGRAPHY.contentWidth, 640, 900, 720),
+    lineHeight: clamp(
+      source.lineHeight ?? DEFAULT_TYPOGRAPHY.lineHeight,
+      READER_LIMITS.minLineHeight,
+      READER_LIMITS.maxLineHeight,
+      DEFAULT_TYPOGRAPHY.lineHeight
+    ),
+    letterSpacing: clamp(
+      source.letterSpacing ?? DEFAULT_TYPOGRAPHY.letterSpacing,
+      0,
+      READER_LIMITS.maxLetterSpacing,
+      DEFAULT_TYPOGRAPHY.letterSpacing
+    ),
+    contentWidth: clamp(
+      source.contentWidth ?? DEFAULT_TYPOGRAPHY.contentWidth,
+      READER_LIMITS.minContentWidth,
+      READER_LIMITS.maxContentWidth,
+      DEFAULT_TYPOGRAPHY.contentWidth
+    ),
     theme: source.theme || DEFAULT_TYPOGRAPHY.theme,
   };
 }
@@ -217,11 +238,15 @@ export function loadArticleTypography(articleId: string): Partial<ReaderTypograp
     const parsed = safeJsonParse<Partial<ReaderTypography> | null>(raw, null);
     if (!parsed || typeof parsed !== 'object') return null;
     const result: Partial<ReaderTypography> = {};
-    if (parsed.fontSize !== undefined) result.fontSize = clamp(parsed.fontSize, 14, 32, 18);
+    if (parsed.fontSize !== undefined)
+      result.fontSize = clamp(parsed.fontSize, READER_LIMITS.minFontSize, READER_LIMITS.maxFontSize, DEFAULT_TYPOGRAPHY.fontSize);
     if (parsed.fontFamily) result.fontFamily = parsed.fontFamily;
-    if (parsed.lineHeight !== undefined) result.lineHeight = clamp(parsed.lineHeight, 1.4, 2.2, 1.8);
-    if (parsed.letterSpacing !== undefined) result.letterSpacing = clamp(parsed.letterSpacing, 0, 0.08, 0);
-    if (parsed.contentWidth !== undefined) result.contentWidth = clamp(parsed.contentWidth, 640, 900, 720);
+    if (parsed.lineHeight !== undefined)
+      result.lineHeight = clamp(parsed.lineHeight, READER_LIMITS.minLineHeight, READER_LIMITS.maxLineHeight, DEFAULT_TYPOGRAPHY.lineHeight);
+    if (parsed.letterSpacing !== undefined)
+      result.letterSpacing = clamp(parsed.letterSpacing, 0, READER_LIMITS.maxLetterSpacing, DEFAULT_TYPOGRAPHY.letterSpacing);
+    if (parsed.contentWidth !== undefined)
+      result.contentWidth = clamp(parsed.contentWidth, READER_LIMITS.minContentWidth, READER_LIMITS.maxContentWidth, DEFAULT_TYPOGRAPHY.contentWidth);
     if (parsed.theme) result.theme = parsed.theme;
     return result;
   } catch {
@@ -250,12 +275,20 @@ const TRANSLATION_LAYOUT_KEY = 'linguaread_reader_translation_layout';
 
 /** Persisted font size for the full-text translation panel. */
 export function loadTranslationFontSize(): number {
-  return clamp(readNumber(TRANSLATION_FONT_KEY) ?? 15, 12, 24, 15);
+  return clamp(
+    readNumber(TRANSLATION_FONT_KEY) ?? READER_DEFAULTS.translationFontSize,
+    READER_LIMITS.minTranslationFontSize,
+    READER_LIMITS.maxTranslationFontSize,
+    READER_DEFAULTS.translationFontSize
+  );
 }
 
 export function saveTranslationFontSize(size: number): void {
   try {
-    localStorage.setItem(TRANSLATION_FONT_KEY, String(clamp(size, 12, 24, 15)));
+    localStorage.setItem(
+      TRANSLATION_FONT_KEY,
+      String(clamp(size, READER_LIMITS.minTranslationFontSize, READER_LIMITS.maxTranslationFontSize, READER_DEFAULTS.translationFontSize))
+    );
   } catch {
     // storage unavailable
   }

@@ -1,3 +1,5 @@
+import { STORAGE_VERSION } from '../constants/defaults';
+
 const APP_PREFIX = 'linguaread_';
 
 /**
@@ -28,6 +30,39 @@ export function getStorageItem<T>(key: string, defaultValue: T): T {
     return JSON.parse(raw) as T;
   } catch {
     return defaultValue;
+  }
+}
+
+/**
+ * 读取数值型可调参数。键缺失、JSON 损坏、类型不符或 NaN 时回退到默认值；
+ * 用户已保存的合法数值（含 0 与负数）一律原样保留。
+ * 注意：此处只读取，不写回存储，避免覆盖其他模块的数据格式。
+ */
+export function getNumberSetting(key: string, fallback: number): number {
+  try {
+    const raw = localStorage.getItem(`${APP_PREFIX}${key}`);
+    if (raw === null || raw === '') return fallback;
+    const parsed = JSON.parse(raw) as unknown;
+    const value = typeof parsed === 'number' ? parsed : Number(parsed);
+    return Number.isFinite(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * 读取对象型可调参数。键缺失、JSON 损坏、数组或基本类型时回退到默认值；
+ * 合法对象原样返回（字段级校验由调用方完成）。
+ */
+export function getObjectSetting<T extends object>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(`${APP_PREFIX}${key}`);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as unknown;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed as T;
+    return fallback;
+  } catch {
+    return fallback;
   }
 }
 
@@ -134,7 +169,7 @@ export interface StorageMigration {
 // Prefix is added by getStorageItem/setStorageItem, so full key is
 // `linguaread_storage_version`.
 const MIGRATION_KEY = 'storage_version';
-const CURRENT_VERSION = 7;
+const CURRENT_VERSION = STORAGE_VERSION;
 
 /**
  * Get the current storage version.

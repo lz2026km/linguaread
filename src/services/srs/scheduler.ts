@@ -1,4 +1,5 @@
 import { Card, Grade, getDueCards, scheduleCard, initializeCard, getCardStats } from './fsrs';
+import { SRS_DEFAULTS } from '../../constants/defaults';
 
 const STORAGE_KEY = 'linguaread_srs_cards';
 
@@ -55,7 +56,7 @@ export function removeCardFromSchedule(cardId: string): void {
   saveSchedule(filtered);
 }
 
-export function getTodayDeck(count: number = 20): Card[] {
+export function getTodayDeck(count: number = SRS_DEFAULTS.reviewBatchSize): Card[] {
   const cards = loadSchedule();
   return getDueCards(cards).slice(0, count);
 }

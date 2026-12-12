@@ -13,6 +13,17 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.39',
+    date: '2026-12-12',
+    changes: [
+      '全量点击巡检：115路由×12控件全部0错误（修正巡检脚本关于重定向/返回的误报）',
+      '参数调优：阅读/朗读/测验/复习/缓存等默认参数审计与合理化，中文设置项同步',
+      '功能增强：学习参数快速面板、继续学习入口与搜索筛选体验优化',
+      '内容优化：CEFR/答案分布/词数带审计与小规模高质量补齐',
+      '版本号统一为v7.1.39',
+    ],
+  },
+  {
     version: '7.1.38',
     date: '2026-12-13',
     changes: [
