@@ -16,6 +16,12 @@ dist-ssr
 # to avoid dual-lockfile dependency drift.
 package-lock.json
 
+# Test run artifacts (Playwright / Vitest)
+test-results
+playwright-report
+blob-report
+coverage
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

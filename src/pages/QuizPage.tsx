@@ -23,6 +23,7 @@ import {
   submitAdaptiveQuizAnswer,
   toQuizDifficulty,
   getAdaptiveQuizSummary,
+  setQuizBankSize,
   type AdaptiveQuizCandidate,
 } from '../services/adaptiveQuizIntegration';
 
@@ -66,6 +67,12 @@ const QuizPage: React.FC = () => {
       if (audioTimerRef.current) window.clearTimeout(audioTimerRef.current);
     };
   }, []);
+
+  // Register the bank size once the lazy quiz corpus is available, so the
+  // adaptive bridge never has to import the ~1.9 MB bank eagerly.
+  useEffect(() => {
+    if (quizModule?.quizQuestions) setQuizBankSize(quizModule.quizQuestions.length);
+  }, [quizModule]);
 
   const scheduleSpeak = (word: string, delay: number) => {
     if (audioTimerRef.current) window.clearTimeout(audioTimerRef.current);

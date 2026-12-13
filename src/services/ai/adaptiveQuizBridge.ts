@@ -15,7 +15,7 @@ import {
   type QuestionCandidate,
   type AdaptiveState,
 } from './adaptiveEngine';
-import { quizQuestions } from '../../data/quiz';
+
 
 const SKILL_IDS = ['grammar-tenses', 'grammar-conditionals', 'vocab-academic', 'reading-inference', 'listening-basic', 'writing-structure'];
 
@@ -48,7 +48,17 @@ export function getQuizAdaptiveState(): AdaptiveState {
   return getAdaptiveState();
 }
 
+// The quiz bank is ~1.9 MB and is lazy-loaded by QuizPage. Importing it here
+// would pull it into QuizPage's initial chunk, so the page registers the size
+// after its dynamic import resolves instead.
+let quizBankSize = 0;
+
+/** QuizPage calls this once its lazy quiz corpus has loaded. */
+export function setQuizBankSize(size: number): void {
+  quizBankSize = Number.isFinite(size) ? Math.max(0, Math.floor(size)) : 0;
+}
+
 /** 题库总数，供 QuizPage 显示「自适应题目来自 N 道题库」。 */
 export function getQuizBankSize(): number {
-  return Array.isArray(quizQuestions) ? quizQuestions.length : 0;
+  return quizBankSize;
 }

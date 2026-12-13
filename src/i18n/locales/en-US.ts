@@ -2392,10 +2392,7 @@ export default {
   insight_streak_short: 'Streak is {{days}} days. Study today to keep it going!',
   insight_consistency_good: 'You study {{days}}+ days a week. Great consistency!',
   insight_consistency_low: 'You study {{days}} or fewer days a week. Try to study more regularly.',
-  insight_peak_morning: 'You study most in the morning (6-9 AM).',
-  insight_peak_afternoon: 'You study most in the afternoon (12-3 PM).',
-  insight_peak_evening: 'You study most in the evening (6-9 PM).',
-  insight_peak_night: 'You study most at night (9 PM-12 AM).',
+  insight_peak_weekday: 'You study most on {{day}}.',
   aiTutor: {
     title: 'AI Tutor',
     subtitle: 'Practice conversations with AI',

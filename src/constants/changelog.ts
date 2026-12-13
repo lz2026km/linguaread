@@ -13,6 +13,18 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.41',
+    date: '2026-12-13',
+    changes: [
+      'BUG修复：分析页在旧版测验记录（缺少wrongWords）上崩溃，聚合器现已容错并补回归测试',
+      '数据真实化：学习洞察改用真实保持率/掌握率/待复习数，学习高峰由“时段”纠正为按星期',
+      '打卡统计：周/月汇总改读真实的linguaread_checkin_records存储键',
+      '性能：QuizPage不再静态引入1.9MB题库，自适应桥接改为懒加载注册',
+      '工程：测试产物不再提交仓库，.gitignore补齐test-results/coverage',
+      '版本号统一为v7.1.41',
+    ],
+  },
+  {
     version: '7.1.40',
     date: '2026-12-13',
     changes: [

@@ -32,6 +32,7 @@ import {
   getQuizMasteryReport,
   getQuizAdaptiveState,
   getQuizBankSize,
+  setQuizBankSize,
 } from './ai/adaptiveQuizBridge';
 
 export interface AdaptiveQuizCandidate {
@@ -82,6 +83,7 @@ export function getAdaptiveQuizSummary() {
 export {
   getAdaptiveSkills,
   getQuizBankSize,
+  setQuizBankSize,
   getQuizAdaptiveState,
   getQuizMasteryReport,
 };

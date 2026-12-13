@@ -2392,10 +2392,7 @@ export default {
   insight_streak_short: '已连续学习 {{days}} 天，今天学习一下继续保持！',
   insight_consistency_good: '你每周学习 {{days}} 天以上，坚持得很棒！',
   insight_consistency_low: '你每周学习 {{days}} 天或更少，试着更有规律地学习。',
-  insight_peak_morning: '你在早晨（6-9 点）学习最多。',
-  insight_peak_afternoon: '你在下午（12-15 点）学习最多。',
-  insight_peak_evening: '你在傍晚（18-21 点）学习最多。',
-  insight_peak_night: '你在晚上（21-24 点）学习最多。',
+  insight_peak_weekday: '你在{{day}}学习最多。',
   aiTutor: {
     title: 'AI 对话导师',
     subtitle: '与 AI 进行真实场景对话练习',

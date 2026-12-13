@@ -154,8 +154,8 @@ export default function AnalyticsPage({
       const readingDates = readingEntries.map((entry) => entry.date);
       const wordDates = favorites.map((word) => word.createdAt);
 
-      // generateInsights has hard-coded example percentages in some fallback
-      // strings; never run it on an empty account, or it would fabricate numbers.
+      // Insights are derived from real local aggregates; skip them entirely on
+      // an empty account so no placeholder numbers are ever shown.
       const hasLocalData =
         readingHistory.length > 0 ||
         quizHistory.length > 0 ||

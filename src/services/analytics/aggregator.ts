@@ -149,18 +149,25 @@ export function aggregateQuizData(quizHistory: QuizHistory[]): AggregatedQuizSta
   const accuracyByDate: Array<{ date: string; accuracy: number }> = [];
 
   for (const quiz of quizHistory) {
-    totalQuestions += quiz.totalQuestions;
-    totalCorrect += quiz.correctAnswers;
-    for (const word of quiz.wrongWords) {
+    // Stored records can be older or partially corrupt; clamp to numbers.
+    const asked = Number(quiz.totalQuestions) || 0;
+    const correct = Number(quiz.correctAnswers) || 0;
+    totalQuestions += asked;
+    totalCorrect += correct;
+    // Older stored records may predate `wrongWords`; never assume it exists.
+    const wrongWords = Array.isArray(quiz.wrongWords) ? quiz.wrongWords : [];
+    for (const word of wrongWords) {
+      if (typeof word !== 'string' || !word) continue;
       weakWordsCount.set(word, (weakWordsCount.get(word) ?? 0) + 1);
     }
-    const accuracy = quiz.totalQuestions > 0 ? Math.round((quiz.correctAnswers / quiz.totalQuestions) * 100) : 0;
-    accuracyByDate.push({ date: quiz.date, accuracy });
+    const accuracy = asked > 0 ? Math.round((correct / asked) * 100) : 0;
+    accuracyByDate.push({ date: String(quiz.date || ''), accuracy });
   }
 
-  const accuracies = quizHistory.map((q) =>
-    q.totalQuestions > 0 ? Math.round((q.correctAnswers / q.totalQuestions) * 100) : 0
-  );
+  const accuracies = quizHistory.map((q) => {
+    const asked = Number(q.totalQuestions) || 0;
+    return asked > 0 ? Math.round(((Number(q.correctAnswers) || 0) / asked) * 100) : 0;
+  });
 
   const sortedWeak = [...weakWordsCount.entries()]
     .sort((a, b) => b[1] - a[1])
