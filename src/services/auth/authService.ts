@@ -6,6 +6,13 @@ const MOCK_USERS_KEY = 'linguaread_mock_users';
 const MOCK_CURRENT_USER_KEY = 'linguaread_user';
 
 /**
+ * Honest labels shared by the auth UI. The service below is a local mock:
+ * accounts never leave this browser and no real service verifies them.
+ */
+export const LOCAL_DEMO_ACCOUNT_LABEL = '本地演示账号';
+export const LOCAL_DEMO_ACCOUNT_NOTE = '本应用没有在线账号服务，账号资料仅保存在当前浏览器，不是真实注册账户。';
+
+/**
  * Demo credential storage.
  *
  * Passwords are hashed with SHA-256 (crypto.subtle) before they touch
@@ -101,6 +108,10 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * Local demo auth. No network request is made; users and sessions live only in
+ * localStorage. UI surfaces must display LOCAL_DEMO_ACCOUNT_LABEL / _NOTE.
+ */
 export const authService = {
   async login(email: string, password: string): Promise<{ user: User; session: Session }> {
     await delay(800);

@@ -1,4 +1,5 @@
 import type { QuizHistory, FavoriteWord, ReviewRecord } from '../../types';
+import { getCheckInRecords } from '../../utils/storage/checkin';
 
 export interface ReadingDataEntry {
   articleId: string;
@@ -298,7 +299,9 @@ export function getWeeklySummary(date: string = formatDate(new Date())): WeeklyS
     const readingHistory: ReadingDataEntry[] = JSON.parse(localStorage.getItem('linguaread_reading_history') ?? '[]');
     const quizHistory: QuizHistory[] = JSON.parse(localStorage.getItem('linguaread_quiz_history') ?? '[]');
     const favorites: FavoriteWord[] = JSON.parse(localStorage.getItem('linguaread_favorites') ?? '[]');
-    const checkInDates: string[] = JSON.parse(localStorage.getItem('linguaread_checkins') ?? '[]');
+    // Check-in records are stored as objects under `linguaread_checkin_records`;
+    // the old `linguaread_checkins` string array was never written by the app.
+    const checkInDates: string[] = getCheckInRecords().map((record) => record.date);
 
     const targetDate = new Date(date);
     const weekStart = new Date(targetDate);
@@ -352,7 +355,9 @@ export function getMonthlySummary(year: number, month: number): MonthlySummary {
     const readingHistory: ReadingDataEntry[] = JSON.parse(localStorage.getItem('linguaread_reading_history') ?? '[]');
     const quizHistory: QuizHistory[] = JSON.parse(localStorage.getItem('linguaread_quiz_history') ?? '[]');
     const favorites: FavoriteWord[] = JSON.parse(localStorage.getItem('linguaread_favorites') ?? '[]');
-    const checkInDates: string[] = JSON.parse(localStorage.getItem('linguaread_checkins') ?? '[]');
+    // Check-in records are stored as objects under `linguaread_checkin_records`;
+    // the old `linguaread_checkins` string array was never written by the app.
+    const checkInDates: string[] = getCheckInRecords().map((record) => record.date);
 
     const monthPrefix = `${year}-${String(month).padStart(2, '0')}`;
 

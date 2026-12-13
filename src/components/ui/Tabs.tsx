@@ -81,7 +81,7 @@ const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onTabChange, children, lab
                 tabIndex={selected ? 0 : -1}
                 onClick={() => onTabChange(tab.id)}
                 onKeyDown={(e) => handleKeyDown(e, tab.id)}
-                className={`flex items-center gap-1.5 whitespace-nowrap rounded-none px-4 py-2.5 text-sm font-medium transition-colors hover:bg-transparent ${
+                className={`flex min-h-touch items-center gap-1.5 whitespace-nowrap rounded-none px-4 py-2 text-sm font-medium transition-colors hover:bg-transparent ${
                   selected
                     ? 'text-indigo-600 dark:text-indigo-400'
                     : 'text-text-muted hover:text-text-primary'

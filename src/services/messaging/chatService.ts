@@ -26,7 +26,13 @@ export interface Contact {
   avatar: string;
   status: 'online' | 'offline' | 'away';
   lastSeen?: Date;
+  /** True for seeded/illustrative contacts. There is no real contact backend. */
+  isDemo?: boolean;
 }
+
+/** Persistent Chinese labels: these contacts and messages are local demos. */
+export const DEMO_CONTACT_LABEL = '演示联系人';
+export const NO_MESSAGING_BACKEND_NOTE = '本地演示：未连接真实消息服务，联系人与消息仅保存在此浏览器，不会实际送达。';
 
 const MESSAGES_KEY = 'linguaread-messages';
 const CHATS_KEY = 'linguaread-chats';
@@ -37,15 +43,20 @@ function generateId(): string {
 }
 
 const mockContacts: Contact[] = [
-  { id: 'user-1', name: 'Emma Wilson', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Emma', status: 'online' },
-  { id: 'user-2', name: 'James Chen', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=James', status: 'away', lastSeen: new Date(Date.now() - 1800000) },
-  { id: 'user-3', name: 'Sofia Garcia', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sofia', status: 'offline', lastSeen: new Date(Date.now() - 86400000) },
-  { id: 'user-4', name: 'Alex Kim', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Alex', status: 'online' },
-  { id: 'user-5', name: 'Maria Santos', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Maria', status: 'online' },
-  { id: 'user-6', name: 'David Park', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=David', status: 'offline', lastSeen: new Date(Date.now() - 43200000) },
-  { id: 'user-7', name: 'Lisa Brown', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Lisa', status: 'away', lastSeen: new Date(Date.now() - 3600000) },
-  { id: 'user-8', name: 'Tom Harris', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Tom', status: 'online' },
+  { id: 'user-1', name: 'Emma Wilson', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Emma', status: 'online', isDemo: true },
+  { id: 'user-2', name: 'James Chen', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=James', status: 'away', lastSeen: new Date(Date.now() - 1800000), isDemo: true },
+  { id: 'user-3', name: 'Sofia Garcia', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sofia', status: 'offline', lastSeen: new Date(Date.now() - 86400000), isDemo: true },
+  { id: 'user-4', name: 'Alex Kim', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Alex', status: 'online', isDemo: true },
+  { id: 'user-5', name: 'Maria Santos', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Maria', status: 'online', isDemo: true },
+  { id: 'user-6', name: 'David Park', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=David', status: 'offline', lastSeen: new Date(Date.now() - 43200000), isDemo: true },
+  { id: 'user-7', name: 'Lisa Brown', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Lisa', status: 'away', lastSeen: new Date(Date.now() - 3600000), isDemo: true },
+  { id: 'user-8', name: 'Tom Harris', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Tom', status: 'online', isDemo: true },
 ];
+
+/** Legacy stored contacts predate the flag; treat them as demo unless proven otherwise. */
+function withDemoFlag(list: Contact[]): Contact[] {
+  return list.map(contact => ({ ...contact, isDemo: contact.isDemo ?? true }));
+}
 
 function getStored<T>(key: string): T[] {
   try {
@@ -65,10 +76,11 @@ function setStored<T>(key: string, data: T[]): void {
 export function getContacts(): Contact[] {
   const stored = getStored<Contact>(CONTACTS_KEY);
   if (stored.length === 0) {
-    setStored(CONTACTS_KEY, mockContacts);
-    return mockContacts;
+    const seeded = withDemoFlag(mockContacts);
+    setStored(CONTACTS_KEY, seeded);
+    return seeded;
   }
-  return stored;
+  return withDemoFlag(stored);
 }
 
 export function getChats(): Chat[] {
@@ -82,6 +94,10 @@ export function getMessages(chatId: string): Message[] {
   );
 }
 
+/**
+ * Persist a message to localStorage only. There is no network transport:
+ * a "sent" message is never delivered to another person or device.
+ */
 export function sendMessage(chatId: string, senderId: string, text: string, replyTo?: string): Message {
   const msg: Message = {
     id: generateId(),

@@ -6,6 +6,8 @@ export { megaWritingPrompts2 } from './mega-writing-prompts-2';
 export type { WritingPromptExtended } from './mega-writing-prompts-2';
 export { megaWritingSamples2, getWritingSample2ByPromptId } from './mega-writing-samples-2';
 export type { ModelEssayExtended } from './mega-writing-samples-2';
+export { megaWritingSamples3 } from './mega-writing-samples-3';
+export type { ModelEssayC2 } from './mega-writing-samples-3';
 
 export interface WritingPrompt {
   id: string;

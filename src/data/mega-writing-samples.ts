@@ -2,6 +2,7 @@
 // essays matched to mega-writing-prompts-2.ts. Each sample includes a model
 // essay, per-criterion rubric scores and specific Chinese feedback.
 import { megaWritingSamples2 } from './mega-writing-samples-2';
+import { megaWritingSamples3 } from './mega-writing-samples-3';
 import { countWords } from '../utils/wordCount';
 export interface WritingRubricScore {
   criterion: string;
@@ -4934,7 +4935,7 @@ const megaWritingSamplesBase: ModelEssay[] = [
 
 // Normalise the declared word-count parameter to the same counter the reading
 // corpus uses; 46 generated essays carried a slightly stale whitespace count.
-export const megaWritingSamples: ModelEssay[] = [...megaWritingSamplesBase, ...megaWritingSamples2]
+export const megaWritingSamples: ModelEssay[] = [...megaWritingSamplesBase, ...megaWritingSamples2, ...megaWritingSamples3]
   .map((sample) => {
     const wordCount = countWords(sample.essay);
     return wordCount === sample.wordCount ? sample : { ...sample, wordCount };

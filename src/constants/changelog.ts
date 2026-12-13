@@ -13,6 +13,16 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.40',
+    date: '2026-12-13',
+    changes: [
+      '演示数据真实化：排行榜与分析增量改为基于本机学习数据计算，无法真实化的能力明确标注演示',
+      '内容分布补齐：新增C2语法/范文与A1-A2、B1-B2题目，缓解已知CEFR偏态',
+      'UI密度：首页仪表盘压缩与移动端细节，保持indigo/violet品牌与中文优先',
+      '版本号统一为v7.1.40',
+    ],
+  },
+  {
     version: '7.1.39',
     date: '2026-12-12',
     changes: [

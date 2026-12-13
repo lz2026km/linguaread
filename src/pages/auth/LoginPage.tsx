@@ -10,6 +10,7 @@ import { SocialLoginButtons } from '../../components/auth/SocialLoginButtons';
 import { AuthLayout } from '../../components/auth/AuthLayout';
 import { useAuth } from '../../context/useAuth';
 import { useToast } from '../../components/ui/useToast';
+import { LOCAL_DEMO_ACCOUNT_LABEL, LOCAL_DEMO_ACCOUNT_NOTE } from '../../services/auth/authService';
 
 export function LoginPage() {
   const { t } = useTranslation();
@@ -88,7 +89,7 @@ export function LoginPage() {
               </div>
               <div className="relative flex justify-center text-sm">
                 <span className="px-2 bg-white dark:bg-gray-800 text-gray-500">
-                  {t('auth.login.orContinue', 'or continue with')}
+                  {t('auth.login.orContinue', '或使用以下方式')}
                 </span>
               </div>
             </div>
@@ -96,6 +97,9 @@ export function LoginPage() {
 
           <SocialLoginButtons onLogin={handleSocialLogin} isLoading={isLoading} />
           <p className="mt-2 text-center text-[11px] text-gray-400 dark:text-gray-500">
+            {LOCAL_DEMO_ACCOUNT_LABEL} · {LOCAL_DEMO_ACCOUNT_NOTE}
+          </p>
+          <p className="mt-1 text-center text-[11px] text-gray-400 dark:text-gray-500">
             {t('auth.login.socialDemo', '第三方登录为本地演示，不会连接真实的 Google / Apple / Facebook 账号。')}
           </p>
 

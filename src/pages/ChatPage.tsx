@@ -16,6 +16,8 @@ import {
   createChat,
   markAsRead,
   getContactById,
+  DEMO_CONTACT_LABEL,
+  NO_MESSAGING_BACKEND_NOTE,
 } from '../services/messaging/chatService';
 import type { Message, Contact, Chat } from '../services/messaging/chatService';
 import { useToast } from '../components/ui/useToast';
@@ -59,6 +61,22 @@ function getAIConfig(): AIProviderConfig {
     console.error('[ChatPage] Could not read AI settings, using mock:', error);
     return { type: 'mock' };
   }
+}
+
+function DemoContactBadge() {
+  return (
+    <span className="ml-1.5 inline-flex shrink-0 items-center rounded bg-amber-100 px-1.5 py-0.5 align-middle text-[10px] font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+      {DEMO_CONTACT_LABEL}
+    </span>
+  );
+}
+
+function DemoNotice({ className = '' }: { className?: string }) {
+  return (
+    <p role="note" className={`rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-700 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-300 ${className}`}>
+      {NO_MESSAGING_BACKEND_NOTE}
+    </p>
+  );
 }
 
 function createLocalMessage(chatId: string, senderId: string, text: string, replyTo?: string): Message {
@@ -320,6 +338,7 @@ export default function ChatPage() {
             className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white text-sm placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:border-indigo-500"
             aria-label={t('chat.search', '搜索会话')}
           />
+          <DemoNotice className="mt-3" />
         </div>
 
         <div className="flex-1 overflow-y-auto">
@@ -357,7 +376,10 @@ export default function ChatPage() {
 
                 <div className="flex-1 min-w-0 text-left">
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-sm text-gray-800 dark:text-white truncate">{contact.name}</span>
+                    <span className="font-medium text-sm text-gray-800 dark:text-white truncate">
+                      {contact.name}
+                      {contact.isDemo && <DemoContactBadge />}
+                    </span>
                     {chat?.lastMessage && (
                       <span className="text-[10px] text-gray-500">
                         {new Date(chat.lastMessage.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -367,7 +389,10 @@ export default function ChatPage() {
                   {chat?.lastMessage ? (
                     <p className="text-xs text-gray-500 dark:text-gray-300 truncate">{chat.lastMessage.text}</p>
                   ) : (
-                    <p className="text-xs text-gray-500">{contact.status === 'online' ? 'Online' : 'Offline'}</p>
+                    <p className="text-xs text-gray-500">
+                      {contact.status === 'online' ? 'Online' : 'Offline'}
+                      {contact.isDemo && `（${DEMO_CONTACT_LABEL}状态，非真实在线）`}
+                    </p>
                   )}
                 </div>
 
@@ -410,9 +435,13 @@ export default function ChatPage() {
                 className="w-9 h-9 rounded-full"
               />
               <div className="flex-1">
-                <h3 className="font-medium text-sm">{selectedContact.name}</h3>
+                <h3 className="font-medium text-sm">
+                  {selectedContact.name}
+                  {selectedContact.isDemo && <DemoContactBadge />}
+                </h3>
                 <p className="text-xs text-gray-500 dark:text-gray-300">
                   {selectedContact.status === 'online' ? 'Online' : `Last seen ${selectedContact.lastSeen ? new Date(selectedContact.lastSeen).toLocaleTimeString() : 'recently'}`}
+                  {selectedContact.isDemo && `（${DEMO_CONTACT_LABEL}，非真实在线状态）`}
                 </p>
               </div>
               <Button onClick={handleSaveConversation} variant="ghost" size="sm" className="!px-2" aria-label={t('chat.saveConversation', '保存对话历史')} title={t('chat.saveConversation', '保存对话历史')}><Save className="w-4 h-4" /></Button>
@@ -420,10 +449,11 @@ export default function ChatPage() {
               <Button onClick={() => handleCall(t('chat.videoCall', '视频通话'))} variant="ghost" size="sm" className="!px-2" aria-label={t('chat.videoCallDemoLabel', '视频通话（演示）')} title={t('chat.videoCallDemoLabel', '视频通话（演示）')}><Video className="w-4 h-4" /></Button>
             </div>
 
-            <div className="px-4 pt-3">
+            <div className="px-4 pt-3 space-y-2">
               <LocalEngineBadge>
                 {t('chat.localEngineNote', '自动回复来自本地学习引擎，未连接真实联系人或外部模型')}
               </LocalEngineBadge>
+              <DemoNotice />
               <div className="mt-2 flex flex-wrap items-center gap-1.5" aria-label="本地导师快捷提问">
                 <span className="text-[11px] text-gray-500 dark:text-gray-400">快捷提问（点击填入）：</span>
                 {LOCAL_TUTOR_QUICK_PROMPTS.slice(0, 5).map(promptItem => (
@@ -551,8 +581,13 @@ export default function ChatPage() {
                   >
                     <img src={contact.avatar} alt={contact.name} className="w-10 h-10 rounded-full" />
                     <span className="text-left">
-                      <span className="block font-medium text-gray-800 dark:text-white text-sm">{contact.name}</span>
-                      <span className="block text-xs text-gray-500 dark:text-gray-300">{contact.status}</span>
+                      <span className="block font-medium text-gray-800 dark:text-white text-sm">
+                        {contact.name}
+                        {contact.isDemo && <DemoContactBadge />}
+                      </span>
+                      <span className="block text-xs text-gray-500 dark:text-gray-300">
+                        {contact.status}{contact.isDemo && `（${DEMO_CONTACT_LABEL}）`}
+                      </span>
                     </span>
                   </Button>
                 ))}

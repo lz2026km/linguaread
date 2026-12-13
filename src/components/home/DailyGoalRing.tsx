@@ -8,6 +8,12 @@ interface DailyGoalRingProps {
   current: number;
   goal: number;
   label?: string;
+  /**
+   * Compact hub variant: smaller ring and no redundant progress bar so the
+   * actionable top row of the dashboard stays above the fold. The default
+   * behaviour is unchanged for any other call site.
+   */
+  compact?: boolean;
 }
 
 const getProgressColor = (ratio: number) => {
@@ -20,6 +26,7 @@ const DailyGoalRing: React.FC<DailyGoalRingProps> = ({
   current,
   goal,
   label,
+  compact = false,
 }) => {
   const { t } = useTranslation();
   const { darkMode } = useApp();
@@ -29,8 +36,8 @@ const DailyGoalRing: React.FC<DailyGoalRingProps> = ({
   const percentage = Math.round((current / safeGoal) * 100);
   const colors = getProgressColor(ratio);
 
-  const ringSize = 150;
-  const strokeWidth = 12;
+  const ringSize = compact ? 104 : 150;
+  const strokeWidth = compact ? 10 : 12;
   const radius = (ringSize - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - ratio * circumference;
@@ -51,7 +58,7 @@ const DailyGoalRing: React.FC<DailyGoalRingProps> = ({
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.5, type: 'spring', stiffness: 200 }}
-      className={`flex flex-col items-center p-5 rounded-card ${
+      className={`flex flex-col items-center ${compact ? 'p-3' : 'p-5'} rounded-card ${
         darkMode ? 'bg-gray-800' : 'bg-white'
       } shadow-e1 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}
     >
@@ -106,9 +113,9 @@ const DailyGoalRing: React.FC<DailyGoalRingProps> = ({
             className="flex flex-col items-center"
           >
             {isComplete ? (
-              <CheckCircle className="w-6 h-6 text-green-500 mb-1" />
+              <CheckCircle className={`text-green-500 ${compact ? 'w-5 h-5 mb-0.5' : 'w-6 h-6 mb-1'}`} />
             ) : null}
-            <span className={`text-3xl font-bold ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+            <span className={`font-bold ${compact ? 'text-xl' : 'text-3xl'} ${darkMode ? 'text-white' : 'text-gray-900'}`}>
               {percentage}%
             </span>
             <span className="text-xs text-text-muted mt-0.5">
@@ -118,7 +125,7 @@ const DailyGoalRing: React.FC<DailyGoalRingProps> = ({
         </div>
       </div>
 
-      <div className="mt-4 text-center w-full">
+      <div className={`${compact ? 'mt-2' : 'mt-4'} text-center w-full`}>
         <p className={`text-sm font-semibold ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
           {displayLabel}
         </p>
@@ -126,23 +133,27 @@ const DailyGoalRing: React.FC<DailyGoalRingProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1 }}
-          className={`text-xs mt-1.5 font-medium ${colors.text}`}
+          className={`text-xs font-medium ${compact ? 'mt-0.5' : 'mt-1.5'} ${colors.text}`}
         >
           {getStatusMessage()}
         </motion.p>
       </div>
 
-      <div className={`mt-3 w-full rounded-full h-1.5 overflow-hidden ${
-        darkMode ? 'bg-gray-700' : 'bg-gray-100'
-      }`}>
-        <motion.div
-          className="h-full rounded-full"
-          style={{ background: `linear-gradient(to right, ${colors.start}, ${colors.end})` }}
-          initial={{ width: '0%' }}
-          animate={{ width: `${percentage}%` }}
-          transition={{ duration: 1, ease: 'easeOut', delay: 0.5 }}
-        />
-      </div>
+      {/* The ring already encodes progress; the linear bar is redundant in the
+          compact hub layout, so drop it there. */}
+      {!compact && (
+        <div className={`mt-3 w-full rounded-full h-1.5 overflow-hidden ${
+          darkMode ? 'bg-gray-700' : 'bg-gray-100'
+        }`}>
+          <motion.div
+            className="h-full rounded-full"
+            style={{ background: `linear-gradient(to right, ${colors.start}, ${colors.end})` }}
+            initial={{ width: '0%' }}
+            animate={{ width: `${percentage}%` }}
+            transition={{ duration: 1, ease: 'easeOut', delay: 0.5 }}
+          />
+        </div>
+      )}
     </motion.div>
   );
 };

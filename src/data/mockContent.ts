@@ -17,6 +17,14 @@ export const allMockVideos: VideoItem[] = (() => {
   });
   return [...byId.values()];
 })();
-export const allMockLeaderboard: LeaderboardUser[] = [...totalLeaderboard, ...(megaLeaderboardUsers as unknown as LeaderboardUser[])];
+// `totalLeaderboard` already had the mega users appended in mockLeaderboard.ts.
+// Deduplicate by nickname so the same demo participant is not shown twice.
+export const allMockLeaderboard: LeaderboardUser[] = (() => {
+  const byNickname = new Map<string, LeaderboardUser>();
+  for (const user of [...totalLeaderboard, ...(megaLeaderboardUsers as unknown as LeaderboardUser[])]) {
+    if (!byNickname.has(user.nickname)) byNickname.set(user.nickname, user);
+  }
+  return [...byNickname.values()];
+})();
 export const getMockVideosByCategory = (category: string): VideoItem[] => allMockVideos.filter((v) => v.category === category);
 export const MOCK_CONTENT_VERSION = '1.0.0';

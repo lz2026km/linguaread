@@ -21,6 +21,7 @@ import {
   getCheckInRecords,
 } from '../utils/storage';
 import { getTotalXp, getCurrentLevel } from '../services/gamification/xp';
+import { LOCAL_DEMO_ACCOUNT_LABEL, LOCAL_DEMO_ACCOUNT_NOTE } from '../services/auth/authService';
 import type { Achievement } from '../types';
 
 interface ProfileFormData {
@@ -171,8 +172,16 @@ export function ProfilePage() {
               />
             ) : (
               <>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{displayName}</h1>
+                <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{displayName}</h1>
+                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                    {LOCAL_DEMO_ACCOUNT_LABEL}
+                  </span>
+                </div>
                 <p className="text-gray-500 dark:text-gray-300">{user?.email || '本地学习者'}</p>
+                <p role="note" className="mt-1 text-xs text-amber-700 dark:text-amber-300">
+                  {LOCAL_DEMO_ACCOUNT_NOTE}
+                </p>
                 {displayBio && <p className="mt-1 text-gray-600 dark:text-gray-300">{displayBio}</p>}
                 <Button variant="soft" size="sm" onClick={() => setIsEditing(true)} className="mt-2 text-sm text-indigo-600 hover:underline">
                   {t('profile.editProfile', 'Edit Profile')}

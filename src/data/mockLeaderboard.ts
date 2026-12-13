@@ -1,5 +1,12 @@
 // Content workstream C: +30 users
+//
+// HONESTY NOTE: every participant below is fabricated demo data. There is no
+// messaging/leaderboard backend in this app; the real, locally-computed row is
+// added by LeaderboardPage and is the only non-demo entry in the rendered list.
 import { megaLeaderboardUsers } from './mega-leaderboard';
+
+/** Persistent Chinese badge shown on every fabricated leaderboard participant. */
+export const DEMO_PARTICIPANT_LABEL = '演示';
 
 export interface LeaderboardUser {
   rank: number;

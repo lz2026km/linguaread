@@ -6,7 +6,8 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } fro
 import { ArrowUp, ArrowDown, Minus, BarChart3 } from 'lucide-react';
 
 interface WeekData {
-  readingTime: number;
+  /** Number of articles read this week. The app has no per-week reading-time log. */
+  articlesRead: number;
   wordsLearned: number;
   quizzesTaken: number;
 }
@@ -14,6 +15,10 @@ interface WeekData {
 interface WeeklyComparisonChartProps {
   thisWeek: WeekData;
   lastWeek: WeekData;
+  /** Honest label for the first series; callers must not call a count "minutes". */
+  readingLabel?: string;
+  readingUnit?: string;
+  note?: string;
 }
 
 interface TooltipEntry {
@@ -66,15 +71,22 @@ function getChangeIndicator(current: number, previous: number) {
   return <Minus className="w-3 h-3 text-text-muted" />;
 }
 
-export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComparisonChartProps) {
+export default function WeeklyComparisonChart({
+  thisWeek,
+  lastWeek,
+  readingLabel,
+  readingUnit = '',
+  note,
+}: WeeklyComparisonChartProps) {
   const { t } = useTranslation();
+  const articleLabel = readingLabel ?? t('analysis.readingMinutes');
   const chartData = useMemo(
     () => [
-      { name: t('analysis.readingMinutes'), thisWeek: thisWeek.readingTime, lastWeek: lastWeek.readingTime },
+      { name: articleLabel, thisWeek: thisWeek.articlesRead, lastWeek: lastWeek.articlesRead },
       { name: t('analysis.words'), thisWeek: thisWeek.wordsLearned, lastWeek: lastWeek.wordsLearned },
       { name: t('analysis.quizzes'), thisWeek: thisWeek.quizzesTaken, lastWeek: lastWeek.quizzesTaken },
     ],
-    [thisWeek, lastWeek, t]
+    [thisWeek, lastWeek, t, articleLabel]
   );
 
   return (
@@ -94,12 +106,12 @@ export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComp
       <div className="grid grid-cols-3 gap-3 mb-4">
         <div className="p-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/20">
           <p className="text-2xs font-medium text-indigo-600 dark:text-indigo-400 mb-1">
-            {t('analysis.readingTime')}
+            {articleLabel}
           </p>
           <p className="text-sm font-bold text-indigo-700 dark:text-indigo-300">
-            {thisWeek.readingTime}m
+            {thisWeek.articlesRead}{readingUnit}
           </p>
-          <div className="mt-1">{getChangeIndicator(thisWeek.readingTime, lastWeek.readingTime)}</div>
+          <div className="mt-1">{getChangeIndicator(thisWeek.articlesRead, lastWeek.articlesRead)}</div>
         </div>
         <div className="p-2.5 rounded-lg bg-green-50 dark:bg-green-900/20">
           <p className="text-2xs font-medium text-green-600 dark:text-green-400 mb-1">
@@ -159,6 +171,8 @@ export default function WeeklyComparisonChart({ thisWeek, lastWeek }: WeeklyComp
           </BarChart>
         </ResponsiveContainer>
       </div>
+
+      {note && <p className="mt-2 text-2xs text-text-muted">{note}</p>}
     </motion.div>
   );
 }

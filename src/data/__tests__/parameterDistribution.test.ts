@@ -115,7 +115,7 @@ describe('C2 advanced writing bank', () => {
     expect(all.filter((t: any) => t.cefr === 'C2')).toHaveLength(40);
     expect(new Set(all.map((t: any) => t.id)).size).toBe(all.length);
     expect(new Set(all.map((t: any) => t.prompt)).size).toBe(all.length);
-    // The model-essay bank had no C2 samples before this workstream.
-    expect(megaWritingSamples.filter((s) => s.level === 'C2')).toHaveLength(0);
+    // The C2 model-essay bank added in v7.1.40 fills the former zero gap.
+    expect(megaWritingSamples.filter((s) => s.level === 'C2')).toHaveLength(60);
   });
 });

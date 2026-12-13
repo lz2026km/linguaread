@@ -17,6 +17,8 @@ interface ContinueItem {
 
 interface ContinueLearningStripProps {
   items: ContinueItem[];
+  /** Tighter row for the compact dashboard hub; default layout unchanged. */
+  compact?: boolean;
 }
 
 const formatTimeAgo = (dateStr: string, lang: string): string => {
@@ -39,7 +41,7 @@ const formatTimeAgo = (dateStr: string, lang: string): string => {
   return `${diffDay}d ago`;
 };
 
-const ContinueLearningStrip: React.FC<ContinueLearningStripProps> = ({ items }) => {
+const ContinueLearningStrip: React.FC<ContinueLearningStripProps> = ({ items, compact = false }) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { darkMode } = useApp();
@@ -84,7 +86,7 @@ const ContinueLearningStrip: React.FC<ContinueLearningStripProps> = ({ items }) 
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2 }}
     >
-      <div className="flex items-center justify-between mb-3 px-1">
+      <div className={`flex items-center justify-between ${compact ? 'mb-2' : 'mb-3'} px-1`}>
         <h2 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
           {t('home.continueLearning')}
         </h2>
@@ -119,8 +121,8 @@ const ContinueLearningStrip: React.FC<ContinueLearningStripProps> = ({ items }) 
             }`}
             onClick={() => handleContinue(item)}
           >
-            <div className="p-3.5">
-              <div className="flex items-center gap-2 mb-2">
+            <div className={compact ? 'p-3' : 'p-3.5'}>
+              <div className={`flex items-center gap-2 ${compact ? 'mb-1' : 'mb-2'}`}>
                 <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                   item.type === 'course'
                     ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400'
@@ -130,13 +132,13 @@ const ContinueLearningStrip: React.FC<ContinueLearningStripProps> = ({ items }) 
                 </span>
               </div>
 
-              <h3 className={`text-sm font-semibold line-clamp-2 mb-2 min-h-[2.5rem] ${
+              <h3 className={`text-sm font-semibold line-clamp-2 ${compact ? 'mb-1' : 'mb-2'} ${compact ? 'min-h-0' : 'min-h-[2.5rem]'} ${
                 darkMode ? 'text-gray-100' : 'text-gray-800'
               }`}>
                 {item.title}
               </h3>
 
-              <div className={`rounded-full h-1.5 overflow-hidden mb-2 ${
+              <div className={`rounded-full h-1.5 overflow-hidden ${compact ? 'mb-1.5' : 'mb-2'} ${
                 darkMode ? 'bg-gray-700' : 'bg-gray-100'
               }`}>
                 <div
@@ -158,7 +160,7 @@ const ContinueLearningStrip: React.FC<ContinueLearningStripProps> = ({ items }) 
               </div>
             </div>
 
-            <div className={`px-3.5 py-2.5 flex items-center justify-center gap-1.5 text-xs font-medium border-t ${
+            <div className={`px-3.5 ${compact ? 'py-2' : 'py-2.5'} flex items-center justify-center gap-1.5 text-xs font-medium border-t ${
               darkMode
                 ? 'bg-gray-750 border-gray-700 text-indigo-400 hover:bg-gray-700'
                 : 'bg-gray-50 border-gray-100 text-indigo-600 hover:bg-indigo-50'

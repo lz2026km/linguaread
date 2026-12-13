@@ -17,6 +17,8 @@ import { megaGrammar } from './grammar/mega-grammar';
 import { megaGrammar2 } from './grammar/mega-grammar-2';
 import { megaGrammar3 } from './grammar/mega-grammar-3';
 import { megaGrammar4 } from './grammar/mega-grammar-4';
+import { megaGrammar5 } from './grammar/mega-grammar-5';
+import { megaGrammar6 } from './grammar/mega-grammar-6';
 
 // GrammarItem lives in src/types; augment it here so answer-keyed exercises
 // added by the mega-grammar set survive every mapping step.
@@ -10527,6 +10529,8 @@ kill two birds with one stone（一石二鸟）`,
   ...megaGrammar2,
   ...(megaGrammar3 as unknown as GrammarItem[]),
   ...megaGrammar4,
+  ...(megaGrammar5 as unknown as GrammarItem[]),
+  ...(megaGrammar6 as unknown as GrammarItem[]),
 ];
 
 // Many legacy lessons carry a one-line explanation. This helper gives every
@@ -10572,9 +10576,14 @@ export type GrammarItemWithCefr = GrammarItem & { cefr: string };
 const withCefr = (item: GrammarItem): GrammarItemWithCefr => {
   const raw = String(item.level || '').trim();
   const direct = raw.toUpperCase();
-  const cefr = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].includes(direct)
-    ? direct
-    : CEFR_BY_STAGE[raw.toLowerCase()] || 'B1';
+  // Authored banks carry their own fine-grained CEFR band; keep it when it is a
+  // real label so that C2 lessons are not flattened into the university stage.
+  const explicit = String((item as GrammarItem & { cefr?: string }).cefr || '').toUpperCase();
+  const cefr = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].includes(explicit)
+    ? explicit
+    : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].includes(direct)
+      ? direct
+      : CEFR_BY_STAGE[raw.toLowerCase()] || 'B1';
   return { ...item, cefr };
 };
 

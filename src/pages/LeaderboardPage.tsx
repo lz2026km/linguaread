@@ -1,24 +1,23 @@
 ﻿import React, { useMemo, useState } from 'react';
 import PageContainer from '../components/ui/PageContainer';
 import Button from '../components/ui/Button';
-import { Trophy, Clock, AlertCircle, Medal, ChevronRight, Crown, Star, UserRound } from 'lucide-react';
+import { Trophy, Clock, AlertCircle, Medal, ChevronRight, Crown, Star, UserRound, ChevronLeft } from 'lucide-react';
 import Header from '../components/Header';
 import { useApp } from '../context/useApp';
-import {
-  getReadingTime,
-  getTotalCheckInCount,
-  getWrongWords,
-  getUnlockedCount,
-} from '../utils/storage';
+import { getWrongWords } from '../utils/storage';
 import { getTotalXp } from '../services/gamification/xp';
+import { collectLocalLearningMetrics } from '../components/analytics/localLearningStats';
 import {
   readingLeaderboard,
   wrongWordsLeaderboard,
+  DEMO_PARTICIPANT_LABEL,
   type LeaderboardUser,
 } from '../data/mockLeaderboard';
 import { allMockLeaderboard } from '../data/mockContent';
 
 type TabType = 'total' | 'reading' | 'wrong';
+
+const PAGE_SIZE = 10;
 
 interface LeaderboardItem {
   rank: number;
@@ -27,6 +26,7 @@ interface LeaderboardItem {
   value: number;
   label: string;
   isMe?: boolean;
+  isDemo?: boolean;
   level?: string;
 }
 
@@ -51,50 +51,63 @@ const LEVEL_LABEL: Record<string, string> = {
 
 const LeaderboardPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabType>('total');
+  const [page, setPage] = useState(1);
   const { quizHistory } = useApp();
 
   const userStats = useMemo(() => {
+    const metrics = collectLocalLearningMetrics();
     const totalXp = getTotalXp();
-    const readingMinutes = Math.round(getReadingTime() / 60);
     const masteredWrongWords = getWrongWords().filter(w => w.mastered).length;
     const quizScore = quizHistory.reduce((acc, h) => acc + h.correctAnswers * 10, 0);
     return {
-      total: totalXp + quizScore + getTotalCheckInCount() * 20 + getUnlockedCount() * 30,
-      reading: readingMinutes,
+      total: totalXp + quizScore + metrics.totalCheckIns * 20 + metrics.achievements * 30,
+      reading: Math.round(metrics.readingSecondsTotal / 60),
       wrong: masteredWrongWords,
-      readingMinutes,
-      checkIns: getTotalCheckInCount(),
-      achievements: getUnlockedCount(),
+      readingMinutes: Math.round(metrics.readingSecondsTotal / 60),
+      checkIns: metrics.totalCheckIns,
+      achievements: metrics.achievements,
+      hasData: metrics.hasData,
     };
   }, [quizHistory]);
 
   const leaderboard = useMemo(() => {
-    const myName = '我';
-    const myValue = userStats[activeTab];
     const rows: LeaderboardItem[] = TAB_DATA[activeTab].map(entry => ({
-      rank: entry.rank,
+      rank: 0,
       name: entry.nickname,
       avatar: entry.avatar,
       value: entry.score,
-      label: LEVEL_LABEL[entry.level] ?? entry.level,
+      label: `${LEVEL_LABEL[entry.level] ?? entry.level} · ${DEMO_PARTICIPANT_LABEL}`,
+      isDemo: true,
       level: entry.level,
     }));
-    const me: LeaderboardItem = {
-      rank: 0,
-      name: myName,
-      avatar: '🙂',
-      value: myValue,
-      label: '我的成绩',
-      isMe: true,
-    };
-    const merged = [...rows, me].sort((a, b) => b.value - a.value);
+
+    if (userStats.hasData) {
+      rows.push({
+        rank: 0,
+        name: '我（本机学习记录）',
+        avatar: '🙂',
+        value: userStats[activeTab],
+        label: '我的成绩 · 本地数据',
+        isMe: true,
+      });
+    }
+
+    const merged = rows.sort((a, b) => b.value - a.value);
     merged.forEach((row, i) => {
       row.rank = i + 1;
     });
     return merged;
   }, [activeTab, userStats]);
 
-  const myRank = leaderboard.find(item => item.isMe)?.rank ?? leaderboard.length;
+  const totalPages = Math.max(1, Math.ceil(leaderboard.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const visibleRows = leaderboard.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const myRank = userStats.hasData ? (leaderboard.find(item => item.isMe)?.rank ?? null) : null;
+
+  const selectTab = (key: TabType) => {
+    setActiveTab(key);
+    setPage(1);
+  };
 
   const tabs = [
     { key: 'total' as TabType, label: '总分', icon: Trophy },
@@ -122,11 +135,23 @@ const LeaderboardPage: React.FC = () => {
             <Trophy className="w-6 h-6 text-amber-500" />
             <h1 className="text-2xl font-bold text-text-primary">学习排行榜</h1>
           </div>
-          <p className="text-sm text-text-muted">你的真实学习数据已加入榜单，与社区一起进步</p>
+          <p className="text-sm text-text-muted">你的成绩由本机学习记录实时计算，未连接在线排行榜服务</p>
           <p className="mt-2 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-            演示数据：其他用户与积分为本地模拟，仅用于界面展示
+            {DEMO_PARTICIPANT_LABEL}数据：其他用户与积分为本地模拟，仅用于界面展示
           </p>
         </div>
+
+        {!userStats.hasData && (
+          <div role="status" className="mb-5 flex items-start gap-3 rounded-card border border-amber-200 bg-amber-50 p-4 text-left dark:border-amber-900/50 dark:bg-amber-900/20">
+            <AlertCircle className="mt-0.5 w-5 h-5 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-medium text-amber-800 dark:text-amber-200">暂无本地学习数据</p>
+              <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
+                完成一次阅读、测验或打卡后，你的真实成绩才会加入榜单。下方条目均为{DEMO_PARTICIPANT_LABEL}用户，不代表真实学习者。
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* 领先者展示台 */}
         <div className="mb-6 grid grid-cols-3 gap-3">
@@ -141,7 +166,14 @@ const LeaderboardPage: React.FC = () => {
             >
               {getRankIcon(item.rank)}
               <span className="text-3xl my-2" aria-hidden>{item.avatar}</span>
-              <p className="text-sm font-medium text-text-primary text-center truncate max-w-full">{item.name}</p>
+              <p className="text-sm font-medium text-text-primary text-center truncate max-w-full">
+                {item.name}
+                {item.isDemo && (
+                  <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                    {DEMO_PARTICIPANT_LABEL}
+                  </span>
+                )}
+              </p>
               <p className="text-xs font-semibold tabular-nums text-indigo-600 dark:text-indigo-400">{item.value.toLocaleString()}</p>
             </div>
           ))}
@@ -154,7 +186,8 @@ const LeaderboardPage: React.FC = () => {
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
               <p className="text-white/90 text-sm flex items-center gap-1"><UserRound className="w-4 h-4" />我的排名</p>
-              <p className="text-3xl font-bold tabular-nums">#{myRank}</p>
+              <p className="text-3xl font-bold tabular-nums">{myRank === null ? '—' : `#${myRank}`}</p>
+              {myRank === null && <p className="text-[11px] text-white/80">暂无本地记录，无法计算排名</p>}
             </div>
             <div className="flex items-center gap-5">
               <div className="text-center">
@@ -185,7 +218,7 @@ const LeaderboardPage: React.FC = () => {
             return (
               <Button variant={isActive ? 'soft' : 'ghost'} size="sm"
                 key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
+                onClick={() => selectTab(tab.key)}
                 aria-pressed={isActive}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg transition-all ${
                   isActive
@@ -199,10 +232,10 @@ const LeaderboardPage: React.FC = () => {
             );
           })}
         </div>
-        <p className="text-xs text-text-muted mb-3 text-center">排序依据：{TAB_LABEL[activeTab]}</p>
+        <p className="text-xs text-text-muted mb-3 text-center">排序依据：{TAB_LABEL[activeTab]}（按本机记录降序）</p>
 
-        <div className="space-y-2">
-          {leaderboard.map((item) => (
+        <div className="space-y-2" aria-live="polite">
+          {visibleRows.map((item) => (
             <div
               key={`${item.name}-${item.rank}`}
               className={`flex items-center rounded-control border px-4 py-3 transition-all duration-fast motion-safe:hover:-translate-y-px ${
@@ -216,6 +249,11 @@ const LeaderboardPage: React.FC = () => {
               <div className="flex-1 ml-1 min-w-0">
                 <p className={`font-medium truncate ${item.isMe ? 'text-indigo-700 dark:text-indigo-200' : 'text-text-primary'}`}>
                   {item.name}
+                  {item.isDemo && (
+                    <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 align-middle text-[10px] font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                      {DEMO_PARTICIPANT_LABEL}
+                    </span>
+                  )}
                 </p>
                 <p className="text-xs text-text-muted">{item.label}</p>
               </div>
@@ -233,8 +271,33 @@ const LeaderboardPage: React.FC = () => {
           ))}
         </div>
 
+        {/* 分页：保持排序不变，只切换可见区间 */}
+        <nav className="mt-5 flex items-center justify-center gap-3" aria-label="排行榜分页">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={safePage <= 1}
+            onClick={() => setPage(p => Math.max(1, p - 1))}
+            icon={<ChevronLeft className="w-4 h-4" />}
+          >
+            上一页
+          </Button>
+          <span className="text-xs tabular-nums text-text-muted" aria-live="polite">
+            第 {safePage} / {totalPages} 页
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={safePage >= totalPages}
+            onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+            iconRight={<ChevronRight className="w-4 h-4" />}
+          >
+            下一页
+          </Button>
+        </nav>
+
         <div className="mt-6 text-center text-xs text-text-muted">
-          <p>榜单为本地演示数据，你的排名由真实学习记录实时计算</p>
+          <p>所有其他用户均为{DEMO_PARTICIPANT_LABEL}数据；你的成绩来自本机学习记录，未连接在线排行榜服务</p>
           <p className="mt-1">积分 = XP + 答题得分 + 打卡奖励 + 成就奖励</p>
         </div>
       </PageContainer>

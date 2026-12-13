@@ -542,6 +542,14 @@
     display: none;
   }
 
+  /* Dense secondary panels (e.g. the home dashboard "更多" tabs) scroll inside
+     their own bounded box instead of stretching the whole dashboard. */
+  .compact-scroll {
+    max-height: 16rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   .text-balance {
     text-wrap: balance;
   }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
   BarChart3,
@@ -48,6 +48,7 @@ import {
   getReviewRecords,
   getCheckInRecords,
 } from '../utils/storage';
+import { collectLocalLearningMetrics, formatChange } from '../components/analytics/localLearningStats';
 import GoalProgress from '../components/analytics/GoalProgress';
 import WeeklyComparisonChart from '../components/analytics/WeeklyComparisonChart';
 import StudyStreakWidget from '../components/analytics/StudyStreakWidget';
@@ -108,6 +109,10 @@ export default function AnalyticsPage({
   const [eventTotal, setEventTotal] = useState(0);
   const [insightsFailed, setInsightsFailed] = useState(false);
 
+  // Every figure below comes from this browser's own learning records. When a
+  // week-over-week baseline does not exist, no percentage is shown at all.
+  const metrics = useMemo(() => collectLocalLearningMetrics(), [refreshKey]);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -149,19 +154,29 @@ export default function AnalyticsPage({
       const readingDates = readingEntries.map((entry) => entry.date);
       const wordDates = favorites.map((word) => word.createdAt);
 
-      const insights = generateInsights(
-        {
-          reading,
-          quiz,
-          vocabulary,
-          patterns,
-          weeklyRead: countInWeek(readingDates, 0),
-          previousWeeklyRead: countInWeek(readingDates, -1),
-          weeklyWords: countInWeek(wordDates, 0),
-          previousWeeklyWords: countInWeek(wordDates, -1),
-        },
-        t
-      );
+      // generateInsights has hard-coded example percentages in some fallback
+      // strings; never run it on an empty account, or it would fabricate numbers.
+      const hasLocalData =
+        readingHistory.length > 0 ||
+        quizHistory.length > 0 ||
+        favorites.length > 0 ||
+        reviewRecords.length > 0 ||
+        checkInDates.length > 0;
+      const insights = hasLocalData
+        ? generateInsights(
+            {
+              reading,
+              quiz,
+              vocabulary,
+              patterns,
+              weeklyRead: countInWeek(readingDates, 0),
+              previousWeeklyRead: countInWeek(readingDates, -1),
+              weeklyWords: countInWeek(wordDates, 0),
+              previousWeeklyWords: countInWeek(wordDates, -1),
+            },
+            t
+          )
+        : [];
 
       const events = getEvents();
       const summary = getEventSummary();
@@ -210,38 +225,53 @@ export default function AnalyticsPage({
     return `${mins}m`;
   };
 
-  const statsCards = [
+  const statsCards: Array<{
+    label: string;
+    value: string;
+    icon: React.ComponentType<{ className?: string }>;
+    color: string;
+    bgColor: string;
+    change: string | null;
+    hint: string;
+  }> = [
     {
       label: '阅读时长',
-      value: formatTime(readingTime),
+      // The app only stores a cumulative reading-time counter, with no timestamps.
+      value: formatTime(metrics.readingSecondsTotal),
       icon: Clock,
       color: 'from-indigo-500 to-cyan-500',
       bgColor: 'bg-indigo-50 dark:bg-indigo-900/20',
-      change: '+12%',
+      change: null,
+      hint: '本地无按周时长记录',
     },
     {
       label: '已读文章',
-      value: articlesRead.toString(),
+      value: metrics.articlesTotal.toString(),
       icon: BookOpen,
       color: 'from-violet-500 to-indigo-500',
       bgColor: 'bg-violet-50 dark:bg-violet-900/20',
-      change: '+8%',
+      change: formatChange(metrics.thisWeek.articlesRead, metrics.lastWeek.articlesRead),
+      hint: '本周 vs 上周（阅读记录）',
     },
     {
       label: '生词掌握',
-      value: wordsLearned.toString(),
+      value: `${metrics.masteredWords}/${metrics.wordsTotal}`,
       icon: Brain,
       color: 'from-green-500 to-emerald-500',
       bgColor: 'bg-green-50 dark:bg-green-900/20',
-      change: '+15%',
+      change: null,
+      hint: metrics.retentionRate === null
+        ? '暂无复习记录，无法计算保持率'
+        : `保持率 ${metrics.retentionRate}%（本地复习记录）`,
     },
     {
       label: '测验次数',
-      value: quizzesTaken.toString(),
+      value: metrics.quizzesTotal.toString(),
       icon: Target,
       color: 'from-amber-500 to-orange-500',
       bgColor: 'bg-amber-50 dark:bg-amber-900/20',
-      change: '+5%',
+      change: formatChange(metrics.thisWeek.quizzesTaken, metrics.lastWeek.quizzesTaken),
+      hint: '本周 vs 上周（测验记录）',
     },
   ];
 
@@ -262,12 +292,40 @@ export default function AnalyticsPage({
     }
   })();
 
-  const insights = [
-    { text: '本周阅读量比上周提升了 20%', type: 'positive' },
-    { text: '词汇记忆保持率约为 85%', type: 'neutral' },
-    { text: '最佳阅读时段：上午 8–10 点', type: 'info' },
-    { text: '再坚持 3 天连续学习，即可解锁新徽章！', type: 'positive' },
-  ];
+  // Insights are written from local records only. An empty account gets an
+  // honest empty-state line instead of four fabricated "insights".
+  const insights = useMemo<Array<{ text: string; type: 'positive' | 'neutral' | 'info' }>>(() => {
+    if (!metrics.hasData) {
+      return [{
+        text: '暂无本地学习数据；完成阅读、测验或打卡后，这里会显示基于你自己的洞察。',
+        type: 'info',
+      }];
+    }
+
+    const result: Array<{ text: string; type: 'positive' | 'neutral' | 'info' }> = [];
+    const readChange = formatChange(metrics.thisWeek.articlesRead, metrics.lastWeek.articlesRead);
+    result.push({
+      text: `本周阅读 ${metrics.thisWeek.articlesRead} 篇，上周 ${metrics.lastWeek.articlesRead} 篇${readChange ? `（${readChange}）` : '（上周无记录，不计算百分比）'}`,
+      type: readChange && !readChange.startsWith('-') ? 'positive' : readChange ? 'neutral' : 'info',
+    });
+    result.push({
+      text: metrics.retentionRate === null
+        ? '暂无复习记录，无法计算词汇保持率。'
+        : `本地复习记录显示词汇保持率约 ${metrics.retentionRate}%（已掌握 ${metrics.masteredWords}/${metrics.wordsTotal} 词）`,
+      type: 'neutral',
+    });
+    result.push({
+      text: metrics.bestStudyPeriod
+        ? `从本机阅读记录看，你最常在${metrics.bestStudyPeriod}阅读。`
+        : '阅读记录不足，暂时无法判断常用学习时段。',
+      type: 'info',
+    });
+    result.push({
+      text: `当前连续学习 ${metrics.currentStreak} 天，最长 ${metrics.longestStreak} 天。`,
+      type: metrics.currentStreak > 0 ? 'positive' : 'info',
+    });
+    return result;
+  }, [metrics]);
 
   // 音频听力统计（audioAnalytics）与运行时性能（webVitals）——只读摘要
   let audioSummary: { word: string; count: number }[] = [];
@@ -343,9 +401,19 @@ export default function AnalyticsPage({
                     <div className={`p-2 rounded-lg bg-gradient-to-br ${stat.color}`}>
                       <stat.icon className="w-4 h-4 text-white" />
                     </div>
-                    <span className="text-[11px] font-medium text-green-600 dark:text-green-400">
-                      {stat.change}
-                    </span>
+                    {stat.change ? (
+                      <span className={`text-[11px] font-medium ${
+                        stat.change.startsWith('-')
+                          ? 'text-red-500 dark:text-red-400'
+                          : 'text-green-600 dark:text-green-400'
+                      }`}>
+                        {stat.change}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-normal text-text-muted" title={stat.hint}>
+                        {stat.hint}
+                      </span>
+                    )}
                   </div>
                   <p className="text-2xl font-bold tabular-nums text-text-primary">{stat.value}</p>
                   <p className="text-xs text-text-muted mt-1">{stat.label}</p>
@@ -424,10 +492,21 @@ export default function AnalyticsPage({
               </div>
             </div>
 
-            {/* Weekly Comparison */}
+            {/* Weekly Comparison — values derived from local records only */}
             <WeeklyComparisonChart
-              thisWeek={{ readingTime: 180, wordsLearned: 45, quizzesTaken: 8 }}
-              lastWeek={{ readingTime: 150, wordsLearned: 38, quizzesTaken: 6 }}
+              thisWeek={{
+                articlesRead: metrics.thisWeek.articlesRead,
+                wordsLearned: metrics.thisWeek.wordsLearned,
+                quizzesTaken: metrics.thisWeek.quizzesTaken,
+              }}
+              lastWeek={{
+                articlesRead: metrics.lastWeek.articlesRead,
+                wordsLearned: metrics.lastWeek.wordsLearned,
+                quizzesTaken: metrics.lastWeek.quizzesTaken,
+              }}
+              readingLabel="阅读篇数"
+              readingUnit="篇"
+              note="本周 / 上周对比来自本机阅读、生词与测验记录；本地无按周阅读时长日志，故不展示分钟数。"
             />
 
             {/* Insights */}

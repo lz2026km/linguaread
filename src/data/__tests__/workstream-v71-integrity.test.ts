@@ -32,7 +32,7 @@ describe('v7.1.38 data integrity — fixed defects stay fixed', () => {
   });
 
   it('every quiz answer is selectable from its options', () => {
-    expect(quizQuestions).toHaveLength(2400);
+    expect(quizQuestions.length).toBeGreaterThanOrEqual(2400);
     expect(uniqueIds(quizQuestions as unknown as Rec[])).toBe(true);
     for (const q of quizQuestions) {
       expect(q.options).toHaveLength(4);
