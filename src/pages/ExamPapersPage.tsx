@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, Eye, EyeOff, BookOpen, CheckCircle, ListChecks, SearchX, Timer } from 'lucide-react';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
-import Skeleton from '../components/skeletons/Skeleton';
-import { exams, ExamPaper, ExamQuestion } from '../data/exams';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
+import type { ExamPaper, ExamQuestion } from '../data/exams';
 import { LEVELS } from '../types';
 import Button from '../components/ui/Button';
 import ExamRunner from '../components/exams/ExamRunner';
@@ -117,16 +118,16 @@ const ExamPapersPage: React.FC = () => {
   const [levelFilter, setLevelFilter] = useState<LevelFilter>('elementary');
   const [selectedPaper, setSelectedPaper] = useState<ExamPaper | null>(null);
   const [showAllAnswers, setShowAllAnswers] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
   const [examPaper, setExamPaper] = useState<ExamPaper | null>(null);
   const [examAttempt, setExamAttempt] = useState<ExamAttempt | null>(null);
   const [inProgressAttempts, setInProgressAttempts] = useState<ExamAttempt[]>([]);
   const { t } = useTranslation();
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setIsLoading(false));
-    return () => cancelAnimationFrame(id);
-  }, []);
+  // 试卷语料按需加载；年级筛选、答案切换与考试入口保持不变。
+  const { data: examModule, loading: isLoading, error, retry } = useLazyCorpus(
+    'examPapers',
+    () => import('../data/exams'),
+  );
+  const exams = useMemo(() => examModule?.exams ?? [], [examModule]);
 
   useEffect(() => {
     setInProgressAttempts(getInProgressAttempts());
@@ -273,11 +274,11 @@ const ExamPapersPage: React.FC = () => {
             </div>
 
             {/* 试卷列表 */}
-            <div aria-busy={isLoading}>
-              {isLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
-                  {Array.from({ length: 6 }).map((_, i) => <Skeleton key={`skeleton-${i}`} className="h-24 w-full rounded-card" />)}
-                </div>
+            <div>
+              {error ? (
+                <CorpusErrorState error={error} onRetry={retry} label="试卷题库" />
+              ) : isLoading ? (
+                <CorpusSkeleton label="试卷题库" />
               ) : filteredPapers.length === 0 ? (
                 <EmptyState icon={<SearchX />} title={t('examPapers.empty', '该级别暂无试卷')} description={t('examPapers.emptyHint', '试试切换其他级别')} />
               ) : virtualizePapers ? (

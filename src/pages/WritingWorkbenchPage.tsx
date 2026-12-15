@@ -12,8 +12,9 @@ import {
   getRubricLevels,
   scoreWriting,
 } from '../services/ai/writingRubric';
-import { writingTasks200 } from '../data/exams/writing-tasks-200';
 import { useToast } from '../components/ui/useToast';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 
 const DRAFTS_KEY = 'linguaread_writing_drafts';
 interface SavedDraft { draft: string; revised: string }
@@ -33,6 +34,12 @@ const WritingWorkbenchPage: React.FC = () => {
   const [taskIndex, setTaskIndex] = useState(0);
   const [drafts, setDrafts] = useState<Record<string, SavedDraft>>(loadDrafts);
   const [showCompare, setShowCompare] = useState(false);
+  // 写作题库按需加载，草稿、评分与对比逻辑保持不变。
+  const { data: taskModule, loading, error, retry } = useLazyCorpus(
+    'writingTasks200',
+    () => import('../data/exams/writing-tasks-200'),
+  );
+  const writingTasks200 = useMemo(() => taskModule?.writingTasks200 ?? [], [taskModule]);
   const saved = drafts[String(taskIndex)] ?? { draft: '', revised: '' };
   const draft = saved.draft;
   const revised = saved.revised;
@@ -65,6 +72,22 @@ const WritingWorkbenchPage: React.FC = () => {
     [showCompare, draft, revised]
   );
   const draftScore = useMemo(() => (draft.trim() ? scoreWriting(draft).overall : 0), [draft]);
+
+  if (loading || error) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
+        <Header showBack title="写作工作台" />
+        <PageContainer width="wide" className="space-y-5">
+          <PageHeader title="写作工作台" subtitle="题库 · 编辑器 · 语法检查 · 评分量规 · 草稿对比" icon={<PenLine className="w-5 h-5 text-indigo-600" />} />
+          {loading ? (
+            <CorpusSkeleton label="写作题库" />
+          ) : (
+            <CorpusErrorState error={error} onRetry={retry} label="写作题库" />
+          )}
+        </PageContainer>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">

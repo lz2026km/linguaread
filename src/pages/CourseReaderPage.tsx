@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, Bookmark, BookmarkCheck, Settings, X, Type, AlignLeft, CheckCircle2, XCircle } from 'lucide-react';
-import { getCourseById, getUnitById } from '../data/courses';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import {
   saveCourseProgress,
   getCourseProgress,
@@ -119,8 +120,13 @@ const CourseReaderPage: React.FC = () => {
     return saved || 'serif';
   });
   const [exerciseState, setExerciseState] = useState<UnitExerciseState>(EMPTY_EXERCISE_STATE);
-  const course = courseId ? getCourseById(courseId) : undefined;
-  const unit = courseId && unitId ? getUnitById(courseId, unitId) : undefined;
+  // 课程语料按需加载，单元内容、练习与进度逻辑保持不变。
+  const { data: courseModule, loading: corpusLoading, error: corpusError, retry: retryCorpus } = useLazyCorpus(
+    'courses',
+    () => import('../data/courses'),
+  );
+  const course = courseId && courseModule ? courseModule.getCourseById(courseId) : undefined;
+  const unit = courseId && unitId && courseModule ? courseModule.getUnitById(courseId, unitId) : undefined;
 
   // Units are typed as CourseUnit, but the enhanced corpus carries exercises.
   const exercises = useMemo<UnitExercise[]>(() => {
@@ -325,6 +331,25 @@ const CourseReaderPage: React.FC = () => {
 
   const currentFontClass = fontFamilies.find(f => f.id === fontFamily)?.class || 'font-serif';
   const currentFontName = fontFamilies.find(f => f.id === fontFamily)?.name || '衬线体';
+
+  if (corpusLoading || corpusError) {
+    return (
+      <div className={`min-h-screen dark:bg-gray-900 dark:text-gray-100 ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+        <PageContainer width="narrow">
+          <Button onClick={() => navigate('/courses')} variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
+            {t('common.back', '返回')}
+          </Button>
+          <div className="mt-4">
+            {corpusLoading ? (
+              <CorpusSkeleton label="课程内容" dark={darkMode} />
+            ) : (
+              <CorpusErrorState error={corpusError} onRetry={retryCorpus} label="课程内容" dark={darkMode} />
+            )}
+          </div>
+        </PageContainer>
+      </div>
+    );
+  }
 
   if (!course || !unit) {
     return (

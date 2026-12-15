@@ -9,7 +9,8 @@ import {
   getMostListenedCategories,
   getListeningHistory,
 } from '../services/audio/audioAnalytics';
-import { allPodcastShows } from '../data/podcasts/index';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import type { PodcastShow } from '../data/podcasts/podcast-shows';
 import Button from '../components/ui/Button';
 import PageContainer from '../components/ui/PageContainer';
@@ -103,6 +104,11 @@ const PodcastsPage: React.FC = () => {
   const [category, setCategory] = useState<CategoryFilter>('全部');
   const [level, setLevel] = useState<LevelFilter>('全部');
   const [episodes, setEpisodes] = useState<PodcastEpisode[]>(EPISODES);
+  // 播客节目库按需加载，分类/难度筛选与播放器逻辑保持不变。
+  const { data: podcastModule, loading: corpusLoading, error: corpusError, retry: retryCorpus } = useLazyCorpus(
+    'podcasts',
+    () => import('../data/podcasts/index'),
+  );
   const [listeningStreak, setListeningStreak] = useState(0);
   const [topCategories, setTopCategories] = useState<Array<{ category: string; count: number }>>([]);
   const [historyCount, setHistoryCount] = useState(0);
@@ -141,10 +147,11 @@ const PodcastsPage: React.FC = () => {
 
   // 合并数据层播客节目库（podcast-shows / allPodcastShows）
   useEffect(() => {
-    const shows: PodcastShow[] = allPodcastShows;
+    if (!podcastModule) return;
+    const shows: PodcastShow[] = podcastModule.allPodcastShows;
     const showEpisodes = shows.map(showToEpisode);
     setEpisodes([...EPISODES, ...showEpisodes]);
-  }, []);
+  }, [podcastModule]);
 
   const refreshListeningAnalytics = () => {
     setListeningStreak(getListeningStreak());
@@ -307,6 +314,12 @@ const PodcastsPage: React.FC = () => {
         </p>
 
         {/* 节目列表 */}
+        {corpusError ? (
+          <CorpusErrorState error={corpusError} onRetry={retryCorpus} label="播客节目库" />
+        ) : corpusLoading ? (
+          <CorpusSkeleton label="播客节目库" rows={5} />
+        ) : (
+        <>
         <div className="space-y-3">
           {filtered.map((ep) => {
             const isCurrent = activeEpisode !== null && activeEpisode.id === ep.id;
@@ -385,6 +398,8 @@ const PodcastsPage: React.FC = () => {
         </div>
 
         <EmptyState icon={<Inbox />} title="未找到匹配的节目" size="sm" />
+        </>
+        )}
       </div>
 
       {/* 内嵌播放器 */}

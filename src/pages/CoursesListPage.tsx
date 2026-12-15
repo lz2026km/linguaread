@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -6,9 +6,9 @@ import { BookOpen, Clock, ChevronRight, Library } from 'lucide-react';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
-import Skeleton from '../components/skeletons/Skeleton';
 import EmptyState from '../components/ui/EmptyState';
-import { courses } from '../data/courses';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import PerfWidgets from '../components/perf/PerfWidgets';
 import { LEVELS } from '../types';
 import { getCourseOverallProgress, getLastStudiedUnit } from '../utils/storage';
@@ -25,12 +25,12 @@ const itemFade = {
 const CoursesListPage: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setIsLoading(false));
-    return () => cancelAnimationFrame(id);
-  }, []);
+  // ~17 MB 课程语料按需加载，列表与进度展示在数据到达后保持原样。
+  const { data: courseModule, loading: isLoading, error, retry } = useLazyCorpus(
+    'courses',
+    () => import('../data/courses'),
+  );
+  const courses = useMemo(() => courseModule?.courses ?? [], [courseModule]);
 
   const getLevelInfo = (level: string) => LEVELS.find(l => l.id === level);
   const handleCourseClick = (courseId: string) => navigate(`/courses/${courseId}`);
@@ -49,6 +49,7 @@ const CoursesListPage: React.FC = () => {
         <PerfWidgets items={courses.slice(0, 20).map((c) => ({ id: c.id, label: c.title }))} mode="grid" />
 
         {/* 课程简介 */}
+        {!isLoading && !error && (
         <motion.div
           className="relative mb-6 overflow-hidden rounded-card-lg bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 p-5 text-white shadow-e2 sm:p-6"
           initial={{ opacity: 0, y: 12 }}
@@ -71,21 +72,16 @@ const CoursesListPage: React.FC = () => {
             </div>
           </div>
         </motion.div>
+        )}
 
         {/* 课程列表 */}
-        <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" variants={stagger} initial="hidden" animate="visible" aria-busy={isLoading}>
-          {isLoading ? (
-            Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="surface-card hover-lift p-4">
-                <Skeleton className="h-2 w-full rounded-t-card" />
-                <div className="p-4">
-                  <Skeleton className="h-5 w-3/4 mb-2" />
-                  <Skeleton className="h-4 w-1/2 mb-4" />
-                  <Skeleton className="h-2 w-full rounded-full" />
-                </div>
-              </div>
-            ))
-          ) : courses.length === 0 ? (
+        {error ? (
+          <CorpusErrorState error={error} onRetry={retry} label="课程库" />
+        ) : isLoading ? (
+          <CorpusSkeleton label="课程库" />
+        ) : (
+        <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" variants={stagger} initial="hidden" animate="visible">
+          {courses.length === 0 ? (
             <EmptyState className="col-span-full" icon={<BookOpen />} title={t('courses.empty', '没有符合条件的课程')} description={t('courses.emptyHint', '试试调整难度或分类筛选，或清除搜索关键词后重试。')} />
           ) : courses.map((course) => {
             const levelInfo = getLevelInfo(course.level);
@@ -147,6 +143,7 @@ const CoursesListPage: React.FC = () => {
             );
           })}
         </motion.div>
+        )}
       </PageContainer>
 
     </div>

@@ -1,11 +1,11 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
-import Skeleton from '../components/skeletons/Skeleton';
-import { dailyQuotes } from '../data/dailyQuotes';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import { Search, Quote, SearchX } from 'lucide-react';
 import Button from '../components/ui/Button';
 
@@ -15,12 +15,12 @@ const DailyQuotePage: React.FC = () => {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setIsLoading(false));
-    return () => cancelAnimationFrame(id);
-  }, []);
+  // 谚语库按需加载，首屏只下载页面自身的 JS。
+  const { data: quoteModule, loading, error, retry } = useLazyCorpus(
+    'dailyQuotes',
+    () => import('../data/dailyQuotes'),
+  );
+  const dailyQuotes = useMemo(() => quoteModule?.dailyQuotes ?? [], [quoteModule]);
 
   const filtered = useMemo(() => {
     return dailyQuotes.filter(q => {
@@ -30,7 +30,7 @@ const DailyQuotePage: React.FC = () => {
       const matchCat = selectedCategory === 'All' || q.category === selectedCategory;
       return matchSearch && matchCat;
     });
-  }, [search, selectedCategory]);
+  }, [search, selectedCategory, dailyQuotes]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-white dark:from-gray-900 dark:to-gray-800">
@@ -77,14 +77,13 @@ const DailyQuotePage: React.FC = () => {
         </p>
 
         {/* 谚语列表 */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy={isLoading}>
-          {isLoading
-            ? Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="bg-white dark:bg-gray-800 rounded-card p-5 shadow-e1 border border-gray-100 dark:border-gray-700 transition-shadow hover:shadow-md">
-                  <div className="flex gap-3"><Skeleton className="w-10 h-10 rounded-full flex-shrink-0" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/2" /></div></div>
-                </div>
-              ))
-            : filtered.map((quote) => (
+        {error ? (
+          <CorpusErrorState error={error} onRetry={retry} label="谚语库" />
+        ) : loading ? (
+          <CorpusSkeleton label="谚语库" rows={4} />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
+            {filtered.map((quote) => (
             <div
               key={quote.id}
               className="bg-white dark:bg-gray-800 rounded-card p-5 shadow-e1 border border-gray-100 dark:border-gray-700 transition-colors hover:border-indigo-300 dark:hover:border-indigo-600"
@@ -115,9 +114,10 @@ const DailyQuotePage: React.FC = () => {
               </div>
             </div>
             ))}
-        </div>
+          </div>
+        )}
 
-        {!isLoading && filtered.length === 0 && (
+        {!loading && !error && filtered.length === 0 && (
           <EmptyState icon={<SearchX />} title={t('dailyQuote.noResults', '未找到匹配的谚语')} description={t('dailyQuote.noResultsHint', '试试其他关键词或分类')} />
         )}
       </PageContainer>

@@ -11,9 +11,9 @@ import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import EmptySearch from '../components/ui/empty/EmptySearch';
 import EmptyArticles from '../components/ui/empty/EmptyArticles';
-import Skeleton from '../components/skeletons/Skeleton';
 import { LEVELS, CATEGORIES } from '../types';
-import { getArticlesByCategory } from '../data/articles';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import { useApp } from '../context/useApp';
 import { getReadingHistory, clearReadingHistory, ReadingHistoryItem } from '../utils/storage';
 import Button from '../components/ui/Button';
@@ -24,7 +24,11 @@ const ArticlesListPage: React.FC = () => {
   const { selectedLevel, setSelectedLevel } = useApp();
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [isLoading, setIsLoading] = useState(true);
+  // 文章库按需加载；筛选、搜索、分页与深链逻辑保持不变。
+  const { data: articleModule, loading: isLoading, error, retry } = useLazyCorpus(
+    'articles',
+    () => import('../data/articles'),
+  );
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState(() => searchParams.get('category') || 'all');
 
@@ -44,11 +48,6 @@ const ArticlesListPage: React.FC = () => {
   const [showHistory, setShowHistory] = useState(false);
   const [readingHistory, setReadingHistory] = useState<ReadingHistoryItem[]>([]);
   const safeReadingHistory = Array.isArray(readingHistory) ? readingHistory : [];
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setIsLoading(false));
-    return () => cancelAnimationFrame(id);
-  }, []);
 
   // 从 URL 同步级别（首页链接 /articles?level=xxx）
   useEffect(() => {
@@ -84,8 +83,8 @@ const ArticlesListPage: React.FC = () => {
 
   // 获取当前等级的文章
   const articles = useMemo(() => {
-    return getArticlesByCategory(selectedCategory, effectiveLevel);
-  }, [selectedCategory, effectiveLevel]);
+    return articleModule ? articleModule.getArticlesByCategory(selectedCategory, effectiveLevel) : [];
+  }, [articleModule, selectedCategory, effectiveLevel]);
 
   // 搜索过滤后的文章
   const filteredArticles = useMemo(() => {
@@ -235,16 +234,10 @@ const ArticlesListPage: React.FC = () => {
         </div>
 
         {/* 文章列表 */}
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" aria-busy="true">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="surface-card hover-lift p-4">
-                <Skeleton className="h-40 w-full rounded-control mb-3" />
-                <Skeleton className="h-5 w-3/4 mb-2" />
-                <Skeleton className="h-4 w-1/2" />
-              </div>
-            ))}
-          </div>
+        {error ? (
+          <CorpusErrorState error={error} onRetry={retry} label="文章库" />
+        ) : isLoading ? (
+          <CorpusSkeleton label="文章库" />
         ) : baseArticles.length > 0 ? (
           <>
             <motion.div

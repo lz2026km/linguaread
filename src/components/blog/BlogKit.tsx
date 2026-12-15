@@ -3,7 +3,6 @@
  * components with data from the shared blog corpus.
  */
 import React, { useMemo, useState } from 'react';
-import { blogPosts } from '../../data/blog/posts';
 import type { BlogPost } from '../../data/blog/posts';
 import BlogCard from './BlogCard';
 import BlogFilters from './BlogFilters';
@@ -23,18 +22,23 @@ const toReaderContent = (post: BlogPost) => ({
   category: post.category,
 });
 
-const BlogKit: React.FC = () => {
+interface BlogKitProps {
+  /** Posts are supplied by the page so this component never imports the corpus. */
+  posts: BlogPost[];
+}
+
+const BlogKit: React.FC<BlogKitProps> = ({ posts: allPosts }) => {
   const [category, setCategory] = useState('all');
   const [selected, setSelected] = useState<BlogPost | null>(null);
   const [bookmarked, setBookmarked] = useState(false);
 
   const categories = useMemo(
-    () => ['all', ...Array.from(new Set(blogPosts.map((p) => p.category)))],
-    [],
+    () => ['all', ...Array.from(new Set(allPosts.map((p) => p.category)))],
+    [allPosts],
   );
   const posts = useMemo(
-    () => (category === 'all' ? blogPosts : blogPosts.filter((p) => p.category === category)).slice(0, 12),
-    [category],
+    () => (category === 'all' ? allPosts : allPosts.filter((p) => p.category === category)).slice(0, 12),
+    [category, allPosts],
   );
 
   if (selected) {

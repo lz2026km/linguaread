@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { FilePenLine, X, SearchX } from 'lucide-react';
@@ -7,8 +7,8 @@ import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
-import Skeleton from '../components/skeletons/Skeleton';
-import { blogPosts, getFeaturedPosts, searchPosts } from '../data/blog/posts';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import type { BlogPost } from '../data/blog/posts';
 import BlogKit from '../components/blog/BlogKit';
 
@@ -17,27 +17,28 @@ export default function BlogPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setIsLoading(false));
-    return () => cancelAnimationFrame(id);
-  }, []);
+  // 博客文章库按需加载，搜索/分类筛选在数据到达后照常工作。
+  const { data: blogModule, loading: isLoading, error, retry } = useLazyCorpus(
+    'blogPosts',
+    () => import('../data/blog/posts'),
+  );
+  const blogPosts = useMemo(() => blogModule?.blogPosts ?? [], [blogModule]);
 
   const categories = useMemo(() => {
     const cats = new Set(blogPosts.map(p => p.category));
     return ['all', ...Array.from(cats)];
-  }, []);
+  }, [blogPosts]);
 
   const filteredPosts = useMemo(() => {
-    let posts = searchQuery ? searchPosts(searchQuery) : blogPosts;
+    if (!blogModule) return [];
+    let posts = searchQuery ? blogModule.searchPosts(searchQuery) : blogModule.blogPosts;
     if (selectedCategory !== 'all') {
       posts = posts.filter(p => p.category === selectedCategory);
     }
     return posts;
-  }, [searchQuery, selectedCategory]);
+  }, [blogModule, searchQuery, selectedCategory]);
 
-  const featuredPosts = getFeaturedPosts();
+  const featuredPosts = useMemo(() => (blogModule ? blogModule.getFeaturedPosts() : []), [blogModule]);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-white">
@@ -48,7 +49,7 @@ export default function BlogPage() {
           subtitle={t('blog.subtitle', 'Tips, insights, and resources for language learners')}
           icon={<FilePenLine />}
         />
-        <BlogKit />
+        <BlogKit posts={blogPosts} />
 
         {/* Featured Posts */}
         {featuredPosts.length > 0 && !searchQuery && selectedCategory === 'all' && (
@@ -104,17 +105,13 @@ export default function BlogPage() {
         </div>
 
         {/* Posts Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4" aria-busy={isLoading}>
-          {isLoading
-            ? Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="p-5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
-                  <Skeleton className="w-10 h-10 rounded-full mb-3" />
-                  <Skeleton className="h-5 w-3/4 mb-2" />
-                  <Skeleton className="h-3 w-full mb-1" />
-                  <Skeleton className="h-3 w-2/3" />
-                </div>
-              ))
-            : filteredPosts.map((post) => (
+        {error ? (
+          <CorpusErrorState error={error} onRetry={retry} label="博客文章库" />
+        ) : isLoading ? (
+          <CorpusSkeleton label="博客文章库" />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4">
+            {filteredPosts.map((post) => (
             <motion.div
               key={post.id}
               whileHover={{ y: -4 }}
@@ -151,9 +148,10 @@ export default function BlogPage() {
               </div>
             </motion.div>
             ))}
-        </div>
+          </div>
+        )}
 
-        {!isLoading && filteredPosts.length === 0 && (
+        {!isLoading && !error && filteredPosts.length === 0 && (
           <EmptyState icon={<SearchX />} title={t('blog.noResults', 'No articles found')} description={t('blog.noResultsHint', '试试其他关键词或分类')} />
         )}
       </PageContainer>

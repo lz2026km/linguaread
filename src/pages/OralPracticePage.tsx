@@ -4,14 +4,14 @@ import Button from '../components/ui/Button';
 import React, { useMemo, useState } from 'react';
 import { MessageCircle, Play, Sparkles, Filter } from 'lucide-react';
 import Header from '../components/Header';
-import { allOralScenarios } from '../data/oral/index';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import type { MegaOralScenario } from '../data/oral/index';
 import type { OralScenario } from '../data/oral/scenarios-20';
 import PronunciationCard from '../components/speech/PronunciationCard';
 import Editor from '../components/writing/Editor';
 
 const LEVELS = ['全部', 'beginner', 'intermediate', 'advanced'];
-const CATEGORIES = ['全部', ...Array.from(new Set(allOralScenarios.map(s => s.category)))];
 
 const OralPracticePage: React.FC = () => {
   const [level, setLevel] = useState('全部');
@@ -19,13 +19,24 @@ const OralPracticePage: React.FC = () => {
   const [keyword, setKeyword] = useState('');
   const [selected, setSelected] = useState<OralScenario | null>(null);
   const [practiceNotes, setPracticeNotes] = useState('');
+  // 口语情景库按需加载，筛选与详情逻辑保持不变。
+  const { data: oralModule, loading, error, retry } = useLazyCorpus(
+    'oralScenarios',
+    () => import('../data/oral/index'),
+  );
+  const allOralScenarios = useMemo(() => oralModule?.allOralScenarios ?? [], [oralModule]);
+
+  const categories = useMemo(
+    () => ['全部', ...Array.from(new Set(allOralScenarios.map(s => s.category)))],
+    [allOralScenarios],
+  );
 
   const filtered = useMemo(() => allOralScenarios.filter(s => {
     const q = keyword.trim().toLowerCase();
     return (level === '全部' || s.level === level)
       && (category === '全部' || s.category === category)
       && (!q || s.title.toLowerCase().includes(q) || s.titleZh.includes(keyword.trim()));
-  }), [level, category, keyword]);
+  }), [allOralScenarios, level, category, keyword]);
 
   const dialogue = selected ? (selected as MegaOralScenario).modelDialogue : undefined;
 
@@ -53,7 +64,7 @@ const OralPracticePage: React.FC = () => {
               </Button>
             ))}
             <span className="w-px h-4 bg-gray-200 dark:bg-gray-600" />
-            {CATEGORIES.slice(0, 8).map(item => (
+            {categories.slice(0, 8).map(item => (
               <Button variant="ghost" size="sm" key={item} onClick={() => setCategory(item)}
                 className={`px-3 py-1 rounded-full text-xs ${category === item ? 'bg-violet-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}>
                 {item}
@@ -62,7 +73,11 @@ const OralPracticePage: React.FC = () => {
           </div>
         </div>
 
-        {selected ? (
+        {error ? (
+          <CorpusErrorState error={error} onRetry={retry} label="口语情景库" />
+        ) : loading ? (
+          <CorpusSkeleton label="口语情景库" />
+        ) : selected ? (
           <div className="space-y-4">
             <Button variant="soft" size="sm" onClick={() => setSelected(null)} className="text-sm text-indigo-600 hover:underline">
               ← 返回情景列表

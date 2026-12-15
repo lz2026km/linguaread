@@ -16,7 +16,8 @@ import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import Button from '../components/ui/Button';
-import { getAllVocabulary } from '../data/vocabulary';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import { addFavoriteWord, getFavoriteWords } from '../utils/storage';
 import { addCard, loadUnifiedDeck } from '../services/srs/unifiedDeck';
 import { speakTextDirect } from '../services/ttsKaraoke';
@@ -92,7 +93,15 @@ const VocabularyExplorerPage: React.FC = () => {
   const [feedback, setFeedback] = useState('');
   const [ttsError, setTtsError] = useState('');
 
-  const allVocabulary = useMemo(() => getAllVocabulary() as ExplorerEntry[], []);
+  // ~数 MB 词汇语料按需加载，等级/分类/考试/词频筛选保持不变。
+  const { data: vocabModule, loading, error, retry } = useLazyCorpus(
+    'vocabularyExplorer',
+    () => import('../data/vocabulary'),
+  );
+  const allVocabulary = useMemo(
+    () => (vocabModule ? (vocabModule.getAllVocabulary() as ExplorerEntry[]) : []),
+    [vocabModule],
+  );
 
   useEffect(() => {
     setFavoriteWords(new Set(getFavoriteWords().map((item) => item.word.toLowerCase())));
@@ -319,7 +328,11 @@ const VocabularyExplorerPage: React.FC = () => {
           </p>
         )}
 
-        {pageEntries.length > 0 ? (
+        {error ? (
+          <CorpusErrorState error={error} onRetry={retry} label="词汇库" />
+        ) : loading ? (
+          <CorpusSkeleton label="词汇库" />
+        ) : pageEntries.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4">
             {pageEntries.map((entry) => {
               const isFavorite = favoriteWords.has(entry.word.toLowerCase());

@@ -25,12 +25,11 @@ import {
 } from 'lucide-react';
 import Header from '../components/Header';
 import { useToast } from '../components/ui/useToast';
-import { articles, getArticlesByLevel } from '../data/articles';
-import { grammarData } from '../data/grammar';
-import { courses } from '../data/courses';
-import { exams } from '../data/exams';
-import { quizQuestions } from '../data/quiz';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import { useApp } from '../context/useApp';
+import type { Article, Course, GrammarItem, QuizQuestion } from '../types';
+import type { ExamPaper } from '../data/exams';
 import { analyzeQuery, type IntentType, type QueryIntent } from '../services/search/queryUnderstanding';
 import { getRelatedSearches, recordSearchForRelated, type RelatedSearch } from '../services/search/relatedSearches';
 import { extractEntitiesV2, getRelatedConceptsV2 } from '../services/search/advanced/knowledgeGraphV2';
@@ -53,7 +52,6 @@ import {
   type ModalityType,
 } from '../services/search/advanced/multimodalSearch';
 import { getUserContext, suggestFocusAreas, computeContextualRelevance } from '../services/search/advanced/contextualSearch';
-import { search as coreSearch, getSearchAnalytics } from '../services/search/index';
 import type { SearchAnalyticsSummary, SearchResult as EngineSearchResult } from '../services/search/index';
 import { generateSnippet, highlightMatches } from '../services/search/snippet';
 import { expandQuery } from '../services/search/synonyms';
@@ -248,18 +246,49 @@ function translateContextReason(reason: string): string {
     .replace(/;/g, '；');
 }
 
+interface SearchCorpus {
+  articles: Article[];
+  grammarData: GrammarItem[];
+  courses: Course[];
+  exams: ExamPaper[];
+  quizQuestions: QuizQuestion[];
+  getArticlesByLevel: (level: string) => Article[];
+}
+
+/**
+ * The search page needs five large corpus modules. They are merged into one
+ * lazy loader so this page's own chunk no longer carries any of the data.
+ */
+const loadSearchCorpus = async (): Promise<SearchCorpus> => {
+  const [articlesModule, grammarModule, coursesModule, examsModule, quizModule] = await Promise.all([
+    import('../data/articles'),
+    import('../data/grammar'),
+    import('../data/courses'),
+    import('../data/exams'),
+    import('../data/quiz'),
+  ]);
+  return {
+    articles: articlesModule.articles,
+    getArticlesByLevel: articlesModule.getArticlesByLevel,
+    grammarData: grammarModule.grammarData,
+    courses: coursesModule.courses,
+    exams: examsModule.exams,
+    quizQuestions: quizModule.quizQuestions,
+  };
+};
+
 let spellCandidatesCache: string[] | null = null;
 
-function getSpellCandidates(): string[] {
+function getSpellCandidates(corpus: SearchCorpus): string[] {
   if (spellCandidatesCache) return spellCandidatesCache;
   const terms = new Set<string>();
-  for (const article of articles) {
+  for (const article of corpus.articles) {
     if (article.title) terms.add(article.title);
   }
-  for (const item of grammarData) {
+  for (const item of corpus.grammarData) {
     if (item.title) terms.add(item.title);
   }
-  for (const question of quizQuestions) {
+  for (const question of corpus.quizQuestions) {
     if (question.word) terms.add(question.word);
   }
   spellCandidatesCache = Array.from(terms)
@@ -277,10 +306,10 @@ function difficultyLabel(difficulty: number): string {
 const quickSearchCache = new Map<string, SearchResult[]>();
 const QUICK_SEARCH_CACHE_LIMIT = 40;
 
-function buildSearchResults(lowerQuery: string): SearchResult[] {
+function buildSearchResults(lowerQuery: string, corpus: SearchCorpus): SearchResult[] {
   const cached = quickSearchCache.get(lowerQuery);
   if (cached) return cached;
-  const results = buildSearchResultsUncached(lowerQuery);
+  const results = buildSearchResultsUncached(lowerQuery, corpus);
   quickSearchCache.set(lowerQuery, results);
   if (quickSearchCache.size > QUICK_SEARCH_CACHE_LIMIT) {
     const oldest = quickSearchCache.keys().next().value;
@@ -289,8 +318,8 @@ function buildSearchResults(lowerQuery: string): SearchResult[] {
   return results;
 }
 
-function buildSearchResultsUncached(lowerQuery: string): SearchResult[] {
-  const articlesResults: SearchResult[] = articles
+function buildSearchResultsUncached(lowerQuery: string, corpus: SearchCorpus): SearchResult[] {
+  const articlesResults: SearchResult[] = corpus.articles
     .filter(a =>
       a.titleZh.toLowerCase().includes(lowerQuery) ||
       a.contentEn.toLowerCase().includes(lowerQuery) ||
@@ -306,7 +335,7 @@ function buildSearchResultsUncached(lowerQuery: string): SearchResult[] {
       matchField: a.titleZh.toLowerCase().includes(lowerQuery) ? 'title' : 'content'
     }));
 
-  const grammarResults: SearchResult[] = grammarData
+  const grammarResults: SearchResult[] = corpus.grammarData
     .filter(g =>
       g.titleZh.toLowerCase().includes(lowerQuery) ||
       g.content.toLowerCase().includes(lowerQuery)
@@ -321,7 +350,7 @@ function buildSearchResultsUncached(lowerQuery: string): SearchResult[] {
       matchField: g.titleZh.toLowerCase().includes(lowerQuery) ? 'title' : 'content'
     }));
 
-  const coursesResults: SearchResult[] = courses
+  const coursesResults: SearchResult[] = corpus.courses
     .flatMap(c => c.units.map(u => ({ course: c, unit: u })))
     .filter(({ unit }) =>
       unit.titleZh.toLowerCase().includes(lowerQuery) ||
@@ -338,7 +367,7 @@ function buildSearchResultsUncached(lowerQuery: string): SearchResult[] {
       matchField: unit.titleZh.toLowerCase().includes(lowerQuery) ? 'title' : 'content'
     }));
 
-  const examsResults: SearchResult[] = exams
+  const examsResults: SearchResult[] = corpus.exams
     .flatMap(e => e.questions.map(q => ({ exam: e, question: q })))
     .filter(({ question }) =>
       question.question.toLowerCase().includes(lowerQuery) ||
@@ -354,7 +383,7 @@ function buildSearchResultsUncached(lowerQuery: string): SearchResult[] {
       matchField: question.questionZh.toLowerCase().includes(lowerQuery) ? 'title' : 'content'
     }));
 
-  const quizResults: SearchResult[] = quizQuestions
+  const quizResults: SearchResult[] = corpus.quizQuestions
     .filter(q =>
       q.word.toLowerCase().includes(lowerQuery) ||
       q.correctAnswer.toLowerCase().includes(lowerQuery)
@@ -409,9 +438,9 @@ function mapEngineResults(results: EngineSearchResult[], query: string): SearchR
   });
 }
 
-function buildBaseResultsForPhraseMode(query: string, mode: PhraseMode): SearchResult[] {
+function buildBaseResultsForPhraseMode(query: string, mode: PhraseMode, corpus: SearchCorpus): SearchResult[] {
   if (mode === 'exact') {
-    return buildSearchResults(query.toLowerCase());
+    return buildSearchResults(query.toLowerCase(), corpus);
   }
   const terms = query
     .toLowerCase()
@@ -422,7 +451,7 @@ function buildBaseResultsForPhraseMode(query: string, mode: PhraseMode): SearchR
   const seen = new Set<string>();
   const results: SearchResult[] = [];
   for (const term of terms) {
-    for (const result of buildSearchResults(term)) {
+    for (const result of buildSearchResults(term, corpus)) {
       const key = `${result.type}-${result.id}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -473,14 +502,14 @@ function quickResultScore(result: SearchResult, query: string): number {
   return Math.min(1, score);
 }
 
-function applyHybridRanking(results: SearchResult[], query: string): SearchResult[] {
+function applyHybridRanking(results: SearchResult[], query: string, corpus: SearchCorpus): SearchResult[] {
   if (results.length === 0) return results;
   try {
     const engineList = results.map(result => ({
       id: `${result.type}-${result.id}`,
       score: result.score ?? 0,
     }));
-    const quickList = buildSearchResults(query.toLowerCase()).map(result => ({
+    const quickList = buildSearchResults(query.toLowerCase(), corpus).map(result => ({
       id: `${result.type}-${result.id}`,
       score: quickResultScore(result, query),
     }));
@@ -532,8 +561,8 @@ function toCorpusEntry(result: SearchResult): CorpusEntry {
   };
 }
 
-function buildOrchestratorCorpus() {
-  const articleItems = getArticlesByLevel('junior')
+function buildOrchestratorCorpus(corpus: SearchCorpus) {
+  const articleItems = corpus.getArticlesByLevel('junior')
     .slice(0, 20)
     .map(article => ({
       id: `article-${article.id}`,
@@ -545,7 +574,7 @@ function buildOrchestratorCorpus() {
       level: article.level,
       category: article.category,
     }));
-  const grammarItems = grammarData.slice(0, 12).map(item => ({
+  const grammarItems = corpus.grammarData.slice(0, 12).map(item => ({
     id: `grammar-${item.id}`,
     title: item.title,
     titleZh: item.titleZh,
@@ -710,6 +739,11 @@ const SearchPage: React.FC = () => {
   const storageWarnedRef = useRef(false);
   const { darkMode } = useApp();
   const { toast } = useToast();
+  // 搜索语料（文章/语法/课程/试卷/测验）按需加载，首屏不再携带数 MB 数据。
+  const { data: corpus, loading: corpusLoading, error: corpusError, retry: retryCorpus } = useLazyCorpus(
+    'searchCorpus',
+    loadSearchCorpus,
+  );
   // Debounce the expensive keyword pipelines (spelling, AI chips) so typing a
   // long query does not re-tokenise the corpus on every keystroke.
   const debouncedQuery = useDebounce(query, 250);
@@ -773,7 +807,7 @@ const SearchPage: React.FC = () => {
 
   // 全文搜索引擎（防抖，失败或空结果时回退到快速搜索）
   useEffect(() => {
-    if (!engineMode || !query.trim()) {
+    if (!engineMode || !query.trim() || !corpus) {
       setEngineResults([]);
       setEngineLoading(false);
       return;
@@ -781,11 +815,16 @@ const SearchPage: React.FC = () => {
     let cancelled = false;
     setEngineLoading(true);
     const timer = window.setTimeout(() => {
-      coreSearch(query, { query, limit: 24 })
-        .then(results => {
+      // The full-text engine (and its corpus) is only fetched when the user
+      // actually turns engine mode on, so this page never carries it eagerly.
+      void (async () => {
+        try {
+          const { search: coreSearch, getSearchAnalytics } = await import('../services/search/index');
+          if (cancelled) return;
+          const results = await coreSearch(query, { query, limit: 24 });
           if (cancelled) return;
           try {
-            setEngineResults(applyHybridRanking(mapEngineResults(results, query), query));
+            setEngineResults(applyHybridRanking(mapEngineResults(results, query), query, corpus));
           } catch {
             setEngineResults([]);
             toast({ description: '结果排序失败，已显示原始结果', variant: 'warning' });
@@ -795,22 +834,21 @@ const SearchPage: React.FC = () => {
           } catch {
             setEngineStats(null);
           }
-        })
-        .catch(() => {
+        } catch {
           if (!cancelled) {
             setEngineResults([]);
             toast({ description: '全文检索失败，可切换为基础搜索', variant: 'error' });
           }
-        })
-        .finally(() => {
+        } finally {
           if (!cancelled) setEngineLoading(false);
-        });
+        }
+      })();
     }, 350);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [engineMode, query, toast]);
+  }, [engineMode, query, corpus, toast]);
 
   // 学习路径推荐（异步，高级面板打开时）
   useEffect(() => {
@@ -869,11 +907,11 @@ const SearchPage: React.FC = () => {
 
   const searchResults = useMemo(() => {
     const effectiveQuery = debouncedQuery;
-    if (!effectiveQuery.trim()) return { articles: [], grammar: [], courses: [], exams: [], quiz: [] };
+    if (!corpus || !effectiveQuery.trim()) return { articles: [], grammar: [], courses: [], exams: [], quiz: [] };
 
     let all = phraseMode
-      ? buildBaseResultsForPhraseMode(effectiveQuery, phraseMode)
-      : buildSearchResults(effectiveQuery.toLowerCase());
+      ? buildBaseResultsForPhraseMode(effectiveQuery, phraseMode, corpus)
+      : buildSearchResults(effectiveQuery.toLowerCase(), corpus);
     if (phraseMode) {
       all = all.filter(result => matchesPhraseMode(result, phraseMode, effectiveQuery));
     }
@@ -885,7 +923,7 @@ const SearchPage: React.FC = () => {
       exams: all.filter(r => r.type === 'exam'),
       quiz: all.filter(r => r.type === 'quiz'),
     };
-  }, [debouncedQuery, phraseMode]);
+  }, [corpus, debouncedQuery, phraseMode]);
 
   const totalResults =
     searchResults.articles.length +
@@ -896,7 +934,7 @@ const SearchPage: React.FC = () => {
 
   // 语义扩展匹配：使用语义分析产出的扩展词/跨语言词补充结果
   const semanticExtraResults = useMemo(() => {
-    if (!semanticMode || !semantic) return [] as SearchResult[];
+    if (!corpus || !semanticMode || !semantic) return [] as SearchResult[];
     const terms = [
       ...semantic.expansions.expansions.map(e => e.term),
       ...semantic.crossLingualMatches.map(m => m.text),
@@ -908,7 +946,7 @@ const SearchPage: React.FC = () => {
     const seen = new Set<string>();
     const extras: SearchResult[] = [];
     for (const term of terms) {
-      for (const result of buildSearchResults(term)) {
+      for (const result of buildSearchResults(term, corpus)) {
         const key = `${result.type}-${result.id}`;
         if (seen.has(key)) continue;
         seen.add(key);
@@ -917,7 +955,7 @@ const SearchPage: React.FC = () => {
       }
     }
     return extras;
-  }, [semanticMode, semantic]);
+  }, [corpus, semanticMode, semantic]);
 
   const visibleSemanticExtraResults = useMemo(() => {
     if (!phraseMode) return semanticExtraResults;
@@ -1009,12 +1047,12 @@ const SearchPage: React.FC = () => {
 
   const handleOrchestrate = async () => {
     const trimmed = query.trim();
-    if (!trimmed || orchestrating) return;
+    if (!trimmed || orchestrating || !corpus) return;
     setOrchestrating(true);
     setOrchestratorError('');
     try {
       if (!orchestratorReadyRef.current) {
-        initializeSearchOrchestrator(buildOrchestratorCorpus());
+        initializeSearchOrchestrator(buildOrchestratorCorpus(corpus));
         orchestratorReadyRef.current = true;
       }
       const response = await orchestrateSearch({
@@ -1040,11 +1078,11 @@ const SearchPage: React.FC = () => {
   const limitedResults = query.trim().length > 0 && allQuickResults.length < 3;
 
   const spellingSuggestion = useMemo(() => {
-    if (!limitedResults) return null;
+    if (!corpus || !limitedResults) return null;
     const text = debouncedQuery.trim();
     if (!text) return null;
 
-    const candidates = getSpellCandidates();
+    const candidates = getSpellCandidates(corpus);
     const candidateSet = new Set(candidates.map(candidate => candidate.toLowerCase()));
 
     const words = text.split(/\s+/);
@@ -1097,7 +1135,7 @@ const SearchPage: React.FC = () => {
     }
 
     return null;
-  }, [limitedResults, debouncedQuery]);
+  }, [corpus, limitedResults, debouncedQuery]);
 
   // AI 建议：补全 + 相关词 + 主题聚类
   const aiSuggestionChips = useMemo(() => {
@@ -1801,6 +1839,17 @@ const SearchPage: React.FC = () => {
             </Button>
           )}
         </div>
+
+        {/* 搜索语料加载状态 */}
+        {corpusError ? (
+          <div className="mb-4">
+            <CorpusErrorState error={corpusError} onRetry={retryCorpus} label="搜索索引" />
+          </div>
+        ) : corpusLoading ? (
+          <div className="mb-4">
+            <CorpusSkeleton label="搜索索引" rows={3} />
+          </div>
+        ) : null}
 
         {/* 高级搜索开关 */}
         <div className="flex flex-wrap items-center gap-2 mb-4 sm:mb-6">

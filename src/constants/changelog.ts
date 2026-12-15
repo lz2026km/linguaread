@@ -13,6 +13,16 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.42',
+    date: '2026-12-15',
+    changes: [
+      '性能：剩余12个静态引入重数据的页面改为按需加载，各页首屏chunk显著下降',
+      '内容：新增C2高级测验题，提升C2占比',
+      '巡检：115路由全控件深度点击复检，修复发现的问题',
+      '版本号统一为v7.1.42',
+    ],
+  },
+  {
     version: '7.1.41',
     date: '2026-12-13',
     changes: [

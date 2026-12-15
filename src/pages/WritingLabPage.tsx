@@ -24,7 +24,9 @@ import { checkGrammar, getSuggestions } from '../services/writing/grammarChecker
 import { scoreWriting, type WritingScore } from '../services/ai/writingRubric';
 import WritingFeedbackCard from '../components/ai/WritingFeedbackCard';
 import Button from '../components/ui/Button';
-import { writingPrompts, type WritingPrompt } from '../data/mega-writing-prompts';
+import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
+import type { WritingPrompt } from '../data/mega-writing-prompts';
 
 type TabKey = 'practice' | 'prompts' | 'models' | 'mine';
 type Difficulty = '初级' | '中级' | '高级';
@@ -272,6 +274,13 @@ const WritingLabPage: React.FC = () => {
   const [promptSearch, setPromptSearch] = useState('');
   const [promptLimit, setPromptLimit] = useState(20);
 
+  // 写作题目库按需加载，练习/范文等不依赖它的栏目立即可用。
+  const { data: promptModule, loading: promptsLoading, error: promptsError, retry: retryPrompts } = useLazyCorpus(
+    'writingPrompts',
+    () => import('../data/mega-writing-prompts'),
+  );
+  const writingPrompts = useMemo(() => promptModule?.writingPrompts ?? [], [promptModule]);
+
   // 批改结果的延迟回调：组件卸载时取消，避免对已卸载组件 setState。
   const checkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
@@ -282,11 +291,11 @@ const WritingLabPage: React.FC = () => {
 
   const promptTypes = useMemo(
     () => Array.from(new Set(writingPrompts.map((prompt) => prompt.type))),
-    []
+    [writingPrompts]
   );
   const promptLevels = useMemo(
     () => Array.from(new Set(writingPrompts.map((prompt) => prompt.level))),
-    []
+    [writingPrompts]
   );
   const filteredPrompts = useMemo(() => {
     const keyword = promptSearch.trim().toLowerCase();
@@ -301,7 +310,7 @@ const WritingLabPage: React.FC = () => {
         prompt.promptZh.includes(promptSearch.trim())
       );
     });
-  }, [promptType, promptLevel, promptSearch]);
+  }, [writingPrompts, promptType, promptLevel, promptSearch]);
   const visiblePrompts = filteredPrompts.slice(0, promptLimit);
 
   const startWriting = (exercise: WritingExercise) => {
@@ -703,6 +712,12 @@ const WritingLabPage: React.FC = () => {
               {t('writing.promptCount', '共 {{count}} 个题目', { count: filteredPrompts.length })}
             </p>
 
+            {promptsError ? (
+              <CorpusErrorState error={promptsError} onRetry={retryPrompts} label="写作题目库" />
+            ) : promptsLoading ? (
+              <CorpusSkeleton label="写作题目库" rows={4} />
+            ) : null}
+
             {visiblePrompts.map((prompt) => (
               <div
                 key={prompt.id}
@@ -749,7 +764,7 @@ const WritingLabPage: React.FC = () => {
               </div>
             )}
 
-            {filteredPrompts.length === 0 && (
+            {!promptsLoading && !promptsError && filteredPrompts.length === 0 && (
               <EmptyState
                 icon={<Search className="w-12 h-12" />}
                 title={t('writing.noPrompts', '没有匹配的题目')}
