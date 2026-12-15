@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { TrendingUp } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface XpEntry {
   date: string;
@@ -53,6 +54,7 @@ const CustomTooltip = ({ active, payload }: { active?: boolean; payload?: Toolti
 };
 
 export default function XpHistoryChart({ history }: XpHistoryChartProps) {
+  const { t } = useTranslation();
   const data = useMemo(() => getLast30DaysData(history), [history]);
   const totalXp = useMemo(() => history.reduce((sum, e) => sum + e.amount, 0), [history]);
 
@@ -65,10 +67,10 @@ export default function XpHistoryChart({ history }: XpHistoryChartProps) {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-green-500" />
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-white">XP History</h3>
+          <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{t('miscUi.xpHistory', 'XP History')}</h3>
         </div>
         <span className="text-xs font-medium text-green-600 dark:text-green-400">
-          Total: {totalXp.toLocaleString()} XP
+          {t('miscUi.totalXp', { xp: totalXp.toLocaleString(), defaultValue: 'Total: {{xp}} XP' })}
         </span>
       </div>
 

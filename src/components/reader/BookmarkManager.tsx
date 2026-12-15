@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
+import { useTranslation } from 'react-i18next';
 import Button from '../ui/Button';
 
 
@@ -47,6 +48,7 @@ export default function BookmarkManager({
   currentPosition = 0,
 }: BookmarkManagerProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const { t } = useTranslation();
   const [sortMode, setSortMode] = useState<SortMode>('position');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editLabel, setEditLabel] = useState('');
@@ -72,22 +74,22 @@ export default function BookmarkManager({
             if (typeof record.position !== 'number') return null;
             return {
               id: record.id || `imported-bookmark-${Date.now()}-${index}`,
-              label: record.label || `Bookmark at ${record.position}`,
+              label: record.label || t('readerChrome.bookmarks.bookmarkAt', { pos: record.position, defaultValue: 'Bookmark at {{pos}}' }),
               position: record.position,
               createdAt: record.createdAt || new Date().toISOString(),
             } satisfies BookmarkItem;
           })
           .filter((item): item is BookmarkItem => item !== null);
         if (items.length === 0) {
-          setImportError('文件中没有可导入的书签');
+          setImportError(t('readerChrome.bookmarks.importEmpty', 'No bookmarks to import in this file'));
           return;
         }
         onImport?.(items);
       } catch {
-        setImportError('导入失败：书签文件格式不正确');
+        setImportError(t('readerChrome.bookmarks.importError', 'Import failed: invalid bookmark file format'));
       }
     },
-    [onImport]
+    [onImport, t]
   );
 
   const sortedBookmarks = useMemo(() => {
@@ -102,12 +104,12 @@ export default function BookmarkManager({
 
   const handleAdd = useCallback(
     (position: number) => {
-      const label = newBookmarkLabel.trim() || `Bookmark at ${position}`;
+      const label = newBookmarkLabel.trim() || t('readerChrome.bookmarks.bookmarkAt', { pos: position, defaultValue: 'Bookmark at {{pos}}' });
       onAddBookmark(position, label);
       setNewBookmarkLabel('');
       setShowAddForm(false);
     },
-    [newBookmarkLabel, onAddBookmark]
+    [newBookmarkLabel, onAddBookmark, t]
   );
 
   const handleStartEdit = useCallback((bookmark: BookmarkItem) => {
@@ -135,9 +137,9 @@ export default function BookmarkManager({
     const now = new Date();
     const diff = now.getTime() - date.getTime();
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    if (days === 0) return 'Today';
-    if (days === 1) return 'Yesterday';
-    if (days < 7) return `${days}d ago`;
+    if (days === 0) return t('readerChrome.bookmarks.today', 'Today');
+    if (days === 1) return t('readerChrome.bookmarks.yesterday', 'Yesterday');
+    if (days < 7) return t('readerChrome.bookmarks.daysAgo', { days, defaultValue: '{{days}}d ago' });
     return date.toLocaleDateString();
   };
 
@@ -147,7 +149,7 @@ export default function BookmarkManager({
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center gap-2">
           <Bookmark className="w-4 h-4 text-amber-500" />
-          <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Bookmarks</h2>
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-white">{t('readerChrome.bookmarks.title', 'Bookmarks')}</h2>
           <span className="px-1.5 py-0.5 text-2xs font-medium bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400 rounded-full">
             {bookmarks.length}
           </span>
@@ -158,7 +160,7 @@ export default function BookmarkManager({
             className="flex items-center gap-1 px-2 py-1 text-2xs font-medium text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
           >
             <ArrowUpDown className="w-3 h-3" />
-            {sortMode === 'position' ? 'By Pos' : 'By Date'}
+            {sortMode === 'position' ? t('readerChrome.bookmarks.sortByPosition', 'By Pos') : t('readerChrome.bookmarks.sortByDate', 'By Date')}
           </Button>
           {onImport && (
             <>
@@ -212,7 +214,7 @@ export default function BookmarkManager({
           >
             <input
               type="text"
-              placeholder="Bookmark label..."
+              placeholder={t('readerChrome.bookmarks.labelPlaceholder', 'Bookmark label...')}
               value={newBookmarkLabel}
               onChange={(e) => setNewBookmarkLabel(e.target.value)}
               className="w-full px-3 py-2 text-sm bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/50 dark:text-white"
@@ -223,7 +225,7 @@ export default function BookmarkManager({
                 onClick={() => handleAdd(currentPosition)}
                 className="flex-1 px-3 py-1.5 text-xs font-medium text-white bg-amber-500 hover:bg-amber-600 rounded-lg transition-colors"
               >
-                Add at Current
+                {t('readerChrome.bookmarks.addAtCurrent', 'Add at Current')}
               </Button>
               <Button variant="ghost"
                 onClick={() => {
@@ -232,7 +234,7 @@ export default function BookmarkManager({
                 }}
                 className="px-3 py-1.5 text-xs font-medium text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
               >
-                Cancel
+                {t('common.cancel', 'Cancel')}
               </Button>
             </div>
           </motion.div>
@@ -242,7 +244,7 @@ export default function BookmarkManager({
             className="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 border border-amber-200 dark:border-amber-800/30 rounded-lg transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
-            Add Bookmark
+            {t('readerChrome.bookmarks.addBookmark', 'Add Bookmark')}
           </Button>
         )}
       </div>
@@ -252,8 +254,8 @@ export default function BookmarkManager({
         {sortedBookmarks.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-40 text-text-muted">
             <Bookmark className="w-8 h-8 mb-2 opacity-50" />
-            <p className="text-sm">No bookmarks yet</p>
-            <p className="text-xs mt-1">Add a bookmark to save your position</p>
+            <p className="text-sm">{t('readerChrome.bookmarks.empty', 'No bookmarks yet')}</p>
+            <p className="text-xs mt-1">{t('readerChrome.bookmarks.emptyHint', 'Add a bookmark to save your position')}</p>
           </div>
         ) : (
           <div className="p-2 space-y-1">
@@ -287,14 +289,14 @@ export default function BookmarkManager({
                           <Button variant="ghost"
                             onClick={handleSaveEdit}
                             className="p-0.5 text-green-500 hover:text-green-600"
-                            aria-label="保存书签名称"
+                            aria-label={t('readerChrome.bookmarks.saveLabel', 'Save bookmark label')}
                           >
                             <Check className="w-3 h-3" />
                           </Button>
                           <Button variant="ghost"
                             onClick={() => setEditingId(null)}
                             className="p-0.5 text-text-muted hover:text-gray-600"
-                            aria-label="取消编辑"
+                            aria-label={t('readerChrome.bookmarks.cancelEdit', 'Cancel editing')}
                           >
                             <X className="w-3 h-3" />
                           </Button>
@@ -305,7 +307,7 @@ export default function BookmarkManager({
                             {bookmark.label}
                           </p>
                           <div className="flex items-center gap-2 text-2xs text-text-muted">
-                            <span>Pos {bookmark.position}</span>
+                            <span>{t('readerChrome.bookmarks.position', { pos: bookmark.position, defaultValue: 'Pos {{pos}}' })}</span>
                             <span>·</span>
                             <span>{formatDate(bookmark.createdAt)}</span>
                           </div>
@@ -319,7 +321,7 @@ export default function BookmarkManager({
                       <Button variant="ghost"
                         onClick={() => handleStartEdit(bookmark)}
                         className="p-1 text-text-muted hover:text-indigo-500 rounded transition-colors"
-                        aria-label="编辑书签"
+                        aria-label={t('readerChrome.bookmarks.editBookmark', 'Edit bookmark')}
                       >
                         <Edit3 className="w-3 h-3" />
                       </Button>
@@ -329,20 +331,20 @@ export default function BookmarkManager({
                             onClick={() => handleDelete(bookmark.id)}
                             className="px-1.5 py-0.5 text-2xs font-medium text-white bg-red-500 rounded hover:bg-red-600"
                           >
-                            Yes
+                            {t('common.yes', 'Yes')}
                           </Button>
                           <Button variant="ghost"
                             onClick={() => setDeleteConfirmId(null)}
                             className="px-1.5 py-0.5 text-2xs font-medium text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
                           >
-                            No
+                            {t('common.no', 'No')}
                           </Button>
                         </div>
                       ) : (
                         <Button variant="ghost"
                           onClick={() => setDeleteConfirmId(bookmark.id)}
                           className="p-1 text-text-muted hover:text-red-500 rounded transition-colors"
-                          aria-label="删除书签"
+                          aria-label={t('readerChrome.bookmarks.deleteBookmark', 'Delete bookmark')}
                         >
                           <Trash2 className="w-3 h-3" />
                         </Button>

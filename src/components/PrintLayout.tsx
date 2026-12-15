@@ -1,5 +1,6 @@
 import { Printer } from 'lucide-react';
 import Button from './ui/Button';
+import { useTranslation } from 'react-i18next';
 
 
 interface PrintLayoutProps {
@@ -9,6 +10,7 @@ interface PrintLayoutProps {
 }
 
 export default function PrintLayout({ children, title, author }: PrintLayoutProps) {
+  const { t } = useTranslation();
   const handlePrint = () => {
     window.print();
   };
@@ -105,10 +107,10 @@ export default function PrintLayout({ children, title, author }: PrintLayoutProp
         <div className="flex items-center gap-3">
           <Printer className="w-5 h-5 text-text-muted" />
           <div>
-            <p className="text-sm font-medium text-gray-900 dark:text-white">Print Article</p>
+            <p className="text-sm font-medium text-gray-900 dark:text-white">{t('miscUi.printArticle', 'Print Article')}</p>
             <p className="text-xs text-text-muted">
               {title && <span>{title}</span>}
-              {title && author && <span> by </span>}
+              {title && author && <span>{t('miscUi.by', ' by ')}</span>}
               {author && <span>{author}</span>}
             </p>
           </div>

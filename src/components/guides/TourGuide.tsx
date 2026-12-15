@@ -4,6 +4,7 @@ import { X, ChevronRight, ChevronLeft } from 'lucide-react';
 import { safeGet, safeSet } from '../../utils/storage';
 import { defaultSteps, TOUR_KEY, type TourStep } from './tourSteps';
 import Button from '../ui/Button';
+import { useTranslation } from 'react-i18next';
 import EmojiIcon from '../ui/EmojiIcon';
 
 
@@ -15,6 +16,7 @@ interface TourGuideProps {
 }
 
 export default function TourGuide({ steps = defaultSteps, onComplete, onSkip, autoStart = true }: TourGuideProps) {
+  const { t } = useTranslation();
   const [currentStep, setCurrentStep] = useState(0);
   const [isActive, setIsActive] = useState(false);
 
@@ -94,13 +96,13 @@ export default function TourGuide({ steps = defaultSteps, onComplete, onSkip, au
               <div className="flex items-center gap-2 mt-6">
                 {currentStep > 0 && (
                   <Button variant="ghost" onClick={handlePrev} className="flex items-center gap-1 px-4 py-2 text-text-muted hover:text-white transition-colors text-sm">
-                    <ChevronLeft className="w-4 h-4" /> Back
+                    <ChevronLeft className="w-4 h-4" /> {t('miscUi.tourBack', 'Back')}
                   </Button>
                 )}
                 <div className="flex-1" />
-                <Button variant="ghost" onClick={handleSkip} className="px-4 py-2 text-text-muted hover:text-white transition-colors text-sm">Skip Tour</Button>
+                <Button variant="ghost" onClick={handleSkip} className="px-4 py-2 text-text-muted hover:text-white transition-colors text-sm">{t('miscUi.tourSkip', 'Skip Tour')}</Button>
                 <Button variant="ghost" onClick={handleNext} className="flex items-center gap-1 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white dark:text-white rounded-control text-sm font-medium transition-colors">
-                  {currentStep === steps.length - 1 ? 'Finish' : 'Next'} <ChevronRight className="w-4 h-4" />
+                  {currentStep === steps.length - 1 ? t('miscUi.tourFinish', 'Finish') : t('miscUi.tourNext', 'Next')} <ChevronRight className="w-4 h-4" />
                 </Button>
               </div>
             </div>

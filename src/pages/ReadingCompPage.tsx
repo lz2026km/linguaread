@@ -9,6 +9,7 @@ import { analyzeText } from '../services/ai/correctionEngine';
 import Header from '../components/Header';
 import EmptyState from '../components/ui/EmptyState';
 import SessionSummary from '../components/reader/SessionSummary';
+import { useTranslation } from 'react-i18next';
 // Precomputed (build-time) corpus + levels: identical content, but skips the
 // five O(n) transformation passes the source data module runs at import time.
 import { readingCorpus, READING_LEVELS } from 'virtual:linguaread-reading-corpus';
@@ -190,6 +191,7 @@ function estimateCefr(level: string, score: number): string {
 }
 
 const ReadingCompPage: React.FC = () => {
+  const { t } = useTranslation();
   const { darkMode } = useApp();
   const navigate = useNavigate();
   const [selectedLevel, setSelectedLevel] = useState('elementary');
@@ -842,7 +844,7 @@ const ReadingCompPage: React.FC = () => {
                       }
                       rows={3}
                       className="w-full rounded-control border border-gray-200 bg-white p-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
-                      placeholder="Use the passage to support your answer..."
+                      placeholder={t('readingComp.openAnswerPlaceholder', 'Use the passage to support your answer...')}
                     />
                     <div className="mt-2 flex items-center gap-2">
                       <Button
@@ -876,7 +878,7 @@ const ReadingCompPage: React.FC = () => {
           {activeTab === 'fill' && (
             <div className={`${cardBg} rounded-control p-4 border`}>
               <div className="flex items-center justify-between mb-3">
-                <h3 className={`text-sm font-semibold ${textPrimary}`}>Fill in the Blanks</h3>
+                <h3 className={`text-sm font-semibold ${textPrimary}`}>{t('readingComp.fillInBlanks', 'Fill in the Blanks')}</h3>
                 {fillTotal > 0 && fillChecked && (
                   <span className="text-xs font-medium text-indigo-500">
                     {fillCorrect}/{fillTotal} · {fillScore}%
@@ -959,7 +961,7 @@ const ReadingCompPage: React.FC = () => {
           {activeTab === 'match' && (
             <div className={`${cardBg} rounded-control p-4 border`}>
               <div className="flex items-center justify-between mb-3">
-                <h3 className={`text-sm font-semibold ${textPrimary}`}>Match the Pairs</h3>
+                <h3 className={`text-sm font-semibold ${textPrimary}`}>{t('readingComp.matchPairs', 'Match the Pairs')}</h3>
                 {matchTotal > 0 && matchChecked && (
                   <span className="text-xs font-medium text-indigo-500">
                     {matchCorrect}/{matchTotal} · {matchScore}%
@@ -1049,7 +1051,7 @@ const ReadingCompPage: React.FC = () => {
               className={`${cardBg} rounded-control p-6 border text-center`}
             >
               <Trophy className="w-12 h-12 mx-auto mb-3 text-amber-500" />
-              <h3 className={`text-lg font-bold ${textPrimary} mb-1`}>Reading Complete!</h3>
+              <h3 className={`text-lg font-bold ${textPrimary} mb-1`}>{t('readingComp.readingComplete', 'Reading Complete!')}</h3>
               {gradableQuestions.length > 0 ? (
                 <>
                   <div className="text-4xl font-bold text-indigo-500 mb-2">{overallScore}%</div>
@@ -1197,7 +1199,7 @@ const ReadingCompPage: React.FC = () => {
             <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
           </div>
           <div>
-            <h1 className={`text-xl font-bold ${textPrimary}`}>Reading Comprehension</h1>
+            <h1 className={`text-xl font-bold ${textPrimary}`}>{t('readingComp.title', 'Reading Comprehension')}</h1>
             <p className={`text-sm ${textSecondary}`}>阅读理解 · {readingCorpus.length} 篇</p>
           </div>
         </div>

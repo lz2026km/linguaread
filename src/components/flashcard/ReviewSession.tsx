@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Clock, Target, RotateCcw, X, PartyPopper } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface ReviewSessionProps {
   cardsReviewed: number;
@@ -17,11 +18,11 @@ function formatTime(seconds: number): string {
   return `${mins}m ${secs}s`;
 }
 
-function getMessage(accuracy: number): string {
-  if (accuracy >= 90) return 'Outstanding performance!';
-  if (accuracy >= 70) return 'Great job! Keep it up!';
-  if (accuracy >= 50) return 'Good effort! Practice makes perfect.';
-  return 'Keep practicing, you\'re improving!';
+function getMessageKey(accuracy: number): string {
+  if (accuracy >= 90) return 'flashcardUi.msgOutstanding';
+  if (accuracy >= 70) return 'flashcardUi.msgGreat';
+  if (accuracy >= 50) return 'flashcardUi.msgGood';
+  return 'flashcardUi.msgKeep';
 }
 
 const ReviewSession: React.FC<ReviewSessionProps> = ({
@@ -32,6 +33,7 @@ const ReviewSession: React.FC<ReviewSessionProps> = ({
   onContinue,
   onStop,
 }) => {
+  const { t } = useTranslation();
   const [animatedAccuracy, setAnimatedAccuracy] = useState(0);
 
   useEffect(() => {
@@ -55,10 +57,10 @@ const ReviewSession: React.FC<ReviewSessionProps> = ({
       <div className="text-center mb-6">
         <PartyPopper className="w-14 h-14 mx-auto mb-3 text-indigo-500" aria-hidden="true" />
         <h2 className="text-2xl font-bold text-gray-800 dark:text-white">
-          Session Complete!
+          {t('flashcardUi.sessionComplete', 'Session Complete!')}
         </h2>
         <p className="text-text-muted mt-1">
-          {getMessage(accuracy)}
+          {t(getMessageKey(accuracy))}
         </p>
       </div>
 
@@ -66,21 +68,21 @@ const ReviewSession: React.FC<ReviewSessionProps> = ({
         <div className="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-control">
           <Target className="mx-auto text-indigo-600 mb-1" size={20} />
           <p className="text-2xl font-bold text-gray-800 dark:text-white">{cardsReviewed}</p>
-          <p className="text-xs text-text-muted">Cards</p>
+          <p className="text-xs text-text-muted">{t('flashcardUi.cards', 'Cards')}</p>
         </div>
         <div className="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-control">
           <Trophy className="mx-auto text-green-600 mb-1" size={20} />
           <p className="text-2xl font-bold text-gray-800 dark:text-white">{animatedAccuracy}%</p>
-          <p className="text-xs text-text-muted">Accuracy</p>
+          <p className="text-xs text-text-muted">{t('flashcardUi.accuracy', 'Accuracy')}</p>
         </div>
         <div className="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-control">
           <Clock className="mx-auto text-indigo-600 mb-1" size={20} />
           <p className="text-2xl font-bold text-gray-800 dark:text-white">{formatTime(totalTime)}</p>
-          <p className="text-xs text-text-muted">Time</p>
+          <p className="text-xs text-text-muted">{t('flashcardUi.time', 'Time')}</p>
         </div>
         <div className="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-control">
           <p className="text-2xl font-bold text-indigo-600">{avgRating}</p>
-          <p className="text-xs text-text-muted">Avg Rating</p>
+          <p className="text-xs text-text-muted">{t('flashcardUi.avgRating', 'Avg Rating')}</p>
         </div>
       </div>
 
@@ -90,14 +92,14 @@ const ReviewSession: React.FC<ReviewSessionProps> = ({
           className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white py-3 rounded-control font-medium hover:bg-indigo-700 transition-colors"
           whileTap={{ scale: 0.97 }}
         >
-          <RotateCcw size={18} /> Continue
+          <RotateCcw size={18} /> {t('flashcardUi.continue', 'Continue')}
         </motion.button>
         <motion.button
           onClick={onStop}
           className="flex-1 flex items-center justify-center gap-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-text-muted py-3 rounded-control font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
           whileTap={{ scale: 0.97 }}
         >
-          <X size={18} /> Stop
+          <X size={18} /> {t('flashcardUi.stop', 'Stop')}
         </motion.button>
       </div>
     </motion.div>

@@ -14,6 +14,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
+import { useTranslation } from 'react-i18next';
 import Button from '../ui/Button';
 
 
@@ -64,6 +65,7 @@ export default function AnnotationSidebar({
   onClose,
 }: AnnotationSidebarProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORIES);
   const [sortField, setSortField] = useState<SortField>('date');
@@ -227,9 +229,9 @@ export default function AnnotationSidebar({
     const now = new Date();
     const diff = now.getTime() - date.getTime();
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    if (days === 0) return 'Today';
-    if (days === 1) return 'Yesterday';
-    if (days < 7) return `${days} days ago`;
+    if (days === 0) return t('readerChrome.annotations.today', 'Today');
+    if (days === 1) return t('readerChrome.annotations.yesterday', 'Yesterday');
+    if (days < 7) return t('readerChrome.annotations.daysAgo', { days, defaultValue: '{{days}} days ago' });
     return date.toLocaleDateString();
   };
 
@@ -240,7 +242,7 @@ export default function AnnotationSidebar({
         <div className="flex items-center gap-2">
           <FileText className="w-4 h-4 text-indigo-500" />
           <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
-            Annotations
+            {t('readerChrome.annotations.title', 'Annotations')}
           </h2>
           <span className="px-1.5 py-0.5 text-2xs font-medium bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 rounded-full">
             {annotations.length}
@@ -254,7 +256,7 @@ export default function AnnotationSidebar({
                 type="file"
                 accept=".json,.csv,.tsv,.txt"
                 className="hidden"
-                aria-label="导入标注"
+                aria-label={t('readerChrome.annotations.importLabel', 'Import annotations')}
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   if (file) void handleImportFile(file);
@@ -264,8 +266,8 @@ export default function AnnotationSidebar({
               <Button variant="ghost"
                 onClick={() => importInputRef.current?.click()}
                 className="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700"
-                aria-label="导入标注"
-                title="导入标注"
+                aria-label={t('readerChrome.annotations.importLabel', 'Import annotations')}
+                title={t('readerChrome.annotations.importLabel', 'Import annotations')}
               >
                 <Download className="w-4 h-4 rotate-180" />
               </Button>
@@ -274,7 +276,7 @@ export default function AnnotationSidebar({
           <Button variant="ghost"
             onClick={onClose}
             className="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-            aria-label="关闭标注面板"
+            aria-label={t('readerChrome.annotations.closeLabel', 'Close annotations panel')}
           >
             <X className="w-4 h-4" />
           </Button>
@@ -287,10 +289,10 @@ export default function AnnotationSidebar({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-muted" />
           <input
             type="text"
-            placeholder="Search annotations..."
+            placeholder={t('readerChrome.annotations.searchPlaceholder', 'Search annotations...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="搜索标注"
+            aria-label={t('readerChrome.annotations.searchLabel', 'Search annotations')}
             className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 dark:text-white placeholder-text-muted"
           />
         </div>
@@ -301,7 +303,7 @@ export default function AnnotationSidebar({
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           >
             <Filter className="w-3 h-3" />
-            Filter
+            {t('readerChrome.annotations.filter', 'Filter')}
             {selectedCategory !== ALL_CATEGORIES && (
               <span className="px-1 py-0.5 text-2xs bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 rounded">
                 1
@@ -319,11 +321,11 @@ export default function AnnotationSidebar({
               }}
               className="appearance-none px-2.5 py-1.5 pr-6 text-xs font-medium rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
             >
-              <option value="date-desc">Newest</option>
-              <option value="date-asc">Oldest</option>
-              <option value="position-asc">Position ↑</option>
-              <option value="position-desc">Position ↓</option>
-              <option value="category-asc">Category A-Z</option>
+              <option value="date-desc">{t('readerChrome.annotations.newest', 'Newest')}</option>
+              <option value="date-asc">{t('readerChrome.annotations.oldest', 'Oldest')}</option>
+              <option value="position-asc">{t('readerChrome.annotations.positionAsc', 'Position ↑')}</option>
+              <option value="position-desc">{t('readerChrome.annotations.positionDesc', 'Position ↓')}</option>
+              <option value="category-asc">{t('readerChrome.annotations.categoryAZ', 'Category A-Z')}</option>
             </select>
             <SortAsc className="absolute right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 text-text-muted pointer-events-none" />
           </div>
@@ -369,7 +371,7 @@ export default function AnnotationSidebar({
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
-              {selectedIds.size} selected
+              {t('readerChrome.annotations.selected', { count: selectedIds.size, defaultValue: '{{count}} selected' })}
             </span>
             <div className="flex items-center gap-2">
               <Button variant="ghost"
@@ -377,14 +379,14 @@ export default function AnnotationSidebar({
                 className="flex items-center gap-1 px-2 py-1 text-2xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-800/30 rounded transition-colors"
               >
                 <Download className="w-3 h-3" />
-                Export
+                {t('readerChrome.annotations.export', 'Export')}
               </Button>
               <Button variant="ghost"
                 onClick={handleBulkDelete}
                 className="flex items-center gap-1 px-2 py-1 text-2xs font-medium text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded transition-colors"
               >
                 <Trash2 className="w-3 h-3" />
-                Delete
+                {t('readerChrome.annotations.delete', 'Delete')}
               </Button>
             </div>
           </div>
@@ -396,7 +398,7 @@ export default function AnnotationSidebar({
         {filteredAnnotations.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-40 text-text-muted">
             <FileText className="w-8 h-8 mb-2 opacity-50" />
-            <p className="text-sm">No annotations found</p>
+            <p className="text-sm">{t('readerChrome.annotations.empty', 'No annotations found')}</p>
           </div>
         ) : (
           <div className="p-2 space-y-1">
@@ -422,15 +424,15 @@ export default function AnnotationSidebar({
                       type="text"
                       value={editNote}
                       onChange={(e) => setEditNote(e.target.value)}
-                      placeholder="Add note..."
+                      placeholder={t('readerChrome.annotations.addNotePlaceholder', 'Add note...')}
                       className="w-full px-2 py-1.5 text-xs bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:text-white"
                     />
                     <input
                       type="text"
                       value={editTags}
                       onChange={(e) => setEditTags(e.target.value)}
-                      placeholder="Tags (comma separated)"
-                      aria-label="Tags"
+                      placeholder={t('readerChrome.annotations.tagsPlaceholder', 'Tags (comma separated)')}
+                      aria-label={t('readerChrome.annotations.tagsLabel', 'Tags')}
                       className="w-full px-2 py-1.5 text-xs bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:text-white"
                     />
                     <div className="flex justify-end gap-1.5">
@@ -438,13 +440,13 @@ export default function AnnotationSidebar({
                         onClick={() => setEditingId(null)}
                         className="px-2 py-1 text-2xs font-medium text-text-muted hover:bg-gray-100 dark:hover:bg-gray-600 rounded transition-colors"
                       >
-                        Cancel
+                        {t('readerChrome.annotations.cancel', 'Cancel')}
                       </Button>
                       <Button variant="primary"
                         onClick={handleSaveEdit}
                         className="px-2 py-1 text-2xs font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded transition-colors"
                       >
-                        Save
+                        {t('readerChrome.annotations.save', 'Save')}
                       </Button>
                     </div>
                   </div>
@@ -497,7 +499,7 @@ export default function AnnotationSidebar({
                           <Button variant="ghost"
                             onClick={() => onJump(annotation.position ?? annotation.paragraphIndex ?? 0)}
                             className="p-1 text-text-muted hover:text-indigo-500 rounded transition-colors"
-                            aria-label="跳转到标注位置"
+                            aria-label={t('readerChrome.annotations.jumpToPosition', 'Jump to annotation')}
                           >
                             <ChevronRight className="w-3 h-3" />
                           </Button>
@@ -505,6 +507,7 @@ export default function AnnotationSidebar({
                         <Button variant="ghost"
                           onClick={() => handleStartEdit(annotation)}
                           className="p-1 text-text-muted hover:text-indigo-500 rounded transition-colors"
+                          aria-label={t('readerChrome.annotations.editAnnotation', 'Edit annotation')}
                         >
                           <Edit3 className="w-3 h-3" />
                         </Button>
@@ -514,19 +517,20 @@ export default function AnnotationSidebar({
                               onClick={() => handleDeleteConfirm(annotation.id)}
                               className="px-1.5 py-0.5 text-2xs font-medium text-white bg-red-500 rounded hover:bg-red-600 transition-colors"
                             >
-                              Yes
+                              {t('common.yes', 'Yes')}
                             </Button>
                             <Button variant="ghost"
                               onClick={() => setDeleteConfirmId(null)}
                               className="px-1.5 py-0.5 text-2xs font-medium text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
                             >
-                              No
+                              {t('common.no', 'No')}
                             </Button>
                           </div>
                         ) : (
                           <Button variant="ghost"
                             onClick={() => setDeleteConfirmId(annotation.id)}
                             className="p-1 text-text-muted hover:text-red-500 rounded transition-colors"
+                            aria-label={t('readerChrome.annotations.deleteAnnotation', 'Delete annotation')}
                           >
                             <Trash2 className="w-3 h-3" />
                           </Button>
@@ -553,14 +557,14 @@ export default function AnnotationSidebar({
             ) : (
               <Square className="w-3 h-3" />
             )}
-            Select All
+            {t('readerChrome.annotations.selectAll', 'Select All')}
           </Button>
           <Button variant="primary"
             onClick={handleExport}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded-lg transition-colors"
           >
             <Download className="w-3 h-3" />
-            Export All
+            {t('readerChrome.annotations.exportAll', 'Export All')}
           </Button>
         </div>
       </div>

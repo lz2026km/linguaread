@@ -87,6 +87,9 @@ export default function LevelUpModal({ level, show, onClose }: LevelUpModalProps
             exit={{ scale: 0.5, opacity: 0 }}
             transition={{ type: 'spring', damping: 15, stiffness: 300 }}
             onClick={(e) => e.stopPropagation()}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="level-up-title"
             className="relative mx-4 w-full max-w-sm rounded-card bg-white p-8 shadow-2xl dark:bg-gray-800"
           >
             <div className="flex flex-col items-center text-center">
@@ -100,6 +103,7 @@ export default function LevelUpModal({ level, show, onClose }: LevelUpModalProps
               </motion.div>
 
               <motion.h2
+                id="level-up-title"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}

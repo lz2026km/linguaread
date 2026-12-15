@@ -4,6 +4,7 @@ import { Card } from '../../services/srs/fsrs';
 import { speakTextDirect } from '../../services/ttsKaraoke';
 import { Volume2 } from 'lucide-react';
 import Button from '../ui/Button';
+import { useTranslation } from 'react-i18next';
 
 
 interface FlashcardProps {
@@ -25,6 +26,7 @@ const Flashcard: React.FC<FlashcardProps> = ({
   const rotateY = useMotionValue(0);
   const rotateX = useMotionValue(0);
   const containerRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
 
   const handleDragEnd = (
     _: unknown,
@@ -88,7 +90,7 @@ const Flashcard: React.FC<FlashcardProps> = ({
             style={{ backfaceVisibility: 'hidden' }}
           >
             <span className="text-xs font-medium text-text-muted mb-2">
-              {card.state.toUpperCase()}
+              {t(`flashcardUi.state.${card.state}`, card.state.toUpperCase())}
             </span>
             <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-2">
               {card.word}
@@ -96,13 +98,13 @@ const Flashcard: React.FC<FlashcardProps> = ({
             {card.phonetic && (
               <p className="text-text-muted font-mono">{card.phonetic}</p>
             )}
-            <Button aria-label="播放发音" variant="ghost"
+            <Button aria-label={t('flashcardUi.playPronunciation', 'Play pronunciation')} variant="ghost"
               onClick={handleSpeak}
               className="mt-4 p-2 rounded-full bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 hover:bg-indigo-200 dark:hover:bg-indigo-800/30"
             >
               <Volume2 size={20} />
             </Button>
-            <p className="text-xs text-text-muted mt-4">Tap to reveal</p>
+            <p className="text-xs text-text-muted mt-4">{t('flashcardUi.tapToReveal', 'Tap to reveal')}</p>
           </div>
 
           {/* Back */}

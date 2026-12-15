@@ -184,7 +184,7 @@ export function SubscriptionPage() {
         className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6"
       >
         <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
-          {t('subscription.features.title', 'Included Features')}
+          {t('subscription.includedFeaturesTitle', 'Included Features')}
         </h2>
         <ul className="space-y-2">
           {currentPlan.features.map((feature) => (
@@ -206,7 +206,7 @@ export function SubscriptionPage() {
           className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6"
         >
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
-            {t('subscription.invoices.title', 'Recent Invoices')}
+            {t('subscription.recentInvoicesTitle', 'Recent Invoices')}
           </h2>
           <div className="space-y-3">
             {invoices.slice(0, 5).map((invoice) => (

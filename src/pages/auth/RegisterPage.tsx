@@ -74,22 +74,22 @@ export function RegisterPage() {
     const newErrors: Partial<Record<keyof FormData, string>> = {};
 
     if (step === 'email') {
-      if (!formData.email) newErrors.email = t('auth.register.emailRequired', 'Email is required');
+      if (!formData.email) newErrors.email = t('authPages.register.emailRequired', 'Email is required');
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email))
-        newErrors.email = t('auth.register.emailInvalid', 'Invalid email address');
+        newErrors.email = t('authPages.register.emailInvalid', 'Invalid email address');
     } else if (step === 'name') {
-      if (!formData.name) newErrors.name = t('auth.register.nameRequired', 'Name is required');
+      if (!formData.name) newErrors.name = t('authPages.register.nameRequired', 'Name is required');
       else if (formData.name.length < 2)
-        newErrors.name = t('auth.register.nameTooShort', 'Name must be at least 2 characters');
+        newErrors.name = t('authPages.register.nameTooShort', 'Name must be at least 2 characters');
     } else if (step === 'password') {
       if (!formData.password)
-        newErrors.password = t('auth.register.passwordRequired', 'Password is required');
+        newErrors.password = t('authPages.register.passwordRequired', 'Password is required');
       else if (formData.password.length < 8)
-        newErrors.password = t('auth.register.passwordTooShort', 'Password must be at least 8 characters');
+        newErrors.password = t('authPages.register.passwordTooShort', 'Password must be at least 8 characters');
       else if (getPasswordStrength(formData.password).score < 2)
-        newErrors.password = t('auth.register.passwordWeak', 'Use letters, numbers and at least 8 characters');
+        newErrors.password = t('authPages.register.passwordWeak', 'Use letters, numbers and at least 8 characters');
       if (formData.password !== formData.confirmPassword)
-        newErrors.confirmPassword = t('auth.register.passwordMismatch', 'Passwords do not match');
+        newErrors.confirmPassword = t('authPages.register.passwordMismatch', 'Passwords do not match');
     }
 
     setErrors(newErrors);
@@ -109,7 +109,7 @@ export function RegisterPage() {
 
   const handleSubmit = async () => {
     if (!formData.acceptTerms) {
-      setErrors({ acceptTerms: t('auth.register.acceptTerms', 'You must accept the terms') });
+      setErrors({ acceptTerms: t('authPages.register.acceptTerms', 'You must accept the terms') });
       return;
     }
     try {
@@ -128,7 +128,7 @@ export function RegisterPage() {
     } catch (err) {
       const message = err instanceof Error ? err.message : (err as { message?: string })?.message;
       toast({
-        description: message || t('auth.register.error', '注册失败，请稍后重试'),
+        description: message || t('authPages.register.error', '注册失败，请稍后重试'),
         variant: 'error',
       });
     } finally {
@@ -152,21 +152,21 @@ export function RegisterPage() {
       >
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
           <PageHeader
-            title={t('auth.register.title', 'Create Account')}
-            subtitle={t('auth.register.subtitle', 'Start your language learning journey today')}
+            title={t('authPages.register.title', 'Create Account')}
+            subtitle={t('authPages.register.subtitle', 'Start your language learning journey today')}
             icon={<UserPlus className="w-5 h-5" />}
             className="justify-center text-center !mb-6"
           />
 
           {selectedPlan && (
             <div role="status" className="mb-4 p-3 bg-indigo-50 dark:bg-indigo-500/10 rounded-lg text-sm text-indigo-700 dark:text-indigo-300">
-              {t('auth.register.planPreselected', '已为你选择套餐：{{plan}}（注册后可在订阅页完成开通）', { plan: selectedPlan })}
+              {t('authPages.register.planPreselected', '已为你选择套餐：{{plan}}（注册后可在订阅页完成开通）', { plan: selectedPlan })}
             </div>
           )}
 
           {referralCode && (
             <div role="status" className="mb-4 p-3 bg-emerald-50 dark:bg-emerald-500/10 rounded-lg text-sm text-emerald-700 dark:text-emerald-300">
-              {t('auth.register.referralApplied', '邀请码已应用：{{code}}（注册后奖励自动发放）', { code: referralCode })}
+              {t('authPages.register.referralApplied', '邀请码已应用：{{code}}（注册后奖励自动发放）', { code: referralCode })}
             </div>
           )}
 
@@ -183,7 +183,7 @@ export function RegisterPage() {
                     i <= stepIndex ? 'text-indigo-600' : 'text-gray-600 dark:text-gray-300'
                   }`}
                 >
-                  {t(`auth.register.steps.${s}`, s)}
+                  {t(`authPages.register.steps.${s}`, s)}
                 </div>
               </div>
             ))}
@@ -207,7 +207,7 @@ export function RegisterPage() {
               {currentStep === 'email' && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('auth.register.email', 'Email')}
+                    {t('authPages.register.email', 'Email')}
                   </label>
                   <input
                     type="email"
@@ -223,7 +223,7 @@ export function RegisterPage() {
               {currentStep === 'name' && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {t('auth.register.name', 'Full Name')}
+                    {t('authPages.register.name', 'Full Name')}
                   </label>
                   <input
                     type="text"
@@ -240,7 +240,7 @@ export function RegisterPage() {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('auth.register.password', 'Password')}
+                      {t('authPages.register.password', 'Password')}
                     </label>
                     <input
                       type="password"
@@ -267,7 +267,7 @@ export function RegisterPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('auth.register.confirmPassword', 'Confirm Password')}
+                      {t('authPages.register.confirmPassword', 'Confirm Password')}
                     </label>
                     <input
                       type="password"
@@ -286,7 +286,7 @@ export function RegisterPage() {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('auth.register.preferredLanguage', 'Learning Language')}
+                      {t('authPages.register.preferredLanguage', 'Learning Language')}
                     </label>
                     <select
                       value={formData.language}
@@ -310,13 +310,13 @@ export function RegisterPage() {
                       className="mt-1 h-4 w-4 text-indigo-600"
                     />
                     <span className="text-sm text-gray-600 dark:text-gray-300">
-                      {t('auth.register.terms', 'I agree to the')}{' '}
+                      {t('authPages.register.terms', 'I agree to the')}{' '}
                       <Link to="/terms" className="text-indigo-600 hover:underline">
-                        {t('auth.register.termsLink', 'Terms of Service')}
+                        {t('authPages.register.termsLink', 'Terms of Service')}
                       </Link>{' '}
-                      {t('auth.register.and', 'and')}{' '}
+                      {t('authPages.register.and', 'and')}{' '}
                       <Link to="/privacy" className="text-indigo-600 hover:underline">
-                        {t('auth.register.privacyLink', 'Privacy Policy')}
+                        {t('authPages.register.privacyLink', 'Privacy Policy')}
                       </Link>
                     </span>
                   </div>
@@ -332,7 +332,7 @@ export function RegisterPage() {
                 onClick={handleBack}
                 className="flex-1 py-3 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
               >
-                {t('auth.register.back', 'Back')}
+                {t('authPages.register.back', 'Back')}
               </Button>
             )}
             <Button variant="ghost"
@@ -342,21 +342,21 @@ export function RegisterPage() {
             >
               {currentStep === 'preferences'
                 ? isLoading
-                  ? t('auth.register.creating', 'Creating...')
-                  : t('auth.register.create', 'Create Account')
-                : t('auth.register.next', 'Next')}
+                  ? t('authPages.register.creating', 'Creating...')
+                  : t('authPages.register.create', 'Create Account')
+                : t('authPages.register.next', 'Next')}
             </Button>
           </div>
 
           <p className="mt-4 text-center text-[11px] text-gray-400 dark:text-gray-500">
-            {t('auth.register.demoNote', '当前使用本地演示账户，数据仅保存在此浏览器中。')}
+            {t('authPages.register.demoNote', '当前使用本地演示账户，数据仅保存在此浏览器中。')}
           </p>
 
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-500 dark:text-gray-300">
-              {t('auth.register.hasAccount', 'Already have an account?')}{' '}
+              {t('authPages.register.hasAccount', 'Already have an account?')}{' '}
               <Link to="/login" className="text-indigo-600 hover:underline font-medium">
-                {t('auth.register.signIn', 'Sign in')}
+                {t('authPages.register.signIn', 'Sign in')}
               </Link>
             </p>
           </div>

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, XCircle, ChevronRight, Trophy, RotateCcw } from 'lucide-react';
 import type { ComprehensionQuestion } from '../../data/listening/listeningLessons';
 import Button from '../ui/Button';
+import { useTranslation } from 'react-i18next';
 
 
 interface ComprehensionQuestionsProps {
@@ -16,6 +17,7 @@ const ComprehensionQuestions: React.FC<ComprehensionQuestionsProps> = ({
   onComplete,
   darkMode = false,
 }) => {
+  const { t } = useTranslation();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
@@ -65,16 +67,16 @@ const ComprehensionQuestions: React.FC<ComprehensionQuestionsProps> = ({
         className={`rounded-card p-6 text-center ${darkMode ? 'bg-gray-800' : 'bg-white'} shadow-e1 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}
       >
         <Trophy className="w-12 h-12 mx-auto mb-3 text-amber-500" />
-        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Quiz Complete!</h3>
+        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{t('listeningUi.quizComplete', 'Quiz Complete!')}</h3>
         <div className="text-4xl font-bold text-indigo-500 mb-2">{score}%</div>
         <p className="text-sm text-text-muted mb-4">
-          {correctCount} / {questions.length} correct
+          {t('listeningUi.correctCount', { correct: correctCount, total: questions.length, defaultValue: '{{correct}} / {{total}} correct' })}
         </p>
         <Button variant="primary"
           onClick={handleRetry}
           className="flex items-center gap-2 mx-auto px-4 py-2 bg-indigo-500 text-white rounded-control hover:bg-indigo-600 transition-colors"
         >
-          <RotateCcw className="w-4 h-4" /> Try Again
+          <RotateCcw className="w-4 h-4" /> {t('listeningUi.tryAgain', 'Try Again')}
         </Button>
       </motion.div>
     );
@@ -183,9 +185,9 @@ const ComprehensionQuestions: React.FC<ComprehensionQuestionsProps> = ({
             className="mt-4 w-full flex items-center justify-center gap-2 py-2.5 bg-indigo-500 text-white dark:text-white rounded-control hover:bg-indigo-600 transition-colors font-medium text-sm"
           >
             {currentIndex < questions.length - 1 ? (
-              <>Next <ChevronRight className="w-4 h-4" /></>
+              <>{t('listeningUi.next', 'Next')} <ChevronRight className="w-4 h-4" /></>
             ) : (
-              <>See Results <Trophy className="w-4 h-4" /></>
+              <>{t('listeningUi.seeResults', 'See Results')} <Trophy className="w-4 h-4" /></>
             )}
           </Button>
         )}

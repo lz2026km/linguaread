@@ -4,6 +4,7 @@ import { Trophy, Lock, Star, X } from 'lucide-react';
 import { ACHIEVEMENTS, Achievement } from '../../data/achievements';
 import { getUnlockedAchievements } from '../../utils/storage';
 import Button from '../ui/Button';
+import { useTranslation } from 'react-i18next';
 
 
 interface AchievementGridProps {
@@ -22,6 +23,7 @@ const categoryLabels: Record<string, string> = {
 };
 
 export default function AchievementGrid({ filterCategory = 'all' }: AchievementGridProps) {
+  const { t } = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState(filterCategory);
   const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null);
 
@@ -62,11 +64,11 @@ export default function AchievementGrid({ filterCategory = 'all' }: AchievementG
       {/* Progress */}
       <div className="flex items-center justify-between text-xs text-text-muted">
         <span>
-          {unlockedCount}/{filteredAchievements.length} unlocked
+          {t('miscUi.unlockedCount', { count: unlockedCount, total: filteredAchievements.length, defaultValue: '{{count}}/{{total}} unlocked' })}
         </span>
         <div className="flex items-center gap-1">
           <Trophy className="w-3 h-3 text-amber-500" />
-          {unlockedIds.size}/{ACHIEVEMENTS.length} total
+          {t('miscUi.totalCount', { count: unlockedIds.size, total: ACHIEVEMENTS.length, defaultValue: '{{count}}/{{total}} total' })}
         </div>
       </div>
 
@@ -124,18 +126,22 @@ export default function AchievementGrid({ filterCategory = 'all' }: AchievementG
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="achievement-detail-title"
               className="relative z-10 w-full max-w-sm bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl"
             >
               <Button variant="ghost"
                 onClick={() => setSelectedAchievement(null)}
+                aria-label={t('common.close', 'Close')}
                 className="absolute top-4 right-4 p-1 text-text-muted hover:text-gray-600 dark:hover:text-text-muted"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </Button>
 
               <div className="text-center space-y-3">
                 <span className="text-5xl">{selectedAchievement.icon}</span>
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                <h3 id="achievement-detail-title" className="text-lg font-bold text-gray-900 dark:text-white">
                   {selectedAchievement.titleZh}
                 </h3>
                 <p className="text-sm text-text-muted">
@@ -144,7 +150,7 @@ export default function AchievementGrid({ filterCategory = 'all' }: AchievementG
                 <div className="flex items-center justify-center gap-2">
                   {unlockedIds.has(selectedAchievement.id) ? (
                     <span className="px-3 py-1 text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-full">
-                      Unlocked
+                      {t('miscUi.unlocked', 'Unlocked')}
                     </span>
                   ) : (
                     <span className="px-3 py-1 text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-text-muted rounded-full">

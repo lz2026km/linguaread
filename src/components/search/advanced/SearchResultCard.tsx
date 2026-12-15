@@ -2,6 +2,7 @@ import Button from '../../ui/Button';
 import React, { useState } from 'react';
 import { useToast } from '../../ui/useToast';
 import { useShare } from '../../../hooks/useShare';
+import { useTranslation } from 'react-i18next';
 import { addFavoriteWord, getFavoriteWords, removeFavoriteWord } from '../../../utils/storage';
 import { addCardsToSchedule, loadSchedule } from '../../../services/srs/scheduler';
 
@@ -31,6 +32,7 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = ({
   onClick,
 }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const { share, isSupported } = useShare();
   const [isFavorite, setIsFavorite] = useState(() =>
     getFavoriteWords().some((word) => word.id === id || word.word.toLowerCase() === title.toLowerCase())
@@ -173,7 +175,7 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = ({
         <Button variant="ghost" size="sm"
           type="button"
           className="action-btn"
-          title="Add to flashcards"
+          title={t('searchAdvanced.resultCard.addToFlashcards', 'Add to flashcards')}
           onClick={handleFlashcard}
           disabled={isSavingCard}
         >
@@ -182,7 +184,7 @@ export const SearchResultCard: React.FC<SearchResultCardProps> = ({
         <Button variant="ghost" size="sm"
           type="button"
           className="action-btn"
-          title="Share"
+          title={t('searchAdvanced.resultCard.share', 'Share')}
           onClick={(e) => void handleShare(e)}
         >
           ↗

@@ -59,6 +59,8 @@ export default function PrivacySettings({
   }) => (
     <Button variant="ghost"
       onClick={onToggle}
+      role="switch"
+      aria-checked={enabled}
       className={`relative w-11 h-6 rounded-full transition-colors ${
         enabled ? 'bg-indigo-500' : 'bg-gray-300 dark:bg-gray-600'
       }`}

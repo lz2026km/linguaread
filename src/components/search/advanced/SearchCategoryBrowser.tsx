@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface Category {
   id: string;
@@ -38,6 +39,7 @@ interface SearchCategoryBrowserProps {
 }
 
 export const SearchCategoryBrowser: React.FC<SearchCategoryBrowserProps> = ({ onCategorySelect }) => {
+  const { t } = useTranslation();
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
 
   const toggleCategory = (categoryId: string) => {
@@ -50,7 +52,7 @@ export const SearchCategoryBrowser: React.FC<SearchCategoryBrowserProps> = ({ on
 
   return (
     <div className="category-browser">
-      <h3 className="browser-title">Browse by Category</h3>
+      <h3 className="browser-title">{t('searchAdvanced.categoryBrowser.title', 'Browse by Category')}</h3>
       <div className="category-list">
         {CATEGORIES.map(category => (
           <div key={category.id} className="category-group">

@@ -316,25 +316,25 @@ export default function TutorsPage() {
 
               <div className="grid grid-cols-2 gap-3 mb-4">
                 <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                  <div className="text-xs text-text-muted">Experience</div>
-                  <div className="font-semibold">{selectedTutor.experience} years</div>
+                  <div className="text-xs text-text-muted">{t('tutors.experienceLabel', 'Experience')}</div>
+                  <div className="font-semibold">{t('tutors.years', { count: selectedTutor.experience, defaultValue: '{{count}} years' })}</div>
                 </div>
                 <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                  <div className="text-xs text-text-muted">Students</div>
+                  <div className="text-xs text-text-muted">{t('tutors.studentsLabel', 'Students')}</div>
                   <div className="font-semibold">{selectedTutor.totalStudents}</div>
                 </div>
                 <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                  <div className="text-xs text-text-muted">Lessons</div>
+                  <div className="text-xs text-text-muted">{t('tutors.lessonsLabel', 'Lessons')}</div>
                   <div className="font-semibold">{selectedTutor.totalLessons}</div>
                 </div>
                 <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-                  <div className="text-xs text-text-muted">Response Time</div>
+                  <div className="text-xs text-text-muted">{t('tutors.responseTimeLabel', 'Response Time')}</div>
                   <div className="font-semibold">{selectedTutor.responseTime}</div>
                 </div>
               </div>
 
               <div className="mb-4">
-                <h4 className="text-sm font-medium text-gray-600 dark:text-text-muted mb-2">Specializations</h4>
+                <h4 className="text-sm font-medium text-gray-600 dark:text-text-muted mb-2">{t('tutors.specializations', 'Specializations')}</h4>
                 <div className="flex flex-wrap gap-1">
                   {selectedTutor.specializations.map(spec => (
                     <span key={spec} className="px-2 py-1 bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300 rounded text-xs">
@@ -345,7 +345,7 @@ export default function TutorsPage() {
               </div>
 
               <div className="mb-4">
-                <h4 className="text-sm font-medium text-gray-600 dark:text-text-muted mb-2">Certifications</h4>
+                <h4 className="text-sm font-medium text-gray-600 dark:text-text-muted mb-2">{t('tutors.certifications', 'Certifications')}</h4>
                 <div className="flex flex-wrap gap-1">
                   {selectedTutor.certifications.map(cert => (
                     <span key={cert} className="px-2 py-1 bg-emerald-500/10 text-emerald-300 rounded text-xs">

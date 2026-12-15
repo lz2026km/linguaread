@@ -222,7 +222,7 @@ export default function AITutorPage() {
 
   const toggleVoiceInput = useCallback(() => {
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-      alert('Speech recognition is not supported in this browser.');
+      alert(t('aiTutor.speechNotSupported', 'Speech recognition is not supported in this browser.'));
       return;
     }
     setIsListening(prev => !prev);

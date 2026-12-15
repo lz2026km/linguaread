@@ -13,6 +13,17 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.43',
+    date: '2026-12-15',
+    changes: [
+      '全面审查：全库数据完整性、模板残留、重复ID、占位符与答案分布复核',
+      '内容质量：mega-unique-3 的124道模板化考题重写为真实题型',
+      'UI/无障碍：残留英文界面文案中文化，对话框与控件语义补齐',
+      '验证：全控件深度点击巡检与全量测试通过',
+      '版本号统一为v7.1.43',
+    ],
+  },
+  {
     version: '7.1.42',
     date: '2026-12-15',
     changes: [

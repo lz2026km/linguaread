@@ -201,16 +201,13 @@ export function PricingPage() {
                     </li>
                   ))}
                 </ul>
-                <Button variant="ghost"
+                <Button
+                  variant={isCurrentPlan ? 'outline' : plan.popular ? 'primary' : 'outline'}
                   onClick={() => handleUpgrade(plan.tier)}
                   disabled={isLoading || isProcessing || isCurrentPlan}
-                  className={`w-full py-3 rounded-lg font-medium transition ${
-                    isCurrentPlan
-                      ? 'bg-gray-100 dark:bg-gray-700 text-gray-500'
-                      : plan.popular
-                      ? 'bg-violet-600 text-white hover:bg-violet-700'
-                      : 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:opacity-90'
-                  } disabled:opacity-50`}
+                  className={`w-full py-3 rounded-lg font-medium transition disabled:opacity-50 ${
+                    isCurrentPlan ? 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400' : ''
+                  }`}
                 >
                   {isCurrentPlan
                     ? t('pricing.currentPlan', 'Current Plan')

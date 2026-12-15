@@ -1,5 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import {
   X,
   Filter,
@@ -30,27 +31,27 @@ interface ArticleFilterDrawerProps {
 }
 
 const READING_TIME_OPTIONS = [
-  { label: 'Any', value: 'any' },
-  { label: '< 5 min', value: '0-5' },
-  { label: '5-15 min', value: '5-15' },
-  { label: '15-30 min', value: '15-30' },
-  { label: '30+ min', value: '30-999' },
+  { key: 'articleFilters.any', fallback: 'Any', value: 'any' },
+  { key: 'articleFilters.under5', fallback: '< 5 min', value: '0-5' },
+  { key: 'articleFilters.min5to15', fallback: '5-15 min', value: '5-15' },
+  { key: 'articleFilters.min15to30', fallback: '15-30 min', value: '15-30' },
+  { key: 'articleFilters.over30', fallback: '30+ min', value: '30-999' },
 ];
 
 const DIFFICULTY_OPTIONS = [
-  { label: 'Any', value: 'any' },
-  { label: 'Easy', value: '1-3' },
-  { label: 'Medium', value: '4-6' },
-  { label: 'Hard', value: '7-10' },
+  { key: 'articleFilters.any', fallback: 'Any', value: 'any' },
+  { key: 'articleFilters.easy', fallback: 'Easy', value: '1-3' },
+  { key: 'articleFilters.medium', fallback: 'Medium', value: '4-6' },
+  { key: 'articleFilters.hard', fallback: 'Hard', value: '7-10' },
 ];
 
 const SORT_OPTIONS = [
-  { label: 'Newest', value: 'newest' },
-  { label: 'Oldest', value: 'oldest' },
-  { label: 'Popular', value: 'popular' },
-  { label: 'Reading Time', value: 'readingTime' },
-  { label: 'Difficulty', value: 'difficulty' },
-  { label: 'A-Z', value: 'az' },
+  { key: 'articleFilters.newest', fallback: 'Newest', value: 'newest' },
+  { key: 'articleFilters.oldest', fallback: 'Oldest', value: 'oldest' },
+  { key: 'articleFilters.popular', fallback: 'Popular', value: 'popular' },
+  { key: 'articleFilters.readingTime', fallback: 'Reading Time', value: 'readingTime' },
+  { key: 'articleFilters.difficulty', fallback: 'Difficulty', value: 'difficulty' },
+  { key: 'articleFilters.az', fallback: 'A-Z', value: 'az' },
 ];
 
 function getActiveFilterCount(filters: FilterState): number {
@@ -70,8 +71,19 @@ export default function ArticleFilterDrawer({
   onApply,
   onClear,
 }: ArticleFilterDrawerProps) {
+  const { t } = useTranslation();
+  const titleId = useId();
   const [localFilters, setLocalFilters] = useState<FilterState>({ ...filters });
   const [expandedSection, setExpandedSection] = useState<string | null>('levels');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   const toggleSection = useCallback((section: string) => {
     setExpandedSection((prev) => (prev === section ? null : section));
@@ -147,10 +159,14 @@ export default function ArticleFilterDrawer({
             exit={{ opacity: 0 }}
             className="absolute inset-0 bg-black/50"
             onClick={onClose}
+            aria-hidden="true"
           />
 
           {/* Drawer */}
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
@@ -166,8 +182,8 @@ export default function ArticleFilterDrawer({
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-700">
               <div className="flex items-center gap-2">
                 <SlidersHorizontal className="w-5 h-5 text-indigo-500" />
-                <h2 className="text-base font-semibold text-gray-900 dark:text-white">
-                  Filters
+                <h2 id={titleId} className="text-base font-semibold text-gray-900 dark:text-white">
+                  {t('articleFilters.title', 'Filters')}
                 </h2>
                 {activeCount > 0 && (
                   <span className="px-2 py-0.5 text-2xs font-medium bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400 rounded-full">
@@ -178,8 +194,9 @@ export default function ArticleFilterDrawer({
               <Button variant="ghost"
                 onClick={onClose}
                 className="p-2 rounded-lg text-text-muted hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                aria-label={t('common.close', 'Close')}
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </Button>
             </div>
 
@@ -191,7 +208,7 @@ export default function ArticleFilterDrawer({
                   onClick={() => toggleSection('levels')}
                   className="w-full flex items-center justify-between py-2 text-sm font-medium text-gray-700 dark:text-gray-200"
                 >
-                  <span>Reading Level</span>
+                  <span>{t('articleFilters.readingLevel', 'Reading Level')}</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
                       expandedSection === 'levels' ? 'rotate-180' : ''
@@ -236,7 +253,7 @@ export default function ArticleFilterDrawer({
                   onClick={() => toggleSection('categories')}
                   className="w-full flex items-center justify-between py-2 text-sm font-medium text-gray-700 dark:text-gray-200"
                 >
-                  <span>Category</span>
+                  <span>{t('articleFilters.category', 'Category')}</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
                       expandedSection === 'categories' ? 'rotate-180' : ''
@@ -280,7 +297,7 @@ export default function ArticleFilterDrawer({
                   onClick={() => toggleSection('readingTime')}
                   className="w-full flex items-center justify-between py-2 text-sm font-medium text-gray-700 dark:text-gray-200"
                 >
-                  <span>Reading Time</span>
+                  <span>{t('articleFilters.readingTime', 'Reading Time')}</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
                       expandedSection === 'readingTime' ? 'rotate-180' : ''
@@ -307,7 +324,7 @@ export default function ArticleFilterDrawer({
                                 : 'bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted hover:border-gray-300 dark:hover:border-gray-500'
                             }`}
                           >
-                            {opt.label}
+                            {t(opt.key, opt.fallback)}
                           </Button>
                         ))}
                       </div>
@@ -322,7 +339,7 @@ export default function ArticleFilterDrawer({
                   onClick={() => toggleSection('difficulty')}
                   className="w-full flex items-center justify-between py-2 text-sm font-medium text-gray-700 dark:text-gray-200"
                 >
-                  <span>Difficulty</span>
+                  <span>{t('articleFilters.difficulty', 'Difficulty')}</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
                       expandedSection === 'difficulty' ? 'rotate-180' : ''
@@ -349,7 +366,7 @@ export default function ArticleFilterDrawer({
                                 : 'bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-600 dark:text-text-muted hover:border-gray-300 dark:hover:border-gray-500'
                             }`}
                           >
-                            {opt.label}
+                            {t(opt.key, opt.fallback)}
                           </Button>
                         ))}
                       </div>
@@ -364,7 +381,7 @@ export default function ArticleFilterDrawer({
                   onClick={() => toggleSection('sort')}
                   className="w-full flex items-center justify-between py-2 text-sm font-medium text-gray-700 dark:text-gray-200"
                 >
-                  <span>Sort By</span>
+                  <span>{t('articleFilters.sortBy', 'Sort By')}</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
                       expandedSection === 'sort' ? 'rotate-180' : ''
@@ -390,7 +407,7 @@ export default function ArticleFilterDrawer({
                                 : 'text-gray-600 dark:text-text-muted hover:bg-gray-50 dark:hover:bg-gray-700/50'
                             }`}
                           >
-                            <span>{opt.label}</span>
+                            <span>{t(opt.key, opt.fallback)}</span>
                             {localFilters.sortBy === opt.value && <Check className="w-4 h-4" />}
                           </Button>
                         ))}
@@ -409,14 +426,14 @@ export default function ArticleFilterDrawer({
                   className="flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-text-muted bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-control hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  Clear All
+                  {t('articleFilters.clearAll', 'Clear All')}
                 </Button>
                 <Button variant="primary"
                   onClick={handleApply}
                   className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 rounded-control transition-colors"
                 >
                   <Filter className="w-4 h-4" />
-                  Apply Filters
+                  {t('articleFilters.applyFilters', 'Apply Filters')}
                   {activeCount > 0 && ` (${activeCount})`}
                 </Button>
               </div>

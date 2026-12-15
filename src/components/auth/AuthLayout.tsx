@@ -2,12 +2,14 @@ import React, { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, BookOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 interface AuthLayoutProps {
   children: React.ReactNode;
 }
 
 export function AuthLayout({ children }: AuthLayoutProps) {
+  const { t } = useTranslation();
   const gridPatternId = useId();
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-violet-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex">
@@ -32,20 +34,20 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           <BookOpen className="w-16 h-16 mb-6 mx-auto text-indigo-100" aria-hidden="true" />
           <h1 className="text-4xl font-bold mb-4">LinguaRead</h1>
           <p className="text-xl text-indigo-100 max-w-md">
-            Master languages through immersive reading. Build vocabulary, improve comprehension, and track your progress.
+            {t('authLayout.tagline', 'Master languages through immersive reading. Build vocabulary, improve comprehension, and track your progress.')}
           </p>
           <div className="mt-8 flex justify-center gap-8 text-center">
             <div>
               <div className="text-3xl font-bold">10K+</div>
-              <div className="text-indigo-200 text-sm">Articles</div>
+              <div className="text-indigo-200 text-sm">{t('authLayout.articles', 'Articles')}</div>
             </div>
             <div>
               <div className="text-3xl font-bold">50+</div>
-              <div className="text-indigo-200 text-sm">Languages</div>
+              <div className="text-indigo-200 text-sm">{t('authLayout.languages', 'Languages')}</div>
             </div>
             <div>
               <div className="text-3xl font-bold">100K+</div>
-              <div className="text-indigo-200 text-sm">Learners</div>
+              <div className="text-indigo-200 text-sm">{t('authLayout.learners', 'Learners')}</div>
             </div>
           </div>
         </motion.div>

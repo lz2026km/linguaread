@@ -2,6 +2,7 @@ import Button from '../ui/Button';
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, MessageSquare, Send } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface FeedbackData {
   category: 'bug' | 'feature' | 'improvement' | 'other';
@@ -17,20 +18,21 @@ interface FeedbackModalProps {
 }
 
 const categories = [
-  { id: 'bug' as const, label: 'Bug Report', icon: '🐛', description: 'Report a problem or error' },
-  { id: 'feature' as const, label: 'Feature Request', icon: '💡', description: 'Suggest a new feature' },
-  { id: 'improvement' as const, label: 'Improvement', icon: '🔧', description: 'Suggest an improvement' },
-  { id: 'other' as const, label: 'Other', icon: '💬', description: 'General feedback' },
+  { id: 'bug' as const, labelKey: 'feedbackForm.catBug', descKey: 'feedbackForm.catBugDesc', fallback: 'Bug Report', icon: '🐛' },
+  { id: 'feature' as const, labelKey: 'feedbackForm.catFeature', descKey: 'feedbackForm.catFeatureDesc', fallback: 'Feature Request', icon: '💡' },
+  { id: 'improvement' as const, labelKey: 'feedbackForm.catImprovement', descKey: 'feedbackForm.catImprovementDesc', fallback: 'Improvement', icon: '🔧' },
+  { id: 'other' as const, labelKey: 'feedbackForm.catOther', descKey: 'feedbackForm.catOtherDesc', fallback: 'Other', icon: '💬' },
 ];
 
 const severities = [
-  { id: 'low' as const, label: 'Low', color: 'text-gray-600 dark:text-gray-300' },
-  { id: 'medium' as const, label: 'Medium', color: 'text-yellow-400' },
-  { id: 'high' as const, label: 'High', color: 'text-orange-400' },
-  { id: 'critical' as const, label: 'Critical', color: 'text-red-400' },
+  { id: 'low' as const, key: 'feedbackForm.low', fallback: 'Low', color: 'text-gray-600 dark:text-gray-300' },
+  { id: 'medium' as const, key: 'feedbackForm.medium', fallback: 'Medium', color: 'text-yellow-400' },
+  { id: 'high' as const, key: 'feedbackForm.high', fallback: 'High', color: 'text-orange-400' },
+  { id: 'critical' as const, key: 'feedbackForm.critical', fallback: 'Critical', color: 'text-red-400' },
 ];
 
 export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
+  const { t } = useTranslation();
   const [step, setStep] = useState<'category' | 'details' | 'submitted'>('category');
   const [data, setData] = useState<FeedbackData>({
     category: 'bug',
@@ -93,17 +95,17 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
             <div className="flex items-center justify-between p-4 border-b border-white/10">
               <div className="flex items-center gap-2">
                 <MessageSquare className="w-5 h-5 text-indigo-400" />
-                <h2 id="feedback-modal-title" className="text-lg font-semibold text-white">Send Feedback</h2>
+                <h2 id="feedback-modal-title" className="text-lg font-semibold text-white">{t('feedbackForm.modalTitle', 'Send Feedback')}</h2>
               </div>
-              <Button aria-label="关闭反馈" variant="ghost" size="sm" onClick={handleClose} className="p-1 hover:bg-white/10 rounded-lg transition-colors">
-                <X className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+              <Button aria-label={t('common.close', 'Close')} variant="ghost" size="sm" onClick={handleClose} className="p-1 hover:bg-white/10 rounded-lg transition-colors">
+                <X className="w-5 h-5 text-gray-600 dark:text-gray-300" aria-hidden="true" />
               </Button>
             </div>
 
             <div className="p-4">
               {step === 'category' && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
-                  <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">What type of feedback would you like to share?</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{t('feedbackForm.whatType', 'What type of feedback would you like to share?')}</p>
                   {categories.map((cat) => (
                     <Button variant="outline" size="sm"
                       key={cat.id}
@@ -119,8 +121,8 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                     >
                       <span className="text-2xl">{cat.icon}</span>
                       <div>
-                        <div className="font-medium text-white">{cat.label}</div>
-                        <div className="text-xs text-gray-600 dark:text-gray-300">{cat.description}</div>
+                        <div className="font-medium text-white">{t(cat.labelKey, cat.fallback)}</div>
+                        <div className="text-xs text-gray-600 dark:text-gray-300">{t(cat.descKey)}</div>
                       </div>
                     </Button>
                   ))}
@@ -130,12 +132,12 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
               {step === 'details' && (
                 <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
                   <Button variant="soft" size="sm" onClick={() => setStep('category')} className="text-sm text-indigo-400 hover:text-indigo-300">
-                    ← Back
+                    ← {t('feedbackForm.back', 'Back')}
                   </Button>
 
                   {data.category === 'bug' && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Severity</label>
+                      <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">{t('feedbackForm.severity', 'Severity')}</label>
                       <div className="flex gap-2">
                         {severities.map((s) => (
                           <Button variant="outline" size="sm"
@@ -147,7 +149,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                                 : 'border-white/10 text-gray-600 dark:text-gray-300 hover:border-white/20'
                             }`}
                           >
-                            {s.label}
+                            {t(s.key, s.fallback)}
                           </Button>
                         ))}
                       </div>
@@ -155,34 +157,34 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                   )}
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Title</label>
+                    <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">{t('feedbackForm.titleLabel', 'Title')}</label>
                     <input
                       type="text"
                       value={data.title}
                       onChange={(e) => setData((prev) => ({ ...prev, title: e.target.value }))}
-                      placeholder="Brief summary of your feedback"
+                      placeholder={t('feedbackForm.titlePlaceholder', 'Brief summary of your feedback')}
                       className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:border-indigo-500 focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Description</label>
+                    <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">{t('feedbackForm.descriptionLabel', 'Description')}</label>
                     <textarea
                       value={data.description}
                       onChange={(e) => setData((prev) => ({ ...prev, description: e.target.value }))}
-                      placeholder="Please describe in detail..."
+                      placeholder={t('feedbackForm.descriptionPlaceholder', 'Please describe in detail...')}
                       rows={4}
                       className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:border-indigo-500 focus:outline-none resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Email (optional)</label>
+                    <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">{t('feedbackForm.emailOptional', 'Email (optional)')}</label>
                     <input
                       type="email"
                       value={data.email}
                       onChange={(e) => setData((prev) => ({ ...prev, email: e.target.value }))}
-                      placeholder="your@email.com"
+                      placeholder={t('feedbackForm.emailPlaceholder', 'your@email.com')}
                       className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:border-indigo-500 focus:outline-none"
                     />
                   </div>
@@ -197,7 +199,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                     ) : (
                       <>
                         <Send className="w-4 h-4" />
-                        Submit Feedback
+                        {t('feedbackForm.submitFeedback', 'Submit Feedback')}
                       </>
                     )}
                   </Button>
@@ -211,8 +213,8 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                   className="text-center py-8"
                 >
                   <div className="text-5xl mb-4">✅</div>
-                  <h3 className="text-lg font-semibold text-white mb-2">Thank you!</h3>
-                  <p className="text-gray-600 dark:text-gray-300">Your feedback has been submitted successfully.</p>
+                  <h3 className="text-lg font-semibold text-white mb-2">{t('feedbackForm.thanks', 'Thank You!')}</h3>
+                  <p className="text-gray-600 dark:text-gray-300">{t('feedbackForm.thanksBody', 'Your feedback has been submitted successfully.')}</p>
                 </motion.div>
               )}
             </div>

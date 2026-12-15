@@ -131,13 +131,11 @@ const PricingTable: React.FC<PricingTableProps> = ({
                   </li>
                 ))}
               </ul>
-              <Button variant="outline" size="sm"
+              <Button variant={highlighted ? 'primary' : 'outline'} size="sm"
                 type="button"
                 onClick={() => onSelect?.(plan)}
                 className={`w-full py-3 rounded-control font-medium transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                  highlighted
-                    ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-e1'
-                    : 'surface-raised text-text-secondary border border-default hover:bg-surface hover:text-text-primary'
+                  highlighted ? '' : 'bg-surface-raised hover:bg-surface'
                 }`}
               >
                 {plan.cta || (locale === 'zh' ? '选择方案' : 'Choose plan')}

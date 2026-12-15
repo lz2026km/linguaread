@@ -129,9 +129,9 @@ export default function LibraryPage() {
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               className="px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-white focus:outline-none"
             >
-              <option value="popular">{t('library.sort.popular', 'Most Popular')}</option>
-              <option value="newest">{t('library.sort.newest', 'Newest')}</option>
-              <option value="difficulty">{t('library.sort.difficulty', 'By Difficulty')}</option>
+              <option value="popular">{t('library.sortOptions.popular', 'Most Popular')}</option>
+              <option value="newest">{t('library.sortOptions.newest', 'Newest')}</option>
+              <option value="difficulty">{t('library.sortOptions.difficulty', 'By Difficulty')}</option>
             </select>
           </div>
         </div>

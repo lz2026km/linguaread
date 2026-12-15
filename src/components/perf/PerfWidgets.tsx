@@ -26,10 +26,10 @@ const PerfWidgets: React.FC<PerfWidgetsProps> = ({ items, mode = 'grid' }) => {
   return (
     <section data-testid="perf-widgets" className="space-y-4">
       <div className="flex flex-wrap gap-3">
-        <PrefetchLink to="/courses" prefetchOn="hover" className="text-sm text-indigo-600 underline">
+        <PrefetchLink to="/courses" prefetchOn="hover" className="text-sm text-indigo-600 underline dark:text-indigo-400">
           Courses
         </PrefetchLink>
-        <PrefetchLink to="/articles" prefetchOn="visible" className="text-sm text-indigo-600 underline">
+        <PrefetchLink to="/articles" prefetchOn="visible" className="text-sm text-indigo-600 underline dark:text-indigo-400">
           Articles
         </PrefetchLink>
       </div>

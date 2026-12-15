@@ -20,10 +20,10 @@ export function LoginForm({ onSubmit, isLoading = false }: LoginFormProps) {
 
   const validate = (): boolean => {
     const newErrors: { email?: string; password?: string } = {};
-    if (!email) newErrors.email = t('auth.login.emailRequired', 'Email is required');
+    if (!email) newErrors.email = t('authPages.login.emailRequired', 'Email is required');
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-      newErrors.email = t('auth.login.emailInvalid', 'Invalid email');
-    if (!password) newErrors.password = t('auth.login.passwordRequired', 'Password is required');
+      newErrors.email = t('authPages.login.emailInvalid', 'Invalid email');
+    if (!password) newErrors.password = t('authPages.login.passwordRequired', 'Password is required');
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -39,7 +39,7 @@ export function LoginForm({ onSubmit, isLoading = false }: LoginFormProps) {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <label className="block text-sm font-medium text-gray-700 dark:text-text-muted mb-1">
-          {t('auth.login.email', 'Email')}
+          {t('authPages.login.email', 'Email')}
         </label>
         <input
           type="email"
@@ -54,7 +54,7 @@ export function LoginForm({ onSubmit, isLoading = false }: LoginFormProps) {
 
       <div>
         <label className="block text-sm font-medium text-gray-700 dark:text-text-muted mb-1">
-          {t('auth.login.password', 'Password')}
+          {t('authPages.login.password', 'Password')}
         </label>
         <input
           type="password"
@@ -76,20 +76,20 @@ export function LoginForm({ onSubmit, isLoading = false }: LoginFormProps) {
             className="h-4 w-4 text-indigo-600 rounded"
           />
           <span className="text-sm text-gray-600 dark:text-text-muted">
-            {t('auth.login.rememberMe', 'Remember me')}
+            {t('authPages.login.rememberMe', 'Remember me')}
           </span>
         </label>
         <Link to="/forgot-password" className="text-sm text-indigo-600 hover:underline dark:text-indigo-400">
-          {t('auth.login.forgotPassword', 'Forgot password?')}
+          {t('authPages.login.forgotPassword', 'Forgot password?')}
         </Link>
       </div>
 
-      <Button variant="ghost"
+      <Button variant="primary"
         type="submit"
         disabled={isLoading}
-        className="w-full py-3 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50 transition"
+        className="w-full py-3 rounded-lg font-medium transition"
       >
-        {isLoading ? t('auth.login.signingIn', 'Signing in...') : t('auth.login.signIn', 'Sign In')}
+        {isLoading ? t('authPages.login.signingIn', 'Signing in...') : t('authPages.login.signIn', 'Sign In')}
       </Button>
     </form>
   );

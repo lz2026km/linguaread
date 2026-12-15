@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle, RotateCcw, GripVertical } from 'lucide-react';
 import Button from '../ui/Button';
+import { useTranslation } from 'react-i18next';
 
 
 interface SortingCategory {
@@ -31,6 +32,7 @@ const SortingExercise: React.FC<SortingExerciseProps> = ({
   darkMode = false,
   onComplete,
 }) => {
+  const { t } = useTranslation();
   const [sortedItems, setSortedItems] = useState<Record<string, string[]>>(() => {
     const initial: Record<string, string[]> = {};
     categories.forEach(c => { initial[c.id] = []; });
@@ -98,7 +100,7 @@ const SortingExercise: React.FC<SortingExerciseProps> = ({
 
   return (
     <div className={`${bgClass} rounded-control p-4 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
-      <p className={`text-sm ${textSecondary} mb-3`}>Drag items to the correct category</p>
+      <p className={`text-sm ${textSecondary} mb-3`}>{t('exercisePrompts.dragItems', 'Drag items to the correct category')}</p>
 
       {/* Unsorted items */}
       <div className="flex flex-wrap gap-2 mb-4 min-h-[40px]">
@@ -119,7 +121,7 @@ const SortingExercise: React.FC<SortingExerciseProps> = ({
           </div>
         ))}
         {unsortedItems.length === 0 && !isComplete && (
-          <span className="text-xs text-text-muted">All items sorted!</span>
+          <span className="text-xs text-text-muted">{t('exercisePrompts.allSorted', 'All items sorted!')}</span>
         )}
       </div>
 
@@ -165,7 +167,7 @@ const SortingExercise: React.FC<SortingExerciseProps> = ({
           className="mt-4 text-center"
         >
           <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-500" />
-          <p className={`text-sm font-medium ${textPrimary}`}>Sorting complete!</p>
+          <p className={`text-sm font-medium ${textPrimary}`}>{t('exercisePrompts.sortingComplete', 'Sorting complete!')}</p>
           <Button variant="ghost"
             onClick={handleReset}
             className="mt-2 flex items-center gap-1 mx-auto text-xs text-indigo-500"

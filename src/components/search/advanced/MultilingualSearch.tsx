@@ -1,5 +1,6 @@
 import Button from '../../ui/Button';
 import React, { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { searchMultilingual, detectLanguage, getLanguageLabel, type MultilingualResult } from '../../../services/search/advanced/multilingualSearch';
 
 const MOCK_DATA = [
@@ -11,6 +12,7 @@ const MOCK_DATA = [
 ];
 
 export const MultilingualSearch: React.FC = () => {
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<MultilingualResult[]>([]);
   const [detectedLang, setDetectedLang] = useState<string>('');
@@ -49,23 +51,24 @@ export const MultilingualSearch: React.FC = () => {
           value={query}
           onChange={e => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Search in English or Chinese..."
+          placeholder={t('searchAdvanced.multilingual.placeholder', 'Search in English or Chinese...')}
+          aria-label={t('searchAdvanced.multilingual.placeholder', 'Search in English or Chinese...')}
           className="search-input"
         />
         <Button variant="ghost" size="sm" onClick={handleSearch} className="search-button" disabled={isSearching}>
-          {isSearching ? 'Searching...' : 'Search'}
+          {isSearching ? t('searchAdvanced.multilingual.searching', 'Searching...') : t('searchAdvanced.multilingual.search', 'Search')}
         </Button>
       </div>
 
       {detectedLang && (
         <div className="language-indicator">
-          Detected language: <strong>{getLanguageLabel(detectedLang as 'zh' | 'en' | 'mixed')}</strong>
+          {t('searchAdvanced.multilingual.detectedLanguage', 'Detected language: ')}<strong>{getLanguageLabel(detectedLang as 'zh' | 'en' | 'mixed')}</strong>
         </div>
       )}
 
       {results.length > 0 && (
         <div className="results-list">
-          <h3>Results ({results.length})</h3>
+          <h3>{t('searchAdvanced.multilingual.resultsCount', { count: results.length, defaultValue: 'Results ({{count}})' })}</h3>
           {results.map(result => (
             <div key={result.id} className="result-item">
               <div className="result-header">
@@ -76,7 +79,7 @@ export const MultilingualSearch: React.FC = () => {
               <div className="result-meta">
                 <span className="language-badge">{result.language}</span>
                 <span className="relevance-score">
-                  Relevance: {(result.relevanceScore * 100).toFixed(0)}%
+                  {t('searchAdvanced.multilingual.relevance', { score: (result.relevanceScore * 100).toFixed(0), defaultValue: 'Relevance: {{score}}%' })}
                 </span>
               </div>
             </div>
@@ -86,8 +89,8 @@ export const MultilingualSearch: React.FC = () => {
 
       {query && results.length === 0 && !isSearching && (
         <div className="no-results">
-          <p>No results found for "{query}"</p>
-          <p className="suggestion">Try searching in a different language or with different keywords.</p>
+          <p>{t('searchAdvanced.multilingual.noResults', { query, defaultValue: 'No results found for "{{query}}"' })}</p>
+          <p className="suggestion">{t('searchAdvanced.multilingual.suggestion', 'Try searching in a different language or with different keywords.')}</p>
         </div>
       )}
     </div>

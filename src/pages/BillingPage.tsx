@@ -142,7 +142,7 @@ export function BillingPage() {
           <div className="mb-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg space-y-3">
             <input
               type="text"
-              placeholder="Card number (last 4 digits)"
+              placeholder={t('billing.cardNumberPlaceholder', 'Card number (last 4 digits)')}
               maxLength={4}
               value={newCard.last4}
               onChange={(e) => setNewCard({ ...newCard, last4: e.target.value })}
@@ -208,7 +208,7 @@ export function BillingPage() {
                     </p>
                   </div>
                   {method.isDefault && (
-                    <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Default</span>
+                    <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">{t('billing.defaultBadge', 'Default')}</span>
                   )}
                 </div>
                 <div className="flex gap-2">

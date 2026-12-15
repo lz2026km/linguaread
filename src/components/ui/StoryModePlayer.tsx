@@ -13,6 +13,7 @@ import {
   type StoryState,
 } from '../../services/ai/storyGenerator';
 import Button from './Button';
+import { useTranslation } from 'react-i18next';
 
 interface StoryModePlayerProps {
   storyId?: string;
@@ -20,6 +21,7 @@ interface StoryModePlayerProps {
 }
 
 const StoryModePlayer: React.FC<StoryModePlayerProps> = () => {
+  const { t } = useTranslation();
   const { darkMode } = useApp();
   const [selectedStory, setSelectedStory] = useState<StoryTemplate | null>(null);
   const [currentNode, setCurrentNode] = useState<StoryNode | null>(null);
@@ -71,7 +73,7 @@ const StoryModePlayer: React.FC<StoryModePlayerProps> = () => {
         <div className={`px-4 py-3 border-b ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
           <div className="flex items-center gap-2">
             <BookOpen className={`w-5 h-5 ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`} />
-            <span className={`font-medium ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>Story Library</span>
+            <span className={`font-medium ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>{t('miscUi.storyLibrary', 'Story Library')}</span>
           </div>
         </div>
         <div className="p-4 space-y-3">

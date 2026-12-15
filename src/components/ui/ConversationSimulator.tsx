@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, RotateCcw, Sparkles, X } from 'lucide-react';
 import TypewriterText from './TypewriterText';
+import { useTranslation } from 'react-i18next';
 import { useApp } from '../../context/useApp';
 import {
 
@@ -26,6 +27,7 @@ const ConversationSimulator: React.FC<ConversationSimulatorProps> = ({
   onClose,
 }) => {
   const { darkMode } = useApp();
+  const { t } = useTranslation();
   const [session, setSession] = useState<ConversationSession>(() =>
     createSession(topic, userLevel)
   );
@@ -228,7 +230,7 @@ const ConversationSimulator: React.FC<ConversationSimulatorProps> = ({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={handleKeyPress}
-            placeholder="Type your message..."
+            placeholder={t('miscUi.conversationPlaceholder', 'Type your message...')}
             className={`flex-1 px-4 py-2.5 rounded-control text-sm outline-none transition-colors ${
               darkMode
                 ? 'bg-gray-700 text-white placeholder-gray-500 focus:ring-2 focus:ring-indigo-500'

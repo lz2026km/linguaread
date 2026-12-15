@@ -224,7 +224,7 @@ const SettingsPage: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                       <p className={`text-sm font-medium truncate ${darkMode ? 'text-gray-100' : 'text-gray-800'}`}>{item.label}</p>
-                      <p className={`text-xs truncate ${darkMode ? 'text-gray-500' : 'text-gray-600 dark:text-gray-300'}`}>{item.desc}</p>
+                      <p className={`text-xs truncate ${darkMode ? 'text-gray-400' : 'text-gray-600 dark:text-gray-300'}`}>{item.desc}</p>
                     </div>
                   </Link>
                 );
@@ -243,7 +243,7 @@ const SettingsPage: React.FC = () => {
                   <h3 id="learning-profile-title" className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                     {t('settings.learningProfile', '学习偏好与水平')}
                   </h3>
-                  <p className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-500'}`}>
+                  <p className={`text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
                     {t('settings.learningProfileHint', '测评结果会同步到首页推荐与每日计划')}
                   </p>
                 </div>

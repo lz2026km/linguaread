@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { CheckCircle, RotateCcw } from 'lucide-react';
 import Button from '../ui/Button';
 import { shuffleArray } from '../../utils/dedupe';
+import { useTranslation } from 'react-i18next';
 
 
 interface SentenceBuilderProps {
@@ -20,6 +21,7 @@ const SentenceBuilder: React.FC<SentenceBuilderProps> = ({
   darkMode = false,
   onComplete,
 }) => {
+  const { t } = useTranslation();
   const [shuffledWords] = useState(() => shuffleArray(words));
   const [selectedWords, setSelectedWords] = useState<string[]>([]);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -75,7 +77,7 @@ const SentenceBuilder: React.FC<SentenceBuilderProps> = ({
         }`}
       >
         {selectedWords.length === 0 && (
-          <span className="text-xs text-text-muted">Tap words to build the sentence</span>
+          <span className="text-xs text-text-muted">{t('exercisePrompts.tapWords', 'Tap words to build the sentence')}</span>
         )}
         {selectedWords.map((word, i) => (
           <motion.button

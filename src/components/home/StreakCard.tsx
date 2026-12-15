@@ -43,7 +43,7 @@ const StreakCard: React.FC<StreakCardProps> = ({ streak, days }) => {
             <p className="truncate text-sm font-bold text-text-primary">
               {t('home.streakCard', '连续打卡')}
             </p>
-            <p className="text-2xs text-text-muted">Keep it going</p>
+            <p className="text-2xs text-text-muted">{t('home.keepItGoing', 'Keep it going')}</p>
           </div>
         </div>
         {checkedThisWeek > 0 && (

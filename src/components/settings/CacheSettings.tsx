@@ -204,7 +204,7 @@ export default function CacheSettings({
             </p>
             <Button variant="danger"
               onClick={() => setShowClearAllConfirm(true)}
-              className="mt-3 flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-red-500 hover:bg-red-600 rounded-lg transition-colors"
+              className="mt-3 flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
               {t('settings.cache.clearAllData', '清除所有数据')}

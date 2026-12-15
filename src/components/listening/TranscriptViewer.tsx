@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, BookOpen } from 'lucide-react';
 import type { TranscriptSegment } from '../../data/listening/listeningLessons';
 import Button from '../ui/Button';
+import { useTranslation } from 'react-i18next';
 
 
 interface TranscriptViewerProps {
@@ -20,6 +21,7 @@ const TranscriptViewer: React.FC<TranscriptViewerProps> = ({
   showTranslation = true,
   darkMode = false,
 }) => {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const activeSegmentRef = useRef<HTMLDivElement>(null);
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
@@ -52,7 +54,7 @@ const TranscriptViewer: React.FC<TranscriptViewerProps> = ({
     <div className={`relative rounded-card overflow-hidden ${darkMode ? 'bg-gray-800' : 'bg-white'} shadow-e1 border ${darkMode ? 'border-gray-700' : 'border-gray-100'}`}>
       <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-100 dark:border-gray-700">
         <BookOpen className="w-4 h-4 text-indigo-500" />
-        <span className="text-sm font-medium text-gray-700 dark:text-text-muted">Transcript</span>
+        <span className="text-sm font-medium text-gray-700 dark:text-text-muted">{t('listeningUi.transcript', 'Transcript')}</span>
       </div>
 
       <div

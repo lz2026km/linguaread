@@ -1,7 +1,7 @@
 {
   "name": "react_repo",
   "private": true,
-  "version": "7.1.42",
+  "version": "7.1.43",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,6 +14,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "audit:content": "node scripts/audit-content.cjs",
     "clean": "node -e \"const fs=require('fs');for(const p of ['node_modules','.pnpm-store','pnpm-lock.yaml'])fs.rmSync(p,{recursive:true,force:true})\" && pnpm store prune"
   },
   "dependencies": {

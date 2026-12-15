@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { Volume2, RotateCcw, ChevronRight } from 'lucide-react';
 import RecordButton from './RecordButton';
@@ -28,6 +29,7 @@ const PronunciationCard: React.FC<PronunciationCardProps> = ({
   example,
   onNext,
 }) => {
+  const { t } = useTranslation();
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [spokenText, setSpokenText] = useState('');
@@ -123,7 +125,7 @@ const PronunciationCard: React.FC<PronunciationCardProps> = ({
           onClick={handleRecord}
         />
         {isRecording && (
-          <p className="text-sm text-text-muted mt-2">Speak now...</p>
+          <p className="text-sm text-text-muted mt-2">{t('miscUi.speakNow', 'Speak now...')}</p>
         )}
       </div>
 
@@ -133,7 +135,7 @@ const PronunciationCard: React.FC<PronunciationCardProps> = ({
           animate={{ opacity: 1 }}
           className="mt-4 p-3 bg-indigo-50 dark:bg-indigo-900/30 rounded-control"
         >
-          <p className="text-xs text-indigo-600 dark:text-indigo-400">You said:</p>
+          <p className="text-xs text-indigo-600 dark:text-indigo-400">{t('miscUi.youSaid', 'You said:')}</p>
           <p className="text-gray-800 dark:text-white">{spokenText}</p>
         </motion.div>
       )}

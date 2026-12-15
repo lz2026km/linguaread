@@ -42,10 +42,10 @@ export function VerifyEmailPage() {
     try {
       const success = await authService.verifyEmail(otpCode);
       if (success) navigate('/profile');
-      else setError(t('auth.verify.invalid', 'Invalid verification code'));
+      else setError(t('authPages.verify.invalid', 'Invalid verification code'));
     } catch (err) {
       const message = err instanceof Error ? err.message : (err as { message?: string })?.message;
-      const text = message || t('auth.verify.error', 'Verification failed. Please try again.');
+      const text = message || t('authPages.verify.error', 'Verification failed. Please try again.');
       setError(text);
       toast({ description: text, variant: 'error' });
     } finally {
@@ -75,13 +75,13 @@ export function VerifyEmailPage() {
     try {
       await authService.resendVerification();
       toast({
-        description: t('auth.verify.resentDemo', '已重新生成验证码（本地演示，不会发送真实邮件）'),
+        description: t('authPages.verify.resentDemo', '已重新生成验证码（本地演示，不会发送真实邮件）'),
         variant: 'success',
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : (error as { message?: string })?.message;
       toast({
-        description: message || t('auth.verify.resendError', '重新发送失败，请稍后重试'),
+        description: message || t('authPages.verify.resendError', '重新发送失败，请稍后重试'),
         variant: 'error',
       });
     }
@@ -96,8 +96,8 @@ export function VerifyEmailPage() {
       >
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 text-center">
           <PageHeader
-            title={t('auth.verify.title', 'Verify Email')}
-            subtitle={t('auth.verify.subtitle', 'Enter the 6-digit code sent to your email')}
+            title={t('authPages.verify.title', 'Verify Email')}
+            subtitle={t('authPages.verify.subtitle', 'Enter the 6-digit code sent to your email')}
             icon={<MailCheck className="w-5 h-5" />}
             className="justify-center text-center !mb-6"
           />
@@ -126,22 +126,22 @@ export function VerifyEmailPage() {
 
           {isLoading && (
             <p className="text-sm text-gray-500 mb-4">
-              {t('auth.verify.verifying', 'Verifying...')}
+              {t('authPages.verify.verifying', 'Verifying...')}
             </p>
           )}
 
           <p className="mt-2 text-[11px] text-gray-400 dark:text-gray-500">
-            {t('auth.verify.demoNote', '本地演示：验证码为任意 6 位数字，不会发送真实邮件。')}
+            {t('authPages.verify.demoNote', '本地演示：验证码为任意 6 位数字，不会发送真实邮件。')}
           </p>
 
           <div className="text-sm text-gray-500 dark:text-gray-300">
             {canResend ? (
               <Button onClick={handleResend} variant="ghost" className="hover:text-indigo-600 dark:hover:text-indigo-300 hover:underline">
-                {t('auth.verify.resend', 'Resend Code')}
+                {t('authPages.verify.resend', 'Resend Code')}
               </Button>
             ) : (
               <span>
-                {t('auth.verify.resendIn', 'Resend code in')} {countdown}s
+                {t('authPages.verify.resendIn', 'Resend code in')} {countdown}s
               </span>
             )}
           </div>

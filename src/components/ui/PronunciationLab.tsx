@@ -4,6 +4,7 @@ import { Volume2, RotateCcw, CheckCircle, XCircle, ChevronRight } from 'lucide-r
 import { useApp } from '../../context/useApp';
 import { analyzePronunciation, type PronunciationAnalysis } from '../../services/ai/pronunciationAnalyzer';
 import Button from './Button';
+import { useTranslation } from 'react-i18next';
 
 
 interface PronunciationLabProps {
@@ -21,6 +22,7 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
   words = DEFAULT_WORDS,
 }) => {
   const { darkMode } = useApp();
+  const { t } = useTranslation();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [analysis, setAnalysis] = useState<PronunciationAnalysis | null>(null);
   const [showDetails, setShowDetails] = useState(false);
@@ -125,9 +127,9 @@ const PronunciationLab: React.FC<PronunciationLabProps> = ({
               }`}
             >
               {attempts[currentWord] === 'correct' ? (
-                <><CheckCircle className="w-4 h-4" /> Correct</>
+                <><CheckCircle className="w-4 h-4" /> {t('miscUi.correct', 'Correct')}</>
               ) : (
-                <><XCircle className="w-4 h-4" /> Try again</>
+                <><XCircle className="w-4 h-4" /> {t('miscUi.tryAgain', 'Try again')}</>
               )}
             </motion.div>
           )}

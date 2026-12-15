@@ -1,5 +1,6 @@
 import Button from '../ui/Button';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Users,
@@ -90,12 +91,22 @@ const ACTIVITY_FEED = [
 ];
 
 export default function StudyGroupsWidget() {
+  const { t } = useTranslation();
   const [groups, setGroups] = useState(MOCK_GROUPS);
   const [selectedGroup, setSelectedGroup] = useState<StudyGroup | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
   const [newGroupDescription, setNewGroupDescription] = useState('');
+
+  useEffect(() => {
+    if (!showCreateModal) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowCreateModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showCreateModal]);
 
   const filteredGroups = groups.filter(
     (g) => g.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -140,7 +151,7 @@ export default function StudyGroupsWidget() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Users className="w-5 h-5 text-indigo-500" />
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Study Groups</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t('socialWidgets.studyGroups.title', 'Study Groups')}</h2>
         </div>
         <Button variant="ghost" size="sm"
           onClick={() => setShowCreateModal(true)}
@@ -156,8 +167,8 @@ export default function StudyGroupsWidget() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 dark:text-gray-300" />
         <input
           type="text"
-          placeholder="Search groups..."
-          aria-label="Search groups"
+          placeholder={t('socialWidgets.studyGroups.searchPlaceholder', 'Search groups...')}
+          aria-label={t('socialWidgets.studyGroups.searchPlaceholder', 'Search groups...')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full pl-10 pr-4 py-2.5 text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:text-white"
@@ -347,32 +358,35 @@ export default function StudyGroupsWidget() {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="study-group-create-title"
               className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl"
             >
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                Create Study Group
+              <h3 id="study-group-create-title" className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                {t('socialWidgets.studyGroups.createTitle', 'Create Study Group')}
               </h3>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
-                    Group Name
+                    {t('socialWidgets.studyGroups.groupName', 'Group Name')}
                   </label>
                   <input
                     type="text"
                     value={newGroupName}
                     onChange={(e) => setNewGroupName(e.target.value)}
-                    placeholder="Enter group name..."
+                    placeholder={t('socialWidgets.studyGroups.namePlaceholder', 'Enter group name...')}
                     className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
-                    Description
+                    {t('socialWidgets.studyGroups.description', 'Description')}
                   </label>
                   <textarea
                     value={newGroupDescription}
                     onChange={(e) => setNewGroupDescription(e.target.value)}
-                    placeholder="Describe your group..."
+                    placeholder={t('socialWidgets.studyGroups.descPlaceholder', 'Describe your group...')}
                     rows={3}
                     className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none"
                   />
@@ -382,14 +396,14 @@ export default function StudyGroupsWidget() {
                     onClick={() => setShowCreateModal(false)}
                     className="flex-1 px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                   >
-                    Cancel
+                    {t('common.cancel', 'Cancel')}
                   </Button>
                   <Button variant="ghost" size="sm"
                     onClick={handleCreateGroup}
                     disabled={!newGroupName.trim()}
                     className="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 rounded-xl transition-colors"
                   >
-                    Create
+                    {t('socialWidgets.studyGroups.create', 'Create')}
                   </Button>
                 </div>
               </div>

@@ -9,6 +9,7 @@ import React, { useState } from 'react';
 import { FeatureGate } from './FeatureGate';
 import { PricingCard } from './PricingCard';
 import { UpgradeModal } from './UpgradeModal';
+import { useTranslation } from 'react-i18next';
 import type { SubscriptionTier } from '../../types/auth';
 
 const PLANS: Array<{
@@ -25,6 +26,7 @@ const PLANS: Array<{
 ];
 
 const PaymentBridge: React.FC = () => {
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<SubscriptionTier>('free');
 
   return (
@@ -39,12 +41,12 @@ const PaymentBridge: React.FC = () => {
           />
         ))}
       </div>
-      <FeatureGate feature="offline-reading" fallback={<p className="text-sm text-text-muted">Upgrade to unlock offline reading.</p>}>
-        <p className="text-sm">Offline reading is available on your plan.</p>
+      <FeatureGate feature="offline-reading" fallback={<p className="text-sm text-text-muted">{t('payment.upgradeOffline', 'Upgrade to unlock offline reading.')}</p>}>
+        <p className="text-sm">{t('payment.offlineAvailable', 'Offline reading is available on your plan.')}</p>
       </FeatureGate>
       <UpgradeModal feature="ai-tutor">
         <span className="inline-block px-4 py-2 text-sm rounded-control bg-indigo-600 text-white">
-          Unlock AI tutor
+          {t('payment.unlockAiTutor', 'Unlock AI tutor')}
         </span>
       </UpgradeModal>
     </section>

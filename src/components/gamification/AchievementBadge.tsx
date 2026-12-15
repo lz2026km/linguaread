@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Lock } from 'lucide-react';
 import type { Achievement } from '../../types';
 import Button from '../ui/Button';
+import { useTranslation } from 'react-i18next';
 
 
 interface AchievementBadgeProps {
@@ -12,6 +13,7 @@ interface AchievementBadgeProps {
 }
 
 export default function AchievementBadge({ achievement, unlocked, progress = 0 }: AchievementBadgeProps) {
+  const { t } = useTranslation();
   const [showDetails, setShowDetails] = useState(false);
   const radius = 28;
   const circumference = 2 * Math.PI * radius;
@@ -129,7 +131,7 @@ export default function AchievementBadge({ achievement, unlocked, progress = 0 }
                 ) : (
                   <div className="mt-4 w-full">
                     <div className="flex items-center justify-between text-xs text-text-muted">
-                      <span>Progress</span>
+                      <span>{t('miscUi.progress', 'Progress')}</span>
                       <span>{Math.round(progress)}%</span>
                     </div>
                     <div className="mt-1 h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">

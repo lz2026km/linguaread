@@ -82,6 +82,7 @@ const QuickActions: React.FC = () => {
             </div>
             <Button variant="ghost"
               onClick={action.action}
+              aria-label={action.label}
               className={`w-11 h-11 rounded-full ${action.color} text-white shadow-lg flex items-center justify-center transition-transform active:scale-90`}
             >
               <action.icon className="w-5 h-5" />

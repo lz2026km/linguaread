@@ -40,7 +40,7 @@ const FriendChallengeCard: React.FC<FriendChallengeProps> = ({
   onAccept,
   onDecline,
 }) => {
-  useTranslation();
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
 
   const getChallengeTypeLabel = useCallback(() => {
@@ -70,7 +70,7 @@ const FriendChallengeCard: React.FC<FriendChallengeProps> = ({
       return (
         <div className="flex items-center gap-2 px-3 py-2 bg-yellow-50 dark:bg-yellow-900/20 rounded-control">
           <span className="text-lg">🤝</span>
-          <span className="text-sm font-medium text-yellow-700 dark:text-yellow-300">It's a Draw!</span>
+          <span className="text-sm font-medium text-yellow-700 dark:text-yellow-300">{t('miscUi.draw', "It's a Draw!")}</span>
         </div>
       );
     }

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle, XCircle, RotateCcw } from 'lucide-react';
 import Button from '../ui/Button';
+import { useTranslation } from 'react-i18next';
 import { shuffleArray } from '../../utils/dedupe';
 
 
@@ -22,6 +23,7 @@ const MatchPairs: React.FC<MatchPairsProps> = ({
   darkMode = false,
   onComplete,
 }) => {
+  const { t } = useTranslation();
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [matchedPairs, setMatchedPairs] = useState<Set<string>>(new Set());
   const [wrongPairs, setWrongPairs] = useState<Set<string>>(new Set());
@@ -152,12 +154,12 @@ const MatchPairs: React.FC<MatchPairsProps> = ({
           className="mt-4 text-center"
         >
           <CheckCircle className="w-8 h-8 mx-auto mb-2 text-green-500" />
-          <p className={`text-sm font-medium ${textPrimary}`}>All matched!</p>
+          <p className={`text-sm font-medium ${textPrimary}`}>{t('exercisePrompts.allMatched', 'All matched!')}</p>
           <Button variant="ghost"
             onClick={handleReset}
             className="mt-2 flex items-center gap-1 mx-auto text-xs text-indigo-500 hover:text-indigo-600"
           >
-            <RotateCcw className="w-3 h-3" /> Play again
+            <RotateCcw className="w-3 h-3" /> {t('exercisePrompts.playAgain', 'Play again')}
           </Button>
         </motion.div>
       )}

@@ -12,9 +12,11 @@
  * and the underlying realtime suggestion service remains available.
  */
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import UserMenu from './UserMenu';
 
 const HeaderExtrasBridge: React.FC = () => {
+  const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -22,7 +24,7 @@ const HeaderExtrasBridge: React.FC = () => {
       <button
         type="button"
         onClick={() => setMenuOpen((v) => !v)}
-        aria-label="User menu"
+        aria-label={t('miscUi.userMenu', 'User menu')}
         aria-expanded={menuOpen}
         className="rounded-full p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700"
       >

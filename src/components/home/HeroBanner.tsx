@@ -144,7 +144,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
             >
               {formattedDate}
             </motion.p>
-            <p className="mt-0.5 text-xs text-white/60">Keep learning, keep growing.</p>
+            <p className="mt-0.5 text-xs text-white/60">{t('home.keepLearning', 'Keep learning, keep growing.')}</p>
           </div>
 
           {streak > 0 && (

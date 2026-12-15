@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import Button from '../ui/Button';
+import { useTranslation } from 'react-i18next';
 import { VERSION_HISTORY, type VersionHistoryEntry } from '../../constants/changelog';
 
 type ChangelogType = NonNullable<VersionHistoryEntry['type']>;
@@ -29,6 +30,7 @@ const typeColors = {
 };
 
 export default function ChangelogPage() {
+  const { t } = useTranslation();
   const [expandedVersions, setExpandedVersions] = useState<Set<string>>(
     new Set<string>(changelogData[0] ? [changelogData[0].version] : [])
   );
@@ -49,7 +51,7 @@ export default function ChangelogPage() {
           <h1 className="text-2xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
             Changelog
           </h1>
-          <p className="text-sm text-text-muted mt-1">See what&apos;s new in LinguaRead</p>
+          <p className="text-sm text-text-muted mt-1">{t('guides.changelogSubtitle', "See what's new in LinguaRead")}</p>
         </div>
       </div>
 

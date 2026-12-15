@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp, ArrowDown, X } from 'lucide-react';
 import { useApp } from '../../context/useApp';
@@ -26,6 +26,15 @@ const PromotionModal: React.FC<PromotionModalProps> = ({
   const { darkMode } = useApp();
   const isPromotion = type === 'promotion';
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -36,12 +45,16 @@ const PromotionModal: React.FC<PromotionModalProps> = ({
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 bg-black/60"
             onClick={onClose}
+            aria-hidden="true"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.8, y: 30 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 30 }}
             transition={{ type: 'spring', damping: 20, stiffness: 300 }}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="promotion-modal-title"
             className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-sm rounded-card p-6 shadow-2xl ${
               darkMode ? 'bg-gray-800' : 'bg-white'
             }`}
@@ -75,7 +88,7 @@ const PromotionModal: React.FC<PromotionModalProps> = ({
                 </div>
               </motion.div>
 
-              <h2 className={`text-xl font-bold mb-2 ${
+              <h2 id="promotion-modal-title" className={`text-xl font-bold mb-2 ${
                 isPromotion ? 'text-green-500' : 'text-red-500'
               }`}>
                 {isPromotion ? '🎉 晋级成功！' : '😞 不幸降级'}

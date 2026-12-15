@@ -2107,6 +2107,7 @@ const ArticleReaderPage: React.FC = () => {
             <div className={`w-px h-4 ${darkMode ? 'bg-indigo-400' : 'bg-indigo-300'}`} />
             <Button variant="ghost"
               onClick={handleCloseNoteToolbar}
+              aria-label="关闭笔记工具栏"
               className="text-white hover:text-white p-1"
             >
               <X className="w-4 h-4" />

@@ -149,7 +149,7 @@ const LearningParamsPanel: React.FC = () => {
         ))}
       </div>
 
-      <p className={`mt-3 text-2xs ${darkMode ? 'text-gray-500' : 'text-gray-500'}`}>
+      <p className={`mt-3 text-2xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
         提示：睡眠定时 0 分钟表示关闭；朗读语速、音调与循环次数的改动，会在下次打开阅读器时生效。
       </p>
     </section>

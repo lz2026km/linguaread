@@ -160,9 +160,9 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700 mb-4">
-      <div className="flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-2">
+    <div className="min-w-0 bg-white dark:bg-gray-800 rounded-control border border-gray-200 dark:border-gray-700 mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="ghost"
             onClick={() => setIsExpanded(!isExpanded)}
             className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm font-medium text-gray-700 dark:text-gray-200"

@@ -1833,6 +1833,7 @@ const SearchPage: React.FC = () => {
           {query && (
             <Button variant="ghost" size="sm"
               onClick={clearSearch}
+              aria-label="清除搜索"
               className={`p-2 mr-2 rounded-full ${darkMode ? 'hover:bg-gray-700 text-gray-600 dark:text-gray-300' : 'hover:bg-gray-100 text-gray-500'}`}
             >
               <X className="w-5 h-5" />

@@ -11,6 +11,7 @@ import {
   Target,
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
+import { useTranslation } from 'react-i18next';
 import Button from '../ui/Button';
 
 
@@ -38,6 +39,7 @@ export default function ReadingProgressSidebar({
   onClose: _onClose,
 }: ReadingProgressSidebarProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const { t } = useTranslation();
   const progress = useMemo(
     () => (totalParagraphs > 0 ? Math.round((currentParagraph / totalParagraphs) * 100) : 0),
     [currentParagraph, totalParagraphs]
@@ -66,7 +68,7 @@ export default function ReadingProgressSidebar({
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center gap-2">
           <Target className="w-4 h-4 text-indigo-500" />
-          <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Progress</h2>
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-white">{t('readerChrome.progress.title', 'Progress')}</h2>
         </div>
       </div>
 
@@ -75,7 +77,7 @@ export default function ReadingProgressSidebar({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-text-muted">
-              Reading Progress
+              {t('readerChrome.progress.readingProgress', 'Reading Progress')}
             </span>
             <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
               {progress}%
@@ -90,8 +92,8 @@ export default function ReadingProgressSidebar({
             />
           </div>
           <div className="flex items-center justify-between text-2xs text-text-muted">
-            <span>Paragraph {currentParagraph} of {totalParagraphs}</span>
-            <span>{totalParagraphs - currentParagraph} remaining</span>
+            <span>{t('readerChrome.progress.paragraphOf', { current: currentParagraph, total: totalParagraphs, defaultValue: 'Paragraph {{current}} of {{total}}' })}</span>
+            <span>{t('readerChrome.progress.remaining', { count: totalParagraphs - currentParagraph, defaultValue: '{{count}} remaining' })}</span>
           </div>
         </div>
 
@@ -106,7 +108,7 @@ export default function ReadingProgressSidebar({
             <div className="flex items-center gap-2 mb-1">
               <Clock className="w-3.5 h-3.5 text-indigo-500" />
               <span className="text-2xs font-medium text-indigo-600 dark:text-indigo-400">
-                Session
+                {t('readerChrome.progress.session', 'Session')}
               </span>
             </div>
             <p className="text-lg font-bold text-indigo-700 dark:text-indigo-300">
@@ -123,7 +125,7 @@ export default function ReadingProgressSidebar({
             <div className="flex items-center gap-2 mb-1">
               <Zap className="w-3.5 h-3.5 text-green-500" />
               <span className="text-2xs font-medium text-green-600 dark:text-green-400">
-                WPM
+                {t('readerChrome.progress.wpm', 'WPM')}
               </span>
             </div>
             <p className="text-lg font-bold text-green-700 dark:text-green-300">
@@ -140,11 +142,13 @@ export default function ReadingProgressSidebar({
             <div className="flex items-center gap-2 mb-1">
               <Timer className="w-3.5 h-3.5 text-amber-500" />
               <span className="text-2xs font-medium text-amber-600 dark:text-amber-400">
-                Est. Time Remaining
+                {t('readerChrome.progress.estRemaining', 'Est. Time Remaining')}
               </span>
             </div>
             <p className="text-lg font-bold text-amber-700 dark:text-amber-300">
-              {estimatedRemaining > 0 ? `~${estimatedRemaining} min` : 'Almost done!'}
+              {estimatedRemaining > 0
+                ? t('readerChrome.progress.minutesShort', { minutes: estimatedRemaining, defaultValue: '~{{minutes}} min' })
+                : t('readerChrome.progress.almostDone', 'Almost done!')}
             </p>
           </motion.div>
         </div>
@@ -155,7 +159,7 @@ export default function ReadingProgressSidebar({
             <div className="flex items-center gap-2">
               <Bookmark className="w-3.5 h-3.5 text-amber-500" />
               <h3 className="text-xs font-semibold text-gray-700 dark:text-gray-200">
-                Bookmarks ({bookmarks.length})
+                {t('readerChrome.progress.bookmarks', { count: bookmarks.length, defaultValue: 'Bookmarks ({{count}})' })}
               </h3>
             </div>
             <div className="space-y-1">
@@ -182,7 +186,7 @@ export default function ReadingProgressSidebar({
             <div className="flex items-center gap-2">
               <StickyNote className="w-3.5 h-3.5 text-violet-500" />
               <h3 className="text-xs font-semibold text-gray-700 dark:text-gray-200">
-                Notes ({notes.length})
+                {t('readerChrome.progress.notes', { count: notes.length, defaultValue: 'Notes ({{count}})' })}
               </h3>
             </div>
             <div className="space-y-1">
@@ -209,7 +213,7 @@ export default function ReadingProgressSidebar({
             <div className="flex items-center gap-2">
               <FileText className="w-3.5 h-3.5 text-indigo-500" />
               <h3 className="text-xs font-semibold text-gray-700 dark:text-gray-200">
-                Annotations ({annotations.length})
+                {t('readerChrome.progress.annotations', { count: annotations.length, defaultValue: 'Annotations ({{count}})' })}
               </h3>
             </div>
             <div className="space-y-1">
@@ -233,7 +237,7 @@ export default function ReadingProgressSidebar({
         {/* Quick Jump */}
         <div className="space-y-2">
           <h3 className="text-xs font-semibold text-gray-700 dark:text-gray-200">
-            Quick Jump
+            {t('readerChrome.progress.quickJump', 'Quick Jump')}
           </h3>
           <div className="grid grid-cols-4 gap-1.5">
             {[0, 25, 50, 75].map((pct) => {

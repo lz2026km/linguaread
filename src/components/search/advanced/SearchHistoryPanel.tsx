@@ -1,9 +1,11 @@
 import Button from '../../ui/Button';
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { getSearchHistory, getHistoryStats, clearHistory, removeFromHistory, type SearchHistoryEntry } from '../../../services/search/advanced/searchHistory';
 import { getSearchPreferences, updateSearchPreferences, type SearchPreferences } from '../../../services/search/advanced/searchHistory';
 
 export const SearchHistoryPanel: React.FC = () => {
+  const { t } = useTranslation();
   const [history, setHistory] = useState<SearchHistoryEntry[]>([]);
   const [stats, setStats] = useState<ReturnType<typeof getHistoryStats> | null>(null);
   const [preferences, setPreferences] = useState<SearchPreferences>(getSearchPreferences());
@@ -15,7 +17,7 @@ export const SearchHistoryPanel: React.FC = () => {
   }, []);
 
   const handleClearHistory = () => {
-    if (window.confirm('Clear all search history?')) {
+    if (window.confirm(t('searchAdvanced.history.clearConfirm', 'Clear all search history?'))) {
       clearHistory();
       setHistory([]);
       setStats(getHistoryStats());
@@ -39,9 +41,9 @@ export const SearchHistoryPanel: React.FC = () => {
     const diff = now.getTime() - date.getTime();
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
 
-    if (days === 0) return 'Today';
-    if (days === 1) return 'Yesterday';
-    if (days < 7) return `${days} days ago`;
+    if (days === 0) return t('searchAdvanced.history.today', 'Today');
+    if (days === 1) return t('searchAdvanced.history.yesterday', 'Yesterday');
+    if (days < 7) return t('searchAdvanced.history.daysAgo', { days, defaultValue: '{{days}} days ago' });
     return date.toLocaleDateString();
   };
 
@@ -52,34 +54,34 @@ export const SearchHistoryPanel: React.FC = () => {
           className={`tab ${activeTab === 'history' ? 'active' : ''}`}
           onClick={() => setActiveTab('history')}
         >
-          History
+          {t('searchAdvanced.history.tabHistory', 'History')}
         </Button>
         <Button variant="ghost" size="sm"
           className={`tab ${activeTab === 'stats' ? 'active' : ''}`}
           onClick={() => setActiveTab('stats')}
         >
-          Statistics
+          {t('searchAdvanced.history.tabStats', 'Statistics')}
         </Button>
         <Button variant="ghost" size="sm"
           className={`tab ${activeTab === 'preferences' ? 'active' : ''}`}
           onClick={() => setActiveTab('preferences')}
         >
-          Preferences
+          {t('searchAdvanced.history.tabPreferences', 'Preferences')}
         </Button>
       </div>
 
       {activeTab === 'history' && (
         <div className="history-list">
           <div className="history-header">
-            <h3>Recent Searches</h3>
+            <h3>{t('searchAdvanced.history.recentSearches', 'Recent Searches')}</h3>
             {history.length > 0 && (
               <Button variant="ghost" size="sm" className="clear-btn" onClick={handleClearHistory}>
-                Clear All
+                {t('searchAdvanced.history.clearAll', 'Clear All')}
               </Button>
             )}
           </div>
           {history.length === 0 ? (
-            <p className="empty-state">No search history yet.</p>
+            <p className="empty-state">{t('searchAdvanced.history.empty', 'No search history yet.')}</p>
           ) : (
             <ul>
               {history.map(entry => (
@@ -88,13 +90,13 @@ export const SearchHistoryPanel: React.FC = () => {
                     <span className="query">{entry.query}</span>
                     <span className="meta">
                       {formatDate(entry.timestamp)}
-                      {entry.resultCount > 0 && ` · ${entry.resultCount} results`}
+                      {entry.resultCount > 0 && ` · ${t('searchAdvanced.history.resultsCount', { count: entry.resultCount, defaultValue: '{{count}} results' })}`}
                     </span>
                   </div>
                   <Button variant="ghost" size="sm"
                     className="remove-btn"
                     onClick={() => handleRemoveEntry(entry.id)}
-                    aria-label="Remove"
+                    aria-label={t('searchAdvanced.history.remove', 'Remove')}
                   >
                     ×
                   </Button>
@@ -110,20 +112,20 @@ export const SearchHistoryPanel: React.FC = () => {
           <div className="stat-cards">
             <div className="stat-card">
               <div className="stat-value">{stats.totalSearches}</div>
-              <div className="stat-label">Total Searches</div>
+              <div className="stat-label">{t('searchAdvanced.history.totalSearches', 'Total Searches')}</div>
             </div>
             <div className="stat-card">
               <div className="stat-value">{stats.uniqueQueries}</div>
-              <div className="stat-label">Unique Queries</div>
+              <div className="stat-label">{t('searchAdvanced.history.uniqueQueries', 'Unique Queries')}</div>
             </div>
             <div className="stat-card">
               <div className="stat-value">{stats.mostSearched || 'N/A'}</div>
-              <div className="stat-label">Most Searched</div>
+              <div className="stat-label">{t('searchAdvanced.history.mostSearched', 'Most Searched')}</div>
             </div>
           </div>
           {stats.recentActivity.length > 0 && (
             <div className="activity-chart">
-              <h4>Recent Activity</h4>
+              <h4>{t('searchAdvanced.history.recentActivity', 'Recent Activity')}</h4>
               <div className="chart-bars">
                 {stats.recentActivity.map(day => (
                   <div key={day.date} className="bar-group">
@@ -142,20 +144,20 @@ export const SearchHistoryPanel: React.FC = () => {
 
       {activeTab === 'preferences' && (
         <div className="preferences-panel">
-          <h3>Search Preferences</h3>
+          <h3>{t('searchAdvanced.history.preferencesTitle', 'Search Preferences')}</h3>
           <div className="preference-item">
-            <label>Preferred Language</label>
+            <label>{t('searchAdvanced.history.preferredLanguage', 'Preferred Language')}</label>
             <select
               value={preferences.preferredLanguage}
               onChange={e => handlePreferenceChange('preferredLanguage', e.target.value)}
             >
               <option value="en">English</option>
               <option value="zh">中文</option>
-              <option value="mixed">Mixed</option>
+              <option value="mixed">{t('searchAdvanced.history.mixed', 'Mixed')}</option>
             </select>
           </div>
           <div className="preference-item">
-            <label>Results per Page</label>
+            <label>{t('searchAdvanced.history.resultsPerPage', 'Results per Page')}</label>
             <select
               value={preferences.defaultResultsPerPage}
               onChange={e => handlePreferenceChange('defaultResultsPerPage', parseInt(e.target.value))}
@@ -172,7 +174,7 @@ export const SearchHistoryPanel: React.FC = () => {
                 checked={preferences.enableAutocomplete}
                 onChange={e => handlePreferenceChange('enableAutocomplete', e.target.checked)}
               />
-              Enable Autocomplete
+              {t('searchAdvanced.history.enableAutocomplete', 'Enable Autocomplete')}
             </label>
           </div>
           <div className="preference-item">
@@ -182,7 +184,7 @@ export const SearchHistoryPanel: React.FC = () => {
                 checked={preferences.trackHistory}
                 onChange={e => handlePreferenceChange('trackHistory', e.target.checked)}
               />
-              Track Search History
+              {t('searchAdvanced.history.trackHistory', 'Track Search History')}
             </label>
           </div>
         </div>

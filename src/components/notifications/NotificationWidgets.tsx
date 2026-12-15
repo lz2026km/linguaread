@@ -3,6 +3,7 @@
  * components against the shared notification service.
  */
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   getNotifications,
   markAsRead,
@@ -60,6 +61,7 @@ function fromFlatPrefs(
 }
 
 const NotificationWidgets: React.FC = () => {
+  const { t } = useTranslation();
   const [version, setVersion] = useState(0);
   const notifications = getNotifications().map((n) => ({
     ...n,
@@ -74,7 +76,7 @@ const NotificationWidgets: React.FC = () => {
     <section data-testid="notification-widgets" data-version={version} className="space-y-4">
       <div className="space-y-2">
         {notifications.length === 0 && (
-          <p className="text-sm text-text-muted">No notifications yet.</p>
+          <p className="text-sm text-text-muted">{t('miscUi.noNotifications', 'No notifications yet.')}</p>
         )}
         {notifications.map((n) => (
           <NotificationItem

@@ -288,7 +288,7 @@ const SpeakingPracticePage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800">
-      <Header title="Speaking Practice" showBack />
+      <Header title={t('speakingPractice.title', 'Speaking Practice')} showBack />
       <PageContainer width="wide">
         <PageHeader title={t('speakingPractice.title', 'Speaking Practice')} subtitle={t('speakingPractice.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
         <p className="mb-4 inline-block rounded-full bg-amber-100 px-3 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
@@ -444,7 +444,7 @@ const SpeakingPracticePage: React.FC = () => {
               exit={{ opacity: 0, height: 0 }}
               className="bg-indigo-50 dark:bg-indigo-900/30 rounded-control p-4 mb-4"
             >
-              <p className="text-xs text-indigo-600 dark:text-indigo-400 mb-1">You said:</p>
+              <p className="text-xs text-indigo-600 dark:text-indigo-400 mb-1">{t('speakingPractice.youSaid', 'You said:')}</p>
               <p className="text-gray-800 dark:text-white">{recognizedText}</p>
             </motion.div>
           )}

@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Clock, TrendingUp, Trash2, BarChart3 } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 import { safeGet } from '../../utils/storage';
+import { useTranslation } from 'react-i18next';
 
 interface SearchHistoryEntry {
   query: string;
@@ -16,6 +17,7 @@ interface SearchHistoryVizProps {
 }
 
 const SearchHistoryViz: React.FC<SearchHistoryVizProps> = ({ onSelect, onClear }) => {
+  const { t } = useTranslation();
   const { darkMode } = useApp();
   const [history, setHistory] = useState<SearchHistoryEntry[]>([]);
   const [showChart, setShowChart] = useState(false);
@@ -86,6 +88,7 @@ const SearchHistoryViz: React.FC<SearchHistoryVizProps> = ({ onSelect, onClear }
             </Button>
             <Button variant="ghost" size="sm"
               onClick={onClear}
+              aria-label={t('search.clearHistory')}
               className={`p-1.5 rounded-lg transition-colors ${
                 darkMode ? 'hover:bg-gray-700 text-gray-600 dark:text-gray-300' : 'hover:bg-gray-100 text-gray-500'
               }`}
@@ -123,7 +126,7 @@ const SearchHistoryViz: React.FC<SearchHistoryVizProps> = ({ onSelect, onClear }
           <div className="mb-3">
             <div className="flex items-center gap-1 mb-2">
               <TrendingUp className={`w-3 h-3 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`} />
-              <span className={`text-xs ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>Top Searches</span>
+              <span className={`text-xs ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>{t('searchAdvanced.topSearches', 'Top Searches')}</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {topQueries.map(({ query, count }) => (

@@ -210,7 +210,7 @@ const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
               <kbd className="hidden sm:flex items-center gap-1 px-2 py-1 text-xs text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded">
                 <Command className="h-3 w-3" />K
               </kbd>
-              <Button variant="ghost" size="sm" onClick={onClose} className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+              <Button variant="ghost" size="sm" onClick={onClose} aria-label={isZh ? '关闭搜索' : 'Close search'} className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
                 <X className="h-5 w-5 text-gray-600 dark:text-gray-300" />
               </Button>
             </div>

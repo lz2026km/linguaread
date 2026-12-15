@@ -20,7 +20,7 @@ const ExercisesPage: React.FC = () => {
         />
         <ExercisesShowcase />
         <details className="rounded-card border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-gray-900 dark:text-white">Animation presets</summary>
+          <summary className="cursor-pointer text-sm font-semibold text-gray-900 dark:text-white">{t('miscUi.animationPresets', 'Animation presets')}</summary>
           <AnimationPresets />
         </details>
       </PageContainer>

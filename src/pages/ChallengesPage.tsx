@@ -198,7 +198,7 @@ export default function ChallengesPage() {
           >
             <div className="flex items-center gap-2 text-amber-500">
               <Trophy className="h-4 w-4" />
-              <span className="text-xs font-medium">Total XP</span>
+              <span className="text-xs font-medium">{t('challenges.totalXp', 'Total XP')}</span>
             </div>
             <p className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
               {totalXp.toLocaleString()}
@@ -213,7 +213,7 @@ export default function ChallengesPage() {
           >
             <div className="flex items-center gap-2 text-green-500">
               <CheckCircle className="h-4 w-4" />
-              <span className="text-xs font-medium">Completed</span>
+              <span className="text-xs font-medium">{t('challenges.completed', 'Completed')}</span>
             </div>
             <p className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
               {totalCompleted}
@@ -228,7 +228,7 @@ export default function ChallengesPage() {
           >
             <div className="flex items-center gap-2 text-indigo-500">
               <Zap className="h-4 w-4" />
-              <span className="text-xs font-medium">XP Earned</span>
+              <span className="text-xs font-medium">{t('challenges.xpEarned', 'XP Earned')}</span>
             </div>
             <p className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
               {totalXpEarned}

@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { PenLine, FileText, Layers, GitCompare } from 'lucide-react';
 import Header from '../components/Header';
 import Editor from '../components/writing/Editor';
+import { useTranslation } from 'react-i18next';
 import WritingFeedbackPanel from '../components/ui/WritingFeedbackPanel';
 import { checkGrammar } from '../services/writing/grammarChecker';
 import {
@@ -31,6 +32,7 @@ function loadDrafts(): Record<string, SavedDraft> {
 
 const WritingWorkbenchPage: React.FC = () => {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [taskIndex, setTaskIndex] = useState(0);
   const [drafts, setDrafts] = useState<Record<string, SavedDraft>>(loadDrafts);
   const [showCompare, setShowCompare] = useState(false);
@@ -130,7 +132,7 @@ const WritingWorkbenchPage: React.FC = () => {
         <div className="grid lg:grid-cols-2 gap-4">
           <section className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
             <h2 className="font-semibold text-gray-800 dark:text-white mb-3">初稿（自动语法检查 {issues.length} 处）</h2>
-            <Editor value={draft} onChange={setDraft} grammarIssues={issues} placeholder="Write your draft here…" />
+            <Editor value={draft} onChange={setDraft} grammarIssues={issues} placeholder={t('writing.draftPlaceholder', 'Write your draft here…')} />
           </section>
 
           <div className="space-y-4">

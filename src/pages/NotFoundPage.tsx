@@ -68,7 +68,7 @@ export default function NotFoundPage() {
           <motion.div
             animate={{ scale: [1, 1.05, 1] }}
             transition={{ duration: 2, repeat: Infinity }}
-            className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3/4 h-4 bg-violet-500/20 dark:bg-violet-400/10 rounded-full blur-xl"
+            className="absolute -bottom-2 left-[12.5%] w-3/4 h-4 bg-violet-500/20 dark:bg-violet-400/10 rounded-full blur-xl"
           />
         </motion.div>
 

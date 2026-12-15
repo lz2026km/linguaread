@@ -126,7 +126,7 @@ export default function ContactPage() {
             <div className="p-4 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-sm transition-shadow hover:shadow-md">
               <MessageCircle className="w-6 h-6 mb-2 text-indigo-500" />
               <h3 className="font-medium text-gray-800 dark:text-white mb-1">{t('contact.chat', 'Live Chat')}</h3>
-              <p className="text-sm text-gray-500 dark:text-gray-300">Available 24/7</p>
+              <p className="text-sm text-gray-500 dark:text-gray-300">{t('contact.available', 'Available 24/7')}</p>
             </div>
 
             <div className="p-4 bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 shadow-sm transition-shadow hover:shadow-md">
@@ -162,7 +162,7 @@ export default function ContactPage() {
                     className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500 ${
                       errors.name ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'
                     }`}
-                    placeholder="Your name"
+                    placeholder={t('contact.namePlaceholder', 'Your name')}
                   />
                   {errors.name && <p className="text-xs text-red-500 dark:text-red-400 mt-1">{errors.name}</p>}
                 </div>
@@ -176,7 +176,7 @@ export default function ContactPage() {
                     className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500 ${
                       errors.email ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'
                     }`}
-                    placeholder="your@email.com"
+                    placeholder={t('contact.emailPlaceholder', 'your@email.com')}
                   />
                   {errors.email && <p className="text-xs text-red-500 dark:text-red-400 mt-1">{errors.email}</p>}
                 </div>
@@ -192,7 +192,7 @@ export default function ContactPage() {
                     className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500 ${
                       errors.subject ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'
                     }`}
-                    placeholder="How can we help?"
+                    placeholder={t('contact.subjectPlaceholder', 'How can we help?')}
                   />
                   {errors.subject && <p className="text-xs text-red-500 dark:text-red-400 mt-1">{errors.subject}</p>}
                 </div>
@@ -220,7 +220,7 @@ export default function ContactPage() {
                   className={`w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border rounded-xl text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500 resize-none ${
                     errors.message ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'
                   }`}
-                  placeholder="Tell us more..."
+                  placeholder={t('contact.messagePlaceholder', 'Tell us more...')}
                 />
                 {errors.message && <p className="text-xs text-red-500 dark:text-red-400 mt-1">{errors.message}</p>}
               </div>

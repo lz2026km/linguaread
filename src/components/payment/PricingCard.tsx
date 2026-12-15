@@ -68,15 +68,13 @@ export function PricingCard({
         ))}
       </ul>
 
-      <Button variant="ghost"
+      <Button variant={isPopular && !isCurrent ? 'primary' : 'outline'}
         onClick={() => onSelect(tier)}
         disabled={isLoading || isCurrent}
         className={`w-full py-2.5 rounded-lg font-medium transition text-sm ${
           isCurrent
             ? 'bg-gray-100 dark:bg-gray-700 text-text-muted cursor-default'
-            : isPopular
-            ? 'bg-violet-600 text-white hover:bg-violet-700'
-            : 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:opacity-90'
+            : ''
         } disabled:opacity-50`}
       >
         {isCurrent

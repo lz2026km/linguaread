@@ -53,6 +53,8 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
   }) => (
     <Button variant="ghost"
       onClick={onToggle}
+      role="switch"
+      aria-checked={enabled}
       className={`relative w-11 h-6 rounded-full transition-colors ${
         enabled ? 'bg-indigo-500' : 'bg-gray-300 dark:bg-gray-600'
       }`}
@@ -189,7 +191,7 @@ export default function NotificationSettings({ settings, onSave }: NotificationS
         className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-control transition-colors ${
           saved
             ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
-            : 'bg-indigo-500 text-white dark:text-white hover:bg-indigo-600'
+            : 'bg-indigo-600 text-white dark:text-white hover:bg-indigo-700'
         }`}
       >
         <Save className="w-4 h-4" />

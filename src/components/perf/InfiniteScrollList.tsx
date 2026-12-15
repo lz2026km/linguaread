@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, ReactNode } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 interface InfiniteScrollListProps<T> {
   items: T[];
@@ -28,6 +29,7 @@ export default function InfiniteScrollList<T>({
   emptyComponent,
   endComponent,
 }: InfiniteScrollListProps<T>) {
+  const { t } = useTranslation();
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
 
@@ -61,7 +63,7 @@ export default function InfiniteScrollList<T>({
   if (items.length === 0 && !loading) {
     return (
       <div className={`flex items-center justify-center py-16 text-text-muted ${className}`}>
-        {emptyComponent || <p>No items to display</p>}
+        {emptyComponent || <p>{t('miscUi.noItems', 'No items to display')}</p>}
       </div>
     );
   }
@@ -88,7 +90,7 @@ export default function InfiniteScrollList<T>({
           {loadingComponent || (
             <div className="flex items-center gap-2 text-text-muted">
               <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              <span className="text-sm">Loading more...</span>
+              <span className="text-sm">{t('miscUi.loadingMore', 'Loading more...')}</span>
             </div>
           )}
         </div>
@@ -97,7 +99,7 @@ export default function InfiniteScrollList<T>({
       {!hasMore && items.length > 0 && (
         <div className="text-center py-8">
           {endComponent || (
-            <p className="text-text-muted text-sm">You&apos;ve reached the end</p>
+            <p className="text-text-muted text-sm">{t('miscUi.reachedEnd', "You've reached the end")}</p>
           )}
         </div>
       )}

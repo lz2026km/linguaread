@@ -26,7 +26,6 @@ const feedbackCategories = [
   { id: 'learning', label: 'Learning Experience', icon: Brain },
   { id: 'performance', label: 'Performance', icon: Zap },
 ];
-
 const recentFeedback = [
   { id: 1, user: 'Alex M.', rating: 5, message: 'The listening exercises are incredibly helpful. The transcripts make it easy to follow along.', date: '2026-08-20', likes: 24 },
   { id: 2, user: 'Li Wei', rating: 4, message: 'Great app for English learning. Would love to see more advanced grammar exercises.', date: '2026-08-18', likes: 18 },
@@ -98,12 +97,12 @@ export default function FeedbackPage() {
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
               <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 p-6 space-y-6 transition-shadow hover:shadow-md">
                 <div>
-                  <h2 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">Share Your Experience</h2>
+                  <h2 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">{t('feedbackForm.shareExperience', 'Share Your Experience')}</h2>
 
-                  <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">How would you rate LinguaRead?</label>
+                  <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">{t('feedbackForm.rateApp', 'How would you rate LinguaRead?')}</label>
                   <div className="flex items-center gap-1 mb-4">
                     {[1, 2, 3, 4, 5].map((star) => (
-                      <Button key={star} type="button" variant="ghost" size="sm" className="!px-0.5 transition-transform hover:scale-110" onClick={() => setFeedback((prev) => ({ ...prev, rating: star }))} onMouseEnter={() => setHoveredStar(star)} onMouseLeave={() => setHoveredStar(0)} aria-label={t('feedback.rateStar', '评分 ' + star + ' 星')}>
+                      <Button key={star} type="button" variant="ghost" size="sm" className="!px-0.5 transition-transform hover:scale-110" onClick={() => setFeedback((prev) => ({ ...prev, rating: star }))} onMouseEnter={() => setHoveredStar(star)} onMouseLeave={() => setHoveredStar(0)} aria-label={t('feedback.rateStar', { star, defaultValue: 'Rate {{star}} stars' })}>
                         <Star className={`w-8 h-8 ${(hoveredStar || feedback.rating) >= star ? 'fill-yellow-400 text-yellow-400' : 'text-gray-600 dark:text-gray-300 dark:text-gray-600'}`} />
                       </Button>
                     ))}
@@ -112,27 +111,27 @@ export default function FeedbackPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Category</label>
+                  <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">{t('feedbackForm.category', 'Category')}</label>
                   <div className="grid grid-cols-2 gap-2">
                     {feedbackCategories.map((cat) => (
-                      <Button aria-label="选择反馈分类" key={cat.id} type="button" variant={feedback.category === cat.id ? 'soft' : 'outline'} size="sm" className="!h-auto !py-2.5 !rounded-xl !justify-start" icon={<cat.icon className="w-4 h-4" />} onClick={() => setFeedback((prev) => ({ ...prev, category: cat.id }))}>
-                        {t('feedback.category.' + cat.id, cat.label)}
+                      <Button aria-label={t('feedbackForm.selectCategory', 'Select feedback category')} key={cat.id} type="button" variant={feedback.category === cat.id ? 'soft' : 'outline'} size="sm" className="!h-auto !py-2.5 !rounded-xl !justify-start" icon={<cat.icon className="w-4 h-4" />} onClick={() => setFeedback((prev) => ({ ...prev, category: cat.id }))}>
+                        {t('feedbackForm.categories.' + cat.id, cat.label)}
                       </Button>
                     ))}
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Your Feedback *</label>
-                  <textarea required value={feedback.message} onChange={(e) => setFeedback((prev) => ({ ...prev, message: e.target.value }))} placeholder="Tell us what you think..." rows={4} className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none resize-none" />
+                  <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">{t('feedbackForm.yourFeedback', 'Your Feedback *')}</label>
+                  <textarea required value={feedback.message} onChange={(e) => setFeedback((prev) => ({ ...prev, message: e.target.value }))} placeholder={t('feedbackForm.feedbackPlaceholder', 'Tell us what you think...')} rows={4} className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none resize-none" />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">Email (optional)</label>
-                  <input type="email" value={feedback.email} onChange={(e) => setFeedback((prev) => ({ ...prev, email: e.target.value }))} placeholder="your@email.com" className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none" />
+                  <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">{t('feedbackForm.emailOptional', 'Email (optional)')}</label>
+                  <input type="email" value={feedback.email} onChange={(e) => setFeedback((prev) => ({ ...prev, email: e.target.value }))} placeholder={t('feedbackForm.emailPlaceholder', 'your@email.com')} className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-indigo-500 focus:outline-none" />
                 </div>
 
-                <Button aria-label="提交反馈" variant="ghost" type="submit" loading={isSubmitting} disabled={!feedback.message.trim() || feedback.rating === 0} size="lg" fullWidth icon={<Send className="w-4 h-4" />}>
+                <Button aria-label={t('feedbackForm.submitAria', 'Submit feedback')} variant="ghost" type="submit" loading={isSubmitting} disabled={!feedback.message.trim() || feedback.rating === 0} size="lg" fullWidth icon={<Send className="w-4 h-4" />}>
                   {t('feedback.submit', 'Submit Feedback')}
                 </Button>
               </form>
@@ -140,7 +139,7 @@ export default function FeedbackPage() {
 
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
               <div className="bg-white dark:bg-gray-800 rounded-card border border-gray-200 dark:border-gray-700 p-6 transition-shadow hover:shadow-md">
-                <h2 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">Recent Community Feedback</h2>
+                <h2 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">{t('feedbackForm.recentCommunity', 'Recent Community Feedback')}</h2>
                 <div className="space-y-4">
                   {recentFeedback.map((item) => (
                     <div key={item.id} className="p-3 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-700">

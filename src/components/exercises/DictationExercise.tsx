@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { CheckCircle, XCircle, RotateCcw, Volume2 } from 'lucide-react';
 import { useSpeechSynthesis } from '../../hooks/useSpeechSynthesis';
 import Button from '../ui/Button';
+import { useTranslation } from 'react-i18next';
 
 
 interface DictationExerciseProps {
@@ -21,6 +22,7 @@ const DictationExercise: React.FC<DictationExerciseProps> = ({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const { speak, stop, error: ttsError } = useSpeechSynthesis();
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const { t } = useTranslation();
 
   const isCorrect = userInput.trim().toLowerCase() === sentence.toLowerCase();
 
@@ -55,7 +57,7 @@ const DictationExercise: React.FC<DictationExerciseProps> = ({
           className="flex items-center gap-2 px-4 py-2 bg-indigo-500 text-white rounded-control text-sm font-medium hover:bg-indigo-600 transition-all"
         >
           <Volume2 className="w-4 h-4" />
-          Play Audio
+          {t('exercisePrompts.playAudio', 'Play Audio')}
         </Button>
       </div>
       {ttsError && (
@@ -67,7 +69,7 @@ const DictationExercise: React.FC<DictationExerciseProps> = ({
         ref={inputRef}
         value={userInput}
         onChange={e => setUserInput(e.target.value)}
-        placeholder="Type what you hear..."
+        placeholder={t('exercisePrompts.typeWhatYouHear', 'Type what you hear...')}
         disabled={isSubmitted}
         className={`w-full p-3 rounded-control border text-sm resize-none outline-none transition-all ${
           isSubmitted
@@ -86,17 +88,17 @@ const DictationExercise: React.FC<DictationExerciseProps> = ({
           disabled={!userInput.trim()}
           className="mt-3 w-full py-2 bg-indigo-500 text-white rounded-control text-sm font-medium hover:bg-indigo-600 disabled:opacity-50 transition-all"
         >
-          Check
+          {t('exercisePrompts.check', 'Check')}
         </Button>
       ) : (
         <div className="mt-3">
           <div className={`flex items-center gap-2 mb-2 ${isCorrect ? 'text-green-600' : 'text-red-600'}`}>
             {isCorrect ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
-            <span className="text-sm font-medium">{isCorrect ? 'Perfect!' : 'Not quite right'}</span>
+            <span className="text-sm font-medium">{isCorrect ? t('exercisePrompts.perfect', 'Perfect!') : t('exercisePrompts.notQuite', 'Not quite right')}</span>
           </div>
           {!isCorrect && (
             <div className="p-3 rounded-control bg-green-50 dark:bg-green-900/20 mb-2">
-              <p className="text-xs text-green-700 dark:text-green-300 font-medium">Correct answer:</p>
+              <p className="text-xs text-green-700 dark:text-green-300 font-medium">{t('exercisePrompts.correctAnswer', 'Correct answer:')}</p>
               <p className="text-sm text-green-800 dark:text-green-200">{sentence}</p>
             </div>
           )}
@@ -104,7 +106,7 @@ const DictationExercise: React.FC<DictationExerciseProps> = ({
             onClick={handleReset}
             className="flex items-center gap-1 text-xs text-indigo-500"
           >
-            <RotateCcw className="w-3 h-3" /> Try again
+            <RotateCcw className="w-3 h-3" /> {t('exercisePrompts.tryAgain', 'Try again')}
           </Button>
         </div>
       )}

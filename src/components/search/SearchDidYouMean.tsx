@@ -3,6 +3,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, ArrowRight } from 'lucide-react';
 import { useApp } from '../../context/useApp';
+import { useTranslation } from 'react-i18next';
 
 interface SearchDidYouMeanProps {
   originalQuery: string;
@@ -18,6 +19,7 @@ const SearchDidYouMean: React.FC<SearchDidYouMeanProps> = ({
   onDismiss,
 }) => {
   const { darkMode } = useApp();
+  const { t } = useTranslation();
 
   if (!suggestions.length) return null;
 
@@ -71,7 +73,7 @@ const SearchDidYouMean: React.FC<SearchDidYouMeanProps> = ({
                 darkMode ? 'hover:bg-gray-700 text-gray-600 dark:text-gray-300' : 'hover:bg-gray-100 text-gray-500'
               }`}
             >
-              <span className="sr-only">Dismiss</span>
+              <span className="sr-only">{t('searchAdvanced.dismiss', 'Dismiss')}</span>
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>

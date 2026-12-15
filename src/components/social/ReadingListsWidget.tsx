@@ -1,5 +1,6 @@
 import Button from '../ui/Button';
 import { useState, useCallback, useEffect, useId, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   BookMarked,
@@ -78,6 +79,7 @@ const MOCK_LISTS: ReadingList[] = [
 ];
 
 export default function ReadingListsWidget() {
+  const { t } = useTranslation();
   const [lists, setLists] = useState(MOCK_LISTS);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedList, setSelectedList] = useState<ReadingList | null>(null);
@@ -163,7 +165,7 @@ export default function ReadingListsWidget() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <BookMarked className="w-5 h-5 text-indigo-500" />
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Reading Lists</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t('socialWidgets.readingLists.title', 'Reading Lists')}</h2>
         </div>
         <Button variant="ghost" size="sm"
           onClick={() => setShowCreateModal(true)}
@@ -207,8 +209,8 @@ export default function ReadingListsWidget() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 dark:text-gray-300" />
         <input
           type="text"
-          placeholder="Search reading lists..."
-          aria-label="Search reading lists"
+          placeholder={t('socialWidgets.readingLists.searchPlaceholder', 'Search reading lists...')}
+          aria-label={t('socialWidgets.readingLists.searchPlaceholder', 'Search reading lists...')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full pl-10 pr-4 py-2.5 text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 dark:text-white"
@@ -382,11 +384,11 @@ export default function ReadingListsWidget() {
             >
               <div className="flex items-center justify-between mb-4">
                 <h3 id="reading-list-create-title" className="text-lg font-semibold text-gray-900 dark:text-white">
-                  Create Reading List
+                  {t('socialWidgets.readingLists.createTitle', 'Create Reading List')}
                 </h3>
                 <Button variant="ghost" size="sm"
                   onClick={() => setShowCreateModal(false)}
-                  aria-label="关闭创建书单窗口"
+                  aria-label={t('socialWidgets.readingLists.closeCreate', 'Close create reading list dialog')}
                   className="p-1 text-gray-600 dark:text-gray-300 hover:text-gray-600 dark:hover:text-gray-600"
                 >
                   <X className="w-5 h-5" />
@@ -395,24 +397,24 @@ export default function ReadingListsWidget() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
-                    List Name
+                    {t('socialWidgets.readingLists.listName', 'List Name')}
                   </label>
                   <input
                     type="text"
                     value={newListName}
                     onChange={(e) => setNewListName(e.target.value)}
-                    placeholder="Enter list name..."
+                    placeholder={t('socialWidgets.readingLists.namePlaceholder', 'Enter list name...')}
                     className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
-                    Description
+                    {t('socialWidgets.readingLists.description', 'Description')}
                   </label>
                   <textarea
                     value={newListDescription}
                     onChange={(e) => setNewListDescription(e.target.value)}
-                    placeholder="Describe your list..."
+                    placeholder={t('socialWidgets.readingLists.descPlaceholder', 'Describe your list...')}
                     rows={3}
                     className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none"
                   />
@@ -426,7 +428,7 @@ export default function ReadingListsWidget() {
                     className="rounded"
                   />
                   <label htmlFor={publicCheckboxId} className="text-sm text-gray-600 dark:text-gray-300">
-                    Make this list public
+                    {t('socialWidgets.readingLists.makePublic', 'Make this list public')}
                   </label>
                 </div>
                 <div className="flex gap-3">
@@ -434,14 +436,14 @@ export default function ReadingListsWidget() {
                     onClick={() => setShowCreateModal(false)}
                     className="flex-1 px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                   >
-                    Cancel
+                    {t('common.cancel', 'Cancel')}
                   </Button>
                   <Button variant="ghost" size="sm"
                     onClick={handleCreateList}
                     disabled={!newListName.trim()}
                     className="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 rounded-xl transition-colors"
                   >
-                    Create
+                    {t('socialWidgets.readingLists.create', 'Create')}
                   </Button>
                 </div>
               </div>

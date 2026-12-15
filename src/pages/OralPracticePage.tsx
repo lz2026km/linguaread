@@ -10,10 +10,12 @@ import type { MegaOralScenario } from '../data/oral/index';
 import type { OralScenario } from '../data/oral/scenarios-20';
 import PronunciationCard from '../components/speech/PronunciationCard';
 import Editor from '../components/writing/Editor';
+import { useTranslation } from 'react-i18next';
 
 const LEVELS = ['全部', 'beginner', 'intermediate', 'advanced'];
 
 const OralPracticePage: React.FC = () => {
+  const { t } = useTranslation();
   const [level, setLevel] = useState('全部');
   const [category, setCategory] = useState('全部');
   const [keyword, setKeyword] = useState('');
@@ -47,8 +49,8 @@ const OralPracticePage: React.FC = () => {
         <PageHeader title="口语情景练习" subtitle={`共 ${allOralScenarios.length} 个真实场景 · 角色扮演与示范对话`} icon={<MessageCircle className="w-5 h-5 text-indigo-600" />} />
 
         <details className="rounded-card border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-gray-900 dark:text-white">Practice notes</summary>
-          <Editor value={practiceNotes} onChange={setPracticeNotes} placeholder="Write what you practiced…" />
+          <summary className="cursor-pointer text-sm font-semibold text-gray-900 dark:text-white">{t('miscUi.practiceNotes', 'Practice notes')}</summary>
+          <Editor value={practiceNotes} onChange={setPracticeNotes} placeholder={t('miscUi.practiceNotesPlaceholder', 'Write what you practiced…')} />
         </details>
 
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 space-y-3">

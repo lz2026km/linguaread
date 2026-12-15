@@ -137,6 +137,8 @@ const UserMenu: React.FC<UserMenuProps> = ({ isOpen, onClose }) => {
               </span>
               <Button variant="ghost"
                 onClick={toggleDarkMode}
+                aria-label={t('userMenu.darkMode')}
+                aria-pressed={darkMode}
                 className={`relative w-10 h-5 rounded-full transition-colors ${
                   darkMode ? 'bg-indigo-500' : 'bg-gray-300'
                 }`}

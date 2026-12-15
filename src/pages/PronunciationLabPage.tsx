@@ -562,7 +562,7 @@ const PronunciationLabPage: React.FC = () => {
 
   return (
     <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
-      <Header showBack={true} title="Pronunciation Lab" />
+      <Header showBack={true} title={t('pronunciation.headerTitle', 'Pronunciation Lab')} />
       <PageContainer width="default">
         <motion.div
           initial={{ opacity: 0 }}
@@ -615,15 +615,15 @@ const PronunciationLabPage: React.FC = () => {
             <ul className={`space-y-2 text-sm ${darkMode ? 'text-text-muted' : 'text-text-muted'}`}>
               <li className="flex items-start gap-2">
                 <Target className="w-4 h-4 text-indigo-500 flex-shrink-0 mt-0.5" />
-                <span>Focus on stress patterns in multi-syllable words 关注多音节词的重音模式</span>
+                <span>{t('pronunciation.tipStress', 'Focus on stress patterns in multi-syllable words')}</span>
               </li>
               <li className="flex items-start gap-2">
                 <Volume2 className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
-                <span>Listen to IPA transcription and repeat slowly 听IPA transcription并慢速重复</span>
+                <span>{t('pronunciation.tipIpa', 'Listen to the IPA transcription and repeat slowly')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-indigo-500 flex-shrink-0 mt-0.5" />
-                <span>Track your progress over time 跟踪你的进步</span>
+                <span>{t('pronunciation.tipProgress', 'Track your progress over time')}</span>
               </li>
             </ul>
           </div>

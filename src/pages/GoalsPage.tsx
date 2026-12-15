@@ -282,7 +282,7 @@ export default function GoalsPage() {
                     value={newGoal.title}
                     onChange={(e) => setNewGoal(prev => ({ ...prev, title: e.target.value }))}
                     className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control text-gray-800 dark:text-white placeholder-text-muted dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500"
-                    placeholder="e.g., Learn 20 new words"
+                    placeholder={t('goals.titlePlaceholder', 'e.g., Learn 20 new words')}
                   />
                 </div>
 
@@ -293,46 +293,46 @@ export default function GoalsPage() {
                     onChange={(e) => setNewGoal(prev => ({ ...prev, description: e.target.value }))}
                     className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control text-gray-800 dark:text-white placeholder-text-muted dark:placeholder-gray-500 focus:outline-none focus:border-indigo-500 resize-none"
                     rows={2}
-                    placeholder="Optional description"
+                    placeholder={t('goals.descriptionPlaceholder', 'Optional description')}
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-sm text-text-muted mb-1 block">Type</label>
+                    <label className="text-sm text-text-muted mb-1 block">{t('goals.typeLabel', 'Type')}</label>
                     <select
                       value={newGoal.type}
                       onChange={(e) => setNewGoal(prev => ({ ...prev, type: e.target.value as Goal['type'] }))}
                       className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control text-gray-800 dark:text-white focus:outline-none"
                     >
-                      <option value="daily">Daily</option>
-                      <option value="weekly">Weekly</option>
-                      <option value="monthly">Monthly</option>
-                      <option value="custom">Custom</option>
+                      <option value="daily">{t('goals.daily', 'Daily')}</option>
+                      <option value="weekly">{t('goals.weekly', 'Weekly')}</option>
+                      <option value="monthly">{t('goals.monthly', 'Monthly')}</option>
+                      <option value="custom">{t('goals.custom', 'Custom')}</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="text-sm text-text-muted mb-1 block">Category</label>
+                    <label className="text-sm text-text-muted mb-1 block">{t('goals.categoryLabel', 'Category')}</label>
                     <select
                       value={newGoal.category}
                       onChange={(e) => setNewGoal(prev => ({ ...prev, category: e.target.value as Goal['category'] }))}
                       className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control text-gray-800 dark:text-white focus:outline-none"
                     >
-                      <option value="vocabulary">Vocabulary</option>
-                      <option value="speaking">Speaking</option>
-                      <option value="listening">Listening</option>
-                      <option value="reading">Reading</option>
-                      <option value="writing">Writing</option>
-                      <option value="grammar">Grammar</option>
-                      <option value="streak">Streak</option>
+                      <option value="vocabulary">{t('goals.catVocabulary', 'Vocabulary')}</option>
+                      <option value="speaking">{t('goals.catSpeaking', 'Speaking')}</option>
+                      <option value="listening">{t('goals.catListening', 'Listening')}</option>
+                      <option value="reading">{t('goals.catReading', 'Reading')}</option>
+                      <option value="writing">{t('goals.catWriting', 'Writing')}</option>
+                      <option value="grammar">{t('goals.catGrammar', 'Grammar')}</option>
+                      <option value="streak">{t('goals.catStreak', 'Streak')}</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-sm text-text-muted mb-1 block">Target</label>
+                    <label className="text-sm text-text-muted mb-1 block">{t('goals.target', 'Target')}</label>
                     <input
                       type="number"
                       min="1"
@@ -343,13 +343,13 @@ export default function GoalsPage() {
                   </div>
 
                   <div>
-                    <label className="text-sm text-text-muted mb-1 block">Unit</label>
+                    <label className="text-sm text-text-muted mb-1 block">{t('goals.unit', 'Unit')}</label>
                     <input
                       type="text"
                       value={newGoal.unit}
                       onChange={(e) => setNewGoal(prev => ({ ...prev, unit: e.target.value }))}
                       className="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-control text-gray-800 dark:text-white placeholder-text-muted dark:placeholder-gray-500 focus:outline-none"
-                      placeholder="e.g., words, minutes"
+                      placeholder={t('goals.unitPlaceholder', 'e.g., words, minutes')}
                     />
                   </div>
                 </div>

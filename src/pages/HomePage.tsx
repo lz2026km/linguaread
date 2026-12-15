@@ -208,7 +208,7 @@ const HomePage: React.FC = () => {
               <p className="mt-1.5 text-sm font-medium text-white/85 xl:text-base">
                 {t('home.heroSubtitle', '与全球学习者一起，开启双语阅读之旅')}
               </p>
-              <p className="mt-1 text-xs text-white/80">Read a little every day, grow a lot over time.</p>
+              <p className="mt-1 text-xs text-white/80">{t('home.heroTagline', 'Read a little every day, grow a lot over time.')}</p>
 
               {/* 主行动按钮 */}
               <div className="mt-5 flex flex-wrap gap-2.5">
@@ -474,10 +474,10 @@ const HomePage: React.FC = () => {
                   <span className="hidden text-[11px] text-text-muted sm:inline">Weekly activity</span>
                 </div>
                 <span className="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-600 dark:bg-violet-900/30 dark:text-violet-300">
-                  已打卡 {weeklyCheckedCount}/7 天
+                  已打卡 <span className="tabular-nums">{t('home.checkedInDays', { count: weeklyCheckedCount, defaultValue: '{{count}}/7 天' })}</span>
                 </span>
               </div>
-              <div className="flex h-24 items-stretch gap-2" role="img" aria-label={`本周打卡 ${weeklyCheckedCount} 天`}>
+              <div className="flex h-24 items-stretch gap-2" role="img" aria-label={t('home.weeklyCheckInAria', { count: weeklyCheckedCount, defaultValue: '本周打卡 {{count}} 天' })}>
                 {weeklyActivity.map((day) => (
                   <div key={day.key} className="flex flex-1 flex-col items-center gap-1.5">
                     <div className="flex w-full flex-1 items-end overflow-hidden rounded-md bg-surface-raised ring-1 ring-inset ring-border-subtle">
