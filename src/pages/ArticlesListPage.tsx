@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useEffect } from 'react';
+﻿import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Filter, Search, Clock, X, ChevronRight, BookOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -11,24 +11,64 @@ import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import EmptySearch from '../components/ui/empty/EmptySearch';
 import EmptyArticles from '../components/ui/empty/EmptyArticles';
-import { LEVELS, CATEGORIES } from '../types';
-import { useLazyCorpus } from '../hooks/useLazyCorpus';
-import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
+import { LEVELS, CATEGORIES, type Article } from '../types';
+import { articlesIndex } from '../data/generated/articlesIndex';
+import { clearCorpusCache, preloadCorpus } from '../hooks/useLazyCorpus';
 import { useApp } from '../context/useApp';
 import { getReadingHistory, clearReadingHistory, ReadingHistoryItem } from '../utils/storage';
 import Button from '../components/ui/Button';
 import Pagination from '../components/ui/Pagination';
 import FilterChip from '../components/visual/FilterChip';
 
+/** Mirror of `getArticlesByCategory` for the compact index rows. */
+function filterArticlesByCategory(source: Article[], category: string, level?: string): Article[] {
+  let filtered = source;
+  if (level && level !== 'all') {
+    filtered = filtered.filter((article) => article.level === level);
+  }
+  if (category && category !== 'all') {
+    filtered = filtered.filter((article) => article.category === category);
+  }
+  return filtered;
+}
+
+type ArticlesModule = {
+  articles: Article[];
+  getArticlesByCategory: (category: string, level?: string) => Article[];
+};
+
 const ArticlesListPage: React.FC = () => {
   const { selectedLevel, setSelectedLevel } = useApp();
   const { t } = useTranslation();
   const navigate = useNavigate();
-  // 文章库按需加载；筛选、搜索、分页与深链逻辑保持不变。
-  const { data: articleModule, loading: isLoading, error, retry } = useLazyCorpus(
-    'articles',
-    () => import('../data/articles'),
-  );
+  // 列表先用构建期生成的紧凑索引渲染（约 1 MB，而非 15 MB 全文语料）；
+  // 只有当用户在正文搜索框输入时才按需升级到完整文章库。
+  const [fullModule, setFullModule] = useState<ArticlesModule | null>(null);
+  const [fullLoading, setFullLoading] = useState(false);
+  const [fullError, setFullError] = useState<Error | null>(null);
+  const fullLoadedRef = useRef(false);
+  const fullInflightRef = useRef(false);
+
+  const ensureFullArticles = useCallback(() => {
+    if (fullLoadedRef.current || fullInflightRef.current) return;
+    fullInflightRef.current = true;
+    setFullLoading(true);
+    setFullError(null);
+    preloadCorpus('articles', () => import('../data/articles'))
+      .then((mod) => {
+        fullLoadedRef.current = true;
+        setFullModule(mod);
+      })
+      .catch((error) => {
+        clearCorpusCache('articles');
+        setFullError(error instanceof Error ? error : new Error(String(error)));
+      })
+      .finally(() => {
+        fullInflightRef.current = false;
+        setFullLoading(false);
+      });
+  }, []);
+
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState(() => searchParams.get('category') || 'all');
 
@@ -81,10 +121,11 @@ const ArticlesListPage: React.FC = () => {
   // 搜索面板选择的难度优先于全局级别，避免二者冲突导致空结果
   const effectiveLevel = searchLevel !== 'all' ? searchLevel : selectedLevel;
 
-  // 获取当前等级的文章
+  // 获取当前等级的文章（索引与完整语料字段一致、顺序一致）
   const articles = useMemo(() => {
-    return articleModule ? articleModule.getArticlesByCategory(selectedCategory, effectiveLevel) : [];
-  }, [articleModule, selectedCategory, effectiveLevel]);
+    if (fullModule) return fullModule.getArticlesByCategory(selectedCategory, effectiveLevel);
+    return filterArticlesByCategory(articlesIndex, selectedCategory, effectiveLevel);
+  }, [fullModule, selectedCategory, effectiveLevel]);
 
   // 搜索过滤后的文章
   const filteredArticles = useMemo(() => {
@@ -234,18 +275,19 @@ const ArticlesListPage: React.FC = () => {
         </div>
 
         {/* 文章列表 */}
-        {error ? (
-          <CorpusErrorState error={error} onRetry={retry} label="文章库" />
-        ) : isLoading ? (
-          <CorpusSkeleton label="文章库" />
-        ) : baseArticles.length > 0 ? (
+        {baseArticles.length > 0 ? (
           <>
             <motion.div
               initial="hidden"
               animate="show"
               variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } } }}
             >
-              <ArticlesKit articles={displayArticles} />
+              <ArticlesKit
+                articles={displayArticles}
+                onRequestFullCorpus={ensureFullArticles}
+                fullCorpusLoading={fullLoading}
+                fullCorpusError={fullError}
+              />
             </motion.div>
             {totalPages > 1 && (
               <div className="mt-5 flex flex-col items-center gap-2">

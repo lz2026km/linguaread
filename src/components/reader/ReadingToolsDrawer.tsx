@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState, type RefObject } from 'react';
 import { X, BarChart3, Target, Tags, Quote, ListFilter, RefreshCcw, Trash2 } from 'lucide-react';
 import FocusTrap from '../ui/FocusTrap';
 import ReadingProgressSidebar from './ReadingProgressSidebar';
@@ -43,6 +43,11 @@ interface ReadingToolsDrawerProps {
   onJump: (index: number) => void;
   onDeleteNote: (id: string) => void;
   onImportNotes?: (items: Array<{ content: string; paragraphIndex: number }>) => void;
+  /**
+   * Fallback focus target for when the control that opened the drawer has
+   * unmounted by the time it closes (e.g. an item inside a transient overflow menu).
+   */
+  returnFocusTo?: RefObject<HTMLElement | null>;
   onClose: () => void;
 }
 
@@ -62,9 +67,11 @@ const ReadingToolsDrawer: React.FC<ReadingToolsDrawerProps> = ({
   onJump,
   onDeleteNote,
   onImportNotes,
+  returnFocusTo,
   onClose,
 }) => {
   const [tab, setTab] = useState<ToolTab>('progress');
+  const titleId = useId();
   const [selectedCategory, setSelectedCategory] = useState('');
   const [categoryMap, setCategoryMap] = useState<Record<string, string>>(() =>
     safeGet<Record<string, string>>(CATEGORY_KEY, {})
@@ -158,12 +165,14 @@ const ReadingToolsDrawer: React.FC<ReadingToolsDrawerProps> = ({
       <FocusTrap
         active={open}
         onEscape={onClose}
+        returnFocusTo={returnFocusTo}
+        labelledBy={titleId}
         className={`relative flex h-full w-full max-w-sm flex-col shadow-2xl outline-none ${
           darkMode ? 'bg-gray-800 text-gray-100' : 'bg-white text-gray-800'
         }`}
       >
         <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-700">
-          <h2 className="text-sm font-semibold">阅读工具箱</h2>
+          <h2 id={titleId} className="text-sm font-semibold">阅读工具箱</h2>
           <div className="flex items-center gap-1">
             <Button variant="ghost"
               type="button"
@@ -217,6 +226,7 @@ const ReadingToolsDrawer: React.FC<ReadingToolsDrawerProps> = ({
             <Button variant="ghost"
               key={item.id}
               type="button"
+              aria-pressed={tab === item.id}
               onClick={() => setTab(item.id)}
               className={`flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 tab === item.id

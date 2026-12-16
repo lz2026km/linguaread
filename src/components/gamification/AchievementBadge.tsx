@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock } from 'lucide-react';
 import type { Achievement } from '../../types';
 import Button from '../ui/Button';
 import { useTranslation } from 'react-i18next';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 
 
 interface AchievementBadgeProps {
@@ -15,6 +17,11 @@ interface AchievementBadgeProps {
 export default function AchievementBadge({ achievement, unlocked, progress = 0 }: AchievementBadgeProps) {
   const { t } = useTranslation();
   const [showDetails, setShowDetails] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const detailTitleId = useId();
+  const detailDialog = useDialogFocus(showDetails, () => setShowDetails(false), {
+    labelledBy: detailTitleId,
+  });
   const radius = 28;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (progress / 100) * circumference;
@@ -22,9 +29,11 @@ export default function AchievementBadge({ achievement, unlocked, progress = 0 }
   return (
     <>
       <motion.button
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.95 }}
+        type="button"
+        whileHover={prefersReducedMotion ? undefined : { scale: 1.1 }}
+        whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
         onClick={() => setShowDetails(true)}
+        aria-haspopup="dialog"
         className={`relative flex flex-col items-center gap-2 rounded-control p-3 transition-colors ${
           unlocked
             ? 'bg-amber-50 dark:bg-amber-900/20'
@@ -59,6 +68,7 @@ export default function AchievementBadge({ achievement, unlocked, progress = 0 }
           </svg>
 
           <div
+            aria-hidden="true"
             className={`absolute inset-0 flex items-center justify-center text-2xl ${
               unlocked ? '' : ' grayscale opacity-40'
             }`}
@@ -68,8 +78,10 @@ export default function AchievementBadge({ achievement, unlocked, progress = 0 }
 
           {unlocked && (
             <motion.div
-              initial={{ scale: 0 }}
+              aria-hidden="true"
+              initial={prefersReducedMotion ? false : { scale: 0 }}
               animate={{ scale: 1 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
               className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-green-500 shadow"
             >
               <span className="text-2xs text-white">✓</span>
@@ -89,21 +101,26 @@ export default function AchievementBadge({ achievement, unlocked, progress = 0 }
       <AnimatePresence>
         {showDetails && (
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.15 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
             onClick={() => setShowDetails(false)}
           >
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
+              ref={detailDialog.ref}
+              {...detailDialog.dialogProps}
+              initial={prefersReducedMotion ? false : { scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
+              exit={prefersReducedMotion ? undefined : { scale: 0.8, opacity: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xs rounded-card bg-white p-6 shadow-2xl dark:bg-gray-800"
+              className="w-full max-w-xs rounded-card bg-white p-6 shadow-2xl dark:bg-gray-800 outline-none"
             >
               <div className="flex flex-col items-center text-center">
                 <div
+                  aria-hidden="true"
                   className={`mb-3 text-5xl ${
                     unlocked ? '' : ' grayscale opacity-40'
                   }`}
@@ -111,7 +128,7 @@ export default function AchievementBadge({ achievement, unlocked, progress = 0 }
                   {unlocked ? achievement.icon : <Lock className="h-10 w-10 text-text-muted" />}
                 </div>
 
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                <h3 id={detailTitleId} className="text-lg font-bold text-gray-900 dark:text-white">
                   {achievement.title}
                 </h3>
                 <p className="mt-1 text-xs text-text-muted">

@@ -1,8 +1,10 @@
 import Button from '../ui/Button';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, MessageSquare, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 
 interface FeedbackData {
   category: 'bug' | 'feature' | 'improvement' | 'other';
@@ -33,6 +35,7 @@ const severities = [
 
 export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
   const { t } = useTranslation();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [step, setStep] = useState<'category' | 'details' | 'submitted'>('category');
   const [data, setData] = useState<FeedbackData>({
     category: 'bug',
@@ -63,38 +66,34 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
     }, 300);
   }, [onClose]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') handleClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, handleClose]);
+  const feedbackDialog = useDialogFocus(isOpen, handleClose, {
+    labelledBy: 'feedback-modal-title',
+  });
 
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          initial={{ opacity: 0 }}
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
         >
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={handleClose} aria-hidden="true" />
 
           <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="feedback-modal-title"
-            className="relative w-full max-w-lg bg-gray-900 rounded-card border border-white/10 shadow-2xl overflow-hidden"
-            initial={{ scale: 0.9, opacity: 0 }}
+            ref={feedbackDialog.ref}
+            {...feedbackDialog.dialogProps}
+            className="relative w-full max-w-lg bg-gray-900 rounded-card border border-white/10 shadow-2xl overflow-hidden outline-none"
+            initial={prefersReducedMotion ? false : { scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.9, opacity: 0 }}
+            exit={prefersReducedMotion ? undefined : { scale: 0.9, opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
           >
             <div className="flex items-center justify-between p-4 border-b border-white/10">
               <div className="flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-indigo-400" />
+                <MessageSquare className="w-5 h-5 text-indigo-400" aria-hidden="true" />
                 <h2 id="feedback-modal-title" className="text-lg font-semibold text-white">{t('feedbackForm.modalTitle', 'Send Feedback')}</h2>
               </div>
               <Button aria-label={t('common.close', 'Close')} variant="ghost" size="sm" onClick={handleClose} className="p-1 hover:bg-white/10 rounded-lg transition-colors">
@@ -157,8 +156,9 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                   )}
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">{t('feedbackForm.titleLabel', 'Title')}</label>
+                    <label htmlFor="feedback-title-input" className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">{t('feedbackForm.titleLabel', 'Title')}</label>
                     <input
+                      id="feedback-title-input"
                       type="text"
                       value={data.title}
                       onChange={(e) => setData((prev) => ({ ...prev, title: e.target.value }))}
@@ -168,8 +168,9 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">{t('feedbackForm.descriptionLabel', 'Description')}</label>
+                    <label htmlFor="feedback-description-input" className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">{t('feedbackForm.descriptionLabel', 'Description')}</label>
                     <textarea
+                      id="feedback-description-input"
                       value={data.description}
                       onChange={(e) => setData((prev) => ({ ...prev, description: e.target.value }))}
                       placeholder={t('feedbackForm.descriptionPlaceholder', 'Please describe in detail...')}
@@ -179,8 +180,9 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">{t('feedbackForm.emailOptional', 'Email (optional)')}</label>
+                    <label htmlFor="feedback-email-input" className="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">{t('feedbackForm.emailOptional', 'Email (optional)')}</label>
                     <input
+                      id="feedback-email-input"
                       type="email"
                       value={data.email}
                       onChange={(e) => setData((prev) => ({ ...prev, email: e.target.value }))}
@@ -195,10 +197,10 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                     className="w-full flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-gray-700 disabled:text-gray-500 text-white dark:text-white rounded-xl font-medium transition-colors"
                   >
                     {isSubmitting ? (
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <div aria-hidden="true" className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     ) : (
                       <>
-                        <Send className="w-4 h-4" />
+                        <Send className="w-4 h-4" aria-hidden="true" />
                         {t('feedbackForm.submitFeedback', 'Submit Feedback')}
                       </>
                     )}

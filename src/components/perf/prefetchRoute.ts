@@ -9,6 +9,7 @@
 const ROUTE_LOADERS: Record<string, () => Promise<unknown>> = {
   '/': () => import('../../pages/HomePage'),
   '/articles': () => import('../../pages/ArticlesListPage'),
+  '/listening': () => import('../../pages/ListeningPage'),
   '/courses': () => import('../../pages/CoursesListPage'),
   '/grammar': () => import('../../pages/GrammarPage'),
   '/quiz': () => import('../../pages/QuizPage'),
@@ -22,15 +23,15 @@ const ROUTE_LOADERS: Record<string, () => Promise<unknown>> = {
   '/search': () => import('../../pages/SearchPage'),
 };
 
-/** Routes whose chunk pulls in a large content corpus: prefetching them would
- *  compete with the page the user is actually reading. */
+/** Routes whose chunk still pulls in a large full-content corpus: prefetching
+ *  them would compete with the page the user is actually reading. Articles,
+ *  listening and search now render from compact build-time indexes, so their
+ *  route chunks are cheap enough to warm during idle time. */
 const HEAVY_ROUTES = new Set([
-  '/articles',
   '/grammar',
   '/vocabulary',
   '/exam-papers',
   '/quiz',
-  '/search',
 ]);
 
 const prefetchedRoutes = new Set<string>();

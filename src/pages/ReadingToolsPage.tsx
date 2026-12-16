@@ -422,7 +422,7 @@ const ReadingToolsPage: React.FC = () => {
 
             <div className="mt-4">
               {showAnnotations ? (
-                <div className="h-[460px] rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                <div id="reading-tools-annotations" className="h-[460px] rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
                   <AnnotationSidebar
                     annotations={visibleAnnotations}
                     onUpdate={handleUpdateAnnotation}
@@ -435,6 +435,8 @@ const ReadingToolsPage: React.FC = () => {
               ) : (
                 <Button variant="outline"
                   onClick={() => setShowAnnotations(true)}
+                  aria-expanded={showAnnotations}
+                  aria-controls="reading-tools-annotations"
                   className="w-full py-6 rounded-lg border border-dashed border-gray-300 text-sm text-text-muted hover:border-indigo-300 hover:text-indigo-600 transition-colors"
                 >
                   显示标注列表 ({visibleAnnotations.length})
@@ -458,6 +460,8 @@ const ReadingToolsPage: React.FC = () => {
               {recentArticle && !showProgress && (
                 <Button variant="ghost"
                   onClick={() => setShowProgress(true)}
+                  aria-expanded={showProgress}
+                  aria-controls="reading-tools-progress"
                   className="text-xs font-medium text-indigo-600 hover:text-indigo-700 transition-colors"
                 >
                   展开
@@ -466,7 +470,7 @@ const ReadingToolsPage: React.FC = () => {
             </div>
             {recentArticle ? (
               showProgress ? (
-                <div className="h-[600px]">
+                <div id="reading-tools-progress" className="h-[600px]">
                   <ReadingProgressSidebar
                     currentParagraph={currentParagraph}
                     totalParagraphs={totalParagraphs}
@@ -480,7 +484,7 @@ const ReadingToolsPage: React.FC = () => {
                   />
                 </div>
               ) : (
-                <p className="px-4 py-8 text-sm text-text-muted text-center">已收起阅读进度面板</p>
+                <p id="reading-tools-progress" className="px-4 py-8 text-sm text-text-muted text-center">已收起阅读进度面板</p>
               )
             ) : (
               <div className="px-4 py-10 text-center">
@@ -519,11 +523,17 @@ const ReadingToolsPage: React.FC = () => {
       </PageContainer>
 
       {/* 操作提示 */}
-      {notice && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-indigo-500 text-white px-4 py-2 rounded-full shadow-lg text-sm animate-fadeIn">
-          {notice}
-        </div>
-      )}
+      <div
+        role="status"
+        aria-live="polite"
+        className={
+          notice
+            ? 'fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-indigo-500 text-white px-4 py-2 rounded-full shadow-lg text-sm animate-fadeIn'
+            : 'sr-only'
+        }
+      >
+        {notice}
+      </div>
 
     </div>
   );

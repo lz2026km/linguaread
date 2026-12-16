@@ -1,9 +1,10 @@
 import Button from '../ui/Button';
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Users, BookOpen, Settings, Crown, Shield, UserMinus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/useApp';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import LeagueBadge from '../leagues/LeagueBadge';
 import { LeagueTier } from '../leagues/LeagueBadge';
 import { safeGet, safeSet } from '../../utils/storage';
@@ -62,6 +63,15 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
   const [showComposer, setShowComposer] = useState(false);
   const [postText, setPostText] = useState('');
+  const composerTitleId = useId();
+  const leaveTitleId = useId();
+  const composerDialog = useDialogFocus<HTMLFormElement>(showComposer, () => setShowComposer(false), {
+    labelledBy: composerTitleId,
+  });
+  const leaveDialog = useDialogFocus(showLeaveConfirm, () => setShowLeaveConfirm(false), {
+    role: 'alertdialog',
+    labelledBy: leaveTitleId,
+  });
   const [posts, setPosts] = useState<ClubPost[]>(() =>
     safeGet<ClubPost[]>(POSTS_KEY, []).filter((post) => post.clubId === club.id)
   );
@@ -118,20 +128,21 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
         <Button variant="ghost" size="sm"
           onClick={() => navigate(-1)}
+          aria-label="返回"
           className="absolute top-4 left-4 p-2 rounded-xl bg-black/30 text-white"
         >
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-5 h-5" aria-hidden="true" />
         </Button>
         <div className="absolute bottom-4 left-4 right-4">
           <h1 className="text-2xl font-bold text-white mb-1">{club.name}</h1>
           <div className="flex items-center gap-3 text-white/85 text-sm">
             <span className="flex items-center gap-1">
-              <Users className="w-4 h-4" />
+              <Users className="w-4 h-4" aria-hidden="true" />
               {club.memberCount} 成员
             </span>
             <span className="flex items-center gap-1">
-              <BookOpen className="w-4 h-4" />
-              {club.postCount} 甯栧瓙
+              <BookOpen className="w-4 h-4" aria-hidden="true" />
+              {club.postCount} 帖子
             </span>
           </div>
         </div>
@@ -152,13 +163,14 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
             </Button>
             <Button variant="outline" size="sm"
               onClick={() => setShowLeaveConfirm(true)}
+              aria-label="退出俱乐部"
               className={`px-4 py-2.5 rounded-xl border text-sm font-medium ${
                 darkMode
                   ? 'border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-800'
                   : 'border-gray-200 text-gray-600 hover:bg-gray-50'
               }`}
             >
-              <UserMinus className="w-4 h-4" />
+              <UserMinus className="w-4 h-4" aria-hidden="true" />
             </Button>
           </div>
         ) : (
@@ -177,6 +189,7 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
             <Button variant="outline" size="sm"
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
+              aria-pressed={activeTab === tab.id}
               className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.id
                   ? 'border-indigo-500 text-indigo-500'
@@ -288,18 +301,20 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
         <>
           <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setShowComposer(false)} aria-hidden="true" />
           <form
+            ref={composerDialog.ref}
+            {...composerDialog.dialogProps}
             onSubmit={handlePostSubmit}
-            className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] max-w-md rounded-card p-5 ${
+            className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] max-w-md rounded-card p-5 outline-none ${
               darkMode ? 'bg-gray-800' : 'bg-white'
             }`}
           >
-            <h3 className={`font-bold mb-3 ${darkMode ? 'text-white' : 'text-gray-800'}`}>发布动态</h3>
+            <h3 id={composerTitleId} className={`font-bold mb-3 ${darkMode ? 'text-white' : 'text-gray-800'}`}>发布动态</h3>
             <textarea
               value={postText}
               onChange={(e) => setPostText(e.target.value)}
               placeholder="分享你的学习心得..."
+              aria-label="动态内容"
               rows={4}
-              autoFocus
               className={`w-full p-3 rounded-xl border text-sm outline-none focus:ring-2 focus:ring-indigo-500 ${
                 darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'bg-gray-50 border-gray-200 text-gray-800'
               }`}
@@ -329,10 +344,14 @@ const ClubDetail: React.FC<ClubDetailProps> = ({ club, onJoin, onLeave }) => {
       {showLeaveConfirm && (
         <>
           <div className="fixed inset-0 bg-black/50 z-50" onClick={() => setShowLeaveConfirm(false)} aria-hidden="true" />
-          <div className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 rounded-card p-6 ${
-            darkMode ? 'bg-gray-800' : 'bg-white'
-          }`}>
-            <h3 className={`font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+          <div
+            ref={leaveDialog.ref}
+            {...leaveDialog.dialogProps}
+            className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 rounded-card p-6 outline-none ${
+              darkMode ? 'bg-gray-800' : 'bg-white'
+            }`}
+          >
+            <h3 id={leaveTitleId} className={`font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
               确认退出？
             </h3>
             <p className={`text-sm mb-4 ${darkMode ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500'}`}>

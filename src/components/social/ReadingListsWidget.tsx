@@ -2,6 +2,8 @@ import Button from '../ui/Button';
 import { useState, useCallback, useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 import {
   BookMarked,
   Plus,
@@ -91,21 +93,21 @@ export default function ReadingListsWidget() {
   const [shareFeedback, setShareFeedback] = useState('');
   const shareTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const publicCheckboxId = useId();
+  const nameInputId = useId();
+  const descriptionInputId = useId();
+  const detailTitleId = useId();
+  const createTitleId = useId();
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const detailDialog = useDialogFocus(selectedList !== null, () => setSelectedList(null), {
+    labelledBy: detailTitleId,
+  });
+  const createDialog = useDialogFocus(showCreateModal, () => setShowCreateModal(false), {
+    labelledBy: createTitleId,
+  });
 
   useEffect(() => () => {
     if (shareTimerRef.current) clearTimeout(shareTimerRef.current);
   }, []);
-
-  useEffect(() => {
-    if (!selectedList && !showCreateModal) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      if (showCreateModal) setShowCreateModal(false);
-      else if (selectedList) setSelectedList(null);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedList, showCreateModal]);
 
   const filteredLists = lists.filter((list) => {
     const matchesSearch = list.name.toLowerCase().includes(searchQuery.toLowerCase());
@@ -226,7 +228,19 @@ export default function ReadingListsWidget() {
             className="p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-600/50 hover:shadow-md transition-all"
           >
             <div className="flex items-start justify-between mb-2">
-              <div className="flex-1 min-w-0 cursor-pointer" onClick={() => setSelectedList(list)}>
+              <div
+                role="button"
+                tabIndex={0}
+                aria-haspopup="dialog"
+                className="flex-1 min-w-0 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                onClick={() => setSelectedList(list)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    setSelectedList(list);
+                  }
+                }}
+              >
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-white truncate">
                   {list.name}
                 </h3>
@@ -266,9 +280,10 @@ export default function ReadingListsWidget() {
                 )}
                 <Button variant="soft" size="sm"
                   onClick={() => handleShare(list.id)}
+                  aria-label={t('socialWidgets.readingLists.share', 'Share reading list')}
                   className="p-1.5 text-gray-600 dark:text-gray-300 hover:text-indigo-500 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                 >
-                  <Share2 className="w-3.5 h-3.5" />
+                  <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
                 </Button>
               </div>
             </div>
@@ -300,27 +315,29 @@ export default function ReadingListsWidget() {
       <AnimatePresence>
         {selectedList && (
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.15 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
           >
             <div
               className="absolute inset-0 bg-black/50"
               onClick={() => setSelectedList(null)}
+              aria-hidden="true"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              ref={detailDialog.ref}
+              {...detailDialog.dialogProps}
+              initial={prefersReducedMotion ? false : { scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="reading-list-detail-title"
-              className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl"
+              exit={prefersReducedMotion ? undefined : { scale: 0.9, opacity: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+              className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl outline-none"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h3 id="reading-list-detail-title" className="text-lg font-semibold text-gray-900 dark:text-white">{selectedList.name}</h3>
+                  <h3 id={detailTitleId} className="text-lg font-semibold text-gray-900 dark:text-white">{selectedList.name}</h3>
                   <p className="mt-1 text-sm text-gray-500 dark:text-gray-300">{selectedList.description}</p>
                 </div>
                 <Button variant="ghost" size="sm"
@@ -328,7 +345,7 @@ export default function ReadingListsWidget() {
                   aria-label="关闭"
                   className="p-1 text-gray-600 dark:text-gray-300 hover:text-gray-600 dark:hover:text-gray-600"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </Button>
               </div>
               <p className="mt-3 text-xs text-gray-600 dark:text-gray-300">
@@ -364,26 +381,28 @@ export default function ReadingListsWidget() {
       <AnimatePresence>
         {showCreateModal && (
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.15 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
           >
             <div
               className="absolute inset-0 bg-black/50"
               onClick={() => setShowCreateModal(false)}
+              aria-hidden="true"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              ref={createDialog.ref}
+              {...createDialog.dialogProps}
+              initial={prefersReducedMotion ? false : { scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="reading-list-create-title"
-              className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl"
+              exit={prefersReducedMotion ? undefined : { scale: 0.9, opacity: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+              className="relative z-10 w-full max-w-md bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl outline-none"
             >
               <div className="flex items-center justify-between mb-4">
-                <h3 id="reading-list-create-title" className="text-lg font-semibold text-gray-900 dark:text-white">
+                <h3 id={createTitleId} className="text-lg font-semibold text-gray-900 dark:text-white">
                   {t('socialWidgets.readingLists.createTitle', 'Create Reading List')}
                 </h3>
                 <Button variant="ghost" size="sm"
@@ -391,15 +410,16 @@ export default function ReadingListsWidget() {
                   aria-label={t('socialWidgets.readingLists.closeCreate', 'Close create reading list dialog')}
                   className="p-1 text-gray-600 dark:text-gray-300 hover:text-gray-600 dark:hover:text-gray-600"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </Button>
               </div>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
+                  <label htmlFor={nameInputId} className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
                     {t('socialWidgets.readingLists.listName', 'List Name')}
                   </label>
                   <input
+                    id={nameInputId}
                     type="text"
                     value={newListName}
                     onChange={(e) => setNewListName(e.target.value)}
@@ -408,10 +428,11 @@ export default function ReadingListsWidget() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
+                  <label htmlFor={descriptionInputId} className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
                     {t('socialWidgets.readingLists.description', 'Description')}
                   </label>
                   <textarea
+                    id={descriptionInputId}
                     value={newListDescription}
                     onChange={(e) => setNewListDescription(e.target.value)}
                     placeholder={t('socialWidgets.readingLists.descPlaceholder', 'Describe your list...')}

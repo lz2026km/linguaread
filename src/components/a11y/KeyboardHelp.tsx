@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Keyboard } from 'lucide-react';
 import { useApp } from '../../context/useApp';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 import Button from '../ui/Button';
 
 
@@ -33,7 +35,10 @@ const shortcuts: Shortcut[] = [
 
 const KeyboardHelp: React.FC = () => {
   const { darkMode } = useApp();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
+  const titleId = useId();
+  const helpDialog = useDialogFocus(isOpen, () => setIsOpen(false), { labelledBy: titleId });
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -42,10 +47,7 @@ const KeyboardHelp: React.FC = () => {
       e.preventDefault();
       setIsOpen(prev => !prev);
     }
-    if (e.key === 'Escape' && isOpen) {
-      setIsOpen(false);
-    }
-  }, [isOpen]);
+  }, []);
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
@@ -58,7 +60,7 @@ const KeyboardHelp: React.FC = () => {
     <>
       <Button variant="ghost"
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-24 right-4 z-40 w-10 h-10 rounded-full bg-indigo-500 text-white dark:text-white shadow-lg hover:bg-indigo-600 transition-colors flex items-center justify-center focus-visible:ring-2 focus-visible:ring-offset-2"
+        className="fixed bottom-24 right-20 z-40 w-10 h-10 rounded-full bg-indigo-500 text-white dark:text-white shadow-lg hover:bg-indigo-600 transition-colors flex items-center justify-center focus-visible:ring-2 focus-visible:ring-offset-2"
         aria-label="键盘快捷键帮助"
       >
         <Keyboard className="w-5 h-5" />
@@ -68,22 +70,27 @@ const KeyboardHelp: React.FC = () => {
         {isOpen && (
           <>
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={prefersReducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.15 }}
               className="fixed inset-0 z-50 bg-black/50"
               onClick={() => setIsOpen(false)}
+              aria-hidden="true"
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              ref={helpDialog.ref}
+              {...helpDialog.dialogProps}
+              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg max-h-[80vh] rounded-card shadow-2xl overflow-hidden ${
+              exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.95, y: 20 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: 'easeOut' }}
+              className={`fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg max-h-[80vh] rounded-card shadow-2xl overflow-hidden outline-none ${
                 darkMode ? 'bg-gray-800' : 'bg-white'
               }`}
             >
               <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-                <h2 className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+                <h2 id={titleId} className={`text-lg font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>
                   快捷键帮助
                 </h2>
                 <Button variant="ghost"
@@ -93,7 +100,7 @@ const KeyboardHelp: React.FC = () => {
                   }`}
                   aria-label="关闭"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </Button>
               </div>
 

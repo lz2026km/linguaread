@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect, useId } from 'react';
+import React, { useState, useMemo, useCallback, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
@@ -9,6 +9,7 @@ import {
   Repeat2,
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { downloadFile } from '../../services/annotations';
 import { getTodayDeck } from '../../services/srs/scheduler';
 import Button from '../ui/Button';
@@ -39,6 +40,10 @@ export default function WordLookupHistory({
   const [searchQuery, setSearchQuery] = useState('');
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showReview, setShowReview] = useState(false);
+  const clearConfirmDialog = useDialogFocus(showClearConfirm, () => setShowClearConfirm(false), {
+    role: 'alertdialog',
+    labelledBy: clearTitleId,
+  });
   const dueCards = useMemo(() => (showReview ? getTodayDeck(20) : []), [showReview]);
 
   const filteredHistory = useMemo(() => {
@@ -65,15 +70,6 @@ export default function WordLookupHistory({
     onClearHistory?.();
     setShowClearConfirm(false);
   }, [onClearHistory]);
-
-  useEffect(() => {
-    if (!showClearConfirm) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShowClearConfirm(false);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showClearConfirm]);
 
   const formatTime = (timestamp: string) => {
     return new Date(timestamp).toLocaleTimeString([], {
@@ -241,15 +237,15 @@ export default function WordLookupHistory({
             <div
               className="absolute inset-0 bg-black/50"
               onClick={() => setShowClearConfirm(false)}
+              aria-hidden="true"
             />
             <motion.div
+              ref={clearConfirmDialog.ref}
+              {...clearConfirmDialog.dialogProps}
               initial={prefersReducedMotion ? false : { scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
+              exit={prefersReducedMotion ? undefined : { scale: 0.9, opacity: 0 }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby={clearTitleId}
               className="relative z-10 w-full max-w-sm bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl"
             >
               <h3 id={clearTitleId} className="text-lg font-semibold text-gray-900 dark:text-white">

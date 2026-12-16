@@ -1016,6 +1016,7 @@ export default {
   notifications: {
     title: '通知中心',
     markAllRead: '全部已读',
+    markRead: '标为已读',
     clearAll: '清除全部',
     empty: '暂无通知',
     emptyDesc: '当有新消息时，会在这里显示',

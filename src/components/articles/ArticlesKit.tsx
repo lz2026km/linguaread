@@ -99,9 +99,18 @@ function snippetFor(article: Article, query: string): string | undefined {
 
 interface ArticlesKitProps {
   articles: Article[];
+  /** Called when the user searches body text so the page can upgrade to the full corpus. */
+  onRequestFullCorpus?: () => void;
+  fullCorpusLoading?: boolean;
+  fullCorpusError?: Error | null;
 }
 
-const ArticlesKit: React.FC<ArticlesKitProps> = ({ articles }) => {
+const ArticlesKit: React.FC<ArticlesKitProps> = ({
+  articles,
+  onRequestFullCorpus,
+  fullCorpusLoading = false,
+  fullCorpusError = null,
+}) => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [filters, setFilters] = useState<AdvancedFilterState>(() => ({
@@ -124,6 +133,13 @@ const ArticlesKit: React.FC<ArticlesKitProps> = ({ articles }) => {
     () => new Set(getFavoriteArticles().map((favorite) => favorite.articleId))
   );
   const [progressMap, setProgressMap] = useState<Record<string, ReadingProgress>>({});
+
+  // The list renders from the compact index first. As soon as the user
+  // searches, ask the page to load the full corpus so body-text matching
+  // keeps working exactly as before (the index only carries excerpts).
+  useEffect(() => {
+    if (query.trim()) onRequestFullCorpus?.();
+  }, [query, onRequestFullCorpus]);
 
   // Load real per-article progress (IndexedDB-backed cache).
   useEffect(() => {
@@ -346,6 +362,22 @@ const ArticlesKit: React.FC<ArticlesKitProps> = ({ articles }) => {
           </button>
         )}
       </div>
+
+      {fullCorpusLoading && (
+        <p role="status" className="text-xs text-text-muted">
+          正在加载全文语料，正文搜索稍后生效…
+        </p>
+      )}
+      {fullCorpusError && (
+        <p role="alert" className="text-xs text-amber-600 dark:text-amber-400">
+          全文语料加载失败，当前仅匹配标题、作者与摘要。
+          {onRequestFullCorpus && (
+            <button type="button" onClick={onRequestFullCorpus} className="ml-1 underline">
+              重试
+            </button>
+          )}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">

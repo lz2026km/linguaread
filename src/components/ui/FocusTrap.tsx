@@ -1,4 +1,4 @@
-import { useRef, useEffect, useCallback } from 'react';
+import { useRef, useEffect, useCallback, type RefObject } from 'react';
 
 const FOCUSABLE = [
   'a[href]',
@@ -22,11 +22,25 @@ function getFocusable(container: HTMLElement): HTMLElement[] {
   });
 }
 
+function focusIfPossible(el: HTMLElement | null | undefined): boolean {
+  if (!el) return false;
+  if (el === document.body || el === document.documentElement) return false;
+  if (!document.contains(el)) return false;
+  el.focus();
+  return document.activeElement === el;
+}
+
 export interface FocusTrapProps {
   children: React.ReactNode;
   active: boolean;
   onEscape?: () => void;
   returnFocus?: boolean;
+  /**
+   * Fallback focus target used when the previously focused element is gone or
+   * not focusable when the trap closes (for example when the trap opened from
+   * a menu item that unmounted in the same commit).
+   */
+  returnFocusTo?: RefObject<HTMLElement | null> | (() => HTMLElement | null);
   className?: string;
   /**
    * `dialog` (default) / `alertdialog` renders the container with dialog
@@ -47,6 +61,7 @@ export default function FocusTrap({
   active,
   onEscape,
   returnFocus = true,
+  returnFocusTo,
   className,
   role = 'dialog',
   labelledBy,
@@ -55,12 +70,16 @@ export default function FocusTrap({
 }: FocusTrapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const returnFocusToRef = useRef(returnFocusTo);
+  returnFocusToRef.current = returnFocusTo;
+  const onEscapeRef = useRef(onEscape);
+  onEscapeRef.current = onEscape;
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && onEscape) {
+      if (e.key === 'Escape' && onEscapeRef.current) {
         e.stopPropagation();
-        onEscape();
+        onEscapeRef.current();
         return;
       }
 
@@ -88,7 +107,7 @@ export default function FocusTrap({
         first.focus();
       }
     },
-    [onEscape]
+    []
   );
 
   useEffect(() => {
@@ -109,7 +128,13 @@ export default function FocusTrap({
       clearTimeout(timer);
       document.removeEventListener('keydown', handleKeyDown);
       if (returnFocus) {
-        previousFocusRef.current?.focus();
+        const previous = previousFocusRef.current;
+        previousFocusRef.current = null;
+        if (!focusIfPossible(previous)) {
+          const target = returnFocusToRef.current;
+          const fallback = typeof target === 'function' ? target() : target?.current;
+          focusIfPossible(fallback);
+        }
       }
     };
   }, [active, handleKeyDown, returnFocus]);

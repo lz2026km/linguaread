@@ -123,26 +123,23 @@ describe('lazy corpus pages (perf workstream)', () => {
     });
   }, 180000);
 
-  it('ArticlesListPage loads lazily and the search overlay still filters', async () => {
+  it('ArticlesListPage renders from the compact index immediately and the search overlay still filters', async () => {
     clearCorpusCache('articles');
     const { container } = renderPage(<ArticlesListPage />);
 
-    expect(container.textContent).toContain('正在加载文章库');
-
-    await waitFor(
-      () => expect(screen.queryByText(/正在加载文章库/)).not.toBeInTheDocument(),
-      { timeout: 120000 },
-    );
+    // No heavy-corpus loading state: the list renders from the generated index
+    // on the very first commit, before any full article module is requested.
+    expect(container.textContent).not.toContain('正在加载文章库');
     expect(screen.getByText(/共 \d+ 篇/).textContent).toMatch(/共 [1-9]\d* 篇/);
 
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: '搜索文章' }));
     await user.type(screen.getByPlaceholderText('搜索文章名..'), 'zzzz-no-such-article');
     expect(await screen.findByText('未找到相关文章')).toBeInTheDocument();
-  }, 180000);
+  }, 60000);
 
-  it('SearchPage loads the combined corpus lazily and still returns results', async () => {
-    clearCorpusCache('searchCorpus');
+  it('SearchPage renders its chrome immediately, prepares the quick index and still returns results', async () => {
+    clearCorpusCache('searchQuickIndex');
     const { container } = render(
       <MemoryRouter>
         <AppProvider>
@@ -153,13 +150,21 @@ describe('lazy corpus pages (perf workstream)', () => {
       </MemoryRouter>,
     );
 
+    // Chrome + empty-state preview render on the first commit (no blocking on
+    // the old combined 50+ MB corpus).
+    expect(screen.getByRole('textbox', { name: '搜索关键词' })).toBeInTheDocument();
+    expect(container.textContent).toContain('精选内容速览');
+
     await waitFor(
       () => {
+        expect(container.textContent).toContain('快速索引已就绪');
         expect(container.textContent).not.toContain('正在加载搜索索引');
         expect(container.textContent).not.toContain('搜索索引加载失败');
       },
-      { timeout: 180000 },
+      { timeout: 30000 },
     );
+
+    expect(screen.getByText(/快速索引已就绪/).textContent).toContain('文章 2375');
 
     const user = userEvent.setup();
     await user.type(screen.getByRole('textbox', { name: '搜索关键词' }), 'the');
@@ -170,5 +175,5 @@ describe('lazy corpus pages (perf workstream)', () => {
         ).toBeGreaterThan(0),
       { timeout: 30000 },
     );
-  }, 240000);
+  }, 60000);
 });

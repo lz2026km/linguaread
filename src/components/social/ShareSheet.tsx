@@ -3,6 +3,8 @@ import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion';
 import { Copy, Check, Twitter, Facebook, Mail, MessageCircle, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 import { sanitizeUrl } from '../../services/security/sanitize';
 
 interface ShareSheetProps {
@@ -69,22 +71,15 @@ const generateQRModules = (data: string): QRModule[] => {
 
 const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, description }) => {
   const { t } = useTranslation();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sheetDialog = useDialogFocus(open, onClose, { labelledBy: 'share-sheet-title' });
 
   useEffect(() => () => {
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
   }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose]);
 
   const markCopied = useCallback(() => {
     setCopyError('');
@@ -147,21 +142,22 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
       {open && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.15 }}
             className="absolute inset-0 bg-black/50"
             onClick={onClose}
+            aria-hidden="true"
           />
           <motion.div
-            initial={{ y: 300, opacity: 0 }}
+            ref={sheetDialog.ref}
+            {...sheetDialog.dialogProps}
+            initial={prefersReducedMotion ? false : { y: 300, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 300, opacity: 0 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="share-sheet-title"
-            className="relative z-10 w-full sm:max-w-md bg-white dark:bg-gray-800 rounded-t-2xl sm:rounded-card p-6 shadow-2xl"
+            exit={prefersReducedMotion ? undefined : { y: 300, opacity: 0 }}
+            transition={prefersReducedMotion ? { duration: 0 } : { type: 'spring', damping: 25, stiffness: 300 }}
+            className="relative z-10 w-full sm:max-w-md bg-white dark:bg-gray-800 rounded-t-2xl sm:rounded-card p-6 shadow-2xl outline-none"
           >
             <div className="flex items-center justify-between mb-4">
               <h3 id="share-sheet-title" className="text-lg font-semibold text-gray-900 dark:text-gray-100">
@@ -172,7 +168,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
                 aria-label="关闭分享"
                 className="p-1.5 text-gray-600 dark:text-gray-300 hover:text-gray-600 dark:hover:text-gray-600 transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </Button>
             </div>
 
@@ -250,6 +246,7 @@ const ShareSheet: React.FC<ShareSheetProps> = ({ open, onClose, title, url, desc
                 width={128}
                 height={128}
                 aria-label="分享链接二维码示意图"
+                role="img"
                 className="p-2 bg-white rounded-lg"
               >
                 <rect width={128} height={128} fill="#fff" />

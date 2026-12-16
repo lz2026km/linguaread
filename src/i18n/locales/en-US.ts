@@ -1016,6 +1016,7 @@ export default {
   notifications: {
     title: 'Notifications',
     markAllRead: 'Mark all read',
+    markRead: 'Mark as read',
     clearAll: 'Clear all',
     empty: 'No notifications',
     emptyDesc: 'New messages will appear here',

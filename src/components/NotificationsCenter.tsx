@@ -1,9 +1,11 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useId, useState, useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Bell, Check, CheckCheck, Trash2, Trophy, Clock, RefreshCw, Info, Inbox } from 'lucide-react';
 import { useApp } from '../context/useApp';
+import { useDialogFocus } from '../hooks/useDialogFocus';
+import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
 import {
 
   getNotifications,
@@ -75,8 +77,11 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { darkMode } = useApp();
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const titleId = useId();
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const drawerDialog = useDialogFocus(open, onClose, { labelledBy: titleId });
 
   const refresh = useCallback(() => {
     try {
@@ -94,15 +99,6 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
   useEffect(() => {
     if (open) refresh();
   }, [open, refresh]);
-
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, [open, onClose]);
 
   const grouped = useMemo(() => groupByDate(notifications, t), [notifications, t]);
 
@@ -162,20 +158,23 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
         {open && (
           <div className="fixed inset-0 z-50 flex justify-end">
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={prefersReducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.15 }}
               className="absolute inset-0 bg-black/40 backdrop-blur-sm"
               onClick={onClose}
+              aria-hidden="true"
             />
 
             <motion.div
-              initial={{ x: 380 }}
+              ref={drawerDialog.ref}
+              {...drawerDialog.dialogProps}
+              initial={prefersReducedMotion ? false : { x: 380 }}
               animate={{ x: 0 }}
-              exit={{ x: 380 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              className={`relative z-50 w-[380px] max-w-[90vw] h-full flex flex-col border-l shadow-2xl ${
+              exit={prefersReducedMotion ? undefined : { x: 380 }}
+              transition={prefersReducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 30 }}
+              className={`relative z-50 w-[380px] max-w-[90vw] h-full flex flex-col border-l shadow-2xl outline-none ${
                 darkMode
                   ? 'bg-gray-900 border-gray-700 shadow-black/50'
                   : 'bg-white border-gray-200 shadow-gray-300/30'
@@ -185,8 +184,8 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                 darkMode ? 'border-gray-700' : 'border-gray-200'
               }`}>
                 <div className="flex items-center gap-2">
-                  <Bell className={`w-5 h-5 ${darkMode ? 'text-text-muted' : 'text-gray-700'}`} />
-                  <h2 className={`text-base font-semibold ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                  <Bell className={`w-5 h-5 ${darkMode ? 'text-text-muted' : 'text-gray-700'}`} aria-hidden="true" />
+                  <h2 id={titleId} className={`text-base font-semibold ${darkMode ? 'text-white' : 'text-gray-900'}`}>
                     {t('notifications.title')}
                   </h2>
                   {unreadCount > 0 && (
@@ -213,7 +212,7 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                         : 'text-text-muted hover:bg-gray-100 hover:text-gray-700'
                     }`}
                   >
-                    <X className="w-5 h-5" />
+                    <X className="w-5 h-5" aria-hidden="true" />
                   </Button>
                 </div>
               </div>
@@ -248,18 +247,28 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                         return (
                           <motion.div
                             key={notif.id}
-                            layout
-                            initial={{ opacity: 0, x: 20 }}
+                            layout={!prefersReducedMotion}
+                            initial={prefersReducedMotion ? false : { opacity: 0, x: 20 }}
                             animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: 20 }}
-                            className={`group relative flex items-start gap-3 px-5 py-3 cursor-pointer transition-colors ${
+                            exit={prefersReducedMotion ? undefined : { opacity: 0, x: 20 }}
+                            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.target !== e.currentTarget) return;
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                handleNotificationClick(notif);
+                              }
+                            }}
+                            className={`group relative flex items-start gap-3 px-5 py-3 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 ${
                               darkMode
                                 ? `hover:bg-gray-800 ${!notif.read ? 'bg-gray-800/50' : ''}`
                                 : `hover:bg-gray-50 ${!notif.read ? 'bg-indigo-50/50' : ''}`
                             }`}
                             onClick={() => handleNotificationClick(notif)}
                           >
-                            <div className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${NOTIF_COLORS[notif.type]}`}>
+                            <div aria-hidden="true" className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${NOTIF_COLORS[notif.type]}`}>
                               <Icon className="w-4 h-4" />
                             </div>
                             <div className="flex-1 min-w-0">
@@ -270,7 +279,7 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                                   {notif.title}
                                 </span>
                                 {!notif.read && (
-                                  <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
+                                  <span aria-hidden="true" className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
                                 )}
                               </div>
                               <p className={`text-xs mt-0.5 line-clamp-2 ${
@@ -284,16 +293,17 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                                 {timeAgo(notif.createdAt, t)}
                               </span>
                             </div>
-                            <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                               {!notif.read && (
                                 <Button variant="ghost"
                                   onClick={(e) => { e.stopPropagation(); handleMarkRead(notif.id); }}
                                   className={`p-1 rounded-md transition-colors ${
                                     darkMode ? 'hover:bg-gray-700 text-text-muted' : 'hover:bg-gray-200 text-text-muted'
                                   }`}
-                                  title={t('notifications.markAllRead')}
+                                  title={t('notifications.markRead', '标为已读')}
+                                  aria-label={t('notifications.markRead', '标为已读')}
                                 >
-                                  <Check className="w-3.5 h-3.5" />
+                                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
                                 </Button>
                               )}
                               <Button variant="ghost"
@@ -302,8 +312,9 @@ const NotificationsCenter: React.FC<NotificationsCenterProps> = ({
                                   darkMode ? 'hover:bg-gray-700 text-text-muted' : 'hover:bg-gray-200 text-text-muted'
                                 }`}
                                 title={t('notifications.delete')}
+                                aria-label={t('notifications.delete')}
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                               </Button>
                             </div>
                           </motion.div>

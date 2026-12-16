@@ -13,6 +13,16 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.44',
+    date: '2026-12-16',
+    changes: [
+      '性能：首页推荐改为按需加载不再解析15.6MB文章全库；文章/听力列表首屏显著提速',
+      '性能：搜索页索引构建优化，结果更快可见；语料预取在空闲时进行',
+      '无障碍：剩余对话框补齐焦点陷阱/Escape/焦点归还与语义',
+      '版本号统一为v7.1.44',
+    ],
+  },
+  {
     version: '7.1.43',
     date: '2026-12-15',
     changes: [

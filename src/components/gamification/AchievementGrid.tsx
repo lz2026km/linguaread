@@ -1,10 +1,12 @@
-import React, { useState, useMemo } from 'react';
+import React, { useId, useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Lock, Star, X } from 'lucide-react';
 import { ACHIEVEMENTS, Achievement } from '../../data/achievements';
 import { getUnlockedAchievements } from '../../utils/storage';
 import Button from '../ui/Button';
 import { useTranslation } from 'react-i18next';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
+import { usePrefersReducedMotion } from '../../hooks/useMediaQuery';
 
 
 interface AchievementGridProps {
@@ -26,6 +28,11 @@ export default function AchievementGrid({ filterCategory = 'all' }: AchievementG
   const { t } = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState(filterCategory);
   const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const detailTitleId = useId();
+  const detailDialog = useDialogFocus(selectedAchievement !== null, () => setSelectedAchievement(null), {
+    labelledBy: detailTitleId,
+  });
 
   const unlockedIds = useMemo(() => {
     const unlocked = getUnlockedAchievements();
@@ -49,6 +56,8 @@ export default function AchievementGrid({ filterCategory = 'all' }: AchievementG
         {CATEGORIES.map((cat) => (
           <Button variant="ghost"
             key={cat}
+            type="button"
+            aria-pressed={selectedCategory === cat}
             onClick={() => setSelectedCategory(cat)}
             className={`px-3 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-colors ${
               selectedCategory === cat
@@ -67,7 +76,7 @@ export default function AchievementGrid({ filterCategory = 'all' }: AchievementG
           {t('miscUi.unlockedCount', { count: unlockedCount, total: filteredAchievements.length, defaultValue: '{{count}}/{{total}} unlocked' })}
         </span>
         <div className="flex items-center gap-1">
-          <Trophy className="w-3 h-3 text-amber-500" />
+          <Trophy className="w-3 h-3 text-amber-500" aria-hidden="true" />
           {t('miscUi.totalCount', { count: unlockedIds.size, total: ACHIEVEMENTS.length, defaultValue: '{{count}}/{{total}} total' })}
         </div>
       </div>
@@ -79,17 +88,19 @@ export default function AchievementGrid({ filterCategory = 'all' }: AchievementG
           return (
             <motion.button
               key={achievement.id}
-              initial={{ opacity: 0, scale: 0.9 }}
+              type="button"
+              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: i * 0.03 }}
+              transition={{ delay: prefersReducedMotion ? 0 : i * 0.03, duration: prefersReducedMotion ? 0 : 0.2 }}
               onClick={() => setSelectedAchievement(achievement)}
+              aria-haspopup="dialog"
               className={`relative flex flex-col items-center p-3 rounded-control border transition-all ${
                 isUnlocked
                   ? 'bg-gradient-to-b from-amber-50 to-white dark:from-amber-900/20 dark:to-gray-800 border-amber-200 dark:border-amber-700/50 hover:shadow-md'
                   : 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 opacity-60 hover:opacity-80'
               }`}
             >
-              <span className="text-2xl mb-1">{achievement.icon}</span>
+              <span className="text-2xl mb-1" aria-hidden="true">{achievement.icon}</span>
               <span className="text-2xs font-medium text-gray-600 dark:text-text-muted text-center line-clamp-2">
                 {achievement.titleZh}
               </span>
@@ -112,9 +123,10 @@ export default function AchievementGrid({ filterCategory = 'all' }: AchievementG
       <AnimatePresence>
         {selectedAchievement && (
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.15 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
           >
             <div
@@ -123,15 +135,16 @@ export default function AchievementGrid({ filterCategory = 'all' }: AchievementG
               aria-hidden="true"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              ref={detailDialog.ref}
+              {...detailDialog.dialogProps}
+              initial={prefersReducedMotion ? false : { scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="achievement-detail-title"
-              className="relative z-10 w-full max-w-sm bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl"
+              exit={prefersReducedMotion ? undefined : { scale: 0.9, opacity: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+              className="relative z-10 w-full max-w-sm bg-white dark:bg-gray-800 rounded-card p-6 shadow-xl outline-none"
             >
               <Button variant="ghost"
+                type="button"
                 onClick={() => setSelectedAchievement(null)}
                 aria-label={t('common.close', 'Close')}
                 className="absolute top-4 right-4 p-1 text-text-muted hover:text-gray-600 dark:hover:text-text-muted"
@@ -140,8 +153,8 @@ export default function AchievementGrid({ filterCategory = 'all' }: AchievementG
               </Button>
 
               <div className="text-center space-y-3">
-                <span className="text-5xl">{selectedAchievement.icon}</span>
-                <h3 id="achievement-detail-title" className="text-lg font-bold text-gray-900 dark:text-white">
+                <span className="text-5xl" aria-hidden="true">{selectedAchievement.icon}</span>
+                <h3 id={detailTitleId} className="text-lg font-bold text-gray-900 dark:text-white">
                   {selectedAchievement.titleZh}
                 </h3>
                 <p className="text-sm text-text-muted">

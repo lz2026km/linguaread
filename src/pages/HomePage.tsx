@@ -17,7 +17,8 @@ import Button from '../components/ui/Button';
 import ProgressRing from '../components/ui/ProgressRing';
 import XpWidget from '../components/XpWidget';
 import { LEVELS, Level } from '../types';
-import { loadHomeDigest, type HomeDigest } from '../services/home/homeDigest';
+import type { HomeDigest } from '../services/home/homeDigest';
+import { getCompactHomeDigest } from '../components/home/homeCompactDigest';
 import { getCountryOfTheDay, Country } from '../data/countries';
 import { useApp } from '../context/useApp';
 import { getReadingTime, formatReadingTime, getCourseOverallProgress, checkIn, isCheckedIn, getMonthlyCheckInCount, getYearlyCheckInCount, getCheckInDatesByMonth } from '../utils/storage';
@@ -29,6 +30,7 @@ import { normalizePlacementLevel } from '../services/onboarding/placement';
 import { trackEvent } from '../services/analytics/eventBus';
 import { processGoalEvents } from '../services/goals/goalService';
 import { markTaskDone } from '../services/plan/dailyPlan';
+import { prefetchRoute } from '../components/perf/prefetchRoute';
 
 const HomePage: React.FC = () => {
   const { selectedLevel, setSelectedLevel, favorites, darkMode } = useApp();
@@ -49,14 +51,34 @@ const HomePage: React.FC = () => {
 
   // 今日国家
   const [countryOfTheDay, setCountryOfTheDay] = useState<Country | null>(null);
-  // 首页摘要：内容语料在首屏后按需加载，只保留计数与预览数据
-  const [digest, setDigest] = useState<HomeDigest | null>(null);
+  // 首页摘要：来自构建期生成的紧凑索引，无需在首屏后加载数十 MB 语料
+  const [digest] = useState<HomeDigest>(() => getCompactHomeDigest());
 
   useEffect(() => {
     setTotalReadingTime(getReadingTime());
     const today = new Date().toISOString().split('T')[0];
     setTodayCheckedIn(isCheckedIn(today));
     setCountryOfTheDay(getCountryOfTheDay());
+  }, []);
+
+  // 首屏完成后利用空闲时间预取轻量路由块（列表/听力/搜索均已改为紧凑索引），
+  // 不阻塞首屏，也不预取任何完整重型语料。
+  useEffect(() => {
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout?: number }) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+    const run = () => {
+      for (const to of ['/articles', '/listening', '/search']) {
+        prefetchRoute(to).catch(() => {});
+      }
+    };
+    if (typeof idleWindow.requestIdleCallback === 'function') {
+      const handle = idleWindow.requestIdleCallback(run, { timeout: 2500 });
+      return () => idleWindow.cancelIdleCallback?.(handle);
+    }
+    const handle = window.setTimeout(run, 1800);
+    return () => window.clearTimeout(handle);
   }, []);
 
   // Apply the placement level from onboarding as the default level the first
@@ -75,20 +97,6 @@ const HomePage: React.FC = () => {
     const placed = normalizePlacementLevel(profile.level);
     if (placed) setSelectedLevel(placed);
   }, [setSelectedLevel]);
-
-  useEffect(() => {
-    let cancelled = false;
-    loadHomeDigest()
-      .then((value) => {
-        if (!cancelled) setDigest(value);
-      })
-      .catch(() => {
-        // Content digest is decorative; the page stays usable without it.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const { monthlyCount, yearlyCount, checkInDates } = useMemo(
     () => ({

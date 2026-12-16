@@ -27,12 +27,24 @@ const ClubCard: React.FC<ClubCardProps> = ({
 }) => {
   const { darkMode } = useApp();
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onClick();
+    }
+  };
+
   return (
     <motion.div
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.98 }}
       onClick={onClick}
-      className={`rounded-card overflow-hidden border cursor-pointer transition-shadow hover:shadow-lg ${
+      onKeyDown={handleKeyDown}
+      role="button"
+      tabIndex={0}
+      aria-label={name}
+      aria-haspopup="dialog"
+      className={`rounded-card overflow-hidden border cursor-pointer transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 ${
         darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
       }`}
     >
@@ -70,12 +82,12 @@ const ClubCard: React.FC<ClubCardProps> = ({
 
         <div className="flex items-center gap-4 text-xs text-gray-600 dark:text-gray-300">
           <span className="flex items-center gap-1">
-            <Users className="w-3 h-3" />
+            <Users className="w-3 h-3" aria-hidden="true" />
             {memberCount} 成员
           </span>
           <span className="flex items-center gap-1">
-            <BookOpen className="w-3 h-3" />
-            {postCount} 甯栧瓙
+            <BookOpen className="w-3 h-3" aria-hidden="true" />
+            {postCount} 帖子
           </span>
         </div>
       </div>

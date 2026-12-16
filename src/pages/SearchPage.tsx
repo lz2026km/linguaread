@@ -28,8 +28,14 @@ import { useToast } from '../components/ui/useToast';
 import { useLazyCorpus } from '../hooks/useLazyCorpus';
 import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import { useApp } from '../context/useApp';
-import type { Article, Course, GrammarItem, QuizQuestion } from '../types';
-import type { ExamPaper } from '../data/exams';
+import {
+  getFeaturedQuickResults,
+  getQuickSearchStats,
+  getQuickSpellCandidates,
+  searchQuickIndex,
+  type QuickSearchResult,
+  type QuickSearchSources,
+} from '../services/search/quickIndex';
 import { analyzeQuery, type IntentType, type QueryIntent } from '../services/search/queryUnderstanding';
 import { getRelatedSearches, recordSearchForRelated, type RelatedSearch } from '../services/search/relatedSearches';
 import { extractEntitiesV2, getRelatedConceptsV2 } from '../services/search/advanced/knowledgeGraphV2';
@@ -70,9 +76,10 @@ import {
   type SearchResult as OrchestratedSearchResult,
 } from '../services/search/advanced/searchOrchestrator';
 import type { CorpusEntry } from '../services/search/corpus';
-// PERF: the advanced Search Kit and the modal pull in the full search corpus
-// and analytics stack. They are split into their own chunks and only fetched
-// when the user actually opens them.
+// PERF: the advanced Search Kit and the modal pull in the full search engine /
+// corpus and analytics stack. They are split into their own chunks and only
+// fetched when the user actually opens them — the modal must stay unmounted
+// until `modalOpen` so its engine corpus is never requested on first paint.
 const SearchKitWorkspace = React.lazy(() => import('../components/search/SearchKitWorkspace'));
 const SearchModal = React.lazy(() => import('../components/search/SearchModal'));
 import SearchVoiceButton from '../components/search/SearchVoiceButton';
@@ -246,55 +253,35 @@ function translateContextReason(reason: string): string {
     .replace(/;/g, '；');
 }
 
-interface SearchCorpus {
-  articles: Article[];
-  grammarData: GrammarItem[];
-  courses: Course[];
-  exams: ExamPaper[];
-  quizQuestions: QuizQuestion[];
-  getArticlesByLevel: (level: string) => Article[];
-}
-
 /**
- * The search page needs five large corpus modules. They are merged into one
- * lazy loader so this page's own chunk no longer carries any of the data.
+ * Quick search now runs entirely on the compact, build-time generated index
+ * (~6 MB of metadata/excerpts instead of 50+ MB of full corpora). The five
+ * generated chunks load in parallel after the page chrome has painted.
  */
+type SearchCorpus = QuickSearchSources;
+
 const loadSearchCorpus = async (): Promise<SearchCorpus> => {
   const [articlesModule, grammarModule, coursesModule, examsModule, quizModule] = await Promise.all([
-    import('../data/articles'),
-    import('../data/grammar'),
-    import('../data/courses'),
-    import('../data/exams'),
-    import('../data/quiz'),
+    import('../data/generated/articlesIndex'),
+    import('../data/generated/searchGrammarIndex'),
+    import('../data/generated/searchCoursesIndex'),
+    import('../data/generated/searchExamsIndex'),
+    import('../data/generated/searchQuizIndex'),
   ]);
   return {
-    articles: articlesModule.articles,
-    getArticlesByLevel: articlesModule.getArticlesByLevel,
-    grammarData: grammarModule.grammarData,
-    courses: coursesModule.courses,
-    exams: examsModule.exams,
-    quizQuestions: quizModule.quizQuestions,
+    articles: articlesModule.articlesIndex,
+    grammar: grammarModule.grammarQuickIndex,
+    courses: coursesModule.coursesQuickIndex,
+    exams: {
+      papers: examsModule.examPapersQuickIndex,
+      questions: examsModule.examQuestionsQuickIndex,
+    },
+    quiz: quizModule.quizQuickIndex,
   };
 };
 
-let spellCandidatesCache: string[] | null = null;
-
 function getSpellCandidates(corpus: SearchCorpus): string[] {
-  if (spellCandidatesCache) return spellCandidatesCache;
-  const terms = new Set<string>();
-  for (const article of corpus.articles) {
-    if (article.title) terms.add(article.title);
-  }
-  for (const item of corpus.grammarData) {
-    if (item.title) terms.add(item.title);
-  }
-  for (const question of corpus.quizQuestions) {
-    if (question.word) terms.add(question.word);
-  }
-  spellCandidatesCache = Array.from(terms)
-    .filter(term => /^[a-zA-Z][a-zA-Z\s'-]*$/.test(term) && term.length <= 30)
-    .slice(0, 300);
-  return spellCandidatesCache;
+  return getQuickSpellCandidates(corpus);
 }
 
 function difficultyLabel(difficulty: number): string {
@@ -303,108 +290,8 @@ function difficultyLabel(difficulty: number): string {
   return '高级';
 }
 
-const quickSearchCache = new Map<string, SearchResult[]>();
-const QUICK_SEARCH_CACHE_LIMIT = 40;
-
 function buildSearchResults(lowerQuery: string, corpus: SearchCorpus): SearchResult[] {
-  const cached = quickSearchCache.get(lowerQuery);
-  if (cached) return cached;
-  const results = buildSearchResultsUncached(lowerQuery, corpus);
-  quickSearchCache.set(lowerQuery, results);
-  if (quickSearchCache.size > QUICK_SEARCH_CACHE_LIMIT) {
-    const oldest = quickSearchCache.keys().next().value;
-    if (oldest !== undefined) quickSearchCache.delete(oldest);
-  }
-  return results;
-}
-
-function buildSearchResultsUncached(lowerQuery: string, corpus: SearchCorpus): SearchResult[] {
-  const articlesResults: SearchResult[] = corpus.articles
-    .filter(a =>
-      a.titleZh.toLowerCase().includes(lowerQuery) ||
-      a.contentEn.toLowerCase().includes(lowerQuery) ||
-      a.contentZh.toLowerCase().includes(lowerQuery)
-    )
-    .slice(0, 5)
-    .map(a => ({
-      type: 'article' as const,
-      id: a.id,
-      title: a.title,
-      titleZh: a.titleZh,
-      content: a.contentZh || a.contentEn,
-      matchField: a.titleZh.toLowerCase().includes(lowerQuery) ? 'title' : 'content'
-    }));
-
-  const grammarResults: SearchResult[] = corpus.grammarData
-    .filter(g =>
-      g.titleZh.toLowerCase().includes(lowerQuery) ||
-      g.content.toLowerCase().includes(lowerQuery)
-    )
-    .slice(0, 5)
-    .map(g => ({
-      type: 'grammar' as const,
-      id: g.id,
-      title: g.title,
-      titleZh: g.titleZh,
-      content: g.content,
-      matchField: g.titleZh.toLowerCase().includes(lowerQuery) ? 'title' : 'content'
-    }));
-
-  const coursesResults: SearchResult[] = corpus.courses
-    .flatMap(c => c.units.map(u => ({ course: c, unit: u })))
-    .filter(({ unit }) =>
-      unit.titleZh.toLowerCase().includes(lowerQuery) ||
-      unit.contentEn.toLowerCase().includes(lowerQuery) ||
-      unit.contentZh.toLowerCase().includes(lowerQuery)
-    )
-    .slice(0, 5)
-    .map(({ course, unit }) => ({
-      type: 'course' as const,
-      id: `${course.id}-${unit.id}`,
-      title: unit.title,
-      titleZh: unit.titleZh,
-      content: unit.contentZh || unit.contentEn,
-      matchField: unit.titleZh.toLowerCase().includes(lowerQuery) ? 'title' : 'content'
-    }));
-
-  const examsResults: SearchResult[] = corpus.exams
-    .flatMap(e => e.questions.map(q => ({ exam: e, question: q })))
-    .filter(({ question }) =>
-      question.question.toLowerCase().includes(lowerQuery) ||
-      question.questionZh.toLowerCase().includes(lowerQuery)
-    )
-    .slice(0, 5)
-    .map(({ exam, question }) => ({
-      type: 'exam' as const,
-      id: `${exam.id}-${question.id}`,
-      title: exam.title,
-      titleZh: exam.titleZh,
-      content: question.questionZh || question.question,
-      matchField: question.questionZh.toLowerCase().includes(lowerQuery) ? 'title' : 'content'
-    }));
-
-  const quizResults: SearchResult[] = corpus.quizQuestions
-    .filter(q =>
-      q.word.toLowerCase().includes(lowerQuery) ||
-      q.correctAnswer.toLowerCase().includes(lowerQuery)
-    )
-    .slice(0, 5)
-    .map(q => ({
-      type: 'quiz' as const,
-      id: q.id,
-      title: q.word,
-      titleZh: q.correctAnswer,
-      content: q.phonetic ? `音标: ${q.phonetic}` : q.correctAnswer,
-      matchField: q.word.toLowerCase().includes(lowerQuery) ? 'title' : 'content'
-    }));
-
-  return [
-    ...articlesResults,
-    ...grammarResults,
-    ...coursesResults,
-    ...examsResults,
-    ...quizResults,
-  ];
+  return searchQuickIndex(corpus, lowerQuery);
 }
 
 function mapEngineResults(results: EngineSearchResult[], query: string): SearchResult[] {
@@ -502,17 +389,20 @@ function quickResultScore(result: SearchResult, query: string): number {
   return Math.min(1, score);
 }
 
-function applyHybridRanking(results: SearchResult[], query: string, corpus: SearchCorpus): SearchResult[] {
+function applyHybridRanking(results: SearchResult[], query: string, corpus: SearchCorpus | null): SearchResult[] {
   if (results.length === 0) return results;
   try {
     const engineList = results.map(result => ({
       id: `${result.type}-${result.id}`,
       score: result.score ?? 0,
     }));
-    const quickList = buildSearchResults(query.toLowerCase(), corpus).map(result => ({
-      id: `${result.type}-${result.id}`,
-      score: quickResultScore(result, query),
-    }));
+    const quickList = corpus
+      ? buildSearchResults(query.toLowerCase(), corpus).map(result => ({
+          id: `${result.type}-${result.id}`,
+          score: quickResultScore(result, query),
+        }))
+      : [];
+    if (quickList.length === 0) return results;
 
     const merged = mergeRankLists(engineList, quickList);
     if (merged.length === 0) return results;
@@ -562,7 +452,8 @@ function toCorpusEntry(result: SearchResult): CorpusEntry {
 }
 
 function buildOrchestratorCorpus(corpus: SearchCorpus) {
-  const articleItems = corpus.getArticlesByLevel('junior')
+  const articleItems = corpus.articles
+    .filter(article => article.level === 'junior')
     .slice(0, 20)
     .map(article => ({
       id: `article-${article.id}`,
@@ -574,7 +465,7 @@ function buildOrchestratorCorpus(corpus: SearchCorpus) {
       level: article.level,
       category: article.category,
     }));
-  const grammarItems = corpus.grammarData.slice(0, 12).map(item => ({
+  const grammarItems = corpus.grammar.slice(0, 12).map(item => ({
     id: `grammar-${item.id}`,
     title: item.title,
     titleZh: item.titleZh,
@@ -739,9 +630,10 @@ const SearchPage: React.FC = () => {
   const storageWarnedRef = useRef(false);
   const { darkMode } = useApp();
   const { toast } = useToast();
-  // 搜索语料（文章/语法/课程/试卷/测验）按需加载，首屏不再携带数 MB 数据。
+  // 快速搜索使用构建期生成的紧凑索引（约 6 MB 元数据/摘要），页面外壳先渲染，
+  // 不再在首屏解析文章/语法/课程/试卷/测验的 50+ MB 完整语料。
   const { data: corpus, loading: corpusLoading, error: corpusError, retry: retryCorpus } = useLazyCorpus(
-    'searchCorpus',
+    'searchQuickIndex',
     loadSearchCorpus,
   );
   // Debounce the expensive keyword pipelines (spelling, AI chips) so typing a
@@ -805,9 +697,9 @@ const SearchPage: React.FC = () => {
     };
   }, [query, semanticMode, toast]);
 
-  // 全文搜索引擎（防抖，失败或空结果时回退到快速搜索）
+  // 全文搜索引擎（防抖，失败或空结果时回退到快速搜索；完整语料仅在启用全文引擎时加载）
   useEffect(() => {
-    if (!engineMode || !query.trim() || !corpus) {
+    if (!engineMode || !query.trim()) {
       setEngineResults([]);
       setEngineLoading(false);
       return;
@@ -931,6 +823,13 @@ const SearchPage: React.FC = () => {
     searchResults.courses.length +
     searchResults.exams.length +
     searchResults.quiz.length;
+
+  // 空搜索词时的真实内容速览：直接来自紧凑快速索引，证明索引已就绪。
+  const quickStats = useMemo(() => (corpus ? getQuickSearchStats(corpus) : null), [corpus]);
+  const featuredResults = useMemo<QuickSearchResult[]>(
+    () => (corpus ? getFeaturedQuickResults(corpus) : []),
+    [corpus],
+  );
 
   // 语义扩展匹配：使用语义分析产出的扩展词/跨语言词补充结果
   const semanticExtraResults = useMemo(() => {
@@ -1936,7 +1835,7 @@ const SearchPage: React.FC = () => {
             filters={activeFilters}
             resultCount={effectiveResultCount}
             onClearAll={clearAllFilters}
-            busy={engineLoading || debouncedQuery !== query.trim()}
+            busy={engineLoading || corpusLoading || debouncedQuery !== query.trim()}
           />
         )}
 
@@ -2135,6 +2034,58 @@ const SearchPage: React.FC = () => {
           />
         )}
 
+        {/* 空搜索词时的精选内容速览（来自构建期紧凑索引的真实条目） */}
+        {!query.trim() && (
+          <section className={`rounded-xl border p-4 mb-4 ${panelClass}`} aria-label="精选内容速览">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 className={`text-sm font-semibold flex items-center ${sectionTitleClass}`}>
+                <Zap className="w-4 h-4 mr-1.5" />精选内容速览
+              </h2>
+              {quickStats && (
+                <span className={`text-xs ${subTextClass}`}>
+                  快速索引已就绪 · 文章 {quickStats.articles} · 语法 {quickStats.grammar} · 课程单元 {quickStats.courses} · 试卷 {quickStats.exams} · 测验 {quickStats.quiz}
+                </span>
+              )}
+            </div>
+            {featuredResults.length > 0 ? (
+              <>
+                {selectedResult && <div className="mb-4">{renderSelectedCard()}</div>}
+                <div className="grid gap-3 md:grid-cols-2">
+                  {featuredResults.map(result => (
+                    <button
+                      key={`${result.type}-${result.id}`}
+                      type="button"
+                      onClick={() => setSelectedResult(result)}
+                      className={`text-left rounded-lg border p-3 transition-colors ${
+                        darkMode
+                          ? 'border-gray-700 bg-gray-900 hover:bg-gray-700'
+                          : 'border-gray-100 bg-gray-50 hover:bg-gray-100'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 mb-1">
+                        <span className={`px-2 py-0.5 rounded text-xs font-medium ${badgeClass}`}>
+                          {TYPE_LABELS[result.type]}
+                        </span>
+                        <span className={`text-sm font-semibold truncate ${textClass}`}>
+                          {result.titleZh || result.title}
+                        </span>
+                      </span>
+                      <span className={`block text-xs truncate ${subTextClass}`}>{result.title}</span>
+                      <span className={`mt-1 block text-xs line-clamp-2 ${subTextClass}`}>
+                        {result.content.slice(0, 80)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : corpusLoading ? (
+              <p className={`text-xs ${subTextClass}`}>正在准备快速索引…</p>
+            ) : (
+              <p className={`text-xs ${subTextClass}`}>快速索引暂不可用，可直接输入关键词重试。</p>
+            )}
+          </section>
+        )}
+
         {/* 搜索历史 */}
         {!query.trim() && history.length > 0 && (
           <section className={`rounded-xl border p-4 mb-4 ${panelClass}`}>
@@ -2174,8 +2125,8 @@ const SearchPage: React.FC = () => {
           </section>
         )}
 
-        {/* 有搜索词但无结果：提示改词或清除筛选 */}
-        {query.trim() && totalResults === 0 && visibleSemanticExtraResults.length === 0 && !usingEngineResults && !engineLoading && (
+        {/* 有搜索词但无结果：提示改词或清除筛选（索引仍在加载时不提前报空） */}
+        {query.trim() && corpus && !corpusLoading && totalResults === 0 && visibleSemanticExtraResults.length === 0 && !usingEngineResults && !engineLoading && (
           <SearchEmptyState
             variant="no-results"
             hasActiveFilters={activeFilters.length > 0}
@@ -2368,9 +2319,11 @@ const SearchPage: React.FC = () => {
           </div>
         )}
       </div>
-      <Suspense fallback={null}>
-        <SearchModal open={modalOpen} onClose={() => dispatchUi({ type: 'closeModal' })} />
-      </Suspense>
+      {modalOpen && (
+        <Suspense fallback={null}>
+          <SearchModal open={modalOpen} onClose={() => dispatchUi({ type: 'closeModal' })} />
+        </Suspense>
+      )}
     </div>
   );
 };

@@ -6,7 +6,7 @@ import { Sparkles, Clock, BookOpen, ArrowRight, Info } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 import { Article, Level } from '../../types';
 import { getRecommendations } from '../../services/recommendation';
-import { articles } from '../../data/articles';
+import { useLazyCorpus } from '../../hooks/useLazyCorpus';
 import { getReadingHistory } from '../../utils/storage/readingHistory';
 
 const LEVEL_MAP: Record<Level, string> = {
@@ -51,12 +51,20 @@ const UpNextRecommendations: React.FC = () => {
   const { darkMode, selectedLevel, favoriteArticles } = useApp();
   const lang = i18n.language;
 
+  // The full 15 MB article corpus is no longer imported into the home route.
+  // Recommendations come from the compact build-time index loaded after first
+  // paint, so the rest of the dashboard renders before this section arrives.
+  const { data: articleIndexModule } = useLazyCorpus(
+    'articlesIndex',
+    () => import('../../data/generated/articlesIndex'),
+  );
+
   const readingHistory = useMemo(() => {
     return getReadingHistory().map((item) => item.articleId);
   }, []);
 
   const recommendations = useMemo(() => {
-    const allArticles = (articles || []) as Article[];
+    const allArticles = (articleIndexModule?.articlesIndex ?? []) as Article[];
     if (allArticles.length === 0) return [];
 
     const favIds = favoriteArticles.map(f => f.articleId);
@@ -68,7 +76,7 @@ const UpNextRecommendations: React.FC = () => {
     };
 
     return getRecommendations(input, 6);
-  }, [readingHistory, favoriteArticles, selectedLevel]);
+  }, [articleIndexModule, readingHistory, favoriteArticles, selectedLevel]);
 
   const handleArticleClick = (articleId: string) => {
     navigate(`/articles/${articleId}`);

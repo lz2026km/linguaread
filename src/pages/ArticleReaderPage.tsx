@@ -487,6 +487,7 @@ const ArticleReaderPage: React.FC = () => {
 
   const translationScrollRef = useRef<HTMLDivElement>(null);
   const readerContentRef = useRef<HTMLDivElement>(null);
+  const moreToolsButtonRef = useRef<HTMLButtonElement>(null);
   const readProgressRef = useRef<number>(0);
   const restoredArticleRef = useRef<string | null>(null);
   const tocDialogRef = useDialogAccessibility(showToc, () => setShowToc(false));
@@ -1644,6 +1645,7 @@ const ArticleReaderPage: React.FC = () => {
           ))}
           <div className="relative">
             <Button variant="ghost"
+              ref={moreToolsButtonRef}
               onClick={() => setShowMoreTools((prev) => !prev)}
               className={`flex h-11 w-11 items-center justify-center rounded-full transition-all ${showMoreTools ? 'bg-indigo-100 text-indigo-500' : darkMode ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
               title="更多工具"
@@ -2394,6 +2396,7 @@ const ArticleReaderPage: React.FC = () => {
         notes={articleNotes}
         bookmarks={bookmarks}
         darkMode={darkMode}
+        returnFocusTo={moreToolsButtonRef}
         onJump={(index) => { setShowToolsDrawer(false); scrollToParagraph(index); }}
         onDeleteNote={handleDeleteNote}
         onImportNotes={handleImportAnnotations}

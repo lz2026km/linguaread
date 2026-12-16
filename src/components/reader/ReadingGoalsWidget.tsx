@@ -116,6 +116,9 @@ export default function ReadingGoalsWidget({ goals, onEditGoals }: ReadingGoalsW
           )}
           {onEditGoals && (
             <Button variant="ghost"
+              type="button"
+              aria-label={isEditing ? '保存阅读目标' : '编辑阅读目标'}
+              title={isEditing ? '保存阅读目标' : '编辑阅读目标'}
               onClick={() => {
                 if (isEditing) {
                   handleSave();
@@ -126,7 +129,7 @@ export default function ReadingGoalsWidget({ goals, onEditGoals }: ReadingGoalsW
               }}
               className="p-1.5 text-text-muted hover:text-indigo-500 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             >
-              {isEditing ? <Save className="w-3.5 h-3.5" /> : <Edit3 className="w-3.5 h-3.5" />}
+              {isEditing ? <Save className="w-3.5 h-3.5" aria-hidden="true" /> : <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />}
             </Button>
           )}
         </div>

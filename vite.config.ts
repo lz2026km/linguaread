@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react"
 import { defineConfig, type Plugin } from "vite"
 import sourceIdentifierPlugin from 'vite-plugin-source-identifier'
 import compressionPlugin from './src/plugins/compressionPlugin'
+import lightweightIndexesPlugin from './src/plugins/lightweightIndexesPlugin'
 import readingCorpusPlugin from './src/plugins/readingCorpusPlugin'
 
 const packageJson = JSON.parse(
@@ -114,6 +115,10 @@ export default defineConfig(({ mode }) => {
       // Bake the already-transformed reading corpus into a virtual module so
       // the cold /reading-comp route skips ~2.4s of runtime data passes.
       readingCorpusPlugin(),
+      // Refresh the compact metadata/search indexes derived from the heavy
+      // content banks (articles/listening/search domains/home digest) so list
+      // pages and /search never parse tens of MB before first paint.
+      lightweightIndexesPlugin(),
     ],
     resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
     preview: {
