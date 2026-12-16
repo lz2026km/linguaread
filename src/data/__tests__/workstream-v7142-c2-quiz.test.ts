@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest';
 import { megaQuizQuestions6 } from '../mega-quiz-6';
 import { quizQuestions } from '../quiz';

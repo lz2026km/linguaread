@@ -630,7 +630,11 @@ const Reader: React.FC<ReaderProps> = ({
           tabIndex={matchedVocab ? (isRovingStop ? 0 : -1) : undefined}
           onClick={(e) => {
             e.stopPropagation();
-            if (openVocabulary(token.text, e.currentTarget)) return;
+            if (openVocabulary(token.text, e.currentTarget)) {
+              // 高亮词点击既弹出词汇卡，也立即发音（与普通点词一致）。
+              tts.speakText(cleanWord);
+              return;
+            }
             onWordClick(cleanWord, findSentenceForWord(text, token.text));
           }}
           onKeyDown={(event) => {
@@ -642,9 +646,11 @@ const Reader: React.FC<ReaderProps> = ({
               moveVocabularyFocus(event, -1);
             } else if (event.key === 'Enter' || event.key === ' ') {
               event.preventDefault();
-              if (!openVocabulary(token.text, event.currentTarget)) {
-                onWordClick(cleanWord, findSentenceForWord(text, token.text));
+              if (openVocabulary(token.text, event.currentTarget)) {
+                tts.speakText(cleanWord);
+                return;
               }
+              onWordClick(cleanWord, findSentenceForWord(text, token.text));
             }
           }}
           onMouseEnter={(e) => {

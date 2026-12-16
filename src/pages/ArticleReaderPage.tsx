@@ -1103,6 +1103,9 @@ const ArticleReaderPage: React.FC = () => {
     setSelectedSentence(sentence);
     // 点击单词立即发声：复用共享 TTS 服务，自动停止文章播放，避免两路语音重叠
     if (word.trim()) karaokeTts.speakText(word);
+    // speakText is a stable useCallback; depending on the whole hook object
+    // would recreate this handler every render and defeat React.memo(Reader).
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- karaokeTts.speakText is stable
   }, [karaokeTts.speakText]);
 
   // 稳定引用：让 React.memo(Reader) 在页面因滚动重渲染时真正跳过正文重渲染。

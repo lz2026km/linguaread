@@ -4,6 +4,7 @@ import { CheckCircle2, ChevronLeft, ChevronRight, Eye, RotateCcw, Volume2 } from
 import Button from '../ui/Button';
 import type { TranscriptSegment } from '../../data/listening/listeningLessons';
 import { loadLessonProgress, saveDictationResult } from './practiceProgress';
+import { speakTextDirect } from '../../services/ttsKaraoke';
 
 interface DictationModeProps {
   lessonId: string;
@@ -74,12 +75,7 @@ function diffWords(expectedText: string, actualText: string): DiffResult {
 }
 
 function speak(text: string, rate = 0.85): void {
-  if (typeof window === 'undefined' || typeof window.speechSynthesis === 'undefined') return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'en-US';
-  utterance.rate = rate;
-  window.speechSynthesis.speak(utterance);
+  speakTextDirect(text, { lang: 'en-US', rate });
 }
 
 const DictationMode: React.FC<DictationModeProps> = ({ lessonId, segments, darkMode }) => {

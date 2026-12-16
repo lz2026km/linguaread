@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Volume2, Copy, Check, Quote, SkipForward } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 import Button from '../ui/Button';
+import { speakTextDirect } from '../../services/ttsKaraoke';
 
 
 interface QuoteData {
@@ -60,10 +61,7 @@ const QuoteOfTheDay: React.FC<QuoteOfTheDayProps> = ({ quotes }) => {
 
   const handleSpeak = useCallback(() => {
     if (!currentQuote) return;
-    const utterance = new SpeechSynthesisUtterance(currentQuote.text);
-    utterance.lang = 'en-US';
-    utterance.rate = 0.85;
-    speechSynthesis.speak(utterance);
+    speakTextDirect(currentQuote.text, { lang: 'en-US', rate: 0.85 });
   }, [currentQuote]);
 
   const handleCopy = useCallback(async () => {

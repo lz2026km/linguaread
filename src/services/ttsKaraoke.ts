@@ -60,6 +60,12 @@ function messageForError(error: string): string {
  * controls can never talk over each other.
  */
 let speechGeneration = 0;
+/** Timestamp of the last `cancel()` so we know when speaking must be deferred. */
+let lastCancelAt = -Infinity;
+
+const DEFER_DELAY = 24;
+/** If the engine neither speaks nor queues after this window, retry once. */
+const WATCHDOG_DELAY = 280;
 
 function defer(fn: () => void, ms: number): void {
   if (typeof window !== 'undefined' && typeof window.setTimeout === 'function') {
@@ -69,49 +75,85 @@ function defer(fn: () => void, ms: number): void {
   }
 }
 
+/** True while the speech engine reports active or queued speech. */
+function isSynthesisActive(synth: SpeechSynthesis): boolean {
+  try {
+    return Boolean(synth.speaking || synth.pending);
+  } catch {
+    return false;
+  }
+}
+
+/** Cancel + resume and remember when, so the next speak is deferred only if needed. */
+function cancelAndResume(synth: SpeechSynthesis): void {
+  try {
+    synth.cancel();
+    synth.resume();
+    lastCancelAt = Date.now();
+  } catch (error) {
+    console.warn('[ttsKaraoke] cancel/resume failed:', error);
+  }
+}
+
+function speakSafely(synth: SpeechSynthesis, utterance: SpeechSynthesisUtterance): void {
+  try {
+    if (synth.paused) synth.resume();
+    synth.speak(utterance);
+  } catch (error) {
+    console.warn('[ttsKaraoke] speak failed:', error);
+  }
+}
+
 /**
- * Cancel → resume → deferred speak.
+ * Speak an utterance without ever dropping it:
  *
- * Chrome can silently drop an utterance issued in the same task as `cancel()`.
- * Resuming first also handles browsers that leave `paused === true` after a
- * cancel or after the tab was backgrounded.
+ * - When the engine is idle, speak **synchronously** so the call stays inside
+ *   the user gesture. iOS Safari (and some WebViews) silently ignore speech
+ *   started from a timer after the gesture has expired.
+ * - When speech is active (or was just cancelled), cancel and speak on a later
+ *   task — Chrome can silently drop an utterance issued in the same task as
+ *   `cancel()`.
+ * - A single watchdog retry covers browsers that queue nothing without error.
  */
 function scheduleAfterCancel(
   synth: SpeechSynthesis,
   utterance: SpeechSynthesisUtterance,
-  delay = 24
+  delay = DEFER_DELAY
 ): void {
   const generation = ++speechGeneration;
-  try {
-    synth.cancel();
-    synth.resume();
-  } catch (error) {
-    console.warn('[ttsKaraoke] cancel/resume failed:', error);
-  }
+  const active = isSynthesisActive(synth);
+  const justCanceled = Date.now() - lastCancelAt < DEFER_DELAY + 8;
 
-  const fire = () => {
+  const attempt = () => {
     if (generation !== speechGeneration) return; // a newer speak won the race
-    try {
-      if (synth.paused) synth.resume();
-      synth.speak(utterance);
-    } catch (error) {
-      console.warn('[ttsKaraoke] speak failed:', error);
-    }
+    speakSafely(synth, utterance);
   };
 
-  defer(fire, delay);
+  const watchdog = () => {
+    if (generation !== speechGeneration) return;
+    if (!isSynthesisActive(synth)) attempt();
+  };
+
+  if (!active && !justCanceled) {
+    // Idle engine: stay inside the user gesture.
+    attempt();
+    if (delay >= 0) defer(watchdog, WATCHDOG_DELAY);
+    return;
+  }
+
+  cancelAndResume(synth);
+  defer(() => {
+    if (generation !== speechGeneration) return;
+    attempt();
+    defer(watchdog, WATCHDOG_DELAY);
+  }, delay);
 }
 
 /** Invalidate pending speech and stop any audio currently playing. */
 export function cancelScheduledSpeech(): void {
   speechGeneration += 1;
   if (typeof window === 'undefined' || !window.speechSynthesis) return;
-  try {
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.resume();
-  } catch (error) {
-    console.warn('[ttsKaraoke] cancel failed:', error);
-  }
+  cancelAndResume(window.speechSynthesis);
 }
 
 export interface DirectSpeakOptions {
@@ -182,6 +224,7 @@ export class TTSKaraokeService {
   private isInitialized = false;
   private hasStarted = false;
   private owner: string | null = null;
+  private keepAliveTimer: number | null = null;
   private stateCallbacks = new Set<PlaybackStateCallback>();
   private currentState: PlaybackState = {
     isPlaying: false,
@@ -236,16 +279,39 @@ export class TTSKaraokeService {
     return this.owner === owner || this.owner === null;
   }
 
+  /**
+   * Chrome cuts off long utterances after ~15 seconds unless `resume()` is
+   * called periodically. Sentence-level playback rarely hits this, but long
+   * paragraphs can — keep the workaround cheap and bounded.
+   */
+  private startKeepAlive(): void {
+    if (this.keepAliveTimer !== null) return;
+    if (typeof window === 'undefined' || typeof window.setInterval !== 'function') return;
+    this.keepAliveTimer = window.setInterval(() => {
+      if (!this.synth || this.synth.paused) return;
+      if (this.currentState.isPlaying) {
+        try {
+          this.synth.resume();
+        } catch {
+          // Ignore: some engines throw when idle.
+        }
+      }
+    }, 5000);
+  }
+
+  private stopKeepAlive(): void {
+    if (this.keepAliveTimer !== null && typeof window !== 'undefined') {
+      window.clearInterval(this.keepAliveTimer);
+      this.keepAliveTimer = null;
+    }
+  }
+
   private halt(): void {
     // Invalidate anything scheduled but not spoken yet before stopping audio.
     speechGeneration += 1;
+    this.stopKeepAlive();
     if (!this.synth) return;
-    try {
-      this.synth.cancel();
-      this.synth.resume();
-    } catch (error) {
-   console.warn('[ttsKaraoke.ts] Ignored error:', error);
- }
+    cancelAndResume(this.synth);
     this.currentUtterance = null;
     this.hasStarted = false;
     this.updateState({
@@ -407,6 +473,7 @@ export class TTSKaraokeService {
       this.speakCurrentSentence();
     } else {
       this.hasStarted = false;
+      this.stopKeepAlive();
       this.updateState({
         isPlaying: false,
         isPaused: false,
@@ -421,6 +488,7 @@ export class TTSKaraokeService {
     const message = messageForError(event.error);
     if (message) console.warn('[ttsKaraoke]', event.error);
     this.hasStarted = false;
+    this.stopKeepAlive();
     this.updateState({
       isPlaying: false,
       isPaused: false,
@@ -456,17 +524,20 @@ export class TTSKaraokeService {
 
     if (this.currentState.isPaused) {
       this.synth?.resume();
+      this.startKeepAlive();
       this.updateState({ isPlaying: true, isPaused: false });
       return;
     }
 
     if (this.hasStarted && this.currentUtterance) {
       this.synth?.resume();
+      this.startKeepAlive();
       this.updateState({ isPlaying: true, isPaused: false });
       return;
     }
 
     this.hasStarted = true;
+    this.startKeepAlive();
     this.updateState({ isPlaying: true, isPaused: false });
     this.speakCurrentSentence();
   }
@@ -545,7 +616,15 @@ export class TTSKaraokeService {
     if (!this.isSupported() || !text.trim()) return false;
     const synth = this.synth;
     if (!synth) return false;
-    this.halt();
+    // Only cancel when there is actually something to stop. Cancelling an idle
+    // engine forces the next utterance onto a timer, which breaks gesture-bound
+    // engines such as iOS Safari.
+    if (this.hasStarted || this.currentUtterance || isSynthesisActive(synth) || this.currentState.isPlaying) {
+      this.halt();
+    } else {
+      speechGeneration += 1;
+      this.stopKeepAlive();
+    }
     this.hasStarted = false;
 
     // Temporarily override settings for the preview without mutating the
@@ -594,6 +673,7 @@ export class TTSKaraokeService {
   }
 
   destroy(): void {
+    this.stopKeepAlive();
     this.halt();
     this.owner = null;
     this.currentUtterance = null;

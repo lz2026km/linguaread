@@ -5,6 +5,7 @@ import { megaCollocations2, type MegaCollocation2 } from './mega-collocations-2'
 import { megaCollocations3, type MegaCollocation3 } from './mega-collocations-3';
 import { megaCollocations4, type MegaCollocation4 } from './mega-collocations-4';
 import { megaCollocations5, type MegaCollocation5 } from './mega-collocations-5';
+import { megaCollocations6, type MegaCollocation6 } from './mega-collocations-6';
 import { improveCollocationDefinition } from './vocabulary/vocabularyQualityFix';
 
 export interface AggregatedCollocation {
@@ -19,7 +20,7 @@ export interface AggregatedCollocation {
   category: string;
 }
 
-const normalize = (entry: CollocationEntry | Collocation3000Entry | MegaCollocation | MegaCollocation2 | MegaCollocation3 | MegaCollocation4 | MegaCollocation5): AggregatedCollocation => ({
+const normalize = (entry: CollocationEntry | Collocation3000Entry | MegaCollocation | MegaCollocation2 | MegaCollocation3 | MegaCollocation4 | MegaCollocation5 | MegaCollocation6): AggregatedCollocation => ({
   id: entry.id,
   collocation: entry.collocation,
   collocationZh: entry.collocationZh,
@@ -39,6 +40,7 @@ const rawCollocations: AggregatedCollocation[] = [
   ...megaCollocations3.map(normalize),
   ...megaCollocations4.map(normalize),
   ...megaCollocations5.map(normalize),
+  ...megaCollocations6.map(normalize),
 ];
 
 // A compact glossary used only for entries whose bilingual definition is missing.

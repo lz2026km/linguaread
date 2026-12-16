@@ -16,6 +16,7 @@ import {
   type PronunciationScore,
 } from '../services/speech/pronunciationScorer';
 import { getPronunciationStats, trackPronunciation } from '../services/audio/audioAnalytics';
+import { speakTextDirect } from '../services/ttsKaraoke';
 import Button from '../components/ui/Button';
 import {
   minimalPairs,
@@ -29,12 +30,9 @@ import {
 } from '../data/pronunciation';
 
 function speakText(text: string, rate = 0.9): void {
-  if (typeof window === 'undefined' || typeof window.speechSynthesis === 'undefined') return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'en-US';
-  utterance.rate = rate;
-  window.speechSynthesis.speak(utterance);
+  // Shared scheduler: synchronous inside the gesture when idle, deferred only
+  // when interrupting active speech (Chrome-safe, iOS Safari-safe).
+  speakTextDirect(text, { lang: 'en-US', rate });
 }
 
 interface ShadowingScorePanelProps {

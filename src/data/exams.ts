@@ -1,12 +1,13 @@
 // 考试试卷数据
 import { examsExpansion1 } from './exams-expansion-1';
 import { examsExpansion2 } from './exams-expansion-2';
-import { examBanksAggregate, rawExamBanksForUi, clozeTests500, translationQuestions500, writingPrompts500 } from './exams/index';
+import { rawExamBanksForUi, clozeTests500, translationQuestions500, writingPrompts500 } from './exams/index';
 import { expandedExams } from './exams/expanded-papers';
 import { megaExamPapers } from './mega-exams';
 import { megaExamPapers2 } from './mega-exams-2';
 import { megaExamPapers3 } from './exams/mega-exams-3';
 import { megaExamPapers4 } from './exams/mega-exams-4';
+import { megaExamPapers5 } from './exams/mega-exams-5';
 import { megaUniqueExamPapers3 } from './exams/mega-unique-3';
 import { enhanceExamPapers } from './exams/paperEnhancer';
 import { repairExamPapers } from './exams/examExplanationFix';
@@ -1074,7 +1075,7 @@ rawExams.push(...megaExamPapers3, ...megaUniqueExamPapers3);
 // Content workstream B: keep every original paper (tests rely on them), flag
 // single-question pseudo-papers, and expose grouped real practice papers.
 // Content workstream A: dedupe exact duplicates and annotate optionsZh/type.
-const assembledExams = applyOpenQuestionGuidance(applyExamContentV8(enhanceExamPapers(repairExamPapers([...rawExams, ...megaExamPapers4]))));
+const assembledExams = applyOpenQuestionGuidance(applyExamContentV8(enhanceExamPapers(repairExamPapers([...rawExams, ...megaExamPapers4, ...megaExamPapers5]))));
 
 // Parameter tuning for the UI exam aggregate. Papers whose explanations name
 // an option letter keep their original slot (a swap would make them false);
@@ -1099,7 +1100,7 @@ const balancedExamQuestions = rebalanceAnswerIndices(
 let examQuestionCursor = 0;
 export const exams: ExamPaper[] = assembledExams.map((paper) => ({
   ...paper,
-  questions: paper.questions.map((question) => {
+  questions: paper.questions.map(() => {
     const balanced = balancedExamQuestions[examQuestionCursor++];
     const difficulty = normalizeDifficultyLabel(balanced.difficulty);
     return difficulty === balanced.difficulty ? balanced : { ...balanced, difficulty };

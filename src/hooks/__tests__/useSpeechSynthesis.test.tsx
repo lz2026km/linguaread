@@ -65,14 +65,15 @@ describe('useSpeechSynthesis', () => {
     vi.restoreAllMocks();
   });
 
-  it('speak() produces an utterance even with cancel() and an empty voice list', async () => {
+  it('speak() produces an utterance on an idle engine with an empty voice list (no cancel needed)', async () => {
     const { result, unmount } = renderHook(() => useSpeechSynthesis());
 
     act(() => result.current.speak('hello world'));
 
     await waitFor(() => expect(synth.speak).toHaveBeenCalledTimes(1));
-    expect(synth.cancel).toHaveBeenCalled();
-    expect(synth.resume).toHaveBeenCalled();
+    // Idle engine: speech starts synchronously inside the user gesture, so a
+    // cancel() is neither needed nor desirable (it breaks iOS Safari).
+    expect(synth.cancel).not.toHaveBeenCalled();
     const utterance = synth.speak.mock.calls[0][0] as MockUtterance;
     expect(utterance.text).toBe('hello world');
     expect(utterance.lang).toBe('en-US');

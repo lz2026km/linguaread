@@ -18,8 +18,8 @@ const REPAIRED_IDS = [
 
 describe('exam open-question quality (workstream B)', () => {
   it('keeps the paper and question counts stable', () => {
-    expect(exams).toHaveLength(1000);
-    expect(questions).toHaveLength(15351);
+    expect(exams).toHaveLength(1015);
+    expect(questions).toHaveLength(15651);
     expect(questions.every((q) => !!q.id && !!q.question)).toBe(true);
   });
 

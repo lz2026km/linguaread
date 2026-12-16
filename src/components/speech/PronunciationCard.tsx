@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { Volume2, RotateCcw, ChevronRight } from 'lucide-react';
 import RecordButton from './RecordButton';
+import { speakTextDirect } from '../../services/ttsKaraoke';
 import ScoreDisplay from './ScoreDisplay';
 import {
   SpeechRecognitionService,
@@ -82,10 +83,7 @@ const PronunciationCard: React.FC<PronunciationCardProps> = ({
   };
 
   const handleSpeak = () => {
-    const utterance = new SpeechSynthesisUtterance(word);
-    utterance.lang = 'en-US';
-    utterance.rate = 0.8;
-    speechSynthesis.speak(utterance);
+    speakTextDirect(word, { lang: 'en-US', rate: 0.8 });
   };
 
   return (

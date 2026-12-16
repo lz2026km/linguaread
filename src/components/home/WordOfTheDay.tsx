@@ -5,6 +5,7 @@ import { Volume2, Plus, SkipForward, BookOpen } from 'lucide-react';
 import { useApp } from '../../context/useApp';
 import { VocabularyItem } from '../../types';
 import Button from '../ui/Button';
+import { speakTextDirect } from '../../services/ttsKaraoke';
 
 
 interface WordOfTheDayProps {
@@ -37,10 +38,7 @@ const WordOfTheDay: React.FC<WordOfTheDayProps> = ({ words }) => {
 
   const handleSpeak = useCallback(() => {
     if (!word) return;
-    const utterance = new SpeechSynthesisUtterance(word.word);
-    utterance.lang = 'en-US';
-    utterance.rate = 0.8;
-    speechSynthesis.speak(utterance);
+    speakTextDirect(word.word, { lang: 'en-US', rate: 0.8 });
   }, [word]);
 
   const handleAddToVocabulary = useCallback(() => {

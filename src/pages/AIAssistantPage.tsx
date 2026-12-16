@@ -9,6 +9,7 @@ import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
 import LocalEngineBadge from '../components/ai/LocalEngineBadge';
+import { speakTextDirect } from '../services/ttsKaraoke';
 import {
   buildLocalTutorContext,
   createAIProvider,
@@ -222,13 +223,9 @@ const AIAssistantPage: React.FC = () => {
   };
 
   const speakText = (text: string) => {
-    if ('speechSynthesis' in window) {
-      const cleanText = text.replace(/\p{Emoji}/gu, '').trim();
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.lang = 'en-US';
-      utterance.rate = 0.9;
-      window.speechSynthesis.speak(utterance);
-    }
+    const cleanText = text.replace(/\p{Emoji}/gu, '').trim();
+    if (!cleanText) return;
+    speakTextDirect(cleanText, { lang: 'en-US', rate: 0.9 });
   };
 
   const recommendedDifficulty = masteryReport && masteryReport.totalAttempts > 0

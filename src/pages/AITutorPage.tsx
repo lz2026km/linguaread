@@ -251,7 +251,7 @@ export default function AITutorPage() {
       recognition.onend = () => setIsListening(false);
       recognition.start();
     }
-  }, [isListening]);
+  }, [isListening, t]);
 
   // 离开页面时释放语音识别，避免麦克风与会话泄漏。
   useEffect(() => () => {

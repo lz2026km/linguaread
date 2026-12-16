@@ -219,7 +219,7 @@ const balancedAggregateQuestions = rebalanceAnswerIndices(
 );
 let aggregateQuestionCursor = 0;
 for (const paper of assembledExamBanks) {
-  paper.questions = paper.questions.map((question) => {
+  paper.questions = paper.questions.map(() => {
     const balanced = balancedAggregateQuestions[aggregateQuestionCursor++];
     const difficulty = normalizeDifficultyLabel(balanced.difficulty);
     return difficulty === balanced.difficulty ? balanced : { ...balanced, difficulty };
@@ -235,6 +235,7 @@ export const EXAM_BANKS_AGGREGATE_VERSION = '1.0.0';
 // UI-facing `exams` array in ../exams.ts (not into examBanksAggregate above).
 export { megaExamPapers3 } from './mega-exams-3';
 export { megaExamPapers4 } from './mega-exams-4';
+export { megaExamPapers5, MEGA_EXAMS_5_VERSION } from './mega-exams-5';
 export { megaUniqueExamPapers3 } from './mega-unique-3';
 // Content workstream C: 11 previously unwired datasets (954 items) mapped into ExamPaper shape.
 export { megaOrphanExamPapers, MEGA_ORPHAN_EXAMS_VERSION };

@@ -106,7 +106,7 @@ describe('playPronunciation fallback', () => {
     await Promise.resolve(); // flush play().catch()
     vi.advanceTimersByTime(24);
 
-    expect(synth.cancel).toHaveBeenCalled();
+    // Idle engine: TTS speaks synchronously (gesture-safe), no cancel needed.
     expect(synth.speak).toHaveBeenCalledTimes(1);
     const utterance = synth.speak.mock.calls[0][0] as MockUtterance;
     expect(utterance.text).toBe('hello');
@@ -127,7 +127,6 @@ describe('playPronunciation fallback', () => {
   it('uses TTS directly when no audio URL is provided', () => {
     playPronunciation('read');
     vi.advanceTimersByTime(24);
-    expect(synth.cancel).toHaveBeenCalled();
     expect(synth.speak).toHaveBeenCalledTimes(1);
     expect((synth.speak.mock.calls[0][0] as MockUtterance).text).toBe('read');
   });

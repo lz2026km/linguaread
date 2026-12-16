@@ -13,6 +13,17 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.45',
+    date: '2026-12-16',
+    changes: [
+      '朗读修复：空闲引擎同步发声（保留用户手势，修复iOS/Safari等静默无声）；仅在打断在播语音时延迟发声，并加280ms看门狗重试与Chrome长朗读保活',
+      '朗读统一：剩余8处直接调用speechSynthesis的组件全部改走统一调度器；点击高亮词汇也会立即发音',
+      '全方位排查：全量测试、内容审计、全路由与全控件点击巡检',
+      '内容丰富：新增词汇400、考试题300、阅读100、范文60、习语100、搭配200、短语动词100',
+      '版本号统一为v7.1.45',
+    ],
+  },
+  {
     version: '7.1.44',
     date: '2026-12-16',
     changes: [

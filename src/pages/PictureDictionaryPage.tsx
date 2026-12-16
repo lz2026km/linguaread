@@ -10,6 +10,7 @@ import Pagination from '../components/ui/Pagination';
 import type { PictureDictionaryEntry } from '../data/mega-picture-dictionary';
 import { useLazyCorpus } from '../hooks/useLazyCorpus';
 import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
+import { speakTextDirect } from '../services/ttsKaraoke';
 
 const PictureDictionaryPage: React.FC = () => {
   const { t } = useTranslation();
@@ -55,12 +56,7 @@ const PictureDictionaryPage: React.FC = () => {
   const pageWords = words.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
 
   const speak = (text: string) => {
-    if (typeof window === 'undefined' || typeof window.speechSynthesis === 'undefined') return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    utterance.rate = 0.9;
-    window.speechSynthesis.speak(utterance);
+    speakTextDirect(text, { lang: 'en-US', rate: 0.9 });
   };
 
   const countByTheme = useMemo(() => {

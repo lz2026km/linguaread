@@ -9,6 +9,8 @@ export { megaCoreVocabulary3 } from './mega-core-3';
 export { megaCoreVocabulary4 } from './mega-core-4';
 export { megaCoreVocabulary5 } from './mega-core-5';
 export type { MegaCoreVocabularyEntry5 } from './mega-core-5';
+export { megaCoreVocabulary6 } from './mega-core-6';
+export type { MegaCoreVocabularyEntry6 } from './mega-core-6';
 export { assignCefr, levelFromFrequency, withAssignedCefr } from './assignCefr';
 export { advancedVocabulary } from './advanced-2000';
 export type { AdvancedVocabularyEntry } from './advanced-2000';
@@ -53,6 +55,7 @@ import { megaCoreVocabulary2 } from './mega-core-2';
 import { megaCoreVocabulary3 } from './mega-core-3';
 import { megaCoreVocabulary4 } from './mega-core-4';
 import { megaCoreVocabulary5 } from './mega-core-5';
+import { megaCoreVocabulary6 } from './mega-core-6';
 import { withAssignedCefr } from './assignCefr';
 import { backfillVocabularyFrequency, deepenShortDefinition, ensureUniqueDefinitions, rewriteTemplatedDefinition, rewriteTemplatedExample } from './vocabularyQualityFix';
 import { advancedVocabulary, AdvancedVocabularyEntry } from './advanced-2000';
@@ -121,6 +124,7 @@ function buildAllVocabulary(): AllVocabularyEntry[] {
     ...tagged(megaCoreVocabulary3, 'core'),
     ...tagged(megaCoreVocabulary4, 'core'),
     ...tagged(megaCoreVocabulary5, 'core'),
+    ...tagged(megaCoreVocabulary6, 'core'),
     ...tagged(advancedVocabulary, 'advanced'),
     ...tagged(businessVocabulary, 'business'),
     ...tagged(businessAdvancedVocab, 'business'),

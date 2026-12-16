@@ -10,6 +10,7 @@ import {
 } from '../../services/speech/audioRecorder';
 import type { TranscriptSegment } from '../../data/listening/listeningLessons';
 import { loadLessonProgress, saveShadowingResult } from './practiceProgress';
+import { speakTextDirect } from '../../services/ttsKaraoke';
 
 interface ShadowingModeProps {
   lessonId: string;
@@ -18,12 +19,7 @@ interface ShadowingModeProps {
 }
 
 function speak(text: string, rate = 0.9): void {
-  if (typeof window === 'undefined' || typeof window.speechSynthesis === 'undefined') return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'en-US';
-  utterance.rate = rate;
-  window.speechSynthesis.speak(utterance);
+  speakTextDirect(text, { lang: 'en-US', rate });
 }
 
 function wordCount(text: string): number {

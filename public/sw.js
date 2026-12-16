@@ -1,7 +1,7 @@
 // NOTE: both lines below are rewritten by the `linguaread-version-artifacts`
 // Vite plugin during `vite build`. The literals here are valid fallbacks for
 // dev/preview builds that do not run the production plugin.
-const CACHE_VERSION = 'v29'; // injected at build: __SW_VERSION__
+const CACHE_VERSION = 'v30'; // injected at build: __SW_VERSION__
 const STATIC_CACHE = `lingua-static-${CACHE_VERSION}`;
 const API_CACHE = `lingua-api-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `lingua-runtime-${CACHE_VERSION}`;
@@ -407,7 +407,7 @@ async function buildReplayRequest(entry, cache) {
 }
 
 self.addEventListener('push', (event) => {
-  const fallback = { title: 'LinguaRead', body: '您有新的学习提醒', url: '/' };
+  const fallback = { title: 'LinguaRead', body: '鎮ㄦ湁鏂扮殑瀛︿範鎻愰啋', url: '/' };
   let data = fallback;
 
   if (event.data) {

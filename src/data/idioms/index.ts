@@ -12,6 +12,7 @@ import { megaIdioms2 } from './mega-idioms-2';
 import { megaIdioms3 } from './mega-idioms-3';
 import { megaIdioms4 } from './mega-idioms-4';
 import { megaIdioms5 } from './mega-idioms-5';
+import { megaIdioms6 } from './mega-idioms-6';
 
 export interface AggregatedIdiom {
   key: string;
@@ -98,6 +99,7 @@ const rawAggregatedIdioms: AggregatedIdiom[] = [
   ...normalize('mega3', megaIdioms3 as unknown as LooseEntry[], (e) => e.category || 'everyday'),
   ...normalize('mega4', megaIdioms4 as unknown as LooseEntry[], (e) => e.category || 'everyday'),
   ...normalize('mega5', megaIdioms5 as unknown as LooseEntry[], (e) => e.category || 'everyday'),
+  ...normalize('mega6', megaIdioms6 as unknown as LooseEntry[], (e) => e.category || 'everyday'),
 ];
 
 // 汇总 src/data/idioms/ 下此前未被引用的 9 个习语数据集，并按规范化短语去重
@@ -127,4 +129,4 @@ export const aggregatedIdioms: AggregatedIdiom[] = (() => {
   return result;
 })();
 
-export { academicIdioms300, businessIdioms, everydayIdioms500, expandedIdioms1000, expandedIdioms2000, idiomStories, modernSlang500, regionalBritish300, sportsIdioms, megaIdioms, megaIdioms2, megaIdioms4 };
+export { academicIdioms300, businessIdioms, everydayIdioms500, expandedIdioms1000, expandedIdioms2000, idiomStories, modernSlang500, regionalBritish300, sportsIdioms, megaIdioms, megaIdioms2, megaIdioms4, megaIdioms5, megaIdioms6 };

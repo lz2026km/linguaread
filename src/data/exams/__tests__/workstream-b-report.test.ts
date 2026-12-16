@@ -43,7 +43,7 @@ describe('content workstream B', () => {
     expect(megaExamPapers2.every((p) => p.questions.length >= 10 && p.questions.length <= 20)).toBe(true);
     expect(megaExamPapers2.every((p) => p.questions.every((q) => words(q.explanation) >= 15 && q.explanation.includes('中文') && !!q.skill && !!q.difficulty && !!q.explanationZh))).toBe(true);
 
-    expect(report.readingPassages).toBe(1300);
+    expect(report.readingPassages).toBe(1400);
     expect(report.newReadingPassages).toBe(176);
     expect(report.emptyExplanationZh).toBe(0);
     expect(report.wordCountMismatch).toBe(0);

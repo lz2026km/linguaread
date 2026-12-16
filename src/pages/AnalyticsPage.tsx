@@ -93,7 +93,6 @@ export default function AnalyticsPage({
   readingTime = 0,
   articlesRead = 0,
   wordsLearned = 0,
-  quizzesTaken = 0,
   currentStreak = 0,
   bestStreak = 0,
   streakDays = [],
@@ -111,6 +110,9 @@ export default function AnalyticsPage({
 
   // Every figure below comes from this browser's own learning records. When a
   // week-over-week baseline does not exist, no percentage is shown at all.
+  // refreshKey is a deliberate trigger: clicking refresh must recompute metrics
+  // even though the collector reads localStorage itself.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey is an intentional recompute trigger
   const metrics = useMemo(() => collectLocalLearningMetrics(), [refreshKey]);
 
   useEffect(() => {
