@@ -4,6 +4,8 @@
 // variant from the question's own id, word, answer and distractors.
 
 import { QUIZ_PHONETICS } from './quizPhonetics';
+import { countEnglishWords } from './exams/explanationEnrichment';
+import { enrichQuizQuestion } from './quiz/explanationEnrichment';
 
 export type QuestionType = 'mcq' | 'cloze' | 'matching' | 'translation';
 
@@ -285,8 +287,6 @@ export function generateExplanation(q: QuizQuestionMeta): { explanation: string;
   return { explanation, explanationZh };
 }
 
-const words = (s: unknown): number => String(s || '').trim().split(/\s+/).filter(Boolean).length;
-
 const CEFR_BY_LEVEL: Record<string, string[]> = {
   elementary: ['A1', 'A2'],
   junior: ['A2', 'B1'],
@@ -315,17 +315,26 @@ export function withQuizMetadata<T extends QuizQuestionMeta>(questions: T[]): T[
   });
 
   return questions.map((q) => {
-    const generated = generateExplanation(q);
-    const keepEn = q.explanation && q.explanation.trim() && words(q.explanation) >= 15;
-    const keepZh = q.explanationZh && q.explanationZh.trim();
+    const keepEn = !!q.explanation && countEnglishWords(q.explanation) >= 20;
+    const keepZh = !!q.explanationZh && !!String(q.explanationZh).trim();
     const band = CEFR_BY_LEVEL[String(q.level).toLowerCase()] || ['A2', 'B1'];
+    let explanation: string;
+    let explanationZh: string;
+    if (keepEn) {
+      explanation = q.explanation as string;
+      explanationZh = keepZh ? (q.explanationZh as string) : enrichQuizQuestion(q).explanationZh;
+    } else {
+      const enriched = enrichQuizQuestion(q);
+      explanation = enriched.explanation;
+      explanationZh = enriched.explanationZh;
+    }
     return {
       ...q,
       phonetic: q.phonetic || phoneticByWord.get(String(q.word || '').trim().toLowerCase()),
       type: q.type || typeFor(q),
       cefr: q.cefr || band[hash(q.id) % band.length],
-      explanation: keepEn ? q.explanation : generated.explanation,
-      explanationZh: keepZh ? q.explanationZh : generated.explanationZh,
+      explanation,
+      explanationZh,
     };
   });
 }

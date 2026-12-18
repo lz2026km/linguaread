@@ -21,6 +21,7 @@ import { megaListeningLessons4 } from './mega-lessons-4';
 import { megaListeningLessons5 } from './mega-lessons-5';
 import { withSynthesizedAudio, type AudioEnabledLesson } from './listeningAudioHelper';
 import { enhanceListeningLessons } from './listeningQualityFix';
+import { applyListeningExplanationEnrichment } from './explanationEnrichment';
 import { articles } from '../articles';
 import { readingComprehensions } from '../reading/readingComprehensions';
 import { dedupeParagraphEntries, paragraphSet, countEnglishWords } from '../quality/paragraphVariants';
@@ -596,7 +597,7 @@ const balancedListeningQuestions = rebalanceAnswerIndices(
 );
 let listeningQuestionCursor = 0;
 
-export const listeningLessons: AudioEnabledLesson[] = rawListeningLessons.map((lesson, index) => {
+export const listeningLessons: AudioEnabledLesson[] = applyListeningExplanationEnrichment(rawListeningLessons.map((lesson, index) => {
   const transcript = listeningParagraphs[index].en;
   return {
     ...lesson,
@@ -605,7 +606,7 @@ export const listeningLessons: AudioEnabledLesson[] = rawListeningLessons.map((l
     duration: Math.max(lesson.duration, Math.ceil(countEnglishWords(transcript) / 2.2)),
     questions: lesson.questions.map(() => balancedListeningQuestions[listeningQuestionCursor++]),
   };
-}) as AudioEnabledLesson[];
+}) as AudioEnabledLesson[]) as AudioEnabledLesson[];
 
 export const getListeningLessonsByLevel = (level: string): ListeningLesson[] => {
   return listeningLessons.filter(l => l.level === level);

@@ -85,6 +85,15 @@ const SearchModal = React.lazy(() => import('../components/search/SearchModal'))
 import SearchVoiceButton from '../components/search/SearchVoiceButton';
 import ActiveFilterBar, { type ActiveFilterChip } from '../components/search/ActiveFilterBar';
 import SearchEmptyState from '../components/search/SearchEmptyState';
+import FullTextEngineStatus from '../components/search/FullTextEngineStatus';
+import {
+  getSharedFullTextClient,
+  isFullTextCancelledError,
+  isFullTextWorkerSupported,
+  peekSharedFullTextClient,
+  type FullTextReadyInfo,
+} from '../services/search/fullTextClient';
+import type { FullTextWorkerProgress } from '../services/search/searchWorkerProtocol';
 import { loadRecentSearches } from '../components/search/recentSearchStorage';
 import { getSavedSearchCount } from '../components/search/savedSearchStorage';
 import { useDebounce } from '../hooks/useDebounce';
@@ -608,7 +617,18 @@ const SearchPage: React.FC = () => {
   const [semanticMode, setSemanticMode] = useState(false);
   const [engineMode, setEngineMode] = useLocalStorage('search_engine_mode', false);
   const [engineResults, setEngineResults] = useState<SearchResult[]>([]);
-  const [engineLoading, setEngineLoading] = useState(false);
+  // Full-text engine state: corpus/index building runs in a Web Worker, with
+  // the legacy main-thread engine kept as a graceful fallback.
+  const [engineBackend, setEngineBackend] = useState<'worker' | 'legacy' | null>(null);
+  const [engineWorkStatus, setEngineWorkStatus] = useState<'idle' | 'building' | 'searching'>('idle');
+  const [engineProgress, setEngineProgress] = useState<FullTextWorkerProgress | null>(null);
+  const [engineBuildStartedAt, setEngineBuildStartedAt] = useState<number | null>(null);
+  const [engineReadyInfo, setEngineReadyInfo] = useState<FullTextReadyInfo | null>(null);
+  const [engineNotice, setEngineNotice] = useState('');
+  const [engineSearchMs, setEngineSearchMs] = useState<number | null>(null);
+  const engineInitRef = useRef(0);
+  const engineSearchSeqRef = useRef(0);
+  const engineLoading = engineWorkStatus === 'building' || engineWorkStatus === 'searching';
   const [engineStats, setEngineStats] = useState<SearchAnalyticsSummary | null>(null);
   const [intent, setIntent] = useState<QueryIntent | null>(null);
   const [semantic, setSemantic] = useState<SemanticResult | null>(null);
@@ -697,50 +717,185 @@ const SearchPage: React.FC = () => {
     };
   }, [query, semanticMode, toast]);
 
-  // 全文搜索引擎（防抖，失败或空结果时回退到快速搜索；完整语料仅在启用全文引擎时加载）
+  // 全文引擎：语料构建与倒排索引全部在 Web Worker 中完成，主线程只收发消息。
+  // 当浏览器不支持 Worker 或后台构建失败时，回退到主线程兼容路径（services/search/index）。
   useEffect(() => {
-    if (!engineMode || !query.trim()) {
-      setEngineResults([]);
-      setEngineLoading(false);
+    const generation = ++engineInitRef.current;
+    if (!engineMode) {
+      // 关闭全文引擎时终止尚未完成的构建，已就绪的 Worker 保持热态以便再次启用。
+      const client = peekSharedFullTextClient();
+      if (client && !client.isReady) client.cancel();
+      setEngineBackend(null);
+      setEngineWorkStatus('idle');
+      setEngineProgress(null);
+      setEngineBuildStartedAt(null);
+      setEngineNotice('');
       return;
     }
+
+    const client = getSharedFullTextClient();
+    if (client.isReady && client.info) {
+      setEngineBackend('worker');
+      setEngineWorkStatus('idle');
+      setEngineReadyInfo(client.info);
+      setEngineProgress(null);
+      setEngineBuildStartedAt(null);
+      setEngineNotice('');
+      return;
+    }
+
+    if (!isFullTextWorkerSupported()) {
+      setEngineBackend('legacy');
+      setEngineWorkStatus('idle');
+      setEngineProgress(null);
+      setEngineBuildStartedAt(null);
+      setEngineNotice('当前环境不支持后台索引，已回退到主线程全文检索，首次检索可能较慢。');
+      return;
+    }
+
     let cancelled = false;
-    setEngineLoading(true);
+    setEngineBackend(null);
+    setEngineWorkStatus('building');
+    setEngineProgress({ stage: 'loading', progress: null, message: '正在准备全文语料…' });
+    setEngineBuildStartedAt(Date.now());
+    setEngineReadyInfo(null);
+    setEngineNotice('');
+    setEngineSearchMs(null);
+    setEngineResults([]);
+
+    client
+      .ensureReady((progress) => {
+        if (cancelled || engineInitRef.current !== generation) return;
+        setEngineProgress(progress);
+      })
+      .then((info) => {
+        if (cancelled || engineInitRef.current !== generation) return;
+        setEngineReadyInfo(info);
+        setEngineProgress(null);
+        setEngineBuildStartedAt(null);
+        setEngineBackend('worker');
+        setEngineWorkStatus('idle');
+      })
+      .catch((error: unknown) => {
+        if (cancelled || engineInitRef.current !== generation || isFullTextCancelledError(error)) return;
+        setEngineProgress(null);
+        setEngineBuildStartedAt(null);
+        setEngineBackend('legacy');
+        setEngineWorkStatus('idle');
+        setEngineNotice('后台索引构建失败，已回退到主线程全文检索（兼容模式）。');
+        toast({ description: '全文索引后台构建不可用，已回退到兼容模式', variant: 'warning' });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [engineMode, toast]);
+
+  // 取消全文索引构建：终止 Worker、忽略迟到结果并切回快速搜索。
+  const cancelEngineBuild = useCallback(() => {
+    engineInitRef.current += 1;
+    engineSearchSeqRef.current += 1;
+    peekSharedFullTextClient()?.cancel();
+    setEngineBackend(null);
+    setEngineWorkStatus('idle');
+    setEngineProgress(null);
+    setEngineBuildStartedAt(null);
+    setEngineReadyInfo(null);
+    setEngineNotice('');
+    setEngineResults([]);
+    setEngineSearchMs(null);
+    setEngineMode(false);
+    toast({ description: '已取消构建全文索引，已切回快速搜索', variant: 'info' });
+  }, [setEngineMode, toast]);
+
+  // 全文检索（防抖；Worker 未就绪时等待构建完成，无命中时页面回退到快速搜索结果）
+  useEffect(() => {
+    if (!engineMode) {
+      setEngineResults([]);
+      setEngineSearchMs(null);
+      return;
+    }
+    if (!query.trim()) {
+      setEngineResults([]);
+      setEngineSearchMs(null);
+      setEngineWorkStatus((prev) => (prev === 'searching' ? 'idle' : prev));
+      return;
+    }
+    if (!engineBackend) {
+      // 索引仍在构建（或尚未开始），构建完成会更新 engineBackend 并重新触发本 effect。
+      return;
+    }
+
+    let cancelled = false;
+    const seq = ++engineSearchSeqRef.current;
+    setEngineWorkStatus('searching');
+
+    const runLegacySearch = async () => {
+      // 兼容路径：仅在 Worker 不可用/失败时按需加载，避免首屏携带完整语料。
+      const { search: coreSearch, getSearchAnalytics } = await import('../services/search/index');
+      if (cancelled) return;
+      const results = await coreSearch(query, { query, limit: 24 });
+      if (cancelled) return;
+      try {
+        setEngineResults(applyHybridRanking(mapEngineResults(results, query), query, corpus));
+      } catch {
+        setEngineResults([]);
+        toast({ description: '结果排序失败，已显示原始结果', variant: 'warning' });
+      }
+      try {
+        setEngineStats(getSearchAnalytics());
+      } catch {
+        setEngineStats(null);
+      }
+      setEngineSearchMs(null);
+    };
+
     const timer = window.setTimeout(() => {
-      // The full-text engine (and its corpus) is only fetched when the user
-      // actually turns engine mode on, so this page never carries it eagerly.
       void (async () => {
         try {
-          const { search: coreSearch, getSearchAnalytics } = await import('../services/search/index');
-          if (cancelled) return;
-          const results = await coreSearch(query, { query, limit: 24 });
-          if (cancelled) return;
-          try {
-            setEngineResults(applyHybridRanking(mapEngineResults(results, query), query, corpus));
-          } catch {
-            setEngineResults([]);
-            toast({ description: '结果排序失败，已显示原始结果', variant: 'warning' });
+          if (engineBackend === 'worker') {
+            try {
+              const client = getSharedFullTextClient();
+              const outcome = await client.search(query, 24);
+              if (cancelled || engineSearchSeqRef.current !== seq) return;
+              try {
+                setEngineResults(applyHybridRanking(mapEngineResults(outcome.results, query), query, corpus));
+              } catch {
+                setEngineResults([]);
+                toast({ description: '结果排序失败，已显示原始结果', variant: 'warning' });
+              }
+              setEngineStats(outcome.stats);
+              setEngineSearchMs(outcome.durationMs);
+              return;
+            } catch (error) {
+              if (cancelled || engineSearchSeqRef.current !== seq || isFullTextCancelledError(error)) return;
+              // 后台检索失败：终止 Worker 并切换到兼容模式；engineBackend 变化会重新触发本 effect。
+              peekSharedFullTextClient()?.cancel();
+              setEngineNotice('后台检索失败，已回退到主线程全文检索（兼容模式）。');
+              setEngineBackend('legacy');
+              toast({ description: '全文索引后台检索失败，已回退到兼容模式', variant: 'warning' });
+              return;
+            }
           }
-          try {
-            setEngineStats(getSearchAnalytics());
-          } catch {
-            setEngineStats(null);
-          }
+          await runLegacySearch();
         } catch {
-          if (!cancelled) {
+          if (!cancelled && engineSearchSeqRef.current === seq) {
             setEngineResults([]);
             toast({ description: '全文检索失败，可切换为基础搜索', variant: 'error' });
           }
         } finally {
-          if (!cancelled) setEngineLoading(false);
+          if (!cancelled && engineSearchSeqRef.current === seq) {
+            setEngineWorkStatus('idle');
+          }
         }
       })();
     }, 350);
+
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [engineMode, query, corpus, toast]);
+  }, [engineMode, query, engineBackend, corpus, toast]);
 
   // 学习路径推荐（异步，高级面板打开时）
   useEffect(() => {
@@ -1878,27 +2033,24 @@ const SearchPage: React.FC = () => {
         )}
 
         {/* 全文引擎状态与统计 */}
-        {engineMode && query.trim() && (
-          <div className={`mb-4 rounded-xl border px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ${panelClass}`}>
-            <span className={`font-semibold flex items-center ${textClass}`}><Search className="w-3.5 h-3.5 mr-1" />全文引擎</span>
-            <span className={subTextClass}>
-              命中 {engineResults.length} 条
-              {phraseMode && engineResults.length !== visibleEngineResults.length && (
-                <> · 高级语法筛选后 {visibleEngineResults.length} 条</>
-              )}
-            </span>
-            {engineLoading && <span className={subTextClass}>索引检索中…</span>}
-            {engineStats && (
-              <>
-                <span className={subTextClass}>累计检索 {engineStats.totalSearches} 次</span>
-                <span className={subTextClass}>平均结果 {engineStats.averageResultsPerQuery.toFixed(1)} 条</span>
-                <span className={subTextClass}>点击率 {(engineStats.ctr * 100).toFixed(0)}%</span>
-              </>
-            )}
-            {!engineLoading && engineResults.length === 0 && (
-              <span className={subTextClass}>引擎无命中，已回退至快速搜索</span>
-            )}
-          </div>
+        {engineMode && (
+          <FullTextEngineStatus
+            darkMode={darkMode}
+            building={engineWorkStatus === 'building'}
+            searching={engineWorkStatus === 'searching'}
+            backend={engineBackend}
+            progress={engineProgress}
+            startedAt={engineBuildStartedAt}
+            readyInfo={engineReadyInfo}
+            notice={engineNotice}
+            hasQuery={query.trim().length > 0}
+            hitCount={engineResults.length}
+            visibleCount={visibleEngineResults.length}
+            filteredByPhrase={Boolean(phraseMode) && engineResults.length !== visibleEngineResults.length}
+            searchDurationMs={engineSearchMs}
+            stats={engineStats}
+            onCancel={cancelEngineBuild}
+          />
         )}
 
         {/* 拼写纠正：结果稀少时给出“您是不是要找” */}

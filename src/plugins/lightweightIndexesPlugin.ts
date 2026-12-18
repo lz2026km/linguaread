@@ -2,6 +2,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
+import zlib from 'node:zlib'
 import type { Plugin } from 'vite'
 
 /**
@@ -26,11 +27,24 @@ import type { Plugin } from 'vite'
  * file stats skips regeneration when nothing under `src/data` changed.
  *
  * Source data banks are never modified.
+ *
+ * In production builds it also emits `assets/search-corpus.json`, a snapshot of
+ * the full-text corpus built by `src/services/search/corpus.ts`. The search
+ * Web Worker fetches this snapshot at runtime instead of bundling the ~15 MB
+ * (source) content modules a second time, which keeps the worker chunk tiny
+ * and avoids doubling Rollup's memory peak during production builds.
  */
 const GENERATOR_VERSION = 1
 const GENERATED_DIR = path.join(process.cwd(), 'src/data/generated')
 // Keep the freshness manifest out of source control (node_modules cache).
 const MANIFEST_FILE = path.join(process.cwd(), 'node_modules/.cache/linguaread-lightweight-indexes.json')
+const CORPUS_SNAPSHOT_FILE = path.join(process.cwd(), 'node_modules/.cache/linguaread-fulltext-corpus.json')
+const CORPUS_SNAPSHOT_META_FILE = path.join(
+  process.cwd(),
+  'node_modules/.cache/linguaread-fulltext-corpus.meta.json',
+)
+const CORPUS_GENERATOR_VERSION = 1
+const CORPUS_ASSET_FILE = 'assets/search-corpus.json'
 const EXPECTED_FILES = [
   'articlesIndex.ts',
   'listeningIndex.ts',
@@ -482,15 +496,146 @@ export function generateLightweightIndexes(options: GenerateIndexesOptions = {})
   return { skipped: false, files: Object.keys(modules) }
 }
 
+interface CorpusSnapshotMeta {
+  version?: number
+  signature?: string
+  entries?: number
+  bytes?: number
+  generatedAt?: string
+}
+
+function generateCorpusSnapshot(signature: string, log = true): string {
+  const started = Date.now()
+  const corpusModule = evaluateDataModule<{
+    buildCorpus?: (options?: { persist?: boolean }) => Array<Record<string, unknown>>
+  }>('src/services/search/corpus.ts')
+  if (typeof corpusModule.buildCorpus !== 'function') {
+    throw new Error('corpus.ts did not export buildCorpus()')
+  }
+  // `metadata` duplicates content (options/examples) already present in the
+  // searchable fields and is never read on the worker path; strip it to keep
+  // the snapshot payload smaller.
+  const entries = corpusModule.buildCorpus({ persist: false }).map((entry) => ({
+    ...entry,
+    metadata: {},
+  }))
+  const json = JSON.stringify(entries)
+  fs.mkdirSync(path.dirname(CORPUS_SNAPSHOT_FILE), { recursive: true })
+  fs.writeFileSync(CORPUS_SNAPSHOT_FILE, json, 'utf8')
+  const meta: CorpusSnapshotMeta = {
+    version: CORPUS_GENERATOR_VERSION,
+    signature,
+    entries: entries.length,
+    bytes: Buffer.byteLength(json),
+    generatedAt: new Date().toISOString(),
+  }
+  fs.writeFileSync(CORPUS_SNAPSHOT_META_FILE, `${JSON.stringify(meta, null, 2)}\n`, 'utf8')
+  if (log) {
+    console.log(
+      `[lightweight-indexes] generated full-text corpus snapshot (${entries.length} entries, ` +
+        `${(Buffer.byteLength(json) / 1024 / 1024).toFixed(1)} MB) in ${Date.now() - started}ms`,
+    )
+  }
+  return CORPUS_SNAPSHOT_FILE
+}
+
+/**
+ * Ensure the production full-text corpus snapshot exists and matches the
+ * current data banks. Cached under node_modules/.cache so repeat builds only
+ * pay the file copy cost.
+ */
+export function ensureCorpusSnapshot(options: { log?: boolean } = {}): string {
+  const signature = `${computeSignature()}:corpus-v${CORPUS_GENERATOR_VERSION}`
+  try {
+    const meta = JSON.parse(fs.readFileSync(CORPUS_SNAPSHOT_META_FILE, 'utf8')) as CorpusSnapshotMeta
+    if (
+      meta.version === CORPUS_GENERATOR_VERSION &&
+      meta.signature === signature &&
+      fs.existsSync(CORPUS_SNAPSHOT_FILE)
+    ) {
+      return CORPUS_SNAPSHOT_FILE
+    }
+  } catch {
+    // Missing or unreadable cache: regenerate below.
+  }
+  return generateCorpusSnapshot(signature, options.log !== false)
+}
+
 /** Vite plugin: keeps `src/data/generated/*` fresh before the build graph loads. */
 function lightweightIndexesPlugin(): Plugin {
+  let isBuild = false
+  let outDir = path.resolve(process.cwd(), 'dist')
+  let corpusSnapshotPath: string | null = null
+
   return {
     name: 'linguaread-lightweight-indexes',
+    config() {
+      return {
+        build: {
+          // Vite's gzip-size report re-gzips every multi-MB data chunk after
+          // minification, duplicating the precompression plugin's work and
+          // spiking memory during production builds. Precompression still
+          // prints the real gzip/brotli totals in closeBundle.
+          reportCompressedSize: false,
+        },
+      }
+    },
+    configResolved(config) {
+      // Nested worker builds reuse the main config; keep main-build state only.
+      if (config.isWorker) return
+      isBuild = config.command === 'build'
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
     buildStart() {
+      if (this.environment?.config?.isWorker) return
       try {
         generateLightweightIndexes({ log: true })
       } catch (error) {
         console.warn('[lightweight-indexes] could not refresh index modules:', error)
+      }
+      if (isBuild) {
+        try {
+          corpusSnapshotPath = ensureCorpusSnapshot({ log: true })
+        } catch (error) {
+          console.warn('[lightweight-indexes] could not build full-text corpus snapshot:', error)
+        }
+      }
+    },
+    closeBundle() {
+      if (process.env.SKIP_CORPUS_SNAPSHOT === '1') return
+      if (!isBuild || this.environment?.config?.isWorker || !corpusSnapshotPath) return
+      try {
+        if (!fs.existsSync(corpusSnapshotPath)) return
+        // Copy after Rollup has written the bundle instead of emitting a
+        // 60+ MB asset through the bundle: keeps the snapshot out of Rollup's
+        // memory during chunk rendering/minification.
+        const target = path.resolve(outDir, CORPUS_ASSET_FILE)
+        fs.mkdirSync(path.dirname(target), { recursive: true })
+        const source = fs.readFileSync(corpusSnapshotPath)
+        fs.writeFileSync(target, source)
+        if (process.env.SKIP_PRECOMPRESS !== '1') {
+          // Write .gz/.br sidecars (served by the preview middleware and most
+          // static hosts) so the worker downloads ~7 MB instead of ~69 MB.
+          // Done here rather than in compressionPlugin because its compressible
+          // extension list is limited to js/css.
+          const gz = zlib.gzipSync(source, { level: 6 })
+          const br = zlib.brotliCompressSync(source, {
+            params: {
+              [zlib.constants.BROTLI_PARAM_QUALITY]: 5,
+              [zlib.constants.BROTLI_PARAM_SIZE_HINT]: source.length,
+            },
+          })
+          fs.writeFileSync(`${target}.gz`, gz)
+          fs.writeFileSync(`${target}.br`, br)
+          console.log(
+            `[lightweight-indexes] emitted ${CORPUS_ASSET_FILE} ` +
+              `(${(source.length / 1024 / 1024).toFixed(1)} MB raw, ` +
+              `${(gz.length / 1024 / 1024).toFixed(1)} MB gzip, ` +
+              `${(br.length / 1024 / 1024).toFixed(1)} MB br)`,
+          )
+        }
+      } catch (error) {
+        console.warn('[lightweight-indexes] could not emit full-text corpus snapshot:', error)
       }
     },
   }

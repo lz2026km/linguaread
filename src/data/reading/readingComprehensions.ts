@@ -15,6 +15,7 @@ import { megaPassages6 } from './mega-passages-6';
 import { megaPassages7 } from './mega-passages-7';
 import { withReadingBackfills } from './readingExplanationBackfill';
 import { applyReadingQualityFix } from './readingQualityFix';
+import { applyReadingExplanationEnrichment } from './explanationEnrichment';
 import { literaryPassages } from './literary-passages';
 import { professionalPassagesExtended } from './professional-passages-50';
 import { getReadingOptionZh } from './readingOptionZh';
@@ -392,7 +393,7 @@ const withFillInOptionsZh = (passages: ReadingComprehension[]): ReadingComprehen
     })),
   }));
 
-const assembledReadingComprehensions = withFillInOptionsZh(diversifyReadingPassages(fillMissingQuestions(applyReadingQualityFix(withReadingBackfills([
+const assembledReadingComprehensions = applyReadingExplanationEnrichment(withFillInOptionsZh(diversifyReadingPassages(fillMissingQuestions(applyReadingQualityFix(withReadingBackfills([
   ...baseReadingComprehensions,
   ...readingExpansion1,
   ...readingExpansion2,
@@ -414,7 +415,7 @@ const assembledReadingComprehensions = withFillInOptionsZh(diversifyReadingPassa
   ...megaPassages6,
   ...megaPassages7,
   ...megaClozeSets5,
-])))));
+]))))));
 
 // Parameter tuning only: balance the correct-option slot across all MCQs.
 // The option strings and their Chinese glosses are swapped together, so the

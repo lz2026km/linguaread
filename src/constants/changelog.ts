@@ -13,6 +13,15 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.46',
+    date: '2026-12-17',
+    changes: [
+      '内容质量：5,276条过短考试解析补强为题目专属双语解析',
+      '性能体验：全文搜索引擎移入Web Worker，构建索引不再阻塞主线程，显示进度并可取消',
+      '版本号统一为v7.1.46',
+    ],
+  },
+  {
     version: '7.1.45',
     date: '2026-12-16',
     changes: [

@@ -311,7 +311,16 @@ function buildTutorCorpus(): CorpusEntry[] {
   }));
 }
 
-export function buildCorpus(): CorpusEntry[] {
+export interface BuildCorpusOptions {
+  /**
+   * Persist the built corpus to IndexedDB (default true). The full-text worker
+   * disables this because the cache pointer lives in localStorage, which is not
+   * available inside a Worker, so writing the payload there would be wasted work.
+   */
+  persist?: boolean;
+}
+
+export function buildCorpus(options: BuildCorpusOptions = {}): CorpusEntry[] {
   if (isCacheValid()) return cachedCorpus!;
 
   const localCache = loadCache();
@@ -347,7 +356,9 @@ export function buildCorpus(): CorpusEntry[] {
 
   cachedCorpus = dedupeCorpus(corpus);
   cacheTimestamp = Date.now();
-  persistCache(cachedCorpus);
+  if (options.persist !== false) {
+    persistCache(cachedCorpus);
+  }
 
   return cachedCorpus;
 }

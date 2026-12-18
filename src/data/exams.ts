@@ -13,6 +13,7 @@ import { enhanceExamPapers } from './exams/paperEnhancer';
 import { repairExamPapers } from './exams/examExplanationFix';
 import { applyExamContentV8 } from './exams/examContentV8';
 import { applyOpenQuestionGuidance } from './exams/openQuestionGuidance';
+import { applyExamExplanationEnrichment } from './exams/explanationEnrichment';
 import { citesOptionLetter, normalizeDifficultyLabel, rebalanceAnswerIndices } from './parameterBalance';
 export { megaOrphanExamPapers, MEGA_ORPHAN_EXAMS_VERSION } from './exams/mega-orphans';
 
@@ -1075,7 +1076,7 @@ rawExams.push(...megaExamPapers3, ...megaUniqueExamPapers3);
 // Content workstream B: keep every original paper (tests rely on them), flag
 // single-question pseudo-papers, and expose grouped real practice papers.
 // Content workstream A: dedupe exact duplicates and annotate optionsZh/type.
-const assembledExams = applyOpenQuestionGuidance(applyExamContentV8(enhanceExamPapers(repairExamPapers([...rawExams, ...megaExamPapers4, ...megaExamPapers5]))));
+const assembledExams = applyExamExplanationEnrichment(applyOpenQuestionGuidance(applyExamContentV8(enhanceExamPapers(repairExamPapers([...rawExams, ...megaExamPapers4, ...megaExamPapers5])))));
 
 // Parameter tuning for the UI exam aggregate. Papers whose explanations name
 // an option letter keep their original slot (a swap would make them false);

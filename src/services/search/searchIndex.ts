@@ -36,12 +36,18 @@ function computeIdf(totalDocuments: number, docFreq: number): number {
   return Math.log((totalDocuments - docFreq + 0.5) / (docFreq + 0.5) + 1);
 }
 
-export function buildIndex(corpus: CorpusEntry[]): InvertedIndex {
+export function buildIndex(
+  corpus: CorpusEntry[],
+  onProgress?: (done: number, total: number) => void
+): InvertedIndex {
   const terms = new Map<string, Map<string, number>>();
   const documentLengths = new Map<string, number>();
   let totalLength = 0;
+  const total = corpus.length;
+  const progressStep = Math.max(1, Math.floor(total / 50));
 
-  for (const entry of corpus) {
+  for (let i = 0; i < total; i += 1) {
+    const entry = corpus[i];
     const docText = `${entry.title} ${entry.titleZh} ${entry.content}`;
     const tokens = tokenize(docText);
     documentLengths.set(entry.id, tokens.length);
@@ -59,6 +65,10 @@ export function buildIndex(corpus: CorpusEntry[]): InvertedIndex {
         terms.set(term, postings);
       }
       postings.set(entry.id, freq);
+    }
+
+    if (onProgress && (i === total - 1 || (i + 1) % progressStep === 0)) {
+      onProgress(i + 1, total);
     }
   }
 
