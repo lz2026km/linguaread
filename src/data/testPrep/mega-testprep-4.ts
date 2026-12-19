@@ -5829,23 +5829,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-pet-g14",
             "section": "Grammar (Extended)",
-            "question": "Rarely ___ such a convincing argument.",
-            "questionZh": "我很少___如此有说服力的论证。",
+            "question": "My brother and I ___ football in the park every Saturday morning.",
+            "questionZh": "我和弟弟每周六上午___足球。",
             "options": [
-              "have I heard",
-              "I have heard",
-              "I heard",
-              "did I heard"
+              "play",
+              "plays",
+              "playing",
+              "is playing"
             ],
             "optionsZh": [
-              "我听过（倒装）",
-              "我听过（正常语序）",
-              "我听过（一般过去）",
-              "我听到（错误形式）"
+              "踢（复数主语一般现在时）",
+              "踢（第三人称单数）",
+              "踢（分词）",
+              "正在踢（单数）"
             ],
             "correctAnswer": 0,
-            "explanation": "A negative adverb \"Rarely\" at the front requires inversion: \"have I heard\". The uninverted order is wrong, and \"did I heard\" mixes an auxiliary with a past form.",
-            "explanationZh": "否定副词 Rarely 置于句首需要倒装：have I heard。不倒装是错误的，did I heard 则把助动词与过去式混用。",
+            "explanation": "The compound subject \"My brother and I\" is plural, so the base present form \"play\" is correct. \"Plays\" is singular, \"playing\" cannot serve as the main verb without an auxiliary, and \"is playing\" does not agree with a plural subject.",
+            "explanationZh": "并列主语 My brother and I 是复数，因此应选一般现在时原形 play。plays 是第三人称单数形式，playing 没有助动词不能作谓语，is playing 与复数主语不一致。",
             "difficulty": "easy",
             "estimatedTime": 75,
             "type": "grammar"
@@ -6564,23 +6564,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-fce-g4",
             "section": "Grammar",
-            "question": "The new policy is expected to ___ the cost of housing.",
-            "questionZh": "新政策预计会___住房成本。",
+            "question": "Under no circumstances ___ the emergency exit during the test.",
+            "questionZh": "在任何情况下，考生都___紧急出口。",
             "options": [
-              "reduce",
-              "reduces",
-              "reducing",
-              "reduced"
+              "should candidates use",
+              "candidates should use",
+              "candidates use should",
+              "should use candidates"
             ],
             "optionsZh": [
-              "降低（原形）",
-              "降低（第三人称单数）",
-              "降低（动名词）",
-              "降低（过去式）"
+              "绝不应使用（倒装）",
+              "应使用（正常语序）",
+              "语序错误",
+              "语序错误"
             ],
             "correctAnswer": 0,
-            "explanation": "After \"to\" in an infinitive, the base form \"reduce\" is required. \"Reduces\" is finite, \"reducing\" is a participle and \"reduced\" is past, none of which follow \"to\" here.",
-            "explanationZh": "不定式 to 之后需要动词原形 reduce。reduces 是限定形式，reducing 是分词，reduced 是过去式，都不能用在这里。",
+            "explanation": "When a negative adverbial such as \"Under no circumstances\" opens a sentence, the subject and auxiliary invert, so \"should candidates use\" is correct. \"Candidates should use\" keeps normal word order and is ungrammatical after this opening.",
+            "explanationZh": "当 Under no circumstances 这类否定副词短语置于句首时，主语和助动词需要倒装，因此应选 should candidates use。candidates should use 保持正常语序，放在该句首不合语法。",
             "difficulty": "hard",
             "estimatedTime": 75,
             "type": "grammar"
@@ -6588,23 +6588,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-fce-g5",
             "section": "Grammar",
-            "question": "If I ___ more time, I would join the project.",
-            "questionZh": "如果我___更多时间，我就会加入这个项目。",
+            "question": "Neither the manager nor her assistants ___ willing to sign the form.",
+            "questionZh": "经理和她的助手们___愿意在表格上签字。",
             "options": [
-              "had",
-              "have",
-              "has",
-              "having"
+              "was",
+              "were",
+              "is",
+              "has"
             ],
             "optionsZh": [
-              "有（过去式，虚拟）",
-              "有（原形）",
-              "有（第三人称单数）",
-              "有（现在分词）"
+              "是（单数过去式）",
+              "是（复数过去式）",
+              "是（单数现在时）",
+              "有（第三人称单数）"
             ],
-            "correctAnswer": 0,
-            "explanation": "This is a second conditional: past subjunctive \"had\" in the if-clause pairs with \"would join\". \"Have\" would make a present-tense condition that does not match \"would\".",
-            "explanationZh": "这是第二条件句：if 从句用过去式虚拟 had，主句用 would join。若用 have，则条件句为现在时，与 would 不匹配。",
+            "correctAnswer": 1,
+            "explanation": "With \"neither ... nor\", the verb agrees with the nearer subject; \"assistants\" is plural, so the plural past form \"were\" is required. \"Was\" and \"is\" are singular, and \"has\" cannot complete this description of willingness.",
+            "explanationZh": "在 neither ... nor 结构中，动词与较近的主语保持一致；assistants 是复数，因此需要用复数过去式 were。was 和 is 是单数形式，has 不能构成表示愿意的谓语。",
             "difficulty": "easy",
             "estimatedTime": 90,
             "type": "grammar"
@@ -6612,23 +6612,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-fce-g6",
             "section": "Grammar",
-            "question": "The scientist devoted her career to ___ a cure.",
-            "questionZh": "这位科学家把职业生涯奉献给___一种疗法。",
+            "question": "By the time the guests arrived, the chef ___ the main course.",
+            "questionZh": "客人们到达时，主厨___好主菜。",
             "options": [
-              "finding",
-              "find",
-              "found",
-              "finds"
+              "has prepared",
+              "had prepared",
+              "prepares",
+              "will prepare"
             ],
             "optionsZh": [
-              "寻找（动名词）",
-              "寻找（原形）",
-              "找到（过去式）",
-              "寻找（第三人称单数）"
+              "已经准备（现在完成时）",
+              "已经准备（过去完成时）",
+              "准备（一般现在时）",
+              "将准备（一般将来时）"
             ],
-            "correctAnswer": 0,
-            "explanation": "\"Devote ... to\" takes a gerund, so \"finding\" is correct. The bare infinitive \"find\" is a common trap because \"to\" is also the infinitive marker.",
-            "explanationZh": "devote...to 中的 to 是介词，后接动名词，因此用 finding。原形 find 是常见陷阱，因为 to 也可能是动词不定式符号。",
+            "correctAnswer": 1,
+            "explanation": "The arrival of the guests is a past event, and the chef's work happened before it, so the past perfect \"had prepared\" is needed. \"Has prepared\" links to the present, while \"prepares\" and \"will prepare\" do not express an earlier past action.",
+            "explanationZh": "客人的到达是过去的事件，而主厨准备主菜发生在它之前，因此需要用过去完成时 had prepared。has prepared 与现在相关，而 prepares 和 will prepare 都不能表达过去之前的动作。",
             "difficulty": "medium",
             "estimatedTime": 105,
             "type": "grammar"
@@ -6636,23 +6636,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-fce-g7",
             "section": "Grammar",
-            "question": "Not only ___ the deadline, but the team also exceeded the budget.",
-            "questionZh": "团队不仅___截止日期，还超支了预算。",
+            "question": "Had the warning been issued earlier, the residents ___ the building in time.",
+            "questionZh": "如果警告发布得更早，居民们___及时撤离这栋大楼。",
             "options": [
-              "did they miss",
-              "they missed",
-              "they miss",
-              "do they miss"
+              "would evacuate",
+              "would have evacuated",
+              "evacuated",
+              "have evacuated"
             ],
             "optionsZh": [
-              "他们错过了（倒装）",
-              "他们错过了（正常语序）",
-              "他们错过（现在时）",
-              "他们错过（现在时倒装）"
+              "会撤离（与现在或将来相反的虚拟）",
+              "本会撤离（与过去事实相反的虚拟）",
+              "撤离了（一般过去时）",
+              "已经撤离（现在完成时）"
             ],
-            "correctAnswer": 0,
-            "explanation": "When \"Not only\" opens the sentence, the auxiliary moves before the subject: \"did they miss\". The uninverted \"they missed\" is the most tempting wrong choice.",
-            "explanationZh": "Not only 置于句首时，助动词要移到主语之前，即 did they miss。不倒装的 they missed 是最容易误选的选项。",
+            "correctAnswer": 1,
+            "explanation": "This is an inverted third conditional: \"Had the warning been issued\" replaces \"If the warning had been issued\", so the main clause needs \"would have evacuated\". \"Would evacuate\" belongs to a second conditional and does not match the past reference.",
+            "explanationZh": "这是倒装的第三条件句：Had the warning been issued 相当于 If the warning had been issued，因此主句需要用 would have evacuated。would evacuate 属于第二条件句，与过去的事实不符。",
             "difficulty": "hard",
             "estimatedTime": 60,
             "type": "grammar"
@@ -6660,23 +6660,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-fce-g8",
             "section": "Grammar",
-            "question": "The number of visitors ___ steadily since the museum reopened.",
-            "questionZh": "自博物馆重开以来，参观者人数___稳定上升。",
+            "question": "The instructions were so clear that even a complete beginner ___ follow them.",
+            "questionZh": "说明书写得非常清楚，连完全的新手都___照着做。",
             "options": [
-              "has risen",
-              "have risen",
-              "are rising",
-              "rise"
+              "could",
+              "could to",
+              "can to",
+              "was able"
             ],
             "optionsZh": [
-              "已经上升（单数完成时）",
-              "已经上升（复数完成时）",
-              "正在上升（复数）",
-              "上升（原形）"
+              "能够",
+              "能够（错误搭配）",
+              "能够（错误搭配）",
+              "能够（缺少 to）"
             ],
             "correctAnswer": 0,
-            "explanation": "The subject is \"The number\", which is singular, so \"has risen\" is correct. \"Have risen\" wrongly agrees with \"visitors\" rather than with \"the number\".",
-            "explanationZh": "主语是单数的 the number，因此用 has risen。have risen 误与 visitors 一致，而不是与 the number 一致。",
+            "explanation": "The modal verb \"could\" is followed directly by the base verb \"follow\". \"Could to\" and \"can to\" wrongly add \"to\" after a modal, and \"was able\" needs \"to\" before the verb, so only \"could\" fits the gap.",
+            "explanationZh": "情态动词 could 后面直接接动词原形 follow。could to 和 can to 在情态动词后错误地加了 to，而 was able 后面必须有 to 才能接动词，因此只有 could 能填入空格。",
             "difficulty": "easy",
             "estimatedTime": 75,
             "type": "grammar"
@@ -6684,23 +6684,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-fce-g9",
             "section": "Grammar",
-            "question": "She is used to ___ up early.",
-            "questionZh": "她习惯了___早起。",
+            "question": "The novel, ___ author grew up in this town, has been translated into twelve languages.",
+            "questionZh": "这部___作者在这个小镇长大的小说已被翻译成十二种语言。",
             "options": [
-              "getting",
-              "get",
-              "got",
-              "gets"
+              "which",
+              "whose",
+              "who",
+              "that"
             ],
             "optionsZh": [
-              "起床（动名词）",
-              "起床（原形）",
-              "起床（过去式）",
-              "起床（第三人称单数）"
+              "哪一个",
+              "它的（所有格关系词）",
+              "谁",
+              "那个"
             ],
-            "correctAnswer": 0,
-            "explanation": "\"Be used to\" means \"be accustomed to\" and is followed by a gerund, so \"getting\" is right. Do not confuse it with \"used to get up\", which describes a past habit.",
-            "explanationZh": "be used to 意为“习惯于”，后接动名词，因此用 getting。不要与表示过去习惯的 used to get up 混淆。",
+            "correctAnswer": 1,
+            "explanation": "The noun \"author\" belongs to \"the novel\", so the possessive relative determiner \"whose\" is needed before it. \"Which\", \"who\" and \"that\" cannot show possession and would leave the relationship between the novel and the author unclear.",
+            "explanationZh": "author 与 the novel 之间是所有关系，因此前面需要用表示所有格的關係限定词 whose。which、who 和 that 都不能表示所属关系，会使小说与作者之间的联系不明确。",
             "difficulty": "medium",
             "estimatedTime": 90,
             "type": "grammar"
@@ -7193,23 +7193,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-fce-g10",
             "section": "Grammar (Extended)",
-            "question": "The proposal, ___ was published last year, won a prize.",
-            "questionZh": "那本去年出版的提案获得了奖项。",
+            "question": "No sooner ___ the office than the fire alarm went off.",
+            "questionZh": "他刚___办公室，火警就响了。",
             "options": [
-              "which",
-              "who",
-              "where",
-              "what"
+              "had he entered",
+              "he had entered",
+              "did he enter",
+              "he entered"
             ],
             "optionsZh": [
-              "哪个（指物）",
-              "谁（指人）",
-              "哪里",
-              "什么"
+              "他刚进入（倒装过去完成时）",
+              "他已进入（正常语序）",
+              "他进入（倒装一般过去时）",
+              "他进入（正常语序）"
             ],
             "correctAnswer": 0,
-            "explanation": "The relative pronoun refers to a thing, so \"which\" is correct. \"Who\" refers to people, \"where\" to places, and \"what\" cannot head a non-defining relative clause.",
-            "explanationZh": "关系代词指物，因此用 which。who 指人，where 指地点，what 不能引导非限制性定语从句。",
+            "explanation": "After the fronted negative expression \"No sooner\", the auxiliary comes before the subject and the past perfect is used, giving \"had he entered\". The normal order \"he had entered\" and the simple past forms do not fit the correlative pattern with \"than\".",
+            "explanationZh": "否定短语 No sooner 置于句首时，助动词要放在主语之前并使用过去完成时，因此应选 had he entered。正常语序 he had entered 以及一般过去时形式都不符合与 than 搭配的句式。",
             "difficulty": "hard",
             "estimatedTime": 75,
             "type": "grammar"
@@ -7217,23 +7217,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-fce-g11",
             "section": "Grammar (Extended)",
-            "question": "Hardly ___ the room when the phone rang.",
-            "questionZh": "她刚___房间，电话就响了。",
+            "question": "You ___ take an umbrella; the forecast says it will stay sunny all day.",
+            "questionZh": "你___带伞；天气预报说整天都会是晴天。",
             "options": [
-              "had she entered",
-              "she had entered",
-              "did she enter",
-              "she entered"
+              "needn't",
+              "mustn't",
+              "shouldn't have",
+              "couldn't"
             ],
             "optionsZh": [
-              "她刚进入（倒装）",
-              "她已进入（正常语序）",
-              "她进入（倒装）",
-              "她进入（正常语序）"
+              "不必",
+              "禁止",
+              "本不该",
+              "不可能"
             ],
             "correctAnswer": 0,
-            "explanation": "\"Hardly\" at the beginning triggers inversion with the past perfect: \"had she entered\". The uninverted form and the simple past forms break the \"hardly ... when\" pattern.",
-            "explanationZh": "Hardly 置于句首时，用过去完成时并倒装：had she entered。不倒装形式或一般过去时都破坏了 hardly...when 的搭配。",
+            "explanation": "The forecast makes an umbrella unnecessary, so \"needn't\" expresses absence of necessity. \"Mustn't\" would forbid taking an umbrella, \"shouldn't have\" criticizes a past action, and \"couldn't\" refers to impossibility.",
+            "explanationZh": "天气预报说明不需要带伞，因此 needn't 表示没有必要。mustn't 表示禁止带伞，shouldn't have 批评过去的行为，couldn't 则表示不可能。",
             "difficulty": "easy",
             "estimatedTime": 90,
             "type": "grammar"
@@ -7241,23 +7241,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-fce-g12",
             "section": "Grammar (Extended)",
-            "question": "The committee approved the plan ___ objection.",
-            "questionZh": "委员会___反对意见批准了该计划。",
+            "question": "It was the first time she ___ a speech in front of such a large audience.",
+            "questionZh": "这是她第一次在这么多观众面前___演讲。",
             "options": [
-              "without",
-              "despite",
-              "although",
-              "unless"
+              "gives",
+              "gave",
+              "had given",
+              "has given"
             ],
             "optionsZh": [
-              "没有",
-              "尽管",
-              "虽然",
-              "除非"
+              "发表（一般现在时）",
+              "发表（一般过去时）",
+              "发表过（过去完成时）",
+              "发表过（现在完成时）"
             ],
-            "correctAnswer": 0,
-            "explanation": "\"Without objection\" means with no objection and fits the positive verb \"approved\". \"Despite\" and \"although\" would signal a contrast that the sentence does not express.",
-            "explanationZh": "without objection 意为“没有反对意见”，与肯定的 approved 搭配。despite 和 although 表示转折，而本句并无转折。",
+            "correctAnswer": 2,
+            "explanation": "The structure \"It was the first time ...\" takes the past perfect to describe an experience before that past moment, so \"had given\" is correct. \"Gave\" simply reports the past event, while \"gives\" and \"has given\" clash with \"was\".",
+            "explanationZh": "It was the first time ... 结构需要用过去完成时来描述那个过去时刻之前的经历，因此应选 had given。gave 只陈述过去的事件，而 gives 和 has given 与 was 的时态不一致。",
             "difficulty": "medium",
             "estimatedTime": 105,
             "type": "grammar"
@@ -7265,23 +7265,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-fce-g13",
             "section": "Grammar (Extended)",
-            "question": "It is essential that every participant ___ the safety rules.",
-            "questionZh": "每位参与者___安全规则是至关重要的。",
+            "question": "Scarcely ___ the platform when the train began to move.",
+            "questionZh": "他刚___站台，火车就开动了。",
             "options": [
-              "follow",
-              "follows",
-              "following",
-              "followed"
+              "he had reached",
+              "had he reached",
+              "he reached",
+              "did he reach"
             ],
             "optionsZh": [
-              "遵守（原形，虚拟）",
-              "遵守（第三人称单数）",
-              "遵守（分词）",
-              "遵守（过去式）"
+              "他已经到达（正常语序）",
+              "他刚到（倒装过去完成时）",
+              "他到达（一般过去时）",
+              "他到达（强调助动词）"
             ],
-            "correctAnswer": 0,
-            "explanation": "After \"It is essential that\", English uses the subjunctive, which takes the base form \"follow\" even with a singular subject. \"Follows\" is the most common wrong choice.",
-            "explanationZh": "在 It is essential that 之后使用虚拟语气，即使主语是单数也用原形 follow。follows 是最常见的误选。",
+            "correctAnswer": 1,
+            "explanation": "When \"Scarcely\" begins the sentence, inversion is required and the earlier arrival takes the past perfect, producing \"had he reached\". The normal order \"he had reached\" and the simple past forms do not follow the \"Scarcely ... when ...\" pattern.",
+            "explanationZh": "Scarcely 置于句首时需要倒装，先发生的动作要用过去完成时，因此应选 had he reached。正常语序 he had reached 和一般过去时形式都不符合 Scarcely ... when ... 的句式。",
             "difficulty": "hard",
             "estimatedTime": 60,
             "type": "grammar"
@@ -7289,23 +7289,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-fce-g14",
             "section": "Grammar (Extended)",
-            "question": "The more you practise, ___ confident you become.",
-            "questionZh": "你练习得越多，就会变得___自信。",
+            "question": "The museum is free, so you ___ pay to get in.",
+            "questionZh": "博物馆免费开放，所以你___付费进入。",
             "options": [
-              "the more",
-              "more",
-              "the most",
-              "most"
+              "don't have to",
+              "mustn't",
+              "can't",
+              "shouldn't have"
             ],
             "optionsZh": [
-              "越（the more）",
-              "更",
-              "最（the most）",
-              "最"
+              "不必",
+              "禁止",
+              "不能",
+              "本不该"
             ],
             "correctAnswer": 0,
-            "explanation": "The \"the more ... the more ...\" construction requires the article \"the\" in both clauses. \"More confident\" alone loses the parallel structure.",
-            "explanationZh": "“the more...the more...”结构在两个分句中都需要 the。只用 more confident 会失去平行结构。",
+            "explanation": "The museum is free, which means payment is not necessary, so \"don't have to\" is the right choice. \"Mustn't\" and \"can't\" express prohibition or impossibility, and \"shouldn't have\" refers to a past mistake.",
+            "explanationZh": "博物馆免费开放，说明不需要付费，因此应选 don't have to。mustn't 和 can't 表示禁止或不可能，shouldn't have 则指过去不该做某事。",
             "difficulty": "easy",
             "estimatedTime": 75,
             "type": "grammar"
@@ -8701,23 +8701,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-ielts-g12",
             "section": "Grammar (Extended)",
-            "question": "If I ___ more time, I would join the project.",
-            "questionZh": "如果我___更多时间，我就会加入这个项目。",
+            "question": "The findings, ___ were published in a leading journal, have changed clinical practice.",
+            "questionZh": "这些研究结果___发表在一流期刊上，已经改变了临床实践。",
             "options": [
-              "had",
-              "have",
-              "has",
-              "having"
+              "that",
+              "which",
+              "who",
+              "what"
             ],
             "optionsZh": [
-              "有（过去式，虚拟）",
-              "有（原形）",
-              "有（第三人称单数）",
-              "有（现在分词）"
+              "那个（限制性关系代词）",
+              "它们（非限制性关系代词）",
+              "谁（指人）",
+              "什么"
             ],
-            "correctAnswer": 0,
-            "explanation": "This is a second conditional: past subjunctive \"had\" in the if-clause pairs with \"would join\". \"Have\" would make a present-tense condition that does not match \"would\".",
-            "explanationZh": "这是第二条件句：if 从句用过去式虚拟 had，主句用 would join。若用 have，则条件句为现在时，与 would 不匹配。",
+            "correctAnswer": 1,
+            "explanation": "The clause between the commas adds extra information about \"findings\" and is non-restrictive, so \"which\" is required. \"That\" cannot introduce a non-restrictive relative clause, \"who\" refers to people, and \"what\" cannot refer back to a noun.",
+            "explanationZh": "逗号之间的从句为非限制性定语从句，补充说明 findings，因此需要用 which。that 不能引导非限制性定语从句，who 指人，what 不能回指前面的名词。",
             "difficulty": "medium",
             "estimatedTime": 105,
             "type": "grammar"
@@ -8725,23 +8725,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-ielts-g13",
             "section": "Grammar (Extended)",
-            "question": "The scientist devoted her career to ___ a cure.",
-            "questionZh": "这位科学家把职业生涯奉献给___一种疗法。",
+            "question": "Little ___ that the decision would change the rest of his life.",
+            "questionZh": "他___这个决定会改变他的余生。",
             "options": [
-              "finding",
-              "find",
-              "found",
-              "finds"
+              "he realised",
+              "did he realise",
+              "he did realise",
+              "realised he"
             ],
             "optionsZh": [
-              "寻找（动名词）",
-              "寻找（原形）",
-              "找到（过去式）",
-              "寻找（第三人称单数）"
+              "他意识到（正常语序）",
+              "他意识到（倒装）",
+              "他确实意识到（强调）",
+              "意识到他（语序错误）"
             ],
-            "correctAnswer": 0,
-            "explanation": "\"Devote ... to\" takes a gerund, so \"finding\" is correct. The bare infinitive \"find\" is a common trap because \"to\" is also the infinitive marker.",
-            "explanationZh": "devote...to 中的 to 是介词，后接动名词，因此用 finding。原形 find 是常见陷阱，因为 to 也可能是动词不定式符号。",
+            "correctAnswer": 1,
+            "explanation": "The negative expression \"Little\" at the start of the sentence triggers inversion, so \"did he realise\" is correct. \"He realised\" keeps normal order, \"he did realise\" adds emphasis without inversion, and \"realised he\" is not a grammatical inversion.",
+            "explanationZh": "否定词 Little 位于句首会触发倒装，因此应选 did he realise。he realised 保持正常语序，he did realise 只是强调而没有倒装，realised he 则不是正确的倒装结构。",
             "difficulty": "hard",
             "estimatedTime": 60,
             "type": "grammar"
@@ -8749,23 +8749,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-ielts-g14",
             "section": "Grammar (Extended)",
-            "question": "Not only ___ the deadline, but the team also exceeded the budget.",
-            "questionZh": "团队不仅___截止日期，还超支了预算。",
+            "question": "If the weather ___ fine tomorrow, we will hold the ceremony in the garden.",
+            "questionZh": "如果明天天气___好，我们将在花园里举行仪式。",
             "options": [
-              "did they miss",
-              "they missed",
-              "they miss",
-              "do they miss"
+              "is",
+              "will be",
+              "would be",
+              "were"
             ],
             "optionsZh": [
-              "他们错过了（倒装）",
-              "他们错过了（正常语序）",
-              "他们错过（现在时）",
-              "他们错过（现在时倒装）"
+              "是（一般现在时）",
+              "将会是（一般将来时）",
+              "会是（过去虚拟）",
+              "是（were 虚拟）"
             ],
             "correctAnswer": 0,
-            "explanation": "When \"Not only\" opens the sentence, the auxiliary moves before the subject: \"did they miss\". The uninverted \"they missed\" is the most tempting wrong choice.",
-            "explanationZh": "Not only 置于句首时，助动词要移到主语之前，即 did they miss。不倒装的 they missed 是最容易误选的选项。",
+            "explanation": "In a first conditional, the if-clause uses the present simple instead of \"will\", so \"is\" is correct. \"Will be\" is not used in the if-clause, \"would be\" belongs to hypothetical conditionals, and \"were\" would suggest an unreal situation.",
+            "explanationZh": "第一条件句的 if 从句用一般现在时表示将来，而不用 will，因此应选 is。if 从句中不能用 will be，would be 属于虚拟条件句，were 则表示不真实的情况。",
             "difficulty": "easy",
             "estimatedTime": 75,
             "type": "grammar"
@@ -9484,23 +9484,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-toefl-g4",
             "section": "Grammar",
-            "question": "The more you practise, ___ confident you become.",
-            "questionZh": "你练习得越多，就会变得___自信。",
+            "question": "The professor insisted that the essay ___ submitted by Friday.",
+            "questionZh": "教授坚持要求这篇论文在周五前___提交。",
             "options": [
-              "the more",
-              "more",
-              "the most",
-              "most"
+              "be",
+              "is",
+              "was",
+              "being"
             ],
             "optionsZh": [
-              "越（the more）",
-              "更",
-              "最（the most）",
-              "最"
+              "被（虚拟语气原形）",
+              "是（一般现在时）",
+              "是（一般过去时）",
+              "被（分词）"
             ],
             "correctAnswer": 0,
-            "explanation": "The \"the more ... the more ...\" construction requires the article \"the\" in both clauses. \"More confident\" alone loses the parallel structure.",
-            "explanationZh": "“the more...the more...”结构在两个分句中都需要 the。只用 more confident 会失去平行结构。",
+            "explanation": "Verbs such as \"insist\" that express a demand take the mandative subjunctive in the that-clause, which uses the base form \"be\" even in the passive. \"Is\" and \"was\" use ordinary tense marking, and \"being\" cannot form a finite predicate.",
+            "explanationZh": "insist 等表示要求的动词后面的 that 从句用虚拟语气，即使是被动语态也使用原形 be。is 和 was 使用普通时态形式，being 不能单独构成谓语。",
             "difficulty": "hard",
             "estimatedTime": 75,
             "type": "grammar"
@@ -9508,23 +9508,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-toefl-g5",
             "section": "Grammar",
-            "question": "By next June, they ___ the bridge.",
-            "questionZh": "到明年六月，他们___这座桥。",
+            "question": "There ___ a few problems with the new software at first.",
+            "questionZh": "起初，新软件___几个问题。",
             "options": [
-              "will have completed",
-              "will complete",
-              "completed",
-              "have completed"
+              "was",
+              "were",
+              "has been",
+              "is"
             ],
             "optionsZh": [
-              "将已经完成（将来完成时）",
-              "将完成（一般将来时）",
-              "完成了（过去式）",
-              "已经完成（现在完成时）"
+              "是（单数过去式）",
+              "是（复数过去式）",
+              "已经有（单数现在完成时）",
+              "是（单数现在时）"
             ],
-            "correctAnswer": 0,
-            "explanation": "\"By next June\" marks completion before a future point, which requires the future perfect \"will have completed\". The simple future does not express completion by that deadline.",
-            "explanationZh": "by next June 表示在未来某一时点之前完成，因此需要将来完成时 will have completed。一般将来时无法表达“到那时已完成”。",
+            "correctAnswer": 1,
+            "explanation": "In an existential \"there\" sentence the verb agrees with the following noun phrase, and \"a few problems\" is plural, so past plural \"were\" is correct. \"Was\", \"has been\" and \"is\" are all singular forms.",
+            "explanationZh": "在 there be 存在句中，动词与后面的名词短语保持一致；a few problems 是复数，且事情发生在过去，因此应选 were。was、has been 和 is 都是单数形式。",
             "difficulty": "easy",
             "estimatedTime": 90,
             "type": "grammar"
@@ -9532,23 +9532,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-toefl-g6",
             "section": "Grammar",
-            "question": "The data ___ that the programme was effective.",
-            "questionZh": "数据___该项目是有效的。",
+            "question": "The lecture was so boring that half the audience ___ asleep.",
+            "questionZh": "讲座太无聊了，一半听众都___了。",
             "options": [
-              "suggest",
-              "suggests",
-              "is suggesting",
-              "has suggest"
+              "fell",
+              "felt",
+              "fallen",
+              "falls"
             ],
             "optionsZh": [
-              "表明（复数）",
-              "表明（第三人称单数）",
-              "正表明（进行时）",
-              "表明（错误形式）"
+              "进入（睡着，过去式）",
+              "感觉（过去式）",
+              "进入（过去分词）",
+              "进入（第三人称单数）"
             ],
             "correctAnswer": 0,
-            "explanation": "In academic English \"data\" is treated as a plural, so \"suggest\" is correct. \"Suggests\" treats it as singular, which is common in speech but inconsistent here.",
-            "explanationZh": "在学术英语中 data 被视为复数，因此用 suggest。suggests 把它当单数，口语中常见，但此处不一致。",
+            "explanation": "The expression for going to sleep is \"fall asleep\", and the past-tense narrative needs \"fell\". \"Felt\" means experienced a feeling, \"fallen\" needs an auxiliary such as \"had\", and \"falls\" is present tense.",
+            "explanationZh": "表示睡着的固定搭配是 fall asleep，叙述过去的事情需要用过去式 fell。felt 意为感觉，fallen 需要与 had 等助动词连用，falls 则是现在时。",
             "difficulty": "medium",
             "estimatedTime": 105,
             "type": "grammar"
@@ -9556,23 +9556,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-toefl-g7",
             "section": "Grammar",
-            "question": "He would rather ___ at home tonight.",
-            "questionZh": "他今晚宁愿___在家里。",
+            "question": "Only by working together ___ the team able to finish the project on time.",
+            "questionZh": "只有齐心协力，团队才___按时完成项目。",
             "options": [
-              "stay",
-              "to stay",
-              "staying",
-              "stayed"
+              "was",
+              "were",
+              "did",
+              "has"
             ],
             "optionsZh": [
-              "待着（原形）",
-              "待着（不定式）",
-              "待着（动名词）",
-              "待着（过去式）"
+              "是（单数过去式）",
+              "是（复数过去式）",
+              "助动词（过去式）",
+              "有（第三人称单数）"
             ],
             "correctAnswer": 0,
-            "explanation": "\"Would rather\" is followed by the bare infinitive \"stay\". The \"to stay\" option is a frequent error because many verbs take a to-infinitive.",
-            "explanationZh": "would rather 后接不带 to 的动词原形 stay。“to stay”是常见错误，因为许多动词确实接 to 不定式。",
+            "explanation": "The fronted phrase \"Only by working together\" forces inversion of the auxiliary and subject, and the singular subject \"the team\" takes \"was\". \"Were\" disagrees with the singular subject, while \"did\" and \"has\" cannot be followed by \"able\".",
+            "explanationZh": "句首的 Only by working together 要求助动词与主语倒装，单数主语 the team 应搭配 was。were 与单数主语不一致，did 和 has 后面都不能接 able。",
             "difficulty": "hard",
             "estimatedTime": 60,
             "type": "grammar"
@@ -10065,23 +10065,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-toefl-g8",
             "section": "Grammar (Extended)",
-            "question": "The teacher asked us to hand in the essay ___ Friday.",
-            "questionZh": "老师让我们___星期五之前交作文。",
+            "question": "The meeting has been postponed until next Monday, ___?",
+            "questionZh": "会议已经推迟到下周一了，___？",
             "options": [
-              "by",
-              "until",
-              "since",
-              "for"
+              "hasn't it",
+              "isn't it",
+              "doesn't it",
+              "wasn't it"
             ],
             "optionsZh": [
-              "到……之前",
-              "直到",
-              "自从",
-              "为了"
+              "不是吗（现在完成时反意疑问）",
+              "不是吗（一般现在时）",
+              "不是吗（一般现在时助动词）",
+              "不是吗（一般过去时）"
             ],
             "correctAnswer": 0,
-            "explanation": "\"By Friday\" means no later than Friday. \"Until Friday\" would describe a continuing action, which does not fit a one-off submission.",
-            "explanationZh": "by Friday 意为不迟于周五。until Friday 描述持续的动作，不适用于一次性提交。",
+            "explanation": "The statement uses the present perfect \"has been postponed\", so the tag question repeats the auxiliary \"has\" in negative form with the pronoun \"it\": \"hasn't it\". The other tags use the wrong auxiliary or tense.",
+            "explanationZh": "陈述部分使用现在完成时 has been postponed，因此反意疑问句要用 has 的否定形式加代词 it，即 hasn't it。其他选项的助动词或时态都不正确。",
             "difficulty": "easy",
             "estimatedTime": 105,
             "type": "grammar"
@@ -10089,23 +10089,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-toefl-g9",
             "section": "Grammar (Extended)",
-            "question": "___ the heavy rain, the match continued.",
-            "questionZh": "___大雨，比赛继续进行。",
+            "question": "The old bridge is believed ___ more than three hundred years ago.",
+            "questionZh": "这座古桥据信___三百多年前。",
             "options": [
-              "Despite",
-              "Although",
-              "However",
-              "Because"
+              "to build",
+              "to have been built",
+              "building",
+              "to be building"
             ],
             "optionsZh": [
-              "尽管（后接名词）",
-              "虽然（后接从句）",
-              "然而",
-              "因为"
+              "建造（不定式主动）",
+              "已被建造（不定式完成被动）",
+              "建造（分词）",
+              "正在建造（不定式进行）"
             ],
-            "correctAnswer": 0,
-            "explanation": "\"Despite\" is followed by a noun phrase, which fits \"the heavy rain\". \"Although\" needs a full clause, and \"however\" cannot join the two parts this way.",
-            "explanationZh": "despite 后接名词短语，与 the heavy rain 搭配。although 需要完整从句，however 也不能这样连接两部分。",
+            "correctAnswer": 1,
+            "explanation": "The passive pattern \"is believed to ...\" needs a perfect passive infinitive because the building happened long ago and the bridge is the patient: \"to have been built\". \"To build\" is active, \"building\" cannot follow \"believed\" in this structure, and \"to be building\" describes an ongoing action.",
+            "explanationZh": "被动结构 is believed to ... 需要用不定式的完成被动式，因为建造发生在很久以前且桥是被建造的，应选 to have been built。to build 是主动形式，building 不能用于该结构，to be building 表示正在进行的动作。",
             "difficulty": "medium",
             "estimatedTime": 60,
             "type": "grammar"
@@ -10113,23 +10113,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-toefl-g10",
             "section": "Grammar (Extended)",
-            "question": "This is the laboratory ___ the vaccine was developed.",
-            "questionZh": "这就是___疫苗的实验室。",
+            "question": "Not until the results were checked twice ___ the report.",
+            "questionZh": "直到结果被核对了两遍，经理才___报告。",
             "options": [
-              "where",
-              "which",
-              "that",
-              "who"
+              "the manager signed",
+              "did the manager sign",
+              "the manager did sign",
+              "signed the manager"
             ],
             "optionsZh": [
-              "在那里（地点副词）",
-              "哪个（关系代词）",
-              "那个（关系代词）",
-              "谁"
+              "经理签署了（正常语序）",
+              "经理签署了（倒装）",
+              "经理确实签署了（强调）",
+              "签署了经理（语序错误）"
             ],
-            "correctAnswer": 0,
-            "explanation": "The clause after the blank is complete (\"the vaccine was developed\"), so a place adverb \"where\" is needed. \"Which\" or \"that\" would leave the place meaning unexpressed.",
-            "explanationZh": "空格后的从句结构完整（the vaccine was developed），因此需要地点副词 where。which 或 that 无法表达地点含义。",
+            "correctAnswer": 1,
+            "explanation": "A sentence beginning with \"Not until\" requires subject-auxiliary inversion in the main clause, so \"did the manager sign\" is correct. \"The manager signed\" keeps normal order, \"the manager did sign\" adds emphasis without inverting, and \"signed the manager\" is ungrammatical.",
+            "explanationZh": "以 Not until 开头的句子，主句需要主语与助动词倒装，因此应选 did the manager sign。the manager signed 保持正常语序，the manager did sign 只是强调，signed the manager 语序错误。",
             "difficulty": "hard",
             "estimatedTime": 75,
             "type": "grammar"
@@ -10137,23 +10137,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-toefl-g11",
             "section": "Grammar (Extended)",
-            "question": "Rarely ___ such a convincing argument.",
-            "questionZh": "我很少___如此有说服力的论证。",
+            "question": "If you had left earlier, you ___ the beginning of the film.",
+            "questionZh": "如果你早点出发，你___电影的开头。",
             "options": [
-              "have I heard",
-              "I have heard",
-              "I heard",
-              "did I heard"
+              "would catch",
+              "would have caught",
+              "caught",
+              "will catch"
             ],
             "optionsZh": [
-              "我听过（倒装）",
-              "我听过（正常语序）",
-              "我听过（一般过去）",
-              "我听到（错误形式）"
+              "会赶上（第二条件句）",
+              "本会赶上（第三条件句）",
+              "赶上了（一般过去时）",
+              "将赶上（一般将来时）"
             ],
-            "correctAnswer": 0,
-            "explanation": "A negative adverb \"Rarely\" at the front requires inversion: \"have I heard\". The uninverted order is wrong, and \"did I heard\" mixes an auxiliary with a past form.",
-            "explanationZh": "否定副词 Rarely 置于句首需要倒装：have I heard。不倒装是错误的，did I heard 则把助动词与过去式混用。",
+            "correctAnswer": 1,
+            "explanation": "The if-clause uses the past perfect \"had left\", so this is a third conditional about an unreal past and the main clause needs \"would have caught\". \"Would catch\" belongs to a second conditional, while \"caught\" and \"will catch\" do not match the pattern.",
+            "explanationZh": "if 从句使用过去完成时 had left，说明这是与过去事实相反的第三条件句，主句需要用 would have caught。would catch 属于第二条件句，caught 和 will catch 都不符合该句式。",
             "difficulty": "easy",
             "estimatedTime": 90,
             "type": "grammar"
@@ -10161,23 +10161,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-toefl-g12",
             "section": "Grammar (Extended)",
-            "question": "The project, ___ cost exceeded the estimate, was delayed.",
-            "questionZh": "这个项目___成本超出预算，因此被推迟了。",
+            "question": "The teacher recommended that each student ___ a dictionary to class.",
+            "questionZh": "老师建议每个学生都___一本词典来上课。",
             "options": [
-              "whose",
-              "which",
-              "that",
-              "who"
+              "brings",
+              "bring",
+              "bringing",
+              "brought"
             ],
             "optionsZh": [
-              "它的（所有格关系词）",
-              "哪个",
-              "那个",
-              "谁"
+              "带来（第三人称单数）",
+              "带来（虚拟语气原形）",
+              "带来（分词）",
+              "带来（过去式）"
             ],
-            "correctAnswer": 0,
-            "explanation": "\"Whose\" expresses possession: the project's cost. \"Which\" would need \"the cost of which\", and \"who\" refers only to people.",
-            "explanationZh": "whose 表示所属关系：项目的成本。which 需要写成 the cost of which，而 who 只指人。",
+            "correctAnswer": 1,
+            "explanation": "\"Recommend\" is followed by a that-clause with the mandative subjunctive, which uses the base form \"bring\" for every person. \"Brings\" and \"brought\" use ordinary tense agreement, and \"bringing\" cannot serve as a finite verb.",
+            "explanationZh": "recommend 后面的 that 从句使用虚拟语气，无论主语是谁都用动词原形 bring。brings 和 brought 使用普通时态一致形式，bringing 不能单独作谓语。",
             "difficulty": "medium",
             "estimatedTime": 105,
             "type": "grammar"
@@ -10185,23 +10185,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-toefl-g13",
             "section": "Grammar (Extended)",
-            "question": "It was not until midnight ___ the results appeared.",
-            "questionZh": "直到午夜，结果___出现。",
+            "question": "Such ___ the demand for the new phone that shops ran out within hours.",
+            "questionZh": "新款手机的需求___如此之大，以至于商店几小时内就卖光了。",
             "options": [
-              "that",
-              "when",
-              "which",
-              "then"
+              "was",
+              "were",
+              "did",
+              "has"
             ],
             "optionsZh": [
-              "才（强调句连接词）",
-              "当……时",
-              "哪个",
-              "然后"
+              "是（单数过去式）",
+              "是（复数过去式）",
+              "助动词（过去式）",
+              "有（第三人称单数）"
             ],
             "correctAnswer": 0,
-            "explanation": "This is an emphatic \"It was not until ... that ...\" structure, so \"that\" is required. \"When\" is a common trap because the sentence refers to time.",
-            "explanationZh": "这是强调结构 It was not until...that...，因此必须用 that。因为句子涉及时间，when 是常见陷阱。",
+            "explanation": "The \"such ... that\" construction with a fronted complement takes a form of \"be\" that agrees with the singular noun \"demand\", so \"was\" is correct. \"Were\" is plural, and \"did\" and \"has\" cannot link \"such\" to the noun phrase.",
+            "explanationZh": "such ... that 结构中，提前的表语需要用 be 动词并与单数名词 demand 保持一致，因此应选 was。were 是复数形式，did 和 has 都不能把 such 与后面的名词短语连接起来。",
             "difficulty": "hard",
             "estimatedTime": 60,
             "type": "grammar"
@@ -10209,23 +10209,23 @@ export const megaTestPreps4: MegaTestPrep4[] = [
           {
             "id": "mega4-toefl-g14",
             "section": "Grammar (Extended)",
-            "question": "Neither of the answers ___ correct.",
-            "questionZh": "两个答案都___正确的。",
+            "question": "This is the same restaurant ___ we celebrated my grandmother's birthday last year.",
+            "questionZh": "这就是我们去年___为祖母庆祝生日的那家餐厅。",
             "options": [
-              "is",
-              "are",
-              "were",
-              "have"
+              "which",
+              "where",
+              "who",
+              "whose"
             ],
             "optionsZh": [
-              "是（单数）",
-              "是（复数）",
-              "是（复数过去）",
-              "有"
+              "哪一个",
+              "在那里（关系副词）",
+              "谁",
+              "它的"
             ],
-            "correctAnswer": 0,
-            "explanation": "\"Neither of\" takes a singular verb in formal English, so \"is\" is correct. \"Are\" is often heard in informal speech but is not accepted in the exam.",
-            "explanationZh": "在正式英语中 neither of 后接单数动词，因此用 is。are 在口语中常见，但考试中不被接受。",
+            "correctAnswer": 1,
+            "explanation": "The relative clause describes a place, \"the restaurant\", and the verb \"celebrated\" already has a subject and object, so the relative adverb \"where\" is needed. \"Which\" would leave the location unexpressed, \"who\" refers only to people, and \"whose\" shows possession.",
+            "explanationZh": "定语从句修饰地点 the restaurant，而动词 celebrated 已有主语和宾语，因此需要关系副词 where。which 无法表达地点，who 只指人，whose 表示所属关系。",
             "difficulty": "easy",
             "estimatedTime": 75,
             "type": "grammar"

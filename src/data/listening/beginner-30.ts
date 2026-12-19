@@ -203,7 +203,7 @@ export const beginnerListening30: ListeningLesson[] = [
       { id: 's10', text: 'Thank you!', textZh: '谢谢！', startTime: 21, endTime: 22, words: ['Thank', 'you'] },
     ],
     questions: [
-      { id: 'q1', question: 'Where is the person going?', questionZh: '这个人要去哪里？', options: ['Paris', 'London', 'Edinburgh', 'Birmingham'], optionsZh: ['巴黎', '伦敦', '爱丁伯明翰'], correctAnswer: 1, explanation: 'They are going to London.', explanationZh: '他们要去伦敦。' },
+      { id: 'q1', question: 'Where is the person going?', questionZh: '这个人要去哪里？', options: ['Paris', 'London', 'Edinburgh', 'Birmingham'], optionsZh: ['巴黎', '伦敦', '爱丁堡', '伯明翰'], correctAnswer: 1, explanation: 'They are going to London.', explanationZh: '他们要去伦敦。' },
       { id: 'q2', question: 'What platform does the train leave from?', questionZh: '火车从哪个站台出发？', options: ['Platform 1', 'Platform 2', 'Platform 3', 'Platform 4'], optionsZh: ['1号站台', '2号站台', '3号站台', '4号站台'], correctAnswer: 2, explanation: 'The train departs from platform 3.', explanationZh: '火车从3号站台出发。' },
       { id: 'q3', question: 'How long is the journey?', questionZh: '旅程多长时间？', options: ['1 hour', '2 hours', '2 hours 15 minutes', '3 hours'], optionsZh: ['1小时', '2小时', '2小时15分钟', '3小时'], correctAnswer: 2, explanation: 'From 10:15 to 12:30 is 2 hours 15 minutes.', explanationZh: '从10:15到12:30是2小时15分钟。' },
     ],

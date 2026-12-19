@@ -8,6 +8,7 @@ export interface ReadingPassageV7 {
   level: string;
   category: string;
   questions: string[];
+  questionsZh: string[];
   vocabulary: Array<{ word: string; meaning: string; meaningZh: string }>;
 }
 
@@ -63,6 +64,13 @@ The path forward requires recognizing both the fluidity of cultural identity in 
       'How has the digital revolution affected cultural identity formation?',
       'What is diaspora and why is it important?',
       'How do backlash movements reflect importance of national identity?'
+    ],
+    questionsZh: [
+      '全球化如何改变了传统的文化认同观念？',
+      '第二代移民面临哪些挑战？',
+      '数字革命如何影响文化认同的形成？',
+      '什么是离散群体（diaspora），为什么它很重要？',
+      '逆反运动如何反映国家认同的重要性？'
     ],
     vocabulary: [
       { word: 'hybrid', meaning: 'formed from different elements', meaningZh: '混合的' },
@@ -126,6 +134,13 @@ The evolution of modern art demonstrates the extraordinary capacity of artists t
       'What factors led to the art world shift from Paris to New York?',
       'How has contemporary art become more pluralistic?'
     ],
+    questionsZh: [
+      '印象派如何突破学院派艺术传统？',
+      '后印象派艺术家做出了哪些贡献？',
+      '第一次世界大战如何影响艺术运动？',
+      '哪些因素导致艺术世界中心从巴黎转向纽约？',
+      '当代艺术如何变得更加多元化？'
+    ],
     vocabulary: [
       { word: 'avant-garde', meaning: 'innovative and experimental', meaningZh: '前卫的' },
       { word: 'expressionism', meaning: 'art emphasizing emotional experience', meaningZh: '表现主义' },
@@ -187,6 +202,13 @@ Classical music today exists in a pluralistic environment. Major orchestras and 
       'Why did composers abandon tonality in the early twentieth century?',
       'What is serialism and how did it extend Schoenberg ideas?',
       'How has classical music engaged with popular culture?'
+    ],
+    questionsZh: [
+      '巴洛克时期引入了哪些音乐创新？',
+      '贝多芬如何架起古典主义与浪漫主义时期的桥梁？',
+      '作曲家为什么在二十世纪初放弃调性？',
+      '什么是十二音序列主义，它如何扩展了勋伯格的思想？',
+      '古典音乐如何与流行文化互动？'
     ],
     vocabulary: [
       { word: 'tonality', meaning: 'system of keys in music', meaningZh: '调性' },
@@ -250,6 +272,13 @@ The history of literature demonstrates the continuing capacity of writers to fin
       'How did Modernism transform the novel?',
       'What characterizes Postmodern literature?'
     ],
+    questionsZh: [
+      '史诗在早期文学传统中扮演了什么角色？',
+      '古希腊和古罗马文学如何影响后来的西方文学？',
+      '文艺复兴为文学带来了哪些创新？',
+      '现代主义如何改变小说？',
+      '后现代文学有什么特征？'
+    ],
     vocabulary: [
       { word: 'epic', meaning: 'long narrative poem about heroes', meaningZh: '史诗' },
       { word: 'vernacular', meaning: 'native language of a region', meaningZh: '方言' },
@@ -312,6 +341,13 @@ Film as an art form continues to evolve in ways that would astonish its early pi
       'What are the opportunities and challenges of cinema globalization?',
       'How have streaming platforms changed the film industry?'
     ],
+    questionsZh: [
+      '早期电影人如何确立电影的视觉语言？',
+      '同步声音给电影制作带来了哪些变化？',
+      '意大利新现实主义和法国新浪潮如何改变电影？',
+      '电影全球化带来了哪些机遇和挑战？',
+      '流媒体平台如何改变电影产业？'
+    ],
     vocabulary: [
       { word: 'cinematography', meaning: 'art of motion picture photography', meaningZh: '电影摄影' },
       { word: 'genre', meaning: 'category of artistic composition', meaningZh: '类型' },
@@ -369,6 +405,13 @@ The challenges facing food cultures include the effects of climate change on agr
       'How has globalization affected local food traditions?',
       'What social functions does food serve beyond nutrition?',
       'What challenges face indigenous and traditional foodways?'
+    ],
+    questionsZh: [
+      '食物如何成为文化认同的一种表达？',
+      '哪些环境因素塑造了各具特色的饮食文化？',
+      '全球化如何影响地方饮食传统？',
+      '除了提供营养，食物还具有哪些社会功能？',
+      '原住民和传统饮食方式面临哪些挑战？'
     ],
     vocabulary: [
       { word: 'sustenance', meaning: 'food and nourishment', meaningZh: '营养' },
@@ -432,6 +475,13 @@ Contemporary architecture faces the challenge of creating buildings that are bot
       'How did the Industrial Revolution transform architectural possibilities?',
       'What challenges does contemporary architecture face regarding sustainability?'
     ],
+    questionsZh: [
+      '古代纪念性建筑有什么用途？',
+      '古希腊和古罗马建筑如何影响后来的西方建筑？',
+      '哥特式大教堂设计有什么特征？',
+      '工业革命如何改变建筑的可能性？',
+      '当代建筑在可持续性方面面临哪些挑战？'
+    ],
     vocabulary: [
       { word: 'buttress', meaning: 'structure supporting a wall', meaningZh: '扶壁' },
       { word: 'pediment', meaning: 'triangular gable above a portico', meaningZh: '山墙' },
@@ -494,6 +544,13 @@ The future of fashion will likely involve continued evolution driven by technolo
       'What contributions did Coco Chanel and Christian Dior make?',
       'What challenges does the contemporary fashion industry face?'
     ],
+    questionsZh: [
+      '服装如何从纯粹的功能性转向象征性？',
+      '禁奢法令在中世纪欧洲时尚中扮演了什么角色？',
+      '工业革命如何改变服装生产？',
+      '可可·香奈儿和克里斯汀·迪奥做出了哪些贡献？',
+      '当代时尚产业面临哪些挑战？'
+    ],
     vocabulary: [
       { word: 'sumptuary', meaning: 'regulating consumption and display', meaningZh: '浪费法的' },
       { word: 'silhouette', meaning: 'overall shape of clothing', meaningZh: '轮廓' },
@@ -551,6 +608,13 @@ The relationship between digital culture and traditional forms of cultural expre
       'How has online gaming become a major form of entertainment?',
       'What concerns about privacy and data has digital culture raised?',
       'How has digital technology transformed work patterns?'
+    ],
+    questionsZh: [
+      '社交媒体平台如何改变社会关系？',
+      '流媒体服务对媒体消费产生了什么影响？',
+      '网络游戏如何成为主要的娱乐形式？',
+      '数字文化引发了哪些隐私和数据方面的担忧？',
+      '数字技术如何改变工作模式？'
     ],
     vocabulary: [
       { word: 'interface', meaning: 'point of interaction', meaningZh: '界面' },
@@ -614,6 +678,13 @@ The future of sports will likely involve continued evolution shaped by technolog
       'How have athletes used sports to address social issues?',
       'What challenges does the contemporary sports industry face?'
     ],
+    questionsZh: [
+      '古代体育竞技如何将体育与宗教联系起来？',
+      '现代奥运会在国际体育文化中扮演了什么角色？',
+      '足球为什么成为世界上最受欢迎的运动？',
+      '运动员如何利用体育来应对社会问题？',
+      '当代体育产业面临哪些挑战？'
+    ],
     vocabulary: [
       { word: 'prowess', meaning: 'exceptional skill or ability', meaningZh: '卓越能力' },
       { word: 'codification', meaning: 'organizing into a code or system', meaningZh: '编纂' },
@@ -676,6 +747,13 @@ The diverse traditions of educational philosophy offer resources for addressing 
       'What was John Dewey contribution to educational philosophy?',
       'What contemporary challenges does education face?'
     ],
+    questionsZh: [
+      '柏拉图和亚里士多德的教育理念有何不同？',
+      '儒家的教育理想是什么？',
+      '启蒙思想家如何看待教育？',
+      '约翰·杜威对教育哲学有什么贡献？',
+      '当代教育面临哪些挑战？'
+    ],
     vocabulary: [
       { word: 'dialectical', meaning: 'relating to logical argumentation', meaningZh: '辩证的' },
       { word: 'virtue', meaning: 'moral excellence', meaningZh: '美德' },
@@ -733,6 +811,13 @@ The future of family traditions will likely involve continued evolution as socie
       'What challenges do contemporary families face?',
       'Why are intergenerational relationships important in families?',
       'What role do family stories play in maintaining family identity?'
+    ],
+    questionsZh: [
+      '家庭在不同文化中的主要功能是什么？',
+      '家庭仪式和庆祝活动如何创造延续性？',
+      '当代家庭面临哪些挑战？',
+      '为什么代际关系在家庭中很重要？',
+      '家庭故事在维系家庭认同方面发挥什么作用？'
     ],
     vocabulary: [
       { word: 'nuclear', meaning: 'relating to parents and children only', meaningZh: '核心的' },
@@ -796,6 +881,13 @@ Whatever changes occur, the human need for celebration, for marking time with me
       'Why are family gatherings central to many holiday celebrations?',
       'What challenges does the commercialization of holidays create?'
     ],
+    questionsZh: [
+      '宗教节日在不同文化中有什么功能？',
+      '农业周期如何体现在传统节日中？',
+      '国家节日在塑造认同方面发挥什么作用？',
+      '为什么家庭聚会是许多节日庆祝活动的核心？',
+      '节日商业化带来了哪些挑战？'
+    ],
     vocabulary: [
       { word: 'commemorate', meaning: 'recall and show respect for', meaningZh: '纪念' },
       { word: 'cosmology', meaning: 'theory of the universe', meaningZh: '宇宙观' },
@@ -854,6 +946,13 @@ The future of language will likely involve continued evolution driven by technol
       'What impact has digital communication had on language evolution?',
       'What is the relationship between language and thought?'
     ],
+    questionsZh: [
+      '文字的发明如何改变人类社会？',
+      '语言接触在语言变化中发挥了什么作用？',
+      '英语作为全球语言的兴起如何影响其他语言？',
+      '数字通信对语言演变产生了什么影响？',
+      '语言与思维之间是什么关系？'
+    ],
     vocabulary: [
       { word: 'cuneiform', meaning: 'ancient writing system using wedge shapes', meaningZh: '楔形文字' },
       { word: 'hieroglyphics', meaning: 'ancient Egyptian writing system', meaningZh: '象形文字' },
@@ -911,6 +1010,13 @@ The future of religious practice will likely involve continued evolution as soci
       'What is the relationship between religion and ethics?',
       'How has secularism affected religious traditions?',
       'What challenges and opportunities face religious traditions today?'
+    ],
+    questionsZh: [
+      '主要的宗教传统是如何随时间发展的？',
+      '不同宗教实践中有哪些共同元素？',
+      '宗教与伦理之间是什么关系？',
+      '世俗主义如何影响宗教传统？',
+      '当今宗教传统面临哪些挑战和机遇？'
     ],
     vocabulary: [
       { word: 'dharma', meaning: 'cosmic order or duty in Hinduism', meaningZh: '法' },

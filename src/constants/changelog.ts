@@ -13,6 +13,15 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.49',
+    date: '2026-12-19',
+    changes: [
+      '备考质量：修复定义句误作选项/截断选项/超长选项/重复选项与重复题/模板题干，补齐261题选项中文',
+      '阅读/听力：补齐225题题干中文与1题选项中文，双语字段完整一致',
+      '版本号统一为v7.1.49',
+    ],
+  },
+  {
     version: '7.1.48',
     date: '2026-12-19',
     changes: [

@@ -8,6 +8,7 @@ export interface ReadingPassageV7 {
   level: string;
   category: string;
   questions: string[];
+  questionsZh: string[];
   vocabulary: Array<{ word: string; meaning: string; meaningZh: string }>;
 }
 
@@ -55,6 +56,13 @@ Looking forward, Tesla faces the challenge of maintaining its leadership positio
       'How does Tesla software strategy differ from traditional automakers?',
       'What challenges has Tesla faced in scaling production?',
       'What future directions is Tesla pursuing beyond automotive manufacturing?'
+    ],
+    questionsZh: [
+      '特斯拉在电动汽车市场上与传统汽车制造商的做法有何不同？',
+      '超级充电网络在特斯拉的战略中扮演什么角色？',
+      '特斯拉的软件战略与传统汽车制造商有何不同？',
+      '特斯拉在扩大生产规模时面临哪些挑战？',
+      '除了汽车制造，特斯拉还在探索哪些未来发展方向？'
     ],
     vocabulary: [
       { word: 'vertical integration', meaning: 'controlling multiple stages of production', meaningZh: '垂直整合' },
@@ -113,6 +121,13 @@ Apple faces ongoing challenges, including criticism over its high prices, concer
       'What impact did the App Store have on the smartphone industry?',
       'Why has Apple focused on growing its services business?',
       'What challenges does Apple face as it matures?'
+    ],
+    questionsZh: [
+      '史蒂夫·乔布斯回归苹果后，其战略背后的关键洞察是什么？',
+      'iPod生态系统如何帮助苹果建立竞争优势？',
+      'App Store对智能手机行业产生了什么影响？',
+      '苹果为什么专注于发展服务业务？',
+      '随着苹果日渐成熟，它面临哪些挑战？'
     ],
     vocabulary: [
       { word: 'ecosystem', meaning: 'integrated network of products and services', meaningZh: '生态系统' },
@@ -176,6 +191,13 @@ Despite these challenges, Amazon's logistics capabilities remain a defining feat
       'What innovations is Amazon pursuing in last-mile delivery?',
       'What challenges does Amazon face in operating logistics at scale?'
     ],
+    questionsZh: [
+      '亚马逊如何组织其履约中心网络？',
+      '亚马逊Prime对客户期望产生了什么影响？',
+      '亚马逊物流（FBA）如何创造飞轮效应？',
+      '亚马逊在最后一公里配送方面正在探索哪些创新？',
+      '亚马逊在规模化运营物流时面临哪些挑战？'
+    ],
     vocabulary: [
       { word: 'flywheel', meaning: 'self-reinforcing growth mechanism', meaningZh: '飞轮' },
       { word: 'last-mile', meaning: 'final step of delivery to customer', meaningZh: '最后一公里' },
@@ -233,6 +255,13 @@ Netflix的国际化扩张是一个关键的增长驱动力。到2024年，Netfli
       'How has Netflix recommendation system become a competitive advantage?',
       'What impact has original content production had on Netflix business?',
       'What challenges does Netflix face in an increasingly competitive streaming market?'
+    ],
+    questionsZh: [
+      '奈飞为什么从DVD租赁转向流媒体？',
+      'Qwikster的失败事件是怎么回事，奈飞如何恢复？',
+      '奈飞的推荐系统如何成为竞争优势？',
+      '原创内容制作对奈飞的业务产生了什么影响？',
+      '在竞争日益激烈的流媒体市场中，奈飞面临哪些挑战？'
     ],
     vocabulary: [
       { word: 'pivot', meaning: 'fundamental strategic change', meaningZh: '转型' },
@@ -292,6 +321,13 @@ Airbnb帮助创造的共享经济远远超出了住宿。现在存在拼车、�
       'How did the COVID-19 pandemic affect Airbnb business?',
       'What is the long-term sustainability of Airbnb business model?'
     ],
+    questionsZh: [
+      '爱彼迎如何解决让陌生人住在自己家中的信任难题？',
+      '爱彼迎开创的平台模式有哪些关键特征？',
+      '爱彼迎如何使自己的服务适应本地市场和法规？',
+      '新冠疫情如何影响爱彼迎的业务？',
+      '爱彼迎商业模式的长期可持续性如何？'
+    ],
     vocabulary: [
       { word: 'platform model', meaning: 'business connecting producers and consumers', meaningZh: '平台模式' },
       { word: 'network effect', meaning: 'value increases with more users', meaningZh: '网络效应' },
@@ -349,6 +385,13 @@ Spotify案例展示了技术如何通过改善消费者的便利性、为创作�
       'How does Spotify balance the interests of consumers, artists, and rights holders?',
       'Why did Spotify expand into podcasts?',
       'What challenges does Spotify face as music streaming matures?'
+    ],
+    questionsZh: [
+      'Spotify的推荐系统如何创造竞争优势？',
+      '什么是免费增值模式，为什么它对Spotify很重要？',
+      'Spotify如何平衡消费者、艺术家和版权持有者的利益？',
+      'Spotify为什么进军播客领域？',
+      '随着音乐流媒体市场趋于成熟，Spotify面临哪些挑战？'
     ],
     vocabulary: [
       { word: 'freemium', meaning: 'model offering free basic and paid premium tiers', meaningZh: '免费增值' },
@@ -412,6 +455,13 @@ Office 365现在称为Microsoft 365，代表了转型的另一个支柱。通过
       'What role does AI play in Microsoft current strategy?',
       'What challenges does Microsoft continue to face?'
     ],
+    questionsZh: [
+      '微软在2010年代初面临哪些挑战？',
+      '微软Azure如何推动公司转型？',
+      '微软为什么拥抱开源和跨平台工具？',
+      '人工智能在微软当前战略中扮演什么角色？',
+      '微软持续面临哪些挑战？'
+    ],
     vocabulary: [
       { word: 'perpetual license', meaning: 'one-time purchase license for software', meaningZh: '永久许可' },
       { word: 'workload', meaning: 'computing task or application', meaningZh: '工作负载' },
@@ -470,6 +520,13 @@ The Google case demonstrates that even highly successful technology companies mu
       'What regulatory challenges does Google face?',
       'How might AI change the future of search according to the passage?'
     ],
+    questionsZh: [
+      'PageRank算法与早期搜索算法有何不同？',
+      '为什么广告模式对谷歌的成功至关重要？',
+      '向移动计算的转变如何影响谷歌的搜索业务？',
+      '谷歌面临哪些监管挑战？',
+      '根据文章，人工智能可能如何改变搜索的未来？'
+    ],
     vocabulary: [
       { word: 'PageRank', meaning: 'algorithm ranking web pages by link importance', meaningZh: 'PageRank算法' },
       { word: 'synonymous', meaning: 'having the same meaning as', meaningZh: '同义的' },
@@ -527,6 +584,13 @@ AI革命为Meta带来了机遇和挑战。该公司在AI研究和应用方面投
       'What challenges has Meta faced in content moderation?',
       'Why did Meta rebrand and pivot to metaverse?',
       'What competition does Meta face from TikTok and other platforms?'
+    ],
+    questionsZh: [
+      '网络效应如何推动Facebook的早期增长？',
+      '为什么广告模式对Meta的财务成功至关重要？',
+      'Meta在内容审核方面面临哪些挑战？',
+      'Meta为什么更名并转向元宇宙？',
+      'Meta面临来自TikTok和其他平台的哪些竞争？'
     ],
     vocabulary: [
       { word: 'metaverse', meaning: 'persistent virtual shared space', meaningZh: '元宇宙' },
@@ -590,6 +654,13 @@ TPS的环境层面近年来变得越来越重要。减少生产中浪费的相�
       'Why did Toyota face quality problems in the late 2000s?',
       'How has lean manufacturing spread beyond the automotive industry?'
     ],
+    questionsZh: [
+      '丰田生产系统的两大核心支柱是什么？',
+      '准时制生产与传统的批量生产有何不同？',
+      '丰田生产系统旨在消除的七大浪费是什么？',
+      '丰田为什么在2000年代末遭遇质量问题？',
+      '精益生产如何传播到汽车行业之外？'
+    ],
     vocabulary: [
       { word: 'jidoka', meaning: 'automation with human intelligence', meaningZh: '自働化' },
       { word: 'kaizen', meaning: 'continuous improvement', meaningZh: '改善' },
@@ -652,6 +723,13 @@ Looking forward, Disney faces the challenge of adapting its storytelling excelle
       'How does Disney monetize its intellectual property across multiple channels?',
       'What challenges does Disney face in the streaming era?'
     ],
+    questionsZh: [
+      '迪士尼的讲故事能力如何转化为商业成功？',
+      '迪士尼为什么进行皮克斯、漫威和卢卡斯影业等重大收购？',
+      '推出Disney+背后的战略逻辑是什么？',
+      '迪士尼如何通过多种渠道将其知识产权变现？',
+      '迪士尼在流媒体时代面临哪些挑战？'
+    ],
     vocabulary: [
       { word: 'conglomerate', meaning: 'large corporation of multiple companies', meaningZh: '企业集团' },
       { word: 'franchise', meaning: 'series of related media products', meaningZh: '特许经营' },
@@ -709,6 +787,13 @@ The Starbucks case demonstrates that retail success depends not only on the prod
       'What role has product innovation played in Starbucks growth?',
       'How has Starbucks adapted its offering through digital transformation?',
       'What challenges does Starbucks face in international markets?'
+    ],
+    questionsZh: [
+      '什么是“第三空间”概念，为什么它对星巴克很重要？',
+      '星巴克如何通过门店设计和员工待遇实现差异化？',
+      '产品创新在星巴克的增长中发挥了什么作用？',
+      '星巴克如何通过数字化转型调整其产品和服务？',
+      '星巴克在国际市场上面临哪些挑战？'
     ],
     vocabulary: [
       { word: 'commodity', meaning: 'basic good interchangeable with others', meaningZh: '商品' },
@@ -772,6 +857,13 @@ The IKEA case demonstrates that retailers can succeed by combining distinctive b
       'What sustainability initiatives has IKEA undertaken?',
       'What challenges does IKEA face as retail shifts online?'
     ],
+    questionsZh: [
+      '平板包装概念如何使宜家能够提供低价产品？',
+      '什么是民主设计，宜家如何践行它？',
+      '宜家的店内体验如何促进其成功？',
+      '宜家采取了哪些可持续发展举措？',
+      '随着零售业转向线上，宜家面临哪些挑战？'
+    ],
     vocabulary: [
       { word: 'flat-pack', meaning: 'furniture that ships unassembled', meaningZh: '平板包装' },
       { word: 'warehouse', meaning: 'large storage facility', meaningZh: '仓库' },
@@ -834,6 +926,13 @@ Zara案例展示了运营卓越和供应链创新如何在传统行业中创造�
       'What sustainability challenges does fast fashion face?',
       'How is Zara adapting to online retail and changing consumer behavior?'
     ],
+    questionsZh: [
+      'Zara的供应链速度如何创造竞争优势？',
+      'Zara的设计流程与传统时装屋有何不同？',
+      'Zara使用什么技术来管理其运营？',
+      '快时尚面临哪些可持续性挑战？',
+      'Zara如何适应线上零售和不断变化的消费者行为？'
+    ],
     vocabulary: [
       { word: 'vertically integrated', meaning: 'controlling multiple stages of production', meaningZh: '垂直整合' },
       { word: 'fast fashion', meaning: 'rapid production of trending clothing', meaningZh: '快时尚' },
@@ -895,6 +994,13 @@ The IKEA sustainability case demonstrates how a major retailer can integrate env
       'What circular economy initiatives has IKEA undertaken?',
       'How is IKEA redesigning products for sustainability?',
       'What challenges remain in IKEA sustainability journey?'
+    ],
+    questionsZh: [
+      '宜家为什么将可持续发展定位为其业务战略的核心？',
+      '宜家如何投资可再生能源？',
+      '宜家采取了哪些循环经济举措？',
+      '宜家如何为可持续发展重新设计产品？',
+      '宜家的可持续发展之路还存在哪些挑战？'
     ],
     vocabulary: [
       { word: 'sustainability', meaning: 'meeting present needs without compromising future', meaningZh: '可持续性' },

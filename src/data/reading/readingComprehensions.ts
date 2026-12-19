@@ -99,7 +99,7 @@ const toReadingComprehension = (passages: ReadingPassageV7[]): ReadingComprehens
     questions: p.questions.map((q, i) => ({
       id: `${p.id}-q${i + 1}`,
       question: q,
-      questionZh: '',
+      questionZh: p.questionsZh?.[i] || '',
       options: [],
       optionsZh: [],
       correctAnswer: 0,

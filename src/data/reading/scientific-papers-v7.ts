@@ -8,6 +8,7 @@ export interface ReadingPassageV7 {
   level: string;
   category: string;
   questions: string[];
+  questionsZh: string[];
   vocabulary: Array<{ word: string; meaning: string; meaningZh: string }>;
 }
 
@@ -47,6 +48,13 @@ Despite these complexities, the discovery of mirror neurons has had a profound i
       'What disorders have been linked to mirror neuron dysfunction?',
       'Why do some critics caution about mirror neuron research?',
       'What is the main significance of mirror neuron discoveries according to the passage?'
+    ],
+    questionsZh: [
+      '研究人员在记录猕猴神经元活动时观察到了什么？',
+      '根据文章，镜像神经元可能如何促进共情？',
+      '哪些疾病或障碍与镜像神经元功能异常有关？',
+      '为什么一些批评者对镜像神经元研究持谨慎态度？',
+      '根据文章，镜像神经元的发现有何主要意义？'
     ],
     vocabulary: [
       { word: 'premotor cortex', meaning: 'premotor area of the brain involved in planning movements', meaningZh: '前运动皮层' },
@@ -98,6 +106,13 @@ AlphaFold成功的影响仍在展开。该团队已经发布了包括人类在�
       'What limitations and challenges does the passage mention about AlphaFold?',
       'What future developments does the passage anticipate?'
     ],
+    questionsZh: [
+      '根据文章，为什么预测蛋白质结构很重要？',
+      '传统上使用什么方法来确定蛋白质结构？',
+      'AlphaFold如何解决蛋白质折叠问题？',
+      '文章提到了AlphaFold的哪些局限性和挑战？',
+      '文章预计未来会有哪些发展？'
+    ],
     vocabulary: [
       { word: 'amino acid', meaning: 'building blocks of proteins', meaningZh: '氨基酸' },
       { word: 'crystallography', meaning: 'technique for determining molecular structure', meaningZh: '晶体学' },
@@ -147,6 +162,13 @@ For the layperson, entanglement offers a humbling reminder of how much remains u
       'What practical applications of entanglement does the passage mention?',
       'Who received the 2022 Nobel Prize in Physics and for what?',
       'How might entanglement relate to the structure of spacetime according to the passage?'
+    ],
+    questionsZh: [
+      '什么是量子纠缠，为什么爱因斯坦觉得它令人不安？',
+      '量子力学的不同诠释如何解释量子纠缠？',
+      '文章提到了量子纠缠的哪些实际应用？',
+      '谁因什么获得了2022年诺贝尔物理学奖？',
+      '根据文章，量子纠缠可能与时空结构有何关系？'
     ],
     vocabulary: [
       { word: 'counterintuitive', meaning: 'contrary to common sense', meaningZh: '违反直觉的' },
@@ -198,6 +220,13 @@ The growing recognition of climate change as one of the defining challenges of o
       'What is the purpose of the Coupled Model Intercomparison Project?',
       'What major uncertainties remain in climate modeling according to the passage?'
     ],
+    questionsZh: [
+      '哪些物理方程为气候模型奠定了基础？',
+      '为什么参数化在气候建模中很重要？',
+      '现代地球系统模型还包括哪些额外组成部分？',
+      '耦合模式比较计划（CMIP）的目的是什么？',
+      '根据文章，气候建模中仍存在哪些重大不确定性？'
+    ],
     vocabulary: [
       { word: 'Navier-Stokes', meaning: 'equations describing fluid motion', meaningZh: '纳维-斯托克斯方程' },
       { word: 'parameterization', meaning: 'simplified representation of complex processes', meaningZh: '参数化' },
@@ -248,6 +277,13 @@ Climate change is already affecting marine microbial communities in measurable w
       'What roles do marine bacteria and archaea play in ocean ecosystems?',
       'How is climate change affecting marine microbial communities?'
     ],
+    questionsZh: [
+      '为什么浮游植物对氧气生产和气候都很重要？',
+      '什么是生物碳泵，为什么它很重要？',
+      '海洋病毒在生态上为什么重要？',
+      '海洋细菌和古菌在海洋生态系统中扮演什么角色？',
+      '气候变化如何影响海洋微生物群落？'
+    ],
     vocabulary: [
       { word: 'cyanobacteria', meaning: 'photosynthetic bacteria', meaningZh: '蓝细菌' },
       { word: 'phytoplankton', meaning: 'microscopic photosynthetic organisms', meaningZh: '浮游植物' },
@@ -297,6 +333,13 @@ CRISPR更广泛的社会影响超出了医学和伦理范畴。如果基因疗�
       'What were the ethical concerns raised by the 2018 gene-edited babies announcement?',
       'How might CRISPR affect agriculture according to the passage?',
       'What new CRISPR-based technologies are mentioned and what advantages do they offer?'
+    ],
+    questionsZh: [
+      '为什么CRISPR被认为比早期的基因编辑工具更通用？',
+      '文章提到了CRISPR的哪些医学应用？',
+      '2018年基因编辑婴儿事件引发了哪些伦理担忧？',
+      '根据文章，CRISPR可能如何影响农业？',
+      '文章提到了哪些基于CRISPR的新技术，它们有什么优势？'
     ],
     vocabulary: [
       { word: 'Cas9', meaning: 'protein that cuts DNA in CRISPR system', meaningZh: 'Cas9蛋白' },
@@ -352,6 +395,13 @@ As research continues, high-entropy alloys are likely to find applications in fi
       'What challenges remain before high-entropy alloys can be widely deployed?',
       'How are computational tools helping accelerate high-entropy alloy research?'
     ],
+    questionsZh: [
+      '高熵合金与传统合金设计有何不同？',
+      '是什么使高熵合金在热力学上稳定？',
+      '哪些力学性能使高熵合金不同寻常？',
+      '在高熵合金能够广泛应用之前，还有哪些挑战？',
+      '计算工具如何帮助加速高熵合金研究？'
+    ],
     vocabulary: [
       { word: 'configurational entropy', meaning: 'disorder arising from atomic arrangement', meaningZh: '构型熵' },
       { word: 'refractory', meaning: 'resistant to high temperatures', meaningZh: '耐高温的' },
@@ -401,6 +451,13 @@ LIGO设施使用激光干涉测量法来测量引力波。每个探测器由两�
       'What was significant about the 2017 neutron star merger observation?',
       'What is multimessenger astronomy and why is it important?',
       'What future gravitational wave detectors are mentioned in the passage?'
+    ],
+    questionsZh: [
+      '什么是引力波，哪些宇宙事件会产生引力波？',
+      'LIGO探测器是如何工作的？',
+      '2017年双中子星并合观测有什么重要意义？',
+      '什么是多信使天文学，为什么它很重要？',
+      '文章提到了哪些未来的引力波探测器？'
     ],
     vocabulary: [
       { word: 'interferometry', meaning: 'measurement technique using wave interference', meaningZh: '干涉测量法' },
@@ -456,6 +513,13 @@ Looking ahead, the field of cancer immunotherapy is likely to continue evolving 
       'What are the main challenges facing immunotherapy?',
       'How is personalized immunotherapy likely to evolve in the future?'
     ],
+    questionsZh: [
+      '威廉·科利关于细菌感染与癌症的观察是什么？',
+      '免疫检查点抑制剂是如何起作用的？',
+      '什么是CAR-T细胞疗法，它已获批用于哪些癌症？',
+      '免疫疗法面临的主要挑战是什么？',
+      '个性化免疫疗法未来可能如何发展？'
+    ],
     vocabulary: [
       { word: 'checkpoint inhibitor', meaning: 'drug that releases brakes on immune system', meaningZh: '检查点抑制剂' },
       { word: 'chimeric antigen receptor', meaning: 'synthetic receptor added to T cells', meaningZh: '嵌合抗原受体' },
@@ -509,6 +573,13 @@ The chemistry of sustainable plastics illustrates how scientific innovation must
       'What are the challenges associated with biodegradable plastics?',
       'How do circular design principles apply to plastic chemistry?',
       'What role do government policies play in addressing plastic waste?'
+    ],
+    questionsZh: [
+      '为什么传统塑料在环境中如此持久？',
+      '机械回收有哪些局限性？',
+      '生物可降解塑料面临哪些挑战？',
+      '循环设计原则如何应用于塑料化学？',
+      '政府政策在应对塑料垃圾方面发挥什么作用？'
     ],
     vocabulary: [
       { word: 'polymerization', meaning: 'chemical process of forming polymers', meaningZh: '聚合' },
@@ -564,6 +635,13 @@ As research continues, new techniques are providing increasingly detailed views 
       'What was one major finding of the Deep Carbon Observatory?',
       'Why might the discovery of deep microbial life have implications beyond Earth?'
     ],
+    questionsZh: [
+      '深部碳循环与表层碳循环有何不同？',
+      '火山在将碳返回地球表面方面发挥什么作用？',
+      '钻石如何帮助科学家研究深部碳循环？',
+      '深碳观测计划（Deep Carbon Observatory）的一项重大发现是什么？',
+      '为什么深部微生物生命的发现可能对地球以外的探索具有意义？'
+    ],
     vocabulary: [
       { word: 'subduction', meaning: 'process of one tectonic plate descending beneath another', meaningZh: '俯冲' },
       { word: 'outgassing', meaning: 'release of gases from planetary interior', meaningZh: '脱气' },
@@ -617,6 +695,13 @@ Looking ahead, the field of microbiome science faces important challenges. Estab
       'How does the gut-brain axis work and why is it significant?',
       'What is fecal microbiota transplantation and when is it used?',
       'What challenges does the field of microbiome science face?'
+    ],
+    questionsZh: [
+      '根据文章，肠道细菌如何影响人类健康？',
+      '什么是菌群失调，它与哪些疾病有关？',
+      '肠脑轴是如何运作的，为什么它很重要？',
+      '什么是粪菌移植，什么时候使用它？',
+      '微生物组科学领域面临哪些挑战？'
     ],
     vocabulary: [
       { word: 'microbiome', meaning: 'community of microorganisms in a particular environment', meaningZh: '微生物组' },
@@ -672,6 +757,13 @@ The search for a unified theory is not merely an abstract mathematical exercise.
       'What experimental progress has been made in testing unification theories?',
       'Why is the search for a unified theory scientifically important beyond its abstract mathematical nature?'
     ],
+    questionsZh: [
+      '为什么量子力学和广义相对论不相容？',
+      '弦理论如何尝试解决统一问题？',
+      '什么是圈量子引力，它与弦理论有何不同？',
+      '在检验统一理论方面取得了哪些实验进展？',
+      '为什么寻找统一理论的意义超越其抽象的数学性质？'
+    ],
     vocabulary: [
       { word: 'renormalization', meaning: 'technique to remove infinities in quantum calculations', meaningZh: '重正化' },
       { word: 'graviton', meaning: 'hypothetical quantum of gravitational force', meaningZh: '引力子' },
@@ -725,6 +817,13 @@ Looking ahead, the next phase of rocket reusability promises even greater advanc
       'How have reusable rockets enabled new types of missions?',
       'What challenges does the era of reusable rockets raise?',
       'What future developments in rocket reusability does the passage anticipate?'
+    ],
+    questionsZh: [
+      '航天飞机的经验如何影响现代可重复使用火箭的发展？',
+      '2015年和2017年可重复使用火箭取得了什么突破？',
+      '可重复使用火箭如何促成了新型任务？',
+      '可重复使用火箭时代提出了哪些挑战？',
+      '文章预计火箭可重复使用性未来会有哪些发展？'
     ],
     vocabulary: [
       { word: 'reusability', meaning: 'capability of being used multiple times', meaningZh: '可重复使用性' },
@@ -787,6 +886,13 @@ Despite these challenges, synthetic biology represents one of the most powerful 
       'How is synthetic biology being applied in medicine and industry?',
       'What environmental applications of synthetic biology does the passage describe?',
       'What biosafety and ethical concerns does synthetic biology raise?'
+    ],
+    questionsZh: [
+      '合成生物学与传统生物学有何不同？',
+      '什么是生物回路，它们可以执行哪些功能？',
+      '合成生物学如何应用于医学和工业？',
+      '文章描述了合成生物学的哪些环境应用？',
+      '合成生物学引发了哪些生物安全和伦理担忧？'
     ],
     vocabulary: [
       { word: 'modular', meaning: 'composed of standardized units', meaningZh: '模块化的' },
