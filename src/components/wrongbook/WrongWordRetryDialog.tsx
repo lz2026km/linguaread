@@ -19,6 +19,25 @@ import {
   type RetryQuestion,
 } from './retryEngine';
 
+const AUTO_MASTER_STORAGE_KEY = 'linguaread_wrongbook_retry_auto_master';
+
+function loadAutoMasterPreference(): boolean {
+  try {
+    const stored = localStorage.getItem(AUTO_MASTER_STORAGE_KEY);
+    return stored === null ? true : stored !== '0';
+  } catch {
+    return true;
+  }
+}
+
+function saveAutoMasterPreference(value: boolean): void {
+  try {
+    localStorage.setItem(AUTO_MASTER_STORAGE_KEY, value ? '1' : '0');
+  } catch {
+    // Storage unavailable (private mode): keep the in-memory toggle only.
+  }
+}
+
 export interface WrongWordRetryDialogProps {
   /** Unmastered wrong items to ask in this session (snapshot taken when retry starts). */
   items: WrongWord[];
@@ -80,7 +99,7 @@ const WrongWordRetryDialog: React.FC<WrongWordRetryDialogProps> = ({
   const [questionIndex, setQuestionIndex] = useState(0);
   const [records, setRecords] = useState<AnswerRecord[]>([]);
   const [phase, setPhase] = useState<'quiz' | 'summary'>('quiz');
-  const [autoMaster, setAutoMaster] = useState(true);
+  const [autoMaster, setAutoMaster] = useState(loadAutoMasterPreference);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [typedAnswer, setTypedAnswer] = useState('');
   const [revealed, setRevealed] = useState(false);
@@ -337,7 +356,10 @@ const WrongWordRetryDialog: React.FC<WrongWordRetryDialogProps> = ({
                 <input
                   type="checkbox"
                   checked={autoMaster}
-                  onChange={(event) => setAutoMaster(event.target.checked)}
+                  onChange={(event) => {
+                    setAutoMaster(event.target.checked);
+                    saveAutoMasterPreference(event.target.checked);
+                  }}
                   className="h-4 w-4 flex-shrink-0 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
                 />
                 <span className="min-w-0">

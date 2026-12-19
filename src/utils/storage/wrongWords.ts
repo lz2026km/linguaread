@@ -22,8 +22,15 @@ export const addWrongWord = (wrongWord: Omit<import('../../types').WrongWord, 'i
       if (existing) {
         existing.wrongAnswer = wrongWord.wrongAnswer;
         existing.correctAnswer = wrongWord.correctAnswer;
-        existing.reviewCount += 1;
+        // 再次答错说明此前“已掌握”的判断不成立，必须重置掌握状态。
+        existing.mastered = false;
+        existing.masteredAt = undefined;
+        existing.reviewCount = (existing.reviewCount ?? 0) + 1;
         existing.lastReviewedAt = new Date().toISOString();
+        // 若本次带上了更完整的元数据则刷新（保留旧值兜底）。
+        if (wrongWord.definition) existing.definition = wrongWord.definition;
+        if (wrongWord.exampleSentence) existing.exampleSentence = wrongWord.exampleSentence;
+        if (wrongWord.explanation) existing.explanation = wrongWord.explanation;
         localStorage.setItem(WRONG_WORDS_KEY, JSON.stringify(wrongWords));
         return existing;
       }

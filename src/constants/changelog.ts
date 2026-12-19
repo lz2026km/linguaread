@@ -13,6 +13,16 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.48',
+    date: '2026-12-19',
+    changes: [
+      '错题本：已掌握的错题再次答错时自动重置为未掌握，并刷新最新释义/例句/解析',
+      '错题本：「答对后自动标记为已掌握」偏好持久化，重练跨会话保持设置',
+      '质量巡检：115路由×12控件全控件深度点击0错误；新增错题存储回归测试',
+      '版本号统一为v7.1.48',
+    ],
+  },
+  {
     version: '7.1.47',
     date: '2026-12-19',
     changes: [
