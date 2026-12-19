@@ -1,5 +1,6 @@
 import type { TestPrep, TestQuestion } from './toefl';
 import { hasCjk, upgradeExplanationFields, type ExplanationKind } from '../exams/explanationEnrichment';
+import { diversifyQuestions } from '../exams/explanationDiversify';
 
 // Legacy generated banks (notably mega-testprep-3) left two template tails in
 // otherwise authored questions, and "situation.." lost a period to the same
@@ -96,9 +97,66 @@ function cleanQuestion(q: TestQuestion): TestQuestion {
  * the answer by its text, never by option letter, so a swap is safe, and the
  * Chinese option glosses are permuted in lockstep with the English options.
  */
+/**
+ * Rewrite repeated / thin explanations across the whole test-prep aggregate.
+ * Runs after option rotation so quotes and answer references match the final
+ * option order. Only explanation / explanationZh are touched.
+ */
+function diversifyTestPreps(preps: TestPrep[]): TestPrep[] {
+  const refs: Array<{ prepIndex: number; sectionIndex: number; questionIndex: number }> = [];
+  const flat: TestQuestion[] = [];
+  const meta: Array<{ prepId: string; sectionName: string; rubricText: string; type: string }> = [];
+  preps.forEach((prep, prepIndex) => {
+    prep.sections.forEach((section, sectionIndex) => {
+      section.questions.forEach((question, questionIndex) => {
+        const raw = question as unknown as Record<string, unknown>;
+        const rubric = Array.isArray(raw.rubric) ? (raw.rubric as unknown[]).map(String).join('; ') : '';
+        refs.push({ prepIndex, sectionIndex, questionIndex });
+        flat.push(question);
+        meta.push({
+          prepId: `${prep.id}|${section.id || section.name}`,
+          sectionName: section.name,
+          rubricText: rubric,
+          type: String(raw.type || raw.questionType || ''),
+        });
+      });
+    });
+  });
+  const { items } = diversifyQuestions<TestQuestion>(
+    flat,
+    (question, index) => ({
+      id: question.id,
+      question: question.question,
+      questionZh: question.questionZh,
+      options: question.options,
+      optionsZh: question.optionsZh,
+      correctAnswer: question.correctAnswer,
+      explanation: question.explanation,
+      explanationZh: question.explanationZh,
+      type: meta[index].type,
+      section: meta[index].sectionName,
+      rubricText: meta[index].rubricText,
+      paperId: meta[index].prepId,
+      bank: 'testPrep',
+    }),
+    (question, patch) => ({ ...question, ...patch } as TestQuestion),
+    { maxEnShare: 1, maxZhShare: 1, minEnglishWords: 20 },
+  );
+  if (items.every((question, index) => question === flat[index])) return preps;
+  const out = preps.map((prep) => ({
+    ...prep,
+    sections: prep.sections.map((section) => ({ ...section, questions: [...section.questions] })),
+  }));
+  items.forEach((question, index) => {
+    const ref = refs[index];
+    out[ref.prepIndex].sections[ref.sectionIndex].questions[ref.questionIndex] = question;
+  });
+  return out;
+}
+
 export function applyTestPrepQuality(preps: TestPrep[]): TestPrep[] {
   let mcqIndex = 0;
-  return preps.map(prep => ({
+  const balanced = preps.map(prep => ({
     ...prep,
     sections: prep.sections.map(section => ({
       ...section,
@@ -122,4 +180,5 @@ export function applyTestPrepQuality(preps: TestPrep[]): TestPrep[] {
       }),
     })),
   }));
+  return diversifyTestPreps(balanced);
 }

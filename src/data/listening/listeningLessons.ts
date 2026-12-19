@@ -26,6 +26,7 @@ import { articles } from '../articles';
 import { readingComprehensions } from '../reading/readingComprehensions';
 import { dedupeParagraphEntries, paragraphSet, countEnglishWords } from '../quality/paragraphVariants';
 import { rebalanceAnswerIndices } from '../parameterBalance';
+import { diversifyQuestions } from '../exams/explanationDiversify';
 
 export interface ComprehensionQuestion {
   id: string;
@@ -597,7 +598,7 @@ const balancedListeningQuestions = rebalanceAnswerIndices(
 );
 let listeningQuestionCursor = 0;
 
-export const listeningLessons: AudioEnabledLesson[] = applyListeningExplanationEnrichment(rawListeningLessons.map((lesson, index) => {
+const enrichedListeningLessons: AudioEnabledLesson[] = applyListeningExplanationEnrichment(rawListeningLessons.map((lesson, index) => {
   const transcript = listeningParagraphs[index].en;
   return {
     ...lesson,
@@ -607,6 +608,51 @@ export const listeningLessons: AudioEnabledLesson[] = applyListeningExplanationE
     questions: lesson.questions.map(() => balancedListeningQuestions[listeningQuestionCursor++]),
   };
 }) as AudioEnabledLesson[]) as AudioEnabledLesson[];
+
+// Final data-quality pass: repeated explanation strings across the listening
+// bank are rewritten from each item's own lesson transcript, stem, options and
+// answer key. Only explanation / explanationZh are replaced.
+const diversifyListeningLessons = (lessons: AudioEnabledLesson[]): AudioEnabledLesson[] => {
+  const refs: Array<{ lessonIndex: number; questionIndex: number }> = [];
+  const flat: ComprehensionQuestion[] = [];
+  const meta: Array<{ lessonId: string; title: string; titleZh: string; transcript: string }> = [];
+  lessons.forEach((lesson, lessonIndex) => {
+    lesson.questions.forEach((question, questionIndex) => {
+      refs.push({ lessonIndex, questionIndex });
+      flat.push(question);
+      meta.push({ lessonId: lesson.id, title: lesson.title, titleZh: lesson.titleZh, transcript: lesson.transcript });
+    });
+  });
+  const { items } = diversifyQuestions<ComprehensionQuestion>(
+    flat,
+    (question, index) => ({
+      id: question.id,
+      question: question.question,
+      questionZh: question.questionZh,
+      options: question.options,
+      optionsZh: question.optionsZh,
+      correctAnswer: question.correctAnswer,
+      explanation: question.explanation,
+      explanationZh: question.explanationZh,
+      sourceText: meta[index].transcript,
+      sourceTitle: meta[index].title,
+      sourceTitleZh: meta[index].titleZh,
+      paperId: meta[index].lessonId,
+      bank: 'listening',
+    }),
+    (question, patch) => ({ ...question, ...patch }),
+    { maxEnShare: 1, maxZhShare: 1, minEnglishWords: 20 },
+  );
+  if (items.every((question, index) => question === flat[index])) return lessons;
+  const out = lessons.map((lesson) => ({ ...lesson, questions: [...lesson.questions] }));
+  items.forEach((question, index) => {
+    const ref = refs[index];
+    out[ref.lessonIndex].questions[ref.questionIndex] = question;
+  });
+  return out;
+};
+
+export const listeningLessons: AudioEnabledLesson[] = diversifyListeningLessons(enrichedListeningLessons);
 
 export const getListeningLessonsByLevel = (level: string): ListeningLesson[] => {
   return listeningLessons.filter(l => l.level === level);

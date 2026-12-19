@@ -3,8 +3,9 @@ import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from 'react';
-import { AlertCircle, CheckCircle, Trash2, RefreshCw, Filter, Sparkles, ClipboardList , PencilLine, BookOpen, Volume2, FileText, Brain } from 'lucide-react';
+import { AlertCircle, CheckCircle, Trash2, RefreshCw, Filter, Sparkles, ClipboardList , PencilLine, BookOpen, Volume2, FileText, Brain, RotateCcw } from 'lucide-react';
 import Header from '../components/Header';
+import WrongWordRetryDialog from '../components/wrongbook/WrongWordRetryDialog';
 import { WrongWord, WrongType, WRONG_TYPE_LABELS } from '../types';
 import {
   getWrongWords,
@@ -13,6 +14,7 @@ import {
   deleteWrongWord,
   clearAllWrongWords,
   getUnmasteredWrongWordCount,
+  recordWrongWordRetry,
 } from '../utils/storage';
 import { addCard, type UnifiedCardType } from '../services/srs/unifiedDeck';
 import Button from '../components/ui/Button';
@@ -31,6 +33,7 @@ const WrongBookPage: React.FC = () => {
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [addedToReview, setAddedToReview] = useState<Set<string>>(new Set());
   const [reviewMessage, setReviewMessage] = useState('');
+  const [retrySession, setRetrySession] = useState<{ items: WrongWord[]; pool: WrongWord[] } | null>(null);
 
   useEffect(() => {
     loadWrongWords();
@@ -94,6 +97,31 @@ const WrongBookPage: React.FC = () => {
     setShowClearConfirm(false);
   };
 
+  // ===== 重练模式 =====
+  const handleStartRetry = () => {
+    const unmastered = wrongWords.filter((word) => !word.mastered);
+    if (unmastered.length === 0) return;
+    setRetrySession({ items: unmastered, pool: unmastered });
+  };
+
+  const handleRetryAnswer = (word: WrongWord, correct: boolean, shouldMarkMastered: boolean) => {
+    recordWrongWordRetry(word.id, correct);
+    if (correct && shouldMarkMastered) {
+      markWrongWordMastered(word.id);
+    }
+    loadWrongWords();
+  };
+
+  const handleRetryMarkMastered = (wordId: string) => {
+    markWrongWordMastered(wordId);
+    loadWrongWords();
+  };
+
+  const handleCloseRetry = () => {
+    setRetrySession(null);
+    loadWrongWords();
+  };
+
   const getWrongTypeLabel = (type: WrongType) => {
     const labels: Record<WrongType, { name: string; nameZh: string; Icon: typeof PencilLine }> = {
       spelling: { name: 'Spelling', nameZh: '拼写', Icon: PencilLine },
@@ -109,7 +137,24 @@ const WrongBookPage: React.FC = () => {
       <Header title="错题本" />
 
       <PageContainer width="wide">
-        <PageHeader title={t('wrongBook.title', '错题本')} subtitle={t('wrongBook.subtitle', '高效学习，每天进步一点点')} icon={<Sparkles className="w-5 h-5" />} />
+        <PageHeader
+          title={t('wrongBook.title', '错题本')}
+          subtitle={t('wrongBook.subtitle', '高效学习，每天进步一点点')}
+          icon={<Sparkles className="w-5 h-5" />}
+          actions={
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={handleStartRetry}
+              disabled={unmasteredCount === 0}
+              icon={<RotateCcw className="w-4 h-4" aria-hidden="true" />}
+              className="min-h-touch whitespace-nowrap px-4 sm:px-5"
+              title={unmasteredCount === 0 ? t('wrongBook.startRetryDisabledHint', '暂无待复习的错题') : undefined}
+            >
+              {t('wrongBook.startRetry', '开始重练')}
+            </Button>
+          }
+        />
 
         {/* 统计卡片 */}
         <div className="grid grid-cols-3 gap-3 xl:gap-4 mb-5 sm:mb-6">
@@ -297,8 +342,13 @@ const WrongBookPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between text-xs text-text-muted">
-                    <span>复习次数：{word.reviewCount}</span>
+                  <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-700 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-text-muted">
+                    <span>
+                      复习次数：{word.reviewCount}
+                      {typeof word.retryAttempts === 'number' && word.retryAttempts > 0 && (
+                        <> · 重练答对 {word.retryCorrectCount ?? 0}/{word.retryAttempts}</>
+                      )}
+                    </span>
                     <span>添加时间：{new Date(word.createdAt).toLocaleDateString()}</span>
                   </div>
                 </div>
@@ -317,6 +367,17 @@ const WrongBookPage: React.FC = () => {
           )}
         </div>
       </PageContainer>
+
+      {/* 错题重练模式 */}
+      {retrySession && (
+        <WrongWordRetryDialog
+          items={retrySession.items}
+          pool={retrySession.pool}
+          onAnswer={handleRetryAnswer}
+          onMarkMastered={handleRetryMarkMastered}
+          onClose={handleCloseRetry}
+        />
+      )}
 
       {/* 清空确认弹窗 */}
       {showClearConfirm && (

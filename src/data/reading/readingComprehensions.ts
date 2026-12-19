@@ -24,6 +24,7 @@ import { scientificPapersV7 } from './scientific-papers-v7';
 import { diversifyReadingPassages } from './uniqueSentences';
 import { fillMissingQuestions } from './clozeQuestions';
 import { rebalanceAnswerIndices } from '../parameterBalance';
+import { diversifyQuestions } from '../exams/explanationDiversify';
 import type { ReadingPassageV7 } from './business-cases-v7';
 
 export interface ReadingComprehensionQuestion {
@@ -424,10 +425,57 @@ const balancedReadingQuestions = rebalanceAnswerIndices(
   assembledReadingComprehensions.flatMap((passage) => passage.questions),
 );
 let readingQuestionCursor = 0;
-export const readingComprehensions: ReadingComprehension[] = assembledReadingComprehensions.map((passage) => ({
+const balancedReadingComprehensions: ReadingComprehension[] = assembledReadingComprehensions.map((passage) => ({
   ...passage,
   questions: passage.questions.map(() => balancedReadingQuestions[readingQuestionCursor++]),
 }));
+
+// Final data-quality pass: repeated explanation strings across the reading
+// bank are rewritten from each item's own passage, stem, options and answer.
+// Only explanation / explanationZh are replaced; ids, passages, options and
+// answer keys stay untouched.
+const diversifyReadingComprehensions = (passages: ReadingComprehension[]): ReadingComprehension[] => {
+  const refs: Array<{ passageIndex: number; questionIndex: number }> = [];
+  const flat: ReadingComprehensionQuestion[] = [];
+  const meta: Array<{ passageId: string; title: string; titleZh: string; passage: string }> = [];
+  passages.forEach((passage, passageIndex) => {
+    passage.questions.forEach((question, questionIndex) => {
+      refs.push({ passageIndex, questionIndex });
+      flat.push(question);
+      meta.push({ passageId: passage.id, title: passage.title, titleZh: passage.titleZh, passage: passage.passage });
+    });
+  });
+  const { items } = diversifyQuestions<ReadingComprehensionQuestion>(
+    flat,
+    (question, index) => ({
+      id: question.id,
+      question: question.question,
+      questionZh: question.questionZh,
+      options: question.options,
+      optionsZh: question.optionsZh,
+      correctAnswer: question.correctAnswer,
+      explanation: question.explanation,
+      explanationZh: question.explanationZh,
+      referenceAnswer: question.referenceAnswer,
+      sourceText: meta[index].passage,
+      sourceTitle: meta[index].title,
+      sourceTitleZh: meta[index].titleZh,
+      paperId: meta[index].passageId,
+      bank: 'reading',
+    }),
+    (question, patch) => ({ ...question, ...patch }),
+    { maxEnShare: 1, maxZhShare: 1, minEnglishWords: 20 },
+  );
+  if (items.every((question, index) => question === flat[index])) return passages;
+  const out = passages.map((passage) => ({ ...passage, questions: [...passage.questions] }));
+  items.forEach((question, index) => {
+    const ref = refs[index];
+    out[ref.passageIndex].questions[ref.questionIndex] = question;
+  });
+  return out;
+};
+
+export const readingComprehensions: ReadingComprehension[] = diversifyReadingComprehensions(balancedReadingComprehensions);
 
 const allReadingComprehensions: ReadingComprehension[] = readingComprehensions;
 

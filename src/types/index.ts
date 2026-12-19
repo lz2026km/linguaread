@@ -272,6 +272,18 @@ export interface WrongWord {
   masteredAt?: string;
   reviewCount: number;
   lastReviewedAt?: string;
+  /** 可选：释义/中文提示（重练模式用于拼写题提示；旧数据可能没有） */
+  definition?: string;
+  /** 可选：例句/上下文（重练模式用于提示；旧数据可能没有） */
+  exampleSentence?: string;
+  /** 可选：解析（答题后展示；旧数据可能没有） */
+  explanation?: string;
+  /** 可选：重练模式累计作答题数（追加字段，兼容旧数据） */
+  retryAttempts?: number;
+  /** 可选：重练模式累计答对题数（追加字段，兼容旧数据） */
+  retryCorrectCount?: number;
+  /** 可选：最近一次重练时间（ISO 字符串） */
+  lastRetriedAt?: string;
 }
 
 // ========== 艾宾浩斯复习相关类型 ==========

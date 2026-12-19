@@ -137,6 +137,7 @@ export {
   clearAllWrongWords,
   getUnmasteredWrongWordCount,
   getWrongWordsByType,
+  recordWrongWordRetry,
 } from './wrongWords';
 
 // 艾宾浩斯复习

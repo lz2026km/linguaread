@@ -14,6 +14,7 @@ import { repairExamPapers } from './exams/examExplanationFix';
 import { applyExamContentV8 } from './exams/examContentV8';
 import { applyOpenQuestionGuidance } from './exams/openQuestionGuidance';
 import { applyExamExplanationEnrichment } from './exams/explanationEnrichment';
+import { diversifyExamPapers } from './exams/explanationDiversify';
 import { citesOptionLetter, normalizeDifficultyLabel, rebalanceAnswerIndices } from './parameterBalance';
 export { megaOrphanExamPapers, MEGA_ORPHAN_EXAMS_VERSION } from './exams/mega-orphans';
 
@@ -1099,7 +1100,7 @@ const balancedExamQuestions = rebalanceAnswerIndices(
   (question) => !citesOptionLetter(question.explanation) && contentFrequency.get(contentKey(question)) === 1,
 );
 let examQuestionCursor = 0;
-export const exams: ExamPaper[] = assembledExams.map((paper) => ({
+const balancedExams: ExamPaper[] = assembledExams.map((paper) => ({
   ...paper,
   questions: paper.questions.map(() => {
     const balanced = balancedExamQuestions[examQuestionCursor++];
@@ -1107,6 +1108,10 @@ export const exams: ExamPaper[] = assembledExams.map((paper) => ({
     return difficulty === balanced.difficulty ? balanced : { ...balanced, difficulty };
   }),
 }));
+// Final data-quality pass: no two questions share the same explanation string.
+// Only `explanation` / `explanationZh` are rewritten; ids, stems, options,
+// answer keys, types and paper structure stay exactly as balanced above.
+export const exams: ExamPaper[] = diversifyExamPapers(balancedExams);
 export { getPracticeExamPapers } from './exams/paperEnhancer';
 
 // 获取所有级别

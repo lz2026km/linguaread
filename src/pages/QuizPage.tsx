@@ -6,12 +6,12 @@ import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import QuizSkeleton from '../components/skeletons/QuizSkeleton';
-import { QuizQuestion, QuizHistory } from '../types';
+import { QuizQuestion, QuizHistory, WrongWord } from '../types';
 import { useApp } from '../context/useApp';
 import { useLazyCorpus } from '../hooks/useLazyCorpus';
 import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
-import { getVoiceSettings } from '../utils/storage';
+import { addWrongWord, getVoiceSettings } from '../utils/storage';
 import { addXp } from '../services/gamification/xp';
 import { addNotification } from '../services/notifications';
 import Button from '../components/ui/Button';
@@ -28,6 +28,56 @@ import {
 } from '../services/adaptiveQuizIntegration';
 
 type QuizState = 'setup' | 'playing' | 'result';
+
+/** Optional metadata attached to quiz items at runtime (see data/quizExplanations.ts). */
+interface QuizQuestionExtras {
+  definition?: string;
+  definitionZh?: string;
+  example?: string;
+  exampleZh?: string;
+  explanation?: string;
+  explanationZh?: string;
+}
+
+function firstNonEmptyText(...values: Array<string | undefined>): string | undefined {
+  for (const value of values) {
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return undefined;
+}
+
+/**
+ * Convert a wrong quiz answer into a wrong-book entry.
+ * Vocabulary, cloze, matching and translation quiz items all ask the learner to
+ * understand the prompt word, so they are stored as `meaning` wrong answers;
+ * the retry engine can then rebuild word→answer multiple-choice questions.
+ */
+function buildQuizWrongWord(
+  question: QuizQuestion,
+  selectedAnswer: string,
+): Omit<WrongWord, 'id' | 'createdAt' | 'reviewCount'> | null {
+  const word = String(question.word ?? '').trim();
+  const correctAnswer = String(question.correctAnswer ?? '').trim();
+  const wrongAnswer = String(selectedAnswer ?? '').trim();
+  if (!word || !correctAnswer || !wrongAnswer) return null;
+
+  const meta = question as QuizQuestion & QuizQuestionExtras;
+  // Prefer the Chinese-first fields when both languages exist.
+  const definition = firstNonEmptyText(meta.definitionZh, meta.definition);
+  const exampleSentence = firstNonEmptyText(meta.example, meta.exampleZh);
+  const explanation = firstNonEmptyText(meta.explanationZh, meta.explanation);
+
+  return {
+    word,
+    wrongType: 'meaning',
+    wrongAnswer,
+    correctAnswer,
+    mastered: false,
+    ...(definition ? { definition } : {}),
+    ...(exampleSentence ? { exampleSentence } : {}),
+    ...(explanation ? { explanation } : {}),
+  };
+}
 
 const QuizPage: React.FC = () => {
   const { t } = useTranslation();
@@ -60,6 +110,10 @@ const QuizPage: React.FC = () => {
   );
   const questionStartedAtRef = useRef<number>(Date.now());
   const audioTimerRef = useRef<number | null>(null);
+  // Wrong-book dedupe guard for the current quiz attempt: the same wrong word is
+  // recorded at most once per attempt (across attempts addWrongWord dedupes by
+  // word + wrongType and updates the existing entry instead of adding a new one).
+  const recordedWrongKeysRef = useRef<Set<string>>(new Set());
   const adaptiveSummary = getAdaptiveQuizSummary();
 
   useEffect(() => {
@@ -89,6 +143,7 @@ const QuizPage: React.FC = () => {
     setIsAnswered(false);
     setCorrectCount(0);
     setWrongWords([]);
+    recordedWrongKeysRef.current = new Set();
     setQuizState('playing');
     // 自适应选题：记录当前应练习的技能/难度，答题后回写掌握度。
     setAdaptiveCandidate(pickAdaptiveQuizQuestion());
@@ -116,6 +171,20 @@ const QuizPage: React.FC = () => {
     }
   }, [currentIndex, questions]);
 
+  // 将答错的题目写入错题本（重练模式使用）
+  const recordWrongWordInBook = (question: QuizQuestion, selectedAnswer: string) => {
+    const entry = buildQuizWrongWord(question, selectedAnswer);
+    if (!entry) return;
+    const dedupeKey = `${entry.word}::${entry.wrongType}`;
+    if (recordedWrongKeysRef.current.has(dedupeKey)) return;
+    recordedWrongKeysRef.current.add(dedupeKey);
+    try {
+      addWrongWord(entry);
+    } catch (error) {
+      console.warn('[QuizPage] Could not save wrong word to wrong book:', error);
+    }
+  };
+
   // 选择答案
   const handleSelectAnswer = (answer: string) => {
     if (isAnswered) return;
@@ -127,6 +196,7 @@ const QuizPage: React.FC = () => {
       setCorrectCount(prev => prev + 1);
     } else {
       setWrongWords(prev => [...prev, currentQuestion.word]);
+      recordWrongWordInBook(currentQuestion, answer);
     }
     try {
       const elapsedMs = Date.now() - questionStartedAtRef.current;
@@ -151,7 +221,9 @@ const QuizPage: React.FC = () => {
         scheduleSpeak(questions[nextIndex].word, 300);
       }
     } else {
-      const finalCorrect = correctCount + (selectedAnswer === questions[currentIndex].correctAnswer ? 1 : 0);
+      // `correctCount` was already updated when the final question was answered,
+      // so adding the last answer again would double-count it in history/XP.
+      const finalCorrect = correctCount;
       const history: QuizHistory = {
         id: Date.now().toString(),
         date: new Date().toISOString(),

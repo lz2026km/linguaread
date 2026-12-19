@@ -13,6 +13,15 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.47',
+    date: '2026-12-19',
+    changes: [
+      '内容质量：616组被多题复用的长解析改写为题目专属解析',
+      '功能：错题本新增页内「重练模式」，答对可标记掌握，实时统计正确率',
+      '版本号统一为v7.1.47',
+    ],
+  },
+  {
     version: '7.1.46',
     date: '2026-12-17',
     changes: [

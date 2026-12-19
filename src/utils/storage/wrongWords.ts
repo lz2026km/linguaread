@@ -116,3 +116,23 @@ export const getWrongWordsByType = (wrongType: import('../../types').WrongType):
     return [];
   }
 };
+
+// 记录一次重练结果（追加 retryAttempts / retryCorrectCount / lastRetriedAt，不改动旧字段结构）
+export const recordWrongWordRetry = (
+  wrongWordId: string,
+  correct: boolean
+): import('../../types').WrongWord | null => {
+  try {
+    const wrongWords = getWrongWords();
+    const wrongWord = wrongWords.find(w => w.id === wrongWordId);
+    if (!wrongWord) return null;
+    wrongWord.retryAttempts = (wrongWord.retryAttempts ?? 0) + 1;
+    wrongWord.retryCorrectCount = (wrongWord.retryCorrectCount ?? 0) + (correct ? 1 : 0);
+    wrongWord.lastRetriedAt = new Date().toISOString();
+    localStorage.setItem(WRONG_WORDS_KEY, JSON.stringify(wrongWords));
+    return wrongWord;
+  } catch (error) {
+    console.error('Error recording wrong word retry:', error);
+    return null;
+  }
+};
