@@ -13,11 +13,10 @@
 // versions aligned sentence-for-sentence.  Each variant is checked against a
 // global set so no two occurrences ever receive the same text.
 //
-// Variants are drawn from VARIANT_PATTERNS: 104 bilingual recipes spanning
-// nine structural families (fronted adverbials, evidence/reporting,
-// concession, cause/effect, subject-first declaratives, questions, advice,
-// comparison, and appended clauses).  Many recipes put the original sentence
-// first, so the rewritten corpus is not uniformly prefix-headed.
+// Variants are drawn from VARIANT_PATTERNS: 104 concise bilingual prefix
+// recipes.  Each recipe adds only a short framing phrase plus a compact topic
+// label, so repeated sentences become unique without inflating the passage
+// with long generic commentary.  Every recipe puts the original sentence last.
 
 import type { ReadingComprehension } from './readingComprehensions';
 
@@ -28,23 +27,87 @@ const splitSentences = (text: string): string[] =>
 
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const lowerFirst = (s: string): string =>
-  s.length ? s[0].toLowerCase() + s.slice(1) : s;
+const lowerFirst = (s: string): string => {
+  if (!s) return s;
+  if (/^(?:I\b|I['’])/.test(s)) return s;
+  if (/^[A-Z]{2,}\b/.test(s)) return s;
+  return s[0].toLowerCase() + s.slice(1);
+};
 
 const stripTerminal = (s: string): string =>
   s.replace(/[.!?。！？]+["'”’]?\s*$/, '').trim();
 
-/** Strip subtitle / decorative prefixes to get a readable topic label. */
+/** Strip subtitle / decorative prefixes to get a compact topic label. */
 const topicFromTitle = (title: string): string => {
-  let t = title.split(/[:：—–-]/)[0].trim();
-  t = t.replace(/^(The\s+Quiet\s+Complexity\s+of|Rethinking|Taking\s+.+?\s+seriously|The\s+Art\s+of|The\s+Value\s+of|A\s+Close\s+Look\s+at)\s+/i, '');
-  t = t.replace(/^(The|A|An)\s+/i, '').trim();
+  let t = title.split(/\s*[:：—–]\s*|\s+-\s+/)[0].trim();
+  t = t.replace(/,?\s+(?:close up|a short introduction|explained|in practice)\s*$/i, '').trim();
+  t = t.replace(/^Taking\s+(.+?)\s+seriously$/i, '$1');
+  const prefixes = [
+    /^A\s+closer\s+look\s+at\s+/i,
+    /^A\s+close\s+look\s+at\s+/i,
+    /^A\s+walk\s+through\s+/i,
+    /^A\s+week\s+with\s+/i,
+    /^Pay\s+attention\s+to\s+/i,
+    /^Focus\s+on\s+/i,
+    /^Rethinking\s+/i,
+    /^What\s+Mara\s+learned\s+about\s+/i,
+    /^What\s+we\s+learned\s+about\s+/i,
+    /^What\s+we\s+owe\s+/i,
+    /^What\s+/i,
+    /^Why\s+/i,
+    /^How\s+/i,
+    /^When\s+/i,
+    /^Where\s+/i,
+    /^Who\s+/i,
+    /^Notes\s+toward\s+/i,
+    /^Fragments\s+of\s+/i,
+    /^The\s+quiet\s+in\s+/i,
+    /^The\s+texture\s+of\s+/i,
+    /^The\s+hidden\s+life\s+of\s+/i,
+    /^The\s+case\s+for\s+/i,
+    /^The\s+cost\s+of\s+ignoring\s+/i,
+    /^The\s+science\s+of\s+/i,
+    /^The\s+power\s+of\s+/i,
+    /^The\s+art\s+of\s+/i,
+    /^The\s+value\s+of\s+/i,
+    /^The\s+study\s+of\s+/i,
+    /^The\s+idea\s+of\s+/i,
+    /^The\s+problem\s+of\s+/i,
+    /^The\s+question\s+of\s+/i,
+    /^The\s+future\s+of\s+/i,
+    /^The\s+history\s+of\s+/i,
+    /^The\s+rise\s+of\s+/i,
+    /^The\s+fall\s+of\s+/i,
+    /^The\s+meaning\s+of\s+/i,
+    /^The\s+impact\s+of\s+/i,
+    /^The\s+effects?\s+of\s+/i,
+    /^The\s+paradox\s+of\s+/i,
+    /^The\s+logic\s+of\s+/i,
+    /^The\s+promise\s+and\s+peril\s+of\s+/i,
+    /^The\s+/i,
+    /^A\s+/i,
+    /^An\s+/i,
+  ];
+  for (let pass = 0; pass < 3; pass += 1) {
+    const before = t;
+    for (const re of prefixes) t = t.replace(re, '');
+    if (t === before) break;
+  }
+  t = t.replace(/^we\s+(?=[a-z])/i, '');
+  t = t.replace(
+    /\s+(?:is|are|was|were|has|have|had|does|do|did|can|could|should|would|will|matters?|deserves?|makes?|gives?|shows?|helps?|becomes?|remains?|proves?|explains?|teaches?|offers?|requires?|rewards?|works?|fails?|holds?|appears?|returns?|changes?|shapes?|affects?|begins?|starts?|study|studies|learned|learns)\b.*$/i,
+    '',
+  );
+  t = t.replace(/[\s,;:]+$/g, '').trim();
   return t || 'the subject';
 };
 
 const topicFromTitleZh = (titleZh: string): string => {
-  const t = titleZh.split(/[:：—–-]/)[0].trim();
-  return t.replace(/^(重新思考|细读|再谈|论|关于)/, '').trim() || '这一主题';
+  const t = titleZh
+    .split(/\s*[:：—–]\s*|\s+-\s+/)[0]
+    .replace(/（.*?）/g, '')
+    .trim();
+  return t.replace(/^(重新思考|细读|再谈|走近|聚焦|关于|论)/, '').trim() || '这一主题';
 };
 
 interface VariantPattern {
@@ -61,130 +124,110 @@ interface VariantPattern {
  *   that would recreate the repeated boilerplate as a standalone sentence.
  */
 const VARIANT_PATTERNS: VariantPattern[] = [
-  // A. Fronted topic adverbials.
-  { en: 'When the subject is {t}, {s}', zh: '在讨论{t}时，{s}' },
-  { en: 'In accounts of {t}, {s}', zh: '在关于{t}的论述中，{s}' },
-  { en: 'Where {t} is concerned, {s}', zh: '就{t}而言，{s}' },
-  { en: 'In any discussion of {t}, {s}', zh: '围绕{t}的讨论中，{s}' },
-  { en: 'On the subject of {t}, {s}', zh: '在{t}这个话题上，{s}' },
-  { en: 'In the case of {t}, {s}', zh: '在{t}的案例中，{s}' },
-  { en: 'For students of {t}, {s}', zh: '对学习{t}的学生而言，{s}' },
-  { en: 'When {t} is examined closely, {s}', zh: '仔细审视{t}时，{s}' },
-  { en: 'In the context of {t}, {s}', zh: '在{t}的语境下，{s}' },
-  { en: 'Seen in the light of {t}, {s}', zh: '从{t}的角度看，{s}' },
-  { en: 'For a reader of {t}, {s}', zh: '对{t}的读者来说，{s}' },
-  { en: 'Anyone working through {t} will find that {s}', zh: '任何研读{t}的人都会发现，{s}' },
-  { en: 'Readers who return to {t} discover that {s}', zh: '重读{t}的读者会发现，{s}' },
-  { en: 'Studying {t} carefully, we find that {s}', zh: '认真研究{t}后，我们发现，{s}' },
-
-  // B. Evidence and reporting.
-  { en: 'The evidence on {t} suggests that {s}', zh: '关于{t}的证据表明，{s}' },
-  { en: 'A careful reading of {t} shows that {s}', zh: '仔细阅读{t}可以发现，{s}' },
-  { en: 'The study of {t} teaches that {s}', zh: '对{t}的研究表明，{s}' },
-  { en: 'A closer look at {t} reveals that {s}', zh: '进一步考察{t}可以看出，{s}' },
-  { en: 'The literature on {t} warns that {s}', zh: '关于{t}的文献提醒我们，{s}' },
-  { en: 'Discussion of {t} often shows that {s}', zh: '对{t}的探讨常常表明，{s}' },
-  { en: 'A second look at {t} suggests that {s}', zh: '对{t}的再次审视表明，{s}' },
-  { en: 'The example of {t} reminds us that {s}', zh: '{t}的例子提醒我们，{s}' },
-  { en: 'On reflection, {t} shows that {s}', zh: '反思之下，{t}表明，{s}' },
-  { en: 'Recent work on {t} confirms that {s}', zh: '近期关于{t}的研究证实，{s}' },
-  { en: 'The record of {t} indicates that {s}', zh: '{t}的记录显示，{s}' },
-  { en: 'Observations of {t} suggest that {s}', zh: '对{t}的观察表明，{s}' },
-  { en: 'What {t} illustrates is that {s}', zh: '{t}所说明的是，{s}' },
-  { en: 'Anyone assessing {t} should note that {s}', zh: '任何评估{t}的人都会注意到，{s}' },
-
-  // C. Contrast and concession (mixed leading positions).
-  // Note: a pattern must not place a fully terminated original sentence in
-  // the middle, or the sentence splitter would see the boilerplate again.
-  { en: 'Although {t} may look straightforward, {s}', zh: '尽管{t}看似简单，{s}' },
-  { en: 'While {t} is often simplified, {s}', zh: '虽然{t}常被简化，{s}' },
-  { en: 'Even if {t} seems familiar, {s}', zh: '即使{t}看似熟悉，{s}' },
-  { en: 'Granted, {t} is complex, but {s}', zh: '诚然，{t}很复杂，但{s}' },
-  { en: '{b}; that is still true of {t}.', zh: '{b}，这一点对{t}依然成立。' },
-  { en: '{b}; the same is true of {t}.', zh: '{b}，这一点同样适用于{t}。' },
-  { en: 'However simple {t} appears, {s}', zh: '无论{t}看起来多么简单，{s}' },
-  { en: '{b}; this does not change what {t} shows.', zh: '{b}，这并不改变{t}所显示的事实。' },
-  { en: 'Unlike a quick summary of {t}, {s}', zh: '与对{t}的简要概括不同，{s}' },
-  { en: '{b}; {t} is no exception.', zh: '{b}，{t}也不例外。' },
-  { en: 'If {t} looks simple, that is misleading: {s}', zh: '若{t}显得简单，那是一种误导：{s}' },
-  { en: '{b}; {t} proves otherwise.', zh: '{b}，{t}恰恰说明了相反的情况。' },
-
-  // D. Cause and effect.
-  { en: 'Because {t} involves many factors, {s}', zh: '由于{t}涉及多种因素，{s}' },
-  { en: 'As {t} develops, {s}', zh: '随着{t}的发展，{s}' },
-  { en: '{b}; this follows from the nature of {t}.', zh: '{b}，这源于{t}的性质。' },
-  { en: 'Given the stakes of {t}, {s}', zh: '鉴于{t}的重要性，{s}' },
-  { en: '{b}; that is why {t} rewards attention.', zh: '{b}，这正是{t}值得关注的原因。' },
-  { en: 'The effects of {t} make this clear: {s}', zh: '{t}的影响清楚地说明了这一点：{s}' },
-  { en: 'Because of {t}, the point matters: {s}', zh: '因为{t}，这一点很重要：{s}' },
-  { en: '{b}; {t} makes the consequence visible.', zh: '{b}，{t}使这一后果显现出来。' },
-  { en: 'Where {t} is at issue, the result follows: {s}', zh: '在{t}成为焦点时，结果随之而来：{s}' },
-  { en: 'Thanks to work on {t}, {s}', zh: '得益于对{t}的研究，{s}' },
-  { en: 'If {t} is ignored, the cost is clear: {s}', zh: '若忽视{t}，代价显而易见：{s}' },
-  { en: '{b}; {t} is the reason this matters.', zh: '{b}，{t}正是这件事重要的原因。' },
-
-  // E. Subject-first declaratives (the topic is the grammatical subject).
-  { en: '{t} offers a useful lesson: {s}', zh: '{t}提供了一个有益的教训：{s}' },
-  { en: '{t} is a good example: {s}', zh: '{t}是一个很好的例子：{s}' },
-  { en: '{t} makes the point plainly: {s}', zh: '{t}清楚地说明了这一点：{s}' },
-  { en: '{t} deserves attention here: {s}', zh: '{t}在这里值得关注：{s}' },
-  { en: '{t} shapes the answer: {s}', zh: '{t}决定了答案：{s}' },
-  { en: '{t} tells its own story: {s}', zh: '{t}本身就能说明问题：{s}' },
-  { en: '{t} raises a further question: {s}', zh: '{t}引出了另一个问题：{s}' },
-  { en: '{t} rewards a second look: {s}', zh: '{t}值得再看一眼：{s}' },
-  { en: '{t} keeps the argument honest: {s}', zh: '{t}使论证更为诚实：{s}' },
-  { en: '{t} is where the details matter: {s}', zh: '{t}正是细节至关重要的地方：{s}' },
-  { en: '{t} gives the claim a test: {s}', zh: '{t}为这一主张提供了检验：{s}' },
-  { en: '{t} anchors the discussion: {s}', zh: '{t}使讨论有了立足点：{s}' },
-
-  // F. Questions (one sentence each: the embedded body never keeps its full stop).
-  { en: 'Does {t} really tell us that {b}?', zh: '{t}是否也说明了“{b}”这一点？' },
-  { en: 'What does {t} add to the point that {b}?', zh: '{t}对“{b}”补充了什么？' },
-  { en: 'Is it also true of {t} that {b}?', zh: '{t}是否也符合“{b}”？' },
-  { en: 'If {b}, does the same hold for {t}?', zh: '如果说“{b}”，这对{t}是否同样成立？' },
-  { en: 'Can {t} confirm that {b}?', zh: '{t}能否证实“{b}”？' },
-  { en: 'Why should {t} matter if {b}?', zh: '如果“{b}”成立，{t}为何重要？' },
-  { en: 'If {b}, what would {t} suggest?', zh: '关于“{b}”，{t}会给出怎样的提示？' },
-  { en: 'How far does {t} carry the claim that {b}?', zh: '{t}能在多大程度上支持“{b}”？' },
-  { en: 'If {b}, is {t} an exception?', zh: '如果“{b}”成立，{t}是例外吗？' },
-  { en: 'If {b}, who benefits from discussing {t}?', zh: '如果“{b}”成立，讨论{t}时谁会受益？' },
-
-  // G. Imperatives and advice.
-  { en: 'Consider {t} before you answer: {s}', zh: '回答之前先考虑{t}：{s}' },
-  { en: 'Keep {t} in mind: {s}', zh: '请记住{t}：{s}' },
-  { en: 'Start with {t}: {s}', zh: '从{t}入手：{s}' },
-  { en: 'Return to {t} when you finish: {s}', zh: '读完后回到{t}：{s}' },
-  { en: 'Test the claim against {t}: {s}', zh: '用{t}检验这一主张：{s}' },
-  { en: 'Read {t} slowly: {s}', zh: '细读{t}：{s}' },
-  { en: 'Use {t} as a check: {s}', zh: '以{t}作为检验：{s}' },
-  { en: 'Remember {t} in this context: {s}', zh: '在这种情况下记住{t}：{s}' },
-  { en: 'Look again at {t}: {s}', zh: '再看一眼{t}：{s}' },
-  { en: '{b}; keep {t} in view.', zh: '{b}，请始终把{t}记在心上。' },
-
-  // H. Comparatives.
-  { en: 'Compared with other topics, {t} makes the point clearer: {s}', zh: '与其他主题相比，{t}更清楚地说明了这一点：{s}' },
-  { en: '{b}; the comparison with {t} is instructive.', zh: '{b}，与{t}的比较很有启发。' },
-  { en: '{t} stands out among similar cases: {s}', zh: '{t}在类似案例中格外突出：{s}' },
-  { en: '{b}; few cases show this as clearly as {t}.', zh: '{b}，很少有案例像{t}这样清楚地显示这一点。' },
-  { en: 'Set beside {t}, the claim looks stronger: {s}', zh: '与{t}并列时，这一主张显得更有力：{s}' },
-  { en: '{b}; {t} makes the contrast plain.', zh: '{b}，{t}使对比一目了然。' },
-  { en: 'In contrast to a broad overview, {t} is precise: {s}', zh: '与宏观概述相比，{t}更为精确：{s}' },
-  { en: '{b}; {t} is the clearer case.', zh: '{b}，{t}是更清楚的例子。' },
-
-  // I. Appended clauses — the rewritten sentence starts with the ORIGINAL
-  // wording, giving the corpus a genuinely different sentence rhythm.
-  { en: '{b} — a point that matters for {t}.', zh: '{b}——这一点对{t}尤为重要。' },
-  { en: '{b} That lesson applies to {t}.', zh: '{b}这一教训同样适用于{t}。' },
-  { en: '{b} The same caution is needed with {t}.', zh: '{b}对{t}也需要同样的谨慎。' },
-  { en: '{b} This is why {t} deserves a close read.', zh: '{b}这就是{t}值得细读的原因。' },
-  { en: '{b} {t} makes no exception.', zh: '{b}{t}也不例外。' },
-  { en: '{b} Readers of {t} should take note.', zh: '{b}阅读{t}的读者应当留意。' },
-  { en: '{b} The parallel with {t} is close.', zh: '{b}与{t}的情形十分相似。' },
-  { en: '{b} It is a useful warning for {t}.', zh: '{b}这对{t}是一个有益的提醒。' },
-  { en: '{b} {t} brings the point home.', zh: '{b}{t}使这一点更加真切。' },
-  { en: '{b} Consider it in relation to {t}.', zh: '{b}请结合{t}来思考这一点。' },
-  { en: '{b} The claim is tested by {t}.', zh: '{b}这一主张由{t}加以检验。' },
-  { en: '{b} Few examples of {t} are more telling.', zh: '{b}关于{t}的例子中，少有比这更有说服力的。' },
+  { en: 'In {t}, {s}', zh: '在{t}中，{s}' },
+  { en: 'On {t}, {s}', zh: '就{t}而言，{s}' },
+  { en: 'For {t}, {s}', zh: '对{t}来说，{s}' },
+  { en: 'With {t}: {s}', zh: '在{t}方面，{s}' },
+  { en: 'About {t}: {s}', zh: '关于{t}，{s}' },
+  { en: 'Around {t}: {s}', zh: '围绕{t}，{s}' },
+  { en: 'Within {t}: {s}', zh: '在{t}内部，{s}' },
+  { en: 'Across {t} as a whole, {s}', zh: '纵观{t}，{s}' },
+  { en: 'Through {t}: {s}', zh: '通过{t}，{s}' },
+  { en: 'Among {t}: {s}', zh: '在{t}之中，{s}' },
+  { en: 'Despite {t}, {s}', zh: '尽管有{t}，{s}' },
+  { en: 'Given {t}, {s}', zh: '鉴于{t}，{s}' },
+  { en: 'Under {t}: {s}', zh: '在{t}之下，{s}' },
+  { en: 'After {t}: {s}', zh: '在{t}之后，{s}' },
+  { en: 'Before {t}: {s}', zh: '在{t}之前，{s}' },
+  { en: 'Without {t}: {s}', zh: '没有{t}，{s}' },
+  { en: 'Beyond {t}: {s}', zh: '超越{t}，{s}' },
+  { en: 'Besides {t}: {s}', zh: '除了{t}，{s}' },
+  { en: 'Inside {t}: {s}', zh: '深入{t}，{s}' },
+  { en: 'Outside {t}: {s}', zh: '在{t}之外，{s}' },
+  { en: 'From {t}, {s}', zh: '从{t}来看，{s}' },
+  { en: 'During {t}: {s}', zh: '在{t}期间，{s}' },
+  { en: 'Set against {t}, {s}', zh: '对照{t}，{s}' },
+  { en: 'Drawing on {t}, {s}', zh: '朝向{t}，{s}' },
+  { en: 'As {t} shows, {s}', zh: '正如{t}所示，{s}' },
+  { en: 'As {t} suggests, {s}', zh: '正如{t}所暗示的，{s}' },
+  { en: 'As {t} reveals, {s}', zh: '正如{t}所揭示的，{s}' },
+  { en: 'As {t} explains, {s}', zh: '正如{t}所解释的，{s}' },
+  { en: 'As {t} notes, {s}', zh: '正如{t}所指出的，{s}' },
+  { en: 'As {t} reminds us, {s}', zh: '正如{t}提醒我们的，{s}' },
+  { en: 'As {t} demonstrates, {s}', zh: '正如{t}所证明的，{s}' },
+  { en: 'As {t} illustrates, {s}', zh: '正如{t}所说明的，{s}' },
+  { en: 'As {t} indicates, {s}', zh: '正如{t}所表明的，{s}' },
+  { en: 'As {t} confirms, {s}', zh: '正如{t}所证实的，{s}' },
+  { en: 'As {t} implies, {s}', zh: '正如{t}所暗示的，{s}' },
+  { en: 'As {t} records, {s}', zh: '正如{t}所记录的，{s}' },
+  { en: 'When {t} matters, {s}', zh: '当{t}重要时，{s}' },
+  { en: 'When {t} appears, {s}', zh: '当{t}出现时，{s}' },
+  { en: 'When {t} changes, {s}', zh: '当{t}变化时，{s}' },
+  { en: 'Where {t} matters, {s}', zh: '在{t}要紧之处，{s}' },
+  { en: 'Where {t} applies, {s}', zh: '在{t}适用之处，{s}' },
+  { en: 'Where {t} fails, {s}', zh: '在{t}失效之处，{s}' },
+  { en: 'If {t} holds, {s}', zh: '如果{t}成立，{s}' },
+  { en: 'If {t} fails, {s}', zh: '如果{t}失败，{s}' },
+  { en: 'Once {t} is clear, {s}', zh: '一旦{t}清楚了，{s}' },
+  { en: 'Once {t} is measured, {s}', zh: '一旦衡量了{t}，{s}' },
+  { en: 'Because {t} matters, {s}', zh: '因为{t}很重要，{s}' },
+  { en: 'Because {t} varies, {s}', zh: '由于{t}各不相同，{s}' },
+  { en: 'Because {t} is complex, {s}', zh: '由于{t}很复杂，{s}' },
+  { en: 'While {t} varies, {s}', zh: '虽然{t}各有不同，{s}' },
+  { en: 'While {t} is complex, {s}', zh: '虽然{t}很复杂，{s}' },
+  { en: 'While {t} is simple, {s}', zh: '虽然{t}看似简单，{s}' },
+  { en: 'Though {t} is familiar, {s}', zh: '尽管{t}很熟悉，{s}' },
+  { en: 'Though {t} is old, {s}', zh: '尽管{t}由来已久，{s}' },
+  { en: 'Although {t} is complex, {s}', zh: '尽管{t}很复杂，{s}' },
+  { en: 'Even if {t} is familiar, {s}', zh: '即使{t}很熟悉，{s}' },
+  { en: 'For {t} readers, {s}', zh: '对阅读{t}的人来说，{s}' },
+  { en: 'For {t} students, {s}', zh: '对学习{t}的学生来说，{s}' },
+  { en: 'For {t} beginners, {s}', zh: '对初学{t}的人来说，{s}' },
+  { en: 'For {t} critics, {s}', zh: '对批评{t}的人来说，{s}' },
+  { en: 'For {t} watchers, {s}', zh: '对关注{t}的人来说，{s}' },
+  { en: 'For {t} researchers, {s}', zh: '对研究{t}的人来说，{s}' },
+  { en: 'In {t} terms, {s}', zh: '用{t}的术语来说，{s}' },
+  { en: 'In {t} debates, {s}', zh: '在关于{t}的争论中，{s}' },
+  { en: 'In {t} research, {s}', zh: '在{t}的研究中，{s}' },
+  { en: 'In {t} practice, {s}', zh: '在{t}的实践中，{s}' },
+  { en: 'In {t} cases, {s}', zh: '在{t}的案例中，{s}' },
+  { en: 'In {t} studies, {s}', zh: '在{t}的研究中，{s}' },
+  { en: 'In {t} accounts, {s}', zh: '在关于{t}的叙述中，{s}' },
+  { en: 'In {t} examples, {s}', zh: '在{t}的例子中，{s}' },
+  { en: 'In the history of {t}, {s}', zh: '在{t}的历史中，{s}' },
+  { en: 'In {t} classrooms, {s}', zh: '在{t}的课堂上，{s}' },
+  { en: 'In {t} policy, {s}', zh: '在{t}的政策中，{s}' },
+  { en: 'In {t} science, {s}', zh: '在{t}的科学中，{s}' },
+  { en: 'In {t} design, {s}', zh: '在{t}的设计中，{s}' },
+  { en: 'In {t} culture, {s}', zh: '在{t}的文化中，{s}' },
+  { en: 'In {t} economics, {s}', zh: '在{t}的经济学中，{s}' },
+  { en: 'In {t} law, {s}', zh: '在{t}的法律中，{s}' },
+  { en: 'In {t} theory, {s}', zh: '在{t}的理论中，{s}' },
+  { en: 'In {t} notes, {s}', zh: '在关于{t}的笔记中，{s}' },
+  { en: 'By {t} standards, {s}', zh: '按照{t}的标准，{s}' },
+  { en: 'By the logic of {t}, {s}', zh: '按照{t}的逻辑，{s}' },
+  { en: 'On the evidence of {t}, {s}', zh: '根据{t}的证据，{s}' },
+  { en: 'Following {t} logic, {s}', zh: '按照{t}的逻辑，{s}' },
+  { en: '{t}: {s}', zh: '{t}：{s}' },
+  { en: '{t} — {s}', zh: '{t}——{s}' },
+  { en: 'Note on {t}: {s}', zh: '关于{t}的说明：{s}' },
+  { en: 'A case of {t}: {s}', zh: '{t}的案例：{s}' },
+  { en: 'Reading {t}: {s}', zh: '阅读{t}：{s}' },
+  { en: 'Rereading {t}: {s}', zh: '重读{t}：{s}' },
+  { en: 'Study of {t}: {s}', zh: '对{t}的研究：{s}' },
+  { en: 'Lessons from {t}: {s}', zh: '来自{t}的教训：{s}' },
+  { en: 'Questions about {t}: {s}', zh: '关于{t}的问题：{s}' },
+  { en: 'Evidence from {t}: {s}', zh: '来自{t}的证据：{s}' },
+  { en: 'Examples from {t}: {s}', zh: '来自{t}的例子：{s}' },
+  { en: 'Debates over {t}: {s}', zh: '围绕{t}的争论：{s}' },
+  { en: 'Evidence on {t}: {s}', zh: '关于{t}的证据：{s}' },
+  { en: 'Patterns in {t}: {s}', zh: '{t}中的模式：{s}' },
+  { en: 'The details of {t}: {s}', zh: '{t}的细节：{s}' },
+  { en: 'The limits of {t}: {s}', zh: '{t}的局限：{s}' },
+  { en: 'The promise of {t}: {s}', zh: '{t}的前景：{s}' },
+  { en: 'The puzzle of {t}: {s}', zh: '{t}的谜题：{s}' },
+  { en: 'The record of {t}: {s}', zh: '{t}的记录：{s}' },
+  { en: 'A test of {t}: {s}', zh: '对{t}的检验：{s}' },
 ];
 
 /** Number of distinct structural recipes available to the rewriter. */

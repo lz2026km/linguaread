@@ -1,8 +1,10 @@
 // Content workstream A (v7.1.35): 100 original prompts plus 400 expanded
 // bilingual prompts covering IELTS, TOEFL, CET, Gaokao, business and creative.
 import { megaWritingPrompts2 } from './mega-writing-prompts-2';
+import { megaWritingPrompts3 } from './mega-writing-prompts-3';
 
 export { megaWritingPrompts2 } from './mega-writing-prompts-2';
+export { megaWritingPrompts3, MEGA_WRITING_PROMPTS3_VERSION, MEGA_WRITING_PROMPTS3_STATS } from './mega-writing-prompts-3';
 export type { WritingPromptExtended } from './mega-writing-prompts-2';
 export { megaWritingSamples2, getWritingSample2ByPromptId } from './mega-writing-samples-2';
 export type { ModelEssayExtended } from './mega-writing-samples-2';
@@ -125,7 +127,7 @@ const writingPromptsBase: WritingPrompt[] = [
   { id: 'wp-100', title: "Formal Report: Recommendations on Friendship", prompt: "Write a short report for a decision-maker on how friendships survive distance and time. Summarise the situation, present two options, recommend one, and outline the next steps.", promptZh: "为决策者写一份关于友谊如何经受距离与时间的考验的简短报告。概述现状，提出两种方案，推荐其中一种，并列出下一步。", type: 'formal-report', level: 'C1', topic: "friendship", topicZh: "友谊", wordLimit: 220, tips: "Use headings, objective language, and modal verbs such as \"should\" and \"would\" for recommendations; avoid personal anecdotes." },
 ];
 
-export const writingPrompts: WritingPrompt[] = [...writingPromptsBase, ...megaWritingPrompts2];
+export const writingPrompts: WritingPrompt[] = [...writingPromptsBase, ...megaWritingPrompts2, ...megaWritingPrompts3];
 
 // Content workstream A: model essays, rubric scores and Chinese feedback for
 // every prompt above (mega-writing-samples.ts).

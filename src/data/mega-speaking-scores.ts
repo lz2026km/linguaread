@@ -2,8 +2,11 @@
 // expanded IELTS/TOEFL samples with criterion-level band scores, bilingual
 // feedback, strengths, improvements and practice tips.
 import { megaSpeakingScores2 } from './mega-speaking-scores-2';
+import { megaSpeakingScores3 } from './mega-speaking-scores-3';
 
 export { megaSpeakingScores2, getSpeakingScore2ById } from './mega-speaking-scores-2';
+export { megaSpeakingScores3, getSpeakingScore3ById, MEGA_SPEAKING_SCORES3_VERSION, MEGA_SPEAKING_SCORES3_STATS } from './mega-speaking-scores-3';
+export type { SpeakingScoreSampleV3 } from './mega-speaking-scores-3';
 export interface SpeakingCriterionFeedback {
   criterion: string;
   criterionZh: string;
@@ -3635,7 +3638,7 @@ const megaSpeakingScoresBase: SpeakingScoreSample[] = [
   }
 ];
 
-export const megaSpeakingScores: SpeakingScoreSample[] = [...megaSpeakingScoresBase, ...megaSpeakingScores2];
+export const megaSpeakingScores: SpeakingScoreSample[] = [...megaSpeakingScoresBase, ...megaSpeakingScores2, ...megaSpeakingScores3];
 
 export const getSpeakingScoreById = (id: string): SpeakingScoreSample | undefined =>
   megaSpeakingScores.find((sample) => sample.id === id);

@@ -3,11 +3,28 @@
 //    genuine multi-word gapped sentences taken from the passage itself;
 //  * 1,461 match pairs receive explanations;
 //  * 455 MCQ-only passages receive one open-response item;
-//  * 113 short passages receive an authored topic-specific paragraph;
-//  * paragraphs repeated across passages receive a distinct closing sentence.
+//  * short passages receive an authored, topic-specific continuation keyed by
+//    passage id (see readingExpansionParagraphs.ts);
+//  * cloze sentences repeated across items are rebuilt from their own passage.
+//
+// Reading no longer appends shared generic padding paragraphs and no longer
+// runs the cross-domain "closing tail" dedupe: repeated sentences are handled
+// by diversifyReadingPassages() in uniqueSentences.ts at aggregation time.
 
 import type { ReadingComprehension, ReadingComprehensionQuestion, FillInBlankQuestion } from './readingComprehensions';
-import { dedupeParagraphEntries, hashText } from '../quality/paragraphVariants';
+import { hashText } from '../quality/paragraphVariants';
+import { getReadingExpansion } from './readingExpansionParagraphs';
+import { hasLegacyChineseGloss } from './legacyExerciseBackfill';
+import { getReadingOptionZh } from './readingOptionZh';
+
+/** True when an option will carry a complete, pure-Chinese gloss after aggregation. */
+const hasChineseGloss = (option: string): boolean => {
+  const text = String(option || '').trim();
+  if (!text) return false;
+  if (hasLegacyChineseGloss(text)) return true;
+  const gloss = getReadingOptionZh(text);
+  return /[\u4e00-\u9fff]/.test(gloss) && !/[A-Za-z]/.test(gloss);
+};
 
 const hash = (text: string): number => {
   let h = 2166136261;
@@ -30,23 +47,36 @@ const DISTRACTOR_PHRASES = [
   'a passing reference', 'an alternative measurement',
 ];
 
-const EXPANSION_EN = [
-  'A second way to read this passage is to look for the assumptions behind its claims. The writer chooses particular examples and leaves others out, and that selection shapes the conclusion. Noticing the selection makes the argument easier to evaluate, especially when the evidence is incomplete or the topic is unfamiliar.',
-  'The subject becomes clearer when one concrete example is examined closely. A single case cannot prove a general claim, but it can show how the claim works in practice and where it might fail. Readers who test an idea against an example they know usually remember it longer than readers who only repeat the definition.',
-  'Evidence about this topic comes from several directions, and the directions do not always agree. Long-term observation reveals slow changes, while interviews add detail that statistics omit. A careful reader asks who collected each piece of evidence and what conditions shaped it before deciding how much weight to give the claim.',
-  'One useful habit is to separate what the passage states from what it merely suggests. A statement can be checked against a sentence; a suggestion depends on inference and may be open to more than one reading. Keeping those two kinds of information apart improves both comprehension and the quality of any answer written afterwards.',
-  'The passage also shows why context matters. The same detail can support different conclusions in a different setting, because the surrounding conditions change its meaning. Recognising that dependence is a sign of careful reading rather than uncertainty: it allows a reader to say exactly how far a claim can be carried.',
-  'Reading this topic again after a short break often reveals a connection that was invisible at first. The first pass builds a rough map, and the second fills in the relationships between the parts. Spacing the two readings makes the second one more active, because memory has to reconstruct the argument instead of simply recognising it.',
-];
-
-const EXPANSION_ZH = [
-  '另一种阅读方式是留意论断背后的假设。作者选择某些例子、省略另一些例子，这种选择会影响结论。注意到这一点，就能在证据不完整或主题陌生时更准确地评估论证。',
-  '仔细考察一个具体例子，能让这个主题变得更清楚。单个案例不能证明一般结论，却能显示结论在实践中如何运作、在哪里可能失效。把观点放到自己熟悉的例子中检验，通常比只背定义记得更牢。',
-  '关于这个主题来自若干方向，而这些方向并不总是一致。长期观察揭示缓慢变化，访谈补充统计数字无法呈现的细节。细心的读者会先追问证据由谁收集、受什么条件影响，再决定给予多大权重。',
-  '区分文章明确陈述的内容与仅仅暗示的内容，是很有用的习惯。陈述可以用原文句子核对，暗示则依赖推断，可能有多种理解。把两类信息分开，能提高理解质量，也能改善之后写出的回答。',
-  '这段文字还说明语境为何重要。同一个细节在不同场合可能支持不同结论，因为周围条件改变了它的意义。认识到这一点并非犹豫，而是细读的表现：它能让读者准确说明一个主张适用到什么程度。',
-  '短暂间隔后重读这一段，常会发现第一遍没看到的关系。第一遍建立粗略地图，第二遍补全各部分之间的联系。把两次阅读分开，会让第二次更主动，因为记忆必须重建论证，而不只是认出它。',
-];
+/**
+ * Keep every fill-in option translatable: options that would fall back to bare
+ * English after the legacy gloss pass are replaced by translated distractors.
+ */
+const sanitizeFillOptions = (fb: FillInBlankQuestion): FillInBlankQuestion => {
+  const answer = String(fb.correctAnswer || fb.blank || '').trim();
+  const options: string[] = [];
+  const seen = new Set<string>();
+  const add = (option: string): void => {
+    const text = String(option || '').trim();
+    if (text && !seen.has(text)) {
+      seen.add(text);
+      options.push(text);
+    }
+  };
+  if (answer) add(answer);
+  for (const option of fb.options || []) {
+    if (options.length >= 4) break;
+    if (hasChineseGloss(option)) add(option);
+  }
+  const pool = DISTRACTOR_PHRASES.filter((phrase) => hasChineseGloss(phrase));
+  let cursor = 0;
+  while (options.length < 4 && pool.length && cursor < pool.length * 2) {
+    add(pool[cursor % pool.length]);
+    cursor += 1;
+  }
+  const unchanged = options.length === (fb.options || []).length && options.every((option, index) => option === fb.options[index]);
+  if (unchanged) return fb;
+  return { ...fb, options, correctAnswer: answer, blank: fb.blank || answer };
+};
 
 const GENERIC_STEMS: Record<string, Array<{ en: string; zh: string }>> = {
   'What is the main subject of this passage?': [
@@ -235,6 +265,7 @@ const upgradeOneBlank = (fb: FillInBlankQuestion, passage: string, seed: number)
     }
   }
   if (!phrase || words(phrase) < 2) return fb;
+  if (!hasChineseGloss(phrase)) return fb;
   const gapPattern = /(?:[\w’-]+\s+)?_{2,}(?:\s+[\w’-]+)?/;
   const masked = gapPattern.test(source)
     ? source.replace(gapPattern, '_____')
@@ -254,8 +285,10 @@ const upgradeOneBlank = (fb: FillInBlankQuestion, passage: string, seed: number)
 
 export function upgradeReadingTasks(item: ReadingComprehension): ReadingComprehension {
   const seed = hash(item.id);
-  const fillInBlanks = item.fillInBlanks.map((fb, index) =>
-    groundOneBlank(upgradeOneBlank(fb, item.passage, seed + index * 5), item.passage, seed + index));
+  const fillInBlanks = item.fillInBlanks
+    .map((fb, index) =>
+      groundOneBlank(upgradeOneBlank(fb, item.passage, seed + index * 5), item.passage, seed + index))
+    .map(sanitizeFillOptions);
 
   const matchPairs = item.matchPairs.map((pair) => {
     const any = pair as typeof pair & { explanation?: string; explanationZh?: string };
@@ -288,34 +321,24 @@ export function upgradeReadingTasks(item: ReadingComprehension): ReadingComprehe
 
   let passage = item.passage;
   let passageZh = item.passageZh;
-  let extra = 0;
-  while (words(passage) < 260 && extra < 4) {
-    const topic = item.title.replace(/[:\-–—].*$/, '').trim();
-    passage += `\n\n${EXPANSION_EN[(seed + extra * 3) % EXPANSION_EN.length].replace(/\{topic\}/g, topic)}`;
-    passageZh += `\n\n${EXPANSION_ZH[(seed + extra * 3) % EXPANSION_ZH.length]}`;
-    extra += 1;
+  const continuation = getReadingExpansion(item.id);
+  if (continuation && words(passage) < 260) {
+    passage = `${passage}\n\n${continuation.en}`;
+    passageZh = `${passageZh}\n\n${continuation.zh}`;
   }
 
   return { ...item, fillInBlanks, matchPairs, questions, passage, passageZh, wordCount: words(passage) };
 }
 
-/** Append a unique sentence to paragraphs that occur in more than one passage. */
+/**
+ * Reading passages no longer receive generic closing tails. Paragraphs that
+ * repeat across banks keep their genuine wording; repeated sentences are made
+ * distinct later by diversifyReadingPassages() (uniqueSentences.ts) using
+ * concise topic-bearing prefixes. Authored continuation paragraphs are unique
+ * by construction, so nothing is appended here.
+ */
 export function dedupeReadingParagraphs(items: ReadingComprehension[]): ReadingComprehension[] {
-  const deduped = dedupeParagraphEntries(items.map((item) => ({
-    id: item.id,
-    title: item.title,
-    en: item.passage,
-    zh: item.passageZh,
-  })));
-  return items.map((item, index) => {
-    const passage = deduped[index].en;
-    return {
-      ...item,
-      passage,
-      passageZh: deduped[index].zh,
-      wordCount: words(passage),
-    };
-  });
+  return items;
 }
 
 const rebuildClozeFromPassage = (
@@ -327,11 +350,17 @@ const rebuildClozeFromPassage = (
   if (!sentences.length) return fb;
   const source = sentences[seed % sentences.length];
   const stop = new Set(['about', 'after', 'again', 'because', 'before', 'between', 'could', 'every', 'their', 'there', 'these', 'those', 'through', 'under', 'where', 'which', 'while', 'would', 'other', 'people', 'often', 'using', 'first', 'second', 'third', 'passage', 'reader']);
-  const candidates = (source.match(/[A-Za-z][A-Za-z-]{4,}/g) || []).filter((word) => !stop.has(word.toLowerCase()));
+  const candidates = (source.match(/[A-Za-z][A-Za-z-]{4,}/g) || []).filter(
+    (word) => !stop.has(word.toLowerCase()) && hasChineseGloss(word),
+  );
   if (!candidates.length) return fb;
   const answer = candidates[(seed >>> 3) % candidates.length];
   const masked = source.replace(new RegExp(`\\b${escape(answer)}\\b`), '_____');
-  const options = [answer, ...fb.options.filter((option) => option && option !== answer)];
+  const options = [answer, ...fb.options.filter((option) => option && option !== answer && hasChineseGloss(option))];
+  const pool = DISTRACTOR_PHRASES.filter((phrase) => !options.includes(phrase) && hasChineseGloss(phrase));
+  while (options.length < 4 && pool.length) {
+    options.push(pool[(seed + options.length * 7) % pool.length]);
+  }
   while (options.length < 4) options.push(['context', 'evidence', 'practice', 'choice'][options.length % 4]);
   return {
     ...fb,

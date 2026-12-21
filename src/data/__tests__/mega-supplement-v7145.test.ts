@@ -46,11 +46,11 @@ const expectUnique = (values: string[], label: string) => {
 
 describe('v7.1.45 mass content supplement workstream', () => {
   it('is wired into the runtime aggregators with the expected totals', () => {
-    expect(getAllVocabulary()).toHaveLength(15315);
+    expect(getAllVocabulary()).toHaveLength(15715);
     expect(readingComprehensions).toHaveLength(1400);
     expect(megaWritingSamples).toHaveLength(620);
     expect(aggregatedIdioms).toHaveLength(1200);
-    expect(allCollocations).toHaveLength(3200);
+    expect(allCollocations).toHaveLength(3400);
     expect(allPhrasalVerbs).toHaveLength(1500);
     expect(getAllPhrasalVerbs()).toHaveLength(1500);
     expect(exams).toHaveLength(1015);

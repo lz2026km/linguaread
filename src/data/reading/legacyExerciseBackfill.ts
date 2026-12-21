@@ -962,6 +962,12 @@ const translateLegacyOption = (
   return cur;
 };
 
+/** True when the legacy translation tables can render this option in pure Chinese. */
+export const hasLegacyChineseGloss = (option: string): boolean => {
+  const zh = translateLegacyOption(option, '', false);
+  return HAS_CJK_RE.test(zh) && !HAS_LATIN_RE.test(zh);
+};
+
 const polishFillOptions = (p: ReadingComprehension): ReadingComprehension => {
   const isMegaCloze = p.id.startsWith('mega5-cloze');
   let changed = false;
