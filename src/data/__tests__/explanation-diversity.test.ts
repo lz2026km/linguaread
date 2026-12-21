@@ -179,7 +179,7 @@ describe('v7.1.47 explanation diversification regression', () => {
     expect(testPrepQuestions).toHaveLength(2800);
     expect(readingComprehensions).toHaveLength(1400);
     expect(readingQuestions).toHaveLength(7825);
-    expect(readingFillIns).toHaveLength(2648);
+    expect(readingFillIns).toHaveLength(4400);
     expect(listeningLessons).toHaveLength(1200);
     expect(listeningQuestions).toHaveLength(4287);
 

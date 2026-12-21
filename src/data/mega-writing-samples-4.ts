@@ -56,7 +56,7 @@ export const megaWritingSamples4: ModelEssayC1C2[] = [
       }
     ],
     "overallBand": 8,
-    "feedbackZh": "文章结构完整，正反论证平衡，并提出了“连通网络”这一具体主张，结论有说服力。塞维利亚例证处的表达重复（Seville 连续出现），建议改为“Experience from Seville and Paris suggests...”。可再补充一个具体数据或规划细节，让论证更扎实。",
+    "feedbackZh": "文章结构完整，正反论证平衡，并提出了“连通网络”这一具体主张，结论有说服力。塞维利亚例证处的表达有重复（“塞维利亚”连续出现），建议改为“来自塞维利亚和巴黎的经验表明……”这样的表达。可再补充一个具体数据或规划细节，让论证更扎实。",
     "wordCount": 321
   },
   {
@@ -106,7 +106,7 @@ export const megaWritingSamples4: ModelEssayC1C2[] = [
       }
     ],
     "overallBand": 8,
-    "feedbackZh": "论证有条理，从孤立、实践学科、平等机会三方面展开，结论提出混合式学习作为替代方案，回应了题目。改进建议：第一段中 'Online platforms also produce data...' 一句偏离“实践学科”主题，可移到单独讨论技术局限处，或删去以保持段落统一。",
+    "feedbackZh": "论证有条理，从孤立、实践学科、平等机会三方面展开，结论提出混合式学习作为替代方案，回应了题目。改进建议：第一段中“在线平台也会产生数据……”这一句偏离“实践学科”主题，可移到单独讨论技术局限处，或删去以保持段落统一。",
     "wordCount": 290
   },
   {
@@ -156,7 +156,7 @@ export const megaWritingSamples4: ModelEssayC1C2[] = [
       }
     ],
     "overallBand": 7.5,
-    "feedbackZh": "原因分析覆盖经济、营销与家庭规模变化，解决措施具体，包括补充站、散卖、报告包装量与厨余回收，结构清楚。建议在第二段补充一个具体例子（如某类商品的双层包装），使营销原因更具体；同时注意 'standardise portions and weights so that...' 一句可拆分，提升表达清晰度。",
+    "feedbackZh": "原因分析覆盖经济、营销与家庭规模变化，解决措施具体，包括补充站、散卖、报告包装量与厨余回收，结构清楚。建议在第二段补充一个具体例子（如某类商品的双层包装），使营销原因更具体；同时注意“统一分量和重量，以便……”这一句可拆分，提升表达清晰度。",
     "wordCount": 295
   },
   {
@@ -206,7 +206,7 @@ export const megaWritingSamples4: ModelEssayC1C2[] = [
       }
     ],
     "overallBand": 8,
-    "feedbackZh": "文章清晰讨论强制志愿服务的利弊，并提出可操作的建议（十至十五小时、多元选项、计入照护责任）。第三段公平性论点很有深度。若要进一步提升，可在第二段加入简短的真实或假设案例，并精简 'A teenager already overwhelmed...' 这一长句。",
+    "feedbackZh": "文章清晰讨论强制志愿服务的利弊，并提出可操作的建议（十至十五小时、多元选项、计入照护责任）。第三段公平性论点很有深度。若要进一步提升，可在第二段加入简短的真实或假设案例，并精简“一个已被考试和兼职压得喘不过气的青少年……”这一长句。",
     "wordCount": 308
   },
   {
@@ -356,7 +356,7 @@ export const megaWritingSamples4: ModelEssayC1C2[] = [
       }
     ],
     "overallBand": 8,
-    "feedbackZh": "文章从个人、雇主、公众三方面说明过度劳累的代价，并从政府与雇主两个层面提出具体对策，结构清楚。建议在第三段缩短 'Working-time rules should be enforced...' 长句，并补充一个具体政策案例（如某国的断开联系权）以增强说服力。",
+    "feedbackZh": "文章从个人、雇主、公众三方面说明过度劳累的代价，并从政府与雇主两个层面提出具体对策，结构清楚。建议在第三段缩短“工时规则应当得到执行……”这一长句，并补充一个具体政策案例（如某国的断开联系权）以增强说服力。",
     "wordCount": 302
   },
   {

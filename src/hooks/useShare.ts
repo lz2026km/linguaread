@@ -19,6 +19,7 @@ const RESET_DELAY_MS = 2000;
 export function useShare(): ShareResult {
   const [isShared, setIsShared] = useState(false);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const inFlightRef = useRef(false);
 
   const isSupported = typeof navigator !== 'undefined' && 'share' in navigator;
 
@@ -35,7 +36,10 @@ export function useShare(): ShareResult {
 
   const share = useCallback(
     async (data: ShareData): Promise<boolean> => {
-      if (!isSupported) return false;
+      // Rapid repeated clicks while the native share sheet is still open are
+      // ignored: a second navigator.share() call rejects with InvalidStateError.
+      if (!isSupported || inFlightRef.current) return false;
+      inFlightRef.current = true;
 
       try {
         await navigator.share(data);
@@ -47,11 +51,14 @@ export function useShare(): ShareResult {
         }, RESET_DELAY_MS);
         return true;
       } catch (error) {
-        if ((error as Error).name === 'AbortError') {
+        const name = (error as Error).name;
+        if (name === 'AbortError' || name === 'InvalidStateError') {
           return false;
         }
         console.error('Share failed:', error);
         return false;
+      } finally {
+        inFlightRef.current = false;
       }
     },
     [isSupported]

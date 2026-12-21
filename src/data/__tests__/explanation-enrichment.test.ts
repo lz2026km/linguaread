@@ -120,7 +120,7 @@ describe('v7.1.46 explanation enrichment regression', () => {
     const fillInBlanks = readingComprehensions.flatMap((passage) => passage.fillInBlanks)
       .filter((item) => (item.options || []).length >= 2) as unknown as McqLike[];
     expect(readingQuestions).toHaveLength(6345);
-    expect(fillInBlanks).toHaveLength(2648);
+    expect(fillInBlanks).toHaveLength(4400);
     assertMcqBank('reading.questions', readingQuestions);
     assertMcqBank('reading.fillInBlanks', fillInBlanks);
   });

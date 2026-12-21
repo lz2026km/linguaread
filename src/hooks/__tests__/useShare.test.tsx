@@ -82,4 +82,45 @@ describe('useShare', () => {
     expect(shared).toBe(false);
     expect(result.current.isShared).toBe(false);
   });
+
+  it('ignores rapid repeat invocations while a share sheet is still open', async () => {
+    let resolveShare!: () => void;
+    const shareSpy = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveShare = resolve;
+        })
+    );
+    defineShareHandler(shareSpy);
+    const { result } = renderHook(() => useShare());
+
+    let first!: Promise<boolean>;
+    let second!: Promise<boolean>;
+    act(() => {
+      first = result.current.share({ title: 'first' });
+      second = result.current.share({ title: 'second' });
+    });
+    await expect(second).resolves.toBe(false);
+    expect(shareSpy).toHaveBeenCalledTimes(1);
+
+    resolveShare();
+    await act(async () => {
+      await expect(first).resolves.toBe(true);
+    });
+    expect(result.current.isShared).toBe(true);
+  });
+
+  it('treats InvalidStateError as a benign already-open share sheet', async () => {
+    const busy = Object.assign(new Error('busy'), { name: 'InvalidStateError' });
+    defineShareHandler(vi.fn().mockRejectedValue(busy));
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { result } = renderHook(() => useShare());
+
+    let shared = true;
+    await act(async () => {
+      shared = await result.current.share({ title: 'test' });
+    });
+    expect(shared).toBe(false);
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
 });

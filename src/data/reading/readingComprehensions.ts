@@ -23,6 +23,7 @@ import { satStylePassages } from './sat-style';
 import { scientificPapersV7 } from './scientific-papers-v7';
 import { diversifyReadingPassages } from './uniqueSentences';
 import { fillMissingQuestions } from './clozeQuestions';
+import { backfillLegacyReadingExercises } from './legacyExerciseBackfill';
 import { rebalanceAnswerIndices } from '../parameterBalance';
 import { diversifyQuestions } from '../exams/explanationDiversify';
 import type { ReadingPassageV7 } from './business-cases-v7';
@@ -475,7 +476,9 @@ const diversifyReadingComprehensions = (passages: ReadingComprehension[]): Readi
   return out;
 };
 
-export const readingComprehensions: ReadingComprehension[] = diversifyReadingComprehensions(balancedReadingComprehensions);
+export const readingComprehensions: ReadingComprehension[] = backfillLegacyReadingExercises(
+  diversifyReadingComprehensions(balancedReadingComprehensions),
+);
 
 const allReadingComprehensions: ReadingComprehension[] = readingComprehensions;
 

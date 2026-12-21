@@ -896,6 +896,9 @@ const ReadingCompPage: React.FC = () => {
                       return (
                         <div key={fb.id} className="p-3 rounded-control bg-gray-50 dark:bg-gray-700/50">
                           <p className="text-sm text-gray-700 dark:text-text-muted mb-2">{fb.sentence}</p>
+                          {showChinese && fb.sentenceZh && (
+                            <p className="text-xs text-text-muted mb-2">{fb.sentenceZh}</p>
+                          )}
                           <input
                             type="text"
                             value={value}
@@ -924,6 +927,9 @@ const ReadingCompPage: React.FC = () => {
                                   className="px-3 py-1 text-xs bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 rounded-full"
                                 >
                                   {opt}
+                                  {showChinese && fb.optionsZh?.[j] && (
+                                    <span className="ml-1 opacity-70">（{fb.optionsZh[j]}）</span>
+                                  )}
                                 </Button>
                               ))}
                             </div>
@@ -1038,6 +1044,27 @@ const ReadingCompPage: React.FC = () => {
                   >
                     {matchChecked ? '重做' : 'Check Answers'}
                   </Button>
+                  {matchChecked && (
+                    <div className="mt-4 space-y-2 border-t border-gray-200 dark:border-gray-700 pt-3">
+                      <p className={`text-xs font-semibold ${textSecondary}`}>配对解析</p>
+                      {activePassage.matchPairs.map((pair) => {
+                        const assigned = matchAssignments[pair.id];
+                        const correct = assigned === pair.id;
+                        return (
+                          <div key={pair.id} className="text-xs leading-relaxed">
+                            <p className={correct ? 'text-green-600 dark:text-green-400' : 'text-red-500'}>
+                              {pair.left} → {pair.right}{correct ? ' ✓' : assigned ? ' ✗' : ''}
+                            </p>
+                            {(showChinese ? pair.explanationZh : pair.explanation) && (
+                              <p className="mt-0.5 text-text-muted">
+                                {showChinese && pair.explanationZh ? pair.explanationZh : pair.explanation}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </>
               )}
             </div>

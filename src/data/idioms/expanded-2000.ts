@@ -29,8 +29,8 @@ export const expandedIdioms: ExpandedIdiom[] = [
     "phrase": "against the clock",
     "meaning": "Working quickly before time runs out",
     "meaningZh": "争分夺秒",
-    "example": "We were working against the clock.",
-    "exampleZh": "我们在争分夺秒地工作。",
+    "example": "The rescue team worked against the clock to reach the trapped hikers before nightfall.",
+    "exampleZh": "救援队争分夺秒，赶在天黑前到达被困徒步者身边。",
     "level": "B1",
     "category": "time"
   },
@@ -39,8 +39,8 @@ export const expandedIdioms: ExpandedIdiom[] = [
     "phrase": "a piece of the pie",
     "meaning": "A share of something",
     "meaningZh": "一份",
-    "example": "Everyone wants a piece of the pie.",
-    "exampleZh": "每个人都想要一份。",
+    "example": "Small local suppliers hope to get a piece of the pie when the supermarket chain expands.",
+    "exampleZh": "超市连锁扩张时，当地小供应商希望能分一杯羹。",
     "level": "B1",
     "category": "business"
   },
@@ -79,8 +79,8 @@ export const expandedIdioms: ExpandedIdiom[] = [
     "phrase": "catch someone off guard",
     "meaning": "Surprise someone",
     "meaningZh": "出其不意",
-    "example": "The announcement caught everyone off guard.",
-    "exampleZh": "这个公告出其不意。",
+    "example": "The interviewer's blunt question about his failed business caught him completely off guard.",
+    "exampleZh": "面试官直言不讳地问起他失败的生意，让他完全措手不及。",
     "level": "B2",
     "category": "common"
   },
@@ -99,8 +99,8 @@ export const expandedIdioms: ExpandedIdiom[] = [
     "phrase": "count on",
     "meaning": "Rely on",
     "meaningZh": "指望",
-    "example": "You can count on me to help.",
-    "exampleZh": "你可以指望我帮忙。",
+    "example": "You can always count on my brother to help move furniture on a Saturday.",
+    "exampleZh": "你总可以指望我哥哥在周六帮忙搬家具。",
     "level": "A2",
     "category": "common"
   },
@@ -119,8 +119,8 @@ export const expandedIdioms: ExpandedIdiom[] = [
     "phrase": "die down",
     "meaning": "Become less intense",
     "meaningZh": "减弱",
-    "example": "The wind should die down by evening.",
-    "exampleZh": "风应该在晚上减弱。",
+    "example": "The cheers began to die down only after the captain raised her hand for silence.",
+    "exampleZh": "直到队长举手示意安静，欢呼声才开始减弱。",
     "level": "B1",
     "category": "nature"
   },
@@ -129,8 +129,8 @@ export const expandedIdioms: ExpandedIdiom[] = [
     "phrase": "do the trick",
     "meaning": "Work effectively",
     "meaningZh": "奏效",
-    "example": "This medicine should do the trick.",
-    "exampleZh": "这药应该奏效。",
+    "example": "A spoonful of honey and a warm drink should do the trick if your throat hurts.",
+    "exampleZh": "如果你喉咙痛，一勺蜂蜜加一杯热饮应该就能奏效。",
     "level": "B1",
     "category": "common"
   },
@@ -219,8 +219,8 @@ export const expandedIdioms: ExpandedIdiom[] = [
     "phrase": "let it slide",
     "meaning": "Ignore something",
     "meaningZh": "放任不管",
-    "example": "I will let it slide this time.",
-    "exampleZh": "这次我就不追究了。",
+    "example": "He was late again, but his manager decided to let it slide this once.",
+    "exampleZh": "他又迟到了，但经理决定这一次就算了。",
     "level": "B1",
     "category": "common"
   },
@@ -259,8 +259,8 @@ export const expandedIdioms: ExpandedIdiom[] = [
     "phrase": "run out of",
     "meaning": "Use up completely",
     "meaningZh": "用完",
-    "example": "We have run out of coffee.",
-    "exampleZh": "我们的咖啡用完了。",
+    "example": "We had to stop hiking because we had run out of drinking water.",
+    "exampleZh": "我们不得不停止徒步，因为饮用水已经喝完了。",
     "level": "A2",
     "category": "common"
   },
@@ -299,8 +299,8 @@ export const expandedIdioms: ExpandedIdiom[] = [
     "phrase": "work out",
     "meaning": "Exercise or solve",
     "meaningZh": "解决或锻炼",
-    "example": "Let us work out a solution together.",
-    "exampleZh": "让我们一起想出一个解决方案。",
+    "example": "The two neighbours met at a café to work out their disagreement about the fence.",
+    "exampleZh": "两位邻居在一家咖啡馆见面，想解决他们关于篱笆的分歧。",
     "level": "A2",
     "category": "common"
   }

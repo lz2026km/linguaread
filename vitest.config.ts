@@ -9,8 +9,10 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     exclude: ['e2e/**', 'node_modules/**'],
-    testTimeout: 20000,
-    hookTimeout: 20000,
+    // Data-heavy suites (1,400 reading passages, 15k exam questions, full-text
+    // search corpus) can take tens of seconds when every worker runs at once.
+    testTimeout: 45000,
+    hookTimeout: 45000,
     css: true,
     coverage: {
       provider: 'v8',

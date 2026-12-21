@@ -217,12 +217,12 @@ describe('v7.1.45 mass content supplement workstream', () => {
         expect(question.optionsZh).toHaveLength(4);
         expect(question.explanationZh.trim().length).toBeGreaterThan(0);
       }
-      expect(passage.fillInBlanks).toHaveLength(2);
+      expect(passage.fillInBlanks).toHaveLength(3);
       for (const blank of passage.fillInBlanks) {
         expect(blank.optionsZh).toHaveLength(blank.options.length);
         expect(blank.optionsZh!.every((option) => option.trim().length > 0)).toBe(true);
       }
-      expect(passage.matchPairs).toHaveLength(2);
+      expect(passage.matchPairs).toHaveLength(3);
     }
   });
 
