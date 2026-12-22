@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import type { Plugin } from 'vite'
+import type { ReadingComprehension } from '../data/reading/readingComprehensions'
 
 /**
  * The reading-comprehension data module does five O(n) transformation passes
@@ -9,15 +10,51 @@ import type { Plugin } from 'vite'
  * synchronous main-thread work on a cold /reading-comp visit.
  *
  * This plugin runs those passes ONCE at build/serve start and exposes the
- * already-transformed result as a virtual module. The browser then only parses
- * a plain data literal — no transformation work — so the list renders fast.
- * Source data and page behaviour are unchanged.
+ * already-transformed result as two virtual modules:
+ *
+ *  - `virtual:linguaread-reading-index`   small metadata index for the list
+ *  - `virtual:linguaread-reading-corpus`  the full passage bodies, imported
+ *    dynamically only when a passage is actually opened
+ *
+ * The browser then only parses a plain data literal, and the ~28 MB corpus no
+ * longer ships in the page's first-load chunk. Source data and page behaviour
+ * are unchanged.
  */
 const VIRTUAL_ID = 'virtual:linguaread-reading-corpus'
 const RESOLVED_ID = `\0${VIRTUAL_ID}`
+const INDEX_VIRTUAL_ID = 'virtual:linguaread-reading-index'
+const INDEX_RESOLVED_ID = `\0${INDEX_VIRTUAL_ID}`
+
+/** Metadata-only projection used by the list view (never includes passage bodies). */
+export interface ReadingIndexEntry {
+  id: string
+  title: string
+  titleZh: string
+  level: string
+  category: string
+  categoryZh: string
+  wordCount: number
+  estimatedMinutes: number
+  questionCount: number
+}
+
+export function toReadingIndex(passages: ReadingComprehension[]): ReadingIndexEntry[] {
+  return passages.map((passage) => ({
+    id: passage.id,
+    title: passage.title,
+    titleZh: passage.titleZh,
+    level: passage.level,
+    category: passage.category,
+    categoryZh: passage.categoryZh,
+    wordCount: passage.wordCount,
+    estimatedMinutes: passage.estimatedMinutes,
+    questionCount: Array.isArray(passage.questions) ? passage.questions.length : 0,
+  }))
+}
 
 interface GeneratedCorpus {
   code: string
+  indexCode: string
   count: number
 }
 
@@ -51,7 +88,11 @@ function generateCorpus(): GeneratedCorpus {
     `export const readingCorpus = ${JSON.stringify(passages)};`,
     `export const READING_LEVELS = ${JSON.stringify(levels)};`,
   ].join('\n')
-  return { code, count: passages.length }
+  const indexCode = [
+    `export const readingIndex = ${JSON.stringify(toReadingIndex(passages as ReadingComprehension[]))};`,
+    `export const READING_LEVELS = ${JSON.stringify(levels)};`,
+  ].join('\n')
+  return { code, indexCode, count: passages.length }
 }
 
 function readingCorpusPlugin(): Plugin {
@@ -69,11 +110,14 @@ function readingCorpusPlugin(): Plugin {
       }
     },
     resolveId(id) {
-      return id === VIRTUAL_ID ? RESOLVED_ID : null
+      if (id === VIRTUAL_ID) return RESOLVED_ID
+      if (id === INDEX_VIRTUAL_ID) return INDEX_RESOLVED_ID
+      return null
     },
     load(id) {
-      if (id !== RESOLVED_ID) return null
-      return get().code
+      if (id === RESOLVED_ID) return get().code
+      if (id === INDEX_RESOLVED_ID) return get().indexCode
+      return null
     },
   }
 }

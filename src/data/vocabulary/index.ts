@@ -60,8 +60,9 @@ import { megaCoreVocabulary5 } from './mega-core-5';
 import { megaCoreVocabulary6 } from './mega-core-6';
 import { megaVocab6 } from './mega-vocab-6';
 import { withAssignedCefr } from './assignCefr';
-import { backfillVocabularyFrequency, deepenShortDefinition, ensureUniqueDefinitions, rewriteTemplatedDefinition, rewriteTemplatedExample } from './vocabularyQualityFix';
+import { backfillVocabularyFrequency, ensureUniqueDefinitions, rewriteTemplatedDefinition, rewriteTemplatedExample, stripExampleEchoTail } from './vocabularyQualityFix';
 import { applyVocabularyOverrides } from './qualityOverrides';
+import { applyDefinitionOverrides } from './definitionOverrides';
 import { advancedVocabulary, AdvancedVocabularyEntry } from './advanced-2000';
 import { businessVocabulary } from './business-1000';
 import { academicVocabulary } from './academic-1000';
@@ -203,16 +204,16 @@ function buildAllVocabulary(): AllVocabularyEntry[] {
   // deterministically at aggregation time, so the source files stay untouched.
   // 4) Repair definitions first, then examples, so an example frame can quote
   // the repaired definition rather than the old template.
-  // 5) Finally apply the authored example / Chinese-gloss overrides; they are
-  // the last word so no deterministic rewrite can touch them.
+  // 5) Apply the authored example / Chinese-gloss overrides.
+  // 6) Drop example-echo tails (including the uniqueness suffix) and finally
+  // apply the authored definition repairs, which are the last word.
   return ensureUniqueDefinitions(
     withAssignedCefr(result)
       .map(backfillVocabularyFrequency)
       .map(rewriteTemplatedDefinition)
       .map(rewriteTemplatedExample)
       .map(applyVocabularyOverrides)
-      .map(deepenShortDefinition)
-  );
+  ).map(stripExampleEchoTail).map(applyDefinitionOverrides);
 }
 
 // The merged corpus is large and every page asks for it, so the result is

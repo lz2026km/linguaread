@@ -24,7 +24,7 @@ import { megaGrammar6 } from './grammar/mega-grammar-6';
 // added by the mega-grammar set survive every mapping step.
 declare module '../types' {
   interface GrammarItem {
-    exercises?: Array<{ prompt: string; answer: string }>;
+    exercises?: Array<{ id?: string; prompt: string; answer: string; promptZh?: string; answerZh?: string }>;
   }
 }
 

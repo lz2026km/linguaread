@@ -10,9 +10,11 @@ import Header from '../components/Header';
 import EmptyState from '../components/ui/EmptyState';
 import SessionSummary from '../components/reader/SessionSummary';
 import { useTranslation } from 'react-i18next';
-// Precomputed (build-time) corpus + levels: identical content, but skips the
-// five O(n) transformation passes the source data module runs at import time.
-import { readingCorpus, READING_LEVELS } from 'virtual:linguaread-reading-corpus';
+// Precomputed (build-time) index + levels: identical metadata, but the full
+// passage bodies stay behind a dynamic import so the list view never parses
+// the ~28 MB corpus up front.
+import { readingIndex, READING_LEVELS } from 'virtual:linguaread-reading-index';
+import type { ReadingIndexEntry } from '../plugins/readingCorpusPlugin';
 import type { ReadingComprehension } from '../data/reading/readingComprehensions';
 import type { Article } from '../types';
 import { useApp } from '../context/useApp';
@@ -68,6 +70,19 @@ function loadArticleIndex(): Promise<LinkedArticle[]> {
       .catch(() => []);
   }
   return articleIndexPromise;
+}
+
+/**
+ * The full reading corpus is ~28 MB of data. The list only needs the index
+ * metadata, so the corpus is fetched on the first opened passage and the same
+ * promise is shared afterwards.
+ */
+let readingCorpusPromise: Promise<ReadingComprehension[]> | null = null;
+function loadReadingCorpus(): Promise<ReadingComprehension[]> {
+  if (!readingCorpusPromise) {
+    readingCorpusPromise = import('virtual:linguaread-reading-corpus').then(({ readingCorpus }) => readingCorpus);
+  }
+  return readingCorpusPromise;
 }
 
 // Storage failures are reported to the page so they are visible instead of
@@ -196,6 +211,7 @@ const ReadingCompPage: React.FC = () => {
   const navigate = useNavigate();
   const [selectedLevel, setSelectedLevel] = useState('elementary');
   const [activePassage, setActivePassage] = useState<ReadingComprehension | null>(null);
+  const [loadingPassageId, setLoadingPassageId] = useState<string | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showResult, setShowResult] = useState(false);
@@ -267,7 +283,7 @@ const ReadingCompPage: React.FC = () => {
   }, [activePassage]);
 
   const basePassages = useMemo(
-    () => readingCorpus.filter((passage) => passage.level === selectedLevel),
+    () => readingIndex.filter((passage) => passage.level === selectedLevel),
     [selectedLevel]
   );
 
@@ -310,6 +326,19 @@ const ReadingCompPage: React.FC = () => {
     setLinkedArticle(null);
     setSavedProgress(loadComprehensionProgress(passage.id));
     setAllProgress(loadAllProgress());
+  };
+
+  // The list only knows index metadata; resolve the full passage from the
+  // lazily imported corpus before starting it.
+  const openPassage = (entry: ReadingIndexEntry) => {
+    if (loadingPassageId) return;
+    setLoadingPassageId(entry.id);
+    void loadReadingCorpus()
+      .then((corpus) => {
+        const passage = corpus.find((item) => item.id === entry.id);
+        if (passage) startPassage(passage);
+      })
+      .finally(() => setLoadingPassageId(null));
   };
 
   const handleAnswer = (index: number) => {
@@ -1164,14 +1193,16 @@ const ReadingCompPage: React.FC = () => {
 
   // 大学级可达 150+ 篇章：只挂载视口内的行，并限制入场动画延迟。
   const virtualizePassages = shouldVirtualize(filteredPassages.length, 128, 640);
-  const renderPassage = (passage: ReadingComprehension, i: number) => (
+  const renderPassage = (passage: ReadingIndexEntry, i: number) => (
     <motion.button
       key={passage.id}
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: Math.min(i * 0.05, 0.25) }}
-      onClick={() => startPassage(passage)}
-      className={`w-full text-left ${cardBg} rounded-control p-4 border hover:shadow-md transition-all`}
+      onClick={() => openPassage(passage)}
+      disabled={loadingPassageId !== null}
+      aria-busy={loadingPassageId === passage.id}
+      className={`w-full text-left ${cardBg} rounded-control p-4 border hover:shadow-md transition-all disabled:opacity-70`}
     >
       <div className="flex items-start justify-between">
         <div className="flex-1">
@@ -1193,7 +1224,12 @@ const ReadingCompPage: React.FC = () => {
               <Clock className="w-3 h-3" /> ~{passage.estimatedMinutes} min
             </span>
             <span className="text-xs text-text-muted">{passage.wordCount} words</span>
-            <span className="text-xs text-text-muted">{passage.questions.length} questions</span>
+            <span className="text-xs text-text-muted">{passage.questionCount} questions</span>
+            {loadingPassageId === passage.id && (
+              <span className="flex items-center gap-1 text-xs font-medium text-indigo-500">
+                <Sparkles className="h-3 w-3 animate-pulse" /> 加载中…
+              </span>
+            )}
             {allProgress[passage.id] && (
               <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-2xs font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
                 <CheckCircle className="h-3 w-3" />
@@ -1227,7 +1263,7 @@ const ReadingCompPage: React.FC = () => {
           </div>
           <div>
             <h1 className={`text-xl font-bold ${textPrimary}`}>{t('readingComp.title', 'Reading Comprehension')}</h1>
-            <p className={`text-sm ${textSecondary}`}>阅读理解 · {readingCorpus.length} 篇</p>
+            <p className={`text-sm ${textSecondary}`}>阅读理解 · {readingIndex.length} 篇</p>
           </div>
         </div>
 

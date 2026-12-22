@@ -1006,7 +1006,11 @@ export function rewriteTemplatedDefinition<T extends ExampleEntry>(entry: T): T 
   return { ...entry, definition: en, definitionZh: zh };
 }
 
-const DEEPEN_FRAMES = [
+// The old deepenShortDefinition pass padded short definitions with one of these
+// frames, which only quoted the entry's example and added no meaning. Some of
+// them were also baked into the source banks, so they are stripped here instead
+// of merely no longer being generated.
+const EXAMPLE_ECHO_FRAMES = [
   'The example “{e}” shows how it is used in a complete sentence.',
   'You can see it in context here: “{e}”.',
   'A short example makes the meaning concrete: “{e}”.',
@@ -1029,15 +1033,33 @@ const DEEPEN_FRAMES = [
   'One more encounter: “{e}”.',
 ];
 
-/** Bring definitions below 25 characters up to a useful length using the entry's own example. */
-export function deepenShortDefinition<T extends ExampleEntry>(entry: T): T {
-  const en = String(entry.definition || '').trim();
-  if (en.length >= 25) return entry;
-  const example = String(entry.example || '').trim();
-  const seed = hash(String(entry.word || en));
-  const frame = DEEPEN_FRAMES[seed % DEEPEN_FRAMES.length].replace(/\{e\}/g, example || 'the sentence above');
-  const base = en.replace(/\.$/, '');
-  return { ...entry, definition: `${base}. ${frame}` };
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// The frames already carry the quotes around the example, so only the quote
+// characters themselves are made interchangeable.
+const quoteAgnostic = (text: string): string =>
+  escapeRegExp(text).replace(/“/g, '[“"]').replace(/”/g, '[”"]');
+
+// Frames are matched with any quoted content (source data sometimes quotes a
+// different entry's example) and with either curly or straight quotes.
+const EXAMPLE_ECHO_PATTERNS: RegExp[] = [
+  ...EXAMPLE_ECHO_FRAMES.map((frame) => {
+    const [head, tail = ''] = frame.split('{e}');
+    return new RegExp(`${quoteAgnostic(head)}[^”"]*${quoteAgnostic(tail)}`, 'g');
+  }),
+  / This is the sense used for “[^”]*” in the entry for [^.]*\./g,
+];
+
+/** Remove example-echo tails from a definition, keeping the genuine gloss. */
+export function stripExampleEchoTail<T extends ExampleEntry>(entry: T): T {
+  const original = String(entry.definition || '');
+  if (!original) return entry;
+  let definition = original;
+  for (const pattern of EXAMPLE_ECHO_PATTERNS) definition = definition.replace(pattern, ' ');
+  if (definition === original) return entry;
+  definition = definition.replace(/\s+/g, ' ').replace(/\s+([.,;:!?])/g, '$1').trim();
+  if (definition && !/[.!?]$/.test(definition)) definition += '.';
+  return { ...entry, definition };
 }
 
 /** Final pass that guarantees no two entries share exactly the same definition text. */

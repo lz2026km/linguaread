@@ -1093,15 +1093,20 @@ function repairExamples(item: GrammarItem, seen: Set<string>): string[] {
     }
     en = ensureTerminal(en);
     const kind = isImperative(en) ? 'imperative' : contextKind(en);
-    const candidates: string[] = [];
-    if (englishWords(en) < 5) candidates.push(addOneContext(en, kind, index));
-    candidates.push(...buildVariants(en, kind, index));
-    candidates.push(en);
+    // Keep a complete, unseen sentence exactly as written. Variants exist only
+    // to rescue examples that are too short or already used elsewhere; they
+    // must never replace a good sentence with a random paraphrase.
     let chosen = en;
-    for (const candidate of candidates) {
-      if (englishWords(candidate) >= 5 && !seen.has(candidate.toLowerCase())) {
-        chosen = candidate;
-        break;
+    if (englishWords(en) < 5 || seen.has(en.toLowerCase())) {
+      const candidates: string[] = [];
+      if (englishWords(en) < 5) candidates.push(addOneContext(en, kind, index));
+      candidates.push(...buildVariants(en, kind, index));
+      candidates.push(en);
+      for (const candidate of candidates) {
+        if (englishWords(candidate) >= 5 && !seen.has(candidate.toLowerCase())) {
+          chosen = candidate;
+          break;
+        }
       }
     }
     let key = chosen.toLowerCase();
@@ -1322,13 +1327,17 @@ function fillMissingChinese(item: GrammarItem, exercise: GrammarExercise): Gramm
 }
 
 // Rebuild a fill exercise when its sentence no longer comes from this entry.
-function rebuildFillExercise(item: GrammarItem, exercise: GrammarExercise, index: number): GrammarExercise {
+function rebuildFillExercise(item: GrammarItem, exercise: GrammarExercise, index: number, avoid?: Set<string>): GrammarExercise {
   const examples = (item.examples || []).map((example) => splitTranslation(example)).filter((example) => englishWords(example.en) >= 3 && !/\.\.\.|…/.test(example.en));
   const example = examples[index % Math.max(1, examples.length)];
   if (!example) return exercise;
   const sentence = example.en;
   const indexes = contentWordIndexes(sentence);
-  const pick = indexes.length ? indexes[index % indexes.length] : 0;
+  let pick = indexes.length ? indexes[index % indexes.length] : 0;
+  if (avoid) {
+    const free = indexes.find((candidate) => !avoid.has(blankSentence(sentence, candidate).answer.trim().toLowerCase()));
+    if (free !== undefined) pick = free;
+  }
   const { prompt, answer } = blankSentence(sentence, pick);
   return {
     ...exercise,
@@ -1355,13 +1364,14 @@ const fillSentenceMatches = (item: GrammarItem, prompt: string): boolean => {
   });
 };
 
-function repairExercises(item: GrammarItem, seenPrompts: Set<string>, originalCounts: Map<string, number>): GrammarExercise[] {
+function repairExercises(item: GrammarItem, seenPrompts: Set<string>, originalCounts: Map<string, number>, usedIds: Set<string>): GrammarExercise[] {
+  const usedAnswers = new Set<string>();
   return (item.exercises || []).map((exercise, index) => {
     const prompt = String(exercise.prompt || '');
     const duplicated = (originalCounts.get(prompt) || 0) > 3;
     let next: GrammarExercise;
     if (isTemplatedExercise(exercise)) next = buildTemplatedExercise(item, exercise, index);
-    else if (/^Fill in the blank/i.test(prompt) && (duplicated || !fillSentenceMatches(item, prompt))) next = rebuildFillExercise(item, exercise, index);
+    else if (/^Fill in the blank/i.test(prompt) && (duplicated || !/_{2,}/.test(prompt) || !fillSentenceMatches(item, prompt))) next = rebuildFillExercise(item, exercise, index);
     else next = { ...exercise };
     if (/^Fill in the blank/i.test(next.prompt || '')) {
       let attempt = 0;
@@ -1371,8 +1381,46 @@ function repairExercises(item: GrammarItem, seenPrompts: Set<string>, originalCo
         if (!seenPrompts.has(rebuilt.prompt)) next = rebuilt;
       }
     }
+    // A "write an original sentence" task should be modelled by one of the
+    // lesson's own sentences, which by construction uses the target structure.
+    if (/^Write an original sentence/i.test(next.prompt || '')) {
+      const examples = (item.examples || []).map((example) => splitTranslation(example)).filter((example) => example.en);
+      const current = String(next.answer || '').trim().toLowerCase();
+      const known = examples.some((example) => example.en.toLowerCase() === current);
+      if (!known && examples.length) {
+        const keys = focusKeys(item.title);
+        const first = examples.find((example) => focusScore(example.en, keys) > 0) || examples[0];
+        next = { ...next, answer: first.en, answerZh: first.zh ? `参考答案：${first.en}（${trimZh(first.zh)}）` : `参考答案：${first.en}` };
+      }
+    }
+    // Two exercises in the same entry must not share the same answer key: the
+    // second one would be trivially solved by the first.
+    let guard = 0;
+    while (usedAnswers.has(String(next.answer || '').trim().toLowerCase()) && guard < 24) {
+      guard += 1;
+      if (/^(Fill in the blank|Complete the sentence|Choose the correct form)/i.test(next.prompt || '')) {
+        const rebuilt = rebuildFillExercise(item, exercise, index + guard, usedAnswers);
+        if (!usedAnswers.has(String(rebuilt.answer || '').trim().toLowerCase())) next = rebuilt;
+      } else if (/^Write an original sentence/i.test(next.prompt || '')) {
+        const examples = (item.examples || []).map((example) => splitTranslation(example));
+        const alternative = examples.find((example) => !usedAnswers.has(example.en.trim().toLowerCase()));
+        if (!alternative) break;
+        next = { ...next, answer: alternative.en, answerZh: alternative.zh ? `参考答案：${alternative.en}（${trimZh(alternative.zh)}）` : `参考答案：${alternative.en}` };
+      } else break;
+    }
+    usedAnswers.add(String(next.answer || '').trim().toLowerCase());
     seenPrompts.add(next.prompt);
     if (!next.promptZh || !next.answerZh) next = fillMissingChinese(item, next);
+    // Every exercise carries a stable id derived from its entry and its index.
+    let finalId = next.id;
+    if (!finalId) {
+      let candidate = `${item.id}-ex${index + 1}`;
+      let suffix = 1;
+      while (usedIds.has(candidate)) candidate = `${item.id}-ex${index + 1}-${suffix++}`;
+      finalId = candidate;
+      next = { ...next, id: candidate };
+    }
+    usedIds.add(finalId);
     return next;
   });
 }
@@ -1382,10 +1430,13 @@ function repairExercises(item: GrammarItem, seenPrompts: Set<string>, originalCo
 // ---------------------------------------------------------------------------
 
 const TITLE_FOCUS: Array<[RegExp, string[]]> = [
+  [/future perfect continuous/i, ['future-perfect-continuous']],
   [/present perfect continuous/i, ['perfect-continuous']],
+  [/past perfect continuous/i, ['past-perfect-continuous']],
+  [/future perfect/i, ['future-perfect']],
+  [/future continuous/i, ['future-continuous']],
   [/present perfect/i, ['present-perfect']],
   [/past perfect/i, ['past-perfect']],
-  [/future perfect/i, ['future-perfect']],
   [/present continuous|present progressive/i, ['present-continuous']],
   [/past continuous/i, ['past-continuous']],
   [/present simple/i, ['present-simple']],
@@ -1405,9 +1456,12 @@ const focusKeys = (title: string): string[] => TITLE_FOCUS.find(([pattern]) => p
 
 const FOCUS_PATTERNS: Record<string, RegExp> = {
   'perfect-continuous': /\b(have|has|had)\s+been\s+\w+ing\b/i,
-  'present-perfect': /\b(have|has)\s+(\w+ed|been|done|seen|gone|written|eaten|taken|made)\b/i,
-  'past-perfect': /\bhad\s+(\w+ed|been|done|seen|gone|written|eaten|taken|made)\b/i,
+  'past-perfect-continuous': /\bhad\s+been\s+\w+ing\b/i,
+  'future-perfect-continuous': /\bwill have been \w+ing\b/i,
+  'present-perfect': /\b(have|has)\s+(?:\w+\s+)?(\w+ed|been|done|seen|gone|written|eaten|taken|made)\b/i,
+  'past-perfect': /\bhad\s+(?:\w+\s+)?(\w+ed|been|done|seen|gone|written|eaten|taken|made)\b/i,
   'future-perfect': /\bwill have\s+\w+(ed|en)\b/i,
+  'future-continuous': /\bwill be \w+ing\b/i,
   'present-continuous': /\b(am|is|are)\s+\w+ing\b/i,
   'past-continuous': /\b(was|were)\s+\w+ing\b/i,
   'past-simple': /\b\w+ed\b|\b(went|came|saw|took|made|said|knew|thought)\b/i,
@@ -1427,36 +1481,7 @@ const focusScore = (example: string, keys: string[]): number => {
   return keys.filter((key) => FOCUS_PATTERNS[key]?.test(example)).length;
 };
 
-// The shared mega-grammar-2 bank rotates a small example pool. Give each
-// entry a different window of its category pool, ordered so the example that
-// matches the entry's own title comes first.
-function alignSharedExamplePools(items: GrammarItem[]): GrammarItem[] {
-  const pools = new Map<string, string[]>();
-  for (const item of items) {
-    if (!item.id.startsWith('mega2-gr-')) continue;
-    const pool = pools.get(item.category) || [];
-    for (const example of item.examples || []) if (!pool.includes(example)) pool.push(example);
-    pools.set(item.category, pool);
-  }
-  const cursors = new Map<string, number>();
-  return items.map((item) => {
-    if (!item.id.startsWith('mega2-gr-') || !item.examples?.length) return item;
-    const pool = pools.get(item.category) || item.examples;
-    const keys = focusKeys(item.title);
-    const ordered = [...pool].sort((a, b) => focusScore(b, keys) - focusScore(a, keys));
-    const start = cursors.get(item.category) || 0;
-    cursors.set(item.category, start + 1);
-    const best = ordered.filter((example) => focusScore(example, keys) > 0);
-    const rest = ordered.filter((example) => focusScore(example, keys) === 0);
-    const rotation = [...rest.slice(start % Math.max(1, rest.length)), ...rest.slice(0, start % Math.max(1, rest.length))];
-    const sequence = [...best.slice(0, Math.min(1, item.examples.length)), ...rotation];
-    if (!sequence.length) return item;
-    const examples = item.examples.map((_, index) => sequence[index % sequence.length]);
-    return { ...item, examples };
-  });
-}
-
-const polishEntry = (item: GrammarItem, seenExamples: Set<string>, seenPrompts: Set<string>, originalCounts: Map<string, number>): GrammarItem => {
+const polishEntry = (item: GrammarItem, seenExamples: Set<string>, seenPrompts: Set<string>, originalCounts: Map<string, number>, usedIds: Set<string>): GrammarItem => {
   const examples = repairExamples(item, seenExamples);
   const grounded: GrammarItem = { ...item, examples };
   const stripped = stripGenericParagraphs(item.content || '');
@@ -1467,18 +1492,20 @@ const polishEntry = (item: GrammarItem, seenExamples: Set<string>, seenPrompts: 
   const genericZh = !item.contentZh || hanCount(item.contentZh) < 30 || isLegacyStudyNote(item.contentZh, item);
   const contentZh = genericZh ? composeContentZh(grounded) : item.contentZh;
   const repaired: GrammarItem = { ...grounded, titleZh: titleZhOf(item), content, contentZh };
-  return item.exercises ? { ...repaired, exercises: repairExercises(repaired, seenPrompts, originalCounts) } : repaired;
+  return item.exercises ? { ...repaired, exercises: repairExercises(repaired, seenPrompts, originalCounts, usedIds) } : repaired;
 };
 
 export function polishGrammarCorpus<T extends GrammarItem>(items: T[]): T[] {
   const seen = new Set<string>();
   const seenPrompts = new Set<string>();
+  const usedIds = new Set<string>();
   const originalCounts = new Map<string, number>();
   for (const item of items) {
     for (const exercise of (item as GrammarEntry).exercises || []) {
       const prompt = String(exercise.prompt || '');
       originalCounts.set(prompt, (originalCounts.get(prompt) || 0) + 1);
+      if (exercise.id) usedIds.add(exercise.id);
     }
   }
-  return alignSharedExamplePools(items).map((item) => polishEntry(item, seen, seenPrompts, originalCounts) as T);
+  return items.map((item) => polishEntry(item, seen, seenPrompts, originalCounts, usedIds) as T);
 }

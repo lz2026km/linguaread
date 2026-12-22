@@ -13,6 +13,16 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.53',
+    date: '2026-12-22',
+    changes: [
+      '性能：阅读理解页按需加载完整题库，列表使用轻量索引，首屏chunk从27.9MB大幅下降',
+      '词汇：清理122条释义中的模板尾巴，补全408条过短释义',
+      '语法：1705道练习补齐稳定ID',
+      '版本号统一为v7.1.53',
+    ],
+  },
+  {
     version: '7.1.52',
     date: '2026-12-22',
     changes: [
