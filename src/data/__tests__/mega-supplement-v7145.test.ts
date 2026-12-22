@@ -48,7 +48,7 @@ describe('v7.1.45 mass content supplement workstream', () => {
   it('is wired into the runtime aggregators with the expected totals', () => {
     expect(getAllVocabulary()).toHaveLength(15715);
     expect(readingComprehensions).toHaveLength(1400);
-    expect(megaWritingSamples).toHaveLength(620);
+    expect(megaWritingSamples).toHaveLength(660);
     expect(aggregatedIdioms).toHaveLength(1200);
     expect(allCollocations).toHaveLength(3400);
     expect(allPhrasalVerbs).toHaveLength(1500);

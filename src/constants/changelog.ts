@@ -13,6 +13,16 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.52',
+    date: '2026-12-22',
+    changes: [
+      '语法强化：例题与练习去重、通用模板段与模板练习重写为条目专属内容，补齐双语练习字段',
+      '词汇强化：1967条短例句扩写为自然长句并更新中文，13组重复例句与200条过短释义清零',
+      '写作范文：为缺范文的40道写作题补齐范文与双语反馈（620→660）',
+      '版本号统一为v7.1.52',
+    ],
+  },
+  {
     version: '7.1.51',
     date: '2026-12-21',
     changes: [

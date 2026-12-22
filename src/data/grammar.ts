@@ -1,6 +1,6 @@
 import { GrammarItem } from '../types';
-import { studyNoteFor } from './grammarStudyNotes';
 import { enhanceGrammarItems } from './grammarQualityFix';
+import { polishGrammarCorpus } from './grammar/grammarCorpusPolish';
 import { grammarExpansion1 } from './grammar-expansion-1';
 import { grammarExpansion2 } from './grammar-expansion-2';
 import { academicGrammar } from './grammar/academic-grammar';
@@ -10533,34 +10533,13 @@ kill two birds with one stone（一石二鸟）`,
   ...(megaGrammar6 as unknown as GrammarItem[]),
 ];
 
-// Many legacy lessons carry a one-line explanation. This helper gives every
-// short item a full teaching note tied to its category instead of leaving the
-// reader with an incomplete explanation.
-const BACKFILL_BY_CATEGORY: Record<string, string> = {
-  tense: 'This tense is best understood by comparing its form with the time it describes. Notice whether the event is finished, repeated, or still developing, because that choice changes the form of the verb. Read the examples aloud and then write two sentences about your own day using the same pattern. Timing words such as yesterday, usually and already are useful signals of the intended meaning.',
-  tenses: 'This tense is best understood by comparing its form with the time it describes. Notice whether the event is finished, repeated, or still developing, because that choice changes the form of the verb. Read the examples aloud and then write two sentences about your own day using the same pattern.',
-  sentence: 'Sentence structure is easier to learn in small, repeatable patterns. Identify the subject, the verb, and the information that follows, then change one element at a time while keeping the rest fixed. This shows which parts are essential and which can move. Try the pattern in a short dialogue so that the structure becomes familiar in speech as well as on the page.',
-  structure: 'Structure determines how listeners interpret a sentence. When you meet a new pattern, mark the words that introduce it and the words that complete it. Practise by replacing the nouns and verbs in the examples with your own vocabulary. The goal is not to memorise a single sentence but to recognise the shape whenever it appears in reading or conversation.',
-  partOfSpeech: 'Word classes explain how a sentence is built. A noun names a person or thing, a verb describes an action or state, and modifiers add detail. Check how the word behaves in several sentences before you decide how to use it yourself. Knowing the word class also helps you predict which words can appear before and after it in natural English.',
-  conditionals: 'A conditional sentence links a condition with a result. The verb forms tell the reader how likely or imaginary the situation is, so the form carries meaning as well as grammar. Compare each example with a sentence about your own plans or regrets, and notice how changing the condition changes the result clause. Practice makes the sequence of tenses feel natural.',
-  modals: 'Modal verbs change the meaning of the main verb without taking an extra ending. Learn each modal together with the situation in which it is used: ability, permission, advice, obligation or possibility. Read the examples aloud, then ask and answer short questions with the same modal. This makes the difference between similar modals much clearer.',
-  passive: 'The passive shifts attention from the person doing an action to the action or its result. It is formed with a form of be and a past participle, and the tense is carried by the auxiliary. Notice how official and scientific writing uses the passive to keep the focus on evidence. Rewriting active sentences in the passive is a useful way to feel the change in emphasis.',
-  clause: 'A clause is a group of words with a subject and a verb. Clauses can stand alone or depend on another clause, and the link between them is shown by conjunctions and punctuation. Long sentences become easier when you identify each clause separately. Try breaking a complex sentence into shorter ones before rebuilding it with clearer links.',
-};
+// Legacy lessons often carry a one-line explanation. Content repair happens in
+// grammarCorpusPolish, which writes a note from each entry's own examples.
 
 export function backfillGrammarContent(item: GrammarItem): GrammarItem {
-  const current = item.content || '';
-  const wordCount = current.trim().split(/\s+/).filter(Boolean).length;
-  if (wordCount >= 60) return item;
-  const note = BACKFILL_BY_CATEGORY[item.category] || BACKFILL_BY_CATEGORY.structure;
-  const extra = `${note}\n\n${genericStudyNote(item.title, item.category)}`;
-  return { ...item, content: `${current.trim()}\n\n${extra}` };
-}
-
-// Formerly one sentence reused 827 times. The rule-specific bank in
-// grammarStudyNotes.ts now chooses a note keyed to this item's own title.
-function genericStudyNote(title: string, category?: string): string {
-  return studyNoteFor(title, category || 'structure');
+  // Content enrichment now happens in grammarCorpusPolish: it writes notes
+  // from each entry's own examples instead of appending a generic paragraph.
+  return item;
 }
 
 // 学校阶段到 CEFR 的映射：阶段本身不是 CEFR，但能唯一确定一个合理的欧标等级。
@@ -10587,7 +10566,7 @@ const withCefr = (item: GrammarItem): GrammarItemWithCefr => {
   return { ...item, cefr };
 };
 
-export const grammarData: GrammarItemWithCefr[] = enhanceGrammarItems(rawGrammarData.map(backfillGrammarContent)).map(withCefr);
+export const grammarData: GrammarItemWithCefr[] = polishGrammarCorpus(enhanceGrammarItems(rawGrammarData.map(backfillGrammarContent))).map(withCefr);
 
 // 获取语法数据（按等级和分类筛选）
 export const getGrammarByLevel = (level: string): GrammarItem[] => {

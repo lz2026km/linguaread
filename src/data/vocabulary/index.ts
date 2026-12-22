@@ -61,6 +61,7 @@ import { megaCoreVocabulary6 } from './mega-core-6';
 import { megaVocab6 } from './mega-vocab-6';
 import { withAssignedCefr } from './assignCefr';
 import { backfillVocabularyFrequency, deepenShortDefinition, ensureUniqueDefinitions, rewriteTemplatedDefinition, rewriteTemplatedExample } from './vocabularyQualityFix';
+import { applyVocabularyOverrides } from './qualityOverrides';
 import { advancedVocabulary, AdvancedVocabularyEntry } from './advanced-2000';
 import { businessVocabulary } from './business-1000';
 import { academicVocabulary } from './academic-1000';
@@ -202,11 +203,14 @@ function buildAllVocabulary(): AllVocabularyEntry[] {
   // deterministically at aggregation time, so the source files stay untouched.
   // 4) Repair definitions first, then examples, so an example frame can quote
   // the repaired definition rather than the old template.
+  // 5) Finally apply the authored example / Chinese-gloss overrides; they are
+  // the last word so no deterministic rewrite can touch them.
   return ensureUniqueDefinitions(
     withAssignedCefr(result)
       .map(backfillVocabularyFrequency)
       .map(rewriteTemplatedDefinition)
       .map(rewriteTemplatedExample)
+      .map(applyVocabularyOverrides)
       .map(deepenShortDefinition)
   );
 }

@@ -28,9 +28,9 @@ type SampleWithZh = (typeof megaWritingSamples)[number] & { essayZh?: string };
 const samples = megaWritingSamples as SampleWithZh[];
 
 describe('workstream B data completion (v7.1.50): essay translations and idiom examples', () => {
-  it('keeps 620 writing samples with complete bilingual essay translations', () => {
-    expect(megaWritingSamples).toHaveLength(620);
-    expect(new Set(megaWritingSamples.map((sample) => sample.id)).size).toBe(620);
+  it('keeps 660 writing samples with complete bilingual essay translations', () => {
+    expect(megaWritingSamples).toHaveLength(660);
+    expect(new Set(megaWritingSamples.map((sample) => sample.id)).size).toBe(660);
     for (const sample of samples) {
       expect(typeof sample.essayZh, `${sample.id} is missing essayZh`).toBe('string');
       const zh = String(sample.essayZh || '').trim();
