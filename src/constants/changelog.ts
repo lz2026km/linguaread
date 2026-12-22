@@ -13,6 +13,15 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.54',
+    date: '2026-12-22',
+    changes: [
+      '语法：8379条例句补齐中文译文，语法页例句下方显示中文',
+      '写作范文：mws2的400篇摘要式中文改为逐段完整译文',
+      '版本号统一为v7.1.54',
+    ],
+  },
+  {
     version: '7.1.53',
     date: '2026-12-22',
     changes: [

@@ -549,9 +549,14 @@ const GrammarPage: React.FC = () => {
                 <div>
                   <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">{t('grammar.examples', '例句')}：</h4>
                   <ul className="space-y-2">
-                    {item.examples.map((example) => (
+                    {item.examples.map((example, exampleIndex) => (
                       <li key={example} className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-300 pl-3 border-l-2 border-indigo-200 py-1">
-                        <span>{example}</span>
+                        <span className="min-w-0">
+                          <span className="block">{example}</span>
+                          {item.examplesZh?.[exampleIndex] && (
+                            <span className="mt-0.5 block text-xs text-text-muted">{item.examplesZh[exampleIndex]}</span>
+                          )}
+                        </span>
                         <Button
                           onClick={() => playExample(example)}
                           variant="soft"

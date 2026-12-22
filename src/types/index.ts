@@ -86,6 +86,12 @@ export interface GrammarItem {
   content: string;
   contentZh?: string;
   examples: string[];
+  /**
+   * One faithful Chinese translation per English example, in the same order
+   * and with the same length as `examples`. Filled from the aggregated
+   * translation table so the UI can show a bilingual example list.
+   */
+  examplesZh?: string[];
   createdAt: string;
 }
 

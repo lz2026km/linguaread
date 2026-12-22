@@ -13,6 +13,7 @@
 // ids, levels, categories or CEFR labels.
 
 import type { GrammarItem } from '../../types';
+import { grammarExampleTranslations } from './grammarExampleTranslations';
 
 export interface GrammarExercise {
   id?: string;
@@ -1491,7 +1492,9 @@ const polishEntry = (item: GrammarItem, seenExamples: Set<string>, seenPrompts: 
   const content = thin ? composeContent(grounded, stripped) : stripped;
   const genericZh = !item.contentZh || hanCount(item.contentZh) < 30 || isLegacyStudyNote(item.contentZh, item);
   const contentZh = genericZh ? composeContentZh(grounded) : item.contentZh;
-  const repaired: GrammarItem = { ...grounded, titleZh: titleZhOf(item), content, contentZh };
+  const translations = grammarExampleTranslations[item.id];
+  const examplesZh = translations && translations.length === examples.length ? translations : undefined;
+  const repaired: GrammarItem = { ...grounded, titleZh: titleZhOf(item), content, contentZh, ...(examplesZh ? { examplesZh } : {}) };
   return item.exercises ? { ...repaired, exercises: repairExercises(repaired, seenPrompts, originalCounts, usedIds) } : repaired;
 };
 

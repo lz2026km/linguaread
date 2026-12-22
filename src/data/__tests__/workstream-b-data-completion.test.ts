@@ -61,14 +61,17 @@ describe('workstream B data completion (v7.1.50): essay translations and idiom e
     }
   });
 
-  it('gives the legacy, mws3 and mws4 cohorts full paragraph-aligned translations', () => {
+  it('gives all 660 samples full paragraph-aligned translations', () => {
     const legacy = samples.filter((sample) => /^mws-\d{3}$/.test(sample.id));
+    const mws2 = samples.filter((sample) => /^mws2-\d{3}$/.test(sample.id));
     const mws3 = samples.filter((sample) => /^mws3-/.test(sample.id));
     const mws4 = samples.filter((sample) => /^mws4-/.test(sample.id));
     expect(legacy).toHaveLength(100);
+    expect(mws2).toHaveLength(400);
     expect(mws3).toHaveLength(60);
     expect(mws4).toHaveLength(60);
-    for (const sample of [...legacy, ...mws3, ...mws4]) {
+    expect(samples).toHaveLength(660);
+    for (const sample of samples) {
       const zh = String(sample.essayZh || '');
       const enWords = englishWords(sample.essay);
       expect(paragraphs(zh), `${sample.id} paragraph alignment`).toBe(paragraphs(sample.essay));

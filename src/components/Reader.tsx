@@ -180,13 +180,29 @@ const Reader: React.FC<ReaderProps> = ({
   const sentenceCardRef = useRef<HTMLDivElement>(null);
   const vocabHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // 词汇注释数据：优先使用人工注释，否则从词库自动生成
-  const vocabularyData = useMemo(
-    () =>
-      getVocabularyByArticleId(article.id) ??
-      getGeneratedVocabularyAnnotation(article.id, article.contentEn),
-    [article.id, article.contentEn]
-  );
+  // 词汇注释数据：优先使用人工注释，否则从词库自动生成。
+  // 词库约 1.5 万条，改为按需异步加载，避免阻塞文章首屏。
+  const [generatedVocabulary, setGeneratedVocabulary] = useState<
+    ReturnType<typeof getVocabularyByArticleId> | Awaited<ReturnType<typeof getGeneratedVocabularyAnnotation>> | null
+  >(() => getVocabularyByArticleId(article.id) ?? null);
+  useEffect(() => {
+    const authored = getVocabularyByArticleId(article.id);
+    if (authored) {
+      setGeneratedVocabulary(authored);
+      return;
+    }
+    let cancelled = false;
+    setGeneratedVocabulary(null);
+    getGeneratedVocabularyAnnotation(article.id, article.contentEn)
+      .then((annotation) => {
+        if (!cancelled) setGeneratedVocabulary(annotation);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [article.id, article.contentEn]);
+  const vocabularyData = generatedVocabulary;
 
   // Normalise a token so punctuation / case never break glossary matching.
   const normalizeToken = useCallback(
