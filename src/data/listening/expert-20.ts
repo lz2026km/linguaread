@@ -75,7 +75,7 @@ export const expertListening20: ListeningLesson[] = [
     ],
     questions: [
       { id: 'q1', question: 'What is CRISPR-Cas9?', questionZh: '什么是CRISPR-Cas9？', options: ['A type of medicine', 'A DNA editing technology', 'A bacteria species', 'A computer program'], optionsZh: ['一种药物', '一种DNA编辑技术', '一种细菌', '一种电脑程序'], correctAnswer: 1, explanation: 'CRISPR-Cas9 is a DNA editing technology.', explanationZh: 'CRISPR-Cas9是一种DNA编辑技术。' },
-      { id: 'q2', question: 'What was CRISPR originally discovered as?', questionZh: 'CRISPR最初被发现是什么？', options: ['A virus', 'A细菌 immune system', 'A plant', 'An enzyme'], optionsZh: ['一种病毒', '一种细菌免疫系统', '一种植物', '一种酶'], correctAnswer: 1, explanation: 'CRISPR was originally discovered as a bacterial immune system.', explanationZh: 'CRISPR最初被发现是细菌免疫系统。' },
+      { id: 'q2', question: 'What was CRISPR originally discovered as?', questionZh: 'CRISPR最初被发现是什么？', options: ['A virus', 'A bacterial immune system', 'A plant', 'An enzyme'], optionsZh: ['一种病毒', '一种细菌免疫系统', '一种植物', '一种酶'], correctAnswer: 1, explanation: 'CRISPR was originally discovered as a bacterial immune system.', explanationZh: 'CRISPR最初被发现是细菌免疫系统。' },
       { id: 'q3', question: 'What are the ethical concerns about CRISPR?', questionZh: 'CRISPR的伦理关切是什么？', options: ['Cost only', 'Speed only', 'Germline editing and designer babies', 'No concerns'], optionsZh: ['仅成本', '仅速度', '生殖系编辑和设计婴儿', '没有关切'], correctAnswer: 2, explanation: 'Concerns include germline editing and designer babies.', explanationZh: '关切包括生殖系编辑和设计婴儿。' },
     ],
     vocabulary: [{ word: 'CRISPR', meaning: 'Gene editing tool' }, { word: 'genome', meaning: 'Complete set of genes' }, { word: 'germline', meaning: 'Reproductive cells' }, { word: 'ethical', meaning: 'Relating to morals' }],

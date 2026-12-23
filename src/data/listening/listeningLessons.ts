@@ -21,6 +21,7 @@ import { megaListeningLessons4 } from './mega-lessons-4';
 import { megaListeningLessons5 } from './mega-lessons-5';
 import { withSynthesizedAudio, type AudioEnabledLesson } from './listeningAudioHelper';
 import { enhanceListeningLessons } from './listeningQualityFix';
+import { repairListeningDeep } from './listeningDeepQualityFix';
 import { applyListeningExplanationEnrichment } from './explanationEnrichment';
 import { articles } from '../articles';
 import { readingComprehensions } from '../reading/readingComprehensions';
@@ -598,7 +599,7 @@ const balancedListeningQuestions = rebalanceAnswerIndices(
 );
 let listeningQuestionCursor = 0;
 
-const enrichedListeningLessons: AudioEnabledLesson[] = applyListeningExplanationEnrichment(rawListeningLessons.map((lesson, index) => {
+const mappedListeningLessons: AudioEnabledLesson[] = rawListeningLessons.map((lesson, index) => {
   const transcript = listeningParagraphs[index].en;
   return {
     ...lesson,
@@ -607,7 +608,11 @@ const enrichedListeningLessons: AudioEnabledLesson[] = applyListeningExplanation
     duration: Math.max(lesson.duration, Math.ceil(countEnglishWords(transcript) / 2.2)),
     questions: lesson.questions.map(() => balancedListeningQuestions[listeningQuestionCursor++]),
   };
-}) as AudioEnabledLesson[]) as AudioEnabledLesson[];
+}) as AudioEnabledLesson[];
+
+const repairedListeningLessons = repairListeningDeep(mappedListeningLessons);
+
+const enrichedListeningLessons: AudioEnabledLesson[] = applyListeningExplanationEnrichment(repairedListeningLessons) as AudioEnabledLesson[];
 
 // Final data-quality pass: repeated explanation strings across the listening
 // bank are rewritten from each item's own lesson transcript, stem, options and

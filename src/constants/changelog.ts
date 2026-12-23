@@ -13,6 +13,15 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.55',
+    date: '2026-12-23',
+    changes: [
+      '性能：文章阅读器与课程页面改为分片按需加载，单篇/单课程只下载所属分片',
+      '听力质量：深度审计并修复听力题库的真实缺陷',
+      '版本号统一为v7.1.55',
+    ],
+  },
+  {
     version: '7.1.54',
     date: '2026-12-22',
     changes: [

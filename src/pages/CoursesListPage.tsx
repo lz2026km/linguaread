@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -7,11 +7,10 @@ import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
-import { useLazyCorpus } from '../hooks/useLazyCorpus';
-import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import PerfWidgets from '../components/perf/PerfWidgets';
 import { LEVELS } from '../types';
 import { getCourseOverallProgress, getLastStudiedUnit } from '../utils/storage';
+import { coursesIndex } from '../data/courseLoader';
 
 const stagger = {
   hidden: {},
@@ -25,12 +24,8 @@ const itemFade = {
 const CoursesListPage: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  // ~17 MB 课程语料按需加载，列表与进度展示在数据到达后保持原样。
-  const { data: courseModule, loading: isLoading, error, retry } = useLazyCorpus(
-    'courses',
-    () => import('../data/courses'),
-  );
-  const courses = useMemo(() => courseModule?.courses ?? [], [courseModule]);
+  // 列表只依赖轻量索引（不含单元正文），打开课程时才加载对应分片。
+  const courses = coursesIndex;
 
   const getLevelInfo = (level: string) => LEVELS.find(l => l.id === level);
   const handleCourseClick = (courseId: string) => navigate(`/courses/${courseId}`);
@@ -49,7 +44,6 @@ const CoursesListPage: React.FC = () => {
         <PerfWidgets items={courses.slice(0, 20).map((c) => ({ id: c.id, label: c.title }))} mode="grid" />
 
         {/* 课程简介 */}
-        {!isLoading && !error && (
         <motion.div
           className="relative mb-6 overflow-hidden rounded-card-lg bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 p-5 text-white shadow-e2 sm:p-6"
           initial={{ opacity: 0, y: 12 }}
@@ -67,25 +61,19 @@ const CoursesListPage: React.FC = () => {
               <p className="mt-1 text-sm font-medium text-white/90">
                 {t('courses.intro', '涵盖 {{courses}} 门课程，{{units}} 个教学单元')
                   .replace('{{courses}}', String(courses.length))
-                  .replace('{{units}}', String(courses.reduce((s, c) => s + c.units.length, 0)))}
+                  .replace('{{units}}', String(courses.reduce((s, c) => s + c.unitCount, 0)))}
               </p>
             </div>
           </div>
         </motion.div>
-        )}
 
         {/* 课程列表 */}
-        {error ? (
-          <CorpusErrorState error={error} onRetry={retry} label="课程库" />
-        ) : isLoading ? (
-          <CorpusSkeleton label="课程库" />
-        ) : (
         <motion.div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 xl:gap-4" variants={stagger} initial="hidden" animate="visible">
           {courses.length === 0 ? (
             <EmptyState className="col-span-full" icon={<BookOpen />} title={t('courses.empty', '没有符合条件的课程')} description={t('courses.emptyHint', '试试调整难度或分类筛选，或清除搜索关键词后重试。')} />
           ) : courses.map((course) => {
             const levelInfo = getLevelInfo(course.level);
-            const progress = getCourseOverallProgress(course.id, course.units.length);
+            const progress = getCourseOverallProgress(course.id, course.unitCount);
             const lastUnitId = getLastStudiedUnit(course.id);
 
             return (
@@ -116,7 +104,7 @@ const CoursesListPage: React.FC = () => {
                     <div className="flex items-center justify-between mb-1">
                       <div className="flex items-center gap-1 text-xs text-text-muted">
                         <BookOpen className="w-3 h-3" />
-                        <span>{course.units.length}个单元</span>
+                        <span>{course.unitCount}个单元</span>
                       </div>
                       <div className="flex items-center gap-1 text-xs text-text-muted">
                         <Clock className="w-3 h-3" />
@@ -134,7 +122,7 @@ const CoursesListPage: React.FC = () => {
                   {lastUnitId && (
                     <div className="mt-3 border-t border-subtle pt-3">
                       <p className="text-xs text-text-muted">
-                        最近学习：{course.units.find(u => u.id === lastUnitId)?.titleZh || '继续学习'}
+                        最近学习：{course.unitTitles[lastUnitId] || '继续学习'}
                       </p>
                     </div>
                   )}
@@ -143,7 +131,6 @@ const CoursesListPage: React.FC = () => {
             );
           })}
         </motion.div>
-        )}
       </PageContainer>
 
     </div>

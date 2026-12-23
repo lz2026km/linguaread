@@ -6,6 +6,7 @@ import sourceIdentifierPlugin from 'vite-plugin-source-identifier'
 import compressionPlugin from './src/plugins/compressionPlugin'
 import lightweightIndexesPlugin from './src/plugins/lightweightIndexesPlugin'
 import readingCorpusPlugin from './src/plugins/readingCorpusPlugin'
+import shardedCorpusPlugin from './src/plugins/shardedCorpusPlugin'
 
 const packageJson = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')
@@ -115,6 +116,9 @@ export default defineConfig(({ mode }) => {
       // Bake the already-transformed reading corpus into a virtual module so
       // the cold /reading-comp route skips ~2.4s of runtime data passes.
       readingCorpusPlugin(),
+      // Split the article/course corpora into per-item shards so opening one
+      // article or course parses a few hundred KB instead of ~17 MB.
+      shardedCorpusPlugin(),
       // Refresh the compact metadata/search indexes derived from the heavy
       // content banks (articles/listening/search domains/home digest) so list
       // pages and /search never parse tens of MB before first paint.

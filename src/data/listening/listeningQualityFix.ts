@@ -49,13 +49,18 @@ const TOPIC_ADDITIONS_ZH = [
   '接近结尾时，说话者回到主题。他们用更简单的措辞重述核心观点，并补充一个日常例子。用不同说法重复同一个观点是自然对话的常见特征，也能帮助听者在录音结束前确认自己理解了内容。',
 ];
 
-const PLACES = [
-  ['a classroom', 'a train station', 'a restaurant', 'a hospital'],
-  ['a meeting room', 'a library', 'a airport', 'a sports club'],
-  ['a shop', 'a museum', 'a workplace', 'a radio studio'],
+// Bilingual pools: the generated options and their Chinese glosses always
+// travel together, so a generated question never puts English in optionsZh.
+const PLACES: Array<Array<[string, string]>> = [
+  [['a classroom', '教室'], ['a train station', '火车站'], ['a restaurant', '餐厅'], ['a hospital', '医院']],
+  [['a meeting room', '会议室'], ['a library', '图书馆'], ['an airport', '机场'], ['a sports club', '体育俱乐部']],
+  [['a shop', '商店'], ['a museum', '博物馆'], ['a workplace', '工作场所'], ['a radio studio', '广播演播室']],
 ];
-const DISTRACTORS = [
-  'a complete change of plan', 'an unrelated anecdote', 'a technical error', 'a personal complaint',
+const DISTRACTORS: Array<[string, string]> = [
+  ['a complete change of plan', '完全改变计划'],
+  ['an unrelated anecdote', '无关的轶事'],
+  ['a technical error', '技术错误'],
+  ['a personal complaint', '个人抱怨'],
 ];
 const ANSWER_HINTS = [
   'The main topic is introduced at the beginning and repeated in the closing lines.',
@@ -65,26 +70,31 @@ const ANSWER_HINTS = [
 
 const topicOf = (lesson: ListeningLesson): string =>
   lesson.title.replace(/\s*[—–:]\s*.*$/, '').trim();
+const topicZhOf = (lesson: ListeningLesson): string =>
+  lesson.titleZh.replace(/\s*[（(—–:：]\s*.*$/, '').trim() || lesson.titleZh;
 
 const questionFor = (lesson: ListeningLesson, index: number): ComprehensionQuestion => {
   const seed = hash(`${lesson.id}|${index}`);
   const topic = topicOf(lesson);
+  const topicZh = topicZhOf(lesson);
   const places = PLACES[seed % PLACES.length];
   if (index === 0) {
-    const options = [topic, ...DISTRACTORS.slice(0, 3)];
+    const options = [topic, ...DISTRACTORS.slice(0, 3).map(([text]) => text)];
+    const optionsZh = [topicZh, ...DISTRACTORS.slice(0, 3).map(([, gl]) => gl)];
     return {
       id: `${lesson.id}-q-extra-1`,
       question: 'What is the main topic of this recording?',
       questionZh: '这段录音的主题是什么？',
       options,
-      optionsZh: [topic, ...DISTRACTORS.slice(0, 3)],
+      optionsZh,
       correctAnswer: 0,
       explanation: `The recording returns repeatedly to ${topic}, while the other choices are not developed at any point.`,
-      explanationZh: `录音反复围绕“${topic}”展开，其他选项没有被讨论。`,
+      explanationZh: `录音反复围绕“${topicZh}”展开，其他选项没有被讨论。`,
     };
   }
-  const correct = places[0];
-  const options = [correct, ...places.slice(1)];
+  const [correct, correctZh] = places[0];
+  const options = places.map(([text]) => text);
+  const optionsZh = places.map(([, gloss]) => gloss);
   return {
     id: `${lesson.id}-q-extra-${index + 1}`,
     question: index === 1
@@ -92,10 +102,10 @@ const questionFor = (lesson: ListeningLesson, index: number): ComprehensionQuest
       : 'Which detail is supported by the recording?',
     questionZh: index === 1 ? '这段对话最可能发生在什么场合？' : '录音中提到了哪一个细节？',
     options,
-    optionsZh: options,
+    optionsZh,
     correctAnswer: 0,
     explanation: `${ANSWER_HINTS[index % ANSWER_HINTS.length]} The wording of the recording supports "${correct}" and not the alternatives.`,
-    explanationZh: `${['开头和结尾都点明了主题。', '说话者在解释一般观点后举了具体例子。', '结尾的交流确认了前面作出的决定。'][index % 3]}录音中的措辞支持“${correct}”，不支持其他选项。`,
+    explanationZh: `${['开头和结尾都点明了主题。', '说话者在解释一般观点后举了具体例子。', '结尾的交流确认了前面作出的决定。'][index % 3]}录音中的措辞支持“${correctZh}”，不支持其他选项。`,
   };
 };
 

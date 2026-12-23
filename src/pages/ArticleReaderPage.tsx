@@ -68,6 +68,7 @@ import {
 import Button from '../components/ui/Button';
 import PageContainer from '../components/ui/PageContainer';
 import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { loadArticleById } from '../data/articleLoader';
 import { CorpusErrorState } from './_CorpusState';
 
 // 表情服务按段落设计，-1 表示文章级表情
@@ -282,11 +283,21 @@ const ArticleReaderPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [article, setArticle] = useState<Article | null>(null);
-  // The ~15 MB article corpus is loaded on demand; while it loads the reader
-  // already renders ReaderSkeleton, and a failure gets an explicit retry state.
-  const { data: articleModule, error: corpusError, retry: retryCorpus } = useLazyCorpus(
-    'articles',
-    () => import('../data/articles'),
+  // Only the shard containing this article is loaded on demand; while it
+  // loads the reader already renders ReaderSkeleton, and a failure gets an
+  // explicit retry state. The resolved value carries its id so a stale lookup
+  // from the previous route can never be applied to the current one.
+  const {
+    data: articleLookup,
+    loading: corpusLoading,
+    error: corpusError,
+    retry: retryCorpus,
+  } = useLazyCorpus(
+    id ? `article:${id}` : 'article:none',
+    () =>
+      id
+        ? loadArticleById(id).then((found) => ({ id, article: found }))
+        : Promise.resolve({ id: '', article: undefined }),
   );
   const [selectedWord, setSelectedWord] = useState<string>('');
   const [selectedSentence, setSelectedSentence] = useState<string>('');
@@ -509,7 +520,9 @@ const ArticleReaderPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!id || !articleModule) return;
+    if (!id || corpusLoading || corpusError || !articleLookup) return;
+    // Ignore the previous route's resolved value for one render.
+    if (articleLookup.id !== id) return;
     let cancelled = false;
 
     const applyArticle = (foundArticle: Article) => {
@@ -529,9 +542,8 @@ const ArticleReaderPage: React.FC = () => {
       });
     };
 
-    const found = articleModule.getArticleById(id);
-    if (found) {
-      applyArticle(found);
+    if (articleLookup.article) {
+      applyArticle(articleLookup.article);
       return () => {
         cancelled = true;
       };
@@ -567,7 +579,7 @@ const ArticleReaderPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [id, navigate, setReadingStartedAt, articleModule]);
+  }, [id, navigate, setReadingStartedAt, articleLookup, corpusLoading, corpusError]);
 
   // 离开页面时保存阅读时长（只累计页面可见的时间）
   useEffect(() => {

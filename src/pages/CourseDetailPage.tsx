@@ -10,6 +10,7 @@ import EmptyState from '../components/ui/EmptyState';
 import Skeleton from '../components/skeletons/Skeleton';
 import { getCourseOverallProgress, getCourseProgress } from '../utils/storage';
 import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { loadCourseById } from '../data/courseLoader';
 import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 import Button from '../components/ui/Button';
@@ -21,12 +22,15 @@ const CourseDetailPage: React.FC = () => {
   const navigate = useNavigate();
   const { speak } = useSpeechSynthesis();
   const { t } = useTranslation();
-  // The course corpus (~17 MB) is loaded only when a course is opened.
-  const { data: courseModule, loading: isLoading, error, retry } = useLazyCorpus(
-    'courses',
-    () => import('../data/courses'),
+  // Each course lives in its own shard: opening one course never parses the
+  // full ~17 MB course corpus.
+  const { data: loadedCourse, loading: corpusLoading, error, retry } = useLazyCorpus(
+    courseId ? `course:${courseId}` : 'course:none',
+    () => (courseId ? loadCourseById(courseId) : Promise.resolve(undefined)),
   );
-  const course = courseId && courseModule ? courseModule.getCourseById(courseId) : undefined;
+  // Ignore the previous course for one render while a new id is resolving.
+  const course = loadedCourse && loadedCourse.id === courseId ? loadedCourse : undefined;
+  const isLoading = corpusLoading || (loadedCourse != null && loadedCourse.id !== courseId);
 
   if (isLoading || error) {
     return (

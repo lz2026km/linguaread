@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ChevronLeft, ChevronRight, Volume2, Bookmark, BookmarkCheck, Settings, X, Type, AlignLeft, CheckCircle2, XCircle } from 'lucide-react';
 import { useLazyCorpus } from '../hooks/useLazyCorpus';
+import { loadCourseById } from '../data/courseLoader';
 import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import {
   saveCourseProgress,
@@ -120,13 +121,15 @@ const CourseReaderPage: React.FC = () => {
     return saved || 'serif';
   });
   const [exerciseState, setExerciseState] = useState<UnitExerciseState>(EMPTY_EXERCISE_STATE);
-  // 课程语料按需加载，单元内容、练习与进度逻辑保持不变。
-  const { data: courseModule, loading: corpusLoading, error: corpusError, retry: retryCorpus } = useLazyCorpus(
-    'courses',
-    () => import('../data/courses'),
+  // 只加载当前课程所在分片，单元内容、练习与进度逻辑保持不变。
+  const { data: loadedCourse, loading: corpusLoading, error: corpusError, retry: retryCorpus } = useLazyCorpus(
+    courseId ? `course:${courseId}` : 'course:none',
+    () => (courseId ? loadCourseById(courseId) : Promise.resolve(undefined)),
   );
-  const course = courseId && courseModule ? courseModule.getCourseById(courseId) : undefined;
-  const unit = courseId && unitId && courseModule ? courseModule.getUnitById(courseId, unitId) : undefined;
+  // 新课程 id 解析期间先忽略上一门课程的数据，避免串课。
+  const course = loadedCourse && loadedCourse.id === courseId ? loadedCourse : undefined;
+  const isLoadingCourse = corpusLoading || (loadedCourse != null && loadedCourse.id !== courseId);
+  const unit = course && unitId ? course.units.find((u) => u.id === unitId) : undefined;
 
   // Units are typed as CourseUnit, but the enhanced corpus carries exercises.
   const exercises = useMemo<UnitExercise[]>(() => {
@@ -332,7 +335,7 @@ const CourseReaderPage: React.FC = () => {
   const currentFontClass = fontFamilies.find(f => f.id === fontFamily)?.class || 'font-serif';
   const currentFontName = fontFamilies.find(f => f.id === fontFamily)?.name || '衬线体';
 
-  if (corpusLoading || corpusError) {
+  if (isLoadingCourse || corpusError) {
     return (
       <div className={`min-h-screen dark:bg-gray-900 dark:text-gray-100 ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
         <PageContainer width="narrow">
@@ -340,7 +343,7 @@ const CourseReaderPage: React.FC = () => {
             {t('common.back', '返回')}
           </Button>
           <div className="mt-4">
-            {corpusLoading ? (
+            {isLoadingCourse ? (
               <CorpusSkeleton label="课程内容" dark={darkMode} />
             ) : (
               <CorpusErrorState error={corpusError} onRetry={retryCorpus} label="课程内容" dark={darkMode} />
