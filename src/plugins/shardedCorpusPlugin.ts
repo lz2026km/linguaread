@@ -2,14 +2,16 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import type { Plugin } from 'vite'
 import type { Article, Course } from '../types'
+import type { ExamPaper } from '../data/exams'
+import { getPracticeExamPapers } from '../data/exams/paperEnhancer'
 
 /**
- * Sharded article/course corpora.
+ * Sharded article/course/exam corpora.
  *
- * `src/data/articles.ts` (~17.7 MB after its preparation passes) and
- * `src/data/courses.ts` (~17 MB) are evaluated ONCE at build/serve start.
- * Their final runtime arrays are split into small chunks and exposed as
- * virtual modules:
+ * `src/data/articles.ts` (~17.7 MB after its preparation passes),
+ * `src/data/courses.ts` (~17 MB) and `src/data/exams.ts` (~15 MB) are
+ * evaluated ONCE at build/serve start. Their final runtime arrays are split
+ * into small chunks and exposed as virtual modules:
  *
  *  - `virtual:linguaread-article-shards`
  *      `articleShardManifest` (article id -> shard) and `articleShards`
@@ -19,16 +21,23 @@ import type { Article, Course } from '../types'
  *      `courseShardManifest`, `courseShards` and `coursesIndex` (the
  *      metadata-only rows used by the course list page)
  *  - `virtual:linguaread-course-shard-<n>`      one shard's `courses`
+ *  - `virtual:linguaread-exam-shards`
+ *      `examShardManifest`, `examShards`, `examsIndex` and
+ *      `practiceExamsIndex` (metadata-only rows for both exam list pages)
+ *  - `virtual:linguaread-exam-shard-<n>`        one shard's `exams`
  *
- * Opening one article or one course now parses a few hundred KB instead of
- * the whole corpus. Source data and page behaviour are unchanged.
+ * Opening one article, course or exam paper now parses a few hundred KB
+ * instead of the whole corpus. Source data and page behaviour are unchanged.
  */
 export const ARTICLE_SHARD_COUNT = 64
+export const EXAM_SHARD_COUNT = 64
 
 const ARTICLE_SHARDS_VIRTUAL_ID = 'virtual:linguaread-article-shards'
 const COURSE_SHARDS_VIRTUAL_ID = 'virtual:linguaread-course-shards'
+const EXAM_SHARDS_VIRTUAL_ID = 'virtual:linguaread-exam-shards'
 const ARTICLE_SHARD_PREFIX = 'virtual:linguaread-article-shard-'
 const COURSE_SHARD_PREFIX = 'virtual:linguaread-course-shard-'
+const EXAM_SHARD_PREFIX = 'virtual:linguaread-exam-shard-'
 
 // ---------------------------------------------------------------------------
 // Pure shard planning (unit-tested without Vite)
@@ -54,6 +63,25 @@ export interface ArticleShardPlan {
 export interface CourseShardPlan {
   manifest: Record<string, number>
   shards: Course[][]
+}
+
+export interface ExamShardPlan {
+  manifest: Record<string, number>
+  shards: ExamPaper[][]
+}
+
+/**
+ * Metadata-only exam row for the paper list pages. It carries exactly what
+ * the list cards read and never question bodies.
+ */
+export interface ExamIndexEntry {
+  id: string
+  title: string
+  titleZh: string
+  level: ExamPaper['level']
+  levelName: string
+  duration?: number
+  questionCount: number
 }
 
 /**
@@ -146,6 +174,14 @@ export function buildCourseShards(courses: readonly Course[]): CourseShardPlan {
   return shardItems(courses, (course) => course.id, courses.length)
 }
 
+/** Split exam papers into balanced shards keyed by paper id. */
+export function buildExamShards(
+  exams: readonly ExamPaper[],
+  shardCount: number = EXAM_SHARD_COUNT,
+): ExamShardPlan {
+  return shardItems(exams, (exam) => exam.id, shardCount)
+}
+
 /** Project full courses down to the fields the list page actually reads. */
 export function toCourseIndex(courses: readonly Course[]): CourseIndexEntry[] {
   return courses.map((course) => ({
@@ -160,6 +196,22 @@ export function toCourseIndex(courses: readonly Course[]): CourseIndexEntry[] {
     unitCount: course.units.length,
     totalWordCount: course.units.reduce((sum, unit) => sum + (unit.wordCount || 0), 0),
     unitTitles: Object.fromEntries(course.units.map((unit) => [unit.id, unit.titleZh])),
+  }))
+}
+
+/**
+ * Project full exam papers down to the fields the list pages read. Question
+ * bodies (stems, options, explanations) are deliberately dropped.
+ */
+export function toExamIndex(exams: readonly ExamPaper[]): ExamIndexEntry[] {
+  return exams.map((exam) => ({
+    id: exam.id,
+    title: exam.title,
+    titleZh: exam.titleZh,
+    level: exam.level,
+    levelName: exam.levelName,
+    duration: exam.duration,
+    questionCount: Array.isArray(exam.questions) ? exam.questions.length : 0,
   }))
 }
 
@@ -212,13 +264,42 @@ function courseShardsModuleCode(plan: CourseShardPlan, index: CourseIndexEntry[]
   ].join('\n')
 }
 
+function examShardModuleCode(exams: readonly ExamPaper[]): string {
+  return `export const exams = ${jsonLiteral(exams)};\n`
+}
+
+function examShardsModuleCode(
+  plan: ExamShardPlan,
+  index: ExamIndexEntry[],
+  practiceIndex: ExamIndexEntry[],
+): string {
+  const loaders = plan.shards
+    .map(
+      (_, shard) =>
+        `  ${shard}: () => import('${EXAM_SHARD_PREFIX}${shard}').then((m) => ({ exams: m.exams })),`,
+    )
+    .join('\n')
+  return [
+    `export const examShardManifest = ${jsonLiteral(plan.manifest)};`,
+    'export const examShards = {',
+    loaders,
+    '};',
+    `export const examsIndex = ${jsonLiteral(index)};`,
+    `export const practiceExamsIndex = ${jsonLiteral(practiceIndex)};`,
+    '',
+  ].join('\n')
+}
+
 interface GeneratedShardedCorpus {
   articleShardsCode: string
   articleShardCodes: string[]
   courseShardsCode: string
   courseShardCodes: string[]
+  examShardsCode: string
+  examShardCodes: string[]
   articleCount: number
   courseCount: number
+  examCount: number
 }
 
 interface DataModuleShim {
@@ -272,16 +353,33 @@ export function generateShardedCorpus(): GeneratedShardedCorpus {
   const courses = Array.isArray(coursesModule.courses) ? coursesModule.courses : []
   if (courses.length === 0) throw new Error('[sharded-corpus] courses corpus is empty')
 
+  const examsModule = evaluateDataModule<{ exams?: ExamPaper[] }>(
+    'src/data/exams.ts',
+    projectRequire,
+  )
+  const exams = Array.isArray(examsModule.exams) ? examsModule.exams : []
+  if (exams.length === 0) throw new Error('[sharded-corpus] exams corpus is empty')
+
   const articlePlan = buildArticleShards(articles)
   const coursePlan = buildCourseShards(courses)
+  const examPlan = buildExamShards(exams)
 
   return {
     articleShardsCode: articleShardsModuleCode(articlePlan),
     articleShardCodes: articlePlan.shards.map(articleShardModuleCode),
     courseShardsCode: courseShardsModuleCode(coursePlan, toCourseIndex(courses)),
     courseShardCodes: coursePlan.shards.map(courseShardModuleCode),
+    examShardsCode: examShardsModuleCode(
+      examPlan,
+      toExamIndex(exams),
+      // Exactly the rows ExamsPage lists: the final corpus is already
+      // enhanced, so this is the same filter the page used to run at runtime.
+      toExamIndex(getPracticeExamPapers(exams)),
+    ),
+    examShardCodes: examPlan.shards.map(examShardModuleCode),
     articleCount: articles.length,
     courseCount: courses.length,
+    examCount: exams.length,
   }
 }
 
@@ -303,6 +401,11 @@ function shardedCorpusPlugin(): Plugin {
     const raw = id.slice(COURSE_SHARD_PREFIX.length)
     return /^\d+$/.test(raw) ? Number(raw) : null
   }
+  const resolvedExamShard = (id: string): number | null => {
+    if (!id.startsWith(EXAM_SHARD_PREFIX)) return null
+    const raw = id.slice(EXAM_SHARD_PREFIX.length)
+    return /^\d+$/.test(raw) ? Number(raw) : null
+  }
 
   return {
     name: 'linguaread-sharded-corpus',
@@ -312,7 +415,8 @@ function shardedCorpusPlugin(): Plugin {
         console.log(
           `[sharded-corpus] precomputed ${generated.articleCount} articles in ` +
             `${generated.articleShardCodes.length} shards, ${generated.courseCount} courses in ` +
-            `${generated.courseShardCodes.length} shards`,
+            `${generated.courseShardCodes.length} shards, ${generated.examCount} exam papers in ` +
+            `${generated.examShardCodes.length} shards`,
         )
       } catch (error) {
         console.warn('[sharded-corpus] could not precompute corpora:', error)
@@ -321,13 +425,16 @@ function shardedCorpusPlugin(): Plugin {
     resolveId(id) {
       if (id === ARTICLE_SHARDS_VIRTUAL_ID) return `\0${ARTICLE_SHARDS_VIRTUAL_ID}`
       if (id === COURSE_SHARDS_VIRTUAL_ID) return `\0${COURSE_SHARDS_VIRTUAL_ID}`
+      if (id === EXAM_SHARDS_VIRTUAL_ID) return `\0${EXAM_SHARDS_VIRTUAL_ID}`
       if (resolvedArticleShard(id) !== null) return `\0${id}`
       if (resolvedCourseShard(id) !== null) return `\0${id}`
+      if (resolvedExamShard(id) !== null) return `\0${id}`
       return null
     },
     load(id) {
       if (id === `\0${ARTICLE_SHARDS_VIRTUAL_ID}`) return get().articleShardsCode
       if (id === `\0${COURSE_SHARDS_VIRTUAL_ID}`) return get().courseShardsCode
+      if (id === `\0${EXAM_SHARDS_VIRTUAL_ID}`) return get().examShardsCode
       if (id.startsWith(`\0${ARTICLE_SHARD_PREFIX}`)) {
         const shard = resolvedArticleShard(id.slice(1))
         return shard === null ? null : (get().articleShardCodes[shard] ?? null)
@@ -335,6 +442,10 @@ function shardedCorpusPlugin(): Plugin {
       if (id.startsWith(`\0${COURSE_SHARD_PREFIX}`)) {
         const shard = resolvedCourseShard(id.slice(1))
         return shard === null ? null : (get().courseShardCodes[shard] ?? null)
+      }
+      if (id.startsWith(`\0${EXAM_SHARD_PREFIX}`)) {
+        const shard = resolvedExamShard(id.slice(1))
+        return shard === null ? null : (get().examShardCodes[shard] ?? null)
       }
       return null
     },

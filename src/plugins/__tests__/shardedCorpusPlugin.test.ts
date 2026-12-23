@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   buildArticleShards,
   buildCourseShards,
+  buildExamShards,
   planShards,
   toCourseIndex,
+  toExamIndex,
 } from '../shardedCorpusPlugin';
 import type { Article, Course, CourseUnit } from '../../types';
+import type { ExamPaper } from '../../data/exams';
 
 function article(id: string, padding = 10): Article {
   return {
@@ -38,6 +41,25 @@ function course(id: string, units: CourseUnit[]): Course {
     coverColor: 'from-x to-y',
     description: `desc ${id}`,
     units,
+  };
+}
+
+function examPaper(id: string, questionCount = 2, duration?: number): ExamPaper {
+  return {
+    id,
+    title: `Paper ${id}`,
+    titleZh: `试卷 ${id}`,
+    level: 'elementary',
+    levelName: '小学',
+    duration,
+    questions: Array.from({ length: questionCount }, (_, index) => ({
+      id: `${id}-q${index}`,
+      question: `Question body ${id} ${index}?`,
+      questionZh: `题目正文 ${id} ${index}`,
+      options: ['A', 'B', 'C', 'D'],
+      correctAnswer: 0,
+      explanation: `Because ${id} ${index}`,
+    })),
   };
 }
 
@@ -196,5 +218,66 @@ describe('toCourseIndex', () => {
     const index = toCourseIndex([course('c-b', []), course('c-a', [])]);
     expect(index.map((entry) => entry.id)).toEqual(['c-b', 'c-a']);
     expect(index[0]).toMatchObject({ unitCount: 0, totalWordCount: 0, unitTitles: {} });
+  });
+});
+
+describe('buildExamShards', () => {
+  it('places every paper exactly once and keeps shard order stable by id', () => {
+    const exams = [examPaper('x-3', 3), examPaper('x-1', 1), examPaper('x-2', 2), examPaper('x-4', 4)];
+    const plan = buildExamShards(exams, 2);
+
+    expect(plan.shards).toHaveLength(2);
+    expect(plan.shards.flat().map((entry) => entry.id).sort()).toEqual(['x-1', 'x-2', 'x-3', 'x-4']);
+    plan.shards.forEach((shard, shardIndex) => {
+      const ids = shard.map((entry) => entry.id);
+      expect(ids).toEqual([...ids].sort());
+      for (const entry of shard) expect(plan.manifest[entry.id]).toBe(shardIndex);
+    });
+  });
+
+  it('caps the default 64 shards at the paper count', () => {
+    const plan = buildExamShards([examPaper('a'), examPaper('b')]);
+    expect(plan.shards).toHaveLength(2);
+  });
+
+  it('maps each id once across the full 64-shard plan', () => {
+    const exams = Array.from({ length: 130 }, (_, index) => examPaper(`p-${String(index).padStart(3, '0')}`));
+    const plan = buildExamShards(exams);
+    expect(plan.shards).toHaveLength(64);
+    const mapped = Object.keys(plan.manifest);
+    expect(mapped).toHaveLength(exams.length);
+    expect(new Set(mapped)).toEqual(new Set(exams.map((entry) => entry.id)));
+    expect(plan.shards.flat()).toHaveLength(exams.length);
+  });
+});
+
+describe('toExamIndex', () => {
+  it('keeps exactly the list metadata and no question bodies', () => {
+    const [entry] = toExamIndex([examPaper('p-1', 3, 45)]);
+    expect(entry).toEqual({
+      id: 'p-1',
+      title: 'Paper p-1',
+      titleZh: '试卷 p-1',
+      level: 'elementary',
+      levelName: '小学',
+      duration: 45,
+      questionCount: 3,
+    });
+    expect(Object.keys(entry).sort()).toEqual(
+      ['duration', 'id', 'level', 'levelName', 'questionCount', 'title', 'titleZh'].sort(),
+    );
+    const serialized = JSON.stringify(entry);
+    expect(serialized).not.toContain('Question body');
+    expect(serialized).not.toContain('questions');
+    expect(serialized).not.toContain('options');
+    expect(serialized).not.toContain('explanation');
+  });
+
+  it('preserves source order and omits a missing duration from the serialized row', () => {
+    const index = toExamIndex([examPaper('b', 1), examPaper('a', 2)]);
+    expect(index.map((entry) => entry.id)).toEqual(['b', 'a']);
+    expect(index[0].duration).toBeUndefined();
+    expect(JSON.parse(JSON.stringify(index[0]))).not.toHaveProperty('duration');
+    expect(index.map((entry) => entry.questionCount)).toEqual([1, 2]);
   });
 });

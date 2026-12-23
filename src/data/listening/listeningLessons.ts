@@ -23,6 +23,7 @@ import { withSynthesizedAudio, type AudioEnabledLesson } from './listeningAudioH
 import { enhanceListeningLessons } from './listeningQualityFix';
 import { repairListeningDeep } from './listeningDeepQualityFix';
 import { applyListeningExplanationEnrichment } from './explanationEnrichment';
+import { repairListeningTitles } from './listeningTitleRepair';
 import { articles } from '../articles';
 import { readingComprehensions } from '../reading/readingComprehensions';
 import { dedupeParagraphEntries, paragraphSet, countEnglishWords } from '../quality/paragraphVariants';
@@ -67,7 +68,7 @@ export interface ListeningLesson {
   audioSynthesized?: true;
 }
 
-const rawListeningLessons: ListeningLesson[] = withSynthesizedAudio(enhanceListeningLessons([
+const rawListeningLessons: ListeningLesson[] = withSynthesizedAudio(enhanceListeningLessons(repairListeningTitles([
   ...megaListeningLessons,
   ...megaListeningLessons2,
   ...megaListeningLessons3,
@@ -573,7 +574,7 @@ const rawListeningLessons: ListeningLesson[] = withSynthesizedAudio(enhanceListe
   ...intermediateAdvancedListening30,
   ...lecturesReal,
   ...podcastsReal,
-] as ListeningLesson[]));
+] as ListeningLesson[])));
 
 // Cross-domain dedupe: listening transcripts that reuse an article or reading
 // paragraph receive a topic-specific closing sentence. A second pass then

@@ -13,6 +13,15 @@ export interface VersionHistoryEntry {
 
 export const VERSION_HISTORY: VersionHistoryEntry[] = [
   {
+    version: '7.1.56',
+    date: '2026-12-23',
+    changes: [
+      '性能：试卷页面改为分片按需加载，1015份试卷拆为64个分片，列表使用元数据索引',
+      '听力质量：1200节课标题全部唯一（55个重复标题清零），100节ml3标题按真实内容重写（34处不符清零）',
+      '版本号统一为v7.1.56',
+    ],
+  },
+  {
     version: '7.1.55',
     date: '2026-12-23',
     changes: [

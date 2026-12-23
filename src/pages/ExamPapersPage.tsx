@@ -1,13 +1,13 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, Eye, EyeOff, BookOpen, CheckCircle, ListChecks, SearchX, Timer } from 'lucide-react';
 import Header from '../components/Header';
 import PageContainer from '../components/ui/PageContainer';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
-import { useLazyCorpus } from '../hooks/useLazyCorpus';
 import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
 import type { ExamPaper, ExamQuestion } from '../data/exams';
+import { examsIndex, loadExamById } from '../data/examLoader';
 import { LEVELS } from '../types';
 import Button from '../components/ui/Button';
 import ExamRunner from '../components/exams/ExamRunner';
@@ -21,6 +21,15 @@ import VirtualGrid from '../components/perf/VirtualGrid';
 import { shouldVirtualize } from '../components/perf/VirtualizedList';
 
 type LevelFilter = 'elementary' | 'junior' | 'senior' | 'university';
+
+/** Metadata row for one paper: everything the list needs, no question bodies. */
+type ExamPaperSummary = (typeof examsIndex)[number];
+
+/** State of the on-demand shard load behind a paper action. */
+type PaperLoad =
+  | { status: 'idle' }
+  | { status: 'loading'; id: string; action: 'view' | 'exam' }
+  | { status: 'error'; id: string; action: 'view' | 'exam'; error: Error };
 
 // 选项题渲染
 const ChoiceQuestion: React.FC<{ q: ExamQuestion; showAnswer: boolean; index: number }> = ({ q, showAnswer, index }) => {
@@ -116,26 +125,60 @@ const ReadingComprehension: React.FC<{
 
 const ExamPapersPage: React.FC = () => {
   const [levelFilter, setLevelFilter] = useState<LevelFilter>('elementary');
+  const [selectedPaperId, setSelectedPaperId] = useState<string | null>(null);
   const [selectedPaper, setSelectedPaper] = useState<ExamPaper | null>(null);
   const [showAllAnswers, setShowAllAnswers] = useState(false);
   const [examPaper, setExamPaper] = useState<ExamPaper | null>(null);
   const [examAttempt, setExamAttempt] = useState<ExamAttempt | null>(null);
   const [inProgressAttempts, setInProgressAttempts] = useState<ExamAttempt[]>([]);
+  const [paperLoad, setPaperLoad] = useState<PaperLoad>({ status: 'idle' });
+  const loadRequestRef = useRef(0);
   const { t } = useTranslation();
-  // 试卷语料按需加载；年级筛选、答案切换与考试入口保持不变。
-  const { data: examModule, loading: isLoading, error, retry } = useLazyCorpus(
-    'examPapers',
-    () => import('../data/exams'),
-  );
-  const exams = useMemo(() => examModule?.exams ?? [], [examModule]);
 
   useEffect(() => {
     setInProgressAttempts(getInProgressAttempts());
   }, []);
 
+  // 试卷按需从对应分片加载：列表只读元数据索引，打开某套试卷时才解析它的正文。
+  const resolvePaper = async (id: string, action: 'view' | 'exam') => {
+    const request = ++loadRequestRef.current;
+    setPaperLoad({ status: 'loading', id, action });
+    try {
+      const paper = await loadExamById(id);
+      if (loadRequestRef.current !== request) return;
+      if (!paper) throw new Error(`未找到试卷：${id}`);
+      setPaperLoad({ status: 'idle' });
+      if (action === 'view') {
+        setSelectedPaper(paper);
+      } else {
+        setExamPaper(paper);
+        setExamAttempt(getInProgressAttemptForPaper(paper.id));
+      }
+    } catch (error) {
+      if (loadRequestRef.current !== request) return;
+      setPaperLoad({
+        status: 'error',
+        id,
+        action,
+        error: error instanceof Error ? error : new Error(String(error)),
+      });
+    }
+  };
+
+  const openPaper = (id: string) => {
+    setSelectedPaperId(id);
+    setSelectedPaper(null);
+    setShowAllAnswers(false);
+    void resolvePaper(id, 'view');
+  };
+
   const startExamMode = (paper: ExamPaper) => {
     setExamPaper(paper);
     setExamAttempt(getInProgressAttemptForPaper(paper.id));
+  };
+
+  const startExamModeById = (id: string) => {
+    void resolvePaper(id, 'exam');
   };
 
   const handleExamExit = () => {
@@ -144,19 +187,26 @@ const ExamPapersPage: React.FC = () => {
     setInProgressAttempts(getInProgressAttempts());
   };
 
-  const filteredPapers = exams.filter(e => e.level === levelFilter);
+  const filteredPapers = examsIndex.filter(e => e.level === levelFilter);
+  const selectedSummary = selectedPaperId
+    ? examsIndex.find((paper) => paper.id === selectedPaperId)
+    : undefined;
+  const examStartError = paperLoad.status === 'error' && paperLoad.action === 'exam' ? paperLoad : null;
+  const paperViewError = paperLoad.status === 'error' && paperLoad.action === 'view' ? paperLoad : null;
+  const pendingPaperId = paperLoad.status === 'loading' ? paperLoad.id : null;
 
   const levelInfo = LEVELS.find(l => l.id === levelFilter);
   const levelColor = levelInfo?.color || 'bg-indigo-500';
 
   // 高年级可达 350+ 套试卷：仅挂载视口内的卡片，筛选与考试入口保持不变。
   const virtualizePapers = shouldVirtualize(filteredPapers.length, 132, 640);
-  const renderPaper = (paper: ExamPaper, idx: number) => {
+  const renderPaper = (paper: ExamPaperSummary, idx: number) => {
     const inProgress = inProgressAttempts.find((attempt) => attempt.paperId === paper.id);
+    const pending = pendingPaperId === paper.id;
     return (
       <div key={paper.id} className="flex flex-col gap-2">
         <Button
-          onClick={() => setSelectedPaper(paper)}
+          onClick={() => openPaper(paper.id)}
           variant="outline"
           className="!h-auto !w-full !flex-col !items-start !rounded-card !p-4 !text-left shadow-e1 hover:shadow-e2 focus-glow motion-safe:hover:-translate-y-0.5"
         >
@@ -167,17 +217,18 @@ const ExamPapersPage: React.FC = () => {
               </span>
               <span className="text-left">
                 <span className="block font-semibold text-gray-800 dark:text-gray-100">{paper.titleZh}</span>
-                <span className="block text-xs text-text-muted mt-0.5">{paper.levelName} · {paper.questions.length}{t('examPapers.questionUnit', '题')}</span>
+                <span className="block text-xs text-text-muted mt-0.5">{paper.levelName} · {paper.questionCount}{t('examPapers.questionUnit', '题')}</span>
               </span>
             </span>
             <ChevronRight className="w-5 h-5 text-text-muted" />
           </span>
         </Button>
         <Button
-          onClick={() => startExamMode(paper)}
+          onClick={() => startExamModeById(paper.id)}
           variant={inProgress ? 'primary' : 'soft'}
           size="sm"
           fullWidth
+          loading={pending && paperLoad.status === 'loading' && paperLoad.action === 'exam'}
           className="min-h-touch sm:min-h-0"
           icon={<Timer className="w-3.5 h-3.5" />}
         >
@@ -224,10 +275,14 @@ const ExamPapersPage: React.FC = () => {
   };
 
   const handleBack = () => {
-    if (selectedPaper) {
-      setSelectedPaper(null);
-      setShowAllAnswers(false);
-    }
+    if (!selectedPaperId) return;
+    // Invalidate any in-flight shard request so a late resolution cannot
+    // reopen the paper after the user went back.
+    loadRequestRef.current += 1;
+    setSelectedPaperId(null);
+    setSelectedPaper(null);
+    setShowAllAnswers(false);
+    setPaperLoad({ status: 'idle' });
   };
 
   if (examPaper) {
@@ -248,16 +303,20 @@ const ExamPapersPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-surface-raised text-text-primary">
-      <Header showBack={!!selectedPaper} title={selectedPaper ? selectedPaper.titleZh : '考试试卷集'} onBack={handleBack} />
+      <Header
+        showBack={!!selectedPaperId}
+        title={selectedPaper?.titleZh ?? selectedSummary?.titleZh ?? '考试试卷集'}
+        onBack={handleBack}
+      />
 
-      <PageContainer width={selectedPaper ? 'default' : 'wide'}>
-        {!selectedPaper ? (
+      <PageContainer width={selectedPaperId ? 'default' : 'wide'}>
+        {!selectedPaperId ? (
           <>
             <PageHeader
               title={t('examPapers.title', '考试试卷集')}
               subtitle={t('examPapers.subtitle', '按年级浏览历年试卷')}
               icon={<ListChecks />}
-              count={t('examPapers.count', '共 ' + exams.length + ' 套')}
+              count={t('examPapers.count', '共 ' + examsIndex.length + ' 套')}
             />
             {/* 级别选择 */}
             <div className="mb-4 flex gap-2 overflow-x-auto rounded-card border border-subtle bg-surface p-2 shadow-e1 [&>*]:flex-shrink-0">
@@ -275,11 +334,16 @@ const ExamPapersPage: React.FC = () => {
 
             {/* 试卷列表 */}
             <div>
-              {error ? (
-                <CorpusErrorState error={error} onRetry={retry} label="试卷题库" />
-              ) : isLoading ? (
-                <CorpusSkeleton label="试卷题库" />
-              ) : filteredPapers.length === 0 ? (
+              {examStartError && (
+                <div className="mb-4">
+                  <CorpusErrorState
+                    error={examStartError.error}
+                    onRetry={() => startExamModeById(examStartError.id)}
+                    label="试卷"
+                  />
+                </div>
+              )}
+              {filteredPapers.length === 0 ? (
                 <EmptyState icon={<SearchX />} title={t('examPapers.empty', '该级别暂无试卷')} description={t('examPapers.emptyHint', '试试切换其他级别')} />
               ) : virtualizePapers ? (
                 <VirtualGrid
@@ -296,6 +360,14 @@ const ExamPapersPage: React.FC = () => {
               )}
             </div>
           </>
+        ) : paperViewError ? (
+          <CorpusErrorState
+            error={paperViewError.error}
+            onRetry={() => void resolvePaper(paperViewError.id, 'view')}
+            label="试卷"
+          />
+        ) : !selectedPaper ? (
+          <CorpusSkeleton label="试卷" />
         ) : (
           <>
             {/* 试卷头部 */}

@@ -44,3 +44,23 @@ declare module 'virtual:linguaread-course-shard-*' {
 
   export const courses: Course[]
 }
+
+declare module 'virtual:linguaread-exam-shards' {
+  import type { ExamPaper } from '../data/exams'
+  import type { ExamIndexEntry } from './shardedCorpusPlugin'
+
+  /** Exam paper id -> shard index. */
+  export const examShardManifest: Record<string, number>
+  /** Shard index -> loader for that shard's exam papers. */
+  export const examShards: Record<number, () => Promise<{ exams: ExamPaper[] }>>
+  /** Metadata-only rows for the exam paper list (no question bodies). */
+  export const examsIndex: ExamIndexEntry[]
+  /** Metadata-only rows for the practice list (bundle shells already folded). */
+  export const practiceExamsIndex: ExamIndexEntry[]
+}
+
+declare module 'virtual:linguaread-exam-shard-*' {
+  import type { ExamPaper } from '../data/exams'
+
+  export const exams: ExamPaper[]
+}

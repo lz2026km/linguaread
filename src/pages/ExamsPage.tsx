@@ -8,9 +8,9 @@ import Button from '../components/ui/Button';
 import Pagination from '../components/ui/Pagination';
 import ExamRunner from '../components/exams/ExamRunner';
 import type { ExamPaper, ExamQuestion } from '../data/exams';
+import { practiceExamsIndex, loadExamById } from '../data/examLoader';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
-import { useLazyCorpus } from '../hooks/useLazyCorpus';
-import { CorpusErrorState, CorpusSkeleton } from './_CorpusState';
+import { CorpusErrorState } from './_CorpusState';
 import {
   formatCountdown,
   getExamHistoryStats,
@@ -20,17 +20,14 @@ import {
   type ExamHistoryStats,
 } from '../services/exams/examSession';
 
-// The raw `exams` array contains ~1,160 single-question bundle shells that
-// were folded into grouped practice papers. Show only usable papers.
-// Both ~15 MB modules are loaded on demand instead of with this page's JS.
-const loadExamCorpus = async () => {
-  const [examModule, enhancer] = await Promise.all([
-    import('../data/exams'),
-    import('../data/exams/paperEnhancer'),
-  ]);
-  return enhancer.getPracticeExamPapers(examModule.exams).filter(paper => paper.questions.length > 0);
-};
+// The practice list is a build-time metadata index; the ~15 MB corpus is only
+// parsed when a paper is opened, one shard at a time.
 const PAPERS_PER_PAGE = 30;
+
+type PaperLoad =
+  | { status: 'idle' }
+  | { status: 'loading'; id: string; action: 'practice' | 'exam' }
+  | { status: 'error'; id: string; action: 'practice' | 'exam'; error: Error };
 
 type ExamState = 'list' | 'playing' | 'result';
 
@@ -43,8 +40,8 @@ interface WrongAnswer {
 const ExamsPage: React.FC = () => {
   const { speak } = useSpeechSynthesis();
   const { t } = useTranslation();
-  const { data: corpus, loading: isLoading, error, retry } = useLazyCorpus('exams', loadExamCorpus);
-  const practiceExams = corpus ?? [];
+  const [paperLoad, setPaperLoad] = useState<PaperLoad>({ status: 'idle' });
+  const paperRequestRef = useRef(0);
 
   const [examState, setExamState] = useState<ExamState>('list');
   const [currentPaper, setCurrentPaper] = useState<ExamPaper | null>(null);
@@ -68,12 +65,13 @@ const ExamsPage: React.FC = () => {
   // 每个年级最多 355 套试卷：分页挂载，避免一次性生成近千张卡片。
   const [levelPages, setLevelPages] = useState<Record<string, number>>({});
 
-  // Group practice papers by level (bundle shells are hidden)
+  // Group practice papers by level (bundle shells are already folded out of
+  // the generated index)
   const groupedExams = {
-    elementary: practiceExams.filter(e => e.level === 'elementary'),
-    junior: practiceExams.filter(e => e.level === 'junior'),
-    senior: practiceExams.filter(e => e.level === 'senior'),
-    university: practiceExams.filter(e => e.level === 'university'),
+    elementary: practiceExamsIndex.filter(e => e.level === 'elementary'),
+    junior: practiceExamsIndex.filter(e => e.level === 'junior'),
+    senior: practiceExamsIndex.filter(e => e.level === 'senior'),
+    university: practiceExamsIndex.filter(e => e.level === 'university'),
   };
 
   const levelNames: Record<string, string> = {
@@ -126,6 +124,30 @@ const ExamsPage: React.FC = () => {
       }
     }, 500);
   };
+
+  // 打开一套试卷时才从对应分片解析它的正文。
+  const resolvePaper = async (id: string, action: 'practice' | 'exam') => {
+    const request = ++paperRequestRef.current;
+    setPaperLoad({ status: 'loading', id, action });
+    try {
+      const paper = await loadExamById(id);
+      if (paperRequestRef.current !== request) return;
+      if (!paper) throw new Error(`未找到试卷：${id}`);
+      setPaperLoad({ status: 'idle' });
+      if (action === 'practice') startExam(paper);
+      else startExamMode(paper);
+    } catch (error) {
+      if (paperRequestRef.current !== request) return;
+      setPaperLoad({
+        status: 'error',
+        id,
+        action,
+        error: error instanceof Error ? error : new Error(String(error)),
+      });
+    }
+  };
+
+  const paperLoadError = paperLoad.status === 'error' ? paperLoad : null;
 
   const playQuestionAudio = () => {
     if (currentPaper && currentPaper.questions[currentIndex]) {
@@ -204,13 +226,17 @@ const ExamsPage: React.FC = () => {
             title={t('exams.title', '考试试卷')}
             subtitle={t('exams.subtitle', '按年级练习，巩固所学')}
             icon={<ListChecks />}
-            count={t('exams.count', '共 ' + practiceExams.length + ' 套')}
+            count={t('exams.count', '共 ' + practiceExamsIndex.length + ' 套')}
           />
-          {error ? (
-            <CorpusErrorState error={error} onRetry={retry} label="试卷题库" />
-          ) : isLoading ? (
-            <CorpusSkeleton label="试卷题库" />
-          ) : (
+          {paperLoadError && (
+            <div className="mb-3">
+              <CorpusErrorState
+                error={paperLoadError.error}
+                onRetry={() => void resolvePaper(paperLoadError.id, paperLoadError.action)}
+                label="试卷"
+              />
+            </div>
+          )}
           <div className="space-y-3">
           {inProgressAttempts.length > 0 && (
             <div className="bg-white dark:bg-gray-800 rounded-2xl border border-amber-200 dark:border-amber-900/50 shadow-sm p-4">
@@ -222,7 +248,7 @@ const ExamsPage: React.FC = () => {
               </div>
               <div className="space-y-2">
                 {inProgressAttempts.slice(0, 3).map((attempt) => {
-                  const paper = practiceExams.find((item) => item.id === attempt.paperId);
+                  const paper = practiceExamsIndex.find((item) => item.id === attempt.paperId);
                   if (!paper) return null;
                   return (
                     <div key={attempt.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50/60 dark:bg-amber-900/10 px-3 py-2">
@@ -232,7 +258,7 @@ const ExamsPage: React.FC = () => {
                           {t('exams.timeLeft', '剩余')} {formatCountdown(attempt.remainingSeconds)}
                         </p>
                       </div>
-                      <Button size="sm" variant="primary" onClick={() => startExamMode(paper)} icon={<Play className="w-3.5 h-3.5" />}>
+                      <Button size="sm" variant="primary" onClick={() => void resolvePaper(paper.id, 'exam')} icon={<Play className="w-3.5 h-3.5" />}>
                         {t('exams.resume', '继续考试')}
                       </Button>
                     </div>
@@ -286,6 +312,10 @@ const ExamsPage: React.FC = () => {
                 <div className="space-y-2 pl-4">
                   {pagePapers.map((paper) => {
                     const inProgress = inProgressAttempts.find((attempt) => attempt.paperId === paper.id);
+                    const pendingAction =
+                      paperLoad.status === 'loading' && paperLoad.id === paper.id
+                        ? paperLoad.action
+                        : null;
                     return (
                       <div
                         key={paper.id}
@@ -295,7 +325,7 @@ const ExamsPage: React.FC = () => {
                           <div className="min-w-0">
                             <p className="font-medium text-gray-800 dark:text-gray-100">{paper.titleZh}</p>
                             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 flex flex-wrap items-center gap-2">
-                              <span>{paper.questions.length} {t('exams.questionsUnit', '道题')}</span>
+                              <span>{paper.questionCount} {t('exams.questionsUnit', '道题')}</span>
                               <span className="inline-flex items-center gap-1">
                                 <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                                 {paper.duration || 30} {t('exams.minutes', '分钟')}
@@ -308,10 +338,22 @@ const ExamsPage: React.FC = () => {
                             </p>
                           </div>
                           <div className="flex items-center gap-2 flex-shrink-0">
-                            <Button onClick={() => startExam(paper)} variant="outline" size="sm" icon={<Play className="w-3.5 h-3.5" />}>
+                            <Button
+                              onClick={() => void resolvePaper(paper.id, 'practice')}
+                              variant="outline"
+                              size="sm"
+                              loading={pendingAction === 'practice'}
+                              icon={<Play className="w-3.5 h-3.5" />}
+                            >
                               {t('exams.practice', '练习')}
                             </Button>
-                            <Button onClick={() => startExamMode(paper)} variant="primary" size="sm" icon={<Timer className="w-3.5 h-3.5" />}>
+                            <Button
+                              onClick={() => void resolvePaper(paper.id, 'exam')}
+                              variant="primary"
+                              size="sm"
+                              loading={pendingAction === 'exam'}
+                              icon={<Timer className="w-3.5 h-3.5" />}
+                            >
                               {inProgress ? t('exams.resume', '继续考试') : t('exams.examMode', '考试模式')}
                             </Button>
                           </div>
@@ -332,7 +374,6 @@ const ExamsPage: React.FC = () => {
             );
           })}
           </div>
-          )}
         </PageContainer>
 
       </div>
